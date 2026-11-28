@@ -169,6 +169,9 @@ def main():
         "vocab_size": emb_shape[0],
         "rms_norm_eps": a("attention.layer_norm_rms_epsilon"),
         "rope_theta": a("rope.freq_base"),
+        **({"rope_scaling": {"rope_type": "yarn", "factor": a("rope.scaling.factor"),
+                             "original_max_position_embeddings": a("rope.scaling.original_context_length")}}
+           if g.meta.get(f"{arch}.rope.scaling.type") == "yarn" else {}),
         "tie_word_embeddings": True,
     }
     print("config:", cfg)

@@ -29,6 +29,7 @@ extern sys_munmap
 
 extern init_rope_freqs
 extern compute_rope_cs
+extern yarn_adjust
 extern rope_apply_avx2
 extern rmsnorm_avx2
 extern softmax_avx2
@@ -186,6 +187,10 @@ model_init:
     mov     [rbx + CTX_RMS_EPS], eax
     mov     eax, [r15 + HDR_ROPE_THETA]
     mov     [rbx + CTX_ROPE_THETA], eax
+    mov     eax, [r15 + HDR_ROPE_FACTOR]
+    mov     [rel g_rope_factor], eax
+    mov     eax, [r15 + HDR_ROPE_ORIG_CTX]
+    mov     [rel g_rope_orig], eax
 
     ; Resolve pointers into mmap'd .asmbin
     mov     rax, [r15 + HDR_OFF_TOKENIZER]
@@ -316,6 +321,18 @@ model_init:
     mov     rsi, [rbx + CTX_HEAD_DIM]
     vmovss  xmm0, [rbx + CTX_ROPE_THETA]
     call    init_rope_freqs
+    ; YaRN (header factor > 1.0): adjust inv_freq and the cos/sin scale
+    cmp     dword [rel g_rope_factor], 0x3F800000
+    jle     .no_yarn
+    cmp     dword [rel g_rope_orig], 0
+    je      .no_yarn
+    mov     rdi, [rbx + CTX_BUF_INV_FREQ]
+    mov     rsi, [rbx + CTX_HEAD_DIM]
+    vmovss  xmm0, [rbx + CTX_ROPE_THETA]
+    vmovss  xmm1, [rel g_rope_factor]
+    mov     edx, [rel g_rope_orig]
+    call    yarn_adjust
+.no_yarn:
 %ifdef GPU
     call    gpu_init                    ; exits with a message on CUDA errors
 %endif
@@ -997,3 +1014,5 @@ t_one: dd 1.0
 section .bss
 alignb 64
 g_ctx: resb CTX_SIZE
+g_rope_factor: resd 1
+g_rope_orig:   resd 1

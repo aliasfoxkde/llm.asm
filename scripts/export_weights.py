@@ -236,6 +236,17 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
     vocab_size = int(cfg["vocab_size"])
     rms_norm_eps = float(cfg["rms_norm_eps"])
     rope_theta = float(cfg["rope_theta"])
+    rs = cfg.get("rope_scaling") or {}
+    rs_type = rs.get("rope_type", rs.get("type"))
+    if rs_type == "yarn":
+        rope_factor = float(rs["factor"])
+        rope_orig_ctx = int(rs["original_max_position_embeddings"])
+        for k in ("beta_fast", "beta_slow", "attention_factor", "mscale", "mscale_all_dim"):
+            assert k not in rs, f"rope_scaling.{k} is not supported (llm.asm assumes the HF defaults)"
+    elif rs_type in (None, "default"):
+        rope_factor, rope_orig_ctx = 0.0, 0
+    else:
+        raise ValueError(f"unsupported rope_scaling type {rs_type!r}")
     tie_emb = bool(cfg.get("tie_word_embeddings", True))
 
     st_path = os.path.join(model_dir, "model.safetensors")
@@ -328,7 +339,7 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
         eos_1 = 151645  # <|im_end|>
         eos_2 = 151643  # <|endoftext|>
         header = struct.pack(
-            "<4sIIIIIIIIIffIIIIQQQQQQ16s",
+            "<4sIIIIIIIIIffIIIIQQQQQQfI8s",
             MAGIC,
             version,
             dim,
@@ -351,7 +362,9 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
             layer_stride,
             off_final_norm,
             file_size,
-            b"\x00" * 16,
+            rope_factor,
+            rope_orig_ctx,
+            b"\x00" * 8,
         )
         assert len(header) == HEADER_SIZE
         out.seek(0)

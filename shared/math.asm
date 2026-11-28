@@ -10,6 +10,7 @@
 ;   exp_f64          : xmm0 (f64) -> xmm0 (exp f64, ~1e-12 err)
 ;   init_rope_freqs  : (double *out, uint64 head_dim, float rope_theta)
 ;   compute_rope_cs  : (float *cos_out, float *sin_out, const double *inv_freq, uint64 half_dim, uint64 pos)
+;   yarn_adjust      : (double *inv_freq, uint64 head_dim, float theta, float factor, uint32 orig_ctx)
 ;   rope_apply_avx2  : (float *vec, const float *cos_b, const float *sin_b, uint64 n_heads, uint64 head_dim)
 ;   rmsnorm_avx2     : (float *out, const float *x, const float *w, uint64 n, float eps)
 ;   softmax_avx2     : (float *x, uint64 n)
@@ -32,6 +33,8 @@ global log_f64
 global exp_f64
 global init_rope_freqs
 global compute_rope_cs
+global yarn_adjust
+global rope_mscale
 global rope_apply_avx2
 global rmsnorm_avx2
 global softmax_avx2
@@ -288,6 +291,97 @@ init_rope_freqs:
     ret
 
 ; ----------------------------------------------------------------------------
+; void yarn_adjust(double *inv_freq, uint64 head_dim, float theta, float factor,
+;                  uint32 orig_ctx)
+; rdi = inv_freq (from init_rope_freqs), rsi = head_dim, xmm0 = theta,
+; xmm1 = factor (> 1), edx = original_max_position_embeddings.
+; YaRN exactly as HF transformers' _compute_yarn_parameters (beta_fast = 32,
+; beta_slow = 1, truncate = True, attention_factor = 0.1*ln(factor) + 1):
+;   corr(n) = head_dim * ln(orig / (2*pi*n)) / (2*ln(theta))
+;   low = max(floor(corr(32)), 0), high = min(ceil(corr(1)), head_dim - 1)
+;   ramp_i = clamp((i - low) / (high - low), 0, 1)      (high += 0.001 if equal)
+;   inv_freq[i] *= (1 - ramp_i) + ramp_i / factor
+; and sets rope_mscale = attention_factor (applied to cos/sin by compute_rope_cs).
+; ----------------------------------------------------------------------------
+yarn_adjust:
+    push    rbx
+    push    r12
+    push    r13
+    sub     rsp, 48
+    mov     r12, rdi
+    mov     r13, rsi
+    vcvtss2sd xmm1, xmm1, xmm1
+    vmovsd  [rsp + 8], xmm1             ; factor
+    mov     edx, edx
+    vcvtsi2sd xmm2, xmm2, rdx
+    vmovsd  [rsp + 16], xmm2            ; orig
+    vcvtss2sd xmm0, xmm0, xmm0
+    call    log_f64
+    vaddsd  xmm0, xmm0, xmm0
+    vmovsd  [rsp + 24], xmm0            ; 2*ln(theta)
+
+    vmovsd  xmm0, [rsp + 16]
+    vdivsd  xmm0, xmm0, [rel d_yarn_2pi32]
+    call    log_f64
+    vcvtsi2sd xmm1, xmm1, r13
+    vmulsd  xmm0, xmm0, xmm1
+    vdivsd  xmm0, xmm0, [rsp + 24]      ; corr(beta_fast)
+    vroundsd xmm0, xmm0, xmm0, 1        ; floor
+    vxorpd  xmm1, xmm1, xmm1
+    vmaxsd  xmm0, xmm0, xmm1
+    vmovsd  [rsp + 32], xmm0            ; low
+
+    vmovsd  xmm0, [rsp + 16]
+    vdivsd  xmm0, xmm0, [rel d_yarn_2pi]
+    call    log_f64
+    vcvtsi2sd xmm1, xmm1, r13
+    vmulsd  xmm0, xmm0, xmm1
+    vdivsd  xmm0, xmm0, [rsp + 24]      ; corr(beta_slow)
+    vroundsd xmm0, xmm0, xmm0, 2        ; ceil
+    lea     rax, [r13 - 1]
+    vcvtsi2sd xmm1, xmm1, rax
+    vminsd  xmm0, xmm0, xmm1            ; high
+    vucomisd xmm0, [rsp + 32]
+    jne     .range
+    vaddsd  xmm0, xmm0, [rel d_yarn_eps]
+.range:
+    vsubsd  xmm0, xmm0, [rsp + 32]
+    vmovsd  [rsp + 40], xmm0            ; high - low
+
+    vmovsd  xmm0, [rsp + 8]
+    call    log_f64
+    vmulsd  xmm0, xmm0, [rel d_yarn_0p1]
+    vaddsd  xmm0, xmm0, [rel d_one]
+    vmovsd  [rel rope_mscale], xmm0
+
+    vmovsd  xmm2, [rel d_one]
+    vdivsd  xmm2, xmm2, [rsp + 8]
+    vsubsd  xmm2, xmm2, [rel d_one]     ; 1/factor - 1
+    shr     r13, 1
+    xor     ebx, ebx
+.lp:
+    cmp     rbx, r13
+    jae     .done
+    vcvtsi2sd xmm0, xmm0, rbx
+    vsubsd  xmm0, xmm0, [rsp + 32]
+    vdivsd  xmm0, xmm0, [rsp + 40]
+    vxorpd  xmm1, xmm1, xmm1
+    vmaxsd  xmm0, xmm0, xmm1
+    vminsd  xmm0, xmm0, [rel d_one]     ; ramp
+    vmulsd  xmm0, xmm0, xmm2
+    vaddsd  xmm0, xmm0, [rel d_one]     ; (1 - ramp) + ramp / factor
+    vmulsd  xmm0, xmm0, [r12 + rbx*8]
+    vmovsd  [r12 + rbx*8], xmm0
+    inc     rbx
+    jmp     .lp
+.done:
+    add     rsp, 48
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
 ; void compute_rope_cs(float *cos_out, float *sin_out, const double *inv_freq,
 ;                      uint64 half_dim, uint64 pos)
 ; rdi = cos_out, rsi = sin_out, rdx = inv_freq, rcx = half_dim, r8 = pos
@@ -314,6 +408,8 @@ compute_rope_cs:
     vmovsd  xmm0, [rsp]
     vmulsd  xmm0, xmm0, [r14 + rbx*8]   ; angle = pos * inv_freq[i]
     call    fast_sincos_f64             ; xmm0 = sin, xmm1 = cos
+    vmulsd  xmm0, xmm0, [rel rope_mscale] ; YaRN attention factor (1.0 without YaRN)
+    vmulsd  xmm1, xmm1, [rel rope_mscale]
     vcvtsd2ss xmm0, xmm0, xmm0
     vcvtsd2ss xmm1, xmm1, xmm1
     vmovss  [r13 + rbx*4], xmm0         ; sin_out[i]
@@ -806,6 +902,10 @@ sample_top_p:
     pop     rbx
     ret
 
+section .data
+align 8
+rope_mscale: dq 1.0                     ; YaRN attention factor (set by yarn_adjust)
+
 section .rodata
 align 32
 i_iota8:     dd 0, 1, 2, 3, 4, 5, 6, 7
@@ -842,6 +942,10 @@ d_inv_pio2:  dq 0.63661977236758134308
 d_pio2_hi:   dq 0x3FF921FB54400000      ; exact high 33 bits of pi/2
 d_pio2_lo:   dq 0x3DD0B4611A626331      ; pi/2 - pio2_hi
 d_sign_mask: dq 0x8000000000000000, 0
+d_yarn_2pi32: dq 201.06192982974676     ; 2*pi*beta_fast (32)
+d_yarn_2pi:  dq 6.283185307179586       ; 2*pi*beta_slow (1)
+d_yarn_eps:  dq 0.001
+d_yarn_0p1:  dq 0.1
 
 ; sin(r) odd Taylor coefficients: -1/3!, 1/5!, -1/7!, 1/9!, -1/11!
 d_sin_s1:    dq -0.16666666666666666667

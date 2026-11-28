@@ -68,6 +68,8 @@
 %define HDR_LAYER_STRIDE    88
 %define HDR_OFF_FINAL_NORM  96
 %define HDR_FILE_SIZE       104
+%define HDR_ROPE_FACTOR     112         ; f32 YaRN factor (0 = plain RoPE; older files)
+%define HDR_ROPE_ORIG_CTX   116         ; u32 YaRN original_max_position_embeddings
 
 ; --- Tokenizer Section Header Offsets (relative to base + off_tokenizer) ---
 %define TOKH_OFF_B2T        0
