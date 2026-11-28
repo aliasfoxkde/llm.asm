@@ -56,6 +56,7 @@ global g_ctx
 global model_init
 global model_free
 global transformer_forward
+global g_model_err
 %if FAST_Q8
 global gqa_attn_range
 %endif
@@ -138,6 +139,15 @@ model_init:
     mov     [rbx + CTX_SCALE_SHIFT], edx
     mov     edi, ecx
     call    matmul_set_fp16
+
+    ; Validate every header field / section against the file size
+    mov     rdi, r15
+    mov     rsi, r14
+    mov     edx, [rbx + CTX_SCALE_SHIFT]
+    call    validate_asmbin
+    mov     [rel g_model_err], rax
+    test    rax, rax
+    jnz     .err_bad_hdr
 
     mov     [rbx + CTX_MMAP_BASE], r15
     mov     [rbx + CTX_MMAP_SIZE], r14
@@ -391,6 +401,249 @@ model_free:
     mov     rsi, [rbx + CTX_MMAP_SIZE]
     call    sys_munmap
 .done:
+    pop     rbx
+    ret
+
+
+; ----------------------------------------------------------------------------
+; rax = validate_asmbin(rdi = mapped base, rsi = file size, edx = scale shift)
+; Checks every header field and section of an .asmbin against the file size
+; before anything is dereferenced. Returns 0, or a pointer to a NUL-terminated
+; reason. Limits are generous upper bounds that keep all size products far
+; from 64-bit overflow.
+; ----------------------------------------------------------------------------
+%macro VFAIL_IF 2                       ; VFAIL_IF <cc>, <message label>; rax is only written on failure
+    j%1     %%fail
+    jmp     %%ok
+%%fail:
+    lea     rax, [rel %2]
+    jmp     .out
+%%ok:
+%endmacro
+; VRANGE off_reg, len_reg, msg: fail unless off <= size && len <= size - off
+%macro VRANGE 3
+    lea     rax, [rel %3]
+    cmp     %1, r13
+    ja      .out
+    mov     r11, r13
+    sub     r11, %1
+    cmp     %2, r11
+    ja      .out
+%endmacro
+; VDIM hdr_off, min, max, msg (u32 field, left in ecx)
+%macro VDIM 4
+    mov     ecx, [r12 + %1]
+    lea     rax, [rel %4]
+    cmp     ecx, %2
+    jb      .out
+    cmp     ecx, %3
+    ja      .out
+%endmacro
+; VREL reg, tokbase, msg: reg = tokbase + reg (relative section offset), reg <= size
+%macro VREL 3
+    lea     rax, [rel %3]
+    cmp     %1, r13
+    ja      .out
+    add     %1, %2
+%endmacro
+
+validate_asmbin:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    mov     r12, rdi
+    mov     r13, rsi
+    mov     r14d, edx
+
+    cmp     r13, HEADER_BYTES
+    VFAIL_IF b, vm_small
+    VDIM    HDR_DIM, 32, 65536, vm_dims
+    test    ecx, 31
+    VFAIL_IF nz, vm_dims
+    VDIM    HDR_HIDDEN_DIM, 32, 262144, vm_dims
+    test    ecx, 31
+    VFAIL_IF nz, vm_dims
+    VDIM    HDR_N_LAYERS, 1, 1024, vm_dims
+    VDIM    HDR_HEAD_DIM, 32, 1024, vm_dims
+    test    ecx, 31
+    VFAIL_IF nz, vm_dims
+    VDIM    HDR_N_HEADS, 1, 1024, vm_heads
+    VDIM    HDR_N_KV_HEADS, 1, 1024, vm_heads
+    mov     eax, [r12 + HDR_N_HEADS]
+    xor     edx, edx
+    div     ecx
+    test    edx, edx
+    VFAIL_IF nz, vm_heads
+    VDIM    HDR_VOCAB_SIZE, 256, 4194304, vm_vocab
+    VDIM    HDR_MAX_SEQ_LEN, 1, 1048576, vm_dims
+    mov     eax, [r12 + HDR_EOS_1]
+    cmp     eax, [r12 + HDR_VOCAB_SIZE]
+    VFAIL_IF ae, vm_vocab
+    mov     eax, [r12 + HDR_EOS_2]
+    cmp     eax, [r12 + HDR_VOCAB_SIZE]
+    VFAIL_IF ae, vm_vocab
+    mov     eax, [r12 + HDR_HT_MASK]
+    cmp     eax, (1 << 24)
+    VFAIL_IF ae, vm_tokhdr
+    lea     ecx, [eax + 1]
+    test    eax, ecx
+    VFAIL_IF nz, vm_tokhdr                 ; mask + 1 must be a power of two
+    mov     eax, [r12 + HDR_FLAGS]
+    and     eax, HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM
+    cmp     eax, HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM
+    VFAIL_IF ne, vm_flags
+    mov     rax, [r12 + HDR_FILE_SIZE]
+    cmp     rax, r13
+    VFAIL_IF a, vm_size
+
+    ; --- tokenizer section
+    mov     rbx, [r12 + HDR_OFF_TOKENIZER]
+    mov     r8d, 64
+    VRANGE  rbx, r8, vm_tokhdr
+    mov     r15d, [r12 + HDR_VOCAB_SIZE]
+    ; byte_to_tok[256]: in range, every id < vocab
+    mov     r9, [r12 + rbx + TOKH_OFF_B2T]
+    VREL    r9, rbx, vm_tokb2t
+    mov     r8d, 1024
+    VRANGE  r9, r8, vm_tokb2t
+    add     r9, r12
+    xor     ecx, ecx
+.b2t_lp:
+    mov     eax, [r9 + rcx*4]
+    cmp     rax, r15
+    VFAIL_IF ae, vm_tokb2t
+    inc     ecx
+    cmp     ecx, 256
+    jb      .b2t_lp
+    ; tok_offsets[vocab+1]: in range and non-decreasing; the bytes blob holds offsets[vocab]
+    mov     r9, [r12 + rbx + TOKH_OFF_OFFSETS]
+    VREL    r9, rbx, vm_tokoffs
+    lea     r8, [r15*4 + 4]
+    VRANGE  r9, r8, vm_tokoffs
+    add     r9, r12
+    xor     ecx, ecx
+    xor     edx, edx                    ; previous offset
+.offs_lp:
+    mov     r10d, [r9 + rcx*4]
+    cmp     r10d, edx
+    VFAIL_IF b, vm_tokoffs
+    mov     edx, r10d
+    inc     rcx
+    cmp     rcx, r15
+    jbe     .offs_lp
+    mov     r10, [r12 + rbx + TOKH_OFF_BYTES]
+    VREL    r10, rbx, vm_tokoffs
+    mov     r8d, edx                    ; offsets[vocab] = blob length
+    VRANGE  r10, r8, vm_tokoffs
+    ; merge table: (mask+1) x 16 B, merged ids of used slots < vocab
+    mov     r9, [r12 + rbx + TOKH_OFF_HT]
+    VREL    r9, rbx, vm_tokht
+    mov     r8d, [r12 + HDR_HT_MASK]
+    inc     r8
+    shl     r8, 4
+    VRANGE  r9, r8, vm_tokht
+    add     r9, r12
+    add     r8, r9                      ; end
+.ht_lp:
+    cmp     r9, r8
+    jae     .ht_done
+    cmp     dword [r9 + 12], 0xFFFFFFFF ; empty slot
+    je      .ht_next
+    mov     eax, [r9 + 8]
+    cmp     rax, r15
+    VFAIL_IF ae, vm_tokht
+.ht_next:
+    add     r9, 16
+    jmp     .ht_lp
+.ht_done:
+
+    ; --- embedding: vocab rows of (dim + dim >> shift) bytes
+    mov     eax, [r12 + HDR_DIM]
+    mov     r8, rax
+    mov     ecx, r14d
+    shr     r8, cl
+    add     r8, rax                     ; row bytes
+    imul    r8, r15
+    mov     rbx, [r12 + HDR_OFF_EMBED]
+    test    rbx, 15
+    VFAIL_IF nz, vm_embed
+    VRANGE  rbx, r8, vm_embed
+
+    ; --- layers: stride >= the layout transformer_forward / gpu_init expect
+    mov     ecx, r14d
+    mov     eax, [r12 + HDR_DIM]
+    mov     r8, rax
+    shl     r8, 3                       ; in_norm + post_norm (f32)
+    mov     eax, [r12 + HDR_HEAD_DIM]
+    lea     r8, [r8 + rax*8]            ; + q_norm + k_norm
+    add     r8, 63
+    and     r8, -64                     ; start of q|k|v
+    mov     eax, [r12 + HDR_N_HEADS]
+    add     eax, [r12 + HDR_N_KV_HEADS]
+    add     eax, [r12 + HDR_N_KV_HEADS]
+    imul    eax, [r12 + HDR_HEAD_DIM]   ; q_dim + 2 kv_dim (< 2^32 by the limits above)
+    mov     r9d, [r12 + HDR_DIM]
+    mov     r10, r9
+    shr     r10, cl
+    add     r10, r9                     ; dim row bytes
+    imul    rax, r10
+    add     r8, rax
+    add     r8, 63
+    and     r8, -64                     ; o
+    mov     eax, [r12 + HDR_N_HEADS]
+    imul    eax, [r12 + HDR_HEAD_DIM]   ; q_dim
+    mov     r9, rax
+    shr     r9, cl
+    add     r9, rax                     ; q_dim row bytes
+    mov     eax, [r12 + HDR_DIM]
+    imul    rax, r9
+    add     r8, rax
+    add     r8, 63
+    and     r8, -64                     ; gate | up
+    mov     eax, [r12 + HDR_HIDDEN_DIM]
+    add     rax, rax
+    imul    rax, r10
+    add     r8, rax
+    add     r8, 63
+    and     r8, -64                     ; down
+    mov     eax, [r12 + HDR_HIDDEN_DIM]
+    mov     r9, rax
+    shr     r9, cl
+    add     r9, rax                     ; hidden row bytes
+    mov     eax, [r12 + HDR_DIM]
+    imul    rax, r9
+    add     r8, rax                     ; minimal layer size
+    mov     rax, [r12 + HDR_LAYER_STRIDE]
+    cmp     rax, r8
+    VFAIL_IF b, vm_layers
+    test    rax, 15
+    VFAIL_IF nz, vm_layers
+    mov     r8, [r12 + HDR_LAYER_STRIDE]
+    cmp     r8, r13
+    VFAIL_IF a, vm_layers               ; stride <= size < 2^40, so * n_layers fits
+    mov     eax, [r12 + HDR_N_LAYERS]
+    imul    r8, rax
+    mov     rbx, [r12 + HDR_OFF_LAYERS]
+    test    rbx, 15
+    VFAIL_IF nz, vm_layers
+    VRANGE  rbx, r8, vm_layers
+
+    ; --- final norm
+    mov     rbx, [r12 + HDR_OFF_FINAL_NORM]
+    test    rbx, 15
+    VFAIL_IF nz, vm_layers
+    mov     r8d, [r12 + HDR_DIM]
+    shl     r8, 2
+    VRANGE  rbx, r8, vm_layers
+
+    xor     eax, eax
+.out:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
     pop     rbx
     ret
 
@@ -1010,9 +1263,22 @@ gqa_attn_range:
 section .rodata
 align 4
 t_one: dd 1.0
+vm_small:  db "invalid .asmbin: file smaller than the header", 0
+vm_dims:   db "invalid .asmbin: model dimensions out of range", 0
+vm_heads:  db "invalid .asmbin: bad head counts (n_heads must be a multiple of n_kv_heads)", 0
+vm_vocab:  db "invalid .asmbin: bad vocab size or EOS ids", 0
+vm_flags:  db "unsupported .asmbin: needs tied embeddings and QK-norm (Qwen3 dense)", 0
+vm_size:   db "invalid .asmbin: header file size larger than the file (truncated?)", 0
+vm_tokhdr: db "invalid .asmbin: tokenizer header / merge-table size out of range", 0
+vm_tokb2t: db "invalid .asmbin: tokenizer byte map out of range", 0
+vm_tokoffs: db "invalid .asmbin: tokenizer string table out of range or not sorted", 0
+vm_tokht:  db "invalid .asmbin: tokenizer merge table out of range", 0
+vm_embed:  db "invalid .asmbin: embedding table out of range", 0
+vm_layers: db "invalid .asmbin: layer / final-norm section out of range", 0
 
 section .bss
 alignb 64
 g_ctx: resb CTX_SIZE
+g_model_err: resq 1                    ; reason string when model_init fails validation
 g_rope_factor: resd 1
 g_rope_orig:   resd 1

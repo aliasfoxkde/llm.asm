@@ -31,6 +31,7 @@ extern tp_shutdown
 extern tok_build_chat_prompt
 extern tok_write_stdout
 extern model_init
+extern g_model_err
 extern model_free
 extern transformer_forward
 %ifdef GPU
@@ -361,6 +362,18 @@ _start:
 .have_prompt:
     test    r12, r12
     jz      .err_prompt
+    ; prompt ids (--tokens or the chat template) index the embedding table: reject ids >= vocab
+    xor     ecx, ecx
+    mov     rdi, [rbp + CTX_BUF_PROMPT]
+.tokchk:
+    cmp     rcx, r12
+    jae     .tokchk_ok
+    mov     eax, [rdi + rcx*4]
+    cmp     rax, [rbp + CTX_VOCAB_SIZE]
+    jae     .err_tokid
+    inc     rcx
+    jmp     .tokchk
+.tokchk_ok:
     mov     rdi, r12
     call    run_tokens
     jmp     .shutdown
@@ -537,12 +550,28 @@ _start:
     mov     edi, 2
     lea     rsi, [rel msg_err_model]
     call    write_cstr
+    mov     rsi, [rel g_model_err]
+    test    rsi, rsi
+    jz      .err_model_exit
+    mov     edi, 2
+    call    write_cstr
+    mov     edi, 2
+    lea     rsi, [rel msg_nl_err]
+    call    write_cstr
+.err_model_exit:
     mov     edi, 2
     call    sys_exit_group
 
 .err_prompt:
     mov     edi, 2
     lea     rsi, [rel msg_err_prompt]
+    call    write_cstr
+    mov     edi, 3
+    call    sys_exit_group
+
+.err_tokid:
+    mov     edi, 2
+    lea     rsi, [rel msg_err_tokid]
     call    write_cstr
     mov     edi, 3
     call    sys_exit_group
@@ -1098,6 +1127,8 @@ msg_think_on:   db "[mode] think=1", 10, 0
 msg_think_off:  db "[mode] think=0", 10, 0
 msg_err_model:  db "error: failed to load .asmbin model", 10, 0
 msg_err_prompt: db "error: empty prompt", 10, 0
+msg_err_tokid:  db "error: prompt token id >= vocab size (model / tokenizer mismatch?)", 10, 0
+msg_nl_err:     db 10, 0
 msg_usage:
     db "asm-llm (pure x86-64 AVX2/FMA Qwen3-0.6B Q8_0, zero libc)", 10
     db "Usage: asm-llm -m <model.asmbin> [options]", 10

@@ -46,6 +46,7 @@
 %define HDR_FLAG_QK_NORM    2
 %define HDR_FLAG_FP16_SCALES 4
 
+%define HEADER_BYTES        128
 %define HDR_MAGIC           0
 %define HDR_VERSION         4
 %define HDR_DIM             8
