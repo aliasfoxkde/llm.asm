@@ -154,7 +154,7 @@ def main():
     ap.add_argument("--gguf", required=True)
     ap.add_argument("--tokenizer", required=True, help="HF tokenizer.json for the same model")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--max-seq-len", type=int, default=4096)
+    ap.add_argument("--max-seq-len", type=int, default=0, help="header context limit (default: the GGUF's context_length)")
     args = ap.parse_args()
 
     g = GGUF(args.gguf)
@@ -179,6 +179,7 @@ def main():
         "vocab_size": emb_shape[0],
         "rms_norm_eps": a("attention.layer_norm_rms_epsilon"),
         "rope_theta": a("rope.freq_base"),
+        "max_position_embeddings": g.meta.get(f"{arch}.context_length", 4096),
         **({"rope_scaling": {"rope_type": "yarn", "factor": a("rope.scaling.factor"),
                              "original_max_position_embeddings": a("rope.scaling.original_context_length")}}
            if g.meta.get(f"{arch}.rope.scaling.type") == "yarn" else {}),

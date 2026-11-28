@@ -102,7 +102,7 @@
 ; --- Limits ---
 %define MAX_THREADS         64
 %define WORKER_STACK_SIZE   65536
-%define MAX_PROMPT_TOKENS   8192
+%define MAX_PROMPT_TOKENS   32768               ; = the longest supported context
 %define MAX_GEN_TOKENS      8192
 
 ; --- generation stop reasons (g_stop_reason; serve.asm reason_tab order) ---

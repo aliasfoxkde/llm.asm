@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nasm
+        run: sudo apt-get update && sudo apt-get install -y nasm
+
+      - name: CPU builds (FAST_Q8=0 reference, FAST_Q8=1 default)
+        run: |
+          make inference FAST_Q8=0 && cp build/asm-llm build/asm-llm-ref
+          make inference FAST_Q8=1
+
+      - name: GPU build (link check against a stub libcuda; the runner has no GPU)
+        run: |
+          mkdir -p /tmp/cudastub
+          grep -oE '^extern cu[A-Za-z0-9_]+' shared/gpu.asm | awk '{print "void " $2 "(void) {}"}' > /tmp/cudastub/stub.c
+          gcc -shared -fPIC -Wl,-soname,libcuda.so.1 -o /tmp/cudastub/libcuda.so.1 /tmp/cudastub/stub.c
+          make gpu CUDA_LIBDIR=/tmp/cudastub
+          make gpu-kv16 CUDA_LIBDIR=/tmp/cudastub
+
+      - name: Generated PTX is up to date
+        run: python3 scripts/gen_t2_ptx.py | cmp - shared/kernels_t2.ptx.inc
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python dependencies
+        run: pip install numpy tokenizers
+
+      - name: Qwen3 tokenizer (for the tiny test models)
+        run: curl -sfL -o /tmp/tokenizer.json https://huggingface.co/Qwen/Qwen3-0.6B/resolve/main/tokenizer.json
+
+      - name: .asmbin loader fuzzing
+        run: python3 scripts/fuzz_asmbin.py --bin build/asm-llm --tokenizer /tmp/tokenizer.json --random 150
+
+      - name: Architecture variants vs the NumPy reference (CPU builds)
+        run: python3 scripts/test_arch.py --tokenizer /tmp/tokenizer.json --bins asm-llm-ref,asm-llm

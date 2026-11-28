@@ -47,33 +47,37 @@ def main():
     nll, nll_ref, kl, agree, cnt = [], [], [], 0, 0
     t0 = time.time()
     with tempfile.TemporaryDirectory(dir=a.tmpdir) as td:
-        dump = os.path.join(td, "logits.bin")
-
-        def run(binary, chunk):
+        def run(binary, chunk, dump):
             cmd = [binary, "-m", a.model, "--raw", "-n", "1", "-c", str(a.ctx + 8), "-t", str(a.threads),
                    "--tokens", ",".join(map(str, chunk)), "--dump-all-logits", dump]
             r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
             if r.returncode != 0:
                 sys.exit(f"{binary} failed:\n{r.stderr}")
-            lg = np.fromfile(dump, np.float32)
-            if lg.size % a.ctx:
-                sys.exit(f"{binary}: truncated logits dump ({lg.size * 4} bytes) - disk full?")
-            lg = lg.reshape(a.ctx, -1)[first:a.ctx - 1]
-            return log_softmax_rows(lg)
+            n = os.path.getsize(dump) // 4
+            if n % a.ctx:
+                sys.exit(f"{binary}: truncated logits dump ({n * 4} bytes) - disk full?")
+            return np.memmap(dump, np.float32, "r", shape=(a.ctx, n // a.ctx))
 
         for c in range(n_chunks):
             chunk = ids[c * a.ctx:(c + 1) * a.ctx]
-            tgt = np.array(chunk[first + 1:a.ctx])
-            rows = np.arange(len(tgt))
-            lp = run(a.bin, chunk)
-            nll.extend(-lp[rows, tgt])
-            cnt += len(tgt)
+            lg = run(a.bin, chunk, os.path.join(td, "a.bin"))
+            lr = run(a.ref_bin, chunk, os.path.join(td, "b.bin")) if a.ref_bin else None
+            # scored rows in slices: a long context's logits do not have to fit in RAM
+            for i in range(first, a.ctx - 1, 256):
+                j = min(i + 256, a.ctx - 1)
+                tgt = np.array(chunk[i + 1:j + 1])
+                rows = np.arange(len(tgt))
+                lp = log_softmax_rows(lg[i:j])
+                nll.extend(-lp[rows, tgt])
+                if lr is not None:
+                    lq = log_softmax_rows(lr[i:j])
+                    nll_ref.extend(-lq[rows, tgt])
+                    kl.extend((np.exp(lq) * (lq - lp)).sum(axis=1))
+                    agree += int((lq.argmax(axis=1) == lp.argmax(axis=1)).sum())
+                cnt += len(tgt)
+            del lg, lr
             msg = f"[{c + 1}]{math.exp(np.mean(nll)):.4f}"
             if a.ref_bin:
-                lr = run(a.ref_bin, chunk)
-                nll_ref.extend(-lr[rows, tgt])
-                kl.extend((np.exp(lr) * (lr - lp)).sum(axis=1))
-                agree += int((lr.argmax(axis=1) == lp.argmax(axis=1)).sum())
                 msg += f"/{math.exp(np.mean(nll_ref)):.4f}"
             print(msg, end=" ", flush=True)
     print()

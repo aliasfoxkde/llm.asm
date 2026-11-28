@@ -245,7 +245,9 @@ def build_tokenizer_blob(tok_json_path: str, vocab_size: int) -> bytes:
     return bytes(buf)
 
 
-def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_dtype: str = "fp16"):
+def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtype: str = "fp16"):
+    """max_seq_len: context limit stored in the header (0 = the model's max_position_embeddings);
+    the runtime -c option can only lower it."""
     t0 = time.time()
     use_fp16 = scale_dtype == "fp16"
     version = VERSION_V2 if use_fp16 else VERSION_V1
@@ -261,6 +263,8 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
     vocab_size = int(cfg["vocab_size"])
     rms_norm_eps = float(cfg["rms_norm_eps"])
     rope_theta = float(cfg["rope_theta"])
+    if not max_seq_len:
+        max_seq_len = int(cfg.get("max_position_embeddings") or 4096)
     rs = cfg.get("rope_scaling") or {}
     rs_type = rs.get("rope_type", rs.get("type"))
     if rs_type == "yarn":
@@ -429,7 +433,7 @@ def main():
     ap = argparse.ArgumentParser(description="Export Qwen3-0.6B safetensors to .asmbin Q8_0")
     ap.add_argument("--model-dir", default="models/qwen3-0.6b-bf16", help="Directory containing Qwen3-0.6B config.json, model.safetensors, tokenizer.json")
     ap.add_argument("--out", default="models/qwen3-0.6b-q8_0.asmbin", help="Output .asmbin path")
-    ap.add_argument("--max-seq-len", type=int, default=4096)
+    ap.add_argument("--max-seq-len", type=int, default=0, help="header context limit (default: the model's)")
     ap.add_argument("--scale-dtype", choices=["fp16", "fp32"], default="fp16", help="Per-block Q8_0 scale dtype (fp16 -> v2 compact, fp32 -> v1 legacy)")
     args = ap.parse_args()
     export_model(args.model_dir, args.out, args.max_seq_len, scale_dtype=args.scale_dtype)

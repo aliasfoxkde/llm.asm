@@ -88,6 +88,7 @@ _start:
     mov     qword [rel opt_dump_logits], 0
     mov     qword [rel opt_dump_all], 0
     mov     qword [rel opt_system], 0
+    mov     dword [rel opt_seq_prefill], 0
     mov     qword [rel g_dump_all_fd], -1
     mov     dword [rel opt_temp], 0     ; 0.0f = greedy argmax
     mov     eax, 0x3F733333             ; 0.95f
@@ -310,8 +311,17 @@ _start:
     lea     rsi, [rel flg_serve]
     call    str_eq
     test    eax, eax
-    jz      .chk_help
+    jz      .chk_seqpf
     mov     dword [rel opt_serve], 1
+    jmp     .arg_next
+
+.chk_seqpf:
+    mov     rdi, r14
+    lea     rsi, [rel flg_seqpf]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_help
+    mov     dword [rel opt_seq_prefill], 1
     jmp     .arg_next
 
 .chk_help:
@@ -655,6 +665,9 @@ run_tokens:
     cmp     r12, rax
     jbe     .prompt_len_ok
     mov     r12, rax
+    mov     edi, 2
+    lea     rsi, [rel msg_trunc]
+    call    write_cstr
 .prompt_len_ok:
 
     ; Print PROMPT_TOKENS if requested
@@ -689,6 +702,8 @@ run_tokens:
     ; so it keeps the per-token path (which doubles as the reference).
     cmp     qword [rel g_dump_all_fd], 0
     jge     .seq_prefill
+    cmp     dword [rel opt_seq_prefill], 0
+    jne     .seq_prefill
     test    r12, r12
     jz      .seq_prefill
     mov     rdi, [rbp + CTX_BUF_PROMPT]
@@ -1179,6 +1194,7 @@ flg_ptoks:      db "--print-tokens", 0
 flg_chat:       db "--chat", 0
 flg_system:     db "--system", 0
 flg_serve:      db "--serve", 0
+flg_seqpf:      db "--seq-prefill", 0
 flg_h:          db "-h", 0
 flg_help:       db "--help", 0
 
@@ -1215,6 +1231,7 @@ msg_err_model:  db "error: failed to load .asmbin model", 10, 0
 msg_err_prompt: db "error: empty prompt", 10, 0
 msg_err_tokid:  db "error: prompt token id >= vocab size (model / tokenizer mismatch?)", 10, 0
 msg_nl_err:     db 10, 0
+msg_trunc:      db "warning: prompt longer than the context (-c / model limit); truncated", 10, 0
 msg_usage:
     db "asm-llm (pure x86-64 AVX2/FMA Qwen3-0.6B Q8_0, zero libc)", 10
     db "Usage: asm-llm -m <model.asmbin> [options]", 10
@@ -1227,6 +1244,7 @@ msg_usage:
     db "  --think              Enable Qwen3 <think> reasoning mode", 10
     db "  --system <text>      System prompt (chat template only)", 10
     db "  --serve              Line-protocol engine for scripts/server.py (see serve.asm)", 10
+    db "  --seq-prefill        GPU: prefill token by token (reference for the batched path)", 10
     db "  --raw                Do not wrap prompt in Qwen3 chat template", 10
     db "  --tokens <csv>       Pass exact comma-separated token IDs", 10
     db "  --temp <float>       Temperature (0.0 = greedy, default: 0.0)", 10
@@ -1249,6 +1267,7 @@ opt_dump_all:     resq 1
 opt_system:       resq 1
 g_n_gen:          resq 1
 opt_serve:        resd 1
+opt_seq_prefill:  resd 1
 g_serve:          resd 1
 g_host_sample:    resd 1
 g_stop_reason:    resd 1

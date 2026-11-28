@@ -114,7 +114,7 @@ global gpu_prefill
 %define N_KERNELS   19
 
 %define N_KPARAMS   16
-%define RING_SLOTS  16384               ; pinned {tok,pos} slots, indexed by pos
+%define RING_SLOTS  32768               ; pinned {tok,pos} slots, indexed by pos (max context)
 %define CAPTURE_RELAXED 2
 %define PIPE_SLOTS  1024                ; {tok, tag} ring, 8B slots (device + pinned copy)
 %define PIPE_AHEAD  4                   ; decode steps queued ahead of the host
@@ -434,10 +434,23 @@ gpu_init:
     DALLOC  g_dxq, r12
     DALLOC  g_dxs, r12                  ; (only K/32*4 needed)
 
-    ; Batched-prefill buffers (ternary path only). Capacity: up to 256 tokens,
-    ; fewer for long contexts so the attention partials stay <= 64 MB.
+    ; Batched-prefill buffers (ternary path only). Capacity: 256 tokens; with
+    ; the split-K attention (KV16 builds, gqa not dividing 32) fewer for long
+    ; contexts so its partials stay <= 64 MB.
     cmp     dword [g_t2], 0
     je      .no_batch
+    mov     qword [g_pf_tq], 0
+%ifndef KV16
+    mov     eax, 32
+    xor     edx, edx
+    div     qword [g_gqa]
+    test    edx, edx
+    jnz     .pb_split
+    mov     [g_pf_tq], rax              ; flash-attention prefill: no partials needed
+    mov     eax, 256
+    jmp     .pb_lo
+.pb_split:
+%endif
     mov     rcx, [rbx + CTX_N_HEADS]
     imul    rcx, [g_nch]
     imul    rcx, 528                    ; partial bytes per token
@@ -472,24 +485,18 @@ gpu_init:
     imul    r12, [g_pb]
     DALLOC  g_dbxq, r12
     DALLOC  g_dbxs, r12
+    mov     r12d, 528                   ; (placeholder when flash attention is used)
+    cmp     qword [g_pf_tq], 0
+    jne     .pb_part
     mov     r12, [rbx + CTX_N_HEADS]
     imul    r12, [g_nch]
     imul    r12, 528
     imul    r12, [g_pb]
+.pb_part:
     DALLOC  g_dbpart, r12
     mov     r12, [g_pb]
     shl     r12, 3
     DALLOC  g_dbstate, r12
-    ; flash-attention prefill: f32 KV cache and gqa dividing 32
-    mov     qword [g_pf_tq], 0
-%ifndef KV16
-    mov     eax, 32
-    xor     edx, edx
-    div     qword [g_gqa]
-    test    edx, edx
-    jnz     .no_batch
-    mov     [g_pf_tq], rax
-%endif
 .no_batch:
 
     ; KV cache: [layer][kv_h][max_seq][head_dim], f32 (default) or f16 (-DKV16)
@@ -1842,6 +1849,33 @@ gpu_die:
     and     rsp, -16
     mov     r12d, eax
     mov     r13d, ecx
+    ; rc -1: the model / context does not fit the GPU build (steps 90..93)
+    cmp     r12d, -1
+    jne     .cuda
+    lea     rsi, [msg_shape90]
+    cmp     r13d, 90
+    je      .shape
+    lea     rsi, [msg_shape91]
+    cmp     r13d, 91
+    je      .shape
+    lea     rsi, [msg_shape92]
+    cmp     r13d, 92
+    je      .shape
+    lea     rsi, [msg_shape93]
+    cmp     r13d, 93
+    jne     .cuda
+.shape:
+    mov     edi, 2
+    call    write_cstr
+    mov     edi, 1
+    call    sys_exit_group
+.cuda:
+    cmp     r12d, 2                     ; CUDA_ERROR_OUT_OF_MEMORY
+    jne     .generic
+    mov     edi, 2
+    lea     rsi, [msg_oom]
+    call    write_cstr
+.generic:
     mov     edi, 2
     lea     rsi, [msg_err]
     call    write_cstr
@@ -1868,6 +1902,11 @@ section .rodata
 align 4
 f_one:      dd 1.0
 msg_err:    db "[asm-llm-gpu] CUDA error ", 0
+msg_shape90: db "[asm-llm-gpu] unsupported model: the GPU build needs an .asmbin v2 (fp16 scales)", 10, 0
+msg_shape91: db "[asm-llm-gpu] unsupported model: the GPU build needs head_dim 128 (use build/asm-llm on the CPU)", 10, 0
+msg_shape92: db "[asm-llm-gpu] unsupported model: the GPU build needs dim, q_dim and hidden_dim multiples of 512 (use build/asm-llm)", 10, 0
+msg_shape93: db "[asm-llm-gpu] context too long: the GPU build supports -c <= 32768", 10, 0
+msg_oom:    db "[asm-llm-gpu] out of GPU memory: lower -c (the KV cache is 4 B x 2 x layers x kv_dim per token; 2 B with make gpu-kv16)", 10, 0
 msg_step:   db " at step ", 0
 msg_nl:     db 10, 0
 msg_t2:     db "[asm-llm-gpu] ternary weights detected: using 2-bit kernels", 10, 0

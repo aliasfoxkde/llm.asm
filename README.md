@@ -99,6 +99,22 @@ make inference FAST_Q8=1
 
 Full step-by-step setup, model download, CLI flags, and benchmarks: **[01-qwen3-inference/README.md](01-qwen3-inference/README.md)**.
 
+### 1b. Run on an NVIDIA GPU, serve an OpenAI-compatible API (`make gpu`)
+
+Hand-written PTX kernels driven from NASM through the CUDA driver API (no CUDA toolkit needed),
+with a 2-bit path for ternary models: Ternary-Bonsai-1.7B decodes at ~345 tok/s on an RTX 5060
+Laptop GPU (llama.cpp: 286 tok/s on the same GPU and weights).
+
+```bash
+make gpu
+python3 scripts/gguf_q2_to_asmbin.py --gguf Ternary-Bonsai-1.7B-Q2_0.gguf --tokenizer tokenizer.json --out models/tb17.asmbin
+./build/asm-llm-gpu -m models/tb17.asmbin -p "Explain how a CPU cache works." -n 256
+python3 scripts/server.py --model models/tb17.asmbin --tokenizer tokenizer.json --port 8080   # /v1/chat/completions
+```
+
+Build, models, server features (streaming, tools, JSON mode, logprobs), benchmarks and tests:
+**[01-qwen3-inference/GPU.md](01-qwen3-inference/GPU.md)**.
+
 ### 2. Boot Bare-Metal Qwen3-0.6B OS in 24 KB (`02-baremetal-os/`)
 
 ```bash
@@ -151,10 +167,15 @@ llm.asm/
 │   ├── matmul.asm                 # FAST_Q8=1 INT8xINT8 AVX2+F16C & FAST_Q8=0 Q8_0xFP32 matmul, dequant, dot, saxpy
 │   ├── threads.asm                # Zero-libc Linux clone() + hybrid spin/futex thread pool (matmul + GQA attn)
 │   ├── tokenizer.asm              # Fibonacci-hashed BPE encoder, UTF-8 decoder, Qwen3 chat template
-│   └── transformer.asm            # Full 28-layer Qwen3 forward pass (v1/v2 auto-detect, contiguous KV, parallel GQA)
+│   ├── transformer.asm            # Full 28-layer Qwen3 forward pass (v1/v2 auto-detect, contiguous KV, parallel GQA)
+│   ├── gpu.asm                    # GPU backend: CUDA driver API host, graphs, batched prefill (make gpu)
+│   ├── kernels.ptx                # Hand-written PTX kernels
+│   └── kernels_t2.ptx.inc         # Generated PTX: 2-bit/int8 matvec, tensor-core matmul, attention
 ├── 01-qwen3-inference/            # Phase 1: 14 KB static Linux ELF inference engine + --chat (1,251 lines)
 │   ├── README.md
+│   ├── GPU.md                     # GPU backend + OpenAI-compatible server
 │   ├── main.asm
+│   ├── serve.asm                  # --serve engine for scripts/server.py
 │   └── test_math.asm
 ├── 02-baremetal-os/               # Phase 2: 24 KB bare-metal bootable LLM OS (4,167 lines)
 │   ├── README.md
@@ -185,7 +206,15 @@ llm.asm/
 │   ├── dashboard/                 # Live FastAPI training & verifier telemetry dashboard
 │   └── scripts/                   # Initramfs/ISO builders, QEMU/VNC demos, GGUF/.r1m packers
 └── scripts/
-    ├── export_weights.py          # Offline HuggingFace Qwen3-0.6B -> .asmbin (Q8_0) converter
+    ├── export_weights.py          # Offline HuggingFace checkpoint -> .asmbin (Q8_0) converter
+    ├── gguf_q2_to_asmbin.py       # Ternary GGUF (Q2_0 / PQ2_0) -> .asmbin
+    ├── server.py                  # OpenAI-compatible HTTP server over asm-llm(-gpu) --serve engines
+    ├── gen_t2_ptx.py              # Generates shared/kernels_t2.ptx.inc
+    ├── test_ptx.py                # GPU kernel unit tests (libcuda via ctypes)
+    ├── test_arch.py               # Architecture-variant tests vs the NumPy reference
+    ├── regress.py                 # End-to-end regression suite (tests/golden.json)
+    ├── fuzz_asmbin.py             # Corrupted-model loader fuzzing
+    ├── ppl_eval.py                # llama-perplexity-compatible PPL / KL evaluation
     ├── mkiso.sh                   # Bootable BIOS+UEFI hybrid GRUB Multiboot 1 ISO builder
     ├── test_math.py               # Automated SIMD & math kernel unit test driver
     ├── verify_ref.py              # Independent NumPy Q8_0 + PyTorch FP32 parity harness
@@ -204,6 +233,7 @@ llm.asm/
   ```
 - **Phase 1 & 3 runtime:** Any Linux x86-64 kernel. Zero shared libraries (`readelf -d` reports no dynamic section).
 - **Phase 2 runtime (optional):** `qemu-system-x86_64` with KVM, or any x86-64 hypervisor/bare-metal machine (Proxmox VE, VirtualBox, real hardware). Building bootable ISOs uses `grub-mkrescue` (`grub-pc-bin`, `grub-efi-amd64-bin`, `mtools`, `xorriso`).
+- **GPU build (optional):** an NVIDIA GPU (compute capability >= 8.0) and its driver (`libcuda.so.1`); no CUDA toolkit. See [GPU.md](01-qwen3-inference/GPU.md).
 - **Offline tooling (optional):** `python3` + `numpy` only for one-time `Qwen3-0.6B` `.asmbin` export and reference verification (`torch` + `transformers` only if running PyTorch parity checks).
 
 ---

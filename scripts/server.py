@@ -2,7 +2,7 @@
 """
 OpenAI-compatible HTTP server for llm.asm (Qwen3 models).
 
-  python3 scripts/server.py --model models/tb17-q8_0-yarn.asmbin \
+  python3 scripts/server.py --model models/tb17-q8_0-yarn.asmbin (or a ternary .gguf, converted once) \
       --tokenizer models/tb17-q2/tokenizer.json [--engines 2] [--port 8080] [--api-key KEY]
 
 Endpoints: GET /health, GET /v1/models, POST /v1/chat/completions, POST /v1/completions.
@@ -776,9 +776,21 @@ def make_handler(app):
     return H
 
 
+def ensure_asmbin(gguf, tokenizer):
+    """A ternary GGUF (Q2_0 / PQ2_0) is converted once to <name>.asmbin next to it (or reused)."""
+    out = os.path.splitext(gguf)[0] + ".asmbin"
+    if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(gguf):
+        return out
+    print(f"[server] converting {gguf} -> {out} (once)", file=sys.stderr, flush=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "gguf_q2_to_asmbin.py"), "--gguf", gguf,
+                    "--tokenizer", tokenizer, "--out", out + ".tmp"], check=True, stdout=subprocess.DEVNULL)
+    os.replace(out + ".tmp", out)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", required=True, help=".asmbin model")
+    ap.add_argument("--model", required=True, help=".asmbin model, or a ternary .gguf (converted once)")
     ap.add_argument("--tokenizer", required=True, help="HF tokenizer.json of the same model")
     ap.add_argument("--bin", default=os.path.join(ROOT, "build", "asm-llm-gpu"))
     ap.add_argument("--host", default="127.0.0.1")
@@ -793,6 +805,8 @@ def main():
     ap.add_argument("--threads", type=int, default=os.cpu_count(), help="CPU threads per engine (CPU build)")
     ap.add_argument("--bin-cpu", action="store_true", help="use build/asm-llm (CPU) instead of the GPU engine")
     a = ap.parse_args()
+    if a.model.endswith(".gguf"):
+        a.model = ensure_asmbin(a.model, a.tokenizer)
     if a.bin_cpu:
         a.bin = os.path.join(ROOT, "build", "asm-llm")
     app = App(a)
