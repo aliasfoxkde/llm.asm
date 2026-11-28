@@ -221,6 +221,17 @@ model_init:
     mov     rax, [r15 + HDR_OFF_EMBED]
     add     rax, r15
     mov     [rbx + CTX_EMB_PTR], rax
+    mov     ecx, [r15 + HDR_FLAGS]
+    test    ecx, HDR_FLAG_TIED_EMB
+    jnz     .lm_tied
+    mov     rax, [r15 + HDR_OFF_LM_HEAD]
+    add     rax, r15
+.lm_tied:
+    mov     [rbx + CTX_LM_HEAD_PTR], rax
+    xor     eax, eax
+    test    ecx, HDR_FLAG_QK_NORM
+    setnz   al
+    mov     [rbx + CTX_QK_NORM], eax
     mov     rax, [r15 + HDR_OFF_LAYERS]
     add     rax, r15
     mov     [rbx + CTX_LAYERS_PTR], rax
@@ -490,10 +501,6 @@ validate_asmbin:
     lea     ecx, [eax + 1]
     test    eax, ecx
     VFAIL_IF nz, vm_tokhdr                 ; mask + 1 must be a power of two
-    mov     eax, [r12 + HDR_FLAGS]
-    and     eax, HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM
-    cmp     eax, HDR_FLAG_TIED_EMB | HDR_FLAG_QK_NORM
-    VFAIL_IF ne, vm_flags
     mov     rax, [r12 + HDR_FILE_SIZE]
     cmp     rax, r13
     VFAIL_IF a, vm_size
@@ -570,6 +577,13 @@ validate_asmbin:
     test    rbx, 15
     VFAIL_IF nz, vm_embed
     VRANGE  rbx, r8, vm_embed
+    test    dword [r12 + HDR_FLAGS], HDR_FLAG_TIED_EMB
+    jnz     .head_ok
+    mov     rbx, [r12 + HDR_OFF_LM_HEAD]   ; untied LM head: same row size
+    test    rbx, 15
+    VFAIL_IF nz, vm_head
+    VRANGE  rbx, r8, vm_head
+.head_ok:
 
     ; --- layers: stride >= the layout transformer_forward / gpu_init expect
     mov     ecx, r14d
@@ -812,6 +826,8 @@ transformer_forward:
     call    tp_matmul_q8_0
 
     ; --- 3c. Qwen3 QK-Norm (RMSNorm per head over head_dim, in-place) ---
+    cmp     dword [rbx + CTX_QK_NORM], 0
+    je      .qk_done
     mov     r12, [rbx + CTX_BUF_Q]
     mov     r13, [rbx + CTX_N_HEADS]
     mov     r14, [rbx + CTX_HEAD_DIM]
@@ -839,6 +855,7 @@ transformer_forward:
     add     r12, r14
     dec     r13
     jnz     .knorm_lp
+.qk_done:
 
     ; --- 3d. Split-half RoPE on Q and K ---
     mov     rdi, [rbx + CTX_BUF_Q]
@@ -1101,7 +1118,7 @@ transformer_forward:
     vmovss  xmm0, [rbx + CTX_RMS_EPS]
     call    rmsnorm_avx2
 
-    mov     rdi, [rbx + CTX_EMB_PTR]    ; tied embeddings!
+    mov     rdi, [rbx + CTX_LM_HEAD_PTR] ; = embeddings when tied
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rbx + CTX_BUF_LOGITS]
     mov     rcx, [rbx + CTX_VOCAB_SIZE]
@@ -1267,7 +1284,7 @@ vm_small:  db "invalid .asmbin: file smaller than the header", 0
 vm_dims:   db "invalid .asmbin: model dimensions out of range", 0
 vm_heads:  db "invalid .asmbin: bad head counts (n_heads must be a multiple of n_kv_heads)", 0
 vm_vocab:  db "invalid .asmbin: bad vocab size or EOS ids", 0
-vm_flags:  db "unsupported .asmbin: needs tied embeddings and QK-norm (Qwen3 dense)", 0
+vm_head:   db "invalid .asmbin: LM head out of range", 0
 vm_size:   db "invalid .asmbin: header file size larger than the file (truncated?)", 0
 vm_tokhdr: db "invalid .asmbin: tokenizer header / merge-table size out of range", 0
 vm_tokb2t: db "invalid .asmbin: tokenizer byte map out of range", 0

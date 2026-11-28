@@ -71,6 +71,7 @@
 %define HDR_FILE_SIZE       104
 %define HDR_ROPE_FACTOR     112         ; f32 YaRN factor (0 = plain RoPE; older files)
 %define HDR_ROPE_ORIG_CTX   116         ; u32 YaRN original_max_position_embeddings
+%define HDR_OFF_LM_HEAD     120         ; u64 untied LM head (vocab Q8 rows), when !TIED_EMB
 
 ; --- Tokenizer Section Header Offsets (relative to base + off_tokenizer) ---
 %define TOKH_OFF_B2T        0
@@ -164,4 +165,6 @@
 %define CTX_BUF_PROBS       360
 %define CTX_FP16_SCALES     368         ; uint32: 0 = v1 fp32 scales, 1 = v2 fp16 scales
 %define CTX_SCALE_SHIFT     372         ; uint32: 3 = fp32 (K>>3), 4 = fp16 (K>>4)
-%define CTX_SIZE            384
+%define CTX_QK_NORM         376         ; uint32: 1 = per-head RMSNorm of q and k (Qwen3)
+%define CTX_LM_HEAD_PTR     384         ; LM head rows (= CTX_EMB_PTR when tied)
+%define CTX_SIZE            392

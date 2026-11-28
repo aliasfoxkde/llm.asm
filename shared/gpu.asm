@@ -358,6 +358,8 @@ gpu_init:
     mov     rax, [g_dw]
     sub     rax, [rbx + CTX_EMB_PTR]
     mov     [g_delta], rax              ; device = host + delta
+    add     rax, [rbx + CTX_LM_HEAD_PTR]
+    mov     [g_dlmh], rax               ; Q8 LM head on the device
 
     ; --- Compact norm buffer: per layer [in | q_norm | k_norm | post], then final ---
     mov     rax, [g_norm_bytes]
@@ -764,7 +766,7 @@ gpu_prefill:
     mov     eax, [rbx + CTX_RMS_EPS]
     KP      5, rax
     LAUNCH  K_RMSQ, 1, 256
-    mov     rdi, [g_temb]
+    mov     rdi, [g_thead]
     mov     rsi, [g_dlogits]
     mov     rdx, [rbx + CTX_VOCAB_SIZE]
     mov     rcx, [rbx + CTX_DIM]
@@ -882,6 +884,8 @@ enq_prefill_batch:
     KPM     11, [rbx + CTX_MAX_SEQ]
     mov     eax, [g_kv16]
     KP      12, rax
+    mov     eax, [rbx + CTX_QK_NORM]
+    KP      13, rax
     mov     rax, [rbx + CTX_N_HEADS]
     add     rax, [rbx + CTX_N_KV_HEADS]
     mov     rcx, [rbx + CTX_HEAD_DIM]
@@ -1284,7 +1288,7 @@ gpu_enqueue:
     mov     eax, [rbx + CTX_RMS_EPS]
     KP      5, rax
     LAUNCH  K_RMSQ, 1, 256
-    mov     rdi, [g_temb]
+    mov     rdi, [g_thead]
     mov     rsi, [g_dlogits]
     mov     rdx, [rbx + CTX_VOCAB_SIZE]
     mov     rcx, [rbx + CTX_DIM]
@@ -1300,7 +1304,7 @@ gpu_enqueue:
     mov     eax, [rbx + CTX_RMS_EPS]
     KP      4, rax
     LAUNCH  K_RMSNORM, 1, 256
-    mov     rdi, [g_dw]                 ; tied LM head = embedding table
+    mov     rdi, [g_dlmh]               ; LM head (= embedding table when tied)
     mov     rsi, [g_dxb]
     mov     rdx, [g_dlogits]
     mov     rcx, [rbx + CTX_VOCAB_SIZE]
@@ -1366,6 +1370,8 @@ enq_attention:
     KPM     11, [rbx + CTX_MAX_SEQ]
     mov     eax, [g_kv16]
     KP      12, rax
+    mov     eax, [rbx + CTX_QK_NORM]
+    KP      13, rax
     mov     rax, [rbx + CTX_N_HEADS]
     add     rax, [rbx + CTX_N_KV_HEADS]
     mov     rcx, [rbx + CTX_HEAD_DIM]
@@ -1686,6 +1692,11 @@ gpu_try_ternary:
     mov     rcx, [rbx + CTX_VOCAB_SIZE]
     imul    rcx, r12
     add     rax, rcx
+    mov     rdx, [rbx + CTX_LM_HEAD_PTR]
+    cmp     rdx, [rbx + CTX_EMB_PTR]
+    je      .tot_ok
+    add     rax, rcx                    ; + untied LM head
+.tot_ok:
     mov     r15, rax                    ; total bytes
 
     lea     rdi, [g_dt]
@@ -1696,6 +1707,15 @@ gpu_try_ternary:
     mov     rax, [g_dt]
     add     rax, [g_temb_off]
     mov     [g_temb], rax
+    mov     [g_thead], rax
+    mov     rdx, [rbx + CTX_LM_HEAD_PTR]
+    cmp     rdx, [rbx + CTX_EMB_PTR]
+    je      .head_set
+    mov     rcx, [rbx + CTX_VOCAB_SIZE]
+    imul    rcx, r12
+    add     rax, rcx
+    mov     [g_thead], rax              ; untied head right after the embedding
+.head_set:
 
     lea     rdi, [g_dflag]
     mov     esi, 4
@@ -1755,6 +1775,15 @@ gpu_try_ternary:
     mov     rdx, [rbx + CTX_VOCAB_SIZE]
     mov     rcx, [rbx + CTX_DIM]
     call    t2_repack
+    mov     rax, [g_thead]
+    cmp     rax, [g_temb]
+    je      .rp_done
+    mov     rdi, [g_dlmh]
+    mov     rsi, [g_thead]
+    mov     rdx, [rbx + CTX_VOCAB_SIZE]
+    mov     rcx, [rbx + CTX_DIM]
+    call    t2_repack
+.rp_done:
 
     ; read back the "not ternary" flag (stream sync, then blocking copy)
     mov     rdi, [g_stream]
@@ -1948,6 +1977,8 @@ g_tl_cur:   resq 1
 g_toff_o:   resq 1
 g_toff_gu:  resq 1
 g_toff_down: resq 1
+g_thead:    resq 1                      ; ternary LM head (= g_temb when tied)
+g_dlmh:     resq 1                      ; Q8 LM head on the device (= g_dw when tied)
 g_pb:       resq 1                      ; prefill batch capacity (tokens)
 g_bn:       resq 1                      ; tokens in the current prefill batch
 g_dbx:      resq 1                      ; [pb][dim] residual stream

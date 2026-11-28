@@ -153,7 +153,7 @@ def main():
     kc0 = np.zeros((nkv, maxseq, hd), np.float32)
     dkc, dvc = g.up(kc0), g.up(kc0)
     dstate = g.up(np.array([0, pos], np.uint32))
-    g.launch("qk_rope", nh + nkv, half, P(dqkv), P(dqn), P(dkn), P(dcs), P(dstate), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, 0)
+    g.launch("qk_rope", nh + nkv, half, P(dqkv), P(dqn), P(dkn), P(dcs), P(dstate), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, 0, 1)
     heads = qkv[: (nh + nkv) * hd].reshape(nh + nkv, hd)
     normed = np.concatenate([rms(heads[:nh], qn, 1e-6), rms(heads[nh:], kn, 1e-6)])
     a, b = normed[:, :half], normed[:, half:]
@@ -167,9 +167,15 @@ def main():
     dqkv = g.up(qkv)
     kc16 = np.zeros((nkv, maxseq, hd), np.float16)
     dkc, dvc = g.up(kc16), g.up(kc16)
-    g.launch("qk_rope", nh + nkv, half, P(dqkv), P(dqn), P(dkn), P(dcs), P(dstate), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, 1)
+    g.launch("qk_rope", nh + nkv, half, P(dqkv), P(dqn), P(dkn), P(dcs), P(dstate), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, 1, 1)
     ok &= report("kcache16", g.down(dkc, kc16.shape, np.float16)[:, pos].astype(np.float32), rot[nh:].astype(np.float16).astype(np.float32), 1e-7)
     ok &= report("vcache16", g.down(dvc, kc16.shape, np.float16)[:, pos].astype(np.float32), qkv[(nh + nkv) * hd:].reshape(nkv, hd).astype(np.float16).astype(np.float32), 1e-7)
+    # qk_norm = 0 (Llama-style): rotation only
+    dqkv, dkc, dvc = g.up(qkv), g.up(kc0), g.up(kc0)
+    g.launch("qk_rope", nh + nkv, half, P(dqkv), P(dqn), P(dkn), P(dcs), P(dstate), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, 0, 0)
+    a, b = heads[:, :half], heads[:, half:]
+    rot0 = np.concatenate([a * c - b * s, b * c + a * s], axis=1)
+    ok &= report("qk_rope_nonorm", g.down(dqkv, qkv.shape)[: (nh + nkv) * hd].reshape(nh + nkv, hd), rot0, 1e-6)
 
     # silu_mul
     n = 6144
@@ -410,12 +416,12 @@ def main():
             dqo, dso = g.alloc(N * nh * hd), g.alloc(N * nh * hd // 8)
             aname = "attn_part_g16" if kv16 else "attn_part_g"
             if batched:
-                g.launch("qk_rope", (nh + nkv, N), hd // 2, P(dqkv), P(dqn), P(dkn), P(dcs), P(dst), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16)
+                g.launch("qk_rope", (nh + nkv, N), hd // 2, P(dqkv), P(dqn), P(dkn), P(dcs), P(dst), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16, 1)
                 g.launch(aname, (nkv * nch, N), 128, P(dqkv), P(dkc), P(dvc), P(dpart), P(dst), maxseq, gqa, float(1 / np.sqrt(hd)), nch)
                 g.launch("attn_combine_q", (nh, N), 128, P(dpart), P(dqo), P(dso), P(dst), nch)
             else:
                 for i in range(N):  # all K/V first (batched order), then attention per token
-                    g.launch("qk_rope", nh + nkv, hd // 2, P(dqkv + i * mq * 4), P(dqn), P(dkn), P(dcs), P(dst + 8 * i), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16)
+                    g.launch("qk_rope", nh + nkv, hd // 2, P(dqkv + i * mq * 4), P(dqn), P(dkn), P(dcs), P(dst + 8 * i), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16, 1)
                 for i in range(N):
                     g.launch(aname, nkv * nch, 128, P(dqkv + i * mq * 4), P(dkc), P(dvc), P(dpart), P(dst + 8 * i), maxseq, gqa, float(1 / np.sqrt(hd)), nch)
                     g.launch("attn_combine_q", nh, 128, P(dpart), P(dqo + i * nh * hd), P(dso + i * nh * hd // 8), P(dst + 8 * i), nch)

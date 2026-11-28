@@ -361,6 +361,21 @@ def render_chat(messages, tools, enable_thinking):
     return s
 
 
+def render_plain(messages, style):
+    """ChatML (SmolLM2, many fine-tunes) or Llama-3 template; no tools / thinking."""
+    s = "<|begin_of_text|>" if style == "llama3" else ""
+    for m in messages:
+        role = "system" if m.get("role") == "developer" else m.get("role")
+        if role not in ("system", "user", "assistant"):
+            raise ValueError(f"role {role!r} needs the qwen3 chat template")
+        c = content_text(m.get("content"))
+        if style == "llama3":
+            s += f"<|start_header_id|>{role}<|end_header_id|>\n\n{c}<|eot_id|>"
+        else:
+            s += f"<|im_start|>{role}\n{c}<|im_end|>\n"
+    return s + ("<|start_header_id|>assistant<|end_header_id|>\n\n" if style == "llama3" else "<|im_start|>assistant\n")
+
+
 def parse_tool_calls(text):
     calls = []
     for m in TOOL_CALL_RE.finditer(text):
@@ -379,13 +394,14 @@ def parse_tool_calls(text):
 class App:
     def __init__(self, a):
         self.tok = Tokenizer.from_file(a.tokenizer)
-        cmd = [a.bin, "-m", a.model, "--serve", "-c", str(a.ctx)]
+        cmd = [a.bin, "-m", a.model, "--serve", "-c", str(a.ctx), "-t", str(a.threads)]
         self.pool = Pool(a.engines, cmd)
         self.model_name = a.model_name or os.path.splitext(os.path.basename(a.model))[0]
         self.api_key = a.api_key
         self.max_seq = self.pool.engines[0].max_seq
         self.default_max = a.default_max_tokens
-        self.eos_ids = {self.tok.token_to_id("<|im_end|>"), self.tok.token_to_id("<|endoftext|>")}
+        self.template = a.chat_template
+        self.eos_ids = {self.tok.token_to_id(t) for t in ("<|im_end|>", "<|endoftext|>", "<|eot_id|>", "<|end_of_text|>")} - {None}
         # constrained-JSON fallback: single-character tokens, structure first (always makes progress)
         chars = '{}[]":,0" ' + "123456789-.eE+nulltrfase" + "".join(chr(c) for c in range(0x20, 0x7F))
         self.json_fallback = []
@@ -408,7 +424,7 @@ class App:
         import math, random
         rng = random.Random(seed)
         st = {"json": JsonPrefix()}
-        eos = self.tok.token_to_id("<|im_end|>")
+        eos = self.tok.token_to_id("<|eot_id|>" if self.template == "llama3" else "<|im_end|>")
 
         def fits(tid):
             t = self.tok_text(tid)
@@ -612,6 +628,10 @@ def make_handler(app):
                 name = choice.get("function", {}).get("name")
                 tools = [t for t in tools if t.get("function", {}).get("name") == name]
             thinking = bool((p.get("chat_template_kwargs") or {}).get("enable_thinking", False))
+            if app.template != "qwen3":
+                if tools:
+                    raise ValueError("tools need the qwen3 chat template")
+                thinking = False
             rf = (p.get("response_format") or {}).get("type", "text")
             if rf in ("json_object", "json_schema"):
                 if tools:
@@ -627,7 +647,10 @@ def make_handler(app):
                     msgs = [{**msgs[0], "content": content_text(msgs[0].get("content")) + "\n\n" + hint}] + msgs[1:]
                 else:
                     msgs = [{"role": "system", "content": hint}] + msgs
-            prompt = render_chat(msgs, [t.get("function", t) if t.get("type") == "function" else t for t in tools], thinking)
+            if app.template == "qwen3":
+                prompt = render_chat(msgs, [t.get("function", t) if t.get("type") == "function" else t for t in tools], thinking)
+            else:
+                prompt = render_plain(msgs, app.template)
             if tools and choice == "required":
                 prompt += "<tool_call>\n"
             ids = app.tok.encode(prompt, add_special_tokens=False).ids
@@ -765,7 +788,13 @@ def main():
     ap.add_argument("--default-max-tokens", type=int, default=1024)
     ap.add_argument("--model-name", help="name reported by /v1/models (default: file name)")
     ap.add_argument("--api-key", default=os.environ.get("LLMASM_API_KEY"))
+    ap.add_argument("--chat-template", choices=("qwen3", "chatml", "llama3"), default="qwen3",
+                    help="qwen3: tools + thinking; chatml / llama3: plain chat")
+    ap.add_argument("--threads", type=int, default=os.cpu_count(), help="CPU threads per engine (CPU build)")
+    ap.add_argument("--bin-cpu", action="store_true", help="use build/asm-llm (CPU) instead of the GPU engine")
     a = ap.parse_args()
+    if a.bin_cpu:
+        a.bin = os.path.join(ROOT, "build", "asm-llm")
     app = App(a)
     srv = ThreadingHTTPServer((a.host, a.port), make_handler(app))
     print(f"[server] {app.model_name}: {a.engines} engine(s), ctx {app.max_seq}, http://{a.host}:{a.port}/v1",

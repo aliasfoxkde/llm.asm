@@ -299,7 +299,7 @@ MV_STORE:
 }
 
 // ----------------------------------------------------------------------------
-// qk_rope(qkv, qnorm_w, knorm_w, cs_table, state, nh, nkv, hd, eps, kcache_l, vcache_l, max_seq, kv16)
+// qk_rope(qkv, qnorm_w, knorm_w, cs_table, state, nh, nkv, hd, eps, kcache_l, vcache_l, max_seq, kv16, qk_norm)
 // grid = (nh + nkv heads, ntok), block = hd/2 threads (<= 1024, multiple of 32).
 // Head h in [0,nh) is a Q head, [nh, nh+nkv) a K head (Q|K|V contiguous in qkv).
 // cs_table[pos] = [cos(half) | sin(half)]. Cache layout: [kv_h][max_seq][hd],
@@ -309,7 +309,7 @@ MV_STORE:
     .param .u64 pQKV, .param .u64 pQN, .param .u64 pKN, .param .u64 pCS,
     .param .u64 pState, .param .u32 pNH, .param .u32 pNKV, .param .u32 pHD,
     .param .f32 pEps, .param .u64 pKC, .param .u64 pVC, .param .u32 pMaxSeq,
-    .param .u32 pKv16)
+    .param .u32 pKv16, .param .u32 pQkNorm)
 {
     .reg .pred  %p;
     .reg .b32   %r<24>;
@@ -400,6 +400,11 @@ QR_RED_END:
     ld.global.nc.f32 %f8, [%rd12];
     add.u64         %rd12, %rd12, %rd4;
     ld.global.nc.f32 %f9, [%rd12];
+    ld.param.u32    %r20, [pQkNorm];            // 0: no QK-norm (Llama-style)
+    setp.eq.u32     %p, %r20, 0;
+    selp.f32        %f7, 0f3F800000, %f7, %p;
+    selp.f32        %f8, 0f3F800000, %f8, %p;
+    selp.f32        %f9, 0f3F800000, %f9, %p;
     mul.f32         %f1, %f1, %f7;
     mul.f32         %f1, %f1, %f8;              // a'
     mul.f32         %f2, %f2, %f7;

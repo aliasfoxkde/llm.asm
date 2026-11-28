@@ -32,7 +32,7 @@ class AsmBinModel:
         self._mm = mmap.mmap(self._f.fileno(), 0, access=mmap.ACCESS_READ)
         self.buf = memoryview(self._mm)
 
-        hdr = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQ", self.buf, 0)
+        hdr = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQfIQ", self.buf, 0)
         assert hdr[0] == b"ASML", f"Bad magic: {hdr[0]}"
         assert hdr[1] in (1, 2), f"Bad version: {hdr[1]}"
         (
@@ -58,7 +58,12 @@ class AsmBinModel:
             self.layer_stride,
             self.off_final_norm,
             self.file_size,
+            self.rope_factor,
+            self.rope_orig_ctx,
+            self.off_lm_head,
         ) = hdr
+        self.tied = bool(self.flags & 1)
+        self.qk_norm = bool(self.flags & 2)
 
         self.fp16_scales = bool(self.flags & 4) or (self.version >= 2)
         self.scale_bytes = 2 if self.fp16_scales else 4
@@ -106,6 +111,10 @@ class AsmBinModel:
 
     def _load_weights(self):
         self.emb_q, self.emb_s = self._view_q8_0(self.off_embed, self.vocab_size, self.dim)
+        if self.tied:
+            self.head_q, self.head_s = self.emb_q, self.emb_s
+        else:
+            self.head_q, self.head_s = self._view_q8_0(self.off_lm_head, self.vocab_size, self.dim)
         self.final_norm = np.frombuffer(self.buf, dtype="<f4", count=self.dim, offset=self.off_final_norm)
         self.layers = []
         for l in range(self.n_layers):
@@ -222,10 +231,10 @@ class AsmBinModel:
         ).reshape(-1)
 
         half = self.head_dim // 2
-        freqs = 1.0 / (self.rope_theta ** (np.arange(0, self.head_dim, 2, dtype=np.float64) / self.head_dim))
+        freqs, mscale = self.rope_freqs()
         angles = pos * freqs
-        cos_v = np.cos(angles).astype(np.float32)[None, :]
-        sin_v = np.sin(angles).astype(np.float32)[None, :]
+        cos_v = (np.cos(angles) * mscale).astype(np.float32)[None, :]
+        sin_v = (np.sin(angles) * mscale).astype(np.float32)[None, :]
         scale = np.float32(1.0 / math.sqrt(self.head_dim))
         gqa_group = self.n_heads // self.n_kv_heads
 
@@ -236,9 +245,10 @@ class AsmBinModel:
             k = self.matvec_q8_f32(*L["k_proj"], h).reshape(self.n_kv_heads, self.head_dim)
             v = self.matvec_q8_f32(*L["v_proj"], h).reshape(self.n_kv_heads, self.head_dim)
 
-            # QK-Norm per head
-            q = self.rmsnorm(q, L["q_norm"], self.rms_norm_eps)
-            k = self.rmsnorm(k, L["k_norm"], self.rms_norm_eps)
+            # QK-Norm per head (Qwen3; absent in Llama-style models)
+            if self.qk_norm:
+                q = self.rmsnorm(q, L["q_norm"], self.rms_norm_eps)
+                k = self.rmsnorm(k, L["k_norm"], self.rms_norm_eps)
 
             # Split-half RoPE
             q1, q2 = q[:, :half], q[:, half:]
@@ -271,7 +281,21 @@ class AsmBinModel:
         if not compute_logits:
             return None
         x = self.rmsnorm(x, self.final_norm, self.rms_norm_eps)
-        return self.matvec_q8_f32(self.emb_q, self.emb_s, x)
+        return self.matvec_q8_f32(self.head_q, self.head_s, x)
+
+    def rope_freqs(self):
+        """inv_freq and cos/sin scale; YaRN as in HF transformers (beta_fast 32, beta_slow 1)."""
+        d = self.head_dim
+        inv = 1.0 / (self.rope_theta ** (np.arange(0, d, 2, dtype=np.float64) / d))
+        if not (self.rope_factor > 1.0 and self.rope_orig_ctx):
+            return inv, 1.0
+        f, orig, base = float(self.rope_factor), self.rope_orig_ctx, float(self.rope_theta)
+        corr = lambda n: d * math.log(orig / (n * 2 * math.pi)) / (2 * math.log(base))  # noqa: E731
+        low, high = max(math.floor(corr(32)), 0), min(math.ceil(corr(1)), d - 1)
+        if low == high:
+            high += 0.001
+        ramp = np.clip((np.arange(d // 2) - low) / (high - low), 0, 1)
+        return inv * ((1 - ramp) + ramp / f), 0.1 * math.log(f) + 1.0
 
     def generate_greedy(self, prompt_ids: list[int], max_new_tokens: int = 64):
         max_len = len(prompt_ids) + max_new_tokens + 4

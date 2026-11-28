@@ -88,6 +88,27 @@ def read_tensor_f32(f, hdr, data_offset: int, name: str) -> np.ndarray:
         raise ValueError(f"Unsupported dtype {dtype} for tensor {name}")
 
 
+def eos_token_ids(model_dir, cfg, tok_path):
+    """Two end-of-generation ids for the header: generation_config / config eos_token_id first,
+    then the usual chat end tokens the tokenizer defines (<|im_end|>, <|endoftext|>, <|eot_id|>...)."""
+    ids = []
+    for src in (os.path.join(model_dir, "generation_config.json"), None):
+        e = (json.load(open(src)) if src and os.path.exists(src) else cfg if src is None else {}).get("eos_token_id")
+        for x in (e if isinstance(e, list) else [e] if e is not None else []):
+            if int(x) not in ids:
+                ids.append(int(x))
+    try:
+        added = {t["content"]: t["id"] for t in json.load(open(tok_path, encoding="utf-8")).get("added_tokens", [])}
+    except (OSError, ValueError):
+        added = {}
+    for name in ("<|im_end|>", "<|endoftext|>", "<|eot_id|>", "<|end_of_text|>", "</s>"):
+        if name in added and added[name] not in ids:
+            ids.append(added[name])
+    if not ids:
+        raise ValueError("no eos_token_id in the config and no known end token in the tokenizer")
+    return ids[0], (ids[1] if len(ids) > 1 else ids[0])
+
+
 def quantize_matrix_q8_0_row_split(w: np.ndarray, scale_dtype: str = "fp16") -> bytes:
     """Quantize [M, K] float32 matrix into per-row split Q8_0 bytes."""
     assert w.ndim == 2
@@ -129,8 +150,12 @@ def build_tokenizer_blob(tok_json_path: str, vocab_size: int) -> bytes:
     b2u = bytes_to_unicode()
     u2b = {v: k for k, v in b2u.items()}
 
-    # 1. byte_to_tok[256]
-    byte_to_tok = np.array([vocab[b2u[b]] for b in range(256)], dtype=np.uint32)
+    # 1. byte_to_tok[256] (a vocab without some single-byte tokens maps them to <unk> / id 0)
+    unk_id = vocab.get(tj["model"].get("unk_token") or "", 0)
+    missing = [b for b in range(256) if b2u[b] not in vocab]
+    if missing:
+        print(f"Tokenizer: {len(missing)} byte(s) without a token (e.g. 0x{missing[0]:02x}) -> id {unk_id}")
+    byte_to_tok = np.array([vocab.get(b2u[b], unk_id) for b in range(256)], dtype=np.uint32)
 
     # 2. Raw decoded UTF-8 byte string for every token ID 0..vocab_size-1
     tok_raw = [b""] * vocab_size
@@ -232,7 +257,7 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
     n_layers = int(cfg["num_hidden_layers"])
     n_heads = int(cfg["num_attention_heads"])
     n_kv_heads = int(cfg["num_key_value_heads"])
-    head_dim = int(cfg["head_dim"])
+    head_dim = int(cfg.get("head_dim") or dim // n_heads)
     vocab_size = int(cfg["vocab_size"])
     rms_norm_eps = float(cfg["rms_norm_eps"])
     rope_theta = float(cfg["rope_theta"])
@@ -247,11 +272,18 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
         rope_factor, rope_orig_ctx = 0.0, 0
     else:
         raise ValueError(f"unsupported rope_scaling type {rs_type!r}")
-    tie_emb = bool(cfg.get("tie_word_embeddings", True))
 
     st_path = os.path.join(model_dir, "model.safetensors")
     tok_path = os.path.join(model_dir, "tokenizer.json")
     hdr, data_offset = load_safetensors_header(st_path)
+    # HF default: tied unless the checkpoint carries its own lm_head
+    tie_emb = bool(cfg.get("tie_word_embeddings", "lm_head.weight" not in hdr))
+    if not tie_emb and "lm_head.weight" not in hdr:
+        raise ValueError("tie_word_embeddings=False but the checkpoint has no lm_head.weight")
+    qk_norm = "model.layers.0.self_attn.q_norm.weight" in hdr  # Qwen3; Llama / Mistral have none
+    if any(k.endswith((".q_proj.bias", ".k_proj.bias", ".v_proj.bias", ".o_proj.bias")) for k in hdr):
+        raise ValueError("attention biases (Qwen2-style) are not supported")
+    eos_ids = eos_token_ids(model_dir, cfg, tok_path)
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     tok_blob = build_tokenizer_blob(tok_path, vocab_size)
@@ -287,8 +319,11 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
 
             # 4 FP32 norm vectors
             in_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.input_layernorm.weight")
-            q_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.self_attn.q_norm.weight")
-            k_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.self_attn.k_norm.weight")
+            if qk_norm:
+                q_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.self_attn.q_norm.weight")
+                k_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.self_attn.k_norm.weight")
+            else:  # unused slots (flag clear) keep the layer layout identical
+                q_norm = k_norm = np.ones(head_dim, np.float32)
             post_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.post_attention_layernorm.weight")
 
             assert in_norm.shape == (dim,)
@@ -332,14 +367,23 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
         final_norm = read_tensor_f32(sf, hdr, data_offset, "model.norm.weight")
         assert final_norm.shape == (dim,)
         out.write(final_norm.astype("<f4").tobytes())
+
+        # 5. Untied LM head (same Q8_0 row format as the embedding)
+        off_lm_head = 0
+        if not tie_emb:
+            off_lm_head = pad64(out)
+            lmh = read_tensor_f32(sf, hdr, data_offset, "lm_head.weight")
+            assert lmh.shape == (vocab_size, dim), f"Unexpected lm_head shape {lmh.shape}"
+            print(f"Quantizing lm_head {lmh.shape} -> Q8_0 (untied)...")
+            out.write(quantize_matrix_q8_0_row_split(lmh, scale_dtype=scale_dtype))
+            del lmh
         file_size = pad64(out)
 
         # Write 128-byte header
-        flags = (FLAG_TIED_EMB if tie_emb else 0) | FLAG_QK_NORM | (FLAG_FP16_SCALES if use_fp16 else 0)
-        eos_1 = 151645  # <|im_end|>
-        eos_2 = 151643  # <|endoftext|>
+        flags = (FLAG_TIED_EMB if tie_emb else 0) | (FLAG_QK_NORM if qk_norm else 0) | (FLAG_FP16_SCALES if use_fp16 else 0)
+        eos_1, eos_2 = eos_ids
         header = struct.pack(
-            "<4sIIIIIIIIIffIIIIQQQQQQfI8s",
+            "<4sIIIIIIIIIffIIIIQQQQQQfIQ",
             MAGIC,
             version,
             dim,
@@ -364,7 +408,7 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 4096, scale_d
             file_size,
             rope_factor,
             rope_orig_ctx,
-            b"\x00" * 8,
+            off_lm_head,
         )
         assert len(header) == HEADER_SIZE
         out.seek(0)

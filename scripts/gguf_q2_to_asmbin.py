@@ -111,30 +111,42 @@ class GGUF:
         raise ValueError(f"{name}: unsupported GGML type {ttype}")
 
 
+FIXED_NAMES = {
+    "model.embed_tokens.weight": "token_embd.weight",
+    "model.norm.weight": "output_norm.weight",
+    "lm_head.weight": "output.weight",
+}
+LAYER_NAMES = {
+    "input_layernorm": "attn_norm",
+    "post_attention_layernorm": "ffn_norm",
+    "self_attn.q_norm": "attn_q_norm",
+    "self_attn.k_norm": "attn_k_norm",
+    "self_attn.q_proj": "attn_q",
+    "self_attn.k_proj": "attn_k",
+    "self_attn.v_proj": "attn_v",
+    "self_attn.o_proj": "attn_output",
+    "mlp.gate_proj": "ffn_gate",
+    "mlp.up_proj": "ffn_up",
+    "mlp.down_proj": "ffn_down",
+}
+
+
 def hf_to_gguf_name(name):
-    fixed = {
-        "model.embed_tokens.weight": "token_embd.weight",
-        "model.norm.weight": "output_norm.weight",
-    }
-    if name in fixed:
-        return fixed[name]
+    if name in FIXED_NAMES:
+        return FIXED_NAMES[name]
     parts = name.split(".")  # model.layers.L.<group>.<proj>.weight
-    l = parts[2]
-    sub = ".".join(parts[3:-1])
-    m = {
-        "input_layernorm": "attn_norm",
-        "post_attention_layernorm": "ffn_norm",
-        "self_attn.q_norm": "attn_q_norm",
-        "self_attn.k_norm": "attn_k_norm",
-        "self_attn.q_proj": "attn_q",
-        "self_attn.k_proj": "attn_k",
-        "self_attn.v_proj": "attn_v",
-        "self_attn.o_proj": "attn_output",
-        "mlp.gate_proj": "ffn_gate",
-        "mlp.up_proj": "ffn_up",
-        "mlp.down_proj": "ffn_down",
-    }
-    return f"blk.{l}.{m[sub]}.weight"
+    return f"blk.{parts[2]}.{LAYER_NAMES['.'.join(parts[3:-1])]}.weight"
+
+
+def gguf_to_hf_name(name):
+    inv = {v: k for k, v in FIXED_NAMES.items()}
+    if name in inv:
+        return inv[name]
+    parts = name.split(".")  # blk.L.<name>.weight
+    if parts[0] != "blk":
+        return None
+    sub = {v: k for k, v in LAYER_NAMES.items()}.get(".".join(parts[2:-1]))
+    return f"model.layers.{parts[1]}.{sub}.{parts[-1]}" if sub else None
 
 
 def main():
@@ -155,8 +167,6 @@ def main():
     for k in sorted(g.meta):
         if "rope" in k:
             print(f"  meta {k} = {g.meta[k]}")
-    if "output.weight" in g.tensors:
-        sys.exit("GGUF has an untied output.weight; llm.asm only supports tied LM heads")
 
     n_heads = a("attention.head_count")
     cfg = {
@@ -172,12 +182,14 @@ def main():
         **({"rope_scaling": {"rope_type": "yarn", "factor": a("rope.scaling.factor"),
                              "original_max_position_embeddings": a("rope.scaling.original_context_length")}}
            if g.meta.get(f"{arch}.rope.scaling.type") == "yarn" else {}),
-        "tie_word_embeddings": True,
+        "tie_word_embeddings": "output.weight" not in g.tensors,
     }
     print("config:", cfg)
 
     # Plug the GGUF reader into export_weights' safetensors hooks.
-    ew.load_safetensors_header = lambda path: ({}, 0)
+    # the exporter only looks at the tensor names of this header (q_norm present? lm_head?)
+    hf_names = {n: {} for n in map(gguf_to_hf_name, g.tensors) if n}
+    ew.load_safetensors_header = lambda path: (hf_names, 0)
     ew.read_tensor_f32 = lambda f, hdr, off, name: g.read_f32(hf_to_gguf_name(name))
 
     with tempfile.TemporaryDirectory() as td:
