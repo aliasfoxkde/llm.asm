@@ -41,6 +41,10 @@ extern dot_f32_avx2
 extern saxpy_f32_avx2
 
 extern tp_matmul_q8_0
+%ifdef GPU
+extern gpu_init
+extern gpu_forward
+%endif
 %if FAST_Q8
 extern tp_gqa_attn
 %endif
@@ -277,10 +281,14 @@ model_init:
     ALLOC_BUF CTX_BUF_GEN,    MAX_GEN_TOKENS * 4
 
     ; KV-cache: each is n_layers * max_seq * kv_dim * 4 bytes
+%ifdef GPU
+    xor     eax, eax                    ; KV cache lives on the GPU
+%else
     mov     rax, [rbx + CTX_N_LAYERS]
     imul    rax, [rbx + CTX_MAX_SEQ]
     imul    rax, [rbx + CTX_KV_DIM]
     shl     rax, 2
+%endif
     ALLOC_BUF CTX_BUF_K_CACHE, rax
     ALLOC_BUF CTX_BUF_V_CACHE, rax
 
@@ -308,6 +316,9 @@ model_init:
     mov     rsi, [rbx + CTX_HEAD_DIM]
     vmovss  xmm0, [rbx + CTX_ROPE_THETA]
     call    init_rope_freqs
+%ifdef GPU
+    call    gpu_init                    ; exits with a message on CUDA errors
+%endif
 
     xor     eax, eax                    ; success!
     jmp     .ret
@@ -371,6 +382,9 @@ model_free:
 ; rdi = token_id, rsi = pos, rdx = compute_logits (0 during non-final prefill)
 ; ----------------------------------------------------------------------------
 transformer_forward:
+%ifdef GPU
+    jmp     gpu_forward
+%endif
     push    rbx
     push    rbp
     push    r12

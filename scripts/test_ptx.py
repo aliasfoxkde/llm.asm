@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""
+Unit-test shared/kernels.ptx against numpy references, using only libcuda via ctypes
+(no CUDA toolkit needed: the driver JIT-compiles the PTX).
+
+  python3 scripts/test_ptx.py [path/to/kernels.ptx]
+"""
+
+import ctypes as C
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from export_weights import quantize_matrix_q8_0_row_split  # noqa: E402
+
+cu = C.CDLL("libcuda.so.1")
+
+
+def chk(rc, what):
+    if rc != 0:
+        name = C.c_char_p()
+        cu.cuGetErrorName(rc, C.byref(name))
+        raise RuntimeError(f"{what} failed: {rc} {name.value}")
+
+
+class GPU:
+    def __init__(self, ptx_path):
+        chk(cu.cuInit(0), "cuInit")
+        dev = C.c_int()
+        chk(cu.cuDeviceGet(C.byref(dev), 0), "cuDeviceGet")
+        self.ctx = C.c_void_p()
+        chk(cu.cuDevicePrimaryCtxRetain(C.byref(self.ctx), dev), "PrimaryCtxRetain")
+        chk(cu.cuCtxSetCurrent(self.ctx), "cuCtxSetCurrent")
+        ptx = b"".join(open(x, "rb").read() for x in ptx_path) + b"\0"
+        log = C.create_string_buffer(16384)
+        opts = (C.c_int * 2)(5, 6)  # CU_JIT_ERROR_LOG_BUFFER, _SIZE_BYTES
+        vals = (C.c_void_p * 2)(C.cast(log, C.c_void_p), C.c_void_p(16384))
+        self.mod = C.c_void_p()
+        rc = cu.cuModuleLoadDataEx(C.byref(self.mod), ptx, 2, opts, vals)
+        if rc:
+            print(log.value.decode())
+        chk(rc, "cuModuleLoadDataEx")
+        self.fn = {}
+
+    def f(self, name):
+        if name not in self.fn:
+            h = C.c_void_p()
+            chk(cu.cuModuleGetFunction(C.byref(h), self.mod, name.encode()), f"get {name}")
+            self.fn[name] = h
+        return self.fn[name]
+
+    def alloc(self, nbytes):
+        p = C.c_uint64()
+        chk(cu.cuMemAlloc_v2(C.byref(p), C.c_size_t(nbytes)), "cuMemAlloc")
+        return p.value
+
+    def up(self, arr):
+        arr = np.ascontiguousarray(arr)
+        p = self.alloc(max(arr.nbytes, 4))
+        chk(cu.cuMemcpyHtoD_v2(C.c_uint64(p), arr.ctypes.data_as(C.c_void_p), C.c_size_t(arr.nbytes)), "HtoD")
+        return p
+
+    def down(self, p, shape, dtype=np.float32):
+        out = np.empty(shape, dtype=dtype)
+        chk(cu.cuMemcpyDtoH_v2(out.ctypes.data_as(C.c_void_p), C.c_uint64(p), C.c_size_t(out.nbytes)), "DtoH")
+        return out
+
+    def launch(self, name, grid, block, *args):
+        objs = []
+        for a in args:
+            if isinstance(a, float):
+                objs.append(C.c_float(a))
+            elif isinstance(a, tuple) and a[0] == "u64":
+                objs.append(C.c_uint64(a[1]))
+            else:
+                objs.append(C.c_uint32(a))
+        params = (C.c_void_p * len(objs))(*[C.cast(C.pointer(o), C.c_void_p) for o in objs])
+        chk(cu.cuLaunchKernel(self.f(name), grid, 1, 1, block, 1, 1, 0, None, params, None), f"launch {name}")
+        chk(cu.cuCtxSynchronize(), f"sync {name}")
+
+
+P = lambda p: ("u64", p)  # noqa: E731
+rng = np.random.default_rng(0)
+
+
+def report(name, got, ref, tol):
+    err = np.max(np.abs(got - ref)) / (np.max(np.abs(ref)) + 1e-12)
+    ok = err < tol
+    print(f"  {'PASS' if ok else 'FAIL'} {name:10s} rel_err={err:.2e}")
+    return ok
+
+
+def deq(packed, M, K):
+    raw = np.frombuffer(packed, dtype=np.uint8).reshape(M, K + K // 16)
+    q = raw[:, :K].view(np.int8).astype(np.float32)
+    s = raw[:, K:].copy().view("<f2").astype(np.float32)
+    return q * np.repeat(s, 32, axis=1)
+
+
+def rms(x, w, eps):
+    return x / np.sqrt(np.mean(x * x, axis=-1, keepdims=True) + eps) * w
+
+
+def main():
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
+    ptx = sys.argv[1:] or [os.path.join(here, "kernels.ptx"), os.path.join(here, "kernels_t2.ptx.inc")]
+    g = GPU(ptx)
+    ok = True
+
+    # embed + matvec
+    M, K = 45, 2048
+    W = rng.standard_normal((M, K)).astype(np.float32)
+    packed = quantize_matrix_q8_0_row_split(W)
+    Wd = deq(packed, M, K)
+    dW = g.up(np.frombuffer(packed, dtype=np.uint8))
+    stride = K + K // 16
+    dout = g.alloc(K * 4)
+    dstate = g.up(np.array([7, 0], np.uint32))
+    g.launch("embed", K // 256, 256, P(dW), stride, P(dstate), K, P(dout))
+    ok &= report("embed", g.down(dout, K), Wd[7], 1e-6)
+
+    x = rng.standard_normal(K).astype(np.float32)
+    dx = g.up(x)
+    y0 = rng.standard_normal(M).astype(np.float32)
+    dy = g.up(y0)
+    g.launch("matvec_q8", (M + 7) // 8, 256, P(dW), P(dx), P(dy), M, K, stride, 0)
+    ok &= report("matvec", g.down(dy, M), Wd @ x, 1e-5)
+    dy = g.up(y0)
+    g.launch("matvec_q8", (M + 7) // 8, 256, P(dW), P(dx), P(dy), M, K, stride, 1)
+    ok &= report("matvec+acc", g.down(dy, M), y0 + Wd @ x, 1e-5)
+
+    # rmsnorm (3 vectors)
+    for n in (128, 2048):
+        xs = rng.standard_normal((3, n)).astype(np.float32)
+        w = rng.standard_normal(n).astype(np.float32)
+        dxs, dw, do = g.up(xs), g.up(w), g.alloc(xs.nbytes)
+        g.launch("rmsnorm", 3, 256, P(dxs), P(dw), P(do), n, 1e-6)
+        ok &= report(f"rmsnorm{n}", g.down(do, xs.shape), rms(xs, w, 1e-6), 1e-5)
+
+    # qk_rope
+    nh, nkv, hd, pos, maxseq = 16, 8, 128, 5, 32
+    half = hd // 2
+    qkv = rng.standard_normal((nh + 2 * nkv) * hd).astype(np.float32)
+    qn = rng.standard_normal(hd).astype(np.float32)
+    kn = rng.standard_normal(hd).astype(np.float32)
+    inv = 1e6 ** (-np.arange(half) * 2.0 / hd)
+    ang = np.arange(maxseq)[:, None] * inv[None, :]
+    cs = np.concatenate([np.cos(ang), np.sin(ang)], axis=1).astype(np.float32)
+    dqkv, dqn, dkn, dcs = g.up(qkv), g.up(qn), g.up(kn), g.up(cs)
+    kc0 = np.zeros((nkv, maxseq, hd), np.float32)
+    dkc, dvc = g.up(kc0), g.up(kc0)
+    dstate = g.up(np.array([0, pos], np.uint32))
+    g.launch("qk_rope", nh + nkv, half, P(dqkv), P(dqn), P(dkn), P(dcs), P(dstate), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, 0)
+    heads = qkv[: (nh + nkv) * hd].reshape(nh + nkv, hd)
+    normed = np.concatenate([rms(heads[:nh], qn, 1e-6), rms(heads[nh:], kn, 1e-6)])
+    a, b = normed[:, :half], normed[:, half:]
+    c, s = cs[pos, :half], cs[pos, half:]
+    rot = np.concatenate([a * c - b * s, b * c + a * s], axis=1)
+    got = g.down(dqkv, qkv.shape)
+    ok &= report("qk_rope", got[: (nh + nkv) * hd].reshape(nh + nkv, hd), rot, 1e-5)
+    ok &= report("v_untouch", got[(nh + nkv) * hd:], qkv[(nh + nkv) * hd:], 1e-7)
+    ok &= report("kcache", g.down(dkc, kc0.shape)[:, pos], rot[nh:], 1e-5)
+    ok &= report("vcache", g.down(dvc, kc0.shape)[:, pos], qkv[(nh + nkv) * hd:].reshape(nkv, hd), 1e-7)
+    dqkv = g.up(qkv)
+    kc16 = np.zeros((nkv, maxseq, hd), np.float16)
+    dkc, dvc = g.up(kc16), g.up(kc16)
+    g.launch("qk_rope", nh + nkv, half, P(dqkv), P(dqn), P(dkn), P(dcs), P(dstate), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, 1)
+    ok &= report("kcache16", g.down(dkc, kc16.shape, np.float16)[:, pos].astype(np.float32), rot[nh:].astype(np.float16).astype(np.float32), 1e-7)
+    ok &= report("vcache16", g.down(dvc, kc16.shape, np.float16)[:, pos].astype(np.float32), qkv[(nh + nkv) * hd:].reshape(nkv, hd).astype(np.float16).astype(np.float32), 1e-7)
+
+    # silu_mul
+    n = 6144
+    gg = rng.standard_normal(n).astype(np.float32) * 4
+    uu = rng.standard_normal(n).astype(np.float32)
+    dg, du = g.up(gg), g.up(uu)
+    g.launch("silu_mul", n // 256, 256, P(dg), P(du), n)
+    ok &= report("silu_mul", g.down(dg, n), gg / (1 + np.exp(-gg)) * uu, 1e-5)
+
+    # ternary: q8_to_t2 repack + matvec_t2
+    for (M, K) in ((37, 2048), (21, 6144)):
+        T = rng.integers(-1, 2, size=(M, K)).astype(np.float32)
+        T[0, :128] = 0  # an all-zero group -> zero scales
+        gs = np.abs(rng.standard_normal((M, K // 128))).astype(np.float32) + 0.01
+        W = T * np.repeat(gs, 128, axis=1)
+        packed = quantize_matrix_q8_0_row_split(W)
+        Wd = deq(packed, M, K)
+        dW = g.up(np.frombuffer(packed, dtype=np.uint8))
+        tstride = K // 4 + K // 16
+        dT = g.alloc(M * tstride)
+        dflag = g.up(np.zeros(1, np.uint32))
+        nblk = M * K // 32
+        g.launch("q8_to_t2", (nblk + 255) // 256, 256, P(dW), P(dT), M, K, K + K // 16, P(dflag))
+        ok &= report(f"t2flag{K}", g.down(dflag, 1, np.uint32).astype(np.float32), np.zeros(1, np.float32), 0.5)
+        x = rng.standard_normal(K).astype(np.float32)
+        y0 = rng.standard_normal(M).astype(np.float32)
+        dx, dy = g.up(x), g.up(y0)
+        dstate, demb = g.up(np.array([3, 0], np.uint32)), g.alloc(K * 4)
+        g.launch("embed_t2", (K + 255) // 256, 256, P(dT), tstride, P(dstate), K, P(demb))
+        ok &= report(f"emb_t2_{K}", g.down(demb, K), Wd[3], 1e-6)
+    # non-ternary must raise the flag
+    W = rng.standard_normal((8, 2048)).astype(np.float32)
+    dW = g.up(np.frombuffer(quantize_matrix_q8_0_row_split(W), dtype=np.uint8))
+    dT, dflag = g.alloc(8 * 640), g.up(np.zeros(1, np.uint32))
+    g.launch("q8_to_t2", 2, 256, P(dW), P(dT), 8, 2048, 2176, P(dflag))
+    f = int(g.down(dflag, 1, np.uint32)[0])
+    print(f"  {'PASS' if f == 1 else 'FAIL'} nonternary flag={f}")
+    ok &= f == 1
+
+    # argmax with ties (first index must win)
+    for n in (151669, 1000, 5):
+        v = rng.standard_normal(n).astype(np.float32)
+        v[n // 3] = v[n // 2] = v[-1] = 9.0
+        dv, dout = g.up(v), g.alloc(4)
+        g.launch("argmax", 1, 1024, P(dv), n, P(dout))
+        got = int(g.down(dout, 1, np.uint32)[0])
+        good = got == int(np.argmax(v))
+        print(f"  {'PASS' if good else 'FAIL'} argmax{n} got={got} want={int(np.argmax(v))}")
+        ok &= good
+
+    # ---------------- int8 activation path ----------------
+    def cpu_quant(v):
+        """CPU FAST_Q8 quantization (f32 semantics), returns (q int8 linear, scales)."""
+        b = v.astype(np.float32).reshape(-1, 32)
+        amax = np.max(np.abs(b), axis=1).astype(np.float32)
+        sc = (amax * np.float32(0.007874015748031496)).astype(np.float32)
+        inv = np.where(amax > 0, np.float32(127.0) / np.where(amax > 0, amax, 1), 0).astype(np.float32)
+        q = np.clip(np.rint((b * inv[:, None]).astype(np.float32)), -127, 127).astype(np.int8)
+        return q.reshape(-1), sc
+
+    perm = np.array([(j >> 4) * 16 + (j & 3) * 4 + ((j & 15) >> 2) for j in range(32)])
+
+    def interleave(q):
+        out = np.empty_like(q).reshape(-1, 32)
+        out[:, perm] = q.reshape(-1, 32)
+        return out.reshape(-1)
+
+    def deinterleave(qi):
+        return qi.reshape(-1, 32)[:, perm].reshape(-1)
+
+    def check_q(name, dq, ds, n, ref_vals, exact=True):
+        global_ok = True
+        qg = deinterleave(g.down(dq, n, np.int8))
+        sg = g.down(ds, n // 32)
+        qr, sr = cpu_quant(ref_vals)
+        if exact:
+            good = np.array_equal(qg, qr) and np.array_equal(sg, sr)
+            detail = f"q_mismatch={int(np.sum(qg != qr))} s_maxdiff={np.max(np.abs(sg - sr)):.1e}"
+        else:
+            good = np.max(np.abs(qg.astype(int) - qr.astype(int))) <= 1 and np.allclose(sg, sr, rtol=1e-5)
+            detail = f"max|dq|={np.max(np.abs(qg.astype(int) - qr.astype(int)))}"
+        print(f"  {'PASS' if good else 'FAIL'} {name:10s} {detail}")
+        return good
+
+    n = 2048
+    xs_ = rng.standard_normal(n).astype(np.float32)
+    w = rng.standard_normal(n).astype(np.float32)
+    dxs_, dw, dq, ds = g.up(xs_), g.up(w), g.alloc(6144), g.alloc(6144 // 32 * 4)
+    g.launch("rmsnorm_q", 1, 256, P(dxs_), P(dw), P(dq), P(ds), n, 1e-6)
+    ref = (xs_ / np.sqrt(np.mean(xs_.astype(np.float64) ** 2) + 1e-6) * w).astype(np.float32)
+    ok &= check_q("rmsnorm_q", dq, ds, n, ref, exact=False)
+
+    n = 6144
+    gg = (rng.standard_normal(n) * 3).astype(np.float32)
+    uu = rng.standard_normal(n).astype(np.float32)
+    dg, du = g.up(gg), g.up(uu)
+    g.launch("silu_q", n // 256, 256, P(dg), P(du), P(dq), P(ds), n)
+    ok &= check_q("silu_q", dq, ds, n, (gg / (1 + np.exp(-gg)) * uu).astype(np.float32), exact=False)
+
+    # matvec_t2q against an exact integer reference
+    for (M, K) in ((37, 2048), (21, 6144)):
+        T = rng.integers(-1, 2, size=(M, K)).astype(np.float32)
+        gs = np.abs(rng.standard_normal((M, K // 128))).astype(np.float32) + 0.01
+        W = T * np.repeat(gs, 128, axis=1)
+        packed = quantize_matrix_q8_0_row_split(W)
+        raw = np.frombuffer(packed, dtype=np.uint8).reshape(M, K + K // 16)
+        wq = raw[:, :K].view(np.int8).astype(np.int64)
+        wsc = raw[:, K:].copy().view("<f2").astype(np.float32)
+        dW = g.up(np.frombuffer(packed, dtype=np.uint8))
+        tstride = K // 4 + K // 16
+        dT, dflag = g.alloc(M * tstride), g.up(np.zeros(1, np.uint32))
+        g.launch("q8_to_t2", (M * K // 32 + 255) // 256, 256, P(dW), P(dT), M, K, K + K // 16, P(dflag))
+        x = rng.standard_normal(K).astype(np.float32)
+        q, sc = cpu_quant(x)
+        dxq, dxsc = g.up(interleave(q)), g.up(sc)
+        y0 = rng.standard_normal(M).astype(np.float32)
+        dy = g.up(y0)
+        g.launch("matvec_t2q", (M + 31) // 32, 256, P(dT), P(dxq), P(dxsc), P(dy), M, K, tstride, 1)
+        dots = (wq.reshape(M, -1, 32) * q.astype(np.int64).reshape(-1, 32)[None]).sum(axis=2)
+        ref = y0 + (dots.astype(np.float64) * (wsc * sc[None, :]).astype(np.float64)).sum(axis=1)
+        ok &= report(f"mv_t2q_{K}", g.down(dy, M), ref.astype(np.float32), 2e-6)
+
+    # GQA-grouped attention (gqa 2 and 4) + quantizing combine
+    for nh_, nkv_ in ((16, 8), (32, 8)):
+        gqa = nh_ // nkv_
+        maxseq = 256
+        nch = maxseq // 64
+        kc = rng.standard_normal((nkv_, maxseq, hd)).astype(np.float16).astype(np.float32)
+        vc = rng.standard_normal((nkv_, maxseq, hd)).astype(np.float16).astype(np.float32)
+        dkc, dvc = g.up(kc), g.up(vc)
+        dkc16, dvc16 = g.up(kc.astype(np.float16)), g.up(vc.astype(np.float16))
+        dpart, dout = g.alloc(nh_ * nch * 528), g.alloc(nh_ * hd * 4)
+        scale = 1.0 / np.sqrt(hd)
+        for pos in (0, 63, 64, 255):
+            qh = (rng.standard_normal((nh_, hd)) * 3).astype(np.float32)
+            dqh, dstate = g.up(qh), g.up(np.array([0, pos], np.uint32))
+            ref = np.zeros((nh_, hd), np.float32)
+            for h in range(nh_):
+                kv = h // gqa
+                s_ = kc[kv, : pos + 1] @ qh[h] * scale
+                p_ = np.exp(s_ - s_.max()); p_ /= p_.sum()
+                ref[h] = p_ @ vc[kv, : pos + 1]
+            for kname, k_, v_ in (("attn_part_g", dkc, dvc), ("attn_part_g16", dkc16, dvc16)):
+                g.launch(kname, nkv_ * nch, 128, P(dqh), P(k_), P(v_), P(dpart), P(dstate), maxseq, gqa, float(scale), nch)
+                g.launch("attn_combine", nh_, 128, P(dpart), P(dout), P(dstate), nch)
+                ok &= report(f"{'A16' if '16' in kname else 'A32'}G{gqa}@{pos}", g.down(dout, (nh_, hd)), ref, 1e-5)
+        g.launch("attn_combine_q", nh_, 128, P(dpart), P(dq), P(ds), P(dstate), nch)
+        ok &= check_q(f"comb_q{gqa}", dq, ds, nh_ * hd, ref.reshape(-1), exact=False)
+
+    print("ALL PASS" if ok else "SOME FAILED")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

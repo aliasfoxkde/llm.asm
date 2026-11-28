@@ -33,6 +33,13 @@ extern tok_write_stdout
 extern model_init
 extern model_free
 extern transformer_forward
+%ifdef GPU
+extern gpu_fetch_logits
+extern gpu_argmax_result
+extern gpu_pipe_start
+extern gpu_pipe_next
+extern gpu_pipe_end
+%endif
 
 section .text
 
@@ -278,6 +285,9 @@ _start:
 
     ; Start thread pool
     mov     rdi, [rel opt_threads]
+%ifdef GPU
+    mov     edi, 1                      ; GPU build: no raw clone() workers next to libcuda
+%endif
     call    tp_init
 
     lea     rbp, [rel g_ctx]
@@ -599,6 +609,10 @@ run_tokens:
     mov     rdi, [rel opt_dump_logits]
     test    rdi, rdi
     jz      .sample_first
+%ifdef GPU
+    call    gpu_fetch_logits
+    mov     rdi, [rel opt_dump_logits]
+%endif
     call    sys_openat_wr
     test    rax, rax
     js      .sample_first
@@ -623,6 +637,7 @@ run_tokens:
     mov     [rel tm_decode_start], rax
 
     mov     dword [rsp], 0              ; last_tok_unfed = 0
+    mov     dword [rsp + 4], 0          ; GPU pipeline active = 0
     xor     r15d, r15d                  ; n_gen = 0
     mov     rbx, [rel opt_max_tok]
 .decode_lp:
@@ -648,6 +663,32 @@ run_tokens:
     cmp     r13, [rbp + CTX_MAX_SEQ]
     jae     .decode_done
 
+%ifdef GPU
+    ; Greedy: device-chained pipeline (GPU feeds argmax back to itself)
+    vmovss  xmm0, [rel opt_temp]
+    vxorps  xmm1, xmm1, xmm1
+    vucomiss xmm0, xmm1
+    ja      .forward_host
+    cmp     dword [rsp + 4], 0          ; pipeline already running?
+    jne     .pipe_next
+    mov     dword [rsp + 4], 1
+    mov     rdi, r14
+    mov     rsi, r13
+    mov     rdx, rbx
+    sub     rdx, r15
+    add     rdx, r13                    ; limit = pos + (max_tok - n_gen)
+    cmp     rdx, [rbp + CTX_MAX_SEQ]
+    jbe     .limit_ok
+    mov     rdx, [rbp + CTX_MAX_SEQ]
+.limit_ok:
+    call    gpu_pipe_start
+.pipe_next:
+    call    gpu_pipe_next
+    mov     r14, rax
+    inc     r13
+    jmp     .decode_lp
+.forward_host:
+%endif
     ; Forward pass for generated token at position r13
     mov     rdi, r14
     mov     rsi, r13
@@ -664,6 +705,9 @@ run_tokens:
 .decode_done:
     call    sys_clock_ns
     mov     [rel tm_decode_end], rax
+%ifdef GPU
+    call    gpu_pipe_end                ; drain steps queued past EOS / limit
+%endif
 
     ; Trailing newline on stdout
     mov     edi, 1
@@ -886,10 +930,21 @@ pick_next_token:
     vxorps  xmm1, xmm1, xmm1
     vucomiss xmm0, xmm1
     ja      .sample
+%ifdef GPU
+    jmp     gpu_argmax_result           ; greedy token already computed on the GPU
+%else
     mov     rdi, [rax + CTX_BUF_LOGITS]
     mov     rsi, [rax + CTX_VOCAB_SIZE]
     jmp     argmax_f32
+%endif
 .sample:
+%ifdef GPU
+    sub     rsp, 8
+    call    gpu_fetch_logits
+    add     rsp, 8
+    lea     rax, [rel g_ctx]
+    vmovss  xmm0, [rel opt_temp]        ; clobbered by the call
+%endif
     mov     rdi, [rax + CTX_BUF_LOGITS]
     mov     rsi, [rax + CTX_BUF_PROBS]
     mov     rdx, [rax + CTX_VOCAB_SIZE]

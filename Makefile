@@ -76,9 +76,46 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/tui.o \
 	$(TRAIN_BUILD)/main.o
 
-.PHONY: all inference test-math check os os-check os-iso os-run train train-check check-all clean
+PHONY_GPU := gpu gpu-kv16 gpu-test
+.PHONY: $(PHONY_GPU) all inference test-math check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
+
+# --- GPU build: pure NASM host + hand-written PTX, dynamically linked to libcuda.so.1 ---
+GPU_BUILD   := $(BUILD)/gpu
+GPU_TARGET  := $(BUILD)/asm-llm-gpu
+GPU_AFLAGS  := $(AFLAGS) -DGPU
+CUDA_LIBDIR ?= /usr/lib/wsl/lib
+GPU_LDFLAGS := --gc-sections -s -z noexecstack -dynamic-linker /lib64/ld-linux-x86-64.so.2 -L$(CUDA_LIBDIR) -l:libcuda.so.1
+GPU_OBJS    := $(addprefix $(GPU_BUILD)/,syscalls.o math.o matmul.o threads.o tokenizer.o transformer.o gpu.o main.o)
+
+gpu: $(GPU_TARGET)
+
+$(GPU_BUILD):
+	mkdir -p $(GPU_BUILD)
+
+$(GPU_BUILD)/%.o: $(SHARED_DIR)/%.asm $(SHARED_DIR)/constants.inc | $(GPU_BUILD)
+	$(NASM) $(GPU_AFLAGS) $< -o $@
+
+$(GPU_BUILD)/gpu.o: $(SHARED_DIR)/gpu.asm $(SHARED_DIR)/kernels.ptx $(SHARED_DIR)/kernels_t2.ptx.inc $(SHARED_DIR)/constants.inc | $(GPU_BUILD)
+	$(NASM) $(GPU_AFLAGS) $< -o $@
+
+$(GPU_BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc | $(GPU_BUILD)
+	$(NASM) $(GPU_AFLAGS) $< -o $@
+
+$(GPU_TARGET): $(GPU_OBJS)
+	$(LD) $(GPU_OBJS) $(GPU_LDFLAGS) -o $@
+	@ls -l $@
+
+# Variant with an FP16 KV cache (less attention traffic, slightly less accurate)
+gpu-kv16: $(GPU_TARGET)
+	mkdir -p $(GPU_BUILD)-kv16
+	$(NASM) $(GPU_AFLAGS) -DKV16 $(SHARED_DIR)/gpu.asm -o $(GPU_BUILD)-kv16/gpu.o
+	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-kv16/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-kv16
+	@ls -l $(BUILD)/asm-llm-gpu-kv16
+
+gpu-test:
+	python3 scripts/test_ptx.py shared/kernels.ptx
 
 # --- Phase 1 Targets ---
 inference: $(TARGET)
