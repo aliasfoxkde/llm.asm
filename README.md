@@ -1,17 +1,20 @@
 # llm.asm
 
-**Three complete LLM projects written in 100% pure x86-64 NASM assembly.**
-Zero C, zero C++, zero Rust, zero libc, zero libm, zero runtime dependencies.
+**Complete LLM projects written in 100% pure x86-64 NASM assembly.**
+Zero C, zero C++, zero Rust, zero libc, zero libm, zero runtime dependencies on the CPU.
 
-Assembled directly with `nasm` and linked with `ld`. Every math kernel (`expf`, `sincosf`, `RMSNorm`, `RoPE`, `SiLU`, `Softmax`), AVX2+FMA+F16C GEMM/GEMV engine, BPE tokenizer, `clone()`/`futex()` thread pool, bare-metal SMP kernel, analytical backward pass, AdamW optimizer, and live Unicode Braille TUI is hand-written x86-64 assembly (`17,252` lines total across all three projects).
+Assembled directly with `nasm` and linked with `ld`. Every math kernel (`expf`, `sincosf`, `RMSNorm`, `RoPE`, `SiLU`, `Softmax`), AVX2+FMA+F16C GEMM/GEMV engine, BPE tokenizer, `clone()`/`futex()` thread pool, bare-metal SMP kernel, analytical backward pass, AdamW optimizer, and live Unicode Braille TUI is hand-written x86-64 assembly (`20,588` lines across `shared/` and projects 1-3).
+
+The inference engine also has an **NVIDIA GPU backend** (`make gpu`): hand-written PTX kernels driven from NASM through the CUDA driver API (`libcuda.so.1`, no CUDA toolkit), with a 2-bit path for ternary models, int8 tensor-core prefill, and an **OpenAI-compatible server** — see [01-qwen3-inference/GPU.md](01-qwen3-inference/GPU.md).
 
 ## The Projects
 
 | Project | Binary | Size | Deps | Key Numbers |
 |---|---|---:|---:|---|
-| **[01-qwen3-inference/](01-qwen3-inference/)** | `build/asm-llm` | **14,712 B** *(14,008 B `FAST_Q8=0`)* | **0** | Pure x86-64 NASM static Linux ELF running `Qwen/Qwen3-0.6B` (Q8_0, built-in BPE tokenizer, GQA + QK-Norm + RoPE + SwiGLU, single-shot & `--chat` multi-turn KV-cache REPL). **`FAST_Q8=1` (default):** **126.8 tok/s** decode at 40T (**20.7 tok/s** at 1T), **+18% to +36% faster than `llama.cpp` CPU (`Q8_0`) across 1..40T**, **`0.99965`** cosine & **64/64** exact greedy tokens vs PyTorch FP32. |
-| **[02-baremetal-os/](02-baremetal-os/)** | `build/asm-llm-os.elf` | **24,252 B** *(23,612 B `FAST_Q8=0`)* | **0** | Pure x86-64 NASM bootable bare-metal `Qwen3-0.6B` OS with no Linux or Windows. Multiboot 1 -> Long Mode -> AVX2/FMA/F16C -> ACPI/APIC SMP -> VGA + PS/2 + COM1 multi-turn KV-cache chat (`/clear`, `/think`, `/bench`). **74–94 ms** boot, **134.9 tok/s** KVM EPYC (**23.7 tok/s** 1 vCPU, **136.6 tok/s** peak), **55.4 tok/s** live on Proxmox Xeon E5-2670 v3 with **0 GB** disk. |
-| **[03-minigpt-train/](03-minigpt-train/)** | `build/asm-gpt-train` | **32,944 B** | **0** | Pure x86-64 NASM FP32 Mini-GPT trainer and sampler. Register-blocked `6x16` AVX2+FMA SGEMM, full analytical backward pass (**`1.0000000000`** cosine across all 21 gradient tensors vs PyTorch CPU), decoupled AdamW, **27,662 train tok/s**, live 80x24 Braille TUI, `val_loss 4.19 -> 1.51` on TinyShakespeare in 4 min. |
+| **[01-qwen3-inference/](01-qwen3-inference/)** | `build/asm-llm` | **22,008 B** *(21,336 B `FAST_Q8=0`)* | **0** | Pure x86-64 NASM static Linux ELF running `Qwen/Qwen3-0.6B` and other dense Qwen3 / Llama-style models (Q8_0, built-in BPE tokenizer, GQA + optional QK-Norm + RoPE / YaRN + SwiGLU, tied or untied LM head, single-shot, `--chat` multi-turn KV-cache REPL, `--serve` engine). **`FAST_Q8=1` (default):** **126.8 tok/s** decode at 40T (**20.7 tok/s** at 1T), **+18% to +36% faster than `llama.cpp` CPU (`Q8_0`) across 1..40T**, **`0.99965`** cosine & **64/64** exact greedy tokens vs PyTorch FP32. |
+| **[01-qwen3-inference/GPU.md](01-qwen3-inference/GPU.md)** | `build/asm-llm-gpu` | **460,016 B** *(PTX included)* | `libcuda.so.1` | Same engine on an NVIDIA GPU. **Ternary-Bonsai-1.7B** on an RTX 5060 Laptop: **~345 tok/s** decode (**+21%** vs `llama.cpp` 286 tok/s, same GPU and weights), **~6,000 tok/s** prefill, wikitext-2 PPL **20.07** (F16 reference 20.08). OpenAI-compatible server with streaming, tools, JSON mode and logprobs. |
+| **[02-baremetal-os/](02-baremetal-os/)** | `build/asm-llm-os.elf` | **28,956 B** | **0** | Pure x86-64 NASM bootable bare-metal `Qwen3-0.6B` OS with no Linux or Windows. Multiboot 1 -> Long Mode -> AVX2/FMA/F16C -> ACPI/APIC SMP -> VGA + PS/2 + COM1 multi-turn KV-cache chat (`/clear`, `/think`, `/bench`). **74–94 ms** boot, **134.9 tok/s** KVM EPYC (**23.7 tok/s** 1 vCPU, **136.6 tok/s** peak), **55.4 tok/s** live on Proxmox Xeon E5-2670 v3 with **0 GB** disk. |
+| **[03-minigpt-train/](03-minigpt-train/)** | `build/asm-gpt-train` | **33,376 B** | **0** | Pure x86-64 NASM FP32 Mini-GPT trainer and sampler. Register-blocked `6x16` AVX2+FMA SGEMM, full analytical backward pass (**`1.0000000000`** cosine across all 21 gradient tensors vs PyTorch CPU), decoupled AdamW, **27,662 train tok/s**, live 80x24 Braille TUI, `val_loss 4.19 -> 1.51` on TinyShakespeare in 4 min. |
 | **[04-ring1-kernel-surgeon/](04-ring1-kernel-surgeon/)** | `04-ring1-kernel-surgeon/build/surgeon.elf` | **75,424 B** | **0** *(freestanding NASM + zero-libc C)* | Bare-metal Type-1 AMD SVM hypervisor (`Ring -1`) running beneath unmodified Linux `5.15` (`Ring 0`) with an embedded **MiniCPM5-2B `Q4_K_M`** engine across 24 LAPIC SMP cores, NPT memory isolation, live `efifb` HUD, static x86-64 patch validator, and single-level KVM verifier RL. **97.54% pass@1** (`119/122` unseen test scenarios, `0%` dangerous continues) vs **16.39%** base. |
 
 ---
@@ -20,7 +23,7 @@ Assembled directly with `nasm` and linked with `ld`. Every math kernel (`expf`, 
 
 Measured on the same machine (**AMD EPYC 7642**, 47C online, 256 MiB L3, DDR4, CPU-only `-ngl 0`), same model (`Qwen3-0.6B Q8_0`: `613.66 MiB` `.asmbin` v2 FP16-scale vs `604.15 MiB` GGUF `Q8_0`), `34` prompt tokens / `64` generated tokens, `3`-run average:
 
-| Threads | `llm.asm` (`FAST_Q8=0`, FP32 act) | `llama.cpp` (`Q8_0`, `-ngl 0`) | **`llm.asm` (`FAST_Q8=1`, 14.7 KB)** | **vs `llama.cpp`** | **Bare-Metal OS KVM (`FAST_Q8=1`)** |
+| Threads | `llm.asm` (`FAST_Q8=0`, FP32 act) | `llama.cpp` (`Q8_0`, `-ngl 0`) | **`llm.asm` (`FAST_Q8=1`)** | **vs `llama.cpp`** | **Bare-Metal OS KVM (`FAST_Q8=1`)** |
 |---:|---:|---:|---:|---:|---:|
 | **1** | 7.18 tok/s | 16.63 tok/s | **20.70 tok/s** | **1.24x (+24.5%)** | **23.67 tok/s** |
 | **4** | 28.12 tok/s | 51.08 tok/s | **69.24 tok/s** | **1.36x (+35.6%)** | **78.89 tok/s** |
@@ -31,6 +34,21 @@ Measured on the same machine (**AMD EPYC 7642**, 47C online, 256 MiB L3, DDR4, C
 | **40** | 98.50 tok/s | 105.08 tok/s | **125.86 tok/s** *(peak 126.81)* | **1.20x (+19.8%)** | — |
 
 *(Note: `llama.cpp` uses batched GEMM for prompt prefill `pp34`, whereas `llm.asm` runs token-by-token GEMV. For autoregressive decode `tg64`, `llm.asm` (`FAST_Q8=1`) combines INT8xINT8 AVX2 `vpmaddubsw`/`vpmaddwd`, `.asmbin` v2 FP16 block scales (`F16C vcvtph2ps`), monotonic next-row prefetch, contiguous head-major KV-cache, and parallel GQA attention — beating `llama.cpp` by +18%..+36% across 1..40 threads while producing bit-exact deterministic outputs across all thread counts. The bare-metal OS gains another ~10% from 2 MiB huge-page identity mapping.)*
+
+---
+
+## GPU Benchmark: `llm.asm` vs `llama.cpp` (`Ternary-Bonsai-1.7B`, RTX 5060 Laptop GPU)
+
+Same weights (`prism-ml/Ternary-Bonsai-1.7B`, 2-bit ternary), same GPU (RTX 5060 Laptop, 8 GB, WSL2), `llama.cpp` = PrismML fork `prism-b12232` (CUDA 12.8, `llama-bench`):
+
+| | **`llm.asm` (`make gpu`)** | `llama.cpp` |
+|---|---:|---:|
+| Decode, short context | **~345 tok/s** | 286 tok/s |
+| Decode at 1,500 tokens of context | **~275 tok/s** | 242 tok/s |
+| Prefill, 300-512 token prompt | ~6,000 tok/s | **8,942 tok/s** |
+| wikitext-2 perplexity (20 x 512) | **20.0709** | 20.0751 (F16 reference: 20.0816) |
+
+*(Decode: device-chained CUDA graphs with 2-bit x int8 `dp4a` matvecs. Prefill: 256-token batches through an int8 tensor-core matmul (`mma.sync.m16n8k32`) and a causal flash-attention kernel. Details and reproduction: [GPU.md](01-qwen3-inference/GPU.md).)*
 
 ---
 
@@ -85,7 +103,7 @@ cd llm.asm
 make all
 ```
 
-### 1. Run Qwen3-0.6B Inference in 14 KB (`01-qwen3-inference/`)
+### 1. Run Qwen3-0.6B Inference in 22 KB (`01-qwen3-inference/`)
 
 ```bash
 # Export compact .asmbin v2 (FP16 block scales, 613.66 MiB; or --scale-dtype fp32 for legacy v1)
@@ -115,7 +133,7 @@ python3 scripts/server.py --model models/tb17.asmbin --tokenizer tokenizer.json 
 Build, models, server features (streaming, tools, JSON mode, logprobs), benchmarks and tests:
 **[01-qwen3-inference/GPU.md](01-qwen3-inference/GPU.md)**.
 
-### 2. Boot Bare-Metal Qwen3-0.6B OS in 24 KB (`02-baremetal-os/`)
+### 2. Boot Bare-Metal Qwen3-0.6B OS in 29 KB (`02-baremetal-os/`)
 
 ```bash
 make os FAST_Q8=1
@@ -126,7 +144,7 @@ make os-iso MODEL=models/qwen3-0.6b-q8_0.asmbin
 
 Full QEMU KVM, bootable ISO, and 0 GB disk Proxmox VE deployment guide: **[02-baremetal-os/README.md](02-baremetal-os/README.md)**.
 
-### 3. Train Mini-GPT from Scratch in 32 KB (`03-minigpt-train/`)
+### 3. Train Mini-GPT from Scratch in 33 KB (`03-minigpt-train/`)
 
 Zero Python required to train or run inference:
 
@@ -160,24 +178,24 @@ llm.asm/
 ├── assets/
 │   ├── baremetal-vga.png          # QEMU KVM 80x25 VGA text-mode capture (EPYC 7642, 16 cores)
 │   └── proxmox-vm250-vga.png      # Real Proxmox VE 0 GB disk VM capture (Xeon E5-2670 v3, 12 cores)
-├── shared/                        # Pure x86-64 NASM core reused across phases (3,857 lines)
+├── shared/                        # Pure x86-64 NASM core reused across phases
 │   ├── constants.inc              # Linux syscalls, .asmbin v1/v2 header, runtime context offsets
 │   ├── syscalls.asm               # Raw Linux syscalls + string/number formatting helpers
 │   ├── math.asm                   # AVX2/SSE2 expf, sincosf, FP64 RoPE, RMSNorm, Softmax, SiLU, argmax, top-p
 │   ├── matmul.asm                 # FAST_Q8=1 INT8xINT8 AVX2+F16C & FAST_Q8=0 Q8_0xFP32 matmul, dequant, dot, saxpy
 │   ├── threads.asm                # Zero-libc Linux clone() + hybrid spin/futex thread pool (matmul + GQA attn)
-│   ├── tokenizer.asm              # Fibonacci-hashed BPE encoder, UTF-8 decoder, Qwen3 chat template
-│   ├── transformer.asm            # Full 28-layer Qwen3 forward pass (v1/v2 auto-detect, contiguous KV, parallel GQA)
+│   ├── tokenizer.asm              # Fibonacci-hashed BPE encoder, UTF-8 decoder, Qwen3 chat template (+ system turn)
+│   ├── transformer.asm            # Forward pass (v1/v2 auto-detect, .asmbin validation, YaRN, untied head, parallel GQA)
 │   ├── gpu.asm                    # GPU backend: CUDA driver API host, graphs, batched prefill (make gpu)
 │   ├── kernels.ptx                # Hand-written PTX kernels
 │   └── kernels_t2.ptx.inc         # Generated PTX: 2-bit/int8 matvec, tensor-core matmul, attention
-├── 01-qwen3-inference/            # Phase 1: 14 KB static Linux ELF inference engine + --chat (1,251 lines)
+├── 01-qwen3-inference/            # Phase 1: 22 KB static Linux ELF inference engine + --chat + --serve
 │   ├── README.md
 │   ├── GPU.md                     # GPU backend + OpenAI-compatible server
 │   ├── main.asm
 │   ├── serve.asm                  # --serve engine for scripts/server.py
 │   └── test_math.asm
-├── 02-baremetal-os/               # Phase 2: 24 KB bare-metal bootable LLM OS (4,167 lines)
+├── 02-baremetal-os/               # Phase 2: 29 KB bare-metal bootable LLM OS (4,167 lines)
 │   ├── README.md
 │   ├── boot.asm                   # Multiboot 1 -> 4-level paging -> Long Mode -> AVX2/FMA -> IDT
 │   ├── drivers.asm                # COM1 115200, 80x25 Color VGA, PS/2 keyboard, PIT+RDTSC, ACPI poweroff
@@ -186,7 +204,7 @@ llm.asm/
 │   ├── os_constants.inc           # Hardware, Multiboot 1, Local APIC, and SMP constants
 │   ├── runtime.asm                # Multiboot mmap bump allocator + bare-metal formatting runtime
 │   └── smp.asm                    # ACPI MADT + 16->32->64 AP trampoline + INIT-SIPI-SIPI spin-barrier
-├── 03-minigpt-train/              # Phase 3: 32 KB Mini-GPT trainer + inference engine (7,977 lines)
+├── 03-minigpt-train/              # Phase 3: 33 KB Mini-GPT trainer + inference engine (7,977 lines)
 │   ├── README.md
 │   ├── train_constants.inc        # Training context offsets, SGEMM flags, .gptckpt format
 │   ├── sgemm.asm                  # Thread pool + register-blocked 6x16 AVX2+FMA FP32 SGEMM (NN/TN/NT)
@@ -231,10 +249,10 @@ llm.asm/
   ```bash
   sudo apt install nasm binutils
   ```
-- **Phase 1 & 3 runtime:** Any Linux x86-64 kernel. Zero shared libraries (`readelf -d` reports no dynamic section).
+- **Phase 1 & 3 runtime:** Any Linux x86-64 kernel. Zero shared libraries (`readelf -d` reports no dynamic section); the GPU build links only `libcuda.so.1`.
 - **Phase 2 runtime (optional):** `qemu-system-x86_64` with KVM, or any x86-64 hypervisor/bare-metal machine (Proxmox VE, VirtualBox, real hardware). Building bootable ISOs uses `grub-mkrescue` (`grub-pc-bin`, `grub-efi-amd64-bin`, `mtools`, `xorriso`).
 - **GPU build (optional):** an NVIDIA GPU (compute capability >= 8.0) and its driver (`libcuda.so.1`); no CUDA toolkit. See [GPU.md](01-qwen3-inference/GPU.md).
-- **Offline tooling (optional):** `python3` + `numpy` only for one-time `Qwen3-0.6B` `.asmbin` export and reference verification (`torch` + `transformers` only if running PyTorch parity checks).
+- **Offline tooling (optional):** `python3` + `numpy` (+ `tokenizers` for `scripts/server.py` and the evaluation scripts) only for one-time `Qwen3-0.6B` `.asmbin` export and reference verification (`torch` + `transformers` only if running PyTorch parity checks).
 
 ---
 
@@ -244,6 +262,7 @@ Every phase is built on the same engineering rules: no runtime libraries, determ
 
 - **Shared assembly core (`shared/`):** Phase 2 compiles the exact same `math.asm`, `matmul.asm`, `tokenizer.asm`, and `transformer.asm` with `-DBARE_METAL` (swapping Linux `mmap`/`clone`/`write` for physical Multiboot modules, APIC spin-barriers, and VGA+COM1 drivers). Phase 3 reuses `syscalls.asm` and `math.asm`.
 - **Phase 1 verification:** All math/SIMD kernels pass unit tests within `1e-7..1e-6` (`init_rope_freqs` FP64 `< 5e-14`) for both `FAST_Q8=1` and `FAST_Q8=0` across v1 FP32 and v2 FP16 scale formats. `FAST_Q8=1` matches PyTorch FP32 `Qwen3-0.6B` with `cosine = 0.9996517` and **64/64 exact greedy tokens** (`FAST_Q8=0` matches the Python Q8_0 reference with `cosine = 1.000000000`). Bit-exact deterministic from `1T` to `40T`.
+- **GPU backend verification:** 148 PTX kernel tests against NumPy (batched prefill kernels bit-exact vs the per-token ones), 7 tiny-model architecture variants (tied / untied, with / without QK-norm, ternary, YaRN) against the NumPy reference, golden greedy outputs, batched vs per-token prefill up to 12K tokens (KL `9e-5`, identical greedy continuation), 470 corrupted `.asmbin` files rejected without a crash, and wikitext-2 perplexity within `0.05%` of the CPU FP32-activation build — all in `scripts/regress.py` (14/14 checks) and CI.
 - **Phase 2 verification:** **100% token-exact and byte-for-byte identical** to Phase 1 across 5 test prompts (English, Russian UTF-8, arithmetic, `--think` mode), multi-turn KV-cache recall + `/clear`, and across `1..32` KVM vCPUs (`134.9 tok/s` at 16 vCPUs). Verified on both QEMU KVM (AMD EPYC 7642) and a real Proxmox VE VM (Intel Xeon E5-2670 v3, 0 GB disk, BIOS GRUB ISO).
 - **Phase 3 verification:** Verified against PyTorch FP32 CPU on all **21 parameter tensors** (`worst max_abs_diff = 3.35e-8`, `min cosine_sim = 1.0000000000`), 10-step AdamW + cosine LR + grad-clip trajectory (`max_loss_diff = 4.77e-7`), and bit-exact determinism across `1T`, `8T`, and `16T`.
 - **Phase 4 verification (`04-ring1-kernel-surgeon/`):** MiniCPM5-2B GRPO achieves **`97.54%` pass@1 (`119/122`)** on unseen held-out fault scenarios (`16.39%` base) with **`0%` dangerous continues** under the 3-tier QEMU/KVM verifier, and runs end-to-end inside Ring `-1` (`75 KB` `surgeon.elf`, 24 LAPIC SMP cores, 2 GiB read-only NVDIMM unmapped in AMD NPT) to live-patch `#PF`/`#DE`/`#UD`, delegate `extable`, and freeze `lock_held` faults.
