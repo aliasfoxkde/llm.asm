@@ -1359,6 +1359,302 @@ def matmul_t2q_mma(name):
     return "\n".join(t)
 
 
+
+def attn_prefill(name):
+    """Causal flash attention for a prefill batch (FP32, SIMT).
+    Block = one kv head x 32 query rows (row r = token tile0 + r/gqa, head kvh*gqa + r%gqa),
+    grid = (ceil(N / (32/gqa)), nkv), block 128. K/V tiles of 32 keys go through shared memory
+    once per block (instead of once per query), online softmax per row. Thread t owns rows
+    2*(t>>3), 2*(t>>3)+1: scores of keys (t&7) + 8u, u < 4, and output dims (t&7)*4 + 32c, c < 4.
+    Requires: f32 KV cache with the batch's K/V already stored, consecutive positions, gqa | 32."""
+    QS = 132   # sQ / sKV row stride (floats)
+    PS = 33    # sP row stride
+    t = []
+    a = t.append
+    a(f"""
+// ----------------------------------------------------------------------------
+// {name}(qkv, kc, vc, out, state, max_seq, gqa, scale, N, nh): out[n][h*128 + d]
+// (f32) = softmax_causal(q K^T * scale) V for the N tokens of a prefill batch.
+// grid = (ceil(N / (32/gqa)), nkv), block 128.
+// ----------------------------------------------------------------------------
+.visible .entry {name}(
+    .param .u64 pQKV, .param .u64 pKC, .param .u64 pVC, .param .u64 pOut, .param .u64 pState,
+    .param .u32 pMaxSeq, .param .u32 pGqa, .param .f32 pScale, .param .u32 pN, .param .u32 pNh)
+{{
+    .reg .pred  %p<4>;
+    .reg .b32   %r<48>;
+    .reg .b64   %rd<32>;
+    .reg .f32   %q<8>;
+    .reg .f32   %k<16>;
+    .reg .f32   %sc<8>;
+    .reg .f32   %o<32>;
+    .reg .f32   %v<4>;
+    .reg .f32   %f<24>;
+    .shared .align 16 .f32 sQ[{32*QS}];
+    .shared .align 16 .f32 sKV[{32*QS}];
+    .shared .align 16 .f32 sP[{32*PS}];
+
+    mov.u32         %r1, %tid.x;
+    shr.u32         %r2, %r1, 3;                // rr
+    and.b32         %r3, %r1, 7;                // kq
+    mov.u32         %r4, %ctaid.y;              // kvh
+    ld.param.u32    %r5, [pGqa];
+    mov.u32         %r6, 32;
+    div.u32         %r6, %r6, %r5;              // TQ tokens per tile
+    mov.u32         %r7, %ctaid.x;
+    mul.lo.u32      %r7, %r7, %r6;              // tile0 (token)
+    ld.param.u32    %r8, [pN];
+    sub.u32         %r9, %r8, 1;                // N-1
+    ld.param.u32    %r10, [pNh];
+    mov.u32         %r11, %nctaid.y;            // nkv
+    shl.b32         %r12, %r11, 1;
+    add.u32         %r12, %r12, %r10;
+    shl.b32         %r12, %r12, 7;              // mqkv floats
+    shl.b32         %r13, %r10, 7;              // q_dim floats
+    ld.param.u32    %r14, [pMaxSeq];
+    ld.param.u64    %rd1, [pQKV];
+    ld.param.u64    %rd2, [pKC];
+    ld.param.u64    %rd3, [pVC];
+    ld.param.u64    %rd4, [pState];
+    ld.param.f32    %f20, [pScale];
+    mul.f32         %f20, %f20, 0f3FB8AA3B;     // scale * log2(e)
+    mov.u64         %rd5, sQ;
+    mov.u64         %rd6, sKV;
+    mov.u64         %rd7, sP;
+    // kv head base (row 0) of both caches
+    mul.wide.u32    %rd8, %r4, %r14;
+    shl.b64         %rd8, %rd8, 9;              // * 128 floats * 4 B
+    add.u64         %rd9, %rd2, %rd8;           // K head base
+    add.u64         %rd10, %rd3, %rd8;          // V head base
+    // pos_max = pos of the last valid token of the tile
+    add.u32         %r15, %r7, %r6;
+    sub.u32         %r15, %r15, 1;
+    min.u32         %r15, %r15, %r9;
+    mul.wide.u32    %rd11, %r15, 8;
+    add.u64         %rd11, %rd4, %rd11;
+    ld.global.u32   %r16, [%rd11+4];            // pos_max
+    shr.u32         %r17, %r16, 5;
+    add.u32         %r17, %r17, 1;              // key tiles
+
+    // own rows: r0 = 2rr, r1 = 2rr+1 -> positions (masking) and output pointers""")
+    for i in range(2):
+        a(f"""    shl.b32         %r18, %r2, 1;
+    add.u32         %r18, %r18, {i};            // row
+    div.u32         %r19, %r18, %r5;
+    add.u32         %r{20+i}, %r7, %r19;        // token of row {i} (unclamped)
+    mul.lo.u32      %r22, %r19, %r5;
+    sub.u32         %r22, %r18, %r22;           // row % gqa
+    mad.lo.u32      %r{24+i}, %r4, %r5, %r22;   // q head of row {i}
+    min.u32         %r22, %r{20+i}, %r9;
+    mul.wide.u32    %rd11, %r22, 8;
+    add.u64         %rd11, %rd4, %rd11;
+    ld.global.u32   %r{26+i}, [%rd11+4];        // pos of row {i}""")
+    a("""    // load Q tile: 32 rows x 32 float4, 8 per thread""")
+    for u in range(8):
+        a(f"""    add.u32         %r28, %r1, {128*u};
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {{%f0, %f1, %f2, %f3}}, [%rd12];
+    mad.lo.u32      %r35, %r29, {QS}, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {{%f0, %f1, %f2, %f3}};""")
+    a("""    // running stats of the two rows, output accumulators
+    mov.f32         %f8, 0fFF800000;            // m0
+    mov.f32         %f9, 0fFF800000;            // m1
+    mov.f32         %f10, 0f00000000;           // l0
+    mov.f32         %f11, 0f00000000;           // l1""")
+    for k in range(32):
+        a(f"    mov.f32         %o{k}, 0f00000000;")
+    # per-thread smem bases
+    a(f"""    shl.b32         %r36, %r2, 1;
+    mul.lo.u32      %r36, %r36, {QS*4};
+    cvt.u64.u32     %rd14, %r36;
+    add.u64         %rd14, %rd5, %rd14;         // &sQ[r0][0]
+    mul.lo.u32      %r37, %r3, {QS*4};
+    cvt.u64.u32     %rd15, %r37;
+    add.u64         %rd15, %rd6, %rd15;         // &sKV[kq][0]   (keys kq + 8u)
+    shl.b32         %r38, %r2, 1;
+    mul.lo.u32      %r38, %r38, {PS*4};
+    cvt.u64.u32     %rd16, %r38;
+    add.u64         %rd16, %rd7, %rd16;         // &sP[r0][0]
+    shl.b32         %r39, %r3, 4;
+    cvt.u64.u32     %rd17, %r39;
+    add.u64         %rd17, %rd6, %rd17;         // &sKV[0][kq*4] (PV)
+    mov.u32         %r40, 0;                    // key tile
+{name}_T:
+    setp.ge.u32     %p0, %r40, %r17;
+    @%p0 bra        {name}_TEND;
+    bar.sync        0;                          // previous PV done with sKV / sP
+    shl.b32         %r41, %r40, 5;              // key0""")
+
+    def load_kv(base_reg):
+        for u in range(8):
+            a(f"""    add.u32         %r28, %r1, {128*u};
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, {base_reg}, %rd12;
+    ld.global.v4.f32 {{%f0, %f1, %f2, %f3}}, [%rd12];
+    mad.lo.u32      %r35, %r29, {QS}, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {{%f0, %f1, %f2, %f3}};""")
+
+    load_kv("%rd9")
+    a("    bar.sync        0;")
+    for k in range(8):
+        a(f"    mov.f32         %sc{k}, 0f00000000;")
+    a(f"""    mov.u32         %r42, 0;
+{name}_S:
+    setp.ge.u32     %p0, %r42, 128;
+    @%p0 bra        {name}_SEND;
+    shl.b32         %r43, %r42, 2;
+    cvt.u64.u32     %rd18, %r43;
+    add.u64         %rd19, %rd14, %rd18;
+    ld.shared.v4.f32 {{%q0, %q1, %q2, %q3}}, [%rd19];
+    ld.shared.v4.f32 {{%q4, %q5, %q6, %q7}}, [%rd19+{QS*4}];
+    add.u64         %rd20, %rd15, %rd18;""")
+    for u in range(4):
+        a(f"    ld.shared.v4.f32 {{%k{4*u}, %k{4*u+1}, %k{4*u+2}, %k{4*u+3}}}, [%rd20+{8*u*QS*4}];")
+    for i in range(2):
+        for u in range(4):
+            for e in range(4):
+                a(f"    fma.rn.f32      %sc{4*i+u}, %q{4*i+e}, %k{4*u+e}, %sc{4*i+u};")
+    a(f"""    add.u32         %r42, %r42, 4;
+    bra             {name}_S;
+{name}_SEND:""")
+    # mask, online softmax, write P
+    for i in range(2):
+        a(f"""    // row {i}: mask, max, exp, sum""")
+        for u in range(4):
+            a(f"""    mul.f32         %sc{4*i+u}, %sc{4*i+u}, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, {8*u};          // key index
+    setp.gt.u32     %p1, %r44, %r{26+i};
+    selp.f32        %sc{4*i+u}, 0fFF800000, %sc{4*i+u}, %p1;""")
+        a(f"""    max.f32         %f12, %sc{4*i}, %sc{4*i+1};
+    max.f32         %f13, %sc{4*i+2}, %sc{4*i+3};
+    max.f32         %f12, %f12, %f13;""")
+        for sh in (1, 2, 4):
+            a(f"    shfl.sync.bfly.b32 %f13, %f12, {sh}, 31, -1;\n    max.f32         %f12, %f12, %f13;")
+        a(f"""    max.f32         %f14, %f{8+i}, %f12;        // m_new
+    sub.f32         %f15, %f{8+i}, %f14;
+    ex2.approx.ftz.f32 %f{16+i}, %f15;          // alpha_{i}
+    mov.f32         %f{8+i}, %f14;
+    mov.f32         %f18, 0f00000000;""")
+        for u in range(4):
+            a(f"""    sub.f32         %sc{4*i+u}, %sc{4*i+u}, %f14;
+    ex2.approx.ftz.f32 %sc{4*i+u}, %sc{4*i+u};
+    add.f32         %f18, %f18, %sc{4*i+u};
+    add.u32         %r45, %r3, {8*u};
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+{i*PS*4}], %sc{4*i+u};""")
+        for sh in (1, 2, 4):
+            a(f"    shfl.sync.bfly.b32 %f13, %f18, {sh}, 31, -1;\n    add.f32         %f18, %f18, %f13;")
+        a(f"    fma.rn.f32      %f{10+i}, %f{10+i}, %f{16+i}, %f18;   // l = l*alpha + sum")
+    a("    bar.sync        0;                          // S done with sKV, P visible")
+    load_kv("%rd10")
+    a("    bar.sync        0;")
+    for i in range(2):
+        for k in range(16):
+            a(f"    mul.f32         %o{16*i+k}, %o{16*i+k}, %f{16+i};")
+    a(f"""    mov.u32         %r42, 0;
+{name}_PV:
+    setp.ge.u32     %p0, %r42, 32;
+    @%p0 bra        {name}_PVEND;
+    shl.b32         %r43, %r42, 2;
+    cvt.u64.u32     %rd18, %r43;
+    add.u64         %rd19, %rd16, %rd18;
+    ld.shared.f32   %f12, [%rd19];              // p[r0][j]
+    ld.shared.f32   %f13, [%rd19+{PS*4}];       // p[r1][j]
+    mul.lo.u32      %r43, %r42, {QS*4};
+    cvt.u64.u32     %rd18, %r43;
+    add.u64         %rd20, %rd17, %rd18;""")
+    for c in range(4):
+        a(f"    ld.shared.v4.f32 {{%v0, %v1, %v2, %v3}}, [%rd20+{32*c*4}];")
+        for i in range(2):
+            for e in range(4):
+                a(f"    fma.rn.f32      %o{16*i+4*c+e}, %f{12+i}, %v{e}, %o{16*i+4*c+e};")
+    a(f"""    add.u32         %r42, %r42, 1;
+    bra             {name}_PV;
+{name}_PVEND:
+    add.u32         %r40, %r40, 1;
+    bra             {name}_T;
+{name}_TEND:
+    ld.param.u64    %rd22, [pOut];""")
+    for i in range(2):
+        a(f"""    setp.ge.u32     %p2, %r{20+i}, %r8;
+    @%p2 bra        {name}_W{i};
+    rcp.rn.f32      %f19, %f{10+i};
+    mul.lo.u32      %r46, %r{20+i}, %r13;
+    shl.b32         %r47, %r{24+i}, 7;
+    add.u32         %r46, %r46, %r47;
+    shl.b32         %r47, %r3, 2;
+    add.u32         %r46, %r46, %r47;
+    mul.wide.u32    %rd23, %r46, 4;
+    add.u64         %rd23, %rd22, %rd23;""")
+        for c in range(4):
+            o = [f"%o{16*i+4*c+e}" for e in range(4)]
+            for x in o:
+                a(f"    mul.f32         {x}, {x}, %f19;")
+            a(f"    st.global.v4.f32 [%rd23+{32*c*4}], {{{', '.join(o)}}};")
+        a(f"{name}_W{i}:")
+    a("    ret;\n}")
+    return "\n".join(t)
+
+
+QUANT_Q = r"""
+// ----------------------------------------------------------------------------
+// quant_q(x, xq, xs, n): quantize f32 x to interleaved int8 + per-32 scales.
+// grid n/256, block 256 (n multiple of 32).
+// ----------------------------------------------------------------------------
+.visible .entry quant_q(
+    .param .u64 pX, .param .u64 pXq, .param .u64 pXs, .param .u32 pN)
+{
+    .reg .pred  %p;
+    .reg .b32   %r<8>;
+    .reg .b64   %rd<8>;
+    .reg .f32   %f<4>;
+""" + QREGS + r"""
+    mov.u32         %r1, %ctaid.x;
+    mov.u32         %r2, %ntid.x;
+    mov.u32         %r3, %tid.x;
+    mad.lo.u32      %r4, %r1, %r2, %r3;
+    ld.param.u32    %r5, [pN];
+    setp.ge.u32     %p, %r4, %r5;
+    @%p ret;
+    mul.wide.u32    %rd1, %r4, 4;
+    ld.param.u64    %rd2, [pX];
+    add.u64         %rd2, %rd2, %rd1;
+    ld.global.f32   %f1, [%rd2];
+    ld.param.u64    %rd4, [pXq];
+    ld.param.u64    %rd5, [pXs];
+""" + quant_store("%f1", "%r4", "%rd4", "%rd5", "QQ") + r"""
+    ret;
+}
+"""
+
 import os
 _MM = os.environ.get("MM_VARIANTS")  # benchmarking: "R,T,pre;..." emits matmul_t2q_R_T_pre
 if _MM:
@@ -1367,6 +1663,8 @@ if _MM:
         emit(matmul_t2q(f"matmul_t2q_{R_}_{T_}_{P_}", R_, T_, bool(P_)))
 emit(matmul_t2q("matmul_t2q", 4, 8, pre=False))
 emit(matmul_t2q_mma("matmul_t2q_mma"))
+emit(attn_prefill("attn_prefill"))
+emit(QUANT_Q)
 
 
 

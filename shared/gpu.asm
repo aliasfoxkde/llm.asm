@@ -109,7 +109,9 @@ global gpu_prefill
 %define K_ATTNG16   14
 %define K_ADVANCE   15
 %define K_MMT2Q     16
-%define N_KERNELS   17
+%define K_ATTNPF    17
+%define K_QUANTQ    18
+%define N_KERNELS   19
 
 %define N_KPARAMS   16
 %define RING_SLOTS  16384               ; pinned {tok,pos} slots, indexed by pos
@@ -476,6 +478,16 @@ gpu_init:
     mov     r12, [g_pb]
     shl     r12, 3
     DALLOC  g_dbstate, r12
+    ; flash-attention prefill: f32 KV cache and gqa dividing 32
+    mov     qword [g_pf_tq], 0
+%ifndef KV16
+    mov     eax, 32
+    xor     edx, edx
+    div     qword [g_gqa]
+    test    edx, edx
+    jnz     .no_batch
+    mov     [g_pf_tq], rax
+%endif
 .no_batch:
 
     ; KV cache: [layer][kv_h][max_seq][head_dim], f32 (default) or f16 (-DKV16)
@@ -878,6 +890,38 @@ enq_prefill_batch:
     LAUNCHY K_QKROPE, eax, r15d, ebp
 
     ; causal attention: token y attends to positions <= its own pos
+    cmp     qword [g_pf_tq], 0
+    je      .attn_split
+    ; flash attention over the batch -> f32 [bn][q_dim] in g_dbg, then quantize
+    KPM     0, [g_dbqkv]
+    KPM     1, [g_kc_l]
+    KPM     2, [g_vc_l]
+    KPM     3, [g_dbg]
+    KPM     4, [g_dbstate]
+    KPM     5, [rbx + CTX_MAX_SEQ]
+    KPM     6, [g_gqa]
+    mov     eax, [g_scale]
+    KP      7, rax
+    KP      8, r15
+    KPM     9, [rbx + CTX_N_HEADS]
+    mov     rax, r15
+    add     rax, [g_pf_tq]
+    dec     rax
+    xor     edx, edx
+    div     qword [g_pf_tq]             ; query tiles
+    mov     ecx, [rbx + CTX_N_KV_HEADS]
+    LAUNCHY K_ATTNPF, eax, ecx, 128
+    KPM     0, [g_dbg]
+    KPM     1, [g_dbxq]
+    KPM     2, [g_dbxs]
+    mov     rax, [rbx + CTX_Q_DIM]
+    imul    rax, r15
+    KP      3, rax
+    add     eax, 255
+    shr     eax, 8
+    LAUNCH  K_QUANTQ, eax, 256
+    jmp     .attn_done
+.attn_split:
     KPM     0, [g_dbqkv]
     KPM     1, [g_kc_l]
     KPM     2, [g_vc_l]
@@ -904,6 +948,7 @@ enq_prefill_batch:
     KPM     4, [g_nch]
     mov     rax, [rbx + CTX_N_HEADS]
     LAUNCHY K_ATTNCQ, eax, r15d, 128
+.attn_done:
 
     ; bx += Wo . bxq
     mov     rdi, [g_tl_cur]
@@ -1814,10 +1859,12 @@ s_advance:  db "advance", 0
 s_embt2:    db "embed_t2", 0
 s_argmax:   db "argmax", 0
 s_mmt2q:    db "matmul_t2q_mma", 0     ; int8 tensor cores (matmul_t2q = dp4a reference)
+s_attnpf:   db "attn_prefill", 0
+s_quantq:   db "quant_q", 0
 align 8
 fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
             dq s_repack, s_mvt2q, s_embt2, s_argmax, s_rmsq, s_siluq, s_attncq, s_attng16, s_advance
-            dq s_mmt2q
+            dq s_mmt2q, s_attnpf, s_quantq
 ptx_src:    incbin "kernels.ptx"
             incbin "kernels_t2.ptx.inc"
             db 0
@@ -1911,3 +1958,4 @@ g_dbxq:     resq 1                      ; [pb][K] int8 activations
 g_dbxs:     resq 1                      ; [pb][K/32] scales
 g_dbpart:   resq 1                      ; [pb][nh][nch] attention partials
 g_dbstate:  resq 1                      ; [pb] {tok, pos}
+g_pf_tq:    resq 1                      ; attn_prefill tokens per block (32/gqa), 0 = unused

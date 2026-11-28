@@ -426,6 +426,36 @@ def main():
         for nm, a_, b_ in zip(("qkv", "kc", "vc", "attn_q", "attn_s"), res[0], res[1]):
             ok &= same(f"b_{nm}{tag}", a_, b_)
 
+    # flash-attention prefill vs float64 causal reference
+    for nh_, nkv_, N_, p0, maxseq in ((16, 8, 13, 0, 256), (16, 8, 70, 57, 256), (32, 8, 40, 100, 256), (16, 8, 248, 1300, 2048)):
+        gqa_ = nh_ // nkv_
+        mq_ = (nh_ + 2 * nkv_) * hd
+        qkv_ = rng.standard_normal((N_, mq_)).astype(np.float32)
+        kc_ = rng.standard_normal((nkv_, maxseq, hd)).astype(np.float32)
+        vc_ = rng.standard_normal((nkv_, maxseq, hd)).astype(np.float32)
+        kc_[:, p0 + N_:] = np.nan  # rows not yet written must never leak in
+        vc_[:, p0 + N_:] = np.nan
+        st_ = np.stack([np.zeros(N_, np.uint32), np.arange(N_, dtype=np.uint32) + p0], axis=1).astype(np.uint32)
+        dqkv_, dkc_, dvc_, dst_ = g.up(qkv_), g.up(kc_), g.up(vc_), g.up(st_)
+        dout_ = g.alloc(N_ * nh_ * hd * 4)
+        sc_ = 1.0 / np.sqrt(hd)
+        tq = 32 // gqa_
+        g.launch("attn_prefill", ((N_ + tq - 1) // tq, nkv_), 128, P(dqkv_), P(dkc_), P(dvc_), P(dout_), P(dst_),
+                 maxseq, gqa_, float(sc_), N_, nh_)
+        ref = np.zeros((N_, nh_, hd))
+        for n_ in range(N_):
+            L = p0 + n_ + 1
+            for h in range(nh_):
+                kv = h // gqa_
+                s_ = kc_[kv, :L].astype(np.float64) @ qkv_[n_, h * hd:(h + 1) * hd] * sc_
+                pr = np.exp(s_ - s_.max()); pr /= pr.sum()
+                ref[n_, h] = pr @ vc_[kv, :L]
+        ok &= report(f"attnpf{gqa_}n{N_}@{p0}", g.down(dout_, (N_, nh_, hd)), ref.astype(np.float32), 2e-6)
+    x_ = (rng.standard_normal(13 * 2048) * 2).astype(np.float32)
+    dq_, ds_ = g.alloc(x_.size), g.alloc(x_.size // 8)
+    g.launch("quant_q", (x_.size + 255) // 256, 256, P(g.up(x_)), P(dq_), P(ds_), x_.size)
+    ok &= check_q("quant_q", dq_, ds_, x_.size, x_, exact=True)
+
     print("ALL PASS" if ok else "SOME FAILED")
     sys.exit(0 if ok else 1)
 

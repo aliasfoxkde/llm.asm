@@ -8823,3 +8823,988 @@ matmul_t2q_mma_S31_W:
 matmul_t2q_mma_S31:
     ret;
 }
+
+// ----------------------------------------------------------------------------
+// attn_prefill(qkv, kc, vc, out, state, max_seq, gqa, scale, N, nh): out[n][h*128 + d]
+// (f32) = softmax_causal(q K^T * scale) V for the N tokens of a prefill batch.
+// grid = (ceil(N / (32/gqa)), nkv), block 128.
+// ----------------------------------------------------------------------------
+.visible .entry attn_prefill(
+    .param .u64 pQKV, .param .u64 pKC, .param .u64 pVC, .param .u64 pOut, .param .u64 pState,
+    .param .u32 pMaxSeq, .param .u32 pGqa, .param .f32 pScale, .param .u32 pN, .param .u32 pNh)
+{
+    .reg .pred  %p<4>;
+    .reg .b32   %r<48>;
+    .reg .b64   %rd<32>;
+    .reg .f32   %q<8>;
+    .reg .f32   %k<16>;
+    .reg .f32   %sc<8>;
+    .reg .f32   %o<32>;
+    .reg .f32   %v<4>;
+    .reg .f32   %f<24>;
+    .shared .align 16 .f32 sQ[4224];
+    .shared .align 16 .f32 sKV[4224];
+    .shared .align 16 .f32 sP[1056];
+
+    mov.u32         %r1, %tid.x;
+    shr.u32         %r2, %r1, 3;                // rr
+    and.b32         %r3, %r1, 7;                // kq
+    mov.u32         %r4, %ctaid.y;              // kvh
+    ld.param.u32    %r5, [pGqa];
+    mov.u32         %r6, 32;
+    div.u32         %r6, %r6, %r5;              // TQ tokens per tile
+    mov.u32         %r7, %ctaid.x;
+    mul.lo.u32      %r7, %r7, %r6;              // tile0 (token)
+    ld.param.u32    %r8, [pN];
+    sub.u32         %r9, %r8, 1;                // N-1
+    ld.param.u32    %r10, [pNh];
+    mov.u32         %r11, %nctaid.y;            // nkv
+    shl.b32         %r12, %r11, 1;
+    add.u32         %r12, %r12, %r10;
+    shl.b32         %r12, %r12, 7;              // mqkv floats
+    shl.b32         %r13, %r10, 7;              // q_dim floats
+    ld.param.u32    %r14, [pMaxSeq];
+    ld.param.u64    %rd1, [pQKV];
+    ld.param.u64    %rd2, [pKC];
+    ld.param.u64    %rd3, [pVC];
+    ld.param.u64    %rd4, [pState];
+    ld.param.f32    %f20, [pScale];
+    mul.f32         %f20, %f20, 0f3FB8AA3B;     // scale * log2(e)
+    mov.u64         %rd5, sQ;
+    mov.u64         %rd6, sKV;
+    mov.u64         %rd7, sP;
+    // kv head base (row 0) of both caches
+    mul.wide.u32    %rd8, %r4, %r14;
+    shl.b64         %rd8, %rd8, 9;              // * 128 floats * 4 B
+    add.u64         %rd9, %rd2, %rd8;           // K head base
+    add.u64         %rd10, %rd3, %rd8;          // V head base
+    // pos_max = pos of the last valid token of the tile
+    add.u32         %r15, %r7, %r6;
+    sub.u32         %r15, %r15, 1;
+    min.u32         %r15, %r15, %r9;
+    mul.wide.u32    %rd11, %r15, 8;
+    add.u64         %rd11, %rd4, %rd11;
+    ld.global.u32   %r16, [%rd11+4];            // pos_max
+    shr.u32         %r17, %r16, 5;
+    add.u32         %r17, %r17, 1;              // key tiles
+
+    // own rows: r0 = 2rr, r1 = 2rr+1 -> positions (masking) and output pointers
+    shl.b32         %r18, %r2, 1;
+    add.u32         %r18, %r18, 0;            // row
+    div.u32         %r19, %r18, %r5;
+    add.u32         %r20, %r7, %r19;        // token of row 0 (unclamped)
+    mul.lo.u32      %r22, %r19, %r5;
+    sub.u32         %r22, %r18, %r22;           // row % gqa
+    mad.lo.u32      %r24, %r4, %r5, %r22;   // q head of row 0
+    min.u32         %r22, %r20, %r9;
+    mul.wide.u32    %rd11, %r22, 8;
+    add.u64         %rd11, %rd4, %rd11;
+    ld.global.u32   %r26, [%rd11+4];        // pos of row 0
+    shl.b32         %r18, %r2, 1;
+    add.u32         %r18, %r18, 1;            // row
+    div.u32         %r19, %r18, %r5;
+    add.u32         %r21, %r7, %r19;        // token of row 1 (unclamped)
+    mul.lo.u32      %r22, %r19, %r5;
+    sub.u32         %r22, %r18, %r22;           // row % gqa
+    mad.lo.u32      %r25, %r4, %r5, %r22;   // q head of row 1
+    min.u32         %r22, %r21, %r9;
+    mul.wide.u32    %rd11, %r22, 8;
+    add.u64         %rd11, %rd4, %rd11;
+    ld.global.u32   %r27, [%rd11+4];        // pos of row 1
+    // load Q tile: 32 rows x 32 float4, 8 per thread
+    add.u32         %r28, %r1, 0;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 128;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 256;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 384;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 512;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 640;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 768;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 896;
+    shr.u32         %r29, %r28, 5;              // row
+    and.b32         %r30, %r28, 31;             // float4 column
+    div.u32         %r31, %r29, %r5;
+    mul.lo.u32      %r32, %r31, %r5;
+    sub.u32         %r32, %r29, %r32;
+    mad.lo.u32      %r32, %r4, %r5, %r32;       // head
+    add.u32         %r31, %r31, %r7;
+    min.u32         %r31, %r31, %r9;            // token (clamped)
+    mul.lo.u32      %r33, %r31, %r12;
+    shl.b32         %r34, %r32, 7;
+    add.u32         %r33, %r33, %r34;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd1, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd5, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    // running stats of the two rows, output accumulators
+    mov.f32         %f8, 0fFF800000;            // m0
+    mov.f32         %f9, 0fFF800000;            // m1
+    mov.f32         %f10, 0f00000000;           // l0
+    mov.f32         %f11, 0f00000000;           // l1
+    mov.f32         %o0, 0f00000000;
+    mov.f32         %o1, 0f00000000;
+    mov.f32         %o2, 0f00000000;
+    mov.f32         %o3, 0f00000000;
+    mov.f32         %o4, 0f00000000;
+    mov.f32         %o5, 0f00000000;
+    mov.f32         %o6, 0f00000000;
+    mov.f32         %o7, 0f00000000;
+    mov.f32         %o8, 0f00000000;
+    mov.f32         %o9, 0f00000000;
+    mov.f32         %o10, 0f00000000;
+    mov.f32         %o11, 0f00000000;
+    mov.f32         %o12, 0f00000000;
+    mov.f32         %o13, 0f00000000;
+    mov.f32         %o14, 0f00000000;
+    mov.f32         %o15, 0f00000000;
+    mov.f32         %o16, 0f00000000;
+    mov.f32         %o17, 0f00000000;
+    mov.f32         %o18, 0f00000000;
+    mov.f32         %o19, 0f00000000;
+    mov.f32         %o20, 0f00000000;
+    mov.f32         %o21, 0f00000000;
+    mov.f32         %o22, 0f00000000;
+    mov.f32         %o23, 0f00000000;
+    mov.f32         %o24, 0f00000000;
+    mov.f32         %o25, 0f00000000;
+    mov.f32         %o26, 0f00000000;
+    mov.f32         %o27, 0f00000000;
+    mov.f32         %o28, 0f00000000;
+    mov.f32         %o29, 0f00000000;
+    mov.f32         %o30, 0f00000000;
+    mov.f32         %o31, 0f00000000;
+    shl.b32         %r36, %r2, 1;
+    mul.lo.u32      %r36, %r36, 528;
+    cvt.u64.u32     %rd14, %r36;
+    add.u64         %rd14, %rd5, %rd14;         // &sQ[r0][0]
+    mul.lo.u32      %r37, %r3, 528;
+    cvt.u64.u32     %rd15, %r37;
+    add.u64         %rd15, %rd6, %rd15;         // &sKV[kq][0]   (keys kq + 8u)
+    shl.b32         %r38, %r2, 1;
+    mul.lo.u32      %r38, %r38, 132;
+    cvt.u64.u32     %rd16, %r38;
+    add.u64         %rd16, %rd7, %rd16;         // &sP[r0][0]
+    shl.b32         %r39, %r3, 4;
+    cvt.u64.u32     %rd17, %r39;
+    add.u64         %rd17, %rd6, %rd17;         // &sKV[0][kq*4] (PV)
+    mov.u32         %r40, 0;                    // key tile
+attn_prefill_T:
+    setp.ge.u32     %p0, %r40, %r17;
+    @%p0 bra        attn_prefill_TEND;
+    bar.sync        0;                          // previous PV done with sKV / sP
+    shl.b32         %r41, %r40, 5;              // key0
+    add.u32         %r28, %r1, 0;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 128;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 256;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 384;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 512;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 640;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 768;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 896;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd9, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    bar.sync        0;
+    mov.f32         %sc0, 0f00000000;
+    mov.f32         %sc1, 0f00000000;
+    mov.f32         %sc2, 0f00000000;
+    mov.f32         %sc3, 0f00000000;
+    mov.f32         %sc4, 0f00000000;
+    mov.f32         %sc5, 0f00000000;
+    mov.f32         %sc6, 0f00000000;
+    mov.f32         %sc7, 0f00000000;
+    mov.u32         %r42, 0;
+attn_prefill_S:
+    setp.ge.u32     %p0, %r42, 128;
+    @%p0 bra        attn_prefill_SEND;
+    shl.b32         %r43, %r42, 2;
+    cvt.u64.u32     %rd18, %r43;
+    add.u64         %rd19, %rd14, %rd18;
+    ld.shared.v4.f32 {%q0, %q1, %q2, %q3}, [%rd19];
+    ld.shared.v4.f32 {%q4, %q5, %q6, %q7}, [%rd19+528];
+    add.u64         %rd20, %rd15, %rd18;
+    ld.shared.v4.f32 {%k0, %k1, %k2, %k3}, [%rd20+0];
+    ld.shared.v4.f32 {%k4, %k5, %k6, %k7}, [%rd20+4224];
+    ld.shared.v4.f32 {%k8, %k9, %k10, %k11}, [%rd20+8448];
+    ld.shared.v4.f32 {%k12, %k13, %k14, %k15}, [%rd20+12672];
+    fma.rn.f32      %sc0, %q0, %k0, %sc0;
+    fma.rn.f32      %sc0, %q1, %k1, %sc0;
+    fma.rn.f32      %sc0, %q2, %k2, %sc0;
+    fma.rn.f32      %sc0, %q3, %k3, %sc0;
+    fma.rn.f32      %sc1, %q0, %k4, %sc1;
+    fma.rn.f32      %sc1, %q1, %k5, %sc1;
+    fma.rn.f32      %sc1, %q2, %k6, %sc1;
+    fma.rn.f32      %sc1, %q3, %k7, %sc1;
+    fma.rn.f32      %sc2, %q0, %k8, %sc2;
+    fma.rn.f32      %sc2, %q1, %k9, %sc2;
+    fma.rn.f32      %sc2, %q2, %k10, %sc2;
+    fma.rn.f32      %sc2, %q3, %k11, %sc2;
+    fma.rn.f32      %sc3, %q0, %k12, %sc3;
+    fma.rn.f32      %sc3, %q1, %k13, %sc3;
+    fma.rn.f32      %sc3, %q2, %k14, %sc3;
+    fma.rn.f32      %sc3, %q3, %k15, %sc3;
+    fma.rn.f32      %sc4, %q4, %k0, %sc4;
+    fma.rn.f32      %sc4, %q5, %k1, %sc4;
+    fma.rn.f32      %sc4, %q6, %k2, %sc4;
+    fma.rn.f32      %sc4, %q7, %k3, %sc4;
+    fma.rn.f32      %sc5, %q4, %k4, %sc5;
+    fma.rn.f32      %sc5, %q5, %k5, %sc5;
+    fma.rn.f32      %sc5, %q6, %k6, %sc5;
+    fma.rn.f32      %sc5, %q7, %k7, %sc5;
+    fma.rn.f32      %sc6, %q4, %k8, %sc6;
+    fma.rn.f32      %sc6, %q5, %k9, %sc6;
+    fma.rn.f32      %sc6, %q6, %k10, %sc6;
+    fma.rn.f32      %sc6, %q7, %k11, %sc6;
+    fma.rn.f32      %sc7, %q4, %k12, %sc7;
+    fma.rn.f32      %sc7, %q5, %k13, %sc7;
+    fma.rn.f32      %sc7, %q6, %k14, %sc7;
+    fma.rn.f32      %sc7, %q7, %k15, %sc7;
+    add.u32         %r42, %r42, 4;
+    bra             attn_prefill_S;
+attn_prefill_SEND:
+    // row 0: mask, max, exp, sum
+    mul.f32         %sc0, %sc0, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 0;          // key index
+    setp.gt.u32     %p1, %r44, %r26;
+    selp.f32        %sc0, 0fFF800000, %sc0, %p1;
+    mul.f32         %sc1, %sc1, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 8;          // key index
+    setp.gt.u32     %p1, %r44, %r26;
+    selp.f32        %sc1, 0fFF800000, %sc1, %p1;
+    mul.f32         %sc2, %sc2, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 16;          // key index
+    setp.gt.u32     %p1, %r44, %r26;
+    selp.f32        %sc2, 0fFF800000, %sc2, %p1;
+    mul.f32         %sc3, %sc3, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 24;          // key index
+    setp.gt.u32     %p1, %r44, %r26;
+    selp.f32        %sc3, 0fFF800000, %sc3, %p1;
+    max.f32         %f12, %sc0, %sc1;
+    max.f32         %f13, %sc2, %sc3;
+    max.f32         %f12, %f12, %f13;
+    shfl.sync.bfly.b32 %f13, %f12, 1, 31, -1;
+    max.f32         %f12, %f12, %f13;
+    shfl.sync.bfly.b32 %f13, %f12, 2, 31, -1;
+    max.f32         %f12, %f12, %f13;
+    shfl.sync.bfly.b32 %f13, %f12, 4, 31, -1;
+    max.f32         %f12, %f12, %f13;
+    max.f32         %f14, %f8, %f12;        // m_new
+    sub.f32         %f15, %f8, %f14;
+    ex2.approx.ftz.f32 %f16, %f15;          // alpha_0
+    mov.f32         %f8, %f14;
+    mov.f32         %f18, 0f00000000;
+    sub.f32         %sc0, %sc0, %f14;
+    ex2.approx.ftz.f32 %sc0, %sc0;
+    add.f32         %f18, %f18, %sc0;
+    add.u32         %r45, %r3, 0;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+0], %sc0;
+    sub.f32         %sc1, %sc1, %f14;
+    ex2.approx.ftz.f32 %sc1, %sc1;
+    add.f32         %f18, %f18, %sc1;
+    add.u32         %r45, %r3, 8;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+0], %sc1;
+    sub.f32         %sc2, %sc2, %f14;
+    ex2.approx.ftz.f32 %sc2, %sc2;
+    add.f32         %f18, %f18, %sc2;
+    add.u32         %r45, %r3, 16;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+0], %sc2;
+    sub.f32         %sc3, %sc3, %f14;
+    ex2.approx.ftz.f32 %sc3, %sc3;
+    add.f32         %f18, %f18, %sc3;
+    add.u32         %r45, %r3, 24;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+0], %sc3;
+    shfl.sync.bfly.b32 %f13, %f18, 1, 31, -1;
+    add.f32         %f18, %f18, %f13;
+    shfl.sync.bfly.b32 %f13, %f18, 2, 31, -1;
+    add.f32         %f18, %f18, %f13;
+    shfl.sync.bfly.b32 %f13, %f18, 4, 31, -1;
+    add.f32         %f18, %f18, %f13;
+    fma.rn.f32      %f10, %f10, %f16, %f18;   // l = l*alpha + sum
+    // row 1: mask, max, exp, sum
+    mul.f32         %sc4, %sc4, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 0;          // key index
+    setp.gt.u32     %p1, %r44, %r27;
+    selp.f32        %sc4, 0fFF800000, %sc4, %p1;
+    mul.f32         %sc5, %sc5, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 8;          // key index
+    setp.gt.u32     %p1, %r44, %r27;
+    selp.f32        %sc5, 0fFF800000, %sc5, %p1;
+    mul.f32         %sc6, %sc6, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 16;          // key index
+    setp.gt.u32     %p1, %r44, %r27;
+    selp.f32        %sc6, 0fFF800000, %sc6, %p1;
+    mul.f32         %sc7, %sc7, %f20;
+    add.u32         %r44, %r41, %r3;
+    add.u32         %r44, %r44, 24;          // key index
+    setp.gt.u32     %p1, %r44, %r27;
+    selp.f32        %sc7, 0fFF800000, %sc7, %p1;
+    max.f32         %f12, %sc4, %sc5;
+    max.f32         %f13, %sc6, %sc7;
+    max.f32         %f12, %f12, %f13;
+    shfl.sync.bfly.b32 %f13, %f12, 1, 31, -1;
+    max.f32         %f12, %f12, %f13;
+    shfl.sync.bfly.b32 %f13, %f12, 2, 31, -1;
+    max.f32         %f12, %f12, %f13;
+    shfl.sync.bfly.b32 %f13, %f12, 4, 31, -1;
+    max.f32         %f12, %f12, %f13;
+    max.f32         %f14, %f9, %f12;        // m_new
+    sub.f32         %f15, %f9, %f14;
+    ex2.approx.ftz.f32 %f17, %f15;          // alpha_1
+    mov.f32         %f9, %f14;
+    mov.f32         %f18, 0f00000000;
+    sub.f32         %sc4, %sc4, %f14;
+    ex2.approx.ftz.f32 %sc4, %sc4;
+    add.f32         %f18, %f18, %sc4;
+    add.u32         %r45, %r3, 0;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+132], %sc4;
+    sub.f32         %sc5, %sc5, %f14;
+    ex2.approx.ftz.f32 %sc5, %sc5;
+    add.f32         %f18, %f18, %sc5;
+    add.u32         %r45, %r3, 8;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+132], %sc5;
+    sub.f32         %sc6, %sc6, %f14;
+    ex2.approx.ftz.f32 %sc6, %sc6;
+    add.f32         %f18, %f18, %sc6;
+    add.u32         %r45, %r3, 16;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+132], %sc6;
+    sub.f32         %sc7, %sc7, %f14;
+    ex2.approx.ftz.f32 %sc7, %sc7;
+    add.f32         %f18, %f18, %sc7;
+    add.u32         %r45, %r3, 24;
+    shl.b32         %r45, %r45, 2;
+    cvt.u64.u32     %rd21, %r45;
+    add.u64         %rd19, %rd16, %rd21;        // &sP[r0][kq + 8u]
+    st.shared.f32   [%rd19+132], %sc7;
+    shfl.sync.bfly.b32 %f13, %f18, 1, 31, -1;
+    add.f32         %f18, %f18, %f13;
+    shfl.sync.bfly.b32 %f13, %f18, 2, 31, -1;
+    add.f32         %f18, %f18, %f13;
+    shfl.sync.bfly.b32 %f13, %f18, 4, 31, -1;
+    add.f32         %f18, %f18, %f13;
+    fma.rn.f32      %f11, %f11, %f17, %f18;   // l = l*alpha + sum
+    bar.sync        0;                          // S done with sKV, P visible
+    add.u32         %r28, %r1, 0;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 128;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 256;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 384;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 512;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 640;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 768;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    add.u32         %r28, %r1, 896;
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    mul.wide.u32    %rd12, %r33, 4;
+    add.u64         %rd12, %rd10, %rd12;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd12];
+    mad.lo.u32      %r35, %r29, 132, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {%f0, %f1, %f2, %f3};
+    bar.sync        0;
+    mul.f32         %o0, %o0, %f16;
+    mul.f32         %o1, %o1, %f16;
+    mul.f32         %o2, %o2, %f16;
+    mul.f32         %o3, %o3, %f16;
+    mul.f32         %o4, %o4, %f16;
+    mul.f32         %o5, %o5, %f16;
+    mul.f32         %o6, %o6, %f16;
+    mul.f32         %o7, %o7, %f16;
+    mul.f32         %o8, %o8, %f16;
+    mul.f32         %o9, %o9, %f16;
+    mul.f32         %o10, %o10, %f16;
+    mul.f32         %o11, %o11, %f16;
+    mul.f32         %o12, %o12, %f16;
+    mul.f32         %o13, %o13, %f16;
+    mul.f32         %o14, %o14, %f16;
+    mul.f32         %o15, %o15, %f16;
+    mul.f32         %o16, %o16, %f17;
+    mul.f32         %o17, %o17, %f17;
+    mul.f32         %o18, %o18, %f17;
+    mul.f32         %o19, %o19, %f17;
+    mul.f32         %o20, %o20, %f17;
+    mul.f32         %o21, %o21, %f17;
+    mul.f32         %o22, %o22, %f17;
+    mul.f32         %o23, %o23, %f17;
+    mul.f32         %o24, %o24, %f17;
+    mul.f32         %o25, %o25, %f17;
+    mul.f32         %o26, %o26, %f17;
+    mul.f32         %o27, %o27, %f17;
+    mul.f32         %o28, %o28, %f17;
+    mul.f32         %o29, %o29, %f17;
+    mul.f32         %o30, %o30, %f17;
+    mul.f32         %o31, %o31, %f17;
+    mov.u32         %r42, 0;
+attn_prefill_PV:
+    setp.ge.u32     %p0, %r42, 32;
+    @%p0 bra        attn_prefill_PVEND;
+    shl.b32         %r43, %r42, 2;
+    cvt.u64.u32     %rd18, %r43;
+    add.u64         %rd19, %rd16, %rd18;
+    ld.shared.f32   %f12, [%rd19];              // p[r0][j]
+    ld.shared.f32   %f13, [%rd19+132];       // p[r1][j]
+    mul.lo.u32      %r43, %r42, 528;
+    cvt.u64.u32     %rd18, %r43;
+    add.u64         %rd20, %rd17, %rd18;
+    ld.shared.v4.f32 {%v0, %v1, %v2, %v3}, [%rd20+0];
+    fma.rn.f32      %o0, %f12, %v0, %o0;
+    fma.rn.f32      %o1, %f12, %v1, %o1;
+    fma.rn.f32      %o2, %f12, %v2, %o2;
+    fma.rn.f32      %o3, %f12, %v3, %o3;
+    fma.rn.f32      %o16, %f13, %v0, %o16;
+    fma.rn.f32      %o17, %f13, %v1, %o17;
+    fma.rn.f32      %o18, %f13, %v2, %o18;
+    fma.rn.f32      %o19, %f13, %v3, %o19;
+    ld.shared.v4.f32 {%v0, %v1, %v2, %v3}, [%rd20+128];
+    fma.rn.f32      %o4, %f12, %v0, %o4;
+    fma.rn.f32      %o5, %f12, %v1, %o5;
+    fma.rn.f32      %o6, %f12, %v2, %o6;
+    fma.rn.f32      %o7, %f12, %v3, %o7;
+    fma.rn.f32      %o20, %f13, %v0, %o20;
+    fma.rn.f32      %o21, %f13, %v1, %o21;
+    fma.rn.f32      %o22, %f13, %v2, %o22;
+    fma.rn.f32      %o23, %f13, %v3, %o23;
+    ld.shared.v4.f32 {%v0, %v1, %v2, %v3}, [%rd20+256];
+    fma.rn.f32      %o8, %f12, %v0, %o8;
+    fma.rn.f32      %o9, %f12, %v1, %o9;
+    fma.rn.f32      %o10, %f12, %v2, %o10;
+    fma.rn.f32      %o11, %f12, %v3, %o11;
+    fma.rn.f32      %o24, %f13, %v0, %o24;
+    fma.rn.f32      %o25, %f13, %v1, %o25;
+    fma.rn.f32      %o26, %f13, %v2, %o26;
+    fma.rn.f32      %o27, %f13, %v3, %o27;
+    ld.shared.v4.f32 {%v0, %v1, %v2, %v3}, [%rd20+384];
+    fma.rn.f32      %o12, %f12, %v0, %o12;
+    fma.rn.f32      %o13, %f12, %v1, %o13;
+    fma.rn.f32      %o14, %f12, %v2, %o14;
+    fma.rn.f32      %o15, %f12, %v3, %o15;
+    fma.rn.f32      %o28, %f13, %v0, %o28;
+    fma.rn.f32      %o29, %f13, %v1, %o29;
+    fma.rn.f32      %o30, %f13, %v2, %o30;
+    fma.rn.f32      %o31, %f13, %v3, %o31;
+    add.u32         %r42, %r42, 1;
+    bra             attn_prefill_PV;
+attn_prefill_PVEND:
+    add.u32         %r40, %r40, 1;
+    bra             attn_prefill_T;
+attn_prefill_TEND:
+    ld.param.u64    %rd22, [pOut];
+    setp.ge.u32     %p2, %r20, %r8;
+    @%p2 bra        attn_prefill_W0;
+    rcp.rn.f32      %f19, %f10;
+    mul.lo.u32      %r46, %r20, %r13;
+    shl.b32         %r47, %r24, 7;
+    add.u32         %r46, %r46, %r47;
+    shl.b32         %r47, %r3, 2;
+    add.u32         %r46, %r46, %r47;
+    mul.wide.u32    %rd23, %r46, 4;
+    add.u64         %rd23, %rd22, %rd23;
+    mul.f32         %o0, %o0, %f19;
+    mul.f32         %o1, %o1, %f19;
+    mul.f32         %o2, %o2, %f19;
+    mul.f32         %o3, %o3, %f19;
+    st.global.v4.f32 [%rd23+0], {%o0, %o1, %o2, %o3};
+    mul.f32         %o4, %o4, %f19;
+    mul.f32         %o5, %o5, %f19;
+    mul.f32         %o6, %o6, %f19;
+    mul.f32         %o7, %o7, %f19;
+    st.global.v4.f32 [%rd23+128], {%o4, %o5, %o6, %o7};
+    mul.f32         %o8, %o8, %f19;
+    mul.f32         %o9, %o9, %f19;
+    mul.f32         %o10, %o10, %f19;
+    mul.f32         %o11, %o11, %f19;
+    st.global.v4.f32 [%rd23+256], {%o8, %o9, %o10, %o11};
+    mul.f32         %o12, %o12, %f19;
+    mul.f32         %o13, %o13, %f19;
+    mul.f32         %o14, %o14, %f19;
+    mul.f32         %o15, %o15, %f19;
+    st.global.v4.f32 [%rd23+384], {%o12, %o13, %o14, %o15};
+attn_prefill_W0:
+    setp.ge.u32     %p2, %r21, %r8;
+    @%p2 bra        attn_prefill_W1;
+    rcp.rn.f32      %f19, %f11;
+    mul.lo.u32      %r46, %r21, %r13;
+    shl.b32         %r47, %r25, 7;
+    add.u32         %r46, %r46, %r47;
+    shl.b32         %r47, %r3, 2;
+    add.u32         %r46, %r46, %r47;
+    mul.wide.u32    %rd23, %r46, 4;
+    add.u64         %rd23, %rd22, %rd23;
+    mul.f32         %o16, %o16, %f19;
+    mul.f32         %o17, %o17, %f19;
+    mul.f32         %o18, %o18, %f19;
+    mul.f32         %o19, %o19, %f19;
+    st.global.v4.f32 [%rd23+0], {%o16, %o17, %o18, %o19};
+    mul.f32         %o20, %o20, %f19;
+    mul.f32         %o21, %o21, %f19;
+    mul.f32         %o22, %o22, %f19;
+    mul.f32         %o23, %o23, %f19;
+    st.global.v4.f32 [%rd23+128], {%o20, %o21, %o22, %o23};
+    mul.f32         %o24, %o24, %f19;
+    mul.f32         %o25, %o25, %f19;
+    mul.f32         %o26, %o26, %f19;
+    mul.f32         %o27, %o27, %f19;
+    st.global.v4.f32 [%rd23+256], {%o24, %o25, %o26, %o27};
+    mul.f32         %o28, %o28, %f19;
+    mul.f32         %o29, %o29, %f19;
+    mul.f32         %o30, %o30, %f19;
+    mul.f32         %o31, %o31, %f19;
+    st.global.v4.f32 [%rd23+384], {%o28, %o29, %o30, %o31};
+attn_prefill_W1:
+    ret;
+}
+
+// ----------------------------------------------------------------------------
+// quant_q(x, xq, xs, n): quantize f32 x to interleaved int8 + per-32 scales.
+// grid n/256, block 256 (n multiple of 32).
+// ----------------------------------------------------------------------------
+.visible .entry quant_q(
+    .param .u64 pX, .param .u64 pXq, .param .u64 pXs, .param .u32 pN)
+{
+    .reg .pred  %p;
+    .reg .b32   %r<8>;
+    .reg .b64   %rd<8>;
+    .reg .f32   %f<4>;
+    .reg .pred  %qp;
+    .reg .f32   %qf<8>;
+    .reg .b32   %qr<8>;
+    .reg .b64   %qrd<4>;
+    mov.u32         %r1, %ctaid.x;
+    mov.u32         %r2, %ntid.x;
+    mov.u32         %r3, %tid.x;
+    mad.lo.u32      %r4, %r1, %r2, %r3;
+    ld.param.u32    %r5, [pN];
+    setp.ge.u32     %p, %r4, %r5;
+    @%p ret;
+    mul.wide.u32    %rd1, %r4, 4;
+    ld.param.u64    %rd2, [pX];
+    add.u64         %rd2, %rd2, %rd1;
+    ld.global.f32   %f1, [%rd2];
+    ld.param.u64    %rd4, [pXq];
+    ld.param.u64    %rd5, [pXs];
+    abs.f32         %qf1, %f1;
+    shfl.sync.bfly.b32 %qf2, %qf1, 16, 31, -1;
+    max.f32         %qf1, %qf1, %qf2;
+    shfl.sync.bfly.b32 %qf2, %qf1, 8, 31, -1;
+    max.f32         %qf1, %qf1, %qf2;
+    shfl.sync.bfly.b32 %qf2, %qf1, 4, 31, -1;
+    max.f32         %qf1, %qf1, %qf2;
+    shfl.sync.bfly.b32 %qf2, %qf1, 2, 31, -1;
+    max.f32         %qf1, %qf1, %qf2;
+    shfl.sync.bfly.b32 %qf2, %qf1, 1, 31, -1;
+    max.f32         %qf1, %qf1, %qf2;
+    mul.f32         %qf3, %qf1, 0f3C010204;     // scale = amax * (1/127)
+    mov.f32         %qf4, 0f00000000;
+    setp.gt.f32     %qp, %qf1, 0f00000000;
+    @%qp div.rn.f32 %qf4, 0f42FE0000, %qf1;      // inv = 127 / amax
+    mul.f32         %qf5, %f1, %qf4;
+    cvt.rni.s32.f32 %qr1, %qf5;
+    max.s32         %qr1, %qr1, -127;
+    min.s32         %qr1, %qr1, 127;
+    shr.u32         %qr2, %r4, 5;             // block
+    and.b32         %qr3, %r4, 31;            // j
+    shr.u32         %qr4, %qr3, 4;
+    shl.b32         %qr4, %qr4, 4;              // (j>>4)*16
+    and.b32         %qr5, %qr3, 3;
+    shl.b32         %qr5, %qr5, 2;              // (j&3)*4
+    add.u32         %qr4, %qr4, %qr5;
+    and.b32         %qr5, %qr3, 15;
+    shr.u32         %qr5, %qr5, 2;              // (j&15)>>2
+    add.u32         %qr4, %qr4, %qr5;
+    shl.b32         %qr6, %qr2, 5;
+    add.u32         %qr4, %qr4, %qr6;           // byte offset
+    cvt.u64.u32     %qrd1, %qr4;
+    add.u64         %qrd1, %rd4, %qrd1;
+    st.global.s8    [%qrd1], %qr1;
+    setp.ne.u32     %qp, %qr3, 0;
+    @%qp bra        QQ_QS;
+    mul.wide.u32    %qrd2, %qr2, 4;
+    add.u64         %qrd2, %rd5, %qrd2;
+    st.global.f32   [%qrd2], %qf3;
+QQ_QS:
+    ret;
+}
+
