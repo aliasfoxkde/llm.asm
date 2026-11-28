@@ -93,6 +93,7 @@
 %define TOK_THINK_START     151667
 %define TOK_THINK_END       151668
 %define TOK_USER            872
+%define TOK_SYSTEM          8948
 %define TOK_ASSISTANT       77091
 %define TOK_NL              198
 %define TOK_NL2             271
@@ -102,6 +103,12 @@
 %define WORKER_STACK_SIZE   65536
 %define MAX_PROMPT_TOKENS   8192
 %define MAX_GEN_TOKENS      8192
+
+; --- generation stop reasons (g_stop_reason; serve.asm reason_tab order) ---
+%define STOP_EOS            0
+%define STOP_LENGTH         1
+%define STOP_STRING         2
+%define STOP_CTX            3
 
 ; --- Runtime Context Struct (g_ctx, 256 bytes in .bss) ---
 %define CTX_MMAP_BASE       0

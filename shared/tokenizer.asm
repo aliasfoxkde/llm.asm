@@ -18,6 +18,7 @@ section .text
 
 global tok_encode_bpe
 global tok_build_chat_prompt
+global g_tok_system
 global tok_write_stdout
 
 ; ----------------------------------------------------------------------------
@@ -174,18 +175,46 @@ tok_build_chat_prompt:
     jmp     .done
 
 .chat_mode:
-    ; Prefix: <|im_start|> user \n  (3 tokens)
-    mov     dword [r13 + 0], TOK_IM_START
-    mov     dword [r13 + 4], TOK_USER
-    mov     dword [r13 + 8], TOK_NL
-
-    ; Encode user message into out_toks + 3
-    mov     rdi, r12
+    ; Optional system turn (g_tok_system != NULL):
+    ;   <|im_start|> system \n <text> <|im_end|> \n
+    xor     r15d, r15d                  ; token count so far
+    mov     rdi, [rel g_tok_system]
+    test    rdi, rdi
+    jz      .user_turn
+    call    str_len
     mov     rsi, rax
+    mov     rdi, [rel g_tok_system]
+    mov     dword [r13 + 0], TOK_IM_START
+    mov     dword [r13 + 4], TOK_SYSTEM
+    mov     dword [r13 + 8], TOK_NL
     lea     rdx, [r13 + 12]
-    lea     rcx, [r14 - 16]
+    lea     rcx, [r14 - 32]             ; leave room for the user turn's fixed tokens
     call    tok_encode_bpe
-    lea     rcx, [rax + 3]              ; current count
+    lea     r15, [rax + 3]
+    mov     dword [r13 + r15*4 + 0], TOK_IM_END
+    mov     dword [r13 + r15*4 + 4], TOK_NL
+    add     r15, 2
+.user_turn:
+    ; Prefix: <|im_start|> user \n  (3 tokens)
+    mov     dword [r13 + r15*4 + 0], TOK_IM_START
+    mov     dword [r13 + r15*4 + 4], TOK_USER
+    mov     dword [r13 + r15*4 + 8], TOK_NL
+    add     r15, 3
+
+    ; Encode user message (room: max - used - 9 fixed suffix tokens, >= 0)
+    mov     rdi, r12
+    call    str_len
+    mov     rsi, rax
+    mov     rdi, r12
+    lea     rdx, [r13 + r15*4]
+    mov     rcx, r14
+    sub     rcx, r15
+    sub     rcx, 9
+    jns     .room_ok
+    xor     ecx, ecx
+.room_ok:
+    call    tok_encode_bpe
+    lea     rcx, [rax + r15]            ; current count
 
     ; Suffix: <|im_end|> \n <|im_start|> assistant \n (5 tokens)
     mov     dword [r13 + rcx*4 + 0],  TOK_IM_END
@@ -234,3 +263,7 @@ tok_write_stdout:
     jmp     sys_write_all               ; tail call!
 .ret:
     ret
+
+section .bss
+alignb 8
+g_tok_system: resq 1                    ; system prompt for the next chat-template build (or NULL)

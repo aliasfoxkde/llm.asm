@@ -31,6 +31,10 @@ extern tp_shutdown
 extern tok_build_chat_prompt
 extern tok_write_stdout
 extern model_init
+extern serve_main
+extern serve_emit
+extern serve_pick
+extern g_tok_system
 extern g_model_err
 extern model_free
 extern transformer_forward
@@ -46,6 +50,20 @@ extern gpu_prefill
 section .text
 
 global _start
+global run_tokens
+global g_chat_pos
+global opt_max_tok
+global opt_temp
+global opt_topp
+global opt_rng
+global g_serve
+global g_host_sample
+global g_stop_reason
+global g_n_gen
+global tm_prefill_start
+global tm_prefill_end
+global tm_decode_start
+global tm_decode_end
 
 _start:
     ; Linux x86-64 initial stack: [rsp] = argc, [rsp+8] = argv[0], ...
@@ -69,6 +87,7 @@ _start:
     mov     qword [rel opt_tokens_csv], 0
     mov     qword [rel opt_dump_logits], 0
     mov     qword [rel opt_dump_all], 0
+    mov     qword [rel opt_system], 0
     mov     qword [rel g_dump_all_fd], -1
     mov     dword [rel opt_temp], 0     ; 0.0f = greedy argmax
     mov     eax, 0x3F733333             ; 0.95f
@@ -269,8 +288,30 @@ _start:
     lea     rsi, [rel flg_chat]
     call    str_eq
     test    eax, eax
-    jz      .chk_help
+    jz      .chk_system
     mov     dword [rel opt_chat], 1
+    jmp     .arg_next
+
+.chk_system:
+    mov     rdi, r14
+    lea     rsi, [rel flg_system]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_serve
+    inc     rbx
+    cmp     rbx, r12
+    jae     .usage
+    mov     rax, [r13 + rbx*8]
+    mov     [rel opt_system], rax
+    jmp     .arg_next
+
+.chk_serve:
+    mov     rdi, r14
+    lea     rsi, [rel flg_serve]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_help
+    mov     dword [rel opt_serve], 1
     jmp     .arg_next
 
 .chk_help:
@@ -308,6 +349,10 @@ _start:
     call    tp_init
 
     lea     rbp, [rel g_ctx]
+    cmp     dword [rel opt_serve], 0
+    je      .not_serve
+    call    serve_main                  ; never returns (call keeps the stack aligned)
+.not_serve:
     cmp     dword [rel opt_chat], 0
     jne     .enter_chat
 
@@ -323,7 +368,7 @@ _start:
     mov     rdx, MAX_PROMPT_TOKENS
     mov     ecx, [rel opt_raw]
     mov     r8d, [rel opt_think]
-    call    tok_build_chat_prompt
+    call    build_prompt_with_system
     mov     r12, rax                    ; r12 = n_prompt
     jmp     .have_prompt
 
@@ -394,7 +439,7 @@ _start:
     mov     rdx, MAX_PROMPT_TOKENS
     mov     ecx, [rel opt_raw]
     mov     r8d, [rel opt_think]
-    call    tok_build_chat_prompt
+    call    build_prompt_with_system
     test    rax, rax
     jz      .chat_loop
     mov     rdi, rax
@@ -526,7 +571,7 @@ _start:
     mov     rdx, MAX_PROMPT_TOKENS
     mov     ecx, [rel opt_raw]
     mov     r8d, [rel opt_think]
-    call    tok_build_chat_prompt
+    call    build_prompt_with_system
     test    rax, rax
     jz      .chat_loop
     mov     rdi, rax
@@ -727,9 +772,11 @@ run_tokens:
     xor     r15d, r15d                  ; n_gen = 0
     mov     rbx, [rel opt_max_tok]
 .decode_lp:
+    mov     dword [rel g_stop_reason], STOP_LENGTH
     cmp     r15, rbx
     jae     .decode_done
     ; Stop on EOS (<|im_end|> or <|endoftext|>)
+    mov     dword [rel g_stop_reason], STOP_EOS
     cmp     r14, [rbp + CTX_EOS_1]
     je      .decode_done
     cmp     r14, [rbp + CTX_EOS_2]
@@ -740,12 +787,25 @@ run_tokens:
     mov     [rax + r15*4], r14d
     inc     r15
 
+    cmp     dword [rel g_serve], 0
+    jne     .emit_serve
     mov     rdi, r14
     call    tok_write_stdout
+    jmp     .emitted
+.emit_serve:
+    mov     edi, r14d
+    call    serve_emit                  ; eax = 1: a stop string was completed
+    test    eax, eax
+    jz      .emitted
+    mov     dword [rel g_stop_reason], STOP_STRING
+    jmp     .decode_done_unfed
+.emitted:
 
     ; Check if we reached max_tok or max_seq
+    mov     dword [rel g_stop_reason], STOP_LENGTH
     cmp     r15, rbx
     jae     .decode_done_unfed
+    mov     dword [rel g_stop_reason], STOP_CTX
     cmp     r13, [rbp + CTX_MAX_SEQ]
     jae     .decode_done
 
@@ -755,6 +815,8 @@ run_tokens:
     vxorps  xmm1, xmm1, xmm1
     vucomiss xmm0, xmm1
     ja      .forward_host
+    cmp     dword [rel g_host_sample], 0 ; penalty / logprobs need host logits
+    jne     .forward_host
     cmp     dword [rsp + 4], 0          ; pipeline already running?
     jne     .pipe_next
     mov     dword [rsp + 4], 1
@@ -795,6 +857,12 @@ run_tokens:
     call    gpu_pipe_end                ; drain steps queued past EOS / limit
 %endif
 
+    mov     [rel g_n_gen], r15
+    cmp     dword [rel g_serve], 0
+    je      .text_nl
+    mov     [rel g_chat_pos], r13       ; serve: KV is valid for positions < r13
+    jmp     .after_kv_close
+.text_nl:
     ; Trailing newline on stdout
     mov     edi, 1
     lea     rsi, [rel msg_nl]
@@ -1011,6 +1079,8 @@ read_stdin_line:
 ; Greedy argmax when opt_temp <= 0.0f, else temperature + top-p sampling.
 ; ----------------------------------------------------------------------------
 pick_next_token:
+    cmp     dword [rel g_host_sample], 0
+    jne     serve_pick                  ; repetition penalty / logprobs (serve.asm)
     lea     rax, [rel g_ctx]
     vmovss  xmm0, [rel opt_temp]
     vxorps  xmm1, xmm1, xmm1
@@ -1037,6 +1107,20 @@ pick_next_token:
     vmovss  xmm1, [rel opt_topp]
     lea     rcx, [rel opt_rng]
     jmp     sample_top_p
+
+; ----------------------------------------------------------------------------
+; rax = build_prompt_with_system(same args as tok_build_chat_prompt)
+; The system turn (--system) is emitted only when the conversation starts at
+; KV position 0 (single-shot, first --chat turn, or after a context reset).
+; ----------------------------------------------------------------------------
+build_prompt_with_system:
+    xor     eax, eax
+    cmp     qword [rel g_chat_pos], 0
+    jne     .set
+    mov     rax, [rel opt_system]
+.set:
+    mov     [rel g_tok_system], rax
+    jmp     tok_build_chat_prompt
 
 ; ----------------------------------------------------------------------------
 ; void write_tok_csv_stderr(const uint32 *toks, uint64 count)
@@ -1093,6 +1177,8 @@ flg_dump:       db "--dump-logits", 0
 flg_dump_all:   db "--dump-all-logits", 0
 flg_ptoks:      db "--print-tokens", 0
 flg_chat:       db "--chat", 0
+flg_system:     db "--system", 0
+flg_serve:      db "--serve", 0
 flg_h:          db "-h", 0
 flg_help:       db "--help", 0
 
@@ -1139,6 +1225,8 @@ msg_usage:
     db "  -c <ctx_len>         Max context / KV cache length (default: 2048)", 10
     db "  --chat               Interactive multi-turn chat (preserves KV-cache)", 10
     db "  --think              Enable Qwen3 <think> reasoning mode", 10
+    db "  --system <text>      System prompt (chat template only)", 10
+    db "  --serve              Line-protocol engine for scripts/server.py (see serve.asm)", 10
     db "  --raw                Do not wrap prompt in Qwen3 chat template", 10
     db "  --tokens <csv>       Pass exact comma-separated token IDs", 10
     db "  --temp <float>       Temperature (0.0 = greedy, default: 0.0)", 10
@@ -1158,6 +1246,12 @@ opt_ctx_len:      resq 1
 opt_tokens_csv:   resq 1
 opt_dump_logits:  resq 1
 opt_dump_all:     resq 1
+opt_system:       resq 1
+g_n_gen:          resq 1
+opt_serve:        resd 1
+g_serve:          resd 1
+g_host_sample:    resd 1
+g_stop_reason:    resd 1
 g_dump_all_fd:    resq 1
 opt_rng:          resq 1
 g_chat_pos:       resq 1
