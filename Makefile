@@ -33,7 +33,7 @@ P1_SHARED_OBJS := \
 	$(BUILD)/tokenizer.o \
 	$(BUILD)/transformer.o
 
-P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o
+P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o $(BUILD)/serve.o
 
 TEST_OBJS := \
 	$(BUILD)/syscalls.o \
@@ -87,7 +87,7 @@ GPU_TARGET  := $(BUILD)/asm-llm-gpu
 GPU_AFLAGS  := $(AFLAGS) -DGPU
 CUDA_LIBDIR ?= /usr/lib/wsl/lib
 GPU_LDFLAGS := --gc-sections -s -z noexecstack -dynamic-linker /lib64/ld-linux-x86-64.so.2 -L$(CUDA_LIBDIR) -l:libcuda.so.1
-GPU_OBJS    := $(addprefix $(GPU_BUILD)/,syscalls.o math.o matmul.o threads.o tokenizer.o transformer.o gpu.o main.o)
+GPU_OBJS    := $(addprefix $(GPU_BUILD)/,syscalls.o math.o matmul.o threads.o tokenizer.o transformer.o gpu.o main.o serve.o)
 
 gpu: $(GPU_TARGET)
 
@@ -103,6 +103,9 @@ $(GPU_BUILD)/gpu.o: $(SHARED_DIR)/gpu.asm $(SHARED_DIR)/kernels.ptx $(SHARED_DIR
 $(GPU_BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc | $(GPU_BUILD)
 	$(NASM) $(GPU_AFLAGS) $< -o $@
 
+$(GPU_BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc | $(GPU_BUILD)
+	$(NASM) $(GPU_AFLAGS) $< -o $@
+
 $(GPU_TARGET): $(GPU_OBJS)
 	$(LD) $(GPU_OBJS) $(GPU_LDFLAGS) -o $@
 	@ls -l $@
@@ -115,7 +118,7 @@ gpu-kv16: $(GPU_TARGET)
 	@ls -l $(BUILD)/asm-llm-gpu-kv16
 
 gpu-test:
-	python3 scripts/test_ptx.py shared/kernels.ptx
+	python3 scripts/test_ptx.py
 
 # --- Phase 1 Targets ---
 inference: $(TARGET)
@@ -132,6 +135,9 @@ $(BUILD)/%.o: $(SHARED_DIR)/%.asm $(SHARED_DIR)/constants.inc $(FAST_Q8_STAMP) |
 	$(NASM) $(AFLAGS) $< -o $@
 
 $(BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc | $(BUILD)
+	$(NASM) $(AFLAGS) $< -o $@
+
+$(BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc | $(BUILD)
 	$(NASM) $(AFLAGS) $< -o $@
 
 $(BUILD)/test_math.o: $(P1_DIR)/test_math.asm $(SHARED_DIR)/constants.inc $(FAST_Q8_STAMP) | $(BUILD)
