@@ -31,6 +31,8 @@ def main():
     ap.add_argument("--ctx", type=int, default=512)
     ap.add_argument("--chunks", type=int, default=40)
     ap.add_argument("--threads", type=int, default=os.cpu_count())
+    ap.add_argument("--tmpdir", help="where the per-chunk logits dump goes (~0.3 GB at ctx 512); "
+                    "default: the system temp dir (often a RAM-backed tmpfs)")
     ap.add_argument("--ref-bin", help="second binary (e.g. build/asm-llm-ref): also report its PPL, "
                     "mean KL(ref || bin) and top-1 agreement on the same tokens")
     a = ap.parse_args()
@@ -44,7 +46,7 @@ def main():
 
     nll, nll_ref, kl, agree, cnt = [], [], [], 0, 0
     t0 = time.time()
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(dir=a.tmpdir) as td:
         dump = os.path.join(td, "logits.bin")
 
         def run(binary, chunk):
@@ -53,7 +55,10 @@ def main():
             r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
             if r.returncode != 0:
                 sys.exit(f"{binary} failed:\n{r.stderr}")
-            lg = np.fromfile(dump, np.float32).reshape(a.ctx, -1)[first:a.ctx - 1]
+            lg = np.fromfile(dump, np.float32)
+            if lg.size % a.ctx:
+                sys.exit(f"{binary}: truncated logits dump ({lg.size * 4} bytes) - disk full?")
+            lg = lg.reshape(a.ctx, -1)[first:a.ctx - 1]
             return log_softmax_rows(lg)
 
         for c in range(n_chunks):
