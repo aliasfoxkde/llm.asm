@@ -69,6 +69,9 @@ extern cuMemcpyDtoHAsync_v2
 extern cuMemcpyDtoDAsync_v2
 extern cuMemsetD32_v2
 extern cuLaunchKernel
+%ifdef PDL
+extern cuLaunchKernelEx
+%endif
 extern cuStreamCreate
 extern cuStreamSynchronize
 extern cuStreamBeginCapture_v2
@@ -1973,6 +1976,43 @@ gpu_try_ternary:
 ; gpu_launch(rdi = CUfunction, esi = gridX, r8d = blockX) on g_stream, kp params
 ; ----------------------------------------------------------------------------
 gpu_launch:
+%ifdef PDL
+    ; cuLaunchKernelEx with programmatic stream serialization: the kernel may be
+    ; dispatched before the previous one finishes (it waits in griddepcontrol.wait)
+    sub     rsp, 136                    ; CUlaunchConfig (56 B) + one CUlaunchAttribute (72 B)
+    mov     [rsp + 0], esi              ; gridDimX
+    mov     eax, [g_gridy]
+    mov     [rsp + 4], eax              ; gridDimY
+    mov     dword [rsp + 8], 1          ; gridDimZ
+    mov     [rsp + 12], r8d             ; blockDimX
+    mov     dword [rsp + 16], 1
+    mov     dword [rsp + 20], 1
+    mov     dword [rsp + 24], 0         ; sharedMemBytes
+    mov     dword [rsp + 28], 0
+    mov     rax, [g_stream]
+    mov     [rsp + 32], rax             ; hStream
+    lea     rax, [rsp + 56]
+    mov     [rsp + 40], rax             ; attrs
+    mov     qword [rsp + 48], 1         ; numAttrs
+    mov     qword [rsp + 56], 6         ; CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_STREAM_SERIALIZATION
+    mov     qword [rsp + 64], 1         ; value.programmaticStreamSerializationAllowed = 1
+    xor     eax, eax
+    mov     [rsp + 72], rax
+    mov     [rsp + 80], rax
+    mov     [rsp + 88], rax
+    mov     [rsp + 96], rax
+    mov     [rsp + 104], rax
+    mov     [rsp + 112], rax
+    mov     [rsp + 120], rax
+    mov     rsi, rdi                    ; f
+    lea     rdi, [rsp]                  ; &config
+    lea     rdx, [kp_ptrs]
+    xor     ecx, ecx
+    call    cuLaunchKernelEx
+    CK      40
+    add     rsp, 136
+    ret
+%endif
     sub     rsp, 56                     ; 5 stack args, keeps 16B alignment
     mov     edx, [g_gridy]              ; gridY (1 except in batched prefill)
     mov     ecx, 1                      ; gridZ
@@ -2083,8 +2123,12 @@ align 8
 fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
             dq s_repack, s_mvt2q, s_embt2, s_argmax, s_rmsq, s_siluq, s_attncq, s_attng16, s_advance
             dq s_mmt2q, s_attnpf, s_quantq, s_kvq8, s_adec8, s_apf8
+%ifdef PDL
+ptx_src:    incbin "kernels_pdl.ptx"            ; scripts/pdl_ptx.py (sm_90+, griddepcontrol)
+%else
 ptx_src:    incbin "kernels.ptx"
             incbin "kernels_t2.ptx.inc"
+%endif
             db 0
 
 section .bss

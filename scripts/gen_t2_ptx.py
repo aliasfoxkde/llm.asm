@@ -797,7 +797,11 @@ AG_V_END:
                .replace("ESZ_PLACEHOLDER", "2" if kv16 else "4"))
 
 
-def matvec_t2q(name, R):
+import os
+PDL = os.environ.get("PDL") == "1"  # emit for the griddepcontrol (make gpu-pdl) build
+
+
+def matvec_t2q(name, R, noalloc=False):
     """Ternary weights x int8 activations via dp4a, R rows per warp."""
     t = []
     a = t.append
@@ -853,6 +857,20 @@ def matvec_t2q(name, R):
     mul.wide.u32    %rd5, %r21, %r9;
     add.u64         %rp{r}, %rd1, %rd5;
     mov.f32         %a{r}, 0f00000000;""")
+    if PDL:  # weights never depend on the previous kernel: pull them into L2 before waiting on it
+        a(f"""    shl.b32         %r10, %r3, 4;
+{name}_PF:
+    setp.ge.u32     %p, %r10, %r13;
+    @%p bra         {name}_PFD;
+    cvt.u64.u32     %rd6, %r10;""")
+        for r in range(R):
+            a(f"""    add.u64         %rd11, %rp{r}, %rd6;
+    prefetch.global.L2 [%rd11];""")
+        a(f"""    add.u32         %r10, %r10, 512;
+    bra.uni         {name}_PF;
+{name}_PFD:
+    griddepcontrol.wait;
+    griddepcontrol.launch_dependents;""")
     a(f"""    shl.b32         %r10, %r3, 4;               // code byte offset
 {name}_LOOP:
     setp.ge.u32     %p, %r10, %r13;
@@ -874,12 +892,13 @@ def matvec_t2q(name, R):
         a(f"    dp4a.u32.s32    %sq{b}, 0x01010101, %q{8*b}, 0;")
         for k in range(1, 8):
             a(f"    dp4a.u32.s32    %sq{b}, 0x01010101, %q{8*b+k}, %sq{b};")
+    wl = ".L1::no_allocate" if noalloc else ""
     for r in range(R):
         a(f"""    // ---- row {r}
     add.u64         %rd11, %rp{r}, %rd6;
-    ld.global.nc.v4.u32 {{%w0, %w1, %w2, %w3}}, [%rd11];
+    ld.global.nc{wl}.v4.u32 {{%w0, %w1, %w2, %w3}}, [%rd11];
     add.u64         %rd12, %rp{r}, %rd10;
-    ld.global.nc.v2.b16 {{%h0, %h1}}, [%rd12];""")
+    ld.global.nc{wl}.v2.b16 {{%h0, %h1}}, [%rd12];""")
         for b in range(2):
             first = True
             for wi in (2*b, 2*b+1):
@@ -2087,6 +2106,9 @@ NAME_W{ps}:""")
 
 
 import os
+for _v in filter(None, os.environ.get("MV_VARIANTS", "").split(";")):  # benchmarking: "R,noalloc"
+    _R, _N = (int(x) for x in _v.split(","))
+    emit(matvec_t2q(f"matvec_t2q_{_R}_{_N}", _R, bool(_N)))
 _MM = os.environ.get("MM_VARIANTS")  # benchmarking: "R,T,pre;..." emits matmul_t2q_R_T_pre
 if _MM:
     for v in _MM.split(";"):

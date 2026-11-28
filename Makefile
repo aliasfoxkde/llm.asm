@@ -76,7 +76,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/tui.o \
 	$(TRAIN_BUILD)/main.o
 
-PHONY_GPU := gpu gpu-kv16 gpu-test
+PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: $(PHONY_GPU) all inference test-math check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
@@ -123,6 +123,16 @@ gpu-kv8: $(GPU_TARGET)
 	$(NASM) $(GPU_AFLAGS) -DKV8 $(SHARED_DIR)/gpu.asm -o $(GPU_BUILD)-kv8/gpu.o
 	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-kv8/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-kv8
 	@ls -l $(BUILD)/asm-llm-gpu-kv8
+
+# Variant with Programmatic Dependent Launch (sm_90+): each kernel is dispatched while the
+# previous one drains; matvecs prefetch their weights into L2 before griddepcontrol.wait
+gpu-pdl: $(GPU_TARGET)
+	mkdir -p $(GPU_BUILD)-pdl
+	PDL=1 python3 scripts/gen_t2_ptx.py > $(GPU_BUILD)-pdl/kernels_t2_pdl.inc
+	python3 scripts/pdl_ptx.py $(SHARED_DIR)/kernels.ptx $(GPU_BUILD)-pdl/kernels_t2_pdl.inc > $(GPU_BUILD)-pdl/kernels_pdl.ptx
+	$(NASM) $(GPU_AFLAGS) -DPDL -I$(GPU_BUILD)-pdl/ $(SHARED_DIR)/gpu.asm -o $(GPU_BUILD)-pdl/gpu.o
+	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-pdl/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-pdl
+	@ls -l $(BUILD)/asm-llm-gpu-pdl
 
 gpu-test:
 	python3 scripts/test_ptx.py
