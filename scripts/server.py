@@ -9,7 +9,9 @@ Endpoints: GET /health, GET /v1/models, POST /v1/chat/completions, POST /v1/comp
 Supported request fields: messages (system / user / assistant with tool_calls / tool), tools,
 tool_choice ("none" | "auto" | "required" | a named function), max_tokens /
 max_completion_tokens, temperature, top_p, seed, stop, stream (SSE), logprobs, top_logprobs,
-repetition_penalty (HF semantics; defaults: temperature 0.7, top_p 0.8), chat_template_kwargs.enable_thinking (Qwen3 reasoning; the
+repetition_penalty (HF semantics; defaults: temperature 0.7, top_p 0.8),
+response_format {"type": "json_object" | "json_schema"} (output constrained to one valid JSON object by
+grammar-guided decoding; a json_schema is passed to the model as an instruction, not enforced), chat_template_kwargs.enable_thinking (Qwen3 reasoning; the
 reasoning is returned in message.reasoning_content). n must be 1.
 
 Each engine is one `asm-llm-gpu --serve` process (model + KV cache in VRAM, ~2 GB at 4K context).
@@ -26,6 +28,161 @@ from tokenizers import Tokenizer
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TOOL_CALL_RE = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.S)
+
+
+class JsonPrefix:
+    """Incremental validator: is the text so far a prefix of one JSON object (RFC 8259)?
+    feed(ch) -> False when ch cannot continue a valid document. `done` once the object closed.
+    Runs of whitespace outside strings are capped (keeps a sampled model from padding forever)."""
+    MAX_WS = 24
+
+    def __init__(self, top_object=True):
+        self.stack = []          # '{' / '['
+        self.state = "obj_start" if top_object else "value"
+        self.str_key = False
+        self.esc = 0             # 0, 1 after '\', 2..5 inside \\uXXXX
+        self.lit = ""            # remaining letters of true / false / null
+        self.ws = 0
+        self.done = False
+
+    def copy(self):
+        c = JsonPrefix.__new__(JsonPrefix)
+        c.__dict__ = {**self.__dict__, "stack": list(self.stack)}
+        return c
+
+    def _after_value(self):
+        if not self.stack:
+            self.done = True
+            self.state = "end"
+        else:
+            self.state = "obj_next" if self.stack[-1] == "{" else "arr_next"
+
+    def feed(self, ch):
+        st = self.state
+        if self.done:
+            return ch in " \t\r\n" and self._ws()
+        if st == "string":
+            if self.esc == 1:
+                if ch == "u":
+                    self.esc = 2
+                    return True
+                self.esc = 0
+                return ch in '"\\/bfnrt'
+            if self.esc >= 2:
+                if ch not in "0123456789abcdefABCDEF":
+                    return False
+                self.esc = 0 if self.esc == 5 else self.esc + 1
+                return True
+            if ch == "\\":
+                self.esc = 1
+                return True
+            if ch == '"':
+                if self.str_key:
+                    self.state = "colon"
+                else:
+                    self._after_value()
+                return True
+            return ord(ch) >= 0x20
+        if st.startswith("num"):
+            if self._num(ch):
+                return True
+            if st not in ("num_int0", "num_int", "num_frac", "num_exp"):
+                return False         # number cannot end here
+            self._after_value()
+            return self.feed(ch)
+        if st == "lit":
+            if ch != self.lit[0]:
+                return False
+            self.lit = self.lit[1:]
+            if not self.lit:
+                self._after_value()
+            return True
+        if ch in " \t\r\n":
+            return self._ws()
+        self.ws = 0
+        if st == "obj_start":          # top level: only an object
+            if ch == "{":
+                self.stack.append("{")
+                self.state = "key_or_end"
+                return True
+            return False
+        if st in ("key_or_end", "key"):
+            if ch == '"':
+                self.state, self.str_key = "string", True
+                return True
+            if ch == "}" and st == "key_or_end":
+                self.stack.pop()
+                self._after_value()
+                return True
+            return False
+        if st == "colon":
+            if ch == ":":
+                self.state = "value"
+                return True
+            return False
+        if st in ("value", "value_or_end"):
+            if ch == "]" and st == "value_or_end":
+                self.stack.pop()
+                self._after_value()
+                return True
+            return self._value(ch)
+        if st in ("obj_next", "arr_next"):
+            if ch == ",":
+                self.state = "key" if st == "obj_next" else "value"
+                return True
+            if ch == ("}" if st == "obj_next" else "]"):
+                self.stack.pop()
+                self._after_value()
+                return True
+            return False
+        return False
+
+    def _ws(self):
+        self.ws += 1
+        return self.ws <= self.MAX_WS
+
+    def _value(self, ch):
+        if ch == "{":
+            self.stack.append("{")
+            self.state = "key_or_end"
+        elif ch == "[":
+            self.stack.append("[")
+            self.state = "value_or_end"
+        elif ch == '"':
+            self.state, self.str_key = "string", False
+        elif ch == "-":
+            self.state = "num_sign"
+        elif ch == "0":
+            self.state = "num_int0"
+        elif ch in "123456789":
+            self.state = "num_int"
+        elif ch in "tfn":
+            self.state, self.lit = "lit", {"t": "rue", "f": "alse", "n": "ull"}[ch]
+        else:
+            return False
+        if len(self.stack) > 64:
+            return False
+        return True
+
+    def _num(self, ch):
+        st = self.state
+        d = ch in "0123456789"
+        nxt = {("num_sign", True): "num_int0" if ch == "0" else "num_int",
+               ("num_int", True): "num_int", ("num_frac0", True): "num_frac", ("num_frac", True): "num_frac",
+               ("num_esign", True): "num_exp", ("num_exp0", True): "num_exp", ("num_exp", True): "num_exp"}.get((st, d))
+        if nxt:
+            self.state = nxt
+            return True
+        if ch == "." and st in ("num_int0", "num_int"):
+            self.state = "num_frac0"
+            return True
+        if ch in "eE" and st in ("num_int0", "num_int", "num_frac"):
+            self.state = "num_exp0"
+            return True
+        if ch in "+-" and st == "num_exp0":
+            self.state = "num_esign"
+            return True
+        return False
 
 
 class EngineError(RuntimeError):
@@ -54,10 +211,11 @@ class Engine:
     def alive(self):
         return self.proc and self.proc.poll() is None
 
-    def generate(self, ids, max_tokens, temperature, top_p, seed, penalty, lp, stops):
-        """Yields ("P", n_cached) once, ("T", id, lp_info) per token, ("E", reason, n_gen, pf_us, dec_us)."""
+    def generate(self, ids, max_tokens, temperature, top_p, seed, penalty, lp, stops, chooser=None):
+        """Yields ("P", n_cached) once, ("T", id, lp_info) per token, ("E", reason, n_gen, pf_us, dec_us).
+        chooser(candidates) -> token id: constrained decoding; candidates = [(id, logit), ...] (best first)."""
         hdr = (f"G {max_tokens} {round(temperature * 1000)} {round(top_p * 1000)} {seed} "
-               f"{round(penalty * 1000)} {lp} {len(stops)} {len(ids)}\n")
+               f"{round(penalty * 1000)} {lp} {len(stops)} {len(ids)} {1 if chooser else 0}\n")
         body = "".join(s.encode().hex() + "\n" for s in stops) + ",".join(map(str, ids)) + "\n"
         out = []
         try:
@@ -68,7 +226,12 @@ class Engine:
                 if not line:
                     raise EngineError("engine exited")
                 f = line.split()
-                if f[0] == "P":
+                if f[0] == "C":
+                    n = int(f[1])
+                    cands = [(int(f[2 + 2 * j]), int(f[3 + 2 * j]) / 1e6) for j in range(n)]
+                    self.proc.stdin.write(f"S {chooser(cands)}\n")
+                    self.proc.stdin.flush()
+                elif f[0] == "P":
                     yield ("P", int(f[1]))
                 elif f[0] == "T":
                     tid = int(f[1])
@@ -223,6 +386,13 @@ class App:
         self.max_seq = self.pool.engines[0].max_seq
         self.default_max = a.default_max_tokens
         self.eos_ids = {self.tok.token_to_id("<|im_end|>"), self.tok.token_to_id("<|endoftext|>")}
+        # constrained-JSON fallback: single-character tokens, structure first (always makes progress)
+        chars = '{}[]":,0" ' + "123456789-.eE+nulltrfase" + "".join(chr(c) for c in range(0x20, 0x7F))
+        self.json_fallback = []
+        for ch in dict.fromkeys(chars):
+            ids1 = self.tok.encode(ch, add_special_tokens=False).ids
+            if len(ids1) == 1:
+                self.json_fallback.append(ids1[0])
 
     def tok_text(self, tid):
         return self.tok.decode([tid], skip_special_tokens=False)
@@ -230,6 +400,57 @@ class App:
     def lp_entry(self, tid, lp):
         t = self.tok_text(tid)
         return {"token": t, "logprob": lp, "bytes": list(t.encode("utf-8"))}
+
+    def json_chooser(self, temperature, top_p, seed):
+        """Constrained decoding to one JSON object: among the engine's top candidates keep the tokens
+        whose text continues a valid JSON prefix, then sample (temperature / top_p) or take the best.
+        Once the object is closed the end-of-turn token is forced."""
+        import math, random
+        rng = random.Random(seed)
+        st = {"json": JsonPrefix()}
+        eos = self.tok.token_to_id("<|im_end|>")
+
+        def fits(tid):
+            t = self.tok_text(tid)
+            if not t or tid in self.eos_ids or (t.startswith("<|") and t.endswith("|>")):
+                return None
+            j = st["json"].copy()
+            for ch in t:
+                if not j.feed(ch):
+                    return None
+            return j
+
+        def choose(cands):
+            if st["json"].done:
+                return eos
+            ok = [(tid, lg, j) for tid, lg in cands for j in [fits(tid)] if j is not None]
+            if not ok:  # nothing in the top candidates fits: first single-character token that does
+                for tid in self.json_fallback:
+                    nj = fits(tid)
+                    if nj is not None:
+                        st["json"] = nj
+                        return tid
+                return eos
+            if temperature <= 0:
+                tid, _, j = ok[0]
+            else:
+                m = ok[0][1]
+                w = [math.exp((lg - m) / temperature) for _, lg, _ in ok]
+                tot, acc, keep = sum(w), 0.0, []
+                for x, wi in zip(ok, w):
+                    keep.append((x, wi))
+                    acc += wi
+                    if acc >= top_p * tot:
+                        break
+                r = rng.random() * sum(wi for _, wi in keep)
+                for (x, wi) in keep:
+                    r -= wi
+                    if r <= 0:
+                        break
+                tid, _, j = x
+            st["json"] = j
+            return tid
+        return choose
 
     def run(self, ids, p, stream_cb):
         """Generate for prompt ids. stream_cb(text_delta) is called for streamed text.
@@ -254,13 +475,14 @@ class App:
         if top_lp > 20:
             raise ValueError("top_logprobs must be <= 20")
         lp_mode = (1 + top_lp) if want_lp else 0
+        chooser = self.json_chooser(temperature, top_p, seed) if p.get("_json") else None
 
         e = self.pool.acquire(ids)
         try:
             out_ids, lps, sent, n_cached = [], [], "", 0
             hold = max((len(s) for s in stops), default=1) - 1
             finish = "length"
-            for ev in e.generate(ids, max_tokens, temperature, top_p, seed, penalty, lp_mode, stops):
+            for ev in e.generate(ids, max_tokens, temperature, top_p, seed, penalty, lp_mode, stops, chooser):
                 if ev[0] == "P":
                     n_cached = ev[1]
                 elif ev[0] == "T":
@@ -390,6 +612,21 @@ def make_handler(app):
                 name = choice.get("function", {}).get("name")
                 tools = [t for t in tools if t.get("function", {}).get("name") == name]
             thinking = bool((p.get("chat_template_kwargs") or {}).get("enable_thinking", False))
+            rf = (p.get("response_format") or {}).get("type", "text")
+            if rf in ("json_object", "json_schema"):
+                if tools:
+                    raise ValueError("response_format json cannot be combined with tools")
+                thinking = False
+                p = {**p, "_json": True}
+                schema = ((p.get("response_format") or {}).get("json_schema") or {}).get("schema")
+                # the grammar guarantees valid JSON; the instruction (and schema) steer the content
+                hint = "Respond with a JSON object."
+                if schema is not None:
+                    hint = "Respond with a JSON object that matches this JSON schema:\n" + json.dumps(schema, ensure_ascii=False)
+                if msgs[0].get("role") in ("system", "developer"):
+                    msgs = [{**msgs[0], "content": content_text(msgs[0].get("content")) + "\n\n" + hint}] + msgs[1:]
+                else:
+                    msgs = [{"role": "system", "content": hint}] + msgs
             prompt = render_chat(msgs, [t.get("function", t) if t.get("type") == "function" else t for t in tools], thinking)
             if tools and choice == "required":
                 prompt += "<tool_call>\n"

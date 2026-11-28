@@ -17,6 +17,9 @@
 ;   <n_stop lines: stop string as hex bytes (<= 64 bytes each, <= 8 strings)>
 ;   <n_prompt comma-separated token ids>
 ;   lp: 0 = no logprobs, 1 + k = logprob of the chosen token plus the top k (k <= 20)
+;   <constrained> (optional 9th field, 0/1): before every token the engine prints
+;     C <n> <id_1> <logit_1> ... <id_n> <logit_n>   (top 64 by penalized logit, logits in 1e-6)
+;   and reads back "S <id>": the token to emit (the client enforces a grammar).
 ; Other commands: R (drop the KV prefix cache), Q (quit).
 ;
 ; Generation itself is run_tokens (main.asm) with hooks: serve_emit replaces
@@ -65,6 +68,7 @@ global serve_pick
 %define STOP_MAX    64
 %define WIN_MAX     128
 %define MAX_TOPLP   20
+%define TOPK        64                  ; candidates sent in constrained mode
 
 section .text
 
@@ -146,10 +150,11 @@ serve_main:
     mov     rdi, [rel s_line]
     inc     rdi
     lea     rsi, [rel s_fields]
-    mov     edx, 8
+    mov     qword [rel s_fields + 8*8], 0   ; constrained (optional)
+    mov     edx, 9
     call    parse_fields                ; rax = number of fields
     cmp     rax, 8
-    jne     .bad_hdr
+    jb      .bad_hdr
     mov     rax, [rel s_fields + 0*8]   ; max_tokens
     cmp     rax, MAX_GEN_TOKENS
     jbe     .mt_ok
@@ -187,6 +192,11 @@ serve_main:
     cmp     qword [rel s_lp_mode], 0
     setne   cl
     or      al, cl
+    mov     rdx, [rel s_fields + 8*8]
+    cmp     rdx, 1
+    ja      .bad_hdr
+    mov     [rel s_constrained], rdx
+    or      eax, edx
     mov     [rel g_host_sample], eax
 
     ; --- stop strings (hex)
@@ -523,6 +533,11 @@ serve_pick:
     inc     rbx
     jmp     .pen_lp
 .no_pen:
+    cmp     qword [rel s_constrained], 0
+    je      .unconstrained
+    call    constrained_pick            ; rax = token chosen by the client
+    jmp     .picked
+.unconstrained:
 
     vmovss  xmm0, [rel opt_temp]
     vxorps  xmm1, xmm1, xmm1
@@ -583,6 +598,104 @@ serve_pick:
     pop     r13
     pop     r12
     pop     rbp
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; rax = constrained_pick(): top-TOPK of the (penalized) host logits in one pass
+; (sorted insertion, descending), print "C n id logit ...", read "S <id>".
+; An unreadable / invalid answer falls back to the best candidate.
+; ----------------------------------------------------------------------------
+constrained_pick:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    lea     rax, [rel g_ctx]
+    mov     r12, [rax + CTX_BUF_LOGITS]
+    mov     r13, [rax + CTX_VOCAB_SIZE]
+    lea     r14, [rel s_top_ids]
+    lea     r15, [rel s_top_val]
+    xor     ebx, ebx                    ; filled
+    xor     ecx, ecx                    ; i
+.scan:
+    cmp     rcx, r13
+    jae     .scanned
+    vmovss  xmm0, [r12 + rcx*4]
+    cmp     rbx, TOPK
+    jb      .insert
+    vucomiss xmm0, [r15 + (TOPK-1)*4]
+    jbe     .next                       ; not better than the current last
+    mov     ebx, TOPK - 1               ; drop the last
+.insert:
+    mov     rdx, rbx                    ; shift smaller entries down
+.shift:
+    test    rdx, rdx
+    jz      .place
+    vmovss  xmm1, [r15 + rdx*4 - 4]
+    vucomiss xmm0, xmm1
+    jbe     .place
+    vmovss  [r15 + rdx*4], xmm1
+    mov     eax, [r14 + rdx*4 - 4]
+    mov     [r14 + rdx*4], eax
+    dec     rdx
+    jmp     .shift
+.place:
+    vmovss  [r15 + rdx*4], xmm0
+    mov     [r14 + rdx*4], ecx
+    inc     rbx
+.next:
+    inc     rcx
+    jmp     .scan
+.scanned:
+    ; C <n> id logit ...
+    lea     rdi, [rel s_out]
+    mov     word [rdi], 'C '
+    add     rdi, 2
+    mov     rsi, rbx
+    call    put_u64
+    xor     r12d, r12d
+.c_lp:
+    cmp     r12, rbx
+    jae     .c_done
+    mov     byte [rdi], ' '
+    inc     rdi
+    mov     esi, [r14 + r12*4]
+    call    put_u64
+    mov     byte [rdi], ' '
+    inc     rdi
+    vmovss  xmm0, [r15 + r12*4]
+    vcvtss2sd xmm0, xmm0, xmm0
+    vmulsd  xmm0, xmm0, [rel d_1e6s]
+    vcvtsd2si rsi, xmm0
+    call    put_i64
+    inc     r12
+    jmp     .c_lp
+.c_done:
+    call    out_line
+    call    read_line
+    mov     eax, [r14]                  ; fallback: best candidate
+    mov     rsi, [rel s_line]
+    cmp     word [rsi], 'S '
+    jne     .ret
+    lea     rdi, [rsi + 2]
+    lea     rsi, [rel s_pick]
+    mov     edx, 1
+    call    parse_fields
+    mov     rcx, rax
+    mov     eax, [r14]
+    cmp     rcx, 1
+    jne     .ret
+    mov     rdx, [rel s_pick]
+    cmp     rdx, r13
+    jae     .ret
+    mov     eax, edx
+.ret:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
     pop     rbx
     ret
 
@@ -896,7 +1009,7 @@ r_ctx:      db "ctx", 0
 align 8
 reason_tab: dq r_eos, r_length, r_stop, r_ctx   ; STOP_* order
 err_cmd:    db "unknown command", 0
-err_hdr:    db "bad G header (8 unsigned fields; lp <= 21, n_stop <= 8)", 0
+err_hdr:    db "bad G header (8 or 9 unsigned fields; lp <= 21, n_stop <= 8, constrained <= 1)", 0
 err_stop:   db "bad stop string (hex, 1..64 bytes)", 0
 err_ids:    db "bad prompt token list (or id >= vocab)", 0
 err_count:  db "prompt token count does not match the header (or is 0)", 0
@@ -911,7 +1024,11 @@ s_cache_len: resq 1
 s_seen:      resq 1
 s_nseen:     resq 1
 s_bitmap:    resq 1
-s_fields:    resq 8
+s_fields:    resq 9
+s_constrained: resq 1
+s_pick:      resq 1
+s_top_ids:   resd TOPK
+s_top_val:   resd TOPK
 s_nstop:     resq 1
 s_stop_len:  resq MAX_STOPS
 s_lp_mode:   resq 1
@@ -925,5 +1042,5 @@ rd_len:      resq 1
 s_num:       resb 32
 s_stops:     resb MAX_STOPS * STOP_MAX
 s_win:       resb WIN_MAX
-s_out:       resb 1024
+s_out:       resb 4096                ; longest line: C with 64 candidates (~1.4 KB)
 rd_buf:      resb RD_BUF
