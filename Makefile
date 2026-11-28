@@ -117,6 +117,13 @@ gpu-kv16: $(GPU_TARGET)
 	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-kv16/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-kv16
 	@ls -l $(BUILD)/asm-llm-gpu-kv16
 
+# Variant with an int8 KV cache (one scale per row: 4x less KV memory, faster long-context decode)
+gpu-kv8: $(GPU_TARGET)
+	mkdir -p $(GPU_BUILD)-kv8
+	$(NASM) $(GPU_AFLAGS) -DKV8 $(SHARED_DIR)/gpu.asm -o $(GPU_BUILD)-kv8/gpu.o
+	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-kv8/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-kv8
+	@ls -l $(BUILD)/asm-llm-gpu-kv8
+
 gpu-test:
 	python3 scripts/test_ptx.py
 

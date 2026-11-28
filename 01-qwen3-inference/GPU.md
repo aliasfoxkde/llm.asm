@@ -21,6 +21,7 @@ models (Ternary-Bonsai), which is where it is fastest.
 
 ```bash
 make gpu          # build/asm-llm-gpu   (FP32 KV cache, the default)
+make gpu-kv8      # build/asm-llm-gpu-kv8  (int8 KV cache: 4x less KV memory, much faster long-context decode)
 make gpu-kv16     # build/asm-llm-gpu-kv16 (FP16 KV cache: half the attention memory, slightly less exact)
 make gpu-test     # PTX kernel unit tests against NumPy (needs a GPU, no toolkit)
 # CUDA_LIBDIR=/path/to/dir-with-libcuda.so.1 make gpu   (default: /usr/lib/wsl/lib)
@@ -96,6 +97,18 @@ Ternary-Bonsai-1.7B, RTX 5060 Laptop GPU (8 GB, sm_120) under WSL2. llama.cpp is
 | prefill, 8192 tokens | ~2100 tok/s | |
 
 Single-kernel timings on this laptop GPU vary a lot between runs; compare end-to-end numbers.
+
+KV cache variants (decode tok/s, same model and GPU):
+
+| KV cache | short context | 1,500 tokens | 8,000 tokens | KV memory per 4K context | PPL 20x512 / 2x4096 |
+|---|---:|---:|---:|---:|---:|
+| FP32 (`make gpu`) | 378 | 253 | 117 | 0.94 GB | 20.0709 / 19.6077 |
+| FP16 (`make gpu-kv16`) | 375 | 301 | 146 | 0.47 GB | |
+| int8 (`make gpu-kv8`) | 367 | **333** | **217** | **0.24 GB** | 20.0529 / 19.6594 |
+
+With `-DKV8`, K (after RoPE) and V are stored as int8 rows with one f32 scale each (`kv_quant8`);
+decode attention (`attn_dec8`) quantizes the query heads to int8 once per 256-step chunk and
+computes q.k with `dp4a`, and the prefill flash attention dequantizes its K/V tiles.
 
 ## Accuracy
 

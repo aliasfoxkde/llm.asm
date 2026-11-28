@@ -430,6 +430,9 @@ QR_RED_END:
 
     setp.lt.u32     %p, %r5, %r1;
     @%p ret;
+    ld.param.u32    %r17, [pKv16];              // 2: int8 cache, stored by kv_quant8
+    setp.eq.u32     %p, %r17, 2;
+    @%p ret;
 
     // K head: store rotated K and raw V into the caches
     .reg .b16       %hk<4>;
@@ -487,11 +490,11 @@ QR_F16:
 }
 
 // ----------------------------------------------------------------------------
-// attn_combine(part, out, state, nch) — grid nh, block 128
+// attn_combine(part, out, state, nch, shift) — grid nh, block 128; chunks of 2^shift steps
 // out[h][d] = sum_c o_c[d] e^(m_c - M) / sum_c l_c e^(m_c - M)
 // ----------------------------------------------------------------------------
 .visible .entry attn_combine(
-    .param .u64 pPart, .param .u64 pOut, .param .u64 pState, .param .u32 pNch)
+    .param .u64 pPart, .param .u64 pOut, .param .u64 pState, .param .u32 pNch, .param .u32 pShift)
 {
     .reg .pred  %p;
     .reg .b32   %r<16>;
@@ -500,7 +503,8 @@ QR_F16:
 
     ld.param.u64    %rd1, [pState];
     ld.global.u32   %r1, [%rd1+4];              // pos
-    shr.u32         %r2, %r1, 6;
+    ld.param.u32    %r15, [pShift];
+    shr.u32         %r2, %r1, %r15;
     add.u32         %r2, %r2, 1;                // chunks used
     ld.param.u32    %r3, [pNch];
     mov.u32         %r4, %ctaid.x;              // h

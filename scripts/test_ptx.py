@@ -320,9 +320,9 @@ def main():
                 ref[h] = p_ @ vc[kv, : pos + 1]
             for kname, k_, v_ in (("attn_part_g", dkc, dvc), ("attn_part_g16", dkc16, dvc16)):
                 g.launch(kname, nkv_ * nch, 128, P(dqh), P(k_), P(v_), P(dpart), P(dstate), maxseq, gqa, float(scale), nch)
-                g.launch("attn_combine", nh_, 128, P(dpart), P(dout), P(dstate), nch)
+                g.launch("attn_combine", nh_, 128, P(dpart), P(dout), P(dstate), nch, 6)
                 ok &= report(f"{'A16' if '16' in kname else 'A32'}G{gqa}@{pos}", g.down(dout, (nh_, hd)), ref, 1e-5)
-        g.launch("attn_combine_q", nh_, 128, P(dpart), P(dq), P(ds), P(dstate), nch)
+        g.launch("attn_combine_q", nh_, 128, P(dpart), P(dq), P(ds), P(dstate), nch, 6)
         ok &= check_q(f"comb_q{gqa}", dq, ds, nh_ * hd, ref.reshape(-1), exact=False)
 
     # ---------------- batched prefill (grid.y = token): bit-identical to per-token ----------------
@@ -418,13 +418,13 @@ def main():
             if batched:
                 g.launch("qk_rope", (nh + nkv, N), hd // 2, P(dqkv), P(dqn), P(dkn), P(dcs), P(dst), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16, 1)
                 g.launch(aname, (nkv * nch, N), 128, P(dqkv), P(dkc), P(dvc), P(dpart), P(dst), maxseq, gqa, float(1 / np.sqrt(hd)), nch)
-                g.launch("attn_combine_q", (nh, N), 128, P(dpart), P(dqo), P(dso), P(dst), nch)
+                g.launch("attn_combine_q", (nh, N), 128, P(dpart), P(dqo), P(dso), P(dst), nch, 6)
             else:
                 for i in range(N):  # all K/V first (batched order), then attention per token
                     g.launch("qk_rope", nh + nkv, hd // 2, P(dqkv + i * mq * 4), P(dqn), P(dkn), P(dcs), P(dst + 8 * i), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16, 1)
                 for i in range(N):
                     g.launch(aname, nkv * nch, 128, P(dqkv + i * mq * 4), P(dkc), P(dvc), P(dpart), P(dst + 8 * i), maxseq, gqa, float(1 / np.sqrt(hd)), nch)
-                    g.launch("attn_combine_q", nh, 128, P(dpart), P(dqo + i * nh * hd), P(dso + i * nh * hd // 8), P(dst + 8 * i), nch)
+                    g.launch("attn_combine_q", nh, 128, P(dpart), P(dqo + i * nh * hd), P(dso + i * nh * hd // 8), P(dst + 8 * i), nch, 6)
             kdt = np.float16 if kv16 else np.float32
             res.append((g.down(dqkv, (N, mq)), g.down(dkc, kc.shape, kdt), g.down(dvc, kc.shape, kdt),
                         g.down(dqo, N * nh * hd, np.int8), g.down(dso, N * nh * hd // 32)))
@@ -457,6 +457,77 @@ def main():
                 pr = np.exp(s_ - s_.max()); pr /= pr.sum()
                 ref[n_, h] = pr @ vc_[kv, :L]
         ok &= report(f"attnpf{gqa_}n{N_}@{p0}", g.down(dout_, (N_, nh_, hd)), ref.astype(np.float32), 2e-6)
+    # ---------------- int8 KV cache (KV8 builds) ----------------
+    def q8row(x):  # per-row int8 with scale amax/127 (kv_quant8 / attn_dec8 Q semantics)
+        am = np.abs(x).max(axis=-1, keepdims=True).astype(np.float32)
+        sc = (am * np.float32(0.007874015748031496)).astype(np.float32)
+        inv = np.where(am > 0, np.float32(127.0) / np.where(am > 0, am, 1), 0).astype(np.float32)
+        return np.clip(np.rint(x * inv), -127, 127).astype(np.int8), sc[..., 0]
+
+    nh, nkv, hd, maxseq, N = 16, 8, 128, 512, 5
+    mq = (nh + 2 * nkv) * hd
+    qkv = (rng.standard_normal((N, mq)) * 2).astype(np.float32)
+    st = np.stack([np.zeros(N, np.uint32), np.arange(N, dtype=np.uint32) + 300], axis=1).astype(np.uint32)
+    dkc8, dvc8 = g.up(np.zeros((nkv, maxseq, hd), np.int8)), g.up(np.zeros((nkv, maxseq, hd), np.int8))
+    dks, dvs = g.up(np.zeros((nkv, maxseq), np.float32)), g.up(np.zeros((nkv, maxseq), np.float32))
+    g.launch("kv_quant8", (2 * nkv, N), 128, P(g.up(qkv)), P(dkc8), P(dvc8), P(dks), P(dvs), P(g.up(st)), nh, nkv, maxseq)
+    kq, ksc = q8row(qkv[:, nh * hd:(nh + nkv) * hd].reshape(N, nkv, hd))
+    vq, vsc = q8row(qkv[:, (nh + nkv) * hd:].reshape(N, nkv, hd))
+    kc8g, ksg = g.down(dkc8, (nkv, maxseq, hd), np.int8), g.down(dks, (nkv, maxseq))
+    good = (np.array_equal(kc8g[:, 300:300 + N], kq.transpose(1, 0, 2)) and np.array_equal(ksg[:, 300:300 + N], ksc.T)
+            and np.array_equal(g.down(dvc8, (nkv, maxseq, hd), np.int8)[:, 300:300 + N], vq.transpose(1, 0, 2))
+            and np.array_equal(g.down(dvs, (nkv, maxseq))[:, 300:300 + N], vsc.T))
+    print(f"  {'PASS' if good else 'FAIL'} kv_quant8      bit-exact")
+    ok &= good
+
+    # attn_dec8 (+ combine, shift 8) and attn_prefill8 against float64 references on the int8 cache
+    for nh_, nkv_ in ((16, 8), (32, 8)):
+        gqa = nh_ // nkv_
+        maxseq = 1024
+        kc8 = rng.integers(-127, 128, (nkv_, maxseq, hd)).astype(np.int8)
+        vc8 = rng.integers(-127, 128, (nkv_, maxseq, hd)).astype(np.int8)
+        ks_ = (np.abs(rng.standard_normal((nkv_, maxseq))) * 0.02 + 0.001).astype(np.float32)
+        vs_ = (np.abs(rng.standard_normal((nkv_, maxseq))) * 0.02 + 0.001).astype(np.float32)
+        kf = kc8.astype(np.float64) * ks_[..., None]
+        vf = vc8.astype(np.float64) * vs_[..., None]
+        dk, dv, dks, dvs = g.up(kc8), g.up(vc8), g.up(ks_), g.up(vs_)
+        scale = 1.0 / np.sqrt(hd)
+        nch8 = maxseq // 256
+        mq_ = (nh_ + 2 * nkv_) * hd
+        for pos in (0, 255, 256, 700):
+            qkv = (rng.standard_normal(mq_) * 3).astype(np.float32)
+            qh = qkv[:nh_ * hd].reshape(nh_, hd)
+            qq, qs = q8row(qh)
+            dqkv, dstate = g.up(qkv), g.up(np.array([0, pos], np.uint32))
+            dpart, dout = g.alloc(nh_ * nch8 * 528), g.alloc(nh_ * hd * 4)
+            g.launch("attn_dec8", nkv_ * nch8, 256, P(dqkv), P(dk), P(dv), P(dks), P(dvs), P(dpart), P(dstate),
+                     maxseq, gqa, float(scale), nch8)
+            g.launch("attn_combine", nh_, 128, P(dpart), P(dout), P(dstate), nch8, 8)
+            ref = np.zeros((nh_, hd))
+            for h in range(nh_):
+                kv = h // gqa
+                s_ = kf[kv, :pos + 1] @ (qq[h].astype(np.float64) * qs[h]) * scale
+                p_ = np.exp(s_ - s_.max()); p_ /= p_.sum()
+                ref[h] = p_ @ vf[kv, :pos + 1]
+            ok &= report(f"dec8G{gqa}@{pos}", g.down(dout, (nh_, hd)), ref.astype(np.float32), 2e-5)
+        # prefill over the int8 cache: exact dequantized K/V (no Q quantization)
+        N_, p0 = 40, 600
+        qkv = (rng.standard_normal((N_, mq_)) * 3).astype(np.float32)
+        st_ = np.stack([np.zeros(N_, np.uint32), np.arange(N_, dtype=np.uint32) + p0], axis=1).astype(np.uint32)
+        dout = g.alloc(N_ * nh_ * hd * 4)
+        tq = 32 // gqa
+        g.launch("attn_prefill8", ((N_ + tq - 1) // tq, nkv_), 128, P(g.up(qkv)), P(dk), P(dv), P(dout), P(g.up(st_)),
+                 maxseq, gqa, float(scale), N_, nh_, P(dks), P(dvs))
+        ref = np.zeros((N_, nh_, hd))
+        for n_ in range(N_):
+            L = p0 + n_ + 1
+            for h in range(nh_):
+                kv = h // gqa
+                s_ = kf[kv, :L] @ qkv[n_, h * hd:(h + 1) * hd] * scale
+                p_ = np.exp(s_ - s_.max()); p_ /= p_.sum()
+                ref[n_, h] = p_ @ vf[kv, :L]
+        ok &= report(f"prefill8G{gqa}", g.down(dout, (N_, nh_, hd)), ref.astype(np.float32), 5e-6)  # + dequant rounding
+
     x_ = (rng.standard_normal(13 * 2048) * 2).astype(np.float32)
     dq_, ds_ = g.alloc(x_.size), g.alloc(x_.size // 8)
     g.launch("quant_q", (x_.size + 255) // 256, 256, P(g.up(x_)), P(dq_), P(ds_), x_.size)

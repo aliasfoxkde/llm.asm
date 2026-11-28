@@ -61,7 +61,7 @@ def main():
     a = ap.parse_args()
     skip = set(filter(None, a.skip.split(",")))
 
-    bins = {n: os.path.join(ROOT, "build", n) for n in ("asm-llm-gpu", "asm-llm")}
+    bins = {n: os.path.join(ROOT, "build", n) for n in ("asm-llm-gpu", "asm-llm-gpu-kv8", "asm-llm")}
     bins = {n: p for n, p in bins.items() if os.path.exists(p)}
     if not os.path.exists(a.model):
         sys.exit(f"model not found: {a.model}")

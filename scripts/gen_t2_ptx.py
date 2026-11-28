@@ -493,14 +493,15 @@ RQ_OUT_END:
 }
 
 // ----------------------------------------------------------------------------
-// attn_combine_q(part, xq, xs, state, nch): like attn_combine, but the head
+// attn_combine_q(part, xq, xs, state, nch, shift): like attn_combine, but the head
 // outputs are written quantized (element index h*128 + d). grid (nh, ntok), block 128.
 // ----------------------------------------------------------------------------
 .visible .entry attn_combine_q(
-    .param .u64 pPart, .param .u64 pXq, .param .u64 pXs, .param .u64 pState, .param .u32 pNch)
+    .param .u64 pPart, .param .u64 pXq, .param .u64 pXs, .param .u64 pState, .param .u32 pNch,
+    .param .u32 pShift)
 {
     .reg .pred  %p;
-    .reg .b32   %r<16>;
+    .reg .b32   %r<20>;
     .reg .b64   %rd<16>;
     .reg .f32   %f<16>;
 """ + QREGS + r"""
@@ -509,7 +510,8 @@ RQ_OUT_END:
     mul.wide.u32    %rd12, %r12, 8;
     add.u64         %rd1, %rd1, %rd12;
     ld.global.u32   %r1, [%rd1+4];
-    shr.u32         %r2, %r1, 6;
+    ld.param.u32    %r16, [pShift];             // chunks of 2^shift steps (6: attn_part_g, 8: attn_dec8)
+    shr.u32         %r2, %r1, %r16;
     add.u32         %r2, %r2, 1;
     ld.param.u32    %r3, [pNch];
     mov.u32         %r13, %nctaid.x;            // nh
@@ -1360,7 +1362,7 @@ def matmul_t2q_mma(name):
 
 
 
-def attn_prefill(name):
+def attn_prefill(name, kv8=False):
     """Causal flash attention for a prefill batch (FP32, SIMT).
     Block = one kv head x 32 query rows (row r = token tile0 + r/gqa, head kvh*gqa + r%gqa),
     grid = (ceil(N / (32/gqa)), nkv), block 128. K/V tiles of 32 keys go through shared memory
@@ -1379,7 +1381,7 @@ def attn_prefill(name):
 // ----------------------------------------------------------------------------
 .visible .entry {name}(
     .param .u64 pQKV, .param .u64 pKC, .param .u64 pVC, .param .u64 pOut, .param .u64 pState,
-    .param .u32 pMaxSeq, .param .u32 pGqa, .param .f32 pScale, .param .u32 pN, .param .u32 pNh)
+    .param .u32 pMaxSeq, .param .u32 pGqa, .param .f32 pScale, .param .u32 pN, .param .u32 pNh{{KV8P}})
 {{
     .reg .pred  %p<4>;
     .reg .b32   %r<48>;
@@ -1423,9 +1425,9 @@ def attn_prefill(name):
     mov.u64         %rd7, sP;
     // kv head base (row 0) of both caches
     mul.wide.u32    %rd8, %r4, %r14;
-    shl.b64         %rd8, %rd8, 9;              // * 128 floats * 4 B
+    shl.b64         %rd8, %rd8, {{ROWSH}};              // * row bytes
     add.u64         %rd9, %rd2, %rd8;           // K head base
-    add.u64         %rd10, %rd3, %rd8;          // V head base
+    add.u64         %rd10, %rd3, %rd8;          // V head base{{KV8S}}
     // pos_max = pos of the last valid token of the tile
     add.u32         %r15, %r7, %r6;
     sub.u32         %r15, %r15, 1;
@@ -1501,8 +1503,43 @@ def attn_prefill(name):
     bar.sync        0;                          // previous PV done with sKV / sP
     shl.b32         %r41, %r40, 5;              // key0""")
 
-    def load_kv(base_reg):
+    def load_kv(base_reg, sbase=None):
         for u in range(8):
+            if kv8:
+                a(f"""    add.u32         %r28, %r1, {128*u};
+    shr.u32         %r29, %r28, 5;
+    and.b32         %r30, %r28, 31;
+    add.u32         %r31, %r41, %r29;
+    min.u32         %r31, %r31, %r16;           // key (clamped to written rows)
+    shl.b32         %r33, %r31, 7;
+    shl.b32         %r34, %r30, 2;
+    add.u32         %r33, %r33, %r34;
+    cvt.u64.u32     %rd12, %r33;
+    add.u64         %rd12, {base_reg}, %rd12;
+    ld.global.nc.u32 %r32, [%rd12];
+    mul.wide.u32    %rd13, %r31, 4;
+    add.u64         %rd13, {sbase}, %rd13;
+    ld.global.nc.f32 %f4, [%rd13];
+    shl.b32         %r35, %r32, 24;
+    shr.s32         %r35, %r35, 24;
+    cvt.rn.f32.s32  %f0, %r35;
+    shl.b32         %r35, %r32, 16;
+    shr.s32         %r35, %r35, 24;
+    cvt.rn.f32.s32  %f1, %r35;
+    shl.b32         %r35, %r32, 8;
+    shr.s32         %r35, %r35, 24;
+    cvt.rn.f32.s32  %f2, %r35;
+    shr.s32         %r35, %r32, 24;
+    cvt.rn.f32.s32  %f3, %r35;
+    mul.f32         %f0, %f0, %f4;
+    mul.f32         %f1, %f1, %f4;
+    mul.f32         %f2, %f2, %f4;
+    mul.f32         %f3, %f3, %f4;
+    mad.lo.u32      %r35, %r29, {QS}, %r34;
+    mul.wide.u32    %rd13, %r35, 4;
+    add.u64         %rd13, %rd6, %rd13;
+    st.shared.v4.f32 [%rd13], {{%f0, %f1, %f2, %f3}};""")
+                continue
             a(f"""    add.u32         %r28, %r1, {128*u};
     shr.u32         %r29, %r28, 5;
     and.b32         %r30, %r28, 31;
@@ -1519,7 +1556,7 @@ def attn_prefill(name):
     add.u64         %rd13, %rd6, %rd13;
     st.shared.v4.f32 [%rd13], {{%f0, %f1, %f2, %f3}};""")
 
-    load_kv("%rd9")
+    load_kv("%rd9", "%rd24")
     a("    bar.sync        0;")
     for k in range(8):
         a(f"    mov.f32         %sc{k}, 0f00000000;")
@@ -1574,7 +1611,7 @@ def attn_prefill(name):
             a(f"    shfl.sync.bfly.b32 %f13, %f18, {sh}, 31, -1;\n    add.f32         %f18, %f18, %f13;")
         a(f"    fma.rn.f32      %f{10+i}, %f{10+i}, %f{16+i}, %f18;   // l = l*alpha + sum")
     a("    bar.sync        0;                          // S done with sKV, P visible")
-    load_kv("%rd10")
+    load_kv("%rd10", "%rd25")
     a("    bar.sync        0;")
     for i in range(2):
         for k in range(16):
@@ -1621,7 +1658,16 @@ def attn_prefill(name):
             a(f"    st.global.v4.f32 [%rd23+{32*c*4}], {{{', '.join(o)}}};")
         a(f"{name}_W{i}:")
     a("    ret;\n}")
-    return "\n".join(t)
+    txt = "\n".join(t)
+    kv8s = ("""
+    ld.param.u64    %rd24, [pKS];
+    ld.param.u64    %rd25, [pVS];
+    mul.wide.u32    %rd26, %r4, %r14;
+    shl.b64         %rd26, %rd26, 2;
+    add.u64         %rd24, %rd24, %rd26;        // K scales of this kv head
+    add.u64         %rd25, %rd25, %rd26;        // V scales""" if kv8 else "")
+    return (txt.replace("{KV8P}", ", .param .u64 pKS, .param .u64 pVS" if kv8 else "")
+               .replace("{ROWSH}", "7" if kv8 else "9").replace("{KV8S}", kv8s))
 
 
 QUANT_Q = r"""
@@ -1655,6 +1701,391 @@ QUANT_Q = r"""
 }
 """
 
+
+# =============================================================================
+# int8 KV cache (KV8 builds): one f32 scale per (kv head, position) row of 128
+# =============================================================================
+KV_QUANT8 = r"""
+// ----------------------------------------------------------------------------
+// kv_quant8(qkv, kc8, vc8, ks, vs, state, nh, nkv, max_seq): store the rotated K
+// and raw V rows of token y (qk_rope already wrote them back into qkv) as int8
+// with scale = amax/127. grid (2*nkv, ntok): block b < nkv is K head b, else V.
+// block 128 (head_dim == 128).
+// ----------------------------------------------------------------------------
+.visible .entry kv_quant8(
+    .param .u64 pQKV, .param .u64 pKC, .param .u64 pVC, .param .u64 pKS, .param .u64 pVS,
+    .param .u64 pState, .param .u32 pNH, .param .u32 pNKV, .param .u32 pMaxSeq)
+{
+    .reg .pred  %p<4>;
+    .reg .b32   %r<24>;
+    .reg .b64   %rd<16>;
+    .reg .f32   %f<12>;
+    .shared .align 4 .f32 smax[4];
+
+    mov.u32         %r1, %ctaid.x;              // b
+    mov.u32         %r2, %ctaid.y;              // token
+    mov.u32         %r3, %tid.x;                // d
+    ld.param.u32    %r4, [pNH];
+    ld.param.u32    %r5, [pNKV];
+    ld.param.u32    %r6, [pMaxSeq];
+    ld.param.u64    %rd1, [pState];
+    mul.wide.u32    %rd2, %r2, 8;
+    add.u64         %rd1, %rd1, %rd2;
+    ld.global.u32   %r7, [%rd1+4];              // pos
+    setp.ge.u32     %p0, %r1, %r5;              // V block?
+    sub.u32         %r8, %r1, %r5;
+    selp.b32        %r8, %r8, %r1, %p0;         // kv head
+    shl.b32         %r9, %r5, 1;
+    add.u32         %r9, %r9, %r4;
+    shl.b32         %r9, %r9, 7;                // mqkv
+    mul.lo.u32      %r10, %r2, %r9;
+    add.u32         %r11, %r4, %r1;             // head index in qkv (K heads, then V heads)
+    shl.b32         %r11, %r11, 7;
+    add.u32         %r10, %r10, %r11;
+    add.u32         %r10, %r10, %r3;
+    ld.param.u64    %rd3, [pQKV];
+    mul.wide.u32    %rd4, %r10, 4;
+    add.u64         %rd3, %rd3, %rd4;
+    ld.global.f32   %f1, [%rd3];
+    abs.f32         %f2, %f1;
+""" + "".join(f"    shfl.sync.bfly.b32 %f3, %f2, {k}, 31, -1;\n    max.f32         %f2, %f2, %f3;\n" for k in (16, 8, 4, 2, 1)) + r"""
+    and.b32         %r12, %r3, 31;
+    shr.u32         %r13, %r3, 5;
+    mov.u64         %rd5, smax;
+    mul.wide.u32    %rd6, %r13, 4;
+    add.u64         %rd6, %rd5, %rd6;
+    setp.eq.u32     %p1, %r12, 0;
+    @%p1 st.shared.f32 [%rd6], %f2;
+    bar.sync        0;
+    ld.shared.v4.f32 {%f4, %f5, %f6, %f7}, [%rd5];
+    max.f32         %f4, %f4, %f5;
+    max.f32         %f6, %f6, %f7;
+    max.f32         %f4, %f4, %f6;              // amax of the row
+    mul.f32         %f8, %f4, 0f3C010204;       // scale = amax / 127
+    mov.f32         %f9, 0f00000000;
+    setp.gt.f32     %p2, %f4, 0f00000000;
+    @%p2 div.rn.f32 %f9, 0f42FE0000, %f4;       // 127 / amax
+    mul.f32         %f10, %f1, %f9;
+    cvt.rni.s32.f32 %r14, %f10;
+    max.s32         %r14, %r14, -127;
+    min.s32         %r14, %r14, 127;
+    mad.lo.u32      %r15, %r8, %r6, %r7;        // row = kvh*max_seq + pos
+    ld.param.u64    %rd7, [pKC];
+    ld.param.u64    %rd8, [pVC];
+    selp.b64        %rd7, %rd8, %rd7, %p0;
+    mul.wide.u32    %rd9, %r15, 128;
+    add.u64         %rd7, %rd7, %rd9;
+    cvt.u64.u32     %rd10, %r3;
+    add.u64         %rd7, %rd7, %rd10;
+    st.global.s8    [%rd7], %r14;
+    setp.ne.u32     %p3, %r3, 0;
+    @%p3 ret;
+    ld.param.u64    %rd11, [pKS];
+    ld.param.u64    %rd12, [pVS];
+    selp.b64        %rd11, %rd12, %rd11, %p0;
+    mul.wide.u32    %rd13, %r15, 4;
+    add.u64         %rd11, %rd11, %rd13;
+    st.global.f32   [%rd11], %f8;
+    ret;
+}
+"""
+
+
+def attn_dec8(name):
+    """Decode attention over an int8 KV cache. One block = (kv head, chunk of 256 steps), 8 warps.
+    The gqa query heads are quantized to int8 once per block, so q.k is 4 dp4a per 16 bytes of K
+    (8 lanes per key, 4 keys per warp per step); V rows are read coalesced (one 128 B row per
+    warp per key). Partials (o[128], m, l per head and chunk) use the attn_part_g layout, with
+    256-step chunks (combine with shift 8)."""
+    t = []
+    a = t.append
+    a(r"""
+// ----------------------------------------------------------------------------
+// NAME(q, kc8, vc8, ks, vs, part, state, max_seq, gqa, scale, nch)
+// grid = (nkv*nch, ntok), block 256, gqa <= 4, head_dim 128. Block b = kvh*nch + c handles
+// steps [256c, min(256c+256, pos+1)).
+// ----------------------------------------------------------------------------
+.visible .entry NAME(
+    .param .u64 pQ, .param .u64 pKC, .param .u64 pVC, .param .u64 pKS, .param .u64 pVS,
+    .param .u64 pPart, .param .u64 pState, .param .u32 pMaxSeq, .param .u32 pGqa,
+    .param .f32 pScale, .param .u32 pNch)
+{
+    .reg .pred  %p<12>;
+    .reg .b32   %r<64>;
+    .reg .b32   %qw<16>;
+    .reg .b32   %kw<4>;
+    .reg .s32   %d<2>;
+    .reg .b64   %rd<40>;
+    .reg .f32   %f<80>;
+    .shared .align 16 .b8 sq[512];
+    .shared .align 16 .f32 sqs[4];
+    .shared .align 16 .f32 ss[1024];
+    .shared .align 16 .f32 sml[8];
+    .shared .align 16 .f32 sacc[4096];
+
+    ld.param.u64    %rd1, [pState];
+    mov.u32         %r40, %ctaid.y;
+    mul.wide.u32    %rd31, %r40, 8;
+    add.u64         %rd1, %rd1, %rd31;
+    ld.global.u32   %r1, [%rd1+4];              // pos
+    ld.param.u32    %r4, [pNch];
+    mov.u32         %r5, %ctaid.x;
+    div.u32         %r6, %r5, %r4;              // kvh
+    mul.lo.u32      %r7, %r6, %r4;
+    sub.u32         %r7, %r5, %r7;              // c
+    shl.b32         %r8, %r7, 8;                // t0
+    setp.gt.u32     %p0, %r8, %r1;
+    @%p0 ret;
+    ld.param.u32    %r2, [pMaxSeq];
+    ld.param.u32    %r3, [pGqa];
+    ld.param.f32    %f60, [pScale];
+    add.u32         %r9, %r1, 1;
+    sub.u32         %r11, %r9, %r8;
+    min.u32         %r11, %r11, 256;            // n
+    sub.u32         %r30, %r11, 1;
+    mov.u32         %r12, %tid.x;
+    and.b32         %r13, %r12, 31;             // lane
+    shr.u32         %r14, %r12, 5;              // warp
+    setp.gt.u32     %p1, %r3, 1;
+    setp.gt.u32     %p2, %r3, 2;
+    setp.gt.u32     %p3, %r3, 3;
+    mov.u32         %r32, %nctaid.x;
+    div.u32         %r32, %r32, %r4;            // nkv
+    // q of token y, first query head of this kv head
+    add.u32         %r33, %r3, 2;
+    mul.lo.u32      %r33, %r33, %r32;
+    mul.lo.u32      %r33, %r33, %r40;           // y * (nh + 2 nkv)
+    mad.lo.u32      %r33, %r6, %r3, %r33;
+    ld.param.u64    %rd2, [pQ];
+    mul.wide.u32    %rd3, %r33, 512;
+    add.u64         %rd2, %rd2, %rd3;
+    mul.lo.u32      %r34, %r32, %r3;
+    mul.lo.u32      %r34, %r34, %r4;
+    mul.lo.u32      %r34, %r34, %r40;
+    mul.wide.u32    %rd33, %r34, 528;           // partials of token y
+    mad.lo.u32      %r15, %r6, %r2, %r8;        // KV row of step t0
+    ld.param.u64    %rd4, [pKC];
+    ld.param.u64    %rd5, [pVC];
+    ld.param.u64    %rd6, [pKS];
+    ld.param.u64    %rd7, [pVS];
+    mov.u64         %rd8, sq;
+    mov.u64         %rd9, sqs;
+    mov.u64         %rd10, ss;
+    mov.u64         %rd11, sml;
+    mov.u64         %rd12, sacc;
+
+    // ---- quantize the gqa query heads (warp g -> head g)
+    setp.ge.u32     %p4, %r14, %r3;
+    @%p4 bra        NAME_QD;
+    mul.wide.u32    %rd13, %r14, 512;
+    add.u64         %rd13, %rd2, %rd13;
+    mul.wide.u32    %rd14, %r13, 16;
+    add.u64         %rd13, %rd13, %rd14;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd13];
+    abs.f32         %f4, %f0;
+    abs.f32         %f5, %f1;
+    max.f32         %f4, %f4, %f5;
+    abs.f32         %f5, %f2;
+    max.f32         %f4, %f4, %f5;
+    abs.f32         %f5, %f3;
+    max.f32         %f4, %f4, %f5;""")
+    for k in (16, 8, 4, 2, 1):
+        a(f"    shfl.sync.bfly.b32 %f5, %f4, {k}, 31, -1;\n    max.f32         %f4, %f4, %f5;")
+    a(r"""    mul.f32         %f6, %f4, 0f3C010204;       // q scale
+    mov.f32         %f7, 0f00000000;
+    setp.gt.f32     %p5, %f4, 0f00000000;
+    @%p5 div.rn.f32 %f7, 0f42FE0000, %f4;
+    mov.u32         %r20, 0;""")
+    for e in range(4):
+        a(f"""    mul.f32         %f8, %f{e}, %f7;
+    cvt.rni.s32.f32 %r21, %f8;
+    max.s32         %r21, %r21, -127;
+    min.s32         %r21, %r21, 127;
+    and.b32         %r21, %r21, 255;
+    shl.b32         %r21, %r21, {8*e};
+    or.b32          %r20, %r20, %r21;""")
+    a(r"""    mul.wide.u32    %rd15, %r14, 128;
+    add.u64         %rd15, %rd8, %rd15;
+    mul.wide.u32    %rd16, %r13, 4;
+    add.u64         %rd15, %rd15, %rd16;
+    st.shared.u32   [%rd15], %r20;
+    setp.ne.u32     %p6, %r13, 0;
+    mul.wide.u32    %rd16, %r14, 4;
+    add.u64         %rd16, %rd9, %rd16;
+    @!%p6 st.shared.f32 [%rd16], %f6;
+NAME_QD:
+    bar.sync        0;
+
+    // ---- scores: lane part p = lane&7 (16 bytes), key sub ks = lane>>3
+    and.b32         %r16, %r13, 7;
+    shr.u32         %r17, %r13, 3;
+    mul.wide.u32    %rd17, %r16, 16;
+    add.u64         %rd18, %rd8, %rd17;""")
+    for g in range(4):
+        a(f"    ld.shared.v4.u32 {{%qw{4*g}, %qw{4*g+1}, %qw{4*g+2}, %qw{4*g+3}}}, [%rd18+{128*g}];")
+        a(f"    ld.shared.f32   %f{20+g}, [%rd9+{4*g}];\n    mul.f32         %f{20+g}, %f{20+g}, %f60;")
+    a(r"""    mul.wide.u32    %rd19, %r15, 128;
+    add.u64         %rd19, %rd4, %rd19;
+    add.u64         %rd19, %rd19, %rd17;        // &K[row t0][p*16]
+    mul.wide.u32    %rd20, %r15, 4;
+    add.u64         %rd21, %rd6, %rd20;         // &ks[row t0]
+    add.u64         %rd22, %rd7, %rd20;         // &vs[row t0]
+    setp.eq.u32     %p7, %r16, 0;""")
+    for it in range(8):
+        a(f"""    shl.b32         %r18, %r14, 2;
+    add.u32         %r18, %r18, %r17;
+    add.u32         %r18, %r18, {32*it};          // j
+    setp.lt.u32     %p8, %r18, %r11;
+    and.pred        %p8, %p8, %p7;
+    min.u32         %r19, %r18, %r30;
+    mul.wide.u32    %rd23, %r19, 128;
+    add.u64         %rd23, %rd19, %rd23;
+    ld.global.nc.v4.u32 {{%kw0, %kw1, %kw2, %kw3}}, [%rd23];
+    mul.wide.u32    %rd24, %r19, 4;
+    add.u64         %rd25, %rd21, %rd24;
+    ld.global.nc.f32 %f30, [%rd25];
+    mul.wide.u32    %rd26, %r18, 4;
+    add.u64         %rd26, %rd10, %rd26;        // &ss[0][j]""")
+        for g in range(4):
+            if g:
+                a(f"    @!%p{g} bra NAME_S{it}_{g};")
+            a(f"""    dp4a.s32.s32    %d0, %kw0, %qw{4*g}, 0;
+    dp4a.s32.s32    %d0, %kw1, %qw{4*g+1}, %d0;
+    dp4a.s32.s32    %d0, %kw2, %qw{4*g+2}, %d0;
+    dp4a.s32.s32    %d0, %kw3, %qw{4*g+3}, %d0;""")
+            for k in (1, 2, 4):
+                a(f"    shfl.sync.bfly.b32 %d1, %d0, {k}, 31, -1;\n    add.s32         %d0, %d0, %d1;")
+            a(f"""    cvt.rn.f32.s32  %f31, %d0;
+    mul.f32         %f31, %f31, %f{20+g};
+    mul.f32         %f31, %f31, %f30;
+    @%p8 st.shared.f32 [%rd26+{1024*g}], %f31;""")
+        for g in range(1, 4):
+            a(f"NAME_S{it}_{g}:")
+    a(r"""    bar.sync        0;
+
+    // ---- softmax per head (warp g < gqa), probabilities back into ss
+    @%p4 bra        NAME_SM;
+    mul.wide.u32    %rd27, %r14, 1024;
+    add.u64         %rd27, %rd10, %rd27;
+    mul.wide.u32    %rd28, %r13, 4;
+    add.u64         %rd27, %rd27, %rd28;        // &ss[g][lane]
+    mov.f32         %f40, 0fFF800000;""")
+    for k in range(8):
+        a(f"""    add.u32         %r22, %r13, {32*k};
+    setp.lt.u32     %p9, %r22, %r11;
+    mov.f32         %f{41+k}, 0fFF800000;
+    @%p9 ld.shared.f32 %f{41+k}, [%rd27+{128*k}];
+    max.f32         %f40, %f40, %f{41+k};""")
+    for k in (16, 8, 4, 2, 1):
+        a(f"    shfl.sync.bfly.b32 %f49, %f40, {k}, 31, -1;\n    max.f32         %f40, %f40, %f49;")
+    a("    mov.f32         %f50, 0f00000000;")
+    for k in range(8):
+        a(f"""    add.u32         %r22, %r13, {32*k};
+    setp.lt.u32     %p9, %r22, %r11;
+    sub.f32         %f51, %f{41+k}, %f40;
+    mul.f32         %f51, %f51, 0f3FB8AA3B;
+    ex2.approx.ftz.f32 %f51, %f51;
+    selp.f32        %f51, %f51, 0f00000000, %p9;
+    st.shared.f32   [%rd27+{128*k}], %f51;
+    add.f32         %f50, %f50, %f51;""")
+    for k in (16, 8, 4, 2, 1):
+        a(f"    shfl.sync.bfly.b32 %f49, %f50, {k}, 31, -1;\n    add.f32         %f50, %f50, %f49;")
+    a(r"""    mul.wide.u32    %rd29, %r14, 4;
+    add.u64         %rd29, %rd11, %rd29;
+    @!%p6 st.shared.f32 [%rd29], %f40;          // m_g
+    @!%p6 st.shared.f32 [%rd29+16], %f50;       // l_g
+NAME_SM:
+    bar.sync        0;
+
+    // ---- P.V: warp w takes steps j = w, w+8, ...; lane holds dims lane*4 .. +3""")
+    for k in range(16):
+        a(f"    mov.f32         %f{60+k if k < 0 else 0}, %f0;" if False else f"    mov.f32         %a_{k}, 0f00000000;")
+    a(r"""    mul.wide.u32    %rd30, %r15, 128;
+    add.u64         %rd30, %rd5, %rd30;
+    mul.wide.u32    %rd32, %r13, 4;
+    add.u64         %rd30, %rd30, %rd32;        // &V[row t0][lane*4]
+    mov.u32         %r23, %r14;                 // j
+NAME_PV:
+    setp.ge.u32     %p10, %r23, %r11;
+    @%p10 bra       NAME_PVE;
+    mul.wide.u32    %rd34, %r23, 128;
+    add.u64         %rd34, %rd30, %rd34;
+    ld.global.nc.u32 %r24, [%rd34];
+    mul.wide.u32    %rd35, %r23, 4;
+    add.u64         %rd36, %rd22, %rd35;
+    ld.global.nc.f32 %f32, [%rd36];             // v scale
+    shl.b32         %r25, %r24, 24;
+    shr.s32         %r25, %r25, 24;
+    cvt.rn.f32.s32  %f33, %r25;
+    shl.b32         %r25, %r24, 16;
+    shr.s32         %r25, %r25, 24;
+    cvt.rn.f32.s32  %f34, %r25;
+    shl.b32         %r25, %r24, 8;
+    shr.s32         %r25, %r25, 24;
+    cvt.rn.f32.s32  %f35, %r25;
+    shr.s32         %r25, %r24, 24;
+    cvt.rn.f32.s32  %f36, %r25;
+    add.u64         %rd37, %rd10, %rd35;        // &ss[0][j]""")
+    for g in range(4):
+        if g:
+            a(f"    @!%p{g} bra NAME_PV{g};")
+        a(f"""    ld.shared.f32   %f37, [%rd37+{1024*g}];
+    mul.f32         %f37, %f37, %f32;""")
+        for e in range(4):
+            a(f"    fma.rn.f32      %a_{4*g+e}, %f37, %f{33+e}, %a_{4*g+e};")
+    a(r"""NAME_PV1:
+NAME_PV2:
+NAME_PV3:
+    add.u32         %r23, %r23, 8;
+    bra             NAME_PV;
+NAME_PVE:
+    mul.lo.u32      %r26, %r14, 2048;           // warp * 4 heads * 128 floats * 4 B
+    cvt.u64.u32     %rd38, %r26;
+    add.u64         %rd38, %rd12, %rd38;
+    mul.wide.u32    %rd39, %r13, 16;
+    add.u64         %rd38, %rd38, %rd39;""")
+    for g in range(4):
+        a(f"    st.shared.v4.f32 [%rd38+{512*g}], {{%a_{4*g}, %a_{4*g+1}, %a_{4*g+2}, %a_{4*g+3}}};")
+    a(r"""    bar.sync        0;
+
+    // ---- sum the 8 warps' partial outputs and write the partials (o, m, l)
+    ld.param.u64    %rd13, [pPart];
+    add.u64         %rd13, %rd13, %rd33;""")
+    for ps in range(2):
+        a(f"""    add.u32         %r27, %r12, {256*ps};
+    shr.u32         %r28, %r27, 7;              // g
+    and.b32         %r29, %r27, 127;            // d
+    setp.ge.u32     %p11, %r28, %r3;
+    @%p11 bra       NAME_W{ps};
+    shl.b32         %r31, %r28, 7;
+    add.u32         %r31, %r31, %r29;
+    mul.wide.u32    %rd14, %r31, 4;
+    add.u64         %rd14, %rd12, %rd14;
+    mov.f32         %f52, 0f00000000;""")
+        for w in range(8):
+            a(f"    ld.shared.f32   %f53, [%rd14+{2048*w}];\n    add.f32         %f52, %f52, %f53;")
+        a(f"""    mad.lo.u32      %r35, %r6, %r3, %r28;       // query head
+    mad.lo.u32      %r35, %r35, %r4, %r7;       // h*nch + c
+    mul.wide.u32    %rd15, %r35, 528;
+    add.u64         %rd15, %rd13, %rd15;
+    mul.wide.u32    %rd16, %r29, 4;
+    add.u64         %rd16, %rd15, %rd16;
+    st.global.f32   [%rd16], %f52;
+    setp.ne.u32     %p9, %r29, 0;
+    @%p9 bra        NAME_W{ps};
+    mul.wide.u32    %rd17, %r28, 4;
+    add.u64         %rd17, %rd11, %rd17;
+    ld.shared.f32   %f54, [%rd17];
+    ld.shared.f32   %f55, [%rd17+16];
+    st.global.f32   [%rd15+512], %f54;
+    st.global.f32   [%rd15+516], %f55;
+NAME_W{ps}:""")
+    a("    ret;\n}")
+    txt = "\n".join(t).replace("NAME", name)
+    # accumulator registers
+    return txt.replace("    .reg .f32   %f<80>;", "    .reg .f32   %f<80>;\n    .reg .f32   %a_<16>;")
+
+
 import os
 _MM = os.environ.get("MM_VARIANTS")  # benchmarking: "R,T,pre;..." emits matmul_t2q_R_T_pre
 if _MM:
@@ -1664,6 +2095,9 @@ if _MM:
 emit(matmul_t2q("matmul_t2q", 4, 8, pre=False))
 emit(matmul_t2q_mma("matmul_t2q_mma"))
 emit(attn_prefill("attn_prefill"))
+emit(attn_prefill("attn_prefill8", kv8=True))
+emit(KV_QUANT8)
+emit(attn_dec8("attn_dec8"))
 emit(QUANT_Q)
 
 

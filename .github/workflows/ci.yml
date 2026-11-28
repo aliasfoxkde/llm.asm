@@ -25,6 +25,7 @@ jobs:
           gcc -shared -fPIC -Wl,-soname,libcuda.so.1 -o /tmp/cudastub/libcuda.so.1 /tmp/cudastub/stub.c
           make gpu CUDA_LIBDIR=/tmp/cudastub
           make gpu-kv16 CUDA_LIBDIR=/tmp/cudastub
+          make gpu-kv8 CUDA_LIBDIR=/tmp/cudastub
 
       - name: Generated PTX is up to date
         run: python3 scripts/gen_t2_ptx.py | cmp - shared/kernels_t2.ptx.inc

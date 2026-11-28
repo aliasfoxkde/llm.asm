@@ -37,7 +37,9 @@
 ; as the CPU FAST_Q8=1 path) and the matvecs run on dp4a. Otherwise (Q8_0
 ; models) the exact FP32-activation kernels are used.
 ;
-; KV cache: FP32 by default (same precision as the CPU path). Build with -DKV16
+; KV cache: FP32 by default (same precision as the CPU path). -DKV8: int8 rows
+; with one f32 scale each (4x less memory and attention traffic; attn_dec8 /
+; attn_prefill8 / kv_quant8). Build with -DKV16
 ; for an FP16 cache: half the attention traffic (~6% faster at ~1300 tokens of
 ; context on an RTX 5060 Laptop) but ~25x larger KL vs the CPU logits.
 ;
@@ -111,7 +113,10 @@ global gpu_prefill
 %define K_MMT2Q     16
 %define K_ATTNPF    17
 %define K_QUANTQ    18
-%define N_KERNELS   19
+%define K_KVQ8      19
+%define K_ADEC8     20
+%define K_APF8      21
+%define N_KERNELS   22
 
 %define N_KPARAMS   16
 %define RING_SLOTS  32768               ; pinned {tok,pos} slots, indexed by pos (max context)
@@ -499,8 +504,12 @@ gpu_init:
     DALLOC  g_dbstate, r12
 .no_batch:
 
-    ; KV cache: [layer][kv_h][max_seq][head_dim], f32 (default) or f16 (-DKV16)
-%ifdef KV16
+    ; KV cache: [layer][kv_h][max_seq][head_dim], f32 (default), f16 (-DKV16)
+    ; or int8 with one f32 scale per row (-DKV8)
+%ifdef KV8
+    mov     dword [g_kv16], 2
+    xor     ecx, ecx
+%elifdef KV16
     mov     dword [g_kv16], 1
     mov     ecx, 1
 %else
@@ -515,6 +524,25 @@ gpu_init:
     imul    r12, [rbx + CTX_N_LAYERS]
     DALLOC  g_dkc, r12
     DALLOC  g_dvc, r12
+    ; decode attention chunking (combine kernels): 64 steps, or 256 for attn_dec8
+    mov     rax, [g_nch]
+    mov     [g_cnch], rax
+    mov     qword [g_cshift], 6
+%ifdef KV8
+    mov     rax, [rbx + CTX_MAX_SEQ]
+    add     rax, 255
+    shr     rax, 8
+    mov     [g_cnch], rax
+    mov     qword [g_cshift], 8
+    mov     rax, [rbx + CTX_MAX_SEQ]
+    imul    rax, [rbx + CTX_N_KV_HEADS]
+    shl     rax, 2
+    mov     [g_ksl], rax                ; scale bytes per layer
+    mov     r12, rax
+    imul    r12, [rbx + CTX_N_LAYERS]
+    DALLOC  g_dks, r12
+    DALLOC  g_dvs, r12
+%endif
 
     ; Pinned {tok, pos} ring for async state uploads
     lea     rdi, [g_ring]
@@ -818,6 +846,7 @@ enq_prefill_batch:
     sub     rsp, 8
     lea     rbx, [rel g_ctx]
     mov     r15, [g_bn]
+    mov     qword [g_in_batch], 1
 
     ; embedding rows -> bx
     KPM     0, [g_temb]
@@ -851,6 +880,16 @@ enq_prefill_batch:
     mov     rcx, [g_dvc]
     add     rcx, rax
     mov     [g_vc_l], rcx
+%ifdef KV8
+    mov     rax, r14
+    imul    rax, [g_ksl]
+    mov     rcx, [g_dks]
+    add     rcx, rax
+    mov     [g_ks_l], rcx
+    mov     rcx, [g_dvs]
+    add     rcx, rax
+    mov     [g_vs_l], rcx
+%endif
 
     ; bxq = quant(rmsnorm(bx, input_layernorm))
     KPM     0, [g_dbx]
@@ -899,6 +938,9 @@ enq_prefill_batch:
     shr     ecx, 1
     mov     ebp, ecx
     LAUNCHY K_QKROPE, eax, r15d, ebp
+%ifdef KV8
+    call    enq_kvq8
+%endif
 
     ; causal attention: token y attends to positions <= its own pos
     cmp     qword [g_pf_tq], 0
@@ -921,7 +963,15 @@ enq_prefill_batch:
     xor     edx, edx
     div     qword [g_pf_tq]             ; query tiles
     mov     ecx, [rbx + CTX_N_KV_HEADS]
+%ifdef KV8
+    mov     rdx, [g_ks_l]               ; (not KPM: it would clobber the grid size in rax)
+    mov     [kp + 10 * 8], rdx
+    mov     rdx, [g_vs_l]
+    mov     [kp + 11 * 8], rdx
+    LAUNCHY K_APF8, eax, ecx, 128
+%else
     LAUNCHY K_ATTNPF, eax, ecx, 128
+%endif
     KPM     0, [g_dbg]
     KPM     1, [g_dbxq]
     KPM     2, [g_dbxs]
@@ -933,6 +983,15 @@ enq_prefill_batch:
     LAUNCH  K_QUANTQ, eax, 256
     jmp     .attn_done
 .attn_split:
+%ifdef KV8
+    mov     rdi, [g_dbqkv]
+    mov     rsi, [g_dbpart]
+    mov     rdx, [g_dbstate]
+    call    set_dec8_params
+    mov     rax, [rbx + CTX_N_KV_HEADS]
+    imul    rax, [g_cnch]
+    LAUNCHY K_ADEC8, eax, r15d, 256
+%else
     KPM     0, [g_dbqkv]
     KPM     1, [g_kc_l]
     KPM     2, [g_vc_l]
@@ -952,11 +1011,13 @@ enq_prefill_batch:
 .a16:
     LAUNCHY K_ATTNG16, eax, r15d, 128
 .a_done:
+%endif
     KPM     0, [g_dbpart]
     KPM     1, [g_dbxq]
     KPM     2, [g_dbxs]
     KPM     3, [g_dbstate]
-    KPM     4, [g_nch]
+    KPM     4, [g_cnch]
+    KPM     5, [g_cshift]
     mov     rax, [rbx + CTX_N_HEADS]
     LAUNCHY K_ATTNCQ, eax, r15d, 128
 .attn_done:
@@ -1029,6 +1090,7 @@ enq_prefill_batch:
     inc     r14
     jmp     .layer_lp
 .done:
+    mov     qword [g_in_batch], 0
     add     rsp, 8
     pop     r15
     pop     r14
@@ -1267,6 +1329,16 @@ gpu_enqueue:
     mov     rcx, [g_dvc]
     add     rcx, rax
     mov     [g_vc_l], rcx
+%ifdef KV8
+    mov     rax, r14
+    imul    rax, [g_ksl]
+    mov     rcx, [g_dks]
+    add     rcx, rax
+    mov     [g_ks_l], rcx
+    mov     rcx, [g_dvs]
+    add     rcx, rax
+    mov     [g_vs_l], rcx
+%endif
     cmp     dword [g_t2], 0
     je      .lq8
     call    enq_layer_t2
@@ -1298,6 +1370,9 @@ gpu_enqueue:
     mov     rdi, [g_thead]
     mov     rsi, [g_dlogits]
     mov     rdx, [rbx + CTX_VOCAB_SIZE]
+%ifdef PROF_NOHEAD
+    mov     edx, 64                     ; (profiling: LM head reduced to 64 rows)
+%endif
     mov     rcx, [rbx + CTX_DIM]
     xor     r8d, r8d
     call    mv_t2q
@@ -1385,6 +1460,18 @@ enq_attention:
     shr     ecx, 1
     LAUNCH  K_QKROPE, eax, ecx
 
+%ifdef KV8
+    call    enq_kvq8                    ; (gridY = 1: the current token)
+    mov     rdi, [g_dqkv]
+    mov     rsi, [g_dpart]
+    mov     rdx, [g_dstate]
+    call    set_dec8_params
+    mov     rax, [rbx + CTX_N_KV_HEADS]
+    imul    rax, [g_cnch]
+    LAUNCH  K_ADEC8, eax, 256
+    pop     rbx
+    ret
+%endif
     KPM     0, [g_dqkv]
     KPM     1, [g_kc_l]
     KPM     2, [g_vc_l]
@@ -1432,6 +1519,7 @@ enq_layer_t2:
     xor     r8d, r8d
     call    mv_t2q
 
+%ifndef PROF_NOATTN                     ; (profiling builds only: wrong results)
     call    enq_attention
 
     ; xq = quant(attention output)
@@ -1439,9 +1527,11 @@ enq_layer_t2:
     KPM     1, [g_dxq]
     KPM     2, [g_dxs]
     KPM     3, [g_dstate]
-    KPM     4, [g_nch]
+    KPM     4, [g_cnch]
+    KPM     5, [g_cshift]
     mov     rax, [rbx + CTX_N_HEADS]
     LAUNCH  K_ATTNCQ, eax, 128
+%endif
 
     ; x += Wo . xq
     mov     rdi, [g_tl_cur]
@@ -1453,6 +1543,7 @@ enq_layer_t2:
     call    mv_t2q
 
     ; xq = quant(rmsnorm(x, post_attention_layernorm))
+%ifndef PROF_NOSMALL
     KPM     0, [g_dx]
     mov     rax, [g_nl_cur]
     add     rax, [g_off_post]
@@ -1463,6 +1554,7 @@ enq_layer_t2:
     mov     eax, [rbx + CTX_RMS_EPS]
     KP      5, rax
     LAUNCH  K_RMSQ, 1, 256
+%endif
 
     ; gate|up = Wgu . xq
     mov     rdi, [g_tl_cur]
@@ -1475,6 +1567,7 @@ enq_layer_t2:
     call    mv_t2q
 
     ; xq = quant(silu(gate) * up)
+%ifndef PROF_NOSMALL
     KPM     0, [g_dgu]
     mov     rax, [rbx + CTX_HIDDEN_DIM]
     shl     rax, 2
@@ -1487,6 +1580,7 @@ enq_layer_t2:
     add     eax, 255
     shr     eax, 8
     LAUNCH  K_SILUQ, eax, 256
+%endif
 
     ; x += Wdown . xq
     mov     rdi, [g_tl_cur]
@@ -1528,7 +1622,8 @@ enq_layer_q8:
     KPM     0, [g_dpart]
     KPM     1, [g_datt]
     KPM     2, [g_dstate]
-    KPM     3, [g_nch]
+    KPM     3, [g_cnch]
+    KPM     4, [g_cshift]
     mov     rax, [rbx + CTX_N_HEADS]
     LAUNCH  K_ATTNC, eax, 128
 
@@ -1582,6 +1677,58 @@ enq_layer_q8:
     call    mv_q8
     pop     rbx
     ret
+
+%ifdef KV8
+; ----------------------------------------------------------------------------
+; enq_kvq8: int8-quantize the current layer's K / V rows written by qk_rope
+; (token count = g_gridy of the caller's batch: 1 in decode, g_bn in prefill)
+; ----------------------------------------------------------------------------
+enq_kvq8:
+    push    rbx
+    lea     rbx, [rel g_ctx]
+    cmp     qword [g_in_batch], 0
+    jne     .batch
+    KPM     0, [g_dqkv]
+    KPM     5, [g_dstate]
+    mov     r9d, 1
+    jmp     .go
+.batch:
+    KPM     0, [g_dbqkv]
+    KPM     5, [g_dbstate]
+    mov     r9, [g_bn]
+.go:
+    KPM     1, [g_kc_l]
+    KPM     2, [g_vc_l]
+    KPM     3, [g_ks_l]
+    KPM     4, [g_vs_l]
+    KPM     6, [rbx + CTX_N_HEADS]
+    KPM     7, [rbx + CTX_N_KV_HEADS]
+    KPM     8, [rbx + CTX_MAX_SEQ]
+    mov     rax, [rbx + CTX_N_KV_HEADS]
+    add     eax, eax
+    LAUNCHY K_KVQ8, eax, r9d, 128
+    pop     rbx
+    ret
+
+; set_dec8_params(rdi = q/qkv, rsi = partials, rdx = state): attn_dec8 arguments
+set_dec8_params:
+    push    rbx
+    lea     rbx, [rel g_ctx]
+    mov     [kp + 0 * 8], rdi
+    KPM     1, [g_kc_l]
+    KPM     2, [g_vc_l]
+    KPM     3, [g_ks_l]
+    KPM     4, [g_vs_l]
+    mov     [kp + 5 * 8], rsi
+    mov     [kp + 6 * 8], rdx
+    KPM     7, [rbx + CTX_MAX_SEQ]
+    KPM     8, [g_gqa]
+    mov     eax, [g_scale]
+    KP      9, rax
+    KPM     10, [g_cnch]
+    pop     rbx
+    ret
+%endif
 
 ; ----------------------------------------------------------------------------
 ; mv_t2q(rdi = ternary W, rsi = out, rdx = M, rcx = K, r8 = accumulate)
@@ -1929,10 +2076,13 @@ s_argmax:   db "argmax", 0
 s_mmt2q:    db "matmul_t2q_mma", 0     ; int8 tensor cores (matmul_t2q = dp4a reference)
 s_attnpf:   db "attn_prefill", 0
 s_quantq:   db "quant_q", 0
+s_kvq8:     db "kv_quant8", 0
+s_adec8:    db "attn_dec8", 0
+s_apf8:     db "attn_prefill8", 0
 align 8
 fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
             dq s_repack, s_mvt2q, s_embt2, s_argmax, s_rmsq, s_siluq, s_attncq, s_attng16, s_advance
-            dq s_mmt2q, s_attnpf, s_quantq
+            dq s_mmt2q, s_attnpf, s_quantq, s_kvq8, s_adec8, s_apf8
 ptx_src:    incbin "kernels.ptx"
             incbin "kernels_t2.ptx.inc"
             db 0
@@ -2029,3 +2179,11 @@ g_dbxs:     resq 1                      ; [pb][K/32] scales
 g_dbpart:   resq 1                      ; [pb][nh][nch] attention partials
 g_dbstate:  resq 1                      ; [pb] {tok, pos}
 g_pf_tq:    resq 1                      ; attn_prefill tokens per block (32/gqa), 0 = unused
+g_cnch:     resq 1                      ; decode attention chunks (partials per head)
+g_cshift:   resq 1                      ; log2 of the chunk length (6, or 8 with KV8)
+g_in_batch: resq 1                      ; enq_prefill_batch is enqueuing
+g_dks:      resq 1                      ; KV8: per-row K scales [layer][kvh][max_seq]
+g_dvs:      resq 1
+g_ksl:      resq 1
+g_ks_l:     resq 1
+g_vs_l:     resq 1
