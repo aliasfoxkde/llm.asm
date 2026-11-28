@@ -39,6 +39,7 @@ extern gpu_argmax_result
 extern gpu_pipe_start
 extern gpu_pipe_next
 extern gpu_pipe_end
+extern gpu_prefill
 %endif
 
 section .text
@@ -66,6 +67,8 @@ _start:
     mov     qword [rel g_chat_pos], 0
     mov     qword [rel opt_tokens_csv], 0
     mov     qword [rel opt_dump_logits], 0
+    mov     qword [rel opt_dump_all], 0
+    mov     qword [rel g_dump_all_fd], -1
     mov     dword [rel opt_temp], 0     ; 0.0f = greedy argmax
     mov     eax, 0x3F733333             ; 0.95f
     mov     [rel opt_topp], eax
@@ -230,12 +233,25 @@ _start:
     lea     rsi, [rel flg_dump]
     call    str_eq
     test    eax, eax
-    jz      .chk_ptoks
+    jz      .chk_dump_all
     inc     rbx
     cmp     rbx, r12
     jae     .usage
     mov     rax, [r13 + rbx*8]
     mov     [rel opt_dump_logits], rax
+    jmp     .arg_next
+
+.chk_dump_all:
+    mov     rdi, r14
+    lea     rsi, [rel flg_dump_all]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_ptoks
+    inc     rbx
+    cmp     rbx, r12
+    jae     .usage
+    mov     rax, [r13 + rbx*8]
+    mov     [rel opt_dump_all], rax
     jmp     .arg_next
 
 .chk_ptoks:
@@ -581,10 +597,36 @@ run_tokens:
     ; PREFILL PHASE
     ; ========================================================================
 .do_prefill:
+    ; --dump-all-logits: open the file once (first run_tokens call only)
+    mov     rdi, [rel opt_dump_all]
+    test    rdi, rdi
+    jz      .dump_all_ready
+    cmp     qword [rel g_dump_all_fd], 0
+    jge     .dump_all_ready
+    call    sys_openat_wr
+    mov     [rel g_dump_all_fd], rax
+.dump_all_ready:
     call    sys_clock_ns
     mov     [rel tm_prefill_start], rax
 
     mov     r13, [rel g_chat_pos]       ; pos = g_chat_pos
+%ifdef GPU
+    ; Batched prefill (ternary models); --dump-all-logits needs every position,
+    ; so it keeps the per-token path (which doubles as the reference).
+    cmp     qword [rel g_dump_all_fd], 0
+    jge     .seq_prefill
+    test    r12, r12
+    jz      .seq_prefill
+    mov     rdi, [rbp + CTX_BUF_PROMPT]
+    mov     rsi, r12
+    mov     rdx, r13
+    call    gpu_prefill
+    test    eax, eax
+    jz      .seq_prefill
+    add     r13, r12
+    jmp     .prefill_done
+.seq_prefill:
+%endif
     xor     ebx, ebx                    ; i = 0
     mov     r14, [rbp + CTX_BUF_PROMPT]
 .prefill_lp:
@@ -596,7 +638,22 @@ run_tokens:
     xor     edx, edx
     cmp     rax, r12
     sete    dl                          ; compute_logits = (i == n_prompt - 1)
+    cmp     qword [rel g_dump_all_fd], 0
+    jl      .pf_fwd
+    mov     edx, 1                      ; --dump-all-logits: logits at every position
+.pf_fwd:
     call    transformer_forward
+    cmp     qword [rel g_dump_all_fd], 0
+    jl      .pf_next
+%ifdef GPU
+    call    gpu_fetch_logits
+%endif
+    mov     rdi, [rel g_dump_all_fd]
+    mov     rsi, [rbp + CTX_BUF_LOGITS]
+    mov     rdx, [rbp + CTX_VOCAB_SIZE]
+    shl     rdx, 2
+    call    sys_write_all
+.pf_next:
     inc     rbx
     inc     r13
     jmp     .prefill_lp
@@ -1004,6 +1061,7 @@ flg_temp:       db "--temp", 0
 flg_topp:       db "--topp", 0
 flg_seed:       db "--seed", 0
 flg_dump:       db "--dump-logits", 0
+flg_dump_all:   db "--dump-all-logits", 0
 flg_ptoks:      db "--print-tokens", 0
 flg_chat:       db "--chat", 0
 flg_h:          db "-h", 0
@@ -1056,6 +1114,7 @@ msg_usage:
     db "  --topp <float>       Top-p threshold when temp > 0 (default: 0.95)", 10
     db "  --seed <uint>        PRNG seed for sampling (default: 42)", 10
     db "  --dump-logits <path> Dump float32 prefill logits to file", 10
+    db "  --dump-all-logits <path>  Dump float32 logits of every prompt position", 10
     db "  --print-tokens       Print prompt & generated token IDs to stderr", 10, 0
 
 section .bss
@@ -1067,6 +1126,8 @@ opt_threads:      resq 1
 opt_ctx_len:      resq 1
 opt_tokens_csv:   resq 1
 opt_dump_logits:  resq 1
+opt_dump_all:     resq 1
+g_dump_all_fd:    resq 1
 opt_rng:          resq 1
 g_chat_pos:       resq 1
 opt_temp:         resd 1

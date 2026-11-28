@@ -77,7 +77,8 @@ class GPU:
             else:
                 objs.append(C.c_uint32(a))
         params = (C.c_void_p * len(objs))(*[C.cast(C.pointer(o), C.c_void_p) for o in objs])
-        chk(cu.cuLaunchKernel(self.f(name), grid, 1, 1, block, 1, 1, 0, None, params, None), f"launch {name}")
+        gx, gy = grid if isinstance(grid, tuple) else (grid, 1)
+        chk(cu.cuLaunchKernel(self.f(name), gx, gy, 1, block, 1, 1, 0, None, params, None), f"launch {name}")
         chk(cu.cuCtxSynchronize(), f"sync {name}")
 
 
@@ -317,6 +318,113 @@ def main():
                 ok &= report(f"{'A16' if '16' in kname else 'A32'}G{gqa}@{pos}", g.down(dout, (nh_, hd)), ref, 1e-5)
         g.launch("attn_combine_q", nh_, 128, P(dpart), P(dq), P(ds), P(dstate), nch)
         ok &= check_q(f"comb_q{gqa}", dq, ds, nh_ * hd, ref.reshape(-1), exact=False)
+
+    # ---------------- batched prefill (grid.y = token): bit-identical to per-token ----------------
+    def same(name, got, ref):
+        good = np.array_equal(got, ref)
+        extra = "" if good else f" mismatches={int(np.sum(got != ref))}/{got.size}"
+        print(f"  {'PASS' if good else 'FAIL'} {name:14s} bit-exact{extra}")
+        return good
+
+    N = 13
+    # embed_t2
+    K = 2048
+    Tm = rng.integers(-1, 2, size=(50, K)).astype(np.float32)
+    packed = quantize_matrix_q8_0_row_split(Tm * 0.01)
+    dW = g.up(np.frombuffer(packed, dtype=np.uint8))
+    tstride = K // 4 + K // 16
+    dT, dflag = g.alloc(50 * tstride), g.up(np.zeros(1, np.uint32))
+    g.launch("q8_to_t2", (50 * K // 32 + 255) // 256, 256, P(dW), P(dT), 50, K, K + K // 16, P(dflag))
+    toks = rng.integers(0, 50, N).astype(np.uint32)
+    st = np.stack([toks, np.arange(N, dtype=np.uint32) + 100], axis=1).astype(np.uint32)
+    dst = g.up(st)
+    db = g.alloc(N * K * 4)
+    g.launch("embed_t2", ((K + 255) // 256, N), 256, P(dT), tstride, P(dst), K, P(db))
+    ref = np.empty((N, K), np.float32)
+    d1 = g.alloc(K * 4)
+    for i in range(N):
+        g.launch("embed_t2", (K + 255) // 256, 256, P(dT), tstride, P(dst + 8 * i), K, P(d1))
+        ref[i] = g.down(d1, K)
+    ok &= same("b_embed_t2", g.down(db, (N, K)), ref)
+
+    # rmsnorm_q
+    for n in (2048, 6144):
+        xb = rng.standard_normal((N, n)).astype(np.float32)
+        w = rng.standard_normal(n).astype(np.float32)
+        dxb, dw = g.up(xb), g.up(w)
+        dqb, dsb = g.alloc(N * n), g.alloc(N * n // 8)
+        g.launch("rmsnorm_q", (1, N), 256, P(dxb), P(dw), P(dqb), P(dsb), n, 1e-6)
+        dq1, ds1 = g.alloc(N * n), g.alloc(N * n // 8)
+        for i in range(N):
+            g.launch("rmsnorm_q", 1, 256, P(dxb + i * n * 4), P(dw), P(dq1 + i * n), P(ds1 + i * n // 8), n, 1e-6)
+        ok &= same(f"b_rmsnorm_q{n}", g.down(dqb, N * n, np.int8), g.down(dq1, N * n, np.int8))
+        ok &= same(f"b_rms_scale{n}", g.down(dsb, N * n // 32), g.down(ds1, N * n // 32))
+
+    # matmul_t2q vs matvec_t2q, several N / M / K, acc and ldo != M
+    for (M, K) in ((37, 2048), (21, 6144), (200, 2048), (130, 4096)):
+        Tm = rng.integers(-1, 2, size=(M, K)).astype(np.float32)
+        gs = np.abs(rng.standard_normal((M, K // 128))).astype(np.float32) + 0.01
+        packed = quantize_matrix_q8_0_row_split(Tm * np.repeat(gs, 128, axis=1))
+        dW = g.up(np.frombuffer(packed, dtype=np.uint8))
+        tstride = K // 4 + K // 16
+        dT, dflag = g.alloc(M * tstride), g.up(np.zeros(1, np.uint32))
+        g.launch("q8_to_t2", (M * K // 32 + 255) // 256, 256, P(dW), P(dT), M, K, K + K // 16, P(dflag))
+        for n_tok in (1, 8, 13, 70, 130):
+            xq_all, xs_all = [], []
+            for i in range(n_tok):
+                q, sc = cpu_quant(rng.standard_normal(K).astype(np.float32))
+                xq_all.append(interleave(q)); xs_all.append(sc)
+            dxq, dxsc = g.up(np.concatenate(xq_all)), g.up(np.concatenate(xs_all))
+            for acc in (0, 1):
+                ldo = M + 3
+                y0 = rng.standard_normal(n_tok * ldo).astype(np.float32)
+                dyb, dy1 = g.up(y0), g.up(y0)
+                g.launch("matmul_t2q", ((n_tok + 7) // 8, (M + 31) // 32), 256,
+                         P(dT), P(dxq), P(dxsc), P(dyb), M, K, tstride, acc, n_tok, ldo)
+                for i in range(n_tok):
+                    g.launch("matvec_t2q", (M + 31) // 32, 256, P(dT), P(dxq + i * K), P(dxsc + i * K // 8),
+                             P(dy1 + i * ldo * 4), M, K, tstride, acc)
+                ok &= same(f"b_mm{M}x{K}n{n_tok}a{acc}", g.down(dyb, n_tok * ldo), g.down(dy1, n_tok * ldo))
+                dym = g.up(y0)
+                g.launch("matmul_t2q_mma", ((n_tok + 63) // 64, (M + 63) // 64), 128,
+                         P(dT), P(dxq), P(dxsc), P(dym), M, K, tstride, acc, n_tok, ldo)
+                ok &= report(f"mma{M}x{K}n{n_tok}a{acc}", g.down(dym, n_tok * ldo), g.down(dy1, n_tok * ldo), 1e-6)
+
+    # qk_rope + attention + combine_q for N tokens at consecutive positions
+    nh, nkv, hd, maxseq = 16, 8, 128, 256
+    nch, gqa, mq = maxseq // 64, nh // nkv, (nh + 2 * nkv) * hd
+    inv = 1e6 ** (-np.arange(hd // 2) * 2.0 / hd)
+    ang = np.arange(maxseq)[:, None] * inv[None, :]
+    dcs = g.up(np.concatenate([np.cos(ang), np.sin(ang)], axis=1).astype(np.float32))
+    dqn, dkn = g.up(rng.standard_normal(hd).astype(np.float32)), g.up(rng.standard_normal(hd).astype(np.float32))
+    kc0 = rng.standard_normal((nkv, maxseq, hd)).astype(np.float32)
+    for p0, kv16 in ((0, 0), (57, 0), (120, 1)):
+        qkv = rng.standard_normal((N, mq)).astype(np.float32)
+        st = np.stack([np.zeros(N, np.uint32), np.arange(N, dtype=np.uint32) + p0], axis=1).astype(np.uint32)
+        dst = g.up(st)
+        kc = kc0.astype(np.float16) if kv16 else kc0
+        res = []
+        for batched in (True, False):
+            dqkv, dkc, dvc = g.up(qkv), g.up(kc), g.up(kc)
+            dpart = g.alloc(N * nh * nch * 528)
+            dqo, dso = g.alloc(N * nh * hd), g.alloc(N * nh * hd // 8)
+            aname = "attn_part_g16" if kv16 else "attn_part_g"
+            if batched:
+                g.launch("qk_rope", (nh + nkv, N), hd // 2, P(dqkv), P(dqn), P(dkn), P(dcs), P(dst), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16)
+                g.launch(aname, (nkv * nch, N), 128, P(dqkv), P(dkc), P(dvc), P(dpart), P(dst), maxseq, gqa, float(1 / np.sqrt(hd)), nch)
+                g.launch("attn_combine_q", (nh, N), 128, P(dpart), P(dqo), P(dso), P(dst), nch)
+            else:
+                for i in range(N):  # all K/V first (batched order), then attention per token
+                    g.launch("qk_rope", nh + nkv, hd // 2, P(dqkv + i * mq * 4), P(dqn), P(dkn), P(dcs), P(dst + 8 * i), nh, nkv, hd, 1e-6, P(dkc), P(dvc), maxseq, kv16)
+                for i in range(N):
+                    g.launch(aname, nkv * nch, 128, P(dqkv + i * mq * 4), P(dkc), P(dvc), P(dpart), P(dst + 8 * i), maxseq, gqa, float(1 / np.sqrt(hd)), nch)
+                    g.launch("attn_combine_q", nh, 128, P(dpart), P(dqo + i * nh * hd), P(dso + i * nh * hd // 8), P(dst + 8 * i), nch)
+            kdt = np.float16 if kv16 else np.float32
+            res.append((g.down(dqkv, (N, mq)), g.down(dkc, kc.shape, kdt), g.down(dvc, kc.shape, kdt),
+                        g.down(dqo, N * nh * hd, np.int8), g.down(dso, N * nh * hd // 32)))
+        tag = f"@{p0}{'h' if kv16 else ''}"
+        for nm, a_, b_ in zip(("qkv", "kc", "vc", "attn_q", "attn_s"), res[0], res[1]):
+            ok &= same(f"b_{nm}{tag}", a_, b_)
 
     print("ALL PASS" if ok else "SOME FAILED")
     sys.exit(0 if ok else 1)

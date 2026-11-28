@@ -64,6 +64,7 @@ extern cuMemcpyHtoD_v2
 extern cuMemcpyDtoH_v2
 extern cuMemcpyHtoDAsync_v2
 extern cuMemcpyDtoHAsync_v2
+extern cuMemcpyDtoDAsync_v2
 extern cuMemsetD32_v2
 extern cuLaunchKernel
 extern cuStreamCreate
@@ -88,6 +89,7 @@ global gpu_argmax_result
 global gpu_pipe_start
 global gpu_pipe_next
 global gpu_pipe_end
+global gpu_prefill
 
 ; Kernel indices into fn_handles / fn_names
 %define K_EMBED     0
@@ -106,7 +108,8 @@ global gpu_pipe_end
 %define K_ATTNCQ    13
 %define K_ATTNG16   14
 %define K_ADVANCE   15
-%define N_KERNELS   16
+%define K_MMT2Q     16
+%define N_KERNELS   17
 
 %define N_KPARAMS   16
 %define RING_SLOTS  16384               ; pinned {tok,pos} slots, indexed by pos
@@ -150,6 +153,13 @@ global gpu_pipe_end
     mov     r8d, %3
     mov     rdi, [fn_handles + (%1) * 8]
     call    gpu_launch
+%endmacro
+
+; LAUNCHY kernel_idx, gridX, gridY, block  (gridY = token count of a prefill batch)
+%macro LAUNCHY 4
+    mov     dword [g_gridy], %3
+    LAUNCH  %1, %2, %4
+    mov     dword [g_gridy], 1
 %endmacro
 
 ; Allocate device buffer: DALLOC var, size_reg
@@ -420,6 +430,54 @@ gpu_init:
     DALLOC  g_dxq, r12
     DALLOC  g_dxs, r12                  ; (only K/32*4 needed)
 
+    ; Batched-prefill buffers (ternary path only). Capacity: up to 256 tokens,
+    ; fewer for long contexts so the attention partials stay <= 64 MB.
+    cmp     dword [g_t2], 0
+    je      .no_batch
+    mov     rcx, [rbx + CTX_N_HEADS]
+    imul    rcx, [g_nch]
+    imul    rcx, 528                    ; partial bytes per token
+    mov     eax, 64 << 20
+    xor     edx, edx
+    div     rcx
+    cmp     rax, 256
+    jbe     .pb_hi
+    mov     eax, 256
+.pb_hi:
+    and     rax, -8
+    cmp     rax, 8
+    jae     .pb_lo
+    mov     eax, 8
+.pb_lo:
+    mov     [g_pb], rax
+    mov     r12, rax
+    imul    r12, [rbx + CTX_DIM]
+    shl     r12, 2
+    DALLOC  g_dbx, r12
+    mov     r12, [g_pb]
+    imul    r12, [g_mqkv]
+    shl     r12, 2
+    DALLOC  g_dbqkv, r12
+    mov     r12, [g_pb]
+    imul    r12, [rbx + CTX_HIDDEN_DIM]
+    shl     r12, 2
+    DALLOC  g_dbg, r12
+    DALLOC  g_dbu, r12
+    mov     r12, [rbx + CTX_HIDDEN_DIM]
+    add     r12, [rbx + CTX_Q_DIM]      ; >= max K
+    imul    r12, [g_pb]
+    DALLOC  g_dbxq, r12
+    DALLOC  g_dbxs, r12
+    mov     r12, [rbx + CTX_N_HEADS]
+    imul    r12, [g_nch]
+    imul    r12, 528
+    imul    r12, [g_pb]
+    DALLOC  g_dbpart, r12
+    mov     r12, [g_pb]
+    shl     r12, 3
+    DALLOC  g_dbstate, r12
+.no_batch:
+
     ; KV cache: [layer][kv_h][max_seq][head_dim], f32 (default) or f16 (-DKV16)
 %ifdef KV16
     mov     dword [g_kv16], 1
@@ -607,6 +665,349 @@ gpu_forward:
     add     rsp, 16
     pop     r12
     pop     rbp
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; eax = gpu_prefill(rdi = u32 *tokens, rsi = n, rdx = pos0)
+; Batched prefill (ternary path only): the n tokens go through the layers in
+; batches of up to g_pb tokens, so every weight matrix is read once per batch
+; instead of once per token; then the LM head runs for the last token only.
+; Every kernel does the same arithmetic as the per-token path (see
+; scripts/test_ptx.py "b_*" tests), so KV cache, logits and argmax end up
+; bit-identical to n gpu_forward calls. Returns 0 without doing anything when
+; the model is not ternary (caller falls back to per-token prefill), else 1.
+; Requires pos0 + n <= max_seq.
+; ----------------------------------------------------------------------------
+gpu_prefill:
+    xor     eax, eax
+    cmp     dword [g_t2], 0
+    je      .ret0
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 8
+    lea     rbx, [rel g_ctx]
+    mov     r12, rdi                    ; tokens
+    mov     r13, rsi                    ; remaining
+    mov     r14, rdx                    ; pos
+.batch:
+    test    r13, r13
+    jz      .head
+    mov     r15, [g_pb]
+    cmp     r15, r13
+    jbe     .bn_ok
+    mov     r15, r13
+.bn_ok:
+    mov     [g_bn], r15
+    ; pinned ring slots pos .. pos+bn-1 <- {tok, pos} (contiguous: pos < RING_SLOTS)
+    mov     rdi, [g_ring]
+    xor     ecx, ecx
+.fill:
+    cmp     rcx, r15
+    jae     .filled
+    mov     eax, [r12 + rcx * 4]
+    lea     rdx, [r14 + rcx]
+    mov     [rdi + rdx * 8], eax
+    mov     [rdi + rdx * 8 + 4], edx
+    inc     rcx
+    jmp     .fill
+.filled:
+    lea     rsi, [rdi + r14 * 8]
+    mov     rdi, [g_dbstate]
+    lea     rdx, [r15 * 8]
+    mov     rcx, [g_stream]
+    call    cuMemcpyHtoDAsync_v2
+    CK      70
+    call    enq_prefill_batch
+    lea     r12, [r12 + r15 * 4]
+    add     r14, r15
+    sub     r13, r15
+    jmp     .batch
+
+.head:
+    ; x of the last token -> g_dx, then final norm + tied LM head + argmax
+    mov     rax, [g_bn]
+    dec     rax
+    imul    rax, [rbx + CTX_DIM]
+    shl     rax, 2
+    mov     rsi, [g_dbx]
+    add     rsi, rax
+    mov     rdi, [g_dx]
+    mov     rdx, [rbx + CTX_DIM]
+    shl     rdx, 2
+    mov     rcx, [g_stream]
+    call    cuMemcpyDtoDAsync_v2
+    CK      71
+    KPM     0, [g_dx]
+    mov     rax, [g_dnorm]
+    add     rax, [g_off_fnorm]
+    KP      1, rax
+    KPM     2, [g_dxq]
+    KPM     3, [g_dxs]
+    KPM     4, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      5, rax
+    LAUNCH  K_RMSQ, 1, 256
+    mov     rdi, [g_temb]
+    mov     rsi, [g_dlogits]
+    mov     rdx, [rbx + CTX_VOCAB_SIZE]
+    mov     rcx, [rbx + CTX_DIM]
+    xor     r8d, r8d
+    call    mv_t2q
+    KPM     0, [g_dlogits]
+    KPM     1, [rbx + CTX_VOCAB_SIZE]
+    KPM     2, [g_dargmax]
+    LAUNCH  K_ARGMAX, 1, 1024
+    mov     rdi, [g_pin_am]
+    mov     rsi, [g_dargmax]
+    mov     edx, 4
+    mov     rcx, [g_stream]
+    call    cuMemcpyDtoHAsync_v2
+    CK      72
+    mov     rdi, [g_stream]
+    call    cuStreamSynchronize
+    CK      73
+    mov     dword [g_logits_dirty], 1
+    mov     eax, 1
+    add     rsp, 8
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
+    pop     rbx
+.ret0:
+    ret
+
+; ----------------------------------------------------------------------------
+; enq_prefill_batch: all layers for the g_bn tokens whose {tok, pos} are in
+; g_dbstate (token index = gridY of the per-token kernels).
+; ----------------------------------------------------------------------------
+enq_prefill_batch:
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 8
+    lea     rbx, [rel g_ctx]
+    mov     r15, [g_bn]
+
+    ; embedding rows -> bx
+    KPM     0, [g_temb]
+    T2STRIDE [rbx + CTX_DIM]
+    KP      1, rax
+    KPM     2, [g_dbstate]
+    KPM     3, [rbx + CTX_DIM]
+    KPM     4, [g_dbx]
+    mov     rax, [rbx + CTX_DIM]
+    add     eax, 255
+    shr     eax, 8
+    LAUNCHY K_EMBT2, eax, r15d, 256
+
+    xor     r14d, r14d                  ; layer
+.layer_lp:
+    cmp     r14, [rbx + CTX_N_LAYERS]
+    jae     .done
+    mov     rax, r14
+    imul    rax, [g_nstride]
+    add     rax, [g_dnorm]
+    mov     [g_nl_cur], rax
+    mov     rax, r14
+    imul    rax, [g_tl_stride]
+    add     rax, [g_dt]
+    mov     [g_tl_cur], rax
+    mov     rax, r14
+    imul    rax, [g_kvl]
+    mov     rcx, [g_dkc]
+    add     rcx, rax
+    mov     [g_kc_l], rcx
+    mov     rcx, [g_dvc]
+    add     rcx, rax
+    mov     [g_vc_l], rcx
+
+    ; bxq = quant(rmsnorm(bx, input_layernorm))
+    KPM     0, [g_dbx]
+    KPM     1, [g_nl_cur]
+    KPM     2, [g_dbxq]
+    KPM     3, [g_dbxs]
+    KPM     4, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      5, rax
+    LAUNCHY K_RMSQ, 1, r15d, 256
+
+    ; bqkv = Wqkv . bxq
+    mov     rdi, [g_tl_cur]
+    mov     rsi, [g_dbqkv]
+    mov     rdx, [g_mqkv]
+    mov     rcx, [rbx + CTX_DIM]
+    xor     r8d, r8d
+    mov     r9, rdx
+    call    mm_t2b
+
+    ; QK-norm + RoPE + KV store for every token of the batch
+    KPM     0, [g_dbqkv]
+    mov     rax, [g_nl_cur]
+    add     rax, [g_off_qn]
+    KP      1, rax
+    mov     rax, [g_nl_cur]
+    add     rax, [g_off_kn]
+    KP      2, rax
+    KPM     3, [g_dcs]
+    KPM     4, [g_dbstate]
+    KPM     5, [rbx + CTX_N_HEADS]
+    KPM     6, [rbx + CTX_N_KV_HEADS]
+    KPM     7, [rbx + CTX_HEAD_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      8, rax
+    KPM     9, [g_kc_l]
+    KPM     10, [g_vc_l]
+    KPM     11, [rbx + CTX_MAX_SEQ]
+    mov     eax, [g_kv16]
+    KP      12, rax
+    mov     rax, [rbx + CTX_N_HEADS]
+    add     rax, [rbx + CTX_N_KV_HEADS]
+    mov     rcx, [rbx + CTX_HEAD_DIM]
+    shr     ecx, 1
+    mov     ebp, ecx
+    LAUNCHY K_QKROPE, eax, r15d, ebp
+
+    ; causal attention: token y attends to positions <= its own pos
+    KPM     0, [g_dbqkv]
+    KPM     1, [g_kc_l]
+    KPM     2, [g_vc_l]
+    KPM     3, [g_dbpart]
+    KPM     4, [g_dbstate]
+    KPM     5, [rbx + CTX_MAX_SEQ]
+    KPM     6, [g_gqa]
+    mov     eax, [g_scale]
+    KP      7, rax
+    KPM     8, [g_nch]
+    mov     rax, [rbx + CTX_N_KV_HEADS]
+    imul    rax, [g_nch]
+    cmp     dword [g_kv16], 0
+    jne     .a16
+    LAUNCHY K_ATTNG, eax, r15d, 128
+    jmp     .a_done
+.a16:
+    LAUNCHY K_ATTNG16, eax, r15d, 128
+.a_done:
+    KPM     0, [g_dbpart]
+    KPM     1, [g_dbxq]
+    KPM     2, [g_dbxs]
+    KPM     3, [g_dbstate]
+    KPM     4, [g_nch]
+    mov     rax, [rbx + CTX_N_HEADS]
+    LAUNCHY K_ATTNCQ, eax, r15d, 128
+
+    ; bx += Wo . bxq
+    mov     rdi, [g_tl_cur]
+    add     rdi, [g_toff_o]
+    mov     rsi, [g_dbx]
+    mov     rdx, [rbx + CTX_DIM]
+    mov     rcx, [rbx + CTX_Q_DIM]
+    mov     r8d, 1
+    mov     r9, rdx
+    call    mm_t2b
+
+    ; bxq = quant(rmsnorm(bx, post_attention_layernorm))
+    KPM     0, [g_dbx]
+    mov     rax, [g_nl_cur]
+    add     rax, [g_off_post]
+    KP      1, rax
+    KPM     2, [g_dbxq]
+    KPM     3, [g_dbxs]
+    KPM     4, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      5, rax
+    LAUNCHY K_RMSQ, 1, r15d, 256
+
+    ; gate and up as two matmuls into separate [pb][hidden] buffers
+    mov     rdi, [g_tl_cur]
+    add     rdi, [g_toff_gu]
+    mov     rsi, [g_dbg]
+    mov     rdx, [rbx + CTX_HIDDEN_DIM]
+    mov     rcx, [rbx + CTX_DIM]
+    xor     r8d, r8d
+    mov     r9, rdx
+    call    mm_t2b
+    T2STRIDE [rbx + CTX_DIM]
+    imul    rax, [rbx + CTX_HIDDEN_DIM]
+    mov     rdi, [g_tl_cur]
+    add     rdi, [g_toff_gu]
+    add     rdi, rax                    ; up rows follow the gate rows
+    mov     rsi, [g_dbu]
+    mov     rdx, [rbx + CTX_HIDDEN_DIM]
+    mov     rcx, [rbx + CTX_DIM]
+    xor     r8d, r8d
+    mov     r9, rdx
+    call    mm_t2b
+
+    ; bxq = quant(silu(gate) * up), flat over bn * hidden
+    KPM     0, [g_dbg]
+    KPM     1, [g_dbu]
+    KPM     2, [g_dbxq]
+    KPM     3, [g_dbxs]
+    mov     rax, [rbx + CTX_HIDDEN_DIM]
+    imul    rax, r15
+    KP      4, rax
+    add     eax, 255
+    shr     eax, 8
+    LAUNCH  K_SILUQ, eax, 256
+
+    ; bx += Wdown . bxq
+    mov     rdi, [g_tl_cur]
+    add     rdi, [g_toff_down]
+    mov     rsi, [g_dbx]
+    mov     rdx, [rbx + CTX_DIM]
+    mov     rcx, [rbx + CTX_HIDDEN_DIM]
+    mov     r8d, 1
+    mov     r9, rdx
+    call    mm_t2b
+
+    inc     r14
+    jmp     .layer_lp
+.done:
+    add     rsp, 8
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; mm_t2b(rdi = ternary W, rsi = out, rdx = M, rcx = K, r8 = accumulate, r9 = ldo)
+; g_bn activation vectors from g_dbxq / g_dbxs
+; ----------------------------------------------------------------------------
+mm_t2b:
+    push    rbx
+    mov     [kp + 0 * 8], rdi
+    mov     rax, [g_dbxq]
+    mov     [kp + 1 * 8], rax
+    mov     rax, [g_dbxs]
+    mov     [kp + 2 * 8], rax
+    mov     [kp + 3 * 8], rsi
+    mov     [kp + 4 * 8], rdx
+    mov     [kp + 5 * 8], rcx
+    mov     [kp + 7 * 8], r8
+    mov     rax, [g_bn]
+    mov     [kp + 8 * 8], rax
+    mov     [kp + 9 * 8], r9
+    T2STRIDE rcx
+    mov     [kp + 6 * 8], rax           ; K/4 + K/16
+    lea     ebx, [edx + 63]
+    shr     ebx, 6                      ; row tiles (64 rows) -> gridY
+    mov     rax, [g_bn]
+    add     eax, 63
+    shr     eax, 6                      ; token tiles (64 tokens) -> gridX
+    LAUNCHY K_MMT2Q, eax, ebx, 128
     pop     rbx
     ret
 
@@ -1345,7 +1746,7 @@ gpu_try_ternary:
 ; ----------------------------------------------------------------------------
 gpu_launch:
     sub     rsp, 56                     ; 5 stack args, keeps 16B alignment
-    mov     edx, 1                      ; gridY
+    mov     edx, [g_gridy]              ; gridY (1 except in batched prefill)
     mov     ecx, 1                      ; gridZ
     mov     r9d, 1                      ; blockY
     mov     qword [rsp], 1              ; blockZ
@@ -1385,6 +1786,10 @@ gpu_die:
     mov     edi, 1
     call    sys_exit_group
 
+section .data
+align 4
+g_gridy:    dd 1
+
 section .rodata
 align 4
 f_one:      dd 1.0
@@ -1408,9 +1813,11 @@ s_attng16:  db "attn_part_g16", 0
 s_advance:  db "advance", 0
 s_embt2:    db "embed_t2", 0
 s_argmax:   db "argmax", 0
+s_mmt2q:    db "matmul_t2q_mma", 0     ; int8 tensor cores (matmul_t2q = dp4a reference)
 align 8
 fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
             dq s_repack, s_mvt2q, s_embt2, s_argmax, s_rmsq, s_siluq, s_attncq, s_attng16, s_advance
+            dq s_mmt2q
 ptx_src:    incbin "kernels.ptx"
             incbin "kernels_t2.ptx.inc"
             db 0
@@ -1494,3 +1901,13 @@ g_tl_cur:   resq 1
 g_toff_o:   resq 1
 g_toff_gu:  resq 1
 g_toff_down: resq 1
+g_pb:       resq 1                      ; prefill batch capacity (tokens)
+g_bn:       resq 1                      ; tokens in the current prefill batch
+g_dbx:      resq 1                      ; [pb][dim] residual stream
+g_dbqkv:    resq 1                      ; [pb][q|k|v]
+g_dbg:      resq 1                      ; [pb][hidden] gate
+g_dbu:      resq 1                      ; [pb][hidden] up
+g_dbxq:     resq 1                      ; [pb][K] int8 activations
+g_dbxs:     resq 1                      ; [pb][K/32] scales
+g_dbpart:   resq 1                      ; [pb][nh][nch] attention partials
+g_dbstate:  resq 1                      ; [pb] {tok, pos}

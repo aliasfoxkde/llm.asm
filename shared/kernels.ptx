@@ -300,7 +300,7 @@ MV_STORE:
 
 // ----------------------------------------------------------------------------
 // qk_rope(qkv, qnorm_w, knorm_w, cs_table, state, nh, nkv, hd, eps, kcache_l, vcache_l, max_seq, kv16)
-// grid = nh + nkv heads, block = hd/2 threads (<= 1024, multiple of 32).
+// grid = (nh + nkv heads, ntok), block = hd/2 threads (<= 1024, multiple of 32).
 // Head h in [0,nh) is a Q head, [nh, nh+nkv) a K head (Q|K|V contiguous in qkv).
 // cs_table[pos] = [cos(half) | sin(half)]. Cache layout: [kv_h][max_seq][hd],
 // f32 elements, or f16 when kv16 != 0.
@@ -322,6 +322,16 @@ MV_STORE:
     ld.param.u32    %r2, [pNKV];
     ld.param.u32    %r3, [pHD];
     ld.param.u64    %rd23, [pState];
+    // batched prefill: token index = ctaid.y (qkv row + state slot of token y)
+    mov.u32         %r18, %ctaid.y;
+    shl.b32         %r19, %r2, 1;
+    add.u32         %r19, %r19, %r1;
+    mul.lo.u32      %r19, %r19, %r3;            // (nh + 2 nkv) * hd
+    mul.lo.u32      %r19, %r19, %r18;
+    mul.wide.u32    %rd17, %r19, 4;
+    add.u64         %rd1, %rd1, %rd17;
+    mul.wide.u32    %rd17, %r18, 8;
+    add.u64         %rd23, %rd23, %rd17;
     ld.global.u32   %r4, [%rd23+4];             // pos
     ld.param.f32    %f20, [pEps];
 
