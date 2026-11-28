@@ -1,0 +1,1496 @@
+; ============================================================================
+; gpu.asm — CUDA backend for llm.asm (pure x86-64 NASM host + hand-written PTX)
+;
+; The host side talks to the NVIDIA driver through libcuda.so.1 (Driver API,
+; dynamically linked; no libc / libcudart / nvcc). shared/kernels.ptx and
+; shared/kernels_t2.ptx.inc are embedded with incbin and JIT-compiled by the
+; driver at startup.
+;
+;   void gpu_init(void)      : called at the end of model_init (exits on error)
+;   void gpu_forward(tok, pos, compute_logits) : same contract as
+;                              transformer_forward, except that logits stay on
+;                              the GPU: the greedy token is computed on-device
+;   uint64 gpu_argmax_result() : greedy token of the last logits pass
+;   void gpu_fetch_logits()    : copy full logits into CTX_BUF_LOGITS (pinned),
+;                              only when sampling / dumping needs them
+;   gpu_pipe_start(tok, pos, limit) / gpu_pipe_next() / gpu_pipe_end():
+;                              greedy decoding with device-side token chaining.
+;                              A third graph ends with `advance`, which feeds the
+;                              argmax back into the state and writes {tok, tag}
+;                              to a device ring; each queued step is followed by
+;                              an async 8-byte copy of its slot into pinned
+;                              memory that the host polls. PIPE_AHEAD steps stay
+;                              queued, so the GPU never waits for the host.
+;                              (WSL2 cannot write host-mapped memory from kernels,
+;                              hence the copies.)
+;
+; Execution model: the whole forward pass (~260 kernels) is captured once into
+; two CUDA graphs (with / without the LM head). Per token the host only writes
+; {tok, pos} into a pinned ring slot, enqueues an 8-byte async copy into the
+; device "state" buffer that every position-dependent kernel reads, and
+; launches one graph. Build with -DNO_GRAPH to launch kernels directly instead.
+;
+; Ternary fast path: if every Q8_0 weight is in {-127, 0, +127} (a ternary model
+; such as Ternary-Bonsai exported to .asmbin), the matrices are repacked on the
+; GPU into 2-bit codes, the Q8_0 copy is freed, and all matvecs read ~3.2x
+; fewer bytes. Activations are then quantized to int8 per 32-block (same scheme
+; as the CPU FAST_Q8=1 path) and the matvecs run on dp4a. Otherwise (Q8_0
+; models) the exact FP32-activation kernels are used.
+;
+; KV cache: FP32 by default (same precision as the CPU path). Build with -DKV16
+; for an FP16 cache: half the attention traffic (~6% faster at ~1300 tokens of
+; context on an RTX 5060 Laptop) but ~25x larger KL vs the CPU logits.
+;
+; Requirements: .asmbin v2 (fp16 scales), head_dim == 128, and dim / q_dim /
+; hidden_dim multiples of 512 (true for Qwen3-0.6B/1.7B/4B), max_seq <= 16384.
+; ============================================================================
+
+bits 64
+default rel
+
+%include "constants.inc"
+
+extern cuInit
+extern cuDeviceGet
+extern cuDevicePrimaryCtxRetain
+extern cuDevicePrimaryCtxSetFlags_v2
+extern cuCtxSetCurrent
+extern cuModuleLoadData
+extern cuModuleGetFunction
+extern cuMemAlloc_v2
+extern cuMemFree_v2
+extern cuMemAllocHost_v2
+extern cuMemcpyHtoD_v2
+extern cuMemcpyDtoH_v2
+extern cuMemcpyHtoDAsync_v2
+extern cuMemcpyDtoHAsync_v2
+extern cuMemsetD32_v2
+extern cuLaunchKernel
+extern cuStreamCreate
+extern cuStreamSynchronize
+extern cuStreamBeginCapture_v2
+extern cuStreamEndCapture
+extern cuGraphInstantiateWithFlags
+extern cuGraphLaunch
+
+extern g_ctx
+extern compute_rope_cs
+extern sys_mmap_anon
+extern sys_munmap
+extern sys_exit_group
+extern write_cstr
+extern write_u64
+
+global gpu_init
+global gpu_forward
+global gpu_fetch_logits
+global gpu_argmax_result
+global gpu_pipe_start
+global gpu_pipe_next
+global gpu_pipe_end
+
+; Kernel indices into fn_handles / fn_names
+%define K_EMBED     0
+%define K_RMSNORM   1
+%define K_MATVEC    2
+%define K_QKROPE    3
+%define K_ATTNG     4
+%define K_ATTNC     5
+%define K_SILU      6
+%define K_REPACK    7
+%define K_MVT2Q     8
+%define K_EMBT2     9
+%define K_ARGMAX    10
+%define K_RMSQ      11
+%define K_SILUQ     12
+%define K_ATTNCQ    13
+%define K_ATTNG16   14
+%define K_ADVANCE   15
+%define N_KERNELS   16
+
+%define N_KPARAMS   16
+%define RING_SLOTS  16384               ; pinned {tok,pos} slots, indexed by pos
+%define CAPTURE_RELAXED 2
+%define PIPE_SLOTS  1024                ; {tok, tag} ring, 8B slots (device + pinned copy)
+%define PIPE_AHEAD  4                   ; decode steps queued ahead of the host
+%ifndef SCHED_FLAGS
+%define SCHED_FLAGS 4                   ; CU_CTX_SCHED_BLOCKING_SYNC (1 = SPIN, 0 = AUTO)
+%endif
+
+; On CUDA error (eax != 0): report "<rc> at step <id>" and exit.
+%macro CK 1
+    test    eax, eax
+    jz      %%ok
+    mov     ecx, %1
+    jmp     gpu_die
+%%ok:
+%endmacro
+
+; Kernel parameter slot <- register / immediate
+%macro KP 2
+    mov     qword [kp + (%1) * 8], %2
+%endmacro
+
+; Kernel parameter slot <- memory qword
+%macro KPM 2
+    mov     rax, %2
+    mov     [kp + (%1) * 8], rax
+%endmacro
+
+; Kernel parameter slot <- norms layer base (r13) + offset variable
+%macro KPN 2
+    mov     rax, r13
+    add     rax, [%2]
+    mov     [kp + (%1) * 8], rax
+%endmacro
+
+; LAUNCH kernel_idx, grid, block   (grid/block: reg32 other than esi/edi/r8d, or imm)
+%macro LAUNCH 3
+    mov     esi, %2
+    mov     r8d, %3
+    mov     rdi, [fn_handles + (%1) * 8]
+    call    gpu_launch
+%endmacro
+
+; Allocate device buffer: DALLOC var, size_reg
+%macro DALLOC 2
+    lea     rdi, [%1]
+    mov     rsi, %2
+    call    cuMemAlloc_v2
+    CK      20
+%endmacro
+
+; rax = K/4 + K/16 (ternary row stride) for K in %1 (clobbers rcx)
+%macro T2STRIDE 1
+    mov     rax, %1
+    mov     rcx, rax
+    shr     rax, 2
+    shr     rcx, 4
+    add     rax, rcx
+%endmacro
+
+section .text
+
+; ----------------------------------------------------------------------------
+; void gpu_init(void)  — g_ctx must be fully initialized (incl. inv_freq)
+; ----------------------------------------------------------------------------
+gpu_init:
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 8                      ; 16B aligned for calls
+    lea     rbx, [rel g_ctx]
+
+    ; --- Shape requirements ---
+    xor     eax, eax
+    dec     eax                         ; rc = -1 for shape errors
+    mov     ecx, 90
+    cmp     dword [rbx + CTX_FP16_SCALES], 1
+    jne     gpu_die
+    mov     ecx, 91
+    cmp     qword [rbx + CTX_HEAD_DIM], 128
+    jne     gpu_die
+    mov     ecx, 92
+    test    qword [rbx + CTX_DIM], 511
+    jnz     gpu_die
+    test    qword [rbx + CTX_Q_DIM], 511
+    jnz     gpu_die
+    test    qword [rbx + CTX_HIDDEN_DIM], 511
+    jnz     gpu_die
+    mov     ecx, 93
+    cmp     qword [rbx + CTX_MAX_SEQ], RING_SLOTS
+    ja      gpu_die
+
+    ; --- Driver, context, module, stream ---
+    xor     edi, edi
+    call    cuInit
+    CK      1
+    lea     rdi, [g_dev]
+    xor     esi, esi
+    call    cuDeviceGet
+    CK      2
+    ; block (not spin) while waiting for the GPU: same speed here, no busy CPU core
+    mov     edi, [g_dev]
+    mov     esi, SCHED_FLAGS
+    call    cuDevicePrimaryCtxSetFlags_v2
+    CK      16
+    lea     rdi, [g_cuctx]
+    mov     esi, [g_dev]
+    call    cuDevicePrimaryCtxRetain
+    CK      3
+    mov     rdi, [g_cuctx]
+    call    cuCtxSetCurrent
+    CK      4
+    lea     rdi, [g_mod]
+    lea     rsi, [ptx_src]
+    call    cuModuleLoadData
+    CK      5
+
+    xor     r12d, r12d
+.fn_lp:
+    lea     rdi, [fn_handles + r12 * 8]
+    mov     rsi, [g_mod]
+    lea     rax, [fn_names]
+    mov     rdx, [rax + r12 * 8]
+    call    cuModuleGetFunction
+    CK      6
+    inc     r12
+    cmp     r12, N_KERNELS
+    jb      .fn_lp
+
+    lea     rdi, [g_stream]
+    xor     esi, esi
+    call    cuStreamCreate
+    CK      9
+
+    ; kernel parameter pointer table
+    xor     ecx, ecx
+    lea     rdx, [kp]
+.kp_lp:
+    lea     rax, [rdx + rcx * 8]
+    mov     [kp_ptrs + rcx * 8], rax
+    inc     ecx
+    cmp     ecx, N_KPARAMS
+    jb      .kp_lp
+
+    ; --- Derived shapes ---
+    mov     rax, [rbx + CTX_DIM]
+    mov     rcx, rax
+    shr     rcx, 4
+    add     rax, rcx
+    mov     [g_dstride], rax            ; dim + dim/16
+    mov     rax, [rbx + CTX_Q_DIM]
+    mov     rcx, rax
+    shr     rcx, 4
+    add     rax, rcx
+    mov     [g_qstride], rax
+    mov     rax, [rbx + CTX_HIDDEN_DIM]
+    mov     rcx, rax
+    shr     rcx, 4
+    add     rax, rcx
+    mov     [g_hstride], rax
+
+    mov     rax, [rbx + CTX_Q_DIM]
+    add     rax, [rbx + CTX_KV_DIM]
+    add     rax, [rbx + CTX_KV_DIM]
+    mov     [g_mqkv], rax               ; q_dim + 2*kv_dim
+
+    mov     rax, [rbx + CTX_N_HEADS]
+    xor     edx, edx
+    div     qword [rbx + CTX_N_KV_HEADS]
+    mov     [g_gqa], rax
+
+    mov     rax, [rbx + CTX_HEAD_DIM]
+    vcvtsi2ss xmm0, xmm0, rax
+    vsqrtss xmm0, xmm0, xmm0
+    vmovss  xmm1, [rel f_one]
+    vdivss  xmm1, xmm1, xmm0
+    vmovss  [g_scale], xmm1
+
+    mov     rax, [rbx + CTX_MAX_SEQ]
+    add     rax, 63
+    shr     rax, 6
+    mov     [g_nch], rax                ; 64-step attention chunks
+
+    ; --- Per-layer byte offsets (mirror export_weights.py layout) ---
+    mov     rax, [rbx + CTX_DIM]
+    shl     rax, 2
+    mov     [g_off_qn], rax             ; after input_layernorm
+    mov     rcx, [rbx + CTX_HEAD_DIM]
+    shl     rcx, 2
+    add     rax, rcx
+    mov     [g_off_kn], rax
+    add     rax, rcx
+    mov     [g_off_post], rax
+    mov     rcx, [rbx + CTX_DIM]
+    shl     rcx, 2
+    add     rax, rcx
+    mov     [g_norm_bytes], rax         ; 4 norm vectors per layer
+    add     rax, 63
+    and     rax, -64
+    mov     [g_off_qkv], rax            ; q|k|v contiguous
+    mov     rcx, [g_mqkv]
+    imul    rcx, [g_dstride]
+    add     rax, rcx
+    add     rax, 63
+    and     rax, -64
+    mov     [g_off_o], rax
+    mov     rcx, [rbx + CTX_DIM]
+    imul    rcx, [g_qstride]
+    add     rax, rcx
+    add     rax, 63
+    and     rax, -64
+    mov     [g_off_gu], rax             ; gate|up contiguous
+    mov     rcx, [rbx + CTX_HIDDEN_DIM]
+    add     rcx, rcx
+    imul    rcx, [g_dstride]
+    add     rax, rcx
+    add     rax, 63
+    and     rax, -64
+    mov     [g_off_down], rax
+
+    ; --- Upload all weights (embed .. final norm) in one copy ---
+    mov     rax, [rbx + CTX_MMAP_BASE]
+    add     rax, [rbx + CTX_MMAP_SIZE]
+    sub     rax, [rbx + CTX_EMB_PTR]
+    mov     [g_wsize], rax
+    DALLOC  g_dw, rax
+    mov     rdi, [g_dw]
+    mov     rsi, [rbx + CTX_EMB_PTR]
+    mov     rdx, [g_wsize]
+    call    cuMemcpyHtoD_v2
+    CK      7
+    mov     rax, [g_dw]
+    sub     rax, [rbx + CTX_EMB_PTR]
+    mov     [g_delta], rax              ; device = host + delta
+
+    ; --- Compact norm buffer: per layer [in | q_norm | k_norm | post], then final ---
+    mov     rax, [g_norm_bytes]
+    add     rax, 255
+    and     rax, -256
+    mov     [g_nstride], rax
+    mov     r12, rax
+    imul    r12, [rbx + CTX_N_LAYERS]
+    mov     [g_off_fnorm], r12
+    mov     rax, [rbx + CTX_DIM]
+    shl     rax, 2
+    add     r12, rax
+    DALLOC  g_dnorm, r12
+    xor     r14d, r14d
+.norm_lp:
+    cmp     r14, [rbx + CTX_N_LAYERS]
+    jae     .norm_done
+    mov     rdi, r14
+    imul    rdi, [g_nstride]
+    add     rdi, [g_dnorm]
+    mov     rsi, r14
+    imul    rsi, [rbx + CTX_LAYER_STRIDE]
+    add     rsi, [rbx + CTX_LAYERS_PTR]  ; host layer base (norms come first)
+    mov     rdx, [g_norm_bytes]
+    call    cuMemcpyHtoD_v2
+    CK      10
+    inc     r14
+    jmp     .norm_lp
+.norm_done:
+    mov     rdi, [g_dnorm]
+    add     rdi, [g_off_fnorm]
+    mov     rsi, [rbx + CTX_FINAL_NORM_PTR]
+    mov     rdx, [rbx + CTX_DIM]
+    shl     rdx, 2
+    call    cuMemcpyHtoD_v2
+    CK      11
+
+    ; --- Ternary repack; on success the Q8 copy is freed ---
+    call    gpu_try_ternary
+    cmp     dword [g_t2], 0
+    je      .acts
+    mov     rdi, [g_dw]
+    call    cuMemFree_v2
+    CK      12
+    mov     qword [g_dw], 0
+
+    ; --- Activation buffers ---
+.acts:
+    mov     r12, [rbx + CTX_DIM]
+    shl     r12, 2
+    DALLOC  g_dx, r12
+    DALLOC  g_dxb, r12
+    mov     r12, [g_mqkv]
+    shl     r12, 2
+    DALLOC  g_dqkv, r12
+    mov     r12, [rbx + CTX_Q_DIM]
+    shl     r12, 2
+    DALLOC  g_datt, r12
+    mov     r12, [rbx + CTX_HIDDEN_DIM]
+    shl     r12, 3
+    DALLOC  g_dgu, r12
+    mov     r12, [rbx + CTX_VOCAB_SIZE]
+    shl     r12, 2
+    DALLOC  g_dlogits, r12
+    mov     r12, [rbx + CTX_N_HEADS]
+    imul    r12, [g_nch]
+    imul    r12, 528                    ; 132 floats per (head, chunk)
+    DALLOC  g_dpart, r12
+    DALLOC  g_dstate, 16
+    mov     r12, [rbx + CTX_HIDDEN_DIM]
+    add     r12, [rbx + CTX_Q_DIM]      ; >= max K
+    DALLOC  g_dxq, r12
+    DALLOC  g_dxs, r12                  ; (only K/32*4 needed)
+
+    ; KV cache: [layer][kv_h][max_seq][head_dim], f32 (default) or f16 (-DKV16)
+%ifdef KV16
+    mov     dword [g_kv16], 1
+    mov     ecx, 1
+%else
+    mov     dword [g_kv16], 0
+    mov     ecx, 2
+%endif
+    mov     rax, [rbx + CTX_MAX_SEQ]
+    imul    rax, [rbx + CTX_KV_DIM]
+    shl     rax, cl
+    mov     [g_kvl], rax                ; bytes per layer
+    mov     r12, rax
+    imul    r12, [rbx + CTX_N_LAYERS]
+    DALLOC  g_dkc, r12
+    DALLOC  g_dvc, r12
+
+    ; Pinned {tok, pos} ring for async state uploads
+    lea     rdi, [g_ring]
+    mov     esi, RING_SLOTS * 8
+    call    cuMemAllocHost_v2
+    CK      13
+    ; pinned host logits (replaces the arena buffer) + pinned argmax result
+    lea     rdi, [rbx + CTX_BUF_LOGITS]
+    mov     rsi, [rbx + CTX_VOCAB_SIZE]
+    shl     rsi, 2
+    call    cuMemAllocHost_v2
+    CK      14
+    lea     rdi, [g_pin_am]
+    mov     esi, 64
+    call    cuMemAllocHost_v2
+    CK      15
+    DALLOC  g_dargmax, 64
+    lea     rdi, [g_pipe_ring]
+    mov     esi, PIPE_SLOTS * 8
+    call    cuMemAllocHost_v2
+    CK      17
+    DALLOC  g_dpipe_ring, PIPE_SLOTS * 8
+    mov     rdi, [g_pipe_ring]          ; tags := 0xFFFFFFFF (never a valid tag)
+    mov     ecx, PIPE_SLOTS * 2
+    mov     eax, -1
+    rep     stosd
+    lea     rdi, [g_pin_start]
+    mov     esi, 64
+    call    cuMemAllocHost_v2
+    CK      19
+
+    ; --- RoPE table [max_seq][cos(half) | sin(half)] built with the CPU's FP64 path ---
+    mov     r14, [rbx + CTX_MAX_SEQ]
+    imul    r14, [rbx + CTX_HEAD_DIM]
+    shl     r14, 2                      ; table bytes
+    DALLOC  g_dcs, r14
+    mov     rdi, r14
+    call    sys_mmap_anon
+    mov     ecx, 21
+    test    rax, rax
+    js      gpu_die
+    mov     r15, rax
+    mov     r13, [rbx + CTX_HEAD_DIM]
+    shl     r13, 2                      ; row bytes
+    xor     r12d, r12d                  ; pos
+.cs_lp:
+    cmp     r12, [rbx + CTX_MAX_SEQ]
+    jae     .cs_done
+    mov     rdi, r12
+    imul    rdi, r13
+    add     rdi, r15                    ; cos_out
+    mov     rsi, r13
+    shr     rsi, 1
+    add     rsi, rdi                    ; sin_out
+    mov     rdx, [rbx + CTX_BUF_INV_FREQ]
+    mov     rcx, [rbx + CTX_HEAD_DIM]
+    shr     rcx, 1
+    mov     r8, r12
+    call    compute_rope_cs
+    inc     r12
+    jmp     .cs_lp
+.cs_done:
+    mov     rdi, [g_dcs]
+    mov     rsi, r15
+    mov     rdx, r14
+    call    cuMemcpyHtoD_v2
+    CK      8
+    mov     rdi, r15
+    mov     rsi, r14
+    call    sys_munmap
+
+%ifndef NO_GRAPH
+    ; --- Capture the two forward graphs ---
+    xor     edi, edi
+    lea     rsi, [g_gexec0]
+    call    gpu_capture
+    mov     edi, 1
+    lea     rsi, [g_gexec1]
+    call    gpu_capture
+    mov     edi, 2
+    lea     rsi, [g_gexec2]
+    call    gpu_capture
+%endif
+
+    add     rsp, 8
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; gpu_capture(edi = mode 0/1/2 (see gpu_enqueue), rsi = &CUgraphExec out)
+; ----------------------------------------------------------------------------
+gpu_capture:
+    push    rbx
+    push    r12
+    sub     rsp, 8
+    mov     ebx, edi
+    mov     r12, rsi
+    mov     rdi, [g_stream]
+    mov     esi, CAPTURE_RELAXED
+    call    cuStreamBeginCapture_v2
+    CK      60
+    mov     edi, ebx
+    call    gpu_enqueue
+    mov     rdi, [g_stream]
+    lea     rsi, [g_graph]
+    call    cuStreamEndCapture
+    CK      61
+    mov     rdi, r12
+    mov     rsi, [g_graph]
+    xor     edx, edx
+    call    cuGraphInstantiateWithFlags
+    CK      62
+    add     rsp, 8
+    pop     r12
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; void gpu_forward(uint32 token_id, uint64 pos, int compute_logits)
+; ----------------------------------------------------------------------------
+gpu_forward:
+    push    rbx
+    push    rbp
+    push    r12
+    sub     rsp, 16                     ; 3 pushes + 16 + ret = 48 (aligned)
+    lea     rbx, [rel g_ctx]
+    mov     rbp, rdx                    ; compute_logits
+
+    ; ring slot <- {tok, pos}; async copy to the device state buffer
+    mov     rax, rsi
+    and     eax, RING_SLOTS - 1
+    mov     r12, [g_ring]
+    lea     r12, [r12 + rax * 8]
+    mov     [r12], edi
+    mov     [r12 + 4], esi
+    mov     rdi, [g_dstate]
+    mov     rsi, r12
+    mov     edx, 8
+    mov     rcx, [g_stream]
+    call    cuMemcpyHtoDAsync_v2
+    CK      31
+
+%ifdef NO_GRAPH
+    mov     edi, ebp
+    call    gpu_enqueue
+%else
+    mov     rdi, [g_gexec0]
+    test    rbp, rbp
+    jz      .launch
+    mov     rdi, [g_gexec1]
+.launch:
+    mov     rsi, [g_stream]
+    call    cuGraphLaunch
+    CK      32
+%endif
+
+    test    rbp, rbp
+    jz      .done
+    mov     rdi, [g_stream]
+    call    cuStreamSynchronize          ; argmax result is now in g_pin_am
+    CK      33
+    mov     dword [g_logits_dirty], 1
+.done:
+    add     rsp, 16
+    pop     r12
+    pop     rbp
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; void gpu_pipe_start(edi = tok, rsi = pos, rdx = limit)
+; Start device-chained greedy decoding: the forward for `tok` at `pos` and every
+; following position < limit will be computed without host round trips.
+; ----------------------------------------------------------------------------
+gpu_pipe_start:
+    push    rbx
+    inc     dword [g_pipe_epoch]
+    and     dword [g_pipe_epoch], 0xFF
+    mov     rax, [g_pin_start]
+    mov     [rax], edi
+    mov     [rax + 4], esi
+    mov     ecx, [g_pipe_epoch]
+    mov     [rax + 8], ecx
+    mov     dword [rax + 12], 0
+    mov     [g_pipe_next_pos], rsi      ; next result we will read
+    mov     [g_pipe_launch_pos], rsi    ; next position to launch
+    mov     [g_pipe_limit], rdx
+    mov     dword [g_pipe_active], 1
+    mov     rdi, [g_dstate]
+    mov     rsi, rax
+    mov     edx, 16
+    mov     rcx, [g_stream]
+    call    cuMemcpyHtoDAsync_v2
+    CK      70
+    mov     ebx, PIPE_AHEAD
+.fill:
+    call    pipe_launch_one
+    dec     ebx
+    jnz     .fill
+    pop     rbx
+    ret
+
+; launch one more decode step (+ async copy of its ring slot) if below the limit
+pipe_launch_one:
+    push    rbx
+    mov     rax, [g_pipe_launch_pos]
+    cmp     rax, [g_pipe_limit]
+    jae     .skip
+    mov     ebx, eax
+    and     ebx, PIPE_SLOTS - 1
+    shl     ebx, 3                      ; slot byte offset
+    inc     qword [g_pipe_launch_pos]
+    mov     rdi, [g_gexec2]
+    mov     rsi, [g_stream]
+    call    cuGraphLaunch
+    CK      71
+    mov     rdi, [g_pipe_ring]
+    add     rdi, rbx
+    mov     rsi, [g_dpipe_ring]
+    add     rsi, rbx
+    mov     edx, 8
+    mov     rcx, [g_stream]
+    call    cuMemcpyDtoHAsync_v2
+    CK      73
+.skip:
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; uint64 gpu_pipe_next(void) — next greedy token (spins on the mapped ring),
+; then tops up the queue by one decode step.
+; ----------------------------------------------------------------------------
+gpu_pipe_next:
+    push    rbx
+    mov     rax, [g_pipe_next_pos]
+    mov     ecx, eax
+    and     ecx, PIPE_SLOTS - 1
+    shl     ecx, 3
+    add     rcx, [g_pipe_ring]          ; slot
+    mov     edx, eax
+    and     edx, 0xFFFFFF
+    mov     eax, [g_pipe_epoch]
+    shl     eax, 24
+    or      edx, eax                    ; expected tag
+.wait:
+    mov     rax, [rcx]                  ; one 8-byte read: {tok, tag}
+    mov     r8, rax
+    shr     r8, 32
+    cmp     r8d, edx
+    je      .ready
+    pause
+    jmp     .wait
+.ready:
+    mov     ebx, eax                    ; token
+    inc     qword [g_pipe_next_pos]
+    call    pipe_launch_one
+    mov     eax, ebx
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; void gpu_pipe_end(void) — drain queued decode steps (if a pipeline ran)
+; ----------------------------------------------------------------------------
+gpu_pipe_end:
+    cmp     dword [g_pipe_active], 0
+    je      .ret
+    sub     rsp, 8
+    mov     dword [g_pipe_active], 0
+    mov     rdi, [g_stream]
+    call    cuStreamSynchronize
+    CK      72
+    add     rsp, 8
+.ret:
+    ret
+
+; ----------------------------------------------------------------------------
+; uint64 gpu_argmax_result(void) — greedy token from the last logits pass
+; ----------------------------------------------------------------------------
+gpu_argmax_result:
+    mov     rax, [g_pin_am]
+    mov     eax, [rax]
+    ret
+
+; ----------------------------------------------------------------------------
+; void gpu_fetch_logits(void) — copy logits to CTX_BUF_LOGITS if not yet done
+; ----------------------------------------------------------------------------
+gpu_fetch_logits:
+    cmp     dword [g_logits_dirty], 0
+    je      .ret
+    push    rbx
+    lea     rbx, [rel g_ctx]
+    mov     rdi, [rbx + CTX_BUF_LOGITS]
+    mov     rsi, [g_dlogits]
+    mov     rdx, [rbx + CTX_VOCAB_SIZE]
+    shl     rdx, 2
+    call    cuMemcpyDtoH_v2
+    CK      30
+    mov     dword [g_logits_dirty], 0
+    pop     rbx
+.ret:
+    ret
+
+; ----------------------------------------------------------------------------
+; gpu_enqueue(edi = mode): enqueue one full forward pass on g_stream.
+;   mode 0: layers only (prefill)      1: + LM head, argmax -> pinned result
+;   mode 2: + LM head, argmax -> advance (device-side greedy chaining)
+; All per-token values come from the device state buffer, so this sequence can
+; be captured once and replayed.
+; ----------------------------------------------------------------------------
+gpu_enqueue:
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 8
+    lea     rbx, [rel g_ctx]
+    mov     ebp, edi                    ; compute_logits
+
+    ; Embedding row -> x
+    cmp     dword [g_t2], 0
+    je      .emb_q8
+    KPM     0, [g_temb]
+    T2STRIDE [rbx + CTX_DIM]
+    KP      1, rax
+    mov     r12d, K_EMBT2
+    jmp     .emb_go
+.emb_q8:
+    KPM     0, [g_dw]
+    KPM     1, [g_dstride]
+    mov     r12d, K_EMBED
+.emb_go:
+    KPM     2, [g_dstate]
+    KPM     3, [rbx + CTX_DIM]
+    KPM     4, [g_dx]
+    mov     rax, [rbx + CTX_DIM]
+    add     eax, 255
+    shr     eax, 8
+    mov     esi, eax
+    mov     r8d, 256
+    mov     rdi, [fn_handles + r12 * 8]
+    call    gpu_launch
+
+    xor     r14d, r14d                  ; layer
+.layer_lp:
+    cmp     r14, [rbx + CTX_N_LAYERS]
+    jae     .layers_done
+    mov     rax, r14
+    imul    rax, [rbx + CTX_LAYER_STRIDE]
+    add     rax, [rbx + CTX_LAYERS_PTR]
+    add     rax, [g_delta]
+    mov     [g_ql_cur], rax             ; Q8 layer base (Q8 path only)
+    mov     rax, r14
+    imul    rax, [g_nstride]
+    add     rax, [g_dnorm]
+    mov     [g_nl_cur], rax             ; norm vectors of this layer
+    mov     rax, r14
+    imul    rax, [g_tl_stride]
+    add     rax, [g_dt]
+    mov     [g_tl_cur], rax             ; ternary layer base (t2 path only)
+    mov     rax, r14
+    imul    rax, [g_kvl]
+    mov     rcx, [g_dkc]
+    add     rcx, rax
+    mov     [g_kc_l], rcx
+    mov     rcx, [g_dvc]
+    add     rcx, rax
+    mov     [g_vc_l], rcx
+    cmp     dword [g_t2], 0
+    je      .lq8
+    call    enq_layer_t2
+    jmp     .lnext
+.lq8:
+    call    enq_layer_q8
+.lnext:
+    inc     r14
+    jmp     .layer_lp
+
+.layers_done:
+    test    ebp, ebp
+    jz      .done
+    mov     rax, [g_dnorm]
+    add     rax, [g_off_fnorm]
+    mov     r13, rax                    ; final norm
+    cmp     dword [g_t2], 0
+    je      .head_q8
+
+    ; final norm (quantized) + tied ternary LM head
+    KPM     0, [g_dx]
+    KP      1, r13
+    KPM     2, [g_dxq]
+    KPM     3, [g_dxs]
+    KPM     4, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      5, rax
+    LAUNCH  K_RMSQ, 1, 256
+    mov     rdi, [g_temb]
+    mov     rsi, [g_dlogits]
+    mov     rdx, [rbx + CTX_VOCAB_SIZE]
+    mov     rcx, [rbx + CTX_DIM]
+    xor     r8d, r8d
+    call    mv_t2q
+    jmp     .argmax
+
+.head_q8:
+    KPM     0, [g_dx]
+    KP      1, r13
+    KPM     2, [g_dxb]
+    KPM     3, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      4, rax
+    LAUNCH  K_RMSNORM, 1, 256
+    mov     rdi, [g_dw]                 ; tied LM head = embedding table
+    mov     rsi, [g_dxb]
+    mov     rdx, [g_dlogits]
+    mov     rcx, [rbx + CTX_VOCAB_SIZE]
+    mov     r8, [rbx + CTX_DIM]
+    xor     r9d, r9d
+    call    mv_q8
+
+.argmax:
+    ; greedy token on the GPU, 4 bytes back to pinned memory
+    KPM     0, [g_dlogits]
+    KPM     1, [rbx + CTX_VOCAB_SIZE]
+    KPM     2, [g_dargmax]
+    LAUNCH  K_ARGMAX, 1, 1024
+    cmp     ebp, 2
+    je      .advance
+    mov     rdi, [g_pin_am]
+    mov     rsi, [g_dargmax]
+    mov     edx, 4
+    mov     rcx, [g_stream]
+    call    cuMemcpyDtoHAsync_v2
+    CK      34
+    jmp     .done
+.advance:
+    KPM     0, [g_dstate]
+    KPM     1, [g_dargmax]
+    KPM     2, [g_dpipe_ring]
+    KP      3, PIPE_SLOTS - 1
+    LAUNCH  K_ADVANCE, 1, 32
+
+.done:
+    add     rsp, 8
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; Attention block shared by both paths: QK-norm + RoPE + KV store, then the
+; GQA-grouped split-K partials. (combine is path specific)
+; ----------------------------------------------------------------------------
+enq_attention:
+    push    rbx
+    lea     rbx, [rel g_ctx]
+    KPM     0, [g_dqkv]
+    mov     rax, [g_nl_cur]
+    add     rax, [g_off_qn]
+    KP      1, rax
+    mov     rax, [g_nl_cur]
+    add     rax, [g_off_kn]
+    KP      2, rax
+    KPM     3, [g_dcs]
+    KPM     4, [g_dstate]
+    KPM     5, [rbx + CTX_N_HEADS]
+    KPM     6, [rbx + CTX_N_KV_HEADS]
+    KPM     7, [rbx + CTX_HEAD_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      8, rax
+    KPM     9, [g_kc_l]
+    KPM     10, [g_vc_l]
+    KPM     11, [rbx + CTX_MAX_SEQ]
+    mov     eax, [g_kv16]
+    KP      12, rax
+    mov     rax, [rbx + CTX_N_HEADS]
+    add     rax, [rbx + CTX_N_KV_HEADS]
+    mov     rcx, [rbx + CTX_HEAD_DIM]
+    shr     ecx, 1
+    LAUNCH  K_QKROPE, eax, ecx
+
+    KPM     0, [g_dqkv]
+    KPM     1, [g_kc_l]
+    KPM     2, [g_vc_l]
+    KPM     3, [g_dpart]
+    KPM     4, [g_dstate]
+    KPM     5, [rbx + CTX_MAX_SEQ]
+    KPM     6, [g_gqa]
+    mov     eax, [g_scale]
+    KP      7, rax
+    KPM     8, [g_nch]
+    mov     rax, [rbx + CTX_N_KV_HEADS]
+    imul    rax, [g_nch]
+    cmp     dword [g_kv16], 0
+    jne     .a16
+    LAUNCH  K_ATTNG, eax, 128
+    pop     rbx
+    ret
+.a16:
+    LAUNCH  K_ATTNG16, eax, 128
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; One layer, ternary weights x int8 activations (dp4a)
+; ----------------------------------------------------------------------------
+enq_layer_t2:
+    push    rbx
+    lea     rbx, [rel g_ctx]
+
+    ; xq = quant(rmsnorm(x, input_layernorm))
+    KPM     0, [g_dx]
+    KPM     1, [g_nl_cur]
+    KPM     2, [g_dxq]
+    KPM     3, [g_dxs]
+    KPM     4, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      5, rax
+    LAUNCH  K_RMSQ, 1, 256
+
+    ; qkv = Wqkv . xq
+    mov     rdi, [g_tl_cur]
+    mov     rsi, [g_dqkv]
+    mov     rdx, [g_mqkv]
+    mov     rcx, [rbx + CTX_DIM]
+    xor     r8d, r8d
+    call    mv_t2q
+
+    call    enq_attention
+
+    ; xq = quant(attention output)
+    KPM     0, [g_dpart]
+    KPM     1, [g_dxq]
+    KPM     2, [g_dxs]
+    KPM     3, [g_dstate]
+    KPM     4, [g_nch]
+    mov     rax, [rbx + CTX_N_HEADS]
+    LAUNCH  K_ATTNCQ, eax, 128
+
+    ; x += Wo . xq
+    mov     rdi, [g_tl_cur]
+    add     rdi, [g_toff_o]
+    mov     rsi, [g_dx]
+    mov     rdx, [rbx + CTX_DIM]
+    mov     rcx, [rbx + CTX_Q_DIM]
+    mov     r8d, 1
+    call    mv_t2q
+
+    ; xq = quant(rmsnorm(x, post_attention_layernorm))
+    KPM     0, [g_dx]
+    mov     rax, [g_nl_cur]
+    add     rax, [g_off_post]
+    KP      1, rax
+    KPM     2, [g_dxq]
+    KPM     3, [g_dxs]
+    KPM     4, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      5, rax
+    LAUNCH  K_RMSQ, 1, 256
+
+    ; gate|up = Wgu . xq
+    mov     rdi, [g_tl_cur]
+    add     rdi, [g_toff_gu]
+    mov     rsi, [g_dgu]
+    mov     rdx, [rbx + CTX_HIDDEN_DIM]
+    add     rdx, rdx
+    mov     rcx, [rbx + CTX_DIM]
+    xor     r8d, r8d
+    call    mv_t2q
+
+    ; xq = quant(silu(gate) * up)
+    KPM     0, [g_dgu]
+    mov     rax, [rbx + CTX_HIDDEN_DIM]
+    shl     rax, 2
+    add     rax, [g_dgu]
+    KP      1, rax
+    KPM     2, [g_dxq]
+    KPM     3, [g_dxs]
+    KPM     4, [rbx + CTX_HIDDEN_DIM]
+    mov     rax, [rbx + CTX_HIDDEN_DIM]
+    add     eax, 255
+    shr     eax, 8
+    LAUNCH  K_SILUQ, eax, 256
+
+    ; x += Wdown . xq
+    mov     rdi, [g_tl_cur]
+    add     rdi, [g_toff_down]
+    mov     rsi, [g_dx]
+    mov     rdx, [rbx + CTX_DIM]
+    mov     rcx, [rbx + CTX_HIDDEN_DIM]
+    mov     r8d, 1
+    call    mv_t2q
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; One layer, Q8_0 weights x FP32 activations (exact path)
+; ----------------------------------------------------------------------------
+enq_layer_q8:
+    push    rbx
+    lea     rbx, [rel g_ctx]
+
+    KPM     0, [g_dx]
+    KPM     1, [g_nl_cur]
+    KPM     2, [g_dxb]
+    KPM     3, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      4, rax
+    LAUNCH  K_RMSNORM, 1, 256
+
+    mov     rdi, [g_ql_cur]
+    add     rdi, [g_off_qkv]
+    mov     rsi, [g_dxb]
+    mov     rdx, [g_dqkv]
+    mov     rcx, [g_mqkv]
+    mov     r8, [rbx + CTX_DIM]
+    xor     r9d, r9d
+    call    mv_q8
+
+    call    enq_attention
+
+    KPM     0, [g_dpart]
+    KPM     1, [g_datt]
+    KPM     2, [g_dstate]
+    KPM     3, [g_nch]
+    mov     rax, [rbx + CTX_N_HEADS]
+    LAUNCH  K_ATTNC, eax, 128
+
+    mov     rdi, [g_ql_cur]
+    add     rdi, [g_off_o]
+    mov     rsi, [g_datt]
+    mov     rdx, [g_dx]
+    mov     rcx, [rbx + CTX_DIM]
+    mov     r8, [rbx + CTX_Q_DIM]
+    mov     r9d, 1
+    call    mv_q8
+
+    KPM     0, [g_dx]
+    mov     rax, [g_nl_cur]
+    add     rax, [g_off_post]
+    KP      1, rax
+    KPM     2, [g_dxb]
+    KPM     3, [rbx + CTX_DIM]
+    mov     eax, [rbx + CTX_RMS_EPS]
+    KP      4, rax
+    LAUNCH  K_RMSNORM, 1, 256
+
+    mov     rdi, [g_ql_cur]
+    add     rdi, [g_off_gu]
+    mov     rsi, [g_dxb]
+    mov     rdx, [g_dgu]
+    mov     rcx, [rbx + CTX_HIDDEN_DIM]
+    add     rcx, rcx
+    mov     r8, [rbx + CTX_DIM]
+    xor     r9d, r9d
+    call    mv_q8
+
+    KPM     0, [g_dgu]
+    mov     rax, [rbx + CTX_HIDDEN_DIM]
+    shl     rax, 2
+    add     rax, [g_dgu]
+    KP      1, rax
+    KPM     2, [rbx + CTX_HIDDEN_DIM]
+    mov     rax, [rbx + CTX_HIDDEN_DIM]
+    add     eax, 255
+    shr     eax, 8
+    LAUNCH  K_SILU, eax, 256
+
+    mov     rdi, [g_ql_cur]
+    add     rdi, [g_off_down]
+    mov     rsi, [g_dgu]
+    mov     rdx, [g_dx]
+    mov     rcx, [rbx + CTX_DIM]
+    mov     r8, [rbx + CTX_HIDDEN_DIM]
+    mov     r9d, 1
+    call    mv_q8
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; mv_t2q(rdi = ternary W, rsi = out, rdx = M, rcx = K, r8 = accumulate)
+; activations from g_dxq / g_dxs
+; ----------------------------------------------------------------------------
+mv_t2q:
+    sub     rsp, 8
+    mov     [kp + 0 * 8], rdi
+    mov     rax, [g_dxq]
+    mov     [kp + 1 * 8], rax
+    mov     rax, [g_dxs]
+    mov     [kp + 2 * 8], rax
+    mov     [kp + 3 * 8], rsi
+    mov     [kp + 4 * 8], rdx
+    mov     [kp + 5 * 8], rcx
+    mov     [kp + 7 * 8], r8
+    T2STRIDE rcx
+    mov     [kp + 6 * 8], rax           ; K/4 + K/16
+    lea     eax, [edx + 31]
+    shr     eax, 5                      ; 32 rows per block
+    LAUNCH  K_MVT2Q, eax, 256
+    add     rsp, 8
+    ret
+
+; ----------------------------------------------------------------------------
+; mv_q8(rdi = Q8 W, rsi = x, rdx = out, rcx = M, r8 = K, r9 = accumulate)
+; ----------------------------------------------------------------------------
+mv_q8:
+    sub     rsp, 8
+    mov     [kp + 0 * 8], rdi
+    mov     [kp + 1 * 8], rsi
+    mov     [kp + 2 * 8], rdx
+    mov     [kp + 3 * 8], rcx
+    mov     [kp + 4 * 8], r8
+    mov     rax, r8
+    shr     rax, 4
+    add     rax, r8
+    mov     [kp + 5 * 8], rax           ; K + K/16
+    mov     [kp + 6 * 8], r9
+    lea     eax, [ecx + 7]
+    shr     eax, 3                      ; 8 rows per block
+    LAUNCH  K_MATVEC, eax, 256
+    add     rsp, 8
+    ret
+
+; ----------------------------------------------------------------------------
+; t2_repack(rdi = Q8 src, rsi = t2 dst, rdx = M, rcx = K)  (flag in g_dflag)
+; ----------------------------------------------------------------------------
+t2_repack:
+    sub     rsp, 8
+    mov     [kp + 0 * 8], rdi
+    mov     [kp + 1 * 8], rsi
+    mov     [kp + 2 * 8], rdx
+    mov     [kp + 3 * 8], rcx
+    mov     rax, rcx
+    shr     rax, 4
+    add     rax, rcx
+    mov     [kp + 4 * 8], rax           ; Q8 stride K + K/16
+    mov     rax, [g_dflag]
+    mov     [kp + 5 * 8], rax
+    imul    rdx, rcx
+    shr     rdx, 5                      ; total 32-blocks
+    lea     rax, [rdx + 255]
+    shr     rax, 8
+    LAUNCH  K_REPACK, eax, 256
+    add     rsp, 8
+    ret
+
+; ----------------------------------------------------------------------------
+; gpu_try_ternary: repack every matrix to 2-bit; set g_t2 if all were ternary.
+; ----------------------------------------------------------------------------
+gpu_try_ternary:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    lea     rbx, [rel g_ctx]
+
+    T2STRIDE [rbx + CTX_DIM]
+    mov     r12, rax                    ; dim-K stride
+    T2STRIDE [rbx + CTX_Q_DIM]
+    mov     r13, rax                    ; q_dim-K stride
+    T2STRIDE [rbx + CTX_HIDDEN_DIM]
+    mov     r14, rax                    ; hidden-K stride
+
+    ; per-layer ternary layout: qkv | o | gate,up | down (each 256B aligned)
+    mov     rax, [g_mqkv]
+    imul    rax, r12
+    add     rax, 255
+    and     rax, -256
+    mov     [g_toff_o], rax
+    mov     rcx, [rbx + CTX_DIM]
+    imul    rcx, r13
+    add     rax, rcx
+    add     rax, 255
+    and     rax, -256
+    mov     [g_toff_gu], rax
+    mov     rcx, [rbx + CTX_HIDDEN_DIM]
+    add     rcx, rcx
+    imul    rcx, r12
+    add     rax, rcx
+    add     rax, 255
+    and     rax, -256
+    mov     [g_toff_down], rax
+    mov     rcx, [rbx + CTX_DIM]
+    imul    rcx, r14
+    add     rax, rcx
+    add     rax, 255
+    and     rax, -256
+    mov     [g_tl_stride], rax
+
+    imul    rax, [rbx + CTX_N_LAYERS]
+    mov     [g_temb_off], rax
+    mov     rcx, [rbx + CTX_VOCAB_SIZE]
+    imul    rcx, r12
+    add     rax, rcx
+    mov     r15, rax                    ; total bytes
+
+    lea     rdi, [g_dt]
+    mov     rsi, r15
+    call    cuMemAlloc_v2
+    test    eax, eax
+    jnz     .no_t2                      ; not enough VRAM: stay on Q8
+    mov     rax, [g_dt]
+    add     rax, [g_temb_off]
+    mov     [g_temb], rax
+
+    lea     rdi, [g_dflag]
+    mov     esi, 4
+    call    cuMemAlloc_v2
+    CK      50
+    mov     rdi, [g_dflag]
+    xor     esi, esi
+    mov     edx, 1
+    call    cuMemsetD32_v2
+    CK      51
+
+    xor     r14d, r14d                  ; layer
+.rp_lp:
+    cmp     r14, [rbx + CTX_N_LAYERS]
+    jae     .rp_emb
+    mov     r12, r14
+    imul    r12, [rbx + CTX_LAYER_STRIDE]
+    add     r12, [rbx + CTX_LAYERS_PTR]
+    add     r12, [g_delta]              ; Q8 layer base (device)
+    mov     r13, r14
+    imul    r13, [g_tl_stride]
+    add     r13, [g_dt]                 ; t2 layer base
+
+    mov     rdi, r12
+    add     rdi, [g_off_qkv]
+    mov     rsi, r13
+    mov     rdx, [g_mqkv]
+    mov     rcx, [rbx + CTX_DIM]
+    call    t2_repack
+    mov     rdi, r12
+    add     rdi, [g_off_o]
+    mov     rsi, r13
+    add     rsi, [g_toff_o]
+    mov     rdx, [rbx + CTX_DIM]
+    mov     rcx, [rbx + CTX_Q_DIM]
+    call    t2_repack
+    mov     rdi, r12
+    add     rdi, [g_off_gu]
+    mov     rsi, r13
+    add     rsi, [g_toff_gu]
+    mov     rdx, [rbx + CTX_HIDDEN_DIM]
+    add     rdx, rdx
+    mov     rcx, [rbx + CTX_DIM]
+    call    t2_repack
+    mov     rdi, r12
+    add     rdi, [g_off_down]
+    mov     rsi, r13
+    add     rsi, [g_toff_down]
+    mov     rdx, [rbx + CTX_DIM]
+    mov     rcx, [rbx + CTX_HIDDEN_DIM]
+    call    t2_repack
+    inc     r14
+    jmp     .rp_lp
+.rp_emb:
+    mov     rdi, [g_dw]
+    mov     rsi, [g_temb]
+    mov     rdx, [rbx + CTX_VOCAB_SIZE]
+    mov     rcx, [rbx + CTX_DIM]
+    call    t2_repack
+
+    ; read back the "not ternary" flag (stream sync, then blocking copy)
+    mov     rdi, [g_stream]
+    call    cuStreamSynchronize
+    CK      53
+    lea     rdi, [g_hflag]
+    mov     rsi, [g_dflag]
+    mov     edx, 4
+    call    cuMemcpyDtoH_v2
+    CK      52
+    cmp     dword [g_hflag], 0
+    jne     .free_t2
+    mov     dword [g_t2], 1
+    mov     edi, 2
+    lea     rsi, [msg_t2]
+    call    write_cstr
+    jmp     .ret
+.free_t2:
+    mov     rdi, [g_dt]
+    call    cuMemFree_v2
+.no_t2:
+    mov     dword [g_t2], 0
+    mov     qword [g_dt], 0
+.ret:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
+; ----------------------------------------------------------------------------
+; gpu_launch(rdi = CUfunction, esi = gridX, r8d = blockX) on g_stream, kp params
+; ----------------------------------------------------------------------------
+gpu_launch:
+    sub     rsp, 56                     ; 5 stack args, keeps 16B alignment
+    mov     edx, 1                      ; gridY
+    mov     ecx, 1                      ; gridZ
+    mov     r9d, 1                      ; blockY
+    mov     qword [rsp], 1              ; blockZ
+    mov     qword [rsp + 8], 0          ; sharedMemBytes
+    mov     rax, [g_stream]
+    mov     [rsp + 16], rax             ; hStream
+    lea     rax, [kp_ptrs]
+    mov     [rsp + 24], rax             ; kernelParams
+    mov     qword [rsp + 32], 0         ; extra
+    call    cuLaunchKernel
+    CK      40
+    add     rsp, 56
+    ret
+
+; ----------------------------------------------------------------------------
+; gpu_die: eax = CUresult, ecx = step id. Prints and exits(1).
+; ----------------------------------------------------------------------------
+gpu_die:
+    and     rsp, -16
+    mov     r12d, eax
+    mov     r13d, ecx
+    mov     edi, 2
+    lea     rsi, [msg_err]
+    call    write_cstr
+    mov     edi, 2
+    movsxd  rsi, r12d
+    call    write_u64
+    mov     edi, 2
+    lea     rsi, [msg_step]
+    call    write_cstr
+    mov     edi, 2
+    mov     esi, r13d
+    call    write_u64
+    mov     edi, 2
+    lea     rsi, [msg_nl]
+    call    write_cstr
+    mov     edi, 1
+    call    sys_exit_group
+
+section .rodata
+align 4
+f_one:      dd 1.0
+msg_err:    db "[asm-llm-gpu] CUDA error ", 0
+msg_step:   db " at step ", 0
+msg_nl:     db 10, 0
+msg_t2:     db "[asm-llm-gpu] ternary weights detected: using 2-bit kernels", 10, 0
+s_embed:    db "embed", 0
+s_rmsnorm:  db "rmsnorm", 0
+s_matvec:   db "matvec_q8", 0
+s_qkrope:   db "qk_rope", 0
+s_attng:    db "attn_part_g", 0
+s_attnc:    db "attn_combine", 0
+s_silu:     db "silu_mul", 0
+s_repack:   db "q8_to_t2", 0
+s_mvt2q:    db "matvec_t2q", 0
+s_rmsq:     db "rmsnorm_q", 0
+s_siluq:    db "silu_q", 0
+s_attncq:   db "attn_combine_q", 0
+s_attng16:  db "attn_part_g16", 0
+s_advance:  db "advance", 0
+s_embt2:    db "embed_t2", 0
+s_argmax:   db "argmax", 0
+align 8
+fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
+            dq s_repack, s_mvt2q, s_embt2, s_argmax, s_rmsq, s_siluq, s_attncq, s_attng16, s_advance
+ptx_src:    incbin "kernels.ptx"
+            incbin "kernels_t2.ptx.inc"
+            db 0
+
+section .bss
+alignb 8
+g_dev:      resd 2
+g_cuctx:    resq 1
+g_mod:      resq 1
+g_stream:   resq 1
+g_graph:    resq 1
+g_gexec0:   resq 1
+g_gexec1:   resq 1
+g_gexec2:   resq 1
+g_pipe_ring: resq 1
+g_dpipe_ring: resq 1
+g_pin_start: resq 1
+g_pipe_next_pos: resq 1
+g_pipe_launch_pos: resq 1
+g_pipe_limit: resq 1
+g_pipe_epoch: resd 1
+g_pipe_active: resd 1
+g_ring:     resq 1
+g_pin_am:   resq 1
+g_dargmax:  resq 1
+g_logits_dirty: resd 2
+fn_handles: resq N_KERNELS
+kp:         resq N_KPARAMS
+kp_ptrs:    resq N_KPARAMS
+
+g_dstride:  resq 1
+g_qstride:  resq 1
+g_hstride:  resq 1
+g_mqkv:     resq 1
+g_gqa:      resq 1
+g_scale:    resq 1
+g_nch:      resq 1
+g_off_qn:   resq 1
+g_off_kn:   resq 1
+g_off_post: resq 1
+g_norm_bytes: resq 1
+g_off_qkv:  resq 1
+g_off_o:    resq 1
+g_off_gu:   resq 1
+g_off_down: resq 1
+
+g_wsize:    resq 1
+g_dw:       resq 1
+g_delta:    resq 1
+g_dnorm:    resq 1
+g_nstride:  resq 1
+g_off_fnorm: resq 1
+g_dx:       resq 1
+g_dxb:      resq 1
+g_dqkv:     resq 1
+g_datt:     resq 1
+g_dgu:      resq 1
+g_dlogits:  resq 1
+g_dpart:    resq 1
+g_dstate:   resq 1
+g_dxq:      resq 1
+g_dxs:      resq 1
+g_nl_cur:   resq 1
+g_ql_cur:   resq 1
+g_dcs:      resq 1
+g_dkc:      resq 1
+g_dvc:      resq 1
+g_kvl:      resq 1
+g_kc_l:     resq 1
+g_vc_l:     resq 1
+
+g_t2:       resd 2
+g_kv16:     resd 2
+g_hflag:    resd 2
+g_dflag:    resq 1
+g_dt:       resq 1
+g_temb:     resq 1
+g_temb_off: resq 1
+g_tl_stride: resq 1
+g_tl_cur:   resq 1
+g_toff_o:   resq 1
+g_toff_gu:  resq 1
+g_toff_down: resq 1
