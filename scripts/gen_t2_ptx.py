@@ -20,17 +20,19 @@ emit(r"""
 
 // ----------------------------------------------------------------------------
 // q8_to_t2(src, dst, M, K, src_stride, flag)
-// One thread per 32-weight block. Sets *flag = 1 if any int8 is not in
-// {-127, 0, +127} (i.e. the model is not ternary).
+// One thread per 32-weight block. Sets bit 0 of *flag if any int8 is not in
+// {-127, 0, +127} (the model is not ternary), bit 1 if a block's scale differs
+// from the first block of its aligned 128-group (no 128-grouped prefill matmul).
 // ----------------------------------------------------------------------------
 .visible .entry q8_to_t2(
     .param .u64 pSrc, .param .u64 pDst, .param .u32 pM, .param .u32 pK,
     .param .u32 pSrcStride, .param .u64 pFlag)
 {
     .reg .pred  %p<4>;
-    .reg .b32   %r<32>;
+    .reg .b32   %r<40>;
     .reg .b64   %rd<16>;
-    .reg .b16   %h;
+    .reg .b16   %h, %hg;
+    .reg .f32   %fs<4>;
 
     mov.u32         %r1, %ctaid.x;
     mov.u32         %r2, %ntid.x;
@@ -58,6 +60,7 @@ emit(r"""
     add.u64         %rd3, %rd3, %rd4;           // dst row
 
     mov.u32         %r30, 0;                    // bad flag
+    mov.u32         %r33, 0;                    // any nonzero weight
     mov.u32         %r20, 0;                    // output word o
 T2P_O:
     mov.u32         %r21, 0;                    // packed codes
@@ -71,6 +74,7 @@ T2P_I:
     cvt.u64.u32     %rd5, %r24;
     add.u64         %rd5, %rd1, %rd5;
     ld.global.u32   %r26, [%rd5];
+    or.b32          %r33, %r33, %r26;
     mov.u32         %r27, 0;                    // j
 T2P_J:
     shl.b32         %r28, %r27, 3;
@@ -105,12 +109,28 @@ T2P_J:
     setp.lt.u32     %p3, %r20, 2;
     @%p3 bra        T2P_O;
 
-    // scale: src[K + 2b] -> dst[K/4 + 2b]
+    // scale: src[K + 2b] -> dst[K/4 + 2b]. An all-zero block (any scale gives 0) takes
+    // the largest scale of its aligned 128-group instead, so 128-grouped weights end up
+    // with four equal scales; a nonzero block whose scale differs sets flag bit 1.
     shl.b32         %r24, %r10, 1;
     add.u32         %r25, %r6, %r24;
     cvt.u64.u32     %rd7, %r25;
     add.u64         %rd7, %rd1, %rd7;
     ld.global.b16   %h, [%rd7];
+    cvt.f32.f16     %fs0, %h;
+    and.b32         %r32, %r24, 0xFFFFFFF8;     // 2*(b & ~3)
+    add.u32         %r32, %r6, %r32;
+    cvt.u64.u32     %rd10, %r32;
+    add.u64         %rd10, %rd1, %rd10;
+    mov.f32         %fs1, 0f00000000;""" + "".join(f"""
+    ld.global.b16   %hg, [%rd10+{2*i}];
+    cvt.f32.f16     %fs2, %hg;
+    max.f32         %fs1, %fs1, %fs2;""" for i in range(4)) + """
+    setp.ne.u32     %p2, %r33, 0;               // block has a nonzero weight
+    setp.ne.and.f32 %p3, %fs0, %fs1, %p2;
+    selp.u32        %r16, 2, 0, %p3;
+    or.b32          %r30, %r30, %r16;
+    @!%p2 cvt.rn.f16.f32 %h, %fs1;
     add.u32         %r25, %r12, %r24;
     cvt.u64.u32     %rd8, %r25;
     add.u64         %rd8, %rd3, %rd8;
@@ -119,7 +139,7 @@ T2P_J:
     setp.eq.u32     %p1, %r30, 0;
     @%p1 ret;
     ld.param.u64    %rd9, [pFlag];
-    atom.global.or.b32 %r31, [%rd9], 1;
+    atom.global.or.b32 %r31, [%rd9], %r30;
     ret;
 }
 
@@ -363,6 +383,7 @@ QREGS = """    .reg .pred  %qp;
     .reg .f32   %qf<8>;
     .reg .b32   %qr<8>;
     .reg .b64   %qrd<4>;"""
+
 
 # ---------------------------------------------------------------------------
 # rmsnorm_q(in, w, xq, xs, n, eps) — grid 1, block 256 (n multiple of 256)
@@ -1127,7 +1148,7 @@ emit(attn_part_g())
 emit(attn_part_g(kv16=True))
 emit(matvec_t2q("matvec_t2q", 4))
 
-def matmul_t2q_mma(name):
+def matmul_t2q_mma(name, epi="cvt"):
     """Batched-prefill matmul on int8 tensor cores (mma.sync.m16n8k32.s8.s8.s32).
     CTA = 4 warps = 64 rows x 64 tokens, K staged 128 elements at a time through shared
     memory: ternary codes are decoded once per CTA to signed int8 (bytes placed in the same
@@ -1264,7 +1285,7 @@ def matmul_t2q_mma(name):
     add.u32         %r37, %r37, %r38;
     mul.wide.u32    %rd31, %r37, 16;
     add.u64         %rd31, %rd7, %rd31;         // sXs[col 2t of wn]
-    mov.u32         %r39, 0;                    // zero C""")
+    {"mov.u32         %r39, 0x4B400000;           // C = bits of 12582912.0f" if epi == "magic" else "mov.u32         %r39, 0;                    // zero C"}""")
     for k in range(32):
         a(f"    mov.f32         %acc{k}, 0f00000000;")
     a(f"""    shr.u32         %r16, %r11, 7;              // stages = K/128
@@ -1338,9 +1359,18 @@ def matmul_t2q_mma(name):
                     ws = f"%wsf{2*i + (e >> 1)}"
                     xs = f"%xsf{2*j + (e & 1)}"
                     k = (i * 4 + j) * 4 + e
-                    a(f"""    cvt.rn.f32.s32  %f4, %d{e};
+                    if epi == "cvt":
+                        a(f"""    cvt.rn.f32.s32  %f4, %d{e};
     mul.f32         %f5, {ws}, {xs};
     fma.rn.f32      %acc{k}, %f4, %f5, %acc{k};""")
+                    elif epi == "magic":  # C = bits of 12582912.0f: D's bits are that float + idot (exact)
+                        a(f"""    mov.b32         %f4, %d{e};
+    sub.f32         %f4, %f4, 0f4B400000;
+    mul.f32         %f5, {ws}, {xs};
+    fma.rn.f32      %acc{k}, %f4, %f5, %acc{k};""")
+                    else:  # benchmarking ceiling: no scaling at all
+                        a(f"""    mov.b32         %f4, %d{e};
+    add.f32         %acc{k}, %acc{k}, %f4;""")
     a(f"""    bar.sync        0;
     add.u32         %r17, %r17, 1;
     bra             {name}_K;
@@ -1379,6 +1409,746 @@ def matmul_t2q_mma(name):
     a("    ret;\n}")
     return "\n".join(t)
 
+
+def matmul_t2q_mma2(name, WM=4, WN=2):
+    """matmul_t2q_mma with a (32*WM rows x 32*WN tokens) CTA of WM*WN warps and register
+    prefetch: the global loads of stage s+1 are issued before the mma work of stage s, so
+    their latency hides behind it (shared memory stays single-buffered, two barriers per
+    stage). Per-warp math is identical to matmul_t2q_mma (bit-identical results).
+    grid = (ceil(N/(32*WN)), ceil(M/(32*WM))), block 32*WM*WN."""
+    SR = 144
+    RM, TN, NT = 32 * WM, 32 * WN, 32 * WM * WN
+    UA, UB = max(1, 2 * RM // NT), TN * 8 // NT
+    PA = 2 * RM < NT  # fewer code chunks than threads: tid < 2*RM loads them
+    assert UB >= 1 and (2 * RM % NT == 0 or NT % (2 * RM) == 0) and TN * 8 % NT == 0 and RM <= NT and TN <= NT
+    lwm = WM.bit_length() - 1
+    lrm, ltn = RM.bit_length() - 1, TN.bit_length() - 1
+    t = []
+    a = t.append
+    a(f"""
+// ----------------------------------------------------------------------------
+// {name}(W, xq, xs, out, M, K, stride, acc, N, ldo) — int8 tensor-core prefill
+// matmul, {RM} rows x {TN} tokens per CTA ({NT} threads), register-prefetched K stages.
+// grid = (ceil(N/{TN}), ceil(M/{RM})), block {NT}. K multiple of 128.
+// ----------------------------------------------------------------------------
+.visible .entry {name}(
+    .param .u64 pW, .param .u64 pXq, .param .u64 pXs, .param .u64 pOut,
+    .param .u32 pM, .param .u32 pK, .param .u32 pStride, .param .u32 pAcc,
+    .param .u32 pN, .param .u32 pLdo)
+{{
+    .reg .pred  %p<6>;
+    .reg .b32   %r<48>;
+    .reg .b64   %rd<48>;
+    .reg .b32   %pw<{4*UA}>;
+    .reg .b32   %pq<{4*UB}>;
+    .reg .b16   %ph<4>;
+    .reg .f32   %px<4>;
+    .reg .b32   %s<16>;
+    .reg .b32   %fa<8>;
+    .reg .b32   %fb<8>;
+    .reg .s32   %d<4>;
+    .reg .f32   %acc<32>;
+    .reg .f32   %wsf<4>;
+    .reg .f32   %xsf<8>;
+    .reg .f32   %f<8>;
+    .shared .align 16 .b8 sA[{RM*SR}];
+    .shared .align 16 .b8 sB[{TN*SR}];
+    .shared .align 16 .f32 sWs[{RM*4}];
+    .shared .align 16 .f32 sXs[{TN*4}];
+
+    mov.u32         %r1, %tid.x;
+    shr.u32         %r2, %r1, 5;                // warp
+    and.b32         %r3, %r1, 31;               // lane
+    shr.u32         %r4, %r3, 2;                // g
+    and.b32         %r5, %r3, 3;                // t
+    and.b32         %r6, %r2, {WM-1};            // wm
+    shr.u32         %r7, %r2, {lwm};             // wn
+    mov.u32         %r8, %ctaid.y;
+    shl.b32         %r8, %r8, {lrm};            // row0
+    mov.u32         %r9, %ctaid.x;
+    shl.b32         %r9, %r9, {ltn};            // tok0
+    ld.param.u32    %r10, [pM];
+    ld.param.u32    %r11, [pK];
+    ld.param.u32    %r12, [pStride];
+    ld.param.u32    %r13, [pN];
+    ld.param.u64    %rd1, [pW];
+    ld.param.u64    %rd2, [pXq];
+    ld.param.u64    %rd3, [pXs];
+    mov.u64         %rd4, sA;
+    mov.u64         %rd5, sB;
+    mov.u64         %rd6, sWs;
+    mov.u64         %rd7, sXs;
+    sub.u32         %r16, %r10, 1;              // M-1
+    sub.u32         %r25, %r13, 1;              // N-1
+    setp.lt.u32     %p1, %r1, {RM};             // row-scale loader
+    setp.lt.u32     %p2, %r1, {TN};             // token-scale loader
+    setp.lt.u32     %p4, %r1, {2*RM};           // code loader""")
+    # A code chunks: c = tid + u*NT -> row c>>1, half c&1. src rd10+u, dst rd14+u
+    for u in range(UA):
+        a(f"""    add.u32         %r14, %r1, {u*NT};
+    shr.u32         %r15, %r14, 1;
+    add.u32         %r17, %r8, %r15;
+    min.u32         %r17, %r17, %r16;
+    mul.wide.u32    %rd8, %r17, %r12;
+    add.u64         %rd8, %rd1, %rd8;
+    and.b32         %r18, %r14, 1;
+    shl.b32         %r19, %r18, 4;
+    cvt.u64.u32     %rd9, %r19;
+    add.u64         %rd{10+u}, %rd8, %rd9;      // codes src {u} (+ stage*32)
+    mul.lo.u32      %r20, %r15, {SR};
+    shl.b32         %r19, %r18, 6;
+    add.u32         %r20, %r20, %r19;
+    cvt.u64.u32     %rd9, %r20;
+    add.u64         %rd{14+u}, %rd4, %rd9;      // sA dst {u}""")
+    a(f"""    // row scales (tid < {RM}): src rd18, dst rd19; token scales (tid < {TN}): src rd20, dst rd21
+    min.u32         %r21, %r1, {RM-1};
+    add.u32         %r22, %r8, %r21;
+    min.u32         %r22, %r22, %r16;
+    mul.wide.u32    %rd18, %r22, %r12;
+    add.u64         %rd18, %rd1, %rd18;
+    shr.u32         %r23, %r11, 2;
+    cvt.u64.u32     %rd9, %r23;
+    add.u64         %rd18, %rd18, %rd9;
+    mul.wide.u32    %rd19, %r21, 16;
+    add.u64         %rd19, %rd6, %rd19;
+    min.u32         %r21, %r1, {TN-1};
+    add.u32         %r24, %r9, %r21;
+    min.u32         %r24, %r24, %r25;
+    shr.u32         %r26, %r11, 3;
+    mul.wide.u32    %rd20, %r24, %r26;
+    add.u64         %rd20, %rd3, %rd20;
+    mul.wide.u32    %rd21, %r21, 16;
+    add.u64         %rd21, %rd7, %rd21;""")
+    for u in range(UB):
+        a(f"""    add.u32         %r27, %r1, {u*NT};
+    shr.u32         %r28, %r27, 3;
+    and.b32         %r29, %r27, 7;
+    add.u32         %r30, %r9, %r28;
+    min.u32         %r30, %r30, %r25;
+    mul.wide.u32    %rd17, %r30, %r11;
+    add.u64         %rd17, %rd2, %rd17;
+    shl.b32         %r31, %r29, 4;
+    cvt.u64.u32     %rd9, %r31;
+    add.u64         %rd{22+u}, %rd17, %rd9;     // xq src {u} (+ stage*128)
+    mul.lo.u32      %r32, %r28, {SR};
+    add.u32         %r32, %r32, %r31;
+    cvt.u64.u32     %rd9, %r32;
+    add.u64         %rd{30+u}, %rd5, %rd9;      // sB dst {u}""")
+    a(f"""    shl.b32         %r33, %r6, 5;
+    add.u32         %r33, %r33, %r4;
+    mul.lo.u32      %r33, %r33, {SR};
+    shl.b32         %r34, %r5, 2;
+    add.u32         %r33, %r33, %r34;
+    cvt.u64.u32     %rd40, %r33;
+    add.u64         %rd40, %rd4, %rd40;         // A frag base
+    shl.b32         %r35, %r7, 5;
+    add.u32         %r35, %r35, %r4;
+    mul.lo.u32      %r35, %r35, {SR};
+    add.u32         %r35, %r35, %r34;
+    cvt.u64.u32     %rd41, %r35;
+    add.u64         %rd41, %rd5, %rd41;         // B frag base
+    shl.b32         %r36, %r6, 5;
+    add.u32         %r36, %r36, %r4;
+    mul.wide.u32    %rd42, %r36, 16;
+    add.u64         %rd42, %rd6, %rd42;         // sWs[row g of wm]
+    shl.b32         %r37, %r7, 5;
+    shl.b32         %r38, %r5, 1;
+    add.u32         %r37, %r37, %r38;
+    mul.wide.u32    %rd43, %r37, 16;
+    add.u64         %rd43, %rd7, %rd43;         // sXs[col 2t of wn]
+    mov.u32         %r39, 0;""")
+    for k in range(32):
+        a(f"    mov.f32         %acc{k}, 0f00000000;")
+
+    def loads(stage_reg):
+        """global -> prefetch registers for stage %r{stage_reg}"""
+        a(f"""    shl.b32         %r40, {stage_reg}, 5;
+    cvt.u64.u32     %rd9, %r40;""")
+        for u in range(UA):
+            a(f"""    add.u64         %rd44, %rd{10+u}, %rd9;
+    {"@%p4 " if PA else ""}ld.global.nc.v4.u32 {{%pw{4*u}, %pw{4*u+1}, %pw{4*u+2}, %pw{4*u+3}}}, [%rd44];""")
+        a(f"""    shl.b32         %r40, {stage_reg}, 3;
+    cvt.u64.u32     %rd9, %r40;
+    add.u64         %rd44, %rd18, %rd9;
+    @%p1 ld.global.nc.v4.b16 {{%ph0, %ph1, %ph2, %ph3}}, [%rd44];
+    shl.b32         %r40, {stage_reg}, 4;
+    cvt.u64.u32     %rd9, %r40;
+    add.u64         %rd44, %rd20, %rd9;
+    @%p2 ld.global.v4.f32 {{%px0, %px1, %px2, %px3}}, [%rd44];
+    shl.b32         %r40, {stage_reg}, 7;
+    cvt.u64.u32     %rd9, %r40;""")
+        for u in range(UB):
+            a(f"""    add.u64         %rd44, %rd{22+u}, %rd9;
+    ld.global.v4.u32 {{%pq{4*u}, %pq{4*u+1}, %pq{4*u+2}, %pq{4*u+3}}}, [%rd44];""")
+
+    def stores(n):
+        if PA:
+            a(f"    @!%p4 bra       {name}_NA{n};")
+        for u in range(UA):
+            for q in range(4):
+                for m in range(4):
+                    sreg = f"%s{4*q+m}"
+                    if m == 0:
+                        a(f"    and.b32         {sreg}, %pw{4*u+q}, 0x03030303;")
+                    else:
+                        a(f"    shr.b32         {sreg}, %pw{4*u+q}, {2*m};\n    and.b32         {sreg}, {sreg}, 0x03030303;")
+                    a(f"    add.u32         {sreg}, {sreg}, 0x7F7F7F7F;\n    xor.b32         {sreg}, {sreg}, 0x80808080;")
+                a(f"    st.shared.v4.b32 [%rd{14+u}+{16*q}], {{%s{4*q}, %s{4*q+1}, %s{4*q+2}, %s{4*q+3}}};")
+        if PA:
+            a(f"{name}_NA{n}:")
+
+    def stores_full(n):
+        stores(n)
+        a(f"""    @!%p1 bra       {name}_NW{n};
+    cvt.f32.f16     %f0, %ph0;
+    cvt.f32.f16     %f1, %ph1;
+    cvt.f32.f16     %f2, %ph2;
+    cvt.f32.f16     %f3, %ph3;
+    mul.f32         %f0, %f0, 0f42FE0000;
+    mul.f32         %f1, %f1, 0f42FE0000;
+    mul.f32         %f2, %f2, 0f42FE0000;
+    mul.f32         %f3, %f3, 0f42FE0000;
+    st.shared.v4.f32 [%rd19], {{%f0, %f1, %f2, %f3}};
+{name}_NW{n}:
+    @%p2 st.shared.v4.f32 [%rd21], {{%px0, %px1, %px2, %px3}};""")
+        for u in range(UB):
+            a(f"    st.shared.v4.u32 [%rd{30+u}], {{%pq{4*u}, %pq{4*u+1}, %pq{4*u+2}, %pq{4*u+3}}};")
+
+    def compute():
+        for kb in range(4):
+            for i in range(2):
+                base = i * 16 * SR + kb * 32
+                a(f"""    ld.shared.b32   %fa{4*i}, [%rd40+{base}];
+    ld.shared.b32   %fa{4*i+1}, [%rd40+{base + 8*SR}];
+    ld.shared.b32   %fa{4*i+2}, [%rd40+{base + 16}];
+    ld.shared.b32   %fa{4*i+3}, [%rd40+{base + 8*SR + 16}];
+    ld.shared.f32   %wsf{2*i}, [%rd42+{(i*16)*16 + kb*4}];
+    ld.shared.f32   %wsf{2*i+1}, [%rd42+{(i*16+8)*16 + kb*4}];""")
+            for j in range(4):
+                base = j * 8 * SR + kb * 32
+                a(f"""    ld.shared.b32   %fb{2*j}, [%rd41+{base}];
+    ld.shared.b32   %fb{2*j+1}, [%rd41+{base + 16}];
+    ld.shared.f32   %xsf{2*j}, [%rd43+{(j*8)*16 + kb*4}];
+    ld.shared.f32   %xsf{2*j+1}, [%rd43+{(j*8+1)*16 + kb*4}];""")
+            for i in range(2):
+                for j in range(4):
+                    a(f"    mma.sync.aligned.m16n8k32.row.col.s32.s8.s8.s32 {{%d0, %d1, %d2, %d3}}, "
+                      f"{{%fa{4*i}, %fa{4*i+1}, %fa{4*i+2}, %fa{4*i+3}}}, {{%fb{2*j}, %fb{2*j+1}}}, {{%r39, %r39, %r39, %r39}};")
+                    for e in range(4):
+                        ws = f"%wsf{2*i + (e >> 1)}"
+                        xs = f"%xsf{2*j + (e & 1)}"
+                        k = (i * 4 + j) * 4 + e
+                        a(f"""    cvt.rn.f32.s32  %f4, %d{e};
+    mul.f32         %f5, {ws}, {xs};
+    fma.rn.f32      %acc{k}, %f4, %f5, %acc{k};""")
+
+    a("    mov.u32         %r41, 0;")
+    loads("%r41")
+    a(f"""    shr.u32         %r42, %r11, 7;              // stages
+    mov.u32         %r43, 0;
+{name}_K:""")
+    stores_full(0)
+    a(f"""    bar.sync        0;
+    add.u32         %r44, %r43, 1;
+    setp.lt.u32     %p3, %r44, %r42;
+    @!%p3 bra       {name}_NOPF;""")
+    loads("%r44")
+    a(f"{name}_NOPF:")
+    compute()
+    a(f"""    bar.sync        0;
+    mov.u32         %r43, %r44;
+    @%p3 bra        {name}_K;
+    ld.param.u64    %rd9, [pOut];
+    ld.param.u32    %r18, [pAcc];
+    ld.param.u32    %r19, [pLdo];""")
+    for i in range(2):
+        for j in range(4):
+            for e in range(4):
+                k = (i * 4 + j) * 4 + e
+                lbl = f"{name}_S{k}"
+                a(f"""    add.u32         %r20, %r8, {i*16 + 8*(e >> 1)};
+    shl.b32         %r21, %r6, 5;
+    add.u32         %r20, %r20, %r21;
+    add.u32         %r20, %r20, %r4;
+    add.u32         %r22, %r9, {j*8 + (e & 1)};
+    shl.b32         %r23, %r7, 5;
+    add.u32         %r22, %r22, %r23;
+    shl.b32         %r23, %r5, 1;
+    add.u32         %r22, %r22, %r23;
+    setp.ge.u32     %p0, %r20, %r10;
+    @%p0 bra        {lbl};
+    setp.ge.u32     %p0, %r22, %r13;
+    @%p0 bra        {lbl};
+    mad.lo.u32      %r24, %r22, %r19, %r20;
+    mul.wide.u32    %rd10, %r24, 4;
+    add.u64         %rd10, %rd9, %rd10;
+    setp.eq.u32     %p0, %r18, 0;
+    @%p0 bra        {lbl}_W;
+    ld.global.f32   %f6, [%rd10];
+    add.f32         %acc{k}, %acc{k}, %f6;
+{lbl}_W:
+    st.global.f32   [%rd10], %acc{k};
+{lbl}:""")
+    a("    ret;\n}")
+    return "\n".join(t)
+
+def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
+    """Prefill matmul for weights whose scales are constant over each aligned 128-group of K
+    (PQ2_0 ternary). Default (g32=False, benchmarking only, lossy): activations with one scale
+    per 128, so each K stage of 128 is 4 mma chained in int32 and one fp32 scaling step.
+    Production uses g32 + fac (per-32 activations, below). Fragments via ldmatrix;
+    global loads of stage s+1 are register-prefetched under the mma work of stage s.
+    The int32 chain starts at the bits of 12582912.0f, so float(acc) is one exact sub.
+    CTA = 32*WM rows x 32*WN tokens, WM*WN warps (each 32 x 32).
+    grid = (ceil(N/(32*WN)), ceil(M/(32*WM))), block 32*WM*WN. K multiple of 128.
+    g32: per-32 weight and activation scales (any Q8-derived ternary model, the decode
+    quantizers): one int32 mma per 32-block and its fp32 scaling step, in K order, so the
+    result is bit-identical to matmul_t2q_mma."""
+    # fac (with g32): the weight scale is constant over the stage (128-grouped weights), so
+    # per 32-block only g = fma(float(idot), x_scale, g) and once per stage acc = fma(g, w, acc)
+    # glu: fused gate/up + silu_q. W = gate rows, up rows at W + M*stride; a CTA covers 16*WM
+    # hidden channels (WM = 2: one 32-block): m-tile 0 of each warp holds gate rows, m-tile 1 the
+    # up rows of the same channels, so each lane forms silu(g)*u itself; the result is quantized
+    # like silu_q (bit-identical) into out (int8, row stride M) and the last parameter (scales).
+    # grid = (ceil(N/(32*WN)), M/32), M % 32 == 0.
+    assert not glu or (WM == 2 and fac)
+    NS = 4 if g32 else 1  # scales per row / token per stage
+    NWS = 1 if fac else NS  # weight scales per row per stage
+    SR = 144
+    RM, TN, NT = 32 * WM, 32 * WN, 32 * WM * WN
+    UA, UB = max(1, 2 * RM // NT), TN * 8 // NT
+    PA = 2 * RM < NT
+    assert UB >= 1 and (2 * RM % NT == 0 or NT % (2 * RM) == 0) and TN * 8 % NT == 0 and RM <= NT and TN <= NT
+    lwm = WM.bit_length() - 1
+    lrm, ltn = RM.bit_length() - 1, TN.bit_length() - 1
+    t = []
+    a = t.append
+    a(f"""
+// ----------------------------------------------------------------------------
+// {name}(W, xq, xs, out, M, K, stride, acc, N, ldo) — int8 tensor-core prefill
+// matmul for 128-grouped weight and activation scales. {RM} rows x {TN} tokens per
+// CTA ({NT} threads). grid = (ceil(N/{TN}), ceil(M/{RM})), block {NT}. K % 128 == 0.
+// ----------------------------------------------------------------------------
+.visible .entry {name}(
+    .param .u64 pW, .param .u64 pXq, .param .u64 pXs, .param .u64 pOut,
+    .param .u32 pM, .param .u32 pK, .param .u32 pStride, .param .u32 pAcc,
+    .param .u32 pN, .param .u32 pLdo{", .param .u64 pOutS" if glu else ""})
+{{
+    .reg .pred  %p<6>;
+    .reg .b32   %r<48>;
+    .reg .b64   %rd<48>;
+    .reg .b32   %pw<{4*UA}>;
+    .reg .b32   %pq<{4*UB}>;
+    .reg .b16   %ph<{NS}>;
+    .reg .f32   %px<{NS}>;
+    .reg .b32   %s<16>;
+    .reg .b32   %fa<8>;
+    .reg .b32   %fb<8>;
+    .reg .b32   %ia<32>;
+    .reg .f32   %acc<32>;
+    .reg .f32   %gacc<32>;
+    .reg .f32   %wsf<4>;
+    .reg .f32   %xsf<8>;
+    .reg .f32   %f<8>;
+    .shared .align 16 .b8 sA[{RM*SR}];
+    .shared .align 16 .b8 sB[{TN*SR}];
+    .shared .align 16 .f32 sWs[{RM*NWS}];
+    .shared .align 16 .f32 sXs[{TN*NS}];{f"""
+    .shared .align 16 .f32 sAm[{2*TN}];""" if glu else ""}
+
+    mov.u32         %r1, %tid.x;
+    shr.u32         %r2, %r1, 5;                // warp
+    and.b32         %r3, %r1, 31;               // lane
+    shr.u32         %r4, %r3, 2;                // g
+    and.b32         %r5, %r3, 3;                // t
+    and.b32         %r6, %r2, {WM-1};            // wm
+    shr.u32         %r7, %r2, {lwm};             // wn
+    mov.u32         %r8, %ctaid.y;
+    shl.b32         %r8, %r8, {lrm - 1 if glu else lrm};            // row0 (glu: first hidden channel)
+    mov.u32         %r9, %ctaid.x;
+    shl.b32         %r9, %r9, {ltn};            // tok0
+    ld.param.u32    %r10, [pM];
+    ld.param.u32    %r11, [pK];
+    ld.param.u32    %r12, [pStride];
+    ld.param.u32    %r13, [pN];
+    ld.param.u64    %rd1, [pW];
+    ld.param.u64    %rd2, [pXq];
+    ld.param.u64    %rd3, [pXs];
+    mov.u64         %rd4, sA;
+    mov.u64         %rd5, sB;
+    mov.u64         %rd6, sWs;
+    mov.u64         %rd7, sXs;
+    sub.u32         %r16, %r10, 1;              // M-1
+    sub.u32         %r25, %r13, 1;              // N-1
+    setp.lt.u32     %p1, %r1, {RM};             // row-scale loader
+    setp.lt.u32     %p2, %r1, {TN};             // token-scale loader
+    setp.lt.u32     %p4, %r1, {2*RM};           // code loader""")
+    def grow(dst, rho):
+        """global weight row of smem row rho (register) -> dst; glu: rho = 32wm + 16i + rr"""
+        if glu:
+            a(f"""    shr.u32         %r46, {rho}, 5;
+    shl.b32         %r46, %r46, 4;
+    and.b32         %r45, {rho}, 15;
+    add.u32         %r46, %r46, %r45;
+    add.u32         %r46, %r46, %r8;            // channel
+    shr.u32         %r45, {rho}, 4;
+    and.b32         %r45, %r45, 1;              // 0 gate, 1 up
+    mad.lo.u32      {dst}, %r45, %r10, %r46;""")
+        else:
+            a(f"""    add.u32         {dst}, %r8, {rho};
+    min.u32         {dst}, {dst}, %r16;""")
+
+    for u in range(UA):
+        a(f"""    add.u32         %r14, %r1, {u*NT};
+    shr.u32         %r15, %r14, 1;""")
+        grow("%r17", "%r15")
+        a(f"""
+    mul.wide.u32    %rd8, %r17, %r12;
+    add.u64         %rd8, %rd1, %rd8;
+    and.b32         %r18, %r14, 1;
+    shl.b32         %r19, %r18, 4;
+    cvt.u64.u32     %rd9, %r19;
+    add.u64         %rd{10+u}, %rd8, %rd9;      // codes src {u} (+ stage*32)
+    mul.lo.u32      %r20, %r15, {SR};
+    shl.b32         %r19, %r18, 6;
+    add.u32         %r20, %r20, %r19;
+    cvt.u64.u32     %rd9, %r20;
+    add.u64         %rd{14+u}, %rd4, %rd9;      // sA dst {u}""")
+    a(f"""    min.u32         %r21, %r1, {RM-1};""")
+    grow("%r22", "%r21")
+    a(f"""    mul.wide.u32    %rd18, %r22, %r12;
+    add.u64         %rd18, %rd1, %rd18;
+    shr.u32         %r23, %r11, 2;
+    cvt.u64.u32     %rd9, %r23;
+    add.u64         %rd18, %rd18, %rd9;         // row scales src (+ stage*8)
+    mul.wide.u32    %rd19, %r21, {4*NWS};
+    add.u64         %rd19, %rd6, %rd19;         // sWs[row]
+    min.u32         %r21, %r1, {TN-1};
+    add.u32         %r24, %r9, %r21;
+    min.u32         %r24, %r24, %r25;
+    shr.u32         %r26, %r11, 3;
+    mul.wide.u32    %rd20, %r24, %r26;
+    add.u64         %rd20, %rd3, %rd20;         // token scales src (+ stage*16)
+    mul.wide.u32    %rd21, %r21, {4 if fac else 4*NS};
+    add.u64         %rd21, %rd7, %rd21;         // sXs[tok] (fac: sXs[kb][tok])""")
+    for u in range(UB):
+        a(f"""    add.u32         %r27, %r1, {u*NT};
+    shr.u32         %r28, %r27, 3;
+    and.b32         %r29, %r27, 7;
+    add.u32         %r30, %r9, %r28;
+    min.u32         %r30, %r30, %r25;
+    mul.wide.u32    %rd17, %r30, %r11;
+    add.u64         %rd17, %rd2, %rd17;
+    shl.b32         %r31, %r29, 4;
+    cvt.u64.u32     %rd9, %r31;
+    add.u64         %rd{22+u}, %rd17, %rd9;     // xq src {u} (+ stage*128)
+    mul.lo.u32      %r32, %r28, {SR};
+    add.u32         %r32, %r32, %r31;
+    cvt.u64.u32     %rd9, %r32;
+    add.u64         %rd{30+u}, %rd5, %rd9;      // sB dst {u}""")
+    a(f"""    // ldmatrix lane addresses. A (x4 = a0..a3 of a 16x32 tile): row (l&7)+((l>>3)&1)*8,
+    // byte (l>>4)*16. B (x4 = b0,b1 of n-tiles j, j+1): token (l&7)+(l>>4)*8, byte ((l>>3)&1)*16
+    and.b32         %r33, %r3, 7;
+    shr.u32         %r34, %r3, 3;
+    and.b32         %r34, %r34, 1;
+    shr.u32         %r35, %r3, 4;
+    shl.b32         %r36, %r34, 3;
+    add.u32         %r36, %r36, %r33;           // A row in tile
+    shl.b32         %r37, %r6, 5;
+    add.u32         %r36, %r36, %r37;
+    mul.lo.u32      %r36, %r36, {SR};
+    shl.b32         %r37, %r35, 4;
+    add.u32         %r36, %r36, %r37;
+    cvt.u64.u32     %rd40, %r36;
+    add.u64         %rd40, %rd4, %rd40;         // A ldmatrix base
+    shl.b32         %r36, %r35, 3;
+    add.u32         %r36, %r36, %r33;           // B token in tile
+    shl.b32         %r37, %r7, 5;
+    add.u32         %r36, %r36, %r37;
+    mul.lo.u32      %r36, %r36, {SR};
+    shl.b32         %r37, %r34, 4;
+    add.u32         %r36, %r36, %r37;
+    cvt.u64.u32     %rd41, %r36;
+    add.u64         %rd41, %rd5, %rd41;         // B ldmatrix base
+    shl.b32         %r36, %r6, 5;
+    add.u32         %r36, %r36, %r4;
+    mul.wide.u32    %rd42, %r36, {4*NWS};
+    add.u64         %rd42, %rd6, %rd42;         // sWs[row g of wm]
+    shl.b32         %r37, %r7, 5;
+    shl.b32         %r38, %r5, 1;
+    add.u32         %r37, %r37, %r38;
+    mul.wide.u32    %rd43, %r37, {4 if fac else 4*NS};
+    add.u64         %rd43, %rd7, %rd43;         // sXs[col 2t of wn]
+    mov.u32         %r39, 0x4B400000;           // int chain start = bits of 12582912.0f""")
+    for k in range(32):
+        a(f"    mov.f32         %acc{k}, 0f00000000;")
+
+    def loads(sr):
+        a(f"""    shl.b32         %r40, {sr}, 5;
+    cvt.u64.u32     %rd9, %r40;""")
+        for u in range(UA):
+            a(f"""    add.u64         %rd44, %rd{10+u}, %rd9;
+    {"@%p4 " if PA else ""}ld.global.nc.v4.u32 {{%pw{4*u}, %pw{4*u+1}, %pw{4*u+2}, %pw{4*u+3}}}, [%rd44];""")
+        a(f"""    shl.b32         %r40, {sr}, 3;
+    cvt.u64.u32     %rd9, %r40;
+    add.u64         %rd44, %rd18, %rd9;
+    {"@%p1 ld.global.nc.v4.b16 {%ph0, %ph1, %ph2, %ph3}" if g32 else "@%p1 ld.global.nc.b16 %ph0"}, [%rd44];
+    shl.b32         %r40, {sr}, 4;
+    cvt.u64.u32     %rd9, %r40;
+    add.u64         %rd44, %rd20, %rd9;
+    {"@%p2 ld.global.v4.f32 {%px0, %px1, %px2, %px3}" if g32 else "@%p2 ld.global.f32 %px0"}, [%rd44];
+    shl.b32         %r40, {sr}, 7;
+    cvt.u64.u32     %rd9, %r40;""")
+        for u in range(UB):
+            a(f"""    add.u64         %rd44, %rd{22+u}, %rd9;
+    ld.global.v4.u32 {{%pq{4*u}, %pq{4*u+1}, %pq{4*u+2}, %pq{4*u+3}}}, [%rd44];""")
+
+    def stores():
+        if PA:
+            a(f"    @!%p4 bra       {name}_NA;")
+        for u in range(UA):
+            if "nodec" in abl:  # benchmarking only
+                a(f"    st.shared.v4.b32 [%rd{14+u}], {{%pw{4*u}, %pw{4*u+1}, %pw{4*u+2}, %pw{4*u+3}}};")
+                continue
+            for q in range(4):
+                for m in range(4):
+                    sreg = f"%s{4*q+m}"
+                    if m == 0:
+                        a(f"    and.b32         {sreg}, %pw{4*u+q}, 0x03030303;")
+                    else:
+                        a(f"    shr.b32         {sreg}, %pw{4*u+q}, {2*m};\n    and.b32         {sreg}, {sreg}, 0x03030303;")
+                    a(f"    add.u32         {sreg}, {sreg}, 0x7F7F7F7F;\n    xor.b32         {sreg}, {sreg}, 0x80808080;")
+                a(f"    st.shared.v4.b32 [%rd{14+u}+{16*q}], {{%s{4*q}, %s{4*q+1}, %s{4*q+2}, %s{4*q+3}}};")
+        if PA:
+            a(f"{name}_NA:")
+        a(f"    @!%p1 bra       {name}_NW;")
+        for q in range(NS):
+            a(f"""    cvt.f32.f16     %f{q}, %ph{q};
+    mul.f32         %f{q}, %f{q}, 0f42FE0000;""")
+        if g32 and not fac:
+            a(f"""    st.shared.v4.f32 [%rd19], {{%f0, %f1, %f2, %f3}};
+{name}_NW:
+    @%p2 st.shared.v4.f32 [%rd21], {{%px0, %px1, %px2, %px3}};""")
+        elif g32:
+            a(f"""    st.shared.f32   [%rd19], %f0;
+{name}_NW:""" + "".join(f"""
+    @%p2 st.shared.f32 [%rd21+{q*TN*4}], %px{q};""" for q in range(4)))
+        else:
+            a(f"""    st.shared.f32   [%rd19], %f0;
+{name}_NW:
+    @%p2 st.shared.f32 [%rd21], %px0;""")
+        for u in range(UB):
+            a(f"    st.shared.v4.u32 [%rd{30+u}], {{%pq{4*u}, %pq{4*u+1}, %pq{4*u+2}, %pq{4*u+3}}};")
+
+    def epilogue_fac(kb):
+        for j in range(4):
+            a(f"    ld.shared.v2.f32 {{%xsf{2*j}, %xsf{2*j+1}}}, [%rd43+{kb*TN*4 + (j*8)*4}];")
+        for i in range(2):
+            for j in range(4):
+                for e in range(4):
+                    k = (i * 4 + j) * 4 + e
+                    xs = f"%xsf{2*j + (e & 1)}"
+                    a(f"""    mov.b32         %f4, %ia{k};
+    sub.f32         %f4, %f4, 0f4B400000;""")
+                    if kb == 0:
+                        a(f"    mul.f32         %gacc{k}, %f4, {xs};")
+                    else:
+                        a(f"    fma.rn.f32      %gacc{k}, %f4, {xs}, %gacc{k};")
+        if kb == 3:
+            for i in range(2):
+                a(f"""    ld.shared.f32   %wsf{2*i}, [%rd42+{(i*16)*4}];
+    ld.shared.f32   %wsf{2*i+1}, [%rd42+{(i*16+8)*4}];""")
+            for i in range(2):
+                for j in range(4):
+                    for e in range(4):
+                        k = (i * 4 + j) * 4 + e
+                        a(f"    fma.rn.f32      %acc{k}, %gacc{k}, %wsf{2*i + (e >> 1)}, %acc{k};")
+
+    def epilogue(kb):
+        """acc += float(int chain) * w_scale * x_scale for scale slot kb"""
+        if fac:
+            return epilogue_fac(kb)
+        for i in range(2):
+            a(f"""    ld.shared.f32   %wsf{2*i}, [%rd42+{(i*16)*4*NS + kb*4}];
+    ld.shared.f32   %wsf{2*i+1}, [%rd42+{(i*16+8)*4*NS + kb*4}];""")
+        for j in range(4):
+            if g32:
+                a(f"""    ld.shared.f32   %xsf{2*j}, [%rd43+{(j*8)*4*NS + kb*4}];
+    ld.shared.f32   %xsf{2*j+1}, [%rd43+{(j*8+1)*4*NS + kb*4}];""")
+            else:
+                a(f"    ld.shared.v2.f32 {{%xsf{2*j}, %xsf{2*j+1}}}, [%rd43+{(j*8)*4}];")
+        for i in range(2):
+            for j in range(4):
+                for e in range(4):
+                    k = (i * 4 + j) * 4 + e
+                    if "noepi" in abl:
+                        a(f"    add.s32         %ia{k}, %ia{k}, 0;")  # keep the chain live
+                        continue
+                    a(f"""    mov.b32         %f4, %ia{k};
+    sub.f32         %f4, %f4, 0f4B400000;
+    mul.f32         %f5, %wsf{2*i + (e >> 1)}, %xsf{2*j + (e & 1)};
+    fma.rn.f32      %acc{k}, %f4, %f5, %acc{k};""")
+
+    def compute():
+        if True:
+          boff, pl = 0, 0
+          for kb in range(4):
+              for i in range(2):
+                  a(f"    ldmatrix.sync.aligned.m8n8.x4.shared.b16 {{%fa{4*i}, %fa{4*i+1}, %fa{4*i+2}, %fa{4*i+3}}}, [%rd40+{i*16*SR + kb*32}];")
+              for jj in range(2):
+                  a(f"    ldmatrix.sync.aligned.m8n8.x4.shared.b16 {{%fb{4*jj}, %fb{4*jj+1}, %fb{4*jj+2}, %fb{4*jj+3}}}, [%rd41+{boff + jj*16*SR + kb*32}];")
+              for i in range(2):
+                  for j in range(4):
+                      k0 = (i * 4 + j) * 4
+                      d = f"{{%ia{k0}, %ia{k0+1}, %ia{k0+2}, %ia{k0+3}}}"
+                      c = "{%r39, %r39, %r39, %r39}" if ((kb == 0 and pl == 0) or g32) else d
+                      a(f"    mma.sync.aligned.m16n8k32.row.col.s32.s8.s8.s32 {d}, "
+                        f"{{%fa{4*i}, %fa{4*i+1}, %fa{4*i+2}, %fa{4*i+3}}}, {{%fb{2*j}, %fb{2*j+1}}}, {c};")
+              if g32:
+                  epilogue(kb)
+        if not g32:
+            epilogue(0)
+
+    a("    mov.u32         %r41, 0;")
+    loads("%r41")
+    a(f"""    shr.u32         %r42, %r11, 7;              // stages
+    mov.u32         %r43, 0;
+{name}_K:""")
+    stores()
+    a(f"""    bar.sync        0;
+    add.u32         %r44, %r43, 1;
+    setp.lt.u32     %p3, %r44, %r42;
+    @!%p3 bra       {name}_NOPF;""")
+    loads("%r44")
+    a(f"{name}_NOPF:")
+    compute()
+    a(f"""    bar.sync        0;
+    mov.u32         %r43, %r44;
+    @%p3 bra        {name}_K;""")
+    if glu:
+        a(f"""    ld.param.u64    %rd9, [pOut];
+    ld.param.u64    %rd10, [pOutS];
+    mov.u64         %rd11, sAm;""")
+        # h = silu(gate) * up (silu_q formula), into the gate accumulators
+        for j in range(4):
+            for e in range(4):
+                kg, ku = j * 4 + e, 16 + j * 4 + e
+                a(f"""    mul.f32         %f0, %acc{kg}, 0fBFB8AA3B;
+    ex2.approx.ftz.f32 %f0, %f0;
+    add.f32         %f0, %f0, 0f3F800000;
+    div.rn.f32      %f1, %acc{kg}, %f0;
+    mul.f32         %acc{kg}, %f1, %acc{ku};""")
+        # per token: amax over this warp's 16 channels (rows g, g+8 x lanes g), then over both warps
+        for j in range(4):
+            for c in range(2):
+                a(f"""    abs.f32         %f2, %acc{j*4 + c};
+    abs.f32         %f3, %acc{j*4 + 2 + c};
+    max.f32         %f2, %f2, %f3;
+    shfl.sync.bfly.b32 %f3, %f2, 4, 31, -1;
+    max.f32         %f2, %f2, %f3;
+    shfl.sync.bfly.b32 %f3, %f2, 8, 31, -1;
+    max.f32         %f2, %f2, %f3;
+    shfl.sync.bfly.b32 %f3, %f2, 16, 31, -1;
+    max.f32         %acc{16 + j*4 + c}, %f2, %f3;     // (the up values are consumed)""")
+        a(f"""    shl.b32         %r20, %r7, 5;
+    shl.b32         %r21, %r5, 1;
+    add.u32         %r20, %r20, %r21;           // token-in-tile base 32wn + 2t
+    setp.eq.u32     %p0, %r4, 0;""")
+        for j in range(4):
+            for c in range(2):
+                a(f"""    add.u32         %r21, %r20, {8*j + c};
+    mad.lo.u32      %r22, %r6, {TN}, %r21;
+    mul.wide.u32    %rd12, %r22, 4;
+    add.u64         %rd12, %rd11, %rd12;
+    @%p0 st.shared.f32 [%rd12], %acc{16 + j*4 + c};""")
+        a("    bar.sync        0;")
+        a(f"""    xor.b32         %r23, %r6, 1;               // the other warp of the channel block""")
+        for j in range(4):
+            for c in range(2):
+                k = 16 + j * 4 + c
+                a(f"""    add.u32         %r21, %r20, {8*j + c};
+    mad.lo.u32      %r22, %r23, {TN}, %r21;
+    mul.wide.u32    %rd12, %r22, 4;
+    add.u64         %rd12, %rd11, %rd12;
+    ld.shared.f32   %f2, [%rd12];
+    max.f32         %acc{k}, %acc{k}, %f2;      // block amax of the token""")
+        for j in range(4):
+            for c in range(2):
+                k = 16 + j * 4 + c
+                lbl = f"{name}_G{j}{c}"
+                a(f"""    add.u32         %r24, %r9, %r20;
+    add.u32         %r24, %r24, {8*j + c};      // token
+    setp.ge.u32     %p1, %r24, %r13;
+    @%p1 bra        {lbl};
+    mul.f32         %f6, %acc{k}, 0f3C010204;   // scale = amax * (1/127)
+    mov.f32         %f7, 0f00000000;
+    setp.gt.f32     %p2, %acc{k}, 0f00000000;
+    @%p2 div.rn.f32 %f7, 0f42FE0000, %acc{k};   // inv
+    mad.lo.u32      %r25, %r24, %r10, %r8;      // token * M + first channel of the block
+    setp.eq.and.u32 %p3, %r6, 0, %p0;
+    shr.u32         %r26, %r25, 5;
+    mul.wide.u32    %rd13, %r26, 4;
+    add.u64         %rd13, %rd10, %rd13;
+    @%p3 st.global.f32 [%rd13], %f6;
+    cvt.u64.u32     %rd14, %r25;
+    add.u64         %rd14, %rd9, %rd14;""")
+                for h in range(2):  # rows g (h=0) and g+8 (h=1): channel-in-block 16wm + g + 8h
+                    a(f"""    mul.f32         %f5, %acc{j*4 + 2*h + c}, %f7;
+    cvt.rni.s32.f32 %r27, %f5;
+    max.s32         %r27, %r27, -127;
+    min.s32         %r27, %r27, 127;
+    shl.b32         %r28, %r6, 4;
+    add.u32         %r28, %r28, %r4;
+    add.u32         %r28, %r28, {8*h};          // jj
+    shr.u32         %r29, %r28, 4;
+    shl.b32         %r29, %r29, 4;
+    and.b32         %r30, %r28, 3;
+    shl.b32         %r30, %r30, 2;
+    add.u32         %r29, %r29, %r30;
+    and.b32         %r30, %r28, 15;
+    shr.u32         %r30, %r30, 2;
+    add.u32         %r29, %r29, %r30;
+    cvt.u64.u32     %rd15, %r29;
+    add.u64         %rd15, %rd14, %rd15;
+    st.global.s8    [%rd15], %r27;""")
+                a(f"{lbl}:")
+    else:
+        a(f"""    ld.param.u64    %rd9, [pOut];
+    ld.param.u32    %r18, [pAcc];
+    ld.param.u32    %r19, [pLdo];""")
+        if "noepi" in abl:
+            for k in range(32):
+                a(f"    cvt.rn.f32.s32  %acc{k}, %ia{k};")
+        for i in range(2):
+            for j in range(4):
+                for e in range(4):
+                    k = (i * 4 + j) * 4 + e
+                    lbl = f"{name}_S{k}"
+                    a(f"""    add.u32         %r20, %r8, {i*16 + 8*(e >> 1)};
+        shl.b32         %r21, %r6, 5;
+        add.u32         %r20, %r20, %r21;
+        add.u32         %r20, %r20, %r4;
+        add.u32         %r22, %r9, {j*8 + (e & 1)};
+        shl.b32         %r23, %r7, 5;
+        add.u32         %r22, %r22, %r23;
+        shl.b32         %r23, %r5, 1;
+        add.u32         %r22, %r22, %r23;
+        setp.ge.u32     %p0, %r20, %r10;
+        @%p0 bra        {lbl};
+        setp.ge.u32     %p0, %r22, %r13;
+        @%p0 bra        {lbl};
+        mad.lo.u32      %r24, %r22, %r19, %r20;
+        mul.wide.u32    %rd10, %r24, 4;
+        add.u64         %rd10, %rd9, %rd10;
+        setp.eq.u32     %p0, %r18, 0;
+        @%p0 bra        {lbl}_W;
+        ld.global.f32   %f6, [%rd10];
+        add.f32         %acc{k}, %acc{k}, %f6;
+    {lbl}_W:
+        st.global.f32   [%rd10], %acc{k};
+    {lbl}:""")
+    a("    ret;\n}")
+    return "\n".join(t)
 
 
 def attn_prefill(name, kv8=False):
@@ -1809,6 +2579,437 @@ KV_QUANT8 = r"""
 }
 """
 
+def attn_prefill_tc(name, kv8=False, quant=False):
+    """Causal flash attention for a prefill batch on FP16 tensor cores (FlashAttention-2 style).
+    CTA = one kv head x 64 query rows (row r = token tile0 + r/gqa, head kvh*gqa + r%gqa),
+    4 warps x 16 rows. Q (pre-scaled by scale*log2e) is held as f16 A fragments; per tile of
+    64 keys, K and V rows of the f32 cache are converted to f16 in shared memory; S = Q K^T
+    and O += P V use mma.m16n8k16 with f32 accumulation, P stays in registers (the S
+    accumulator layout is the A fragment layout). Online softmax in f32 (exp2 domain).
+    grid = (ceil(N / (64/gqa)), nkv), block 128. Same interface as attn_prefill; gqa | 64.
+    kv8: int8 cache rows + one f32 scale per row (like attn_prefill8). The int8 values go to
+    f16 exactly (prmt into 0x64xx, minus 1152); the K scale multiplies S per key column, the
+    V scale multiplies P per key before the PV mma (the row sums l use the unscaled P).
+    quant: instead of f32 rows, write them quantized like quant_q (interleaved int8 + one
+    scale per 32, bit-identical): pOut is xq, the last parameter xs."""
+    SR = 272  # smem row stride (bytes): 128 f16 + 16 B pad -> conflict-free ldmatrix
+    t = []
+    a = t.append
+    a(f"""
+// ----------------------------------------------------------------------------
+// {name}(qkv, kc, vc, out, state, max_seq, gqa, scale, N, nh): like attn_prefill,
+// on f16 tensor cores. grid = (ceil(N / (64/gqa)), nkv), block 128.
+// ----------------------------------------------------------------------------
+.visible .entry {name}(
+    .param .u64 pQKV, .param .u64 pKC, .param .u64 pVC, .param .u64 pOut, .param .u64 pState,
+    .param .u32 pMaxSeq, .param .u32 pGqa, .param .f32 pScale, .param .u32 pN, .param .u32 pNh{", .param .u64 pKS, .param .u64 pVS" if kv8 else ""}{", .param .u64 pXs" if quant else ""})
+{{
+    .reg .pred  %p<4>;
+    .reg .b32   %r<64>;
+    .reg .b64   %rd<32>;
+    .reg .b32   %qa<32>;
+    .reg .f32   %s<32>;
+    .reg .f32   %o<64>;
+    .reg .b32   %pa<4>;
+    .reg .b32   %b<4>;
+    .reg .f32   %f<16>;
+    .shared .align 16 .b8 sK[{64*SR}];
+    .shared .align 16 .b8 sV[{64*SR}];{"""
+    .shared .align 16 .f32 sKs[64];
+    .shared .align 16 .f32 sVs[64];
+    .reg .b32   %w<8>;
+    .reg .b32   %hb;
+    .reg .f32   %ksc<2>;""" if kv8 else ""}
+
+    mov.u32         %r1, %tid.x;
+    shr.u32         %r2, %r1, 5;                // warp
+    and.b32         %r3, %r1, 31;               // lane
+    shr.u32         %r4, %r3, 2;                // g
+    and.b32         %r5, %r3, 3;                // t
+    mov.u32         %r6, %ctaid.y;              // kvh
+    ld.param.u32    %r7, [pGqa];
+    mov.u32         %r8, 64;
+    div.u32         %r8, %r8, %r7;              // TQ tokens per tile
+    mov.u32         %r9, %ctaid.x;
+    mul.lo.u32      %r9, %r9, %r8;              // tile0 (token)
+    ld.param.u32    %r10, [pN];
+    sub.u32         %r11, %r10, 1;              // N-1
+    ld.param.u32    %r12, [pNh];
+    mov.u32         %r13, %nctaid.y;            // nkv
+    shl.b32         %r14, %r13, 1;
+    add.u32         %r14, %r14, %r12;
+    shl.b32         %r14, %r14, 7;              // mqkv floats
+    ld.param.u32    %r15, [pMaxSeq];
+    ld.param.u64    %rd1, [pQKV];
+    ld.param.u64    %rd2, [pKC];
+    ld.param.u64    %rd3, [pVC];
+    ld.param.u64    %rd4, [pState];
+    ld.param.f32    %f0, [pScale];
+    mul.f32         %f0, %f0, 0f3FB8AA3B;       // scale * log2(e), folded into Q
+    mov.u64         %rd5, sK;
+    mov.u64         %rd6, sV;
+    mul.wide.u32    %rd7, %r6, %r15;
+    shl.b64         %rd7, %rd7, {7 if kv8 else 9};              // kv head base: * row bytes
+    add.u64         %rd8, %rd2, %rd7;           // K head base
+    add.u64         %rd9, %rd3, %rd7;           // V head base{"""
+    mul.wide.u32    %rd7, %r6, %r15;
+    shl.b64         %rd7, %rd7, 2;
+    ld.param.u64    %rd25, [pKS];
+    add.u64         %rd25, %rd25, %rd7;         // K scales of this kv head
+    ld.param.u64    %rd26, [pVS];
+    add.u64         %rd26, %rd26, %rd7;         // V scales
+    mov.u64         %rd27, sKs;
+    mov.u64         %rd28, sVs;
+    mov.b32         %hb, 0x64806480;            // f16x2 {1152, 1152}""" if kv8 else ""}
+    // pos_max (last row of the tile) -> number of 64-key tiles
+    add.u32         %r16, %r9, %r8;
+    sub.u32         %r16, %r16, 1;
+    min.u32         %r16, %r16, %r11;
+    mul.wide.u32    %rd10, %r16, 8;
+    add.u64         %rd10, %rd4, %rd10;
+    ld.global.u32   %r17, [%rd10+4];            // pos_max
+    shr.u32         %r18, %r17, 6;
+    add.u32         %r18, %r18, 1;              // key tiles
+    // this lane's rows: R0 = 16w + g, R1 = R0 + 8 -> token, head, pos; warp's first row pos""")
+    for i in range(2):
+        a(f"""    shl.b32         %r19, %r2, 4;
+    add.u32         %r19, %r19, %r4;
+    add.u32         %r19, %r19, {8*i};          // row
+    div.u32         %r20, %r19, %r7;
+    mul.lo.u32      %r21, %r20, %r7;
+    sub.u32         %r21, %r19, %r21;           // row % gqa
+    mad.lo.u32      %r{22+i}, %r6, %r7, %r21;   // q head of row {i}
+    add.u32         %r{24+i}, %r9, %r20;        // token of row {i} (unclamped)
+    min.u32         %r21, %r{24+i}, %r11;
+    mul.wide.u32    %rd10, %r21, 8;
+    add.u64         %rd10, %rd4, %rd10;
+    ld.global.u32   %r{26+i}, [%rd10+4];        // pos of row {i}""")
+    a(f"""    shl.b32         %r19, %r2, 4;
+    div.u32         %r20, %r19, %r7;
+    add.u32         %r20, %r20, %r9;
+    min.u32         %r20, %r20, %r11;
+    mul.wide.u32    %rd10, %r20, 8;
+    add.u64         %rd10, %rd4, %rd10;
+    ld.global.u32   %r28, [%rd10+4];            // pos of the warp's first row (uniform)
+    // ---- Q tile (64 rows x 128) -> f16 (scaled) in sK, then A fragments""")
+    for u in range(16):
+        a(f"""    add.u32         %r29, %r1, {128*u};
+    shr.u32         %r30, %r29, 5;              // row
+    and.b32         %r31, %r29, 31;             // float4 column
+    div.u32         %r32, %r30, %r7;
+    mul.lo.u32      %r33, %r32, %r7;
+    sub.u32         %r33, %r30, %r33;
+    mad.lo.u32      %r33, %r6, %r7, %r33;       // head
+    add.u32         %r32, %r32, %r9;
+    min.u32         %r32, %r32, %r11;           // token (clamped)
+    mul.lo.u32      %r34, %r32, %r14;
+    shl.b32         %r35, %r33, 7;
+    add.u32         %r34, %r34, %r35;
+    shl.b32         %r35, %r31, 2;
+    add.u32         %r34, %r34, %r35;
+    mul.wide.u32    %rd11, %r34, 4;
+    add.u64         %rd11, %rd1, %rd11;
+    ld.global.v4.f32 {{%f1, %f2, %f3, %f4}}, [%rd11];
+    mul.f32         %f1, %f1, %f0;
+    mul.f32         %f2, %f2, %f0;
+    mul.f32         %f3, %f3, %f0;
+    mul.f32         %f4, %f4, %f0;
+    cvt.rn.f16x2.f32 %r36, %f2, %f1;
+    cvt.rn.f16x2.f32 %r37, %f4, %f3;
+    mul.lo.u32      %r38, %r30, {SR};
+    shl.b32         %r39, %r31, 3;
+    add.u32         %r38, %r38, %r39;
+    cvt.u64.u32     %rd12, %r38;
+    add.u64         %rd12, %rd5, %rd12;
+    st.shared.v2.b32 [%rd12], {{%r36, %r37}};""")
+    a(f"""    bar.sync        0;
+    // A ldmatrix lane address: row 16w + (l&7) + ((l>>3)&1)*8, col ((l>>4)*8) halves
+    and.b32         %r40, %r3, 7;
+    shr.u32         %r41, %r3, 3;
+    and.b32         %r41, %r41, 1;
+    shr.u32         %r42, %r3, 4;
+    shl.b32         %r43, %r41, 3;
+    add.u32         %r43, %r43, %r40;
+    shl.b32         %r44, %r2, 4;
+    add.u32         %r43, %r43, %r44;
+    mul.lo.u32      %r43, %r43, {SR};
+    shl.b32         %r44, %r42, 4;
+    add.u32         %r43, %r43, %r44;
+    cvt.u64.u32     %rd13, %r43;
+    add.u64         %rd13, %rd5, %rd13;""")
+    for kk in range(8):
+        a(f"    ldmatrix.sync.aligned.m8n8.x4.shared.b16 {{%qa{4*kk}, %qa{4*kk+1}, %qa{4*kk+2}, %qa{4*kk+3}}}, [%rd13+{kk*32}];")
+    a(f"""    // K (non-trans) lane address: key (l&7) + (l>>4)*8, col ((l>>3)&1)*8 halves
+    shl.b32         %r45, %r42, 3;
+    add.u32         %r45, %r45, %r40;
+    mul.lo.u32      %r45, %r45, {SR};
+    shl.b32         %r46, %r41, 4;
+    add.u32         %r45, %r45, %r46;
+    cvt.u64.u32     %rd14, %r45;
+    add.u64         %rd14, %rd5, %rd14;
+    // V (trans) lane address: key (l&7) + ((l>>3)&1)*8, col (l>>4)*8 halves
+    shl.b32         %r45, %r41, 3;
+    add.u32         %r45, %r45, %r40;
+    mul.lo.u32      %r45, %r45, {SR};
+    shl.b32         %r46, %r42, 4;
+    add.u32         %r45, %r45, %r46;
+    cvt.u64.u32     %rd15, %r45;
+    add.u64         %rd15, %rd6, %rd15;
+    mov.f32         %f8, 0fFF800000;            // m (row g)
+    mov.f32         %f9, 0fFF800000;            // m (row g+8)
+    mov.f32         %f10, 0f00000000;           // l partial (row g)
+    mov.f32         %f11, 0f00000000;           // l partial (row g+8)""")
+    for k in range(64):
+        a(f"    mov.f32         %o{k}, 0f00000000;")
+    a(f"""    mov.u32         %r47, 0;                    // key tile
+{name}_T:
+    setp.ge.u32     %p0, %r47, %r18;
+    @%p0 bra        {name}_TEND;
+    bar.sync        0;                          // Q fragments / previous tile done with smem
+    shl.b32         %r48, %r47, 6;              // key0""")
+    # K/V tile load: 64 keys x 32 float4 each; zero rows beyond pos_max
+    if kv8:
+        # 64 keys x 8 chunks of 16 int8 per K and V; scales of the tile's keys
+        a(f"""    and.b32         %r29, %r1, 63;
+    add.u32         %r32, %r48, %r29;
+    setp.gt.u32     %p1, %r32, %r17;
+    min.u32         %r32, %r32, %r17;
+    mul.wide.u32    %rd16, %r32, 4;
+    setp.lt.u32     %p2, %r1, 64;
+    selp.b64        %rd17, %rd25, %rd26, %p2;
+    add.u64         %rd17, %rd17, %rd16;
+    ld.global.f32   %f1, [%rd17];
+    @%p1 mov.f32    %f1, 0f00000000;
+    selp.b64        %rd18, %rd27, %rd28, %p2;
+    mul.wide.u32    %rd16, %r29, 4;
+    add.u64         %rd18, %rd18, %rd16;
+    st.shared.f32   [%rd18], %f1;""")
+        for u in range(4):
+            a(f"""    add.u32         %r29, %r1, {128*u};
+    shr.u32         %r30, %r29, 3;              // key in tile
+    and.b32         %r31, %r29, 7;              // 16-byte chunk
+    add.u32         %r32, %r48, %r30;
+    setp.gt.u32     %p1, %r32, %r17;
+    min.u32         %r32, %r32, %r17;
+    shl.b32         %r33, %r32, 7;
+    shl.b32         %r34, %r31, 4;
+    add.u32         %r33, %r33, %r34;
+    cvt.u64.u32     %rd16, %r33;
+    add.u64         %rd18, %rd8, %rd16;
+    add.u64         %rd19, %rd9, %rd16;
+    ld.global.v4.u32 {{%w0, %w1, %w2, %w3}}, [%rd18];
+    ld.global.v4.u32 {{%w4, %w5, %w6, %w7}}, [%rd19];
+    mul.lo.u32      %r34, %r30, {SR};
+    shl.b32         %r35, %r31, 5;
+    add.u32         %r34, %r34, %r35;
+    cvt.u64.u32     %rd20, %r34;
+    add.u64         %rd21, %rd5, %rd20;
+    add.u64         %rd22, %rd6, %rd20;""")
+            for w in range(8):
+                a(f"""    xor.b32         %w{w}, %w{w}, 0x80808080;
+    prmt.b32        %r36, %w{w}, 0x64646464, 0x4140;
+    prmt.b32        %r37, %w{w}, 0x64646464, 0x4342;
+    sub.f16x2       %r36, %r36, %hb;            // (1024 + 128 + q) - 1152 = q, exact
+    sub.f16x2       %r37, %r37, %hb;""")
+                if w >= 4:
+                    a("    @%p1 mov.b32    %r36, 0;\n    @%p1 mov.b32    %r37, 0;")
+                dst = "%rd21" if w < 4 else "%rd22"
+                a(f"    st.shared.v2.b32 [{dst}+{(w % 4) * 8}], {{%r36, %r37}};")
+    else:
+        for u in range(16):
+            a(f"""    add.u32         %r29, %r1, {128*u};
+        shr.u32         %r30, %r29, 5;              // key in tile
+        and.b32         %r31, %r29, 31;             // float4 column
+        add.u32         %r32, %r48, %r30;           // key position
+        setp.gt.u32     %p1, %r32, %r17;
+        min.u32         %r32, %r32, %r17;
+        mul.wide.u32    %rd16, %r32, 512;
+        shl.b32         %r33, %r31, 4;
+        cvt.u64.u32     %rd17, %r33;
+        add.u64         %rd16, %rd16, %rd17;
+        add.u64         %rd18, %rd8, %rd16;
+        add.u64         %rd19, %rd9, %rd16;
+        ld.global.v4.f32 {{%f1, %f2, %f3, %f4}}, [%rd18];
+        ld.global.v4.f32 {{%f12, %f13, %f14, %f15}}, [%rd19];
+        cvt.rn.f16x2.f32 %r36, %f2, %f1;
+        cvt.rn.f16x2.f32 %r37, %f4, %f3;
+        cvt.rn.f16x2.f32 %r38, %f13, %f12;
+        cvt.rn.f16x2.f32 %r39, %f15, %f14;
+        @%p1 mov.b32    %r38, 0;
+        @%p1 mov.b32    %r39, 0;
+        mul.lo.u32      %r34, %r30, {SR};
+        shl.b32         %r35, %r31, 3;
+        add.u32         %r34, %r34, %r35;
+        cvt.u64.u32     %rd20, %r34;
+        add.u64         %rd21, %rd5, %rd20;
+        add.u64         %rd22, %rd6, %rd20;
+        st.shared.v2.b32 [%rd21], {{%r36, %r37}};
+        st.shared.v2.b32 [%rd22], {{%r38, %r39}};""")
+    a("    bar.sync        0;")
+    # S = Q K^T: 8 key n-tiles x 4 accumulators
+    for k in range(32):
+        a(f"    mov.f32         %s{k}, 0f00000000;")
+    for npair in range(4):
+        for kk in range(8):
+            off = npair * 16 * SR + kk * 32
+            a(f"    ldmatrix.sync.aligned.m8n8.x4.shared.b16 {{%b0, %b1, %b2, %b3}}, [%rd14+{off}];")
+            for h in range(2):
+                n = 2 * npair + h
+                d = f"{{%s{4*n}, %s{4*n+1}, %s{4*n+2}, %s{4*n+3}}}"
+                a(f"    mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {d}, "
+                  f"{{%qa{4*kk}, %qa{4*kk+1}, %qa{4*kk+2}, %qa{4*kk+3}}}, {{%b{2*h}, %b{2*h+1}}}, {d};")
+    if kv8:
+        for n in range(8):
+            a(f"""    shl.b32         %r50, %r5, 1;
+    add.u32         %r50, %r50, {8*n};
+    mul.wide.u32    %rd29, %r50, 4;
+    add.u64         %rd30, %rd27, %rd29;
+    ld.shared.v2.f32 {{%ksc0, %ksc1}}, [%rd30];
+    mul.f32         %s{4*n}, %s{4*n}, %ksc0;
+    mul.f32         %s{4*n+1}, %s{4*n+1}, %ksc1;
+    mul.f32         %s{4*n+2}, %s{4*n+2}, %ksc0;
+    mul.f32         %s{4*n+3}, %s{4*n+3}, %ksc1;""")
+    # causal mask (only when the tile reaches past the warp's first row)
+    a(f"""    add.u32         %r49, %r48, 63;
+    setp.le.u32     %p2, %r49, %r28;
+    @%p2 bra.uni    {name}_NOMASK;""")
+    for n in range(8):
+        for e in range(4):
+            a(f"""    add.u32         %r50, %r48, {8*n + (e & 1)};
+    shl.b32         %r51, %r5, 1;
+    add.u32         %r50, %r50, %r51;           // key
+    setp.gt.u32     %p3, %r50, %r{26 + (e >> 1)};
+    @%p3 mov.f32    %s{4*n+e}, 0fFF800000;""")
+    a(f"{name}_NOMASK:")
+    # online softmax per row (rows g: e 0,1; g+8: e 2,3)
+    for r in range(2):
+        m, l = f"%f{8+r}", f"%f{10+r}"
+        vals = [f"%s{4*n + 2*r + e}" for n in range(8) for e in range(2)]
+        a(f"    max.f32         %f1, {vals[0]}, {vals[1]};")
+        for v in vals[2:]:
+            a(f"    max.f32         %f1, %f1, {v};")
+        a(f"""    shfl.sync.bfly.b32 %f2, %f1, 1, 31, -1;
+    max.f32         %f1, %f1, %f2;
+    shfl.sync.bfly.b32 %f2, %f1, 2, 31, -1;
+    max.f32         %f1, %f1, %f2;
+    max.f32         %f1, %f1, {m};              // m_new (finite: tile 0 holds key 0)
+    sub.f32         %f3, {m}, %f1;
+    ex2.approx.ftz.f32 %f3, %f3;                // alpha
+    mov.f32         {m}, %f1;
+    mul.f32         {l}, {l}, %f3;""")
+        for n in range(16):
+            for e in range(2):
+                a(f"    mul.f32         %o{4*n + 2*r + e}, %o{4*n + 2*r + e}, %f3;")
+        for v in vals:
+            a(f"""    sub.f32         {v}, {v}, %f1;
+    ex2.approx.ftz.f32 {v}, {v};
+    add.f32         {l}, {l}, {v};""")
+    if kv8:
+        for n in range(8):
+            a(f"""    shl.b32         %r50, %r5, 1;
+    add.u32         %r50, %r50, {8*n};
+    mul.wide.u32    %rd29, %r50, 4;
+    add.u64         %rd30, %rd28, %rd29;
+    ld.shared.v2.f32 {{%ksc0, %ksc1}}, [%rd30];
+    mul.f32         %s{4*n}, %s{4*n}, %ksc0;
+    mul.f32         %s{4*n+1}, %s{4*n+1}, %ksc1;
+    mul.f32         %s{4*n+2}, %s{4*n+2}, %ksc0;
+    mul.f32         %s{4*n+3}, %s{4*n+3}, %ksc1;""")
+    # O += P V: 4 k-steps of 16 keys, 16 dim n-tiles
+    for kk in range(4):
+        n0, n1 = 2 * kk, 2 * kk + 1
+        a(f"""    cvt.rn.f16x2.f32 %pa0, %s{4*n0+1}, %s{4*n0};
+    cvt.rn.f16x2.f32 %pa1, %s{4*n0+3}, %s{4*n0+2};
+    cvt.rn.f16x2.f32 %pa2, %s{4*n1+1}, %s{4*n1};
+    cvt.rn.f16x2.f32 %pa3, %s{4*n1+3}, %s{4*n1+2};""")
+        for dp in range(8):
+            off = kk * 16 * SR + dp * 32
+            a(f"    ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {{%b0, %b1, %b2, %b3}}, [%rd15+{off}];")
+            for h in range(2):
+                n = 2 * dp + h
+                d = f"{{%o{4*n}, %o{4*n+1}, %o{4*n+2}, %o{4*n+3}}}"
+                a(f"    mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 {d}, "
+                  f"{{%pa0, %pa1, %pa2, %pa3}}, {{%b{2*h}, %b{2*h+1}}}, {d};")
+    a(f"""    add.u32         %r47, %r47, 1;
+    bra             {name}_T;
+{name}_TEND:
+    ld.param.u64    %rd23, [pOut];
+    shl.b32         %r52, %r12, 7;              // q_dim""")
+    for r in range(2):
+        l = f"%f{10+r}"
+        a(f"""    shfl.sync.bfly.b32 %f2, {l}, 1, 31, -1;
+    add.f32         {l}, {l}, %f2;
+    shfl.sync.bfly.b32 %f2, {l}, 2, 31, -1;
+    add.f32         {l}, {l}, %f2;
+    rcp.rn.f32      %f{12+r}, {l};""")
+    if quant:
+        a("    ld.param.u64    %rd25, [pXs];")
+        for r in range(2):
+            a(f"""    setp.lt.u32     %p1, %r{24+r}, %r10;        // row stored (token < N)
+    mul.lo.u32      %r53, %r{24+r}, %r52;
+    shl.b32         %r54, %r{22+r}, 7;
+    add.u32         %r53, %r53, %r54;           // element index of the row's dim 0""")
+            for b in range(4):
+                vals = [(m, e) for m in range(4) for e in range(2)]
+                for (m, e) in vals:
+                    a(f"    mul.f32         %s{2*m+e}, %o{4*(4*b+m) + 2*r + e}, %f{12+r};")
+                a("    abs.f32         %f1, %s0;")
+                for k in range(1, 8):
+                    a(f"    abs.f32         %f2, %s{k};\n    max.f32         %f1, %f1, %f2;")
+                a(f"""    shfl.sync.bfly.b32 %f2, %f1, 1, 31, -1;
+    max.f32         %f1, %f1, %f2;
+    shfl.sync.bfly.b32 %f2, %f1, 2, 31, -1;
+    max.f32         %f1, %f1, %f2;              // block amax (all lanes, then predicated stores)
+    mul.f32         %f3, %f1, 0f3C010204;       // scale = amax * (1/127)
+    mov.f32         %f4, 0f00000000;
+    setp.gt.f32     %p2, %f1, 0f00000000;
+    @%p2 div.rn.f32 %f4, 0f42FE0000, %f1;       // inv = 127 / amax
+    add.u32         %r55, %r53, {32*b};
+    shr.u32         %r56, %r55, 5;
+    mul.wide.u32    %rd26, %r56, 4;
+    add.u64         %rd26, %rd25, %rd26;
+    setp.eq.and.u32 %p3, %r5, 0, %p1;
+    @%p3 st.global.f32 [%rd26], %f3;
+    cvt.u64.u32     %rd27, %r55;
+    add.u64         %rd27, %rd23, %rd27;        // block base in xq""")
+                for (m, e) in vals:
+                    # j = 8m + 2t + e -> byte (j>>4)*16 + (j&3)*4 + ((j&15)>>2); t is a register
+                    a(f"""    mul.f32         %f5, %s{2*m+e}, %f4;
+    cvt.rni.s32.f32 %r57, %f5;
+    max.s32         %r57, %r57, -127;
+    min.s32         %r57, %r57, 127;
+    shl.b32         %r58, %r5, 1;
+    add.u32         %r58, %r58, {8*m + e};      // j
+    shr.u32         %r59, %r58, 4;
+    shl.b32         %r59, %r59, 4;
+    and.b32         %r60, %r58, 3;
+    shl.b32         %r60, %r60, 2;
+    add.u32         %r59, %r59, %r60;
+    and.b32         %r60, %r58, 15;
+    shr.u32         %r60, %r60, 2;
+    add.u32         %r59, %r59, %r60;
+    cvt.u64.u32     %rd28, %r59;
+    add.u64         %rd28, %rd27, %rd28;
+    @%p1 st.global.s8 [%rd28], %r57;""")
+    else:
+        for r in range(2):
+            a(f"""    setp.ge.u32     %p1, %r{24+r}, %r10;
+        @%p1 bra        {name}_NS{r};
+        mul.lo.u32      %r53, %r{24+r}, %r52;
+        shl.b32         %r54, %r{22+r}, 7;
+        add.u32         %r53, %r53, %r54;
+        shl.b32         %r54, %r5, 1;
+        add.u32         %r53, %r53, %r54;           // token*q_dim + head*128 + 2t
+        mul.wide.u32    %rd24, %r53, 4;
+        add.u64         %rd24, %rd23, %rd24;""")
+            for n in range(16):
+                a(f"""    mul.f32         %f1, %o{4*n + 2*r}, %f{12+r};
+        mul.f32         %f2, %o{4*n + 2*r + 1}, %f{12+r};
+        st.global.v2.f32 [%rd24+{n*32}], {{%f1, %f2}};""")
+            a(f"{name}_NS{r}:")
+    a("    ret;\n}")
+    return "\n".join(t)
+
 
 def attn_dec8(name):
     """Decode attention over an int8 KV cache. One block = (kv head, chunk of 256 steps), 8 warps.
@@ -2109,6 +3310,15 @@ import os
 for _v in filter(None, os.environ.get("MV_VARIANTS", "").split(";")):  # benchmarking: "R,noalloc"
     _R, _N = (int(x) for x in _v.split(","))
     emit(matvec_t2q(f"matvec_t2q_{_R}_{_N}", _R, bool(_N)))
+for _v in filter(None, os.environ.get("MMA2", "").split(";")):  # benchmarking: "WM,WN"
+    _wm, _wn = (int(x) for x in _v.split(","))
+    emit(matmul_t2q_mma2(f"matmul_t2q_mma2_{_wm}_{_wn}", _wm, _wn))
+for _v in filter(None, os.environ.get("MMA3", "").split(";")):  # benchmarking: "WM,WN"
+    _wm, _wn, *_ab = _v.split(",")
+    emit(matmul_t2q_mma3(f"matmul_t2q_mma3_{_wm}_{_wn}{''.join('_' + x for x in _ab)}", int(_wm), int(_wn),
+                         ",".join(_ab), g32="g32" in _ab or "fac" in _ab, fac="fac" in _ab))
+for _e in filter(None, os.environ.get("MMA_EPI", "").split(",")):  # benchmarking: cvt,magic,none
+    emit(matmul_t2q_mma(f"matmul_t2q_mma_{_e}", _e))
 _MM = os.environ.get("MM_VARIANTS")  # benchmarking: "R,T,pre;..." emits matmul_t2q_R_T_pre
 if _MM:
     for v in _MM.split(";"):
@@ -2121,6 +3331,12 @@ emit(attn_prefill("attn_prefill8", kv8=True))
 emit(KV_QUANT8)
 emit(attn_dec8("attn_dec8"))
 emit(QUANT_Q)
+emit(matmul_t2q_mma3("matmul_t2q_mma3", 2, 4, g32=True, fac=True))
+emit(matmul_t2q_mma3("matmul_t2q_glu", 2, 4, g32=True, fac=True, glu=True))
+emit(attn_prefill_tc("attn_prefill_tc"))
+emit(attn_prefill_tc("attn_prefill_tc8", kv8=True))
+emit(attn_prefill_tc("attn_prefill_tcq", quant=True))
+emit(attn_prefill_tc("attn_prefill_tcq8", kv8=True, quant=True))
 
 
 

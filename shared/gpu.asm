@@ -119,7 +119,11 @@ global gpu_prefill
 %define K_KVQ8      19
 %define K_ADEC8     20
 %define K_APF8      21
-%define N_KERNELS   22
+%define K_MMA3      22
+%define K_ATTNTCQ   23
+%define K_ATTNTCQ8  24
+%define K_GLU       25
+%define N_KERNELS   26
 
 %define N_KPARAMS   16
 %define RING_SLOTS  32768               ; pinned {tok,pos} slots, indexed by pos (max context)
@@ -406,7 +410,9 @@ gpu_init:
     CK      11
 
     ; --- Ternary repack; on success the Q8 copy is freed ---
+%ifndef NO_T2                           ; (-DNO_T2: Q8 x FP32 path only, an accuracy reference)
     call    gpu_try_ternary
+%endif
     cmp     dword [g_t2], 0
     je      .acts
     mov     rdi, [g_dw]
@@ -455,6 +461,9 @@ gpu_init:
     test    edx, edx
     jnz     .pb_split
     mov     [g_pf_tq], rax              ; flash-attention prefill: no partials needed
+%ifndef NO_TC_ATTN                      ; (-DNO_TC_ATTN: SIMT flash attention)
+    shl     qword [g_pf_tq], 1          ; attn_prefill_tc(8): 64 query rows per block
+%endif
     mov     eax, 256
     jmp     .pb_lo
 .pb_split:
@@ -493,6 +502,14 @@ gpu_init:
     imul    r12, [g_pb]
     DALLOC  g_dbxq, r12
     DALLOC  g_dbxs, r12
+    mov     rax, [g_dbxq]
+    mov     [g_mm_xq], rax
+    mov     rax, [g_dbxs]
+    mov     [g_mm_xs], rax
+    mov     r12, [rbx + CTX_HIDDEN_DIM]
+    imul    r12, [g_pb]
+    DALLOC  g_dbxq2, r12                ; fused gate/up output: [pb][hidden] int8
+    DALLOC  g_dbxs2, r12                ;   and its scales (only /8 needed)
     mov     r12d, 528                   ; (placeholder when flash attention is used)
     cmp     qword [g_pf_tq], 0
     jne     .pb_part
@@ -505,6 +522,13 @@ gpu_init:
     mov     r12, [g_pb]
     shl     r12, 3
     DALLOC  g_dbstate, r12
+    ; weight scales constant over each 128-group (checked by the repack): the prefill
+    ; matmul factors them out of its per-32 scaling (matmul_t2q_mma3)
+%ifndef NO_MMA3                         ; (-DNO_MMA3: matmul_t2q_mma everywhere, for comparisons)
+    test    dword [g_hflag], 2
+    jnz     .no_batch
+    mov     dword [g_mma3], 1
+%endif
 .no_batch:
 
     ; KV cache: [layer][kv_h][max_seq][head_dim], f32 (default), f16 (-DKV16)
@@ -902,7 +926,9 @@ enq_prefill_batch:
     KPM     4, [rbx + CTX_DIM]
     mov     eax, [rbx + CTX_RMS_EPS]
     KP      5, rax
+%ifndef PROF_PF_NOSMALL
     LAUNCHY K_RMSQ, 1, r15d, 256
+%endif
 
     ; bqkv = Wqkv . bxq
     mov     rdi, [g_tl_cur]
@@ -940,19 +966,29 @@ enq_prefill_batch:
     mov     rcx, [rbx + CTX_HEAD_DIM]
     shr     ecx, 1
     mov     ebp, ecx
+%ifndef PROF_PF_NOSMALL
     LAUNCHY K_QKROPE, eax, r15d, ebp
+%endif
 %ifdef KV8
     call    enq_kvq8
 %endif
 
     ; causal attention: token y attends to positions <= its own pos
+%ifdef PROF_PF_NOATTN
+    jmp     .attn_done                  ; (profiling builds only)
+%endif
     cmp     qword [g_pf_tq], 0
     je      .attn_split
-    ; flash attention over the batch -> f32 [bn][q_dim] in g_dbg, then quantize
+    ; flash attention over the batch. Tensor-core kernels write the output quantized
+    ; (int8 + per-32 scales in bxq/bxs); the SIMT ones write f32 to g_dbg, then quant_q
     KPM     0, [g_dbqkv]
     KPM     1, [g_kc_l]
     KPM     2, [g_vc_l]
+%ifdef NO_TC_ATTN
     KPM     3, [g_dbg]
+%else
+    KPM     3, [g_dbxq]
+%endif
     KPM     4, [g_dbstate]
     KPM     5, [rbx + CTX_MAX_SEQ]
     KPM     6, [g_gqa]
@@ -966,15 +1002,25 @@ enq_prefill_batch:
     xor     edx, edx
     div     qword [g_pf_tq]             ; query tiles
     mov     ecx, [rbx + CTX_N_KV_HEADS]
+    mov     rdx, [g_dbxs]               ; (not KPM: it would clobber the grid size in rax)
 %ifdef KV8
-    mov     rdx, [g_ks_l]               ; (not KPM: it would clobber the grid size in rax)
+    mov     [kp + 12 * 8], rdx
+    mov     rdx, [g_ks_l]
     mov     [kp + 10 * 8], rdx
     mov     rdx, [g_vs_l]
     mov     [kp + 11 * 8], rdx
+%ifdef NO_TC_ATTN
     LAUNCHY K_APF8, eax, ecx, 128
 %else
-    LAUNCHY K_ATTNPF, eax, ecx, 128
+    LAUNCHY K_ATTNTCQ8, eax, ecx, 128
 %endif
+%elifdef NO_TC_ATTN
+    LAUNCHY K_ATTNPF, eax, ecx, 128
+%else
+    mov     [kp + 10 * 8], rdx
+    LAUNCHY K_ATTNTCQ, eax, ecx, 128
+%endif
+%ifdef NO_TC_ATTN
     KPM     0, [g_dbg]
     KPM     1, [g_dbxq]
     KPM     2, [g_dbxs]
@@ -983,7 +1029,10 @@ enq_prefill_batch:
     KP      3, rax
     add     eax, 255
     shr     eax, 8
+%ifndef PROF_PF_NOSMALL
     LAUNCH  K_QUANTQ, eax, 256
+%endif
+%endif
     jmp     .attn_done
 .attn_split:
 %ifdef KV8
@@ -1045,8 +1094,42 @@ enq_prefill_batch:
     KPM     4, [rbx + CTX_DIM]
     mov     eax, [rbx + CTX_RMS_EPS]
     KP      5, rax
+%ifndef PROF_PF_NOSMALL
     LAUNCHY K_RMSQ, 1, r15d, 256
+%endif
 
+    cmp     dword [g_mma3], 0
+    je      .gu_split
+    ; bxq2 = quant(silu(Wgate . bxq) * (Wup . bxq)) in one kernel (matmul_t2q_glu)
+    mov     rax, [g_tl_cur]
+    add     rax, [g_toff_gu]
+    KP      0, rax
+    KPM     1, [g_dbxq]
+    KPM     2, [g_dbxs]
+    KPM     3, [g_dbxq2]
+    KPM     4, [rbx + CTX_HIDDEN_DIM]
+    KPM     5, [rbx + CTX_DIM]
+    T2STRIDE [rbx + CTX_DIM]
+    KP      6, rax
+    KP      7, 0
+    KP      8, r15
+    KPM     9, [rbx + CTX_HIDDEN_DIM]
+    KPM     10, [g_dbxs2]
+    mov     rax, [rbx + CTX_HIDDEN_DIM]
+    shr     eax, 5                      ; 32 channels per block -> gridY
+    mov     dword [g_gridy], eax
+    lea     esi, [r15d + 127]
+    shr     esi, 7                      ; 128 tokens per block
+    mov     r8d, 256
+    mov     rdi, [fn_handles + K_GLU * 8]
+    call    gpu_launch
+    mov     dword [g_gridy], 1
+    mov     rax, [g_dbxq2]
+    mov     [g_mm_xq], rax
+    mov     rax, [g_dbxs2]
+    mov     [g_mm_xs], rax
+    jmp     .gu_done
+.gu_split:
     ; gate and up as two matmuls into separate [pb][hidden] buffers
     mov     rdi, [g_tl_cur]
     add     rdi, [g_toff_gu]
@@ -1078,9 +1161,12 @@ enq_prefill_batch:
     KP      4, rax
     add     eax, 255
     shr     eax, 8
+%ifndef PROF_PF_NOSMALL
     LAUNCH  K_SILUQ, eax, 256
+%endif
 
-    ; bx += Wdown . bxq
+.gu_done:
+    ; bx += Wdown . bxq (bxq2 after the fused gate/up)
     mov     rdi, [g_tl_cur]
     add     rdi, [g_toff_down]
     mov     rsi, [g_dbx]
@@ -1089,6 +1175,10 @@ enq_prefill_batch:
     mov     r8d, 1
     mov     r9, rdx
     call    mm_t2b
+    mov     rax, [g_dbxq]
+    mov     [g_mm_xq], rax
+    mov     rax, [g_dbxs]
+    mov     [g_mm_xs], rax
 
     inc     r14
     jmp     .layer_lp
@@ -1108,11 +1198,14 @@ enq_prefill_batch:
 ; g_bn activation vectors from g_dbxq / g_dbxs
 ; ----------------------------------------------------------------------------
 mm_t2b:
+%ifdef PROF_PF_NOMM
+    ret                                 ; (profiling builds only: prefill without matmuls)
+%endif
     push    rbx
     mov     [kp + 0 * 8], rdi
-    mov     rax, [g_dbxq]
+    mov     rax, [g_mm_xq]              ; activations: bxq/bxs (bxq2/bxs2 for the down projection)
     mov     [kp + 1 * 8], rax
-    mov     rax, [g_dbxs]
+    mov     rax, [g_mm_xs]
     mov     [kp + 2 * 8], rax
     mov     [kp + 3 * 8], rsi
     mov     [kp + 4 * 8], rdx
@@ -1125,10 +1218,24 @@ mm_t2b:
     mov     [kp + 6 * 8], rax           ; K/4 + K/16
     lea     ebx, [edx + 63]
     shr     ebx, 6                      ; row tiles (64 rows) -> gridY
-    mov     rax, [g_bn]
-    add     eax, 63
-    shr     eax, 6                      ; token tiles (64 tokens) -> gridX
-    LAUNCHY K_MMT2Q, eax, ebx, 128
+    mov     ecx, 6                      ; matmul_t2q_mma: 64 tokens, 128 threads
+    mov     r8d, 128
+    mov     rdi, [fn_handles + K_MMT2Q * 8]
+    cmp     dword [g_mma3], 0
+    je      .mm_k
+    mov     ecx, 7                      ; matmul_t2q_mma3: 128 tokens, 256 threads
+    mov     r8d, 256
+    mov     rdi, [fn_handles + K_MMA3 * 8]
+.mm_k:
+    mov     eax, 1
+    shl     eax, cl
+    dec     eax
+    add     eax, [g_bn]
+    shr     eax, cl                     ; token tiles -> gridX
+    mov     dword [g_gridy], ebx
+    mov     esi, eax
+    call    gpu_launch
+    mov     dword [g_gridy], 1
     pop     rbx
     ret
 
@@ -1951,8 +2058,8 @@ gpu_try_ternary:
     mov     edx, 4
     call    cuMemcpyDtoH_v2
     CK      52
-    cmp     dword [g_hflag], 0
-    jne     .free_t2
+    test    dword [g_hflag], 1              ; bit 1 (scales not 128-grouped) is used later
+    jnz     .free_t2
     mov     dword [g_t2], 1
     mov     edi, 2
     lea     rsi, [msg_t2]
@@ -2084,6 +2191,7 @@ gpu_die:
 section .data
 align 4
 g_gridy:    dd 1
+g_mma3:     dd 0                        ; prefill matmuls use matmul_t2q_mma3
 
 section .rodata
 align 4
@@ -2119,10 +2227,16 @@ s_quantq:   db "quant_q", 0
 s_kvq8:     db "kv_quant8", 0
 s_adec8:    db "attn_dec8", 0
 s_apf8:     db "attn_prefill8", 0
+s_mma3:     db "matmul_t2q_mma3", 0
+s_attntcq:  db "attn_prefill_tcq", 0
+s_attntcq8: db "attn_prefill_tcq8", 0
+s_glu:      db "matmul_t2q_glu", 0
 align 8
 fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
             dq s_repack, s_mvt2q, s_embt2, s_argmax, s_rmsq, s_siluq, s_attncq, s_attng16, s_advance
             dq s_mmt2q, s_attnpf, s_quantq, s_kvq8, s_adec8, s_apf8
+            dq s_mma3
+            dq s_attntcq, s_attntcq8, s_glu
 %ifdef PDL
 ptx_src:    incbin "kernels_pdl.ptx"            ; scripts/pdl_ptx.py (sm_90+, griddepcontrol)
 %else
@@ -2220,6 +2334,10 @@ g_dbg:      resq 1                      ; [pb][hidden] gate
 g_dbu:      resq 1                      ; [pb][hidden] up
 g_dbxq:     resq 1                      ; [pb][K] int8 activations
 g_dbxs:     resq 1                      ; [pb][K/32] scales
+g_dbxq2:    resq 1                      ; [pb][hidden] int8 (fused gate/up output)
+g_dbxs2:    resq 1
+g_mm_xq:    resq 1                      ; mm_t2b activation inputs
+g_mm_xs:    resq 1
 g_dbpart:   resq 1                      ; [pb][nh][nch] attention partials
 g_dbstate:  resq 1                      ; [pb] {tok, pos}
 g_pf_tq:    resq 1                      ; attn_prefill tokens per block (32/gqa), 0 = unused

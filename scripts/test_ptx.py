@@ -189,6 +189,7 @@ def main():
     for (M, K) in ((37, 2048), (21, 6144)):
         T = rng.integers(-1, 2, size=(M, K)).astype(np.float32)
         T[0, :128] = 0  # an all-zero group -> zero scales
+        T[1, :32] = 0   # a zero leader block: takes its group's scale, flag stays clear
         gs = np.abs(rng.standard_normal((M, K // 128))).astype(np.float32) + 0.01
         W = T * np.repeat(gs, 128, axis=1)
         packed = quantize_matrix_q8_0_row_split(W)
@@ -212,8 +213,8 @@ def main():
     dT, dflag = g.alloc(8 * 640), g.up(np.zeros(1, np.uint32))
     g.launch("q8_to_t2", 2, 256, P(dW), P(dT), 8, 2048, 2176, P(dflag))
     f = int(g.down(dflag, 1, np.uint32)[0])
-    print(f"  {'PASS' if f == 1 else 'FAIL'} nonternary flag={f}")
-    ok &= f == 1
+    print(f"  {'PASS' if f == 3 else 'FAIL'} nonternary flag={f}")  # bit 0 not ternary, bit 1 not 128-grouped
+    ok &= f == 3
 
     # argmax with ties (first index must win)
     for n in (151669, 1000, 5):
@@ -457,6 +458,20 @@ def main():
                 pr = np.exp(s_ - s_.max()); pr /= pr.sum()
                 ref[n_, h] = pr @ vc_[kv, :L]
         ok &= report(f"attnpf{gqa_}n{N_}@{p0}", g.down(dout_, (N_, nh_, hd)), ref.astype(np.float32), 2e-6)
+        # tensor-core version (f16 operands: ~1e-3 relative)
+        dout2 = g.alloc(N_ * nh_ * hd * 4)
+        tq2 = 64 // gqa_
+        g.launch("attn_prefill_tc", ((N_ + tq2 - 1) // tq2, nkv_), 128, P(dqkv_), P(dkc_), P(dvc_), P(dout2), P(dst_),
+                 maxseq, gqa_, float(sc_), N_, nh_)
+        ok &= report(f"attntc{gqa_}n{N_}@{p0}", g.down(dout2, (N_, nh_, hd)), ref.astype(np.float32), 4e-3)
+        # quantizing epilogue == quant_q of the f32 output (bit-exact)
+        nq = N_ * nh_ * hd
+        dqa, dsa, dqb, dsb = g.alloc(nq), g.alloc(nq // 8), g.alloc(nq), g.alloc(nq // 8)
+        g.launch("quant_q", (nq + 255) // 256, 256, P(dout2), P(dqa), P(dsa), nq)
+        g.launch("attn_prefill_tcq", ((N_ + tq2 - 1) // tq2, nkv_), 128, P(dqkv_), P(dkc_), P(dvc_), P(dqb), P(dst_),
+                 maxseq, gqa_, float(sc_), N_, nh_, P(dsb))
+        ok &= same(f"attntcq{gqa_}n{N_}@{p0}", np.concatenate([g.down(dqb, nq, np.int8).view(np.uint8), g.down(dsb, nq // 32).view(np.uint8)]),
+                   np.concatenate([g.down(dqa, nq, np.int8).view(np.uint8), g.down(dsa, nq // 32).view(np.uint8)]))
     # ---------------- int8 KV cache (KV8 builds) ----------------
     def q8row(x):  # per-row int8 with scale amax/127 (kv_quant8 / attn_dec8 Q semantics)
         am = np.abs(x).max(axis=-1, keepdims=True).astype(np.float32)
@@ -527,11 +542,83 @@ def main():
                 p_ = np.exp(s_ - s_.max()); p_ /= p_.sum()
                 ref[n_, h] = p_ @ vf[kv, :L]
         ok &= report(f"prefill8G{gqa}", g.down(dout, (N_, nh_, hd)), ref.astype(np.float32), 5e-6)  # + dequant rounding
+        tq2 = 64 // gqa
+        dout2 = g.alloc(N_ * nh_ * hd * 4)
+        g.launch("attn_prefill_tc8", ((N_ + tq2 - 1) // tq2, nkv_), 128, P(g.up(qkv)), P(dk), P(dv), P(dout2), P(g.up(st_)),
+                 maxseq, gqa, float(scale), N_, nh_, P(dks), P(dvs))
+        ok &= report(f"attntc8G{gqa}", g.down(dout2, (N_, nh_, hd)), ref.astype(np.float32), 4e-3)
+        nq = N_ * nh_ * hd
+        dqa, dsa, dqb, dsb = g.alloc(nq), g.alloc(nq // 8), g.alloc(nq), g.alloc(nq // 8)
+        g.launch("quant_q", (nq + 255) // 256, 256, P(dout2), P(dqa), P(dsa), nq)
+        g.launch("attn_prefill_tcq8", ((N_ + tq2 - 1) // tq2, nkv_), 128, P(g.up(qkv)), P(dk), P(dv), P(dqb), P(g.up(st_)),
+                 maxseq, gqa, float(scale), N_, nh_, P(dks), P(dvs), P(dsb))
+        ok &= same(f"attntcq8G{gqa}", np.concatenate([g.down(dqb, nq, np.int8).view(np.uint8), g.down(dsb, nq // 32).view(np.uint8)]),
+                   np.concatenate([g.down(dqa, nq, np.int8).view(np.uint8), g.down(dsa, nq // 32).view(np.uint8)]))
 
     x_ = (rng.standard_normal(13 * 2048) * 2).astype(np.float32)
     dq_, ds_ = g.alloc(x_.size), g.alloc(x_.size // 8)
     g.launch("quant_q", (x_.size + 255) // 256, 256, P(g.up(x_)), P(dq_), P(ds_), x_.size)
     ok &= check_q("quant_q", dq_, ds_, x_.size, x_, exact=True)
+
+    # ---------------- matmul_t2q_mma3 (128-grouped weight scales, per-32 activations) ----------------
+    for (M, K) in ((37, 2048), (200, 6144), (130, 4096)):
+        Tm = rng.integers(-1, 2, size=(M, K)).astype(np.float32)
+        Tm[3, 128:160] = 0  # zero leader block of a group
+        gs = np.abs(rng.standard_normal((M, K // 128))).astype(np.float32) + 0.01
+        packed = quantize_matrix_q8_0_row_split(Tm * np.repeat(gs, 128, axis=1))
+        raw = np.frombuffer(packed, dtype=np.uint8).reshape(M, K + K // 16)
+        wq = raw[:, :K].view(np.int8).astype(np.int64)
+        wsc = raw[:, K:].copy().view("<f2").astype(np.float64).reshape(M, -1, 4).max(axis=2)  # group scale
+        dW = g.up(np.frombuffer(packed, dtype=np.uint8))
+        tstride = K // 4 + K // 16
+        dT, dflag = g.alloc(M * tstride), g.up(np.zeros(1, np.uint32))
+        g.launch("q8_to_t2", (M * K // 32 + 255) // 256, 256, P(dW), P(dT), M, K, K + K // 16, P(dflag))
+        for n_tok in (1, 13, 130, 257):
+            xq_all, xs_all, q_lin = [], [], []
+            for i in range(n_tok):
+                q, sc = cpu_quant((rng.standard_normal(K) * 2).astype(np.float32))
+                xq_all.append(interleave(q)); xs_all.append(sc); q_lin.append(q)
+            ql = np.stack(q_lin).astype(np.int64)                         # [n][K]
+            xsb = np.stack(xs_all).astype(np.float64)                     # [n][K/32]
+            dots = np.einsum("mbk,nbk->nmb", wq.reshape(M, -1, 32), ql.reshape(n_tok, -1, 32))
+            wsb = np.repeat(wsc, 4, axis=1)                               # [M][K/32]
+            for acc in (0, 1):
+                ldo = M + 3
+                y0 = rng.standard_normal(n_tok * ldo).astype(np.float32)
+                dy = g.up(y0)
+                g.launch("matmul_t2q_mma3", ((n_tok + 127) // 128, (M + 63) // 64), 256,
+                         P(dT), P(g.up(np.concatenate(xq_all))), P(g.up(np.concatenate(xs_all))), P(dy),
+                         M, K, tstride, acc, n_tok, ldo)
+                ref = y0.reshape(n_tok, ldo).astype(np.float64) * acc
+                ref[:, :M] += (dots * (wsb[None] * xsb[:, None, :])).sum(axis=2)
+                ref = np.where(np.arange(ldo)[None] < M, ref, y0.reshape(n_tok, ldo))
+                ok &= report(f"mma3_{M}x{K}n{n_tok}a{acc}", g.down(dy, n_tok * ldo).reshape(n_tok, ldo),
+                             ref.astype(np.float32), 2e-6)
+
+    # matmul_t2q_glu (gate/up + silu_q fused) == mma3 gate, mma3 up, silu_q (bit-exact)
+    for (M, K, n_tok) in ((64, 2048, 13), (192, 2048, 130), (96, 4096, 257)):
+        Tm = rng.integers(-1, 2, size=(2 * M, K)).astype(np.float32)
+        gs = np.abs(rng.standard_normal((2 * M, K // 128))).astype(np.float32) * 0.05 + 0.001
+        packed = quantize_matrix_q8_0_row_split(Tm * np.repeat(gs, 128, axis=1))
+        tstride = K // 4 + K // 16
+        dT, dflag = g.alloc(2 * M * tstride), g.up(np.zeros(1, np.uint32))
+        g.launch("q8_to_t2", (2 * M * K // 32 + 255) // 256, 256, P(g.up(np.frombuffer(packed, dtype=np.uint8))), P(dT),
+                 2 * M, K, K + K // 16, P(dflag))
+        xq_all, xs_all = [], []
+        for i in range(n_tok):
+            q, sc = cpu_quant((rng.standard_normal(K) * 2).astype(np.float32))
+            xq_all.append(interleave(q)); xs_all.append(sc)
+        dxq, dxs = g.up(np.concatenate(xq_all)), g.up(np.concatenate(xs_all))
+        dg_, du_ = g.alloc(n_tok * M * 4), g.alloc(n_tok * M * 4)
+        grid = ((n_tok + 127) // 128, (M + 63) // 64)
+        g.launch("matmul_t2q_mma3", grid, 256, P(dT), P(dxq), P(dxs), P(dg_), M, K, tstride, 0, n_tok, M)
+        g.launch("matmul_t2q_mma3", grid, 256, P(dT + M * tstride), P(dxq), P(dxs), P(du_), M, K, tstride, 0, n_tok, M)
+        dqa, dsa, dqb, dsb = g.alloc(n_tok * M), g.alloc(n_tok * M // 8), g.alloc(n_tok * M), g.alloc(n_tok * M // 8)
+        g.launch("silu_q", (n_tok * M + 255) // 256, 256, P(dg_), P(du_), P(dqa), P(dsa), n_tok * M)
+        g.launch("matmul_t2q_glu", ((n_tok + 127) // 128, M // 32), 256, P(dT), P(dxq), P(dxs), P(dqb), M, K, tstride, 0,
+                 n_tok, M, P(dsb))
+        ok &= same(f"glu{M}x{K}n{n_tok}", np.concatenate([g.down(dqb, n_tok * M, np.int8).view(np.uint8), g.down(dsb, n_tok * M // 32).view(np.uint8)]),
+                   np.concatenate([g.down(dqa, n_tok * M, np.int8).view(np.uint8), g.down(dsa, n_tok * M // 32).view(np.uint8)]))
 
     print("ALL PASS" if ok else "SOME FAILED")
     sys.exit(0 if ok else 1)
