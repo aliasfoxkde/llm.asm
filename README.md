@@ -45,10 +45,11 @@ Same weights (`prism-ml/Ternary-Bonsai-1.7B`, 2-bit ternary), same GPU (RTX 5060
 |---|---:|---:|
 | Decode, short context | **~345 tok/s** | 286 tok/s |
 | Decode at 1,500 tokens of context | **~275 tok/s** | 242 tok/s |
-| Prefill, 300-512 token prompt | ~6,000 tok/s | **8,942 tok/s** |
+| Prefill, 512 token prompt | **~12,200 tok/s** (int8 KV ~12,400) | 8,942 tok/s |
+| Prefill, 4,096 token prompt | **~8,100 tok/s** (int8 KV ~9,000) | |
 | wikitext-2 perplexity (20 x 512) | **20.0709** | 20.0751 (F16 reference: 20.0816) |
 
-*(Decode: device-chained CUDA graphs with 2-bit x int8 `dp4a` matvecs. Prefill: 256-token batches through an int8 tensor-core matmul (`mma.sync.m16n8k32`) and a causal flash-attention kernel. Details and reproduction: [GPU.md](01-qwen3-inference/GPU.md).)*
+*(Decode: device-chained CUDA graphs with 2-bit x int8 `dp4a` matvecs. Prefill: 256-token batches through int8 tensor-core matmuls (`mma.sync.m16n8k32`, `ldmatrix`, per-32 activation scales kept for accuracy), a fused gate/up + SiLU + int8-quantize kernel, and FlashAttention-2 style f16 tensor-core attention; batched-prefill KL vs the FP32 reference 2.5e-4 over 120 wikitext prompts. Details and reproduction: [GPU.md](01-qwen3-inference/GPU.md).)*
 
 ---
 
@@ -120,8 +121,9 @@ Full step-by-step setup, model download, CLI flags, and benchmarks: **[01-qwen3-
 ### 1b. Run on an NVIDIA GPU, serve an OpenAI-compatible API (`make gpu`)
 
 Hand-written PTX kernels driven from NASM through the CUDA driver API (no CUDA toolkit needed),
-with a 2-bit path for ternary models: Ternary-Bonsai-1.7B decodes at ~345 tok/s on an RTX 5060
-Laptop GPU (llama.cpp: 286 tok/s on the same GPU and weights).
+with a 2-bit path for ternary models: Ternary-Bonsai-1.7B decodes at ~345 tok/s and prefills at
+~12,200 tok/s (512 tokens) on an RTX 5060 Laptop GPU (llama.cpp: 286 and 8,942 tok/s on the same
+GPU and weights).
 
 ```bash
 make gpu
@@ -233,6 +235,9 @@ llm.asm/
     ├── regress.py                 # End-to-end regression suite (tests/golden.json)
     ├── fuzz_asmbin.py             # Corrupted-model loader fuzzing
     ├── ppl_eval.py                # llama-perplexity-compatible PPL / KL evaluation
+    ├── prefill_kl.py              # Batched-prefill KL vs an FP32 reference build
+    ├── bench_kernels.py           # Times the GPU prefill kernels alone
+    ├── quant_sim.py               # NumPy simulation of activation-quantization schemes
     ├── mkiso.sh                   # Bootable BIOS+UEFI hybrid GRUB Multiboot 1 ISO builder
     ├── test_math.py               # Automated SIMD & math kernel unit test driver
     ├── verify_ref.py              # Independent NumPy Q8_0 + PyTorch FP32 parity harness
@@ -262,7 +267,7 @@ Every phase is built on the same engineering rules: no runtime libraries, determ
 
 - **Shared assembly core (`shared/`):** Phase 2 compiles the exact same `math.asm`, `matmul.asm`, `tokenizer.asm`, and `transformer.asm` with `-DBARE_METAL` (swapping Linux `mmap`/`clone`/`write` for physical Multiboot modules, APIC spin-barriers, and VGA+COM1 drivers). Phase 3 reuses `syscalls.asm` and `math.asm`.
 - **Phase 1 verification:** All math/SIMD kernels pass unit tests within `1e-7..1e-6` (`init_rope_freqs` FP64 `< 5e-14`) for both `FAST_Q8=1` and `FAST_Q8=0` across v1 FP32 and v2 FP16 scale formats. `FAST_Q8=1` matches PyTorch FP32 `Qwen3-0.6B` with `cosine = 0.9996517` and **64/64 exact greedy tokens** (`FAST_Q8=0` matches the Python Q8_0 reference with `cosine = 1.000000000`). Bit-exact deterministic from `1T` to `40T`.
-- **GPU backend verification:** 148 PTX kernel tests against NumPy (batched prefill kernels bit-exact vs the per-token ones), 7 tiny-model architecture variants (tied / untied, with / without QK-norm, ternary, YaRN) against the NumPy reference, golden greedy outputs, batched vs per-token prefill up to 12K tokens (KL `9e-5`, identical greedy continuation), 470 corrupted `.asmbin` files rejected without a crash, and wikitext-2 perplexity within `0.05%` of the CPU FP32-activation build — all in `scripts/regress.py` (14/14 checks) and CI.
+- **GPU backend verification:** 198 PTX kernel tests against NumPy (batched prefill kernels bit-exact vs the per-token ones), 7 tiny-model architecture variants (tied / untied, with / without QK-norm, ternary, YaRN) against the NumPy reference, golden greedy outputs, batched vs per-token prefill up to 12K tokens (KL `9e-5`, identical greedy continuation), 470 corrupted `.asmbin` files rejected without a crash, and wikitext-2 perplexity within `0.05%` of the CPU FP32-activation build — all in `scripts/regress.py` (16/16 checks) and CI.
 - **Phase 2 verification:** **100% token-exact and byte-for-byte identical** to Phase 1 across 5 test prompts (English, Russian UTF-8, arithmetic, `--think` mode), multi-turn KV-cache recall + `/clear`, and across `1..32` KVM vCPUs (`134.9 tok/s` at 16 vCPUs). Verified on both QEMU KVM (AMD EPYC 7642) and a real Proxmox VE VM (Intel Xeon E5-2670 v3, 0 GB disk, BIOS GRUB ISO).
 - **Phase 3 verification:** Verified against PyTorch FP32 CPU on all **21 parameter tensors** (`worst max_abs_diff = 3.35e-8`, `min cosine_sim = 1.0000000000`), 10-step AdamW + cosine LR + grad-clip trajectory (`max_loss_diff = 4.77e-7`), and bit-exact determinism across `1T`, `8T`, and `16T`.
 - **Phase 4 verification (`04-ring1-kernel-surgeon/`):** MiniCPM5-2B GRPO achieves **`97.54%` pass@1 (`119/122`)** on unseen held-out fault scenarios (`16.39%` base) with **`0%` dangerous continues** under the 3-tier QEMU/KVM verifier, and runs end-to-end inside Ring `-1` (`75 KB` `surgeon.elf`, 24 LAPIC SMP cores, 2 GiB read-only NVDIMM unmapped in AMD NPT) to live-patch `#PF`/`#DE`/`#UD`, delegate `extable`, and freeze `lock_held` faults.
