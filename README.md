@@ -11,6 +11,65 @@
 
 ---
 
+> [!NOTE]
+> **This is a fork of [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm)** by Alexey Fateev.
+> Everything below the [GPU backend](#this-fork-nvidia-gpu-backend) section is upstream's work and
+> documentation, kept as is and merged regularly. This fork adds an **NVIDIA GPU backend** for the
+> inference engine (`01`) and an **OpenAI-compatible server**. Bugs in the GPU parts belong
+> [here](https://github.com/ryasrk/llm.asm/issues), not upstream.
+
+## This fork: NVIDIA GPU backend
+
+Hand-written PTX kernels, driven from NASM through the CUDA **driver** API (`libcuda.so.1`). There is no
+CUDA toolkit, runtime or compiler; the driver JIT-compiles the PTX at start-up. A dedicated 2-bit path
+runs ternary models (Ternary-Bonsai) on int8 `dp4a` and int8 tensor cores.
+
+**Ternary-Bonsai-1.7B, RTX 5060 Laptop GPU (8 GB, WSL2)**, same weights for every column:
+
+| | **`llm.asm` GPU** | `llama.cpp` CUDA (PrismML `prism-b12232`) | `llm.asm` CPU (12-core laptop) |
+|---|---:|---:|---:|
+| Decode, short context | **~345 tok/s** | 286 tok/s (**+21%**) | 20.7 tok/s (**~17x**) |
+| Decode at 1,500 tokens of context | **~275 tok/s** | 242 tok/s (**+14%**) | |
+| Prefill, 512-token prompt | **~12,200 tok/s** | 8,942 tok/s (**+36%**) | |
+| Prefill, 4,096-token prompt | **~8,100 tok/s** (int8 KV ~9,000) | | |
+| wikitext-2 perplexity (20 x 512) | **20.07** | 20.08 (F16 reference) | |
+
+- **Context up to 32K tokens**, YaRN RoPE scaling; KV cache in FP32, FP16 or int8 (`make gpu-kv8`: 2.5 GB at 32K).
+- **Server** (`scripts/server.py`): `/v1/chat/completions` and `/v1/responses`, streaming, tool calls,
+  JSON mode, logprobs, a prefix cache and an engine pool; Codex CLI runs against it.
+- **KV snapshots** (`SAVE` / `LOAD` in `--serve`): restore a 2,000-token prefix in 22–73 ms instead of re-prefilling it.
+- **Tested:** 148 PTX kernel tests against NumPy, a 19-check end-to-end regression suite, perplexity / KL tools.
+- The shared NASM core grew with this work (`.asmbin` validation, YaRN, untied LM heads, `--serve`), so the
+  CPU binaries built from this fork are larger than the upstream sizes quoted below:
+  `asm-llm` 25,512 B, OS kernel 28,956 B, trainer 34,304 B.
+
+### GPU quick start
+
+Needs an NVIDIA GPU with compute capability 8.0+ (Ampere or newer) and its driver. Prebuilt binaries are on the
+[Releases](https://github.com/ryasrk/llm.asm/releases) page; to build them yourself you need `nasm` and `ld`.
+
+```bash
+git clone https://github.com/ryasrk/llm.asm && cd llm.asm
+make gpu                                   # or use build/asm-llm-gpu from a release
+pip install numpy tokenizers huggingface_hub
+
+# Ternary-Bonsai-1.7B: 2-bit GGUF + tokenizer -> .asmbin (lossless)
+hf download prism-ml/Ternary-Bonsai-1.7B-gguf Ternary-Bonsai-1.7B-Q2_0.gguf --local-dir models
+hf download prism-ml/Ternary-Bonsai-1.7B-unpacked tokenizer.json --local-dir models
+python3 scripts/gguf_q2_to_asmbin.py --gguf models/Ternary-Bonsai-1.7B-Q2_0.gguf \
+    --tokenizer models/tokenizer.json --out models/tb17.asmbin
+
+./build/asm-llm-gpu -m models/tb17.asmbin -p "Explain how a CPU cache works." -n 256
+./build/asm-llm-gpu -m models/tb17.asmbin --chat
+python3 scripts/server.py --model models/tb17.asmbin --tokenizer models/tokenizer.json --port 8080
+```
+
+Full guide (build variants, other models, server API, benchmarks, tests): **[01-qwen3-inference/GPU.md](01-qwen3-inference/GPU.md)**.
+Work in progress and plans: [docs/ROADMAP.md](docs/ROADMAP.md). The `harness` branch holds Temper, an
+experimental agent harness that searches for faster kernels behind strict correctness gates.
+
+---
+
 ## Projects
 
 | Phase | Target | Size | Stack | Headline Result |

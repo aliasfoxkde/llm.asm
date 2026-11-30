@@ -1,9 +1,12 @@
 # Phase 1: Qwen3-0.6B Inference in a 15 KB Pure x86-64 ELF
 
-A complete inference engine for **Qwen/Qwen3-0.6B** written in **100% pure x86-64 NASM assembly** for Linux.
+A complete inference engine for **Qwen/Qwen3-0.6B** (and other dense Qwen3 / Llama-style models) written in **100% pure x86-64 NASM assembly** for Linux. An NVIDIA GPU build of the same engine and an OpenAI-compatible server are described in **[GPU.md](GPU.md)**.
 
-- **15,064 bytes** stripped static ELF executable (`FAST_Q8=1`, default: `.text` = 12,401 B, `.rodata` = 2,041 B, `.bss` = 27,408 B) or **14,360 bytes** (`FAST_Q8=0`, legacy FP32-activation mode).
+- **15,064 bytes** stripped static ELF executable (`FAST_Q8=1`, default: `.text` = 12,401 B, `.rodata` = 2,041 B, `.bss` = 27,408 B) or **14,360 bytes** (`FAST_Q8=0`, legacy FP32-activation mode). These are upstream sizes; this fork's larger shared core (validation, YaRN, untied heads, `--serve`) builds to **25,512 bytes** (`FAST_Q8=1`) / **25,008 bytes** (`FAST_Q8=0`).
 - **Zero runtime dependencies:** no `gcc`, no `libc`, no `libm`, no dynamic linker, no `.so` files.
+- **Other dense models:** Llama-style models without QK-norm, untied LM heads, and YaRN RoPE scaling are read from the exported config (verified on `SmolLM2-135M-Instruct`, a Llama-architecture model).
+- **Validated loading:** every `.asmbin` header field and section is checked against the file before use; a corrupted or truncated file is rejected with a specific message (fuzzed with 470 corrupted files in `scripts/fuzz_asmbin.py`).
+- **`--serve` engine:** a line protocol on stdin/stdout with a KV prefix cache, stop strings, repetition penalty, logprobs and a constrained-decoding hook, used by `scripts/server.py` (OpenAI-compatible HTTP API; see [GPU.md](GPU.md), it also serves from this CPU build).
 - **Full Qwen3 architecture:** GQA (`16Q / 8KV`, `head_dim = 128`), per-head QK-Norm (`RMSNorm` on Q and K before RoPE), split-half NeoX RoPE (`rope_theta = 1e6`), SwiGLU MLP, tied embeddings / LM head, persistent multi-turn KV-cache (`--chat`), greedy and temperature/top-p sampling.
 - **Built-in BPE tokenizer in assembly:** Fibonacci-hashed open-addressing merge table (`524,288` slots, 100% token-exact match with HuggingFace `AutoTokenizer`), UTF-8 prompt encoding (English, Cyrillic, code, numbers), Qwen3 chat template (default no-think and `--think` reasoning mode), and raw `write()` streaming to stdout.
 - **`FAST_Q8=1` INT8xINT8 AVX2 + F16C engine + zero-libc thread pool:** quantizes activations to Q8_0 once per matmul, runs a 1-row sequential 4-block (`128B`) `vpabsb`+`vpsignb`+`vpmaddubsw`+`vpmaddwd` kernel with monotonic next-row prefetch, auto-detects `.asmbin` v2 FP16 scales (`vcvtph2ps`) and legacy v1 FP32 scales, runs parallel GQA attention over a contiguous head-major KV-cache, and synchronizes workers via a hybrid spin-then-futex lock-free thread pool (`0%` idle CPU in `--chat`). **126.8 tok/s** peak decode (**20.7 tok/s** 1T) on AMD EPYC 7642, **+18% to +36% faster than `llama.cpp` CPU (`Q8_0`) across `1..40T`**, bit-exact across all thread counts.
@@ -128,7 +131,7 @@ There is no dynamic section in this file.
 | `-p <text>` | built-in | User prompt (UTF-8) |
 | `-n <int>` | `128` | Maximum generated tokens |
 | `-t <int>` | `auto` | Worker thread count (`clone()` + `futex()` pool). Defaults to `min(32, max(1, avail_cpus - 1))` via `sched_getaffinity` (leaving 1 headroom core on multi-core hosts), with adaptive spin-then-futex/`sched_yield` contention backoff (#9, #10, #38) |
-| `-c <int>` | `2048` | KV-cache context length |
+| `-c <int>` | `2048` | KV-cache context length (capped by the model's limit in the `.asmbin` header; a longer prompt is truncated with a warning) |
 | `--chat` | off | Interactive multi-turn chat via raw Linux `read(0)`/`write(1)` syscalls; preserves KV-cache across turns, supports `/clear` (`/new`, `/reset`), `/think`, `/nothink`, `/quit` (`/exit`, Ctrl-D), and prints `ctx=X/2048` |
 | `--think` | off | Enable Qwen3 `<think>...</think>` reasoning mode |
 | `--raw` | off | Skip Qwen3 chat template, encode prompt bytes directly |
@@ -137,6 +140,10 @@ There is no dynamic section in this file.
 | `--topp <float>` | `0.95` | Nucleus (top-p) sampling threshold |
 | `--seed <uint>` | `42` | PRNG seed for sampling |
 | `--dump-logits <path>` | none | Dump final prefill logits (`[vocab_size]` FP32) to file |
+| `--system <text>` | none | System prompt, emitted when a conversation starts at KV position 0 (single-shot, first `--chat` turn, after a reset) |
+| `--dump-all-logits <path>` | none | Dump the logits of every prompt position (`[n_prompt][vocab_size]` FP32; used by `scripts/ppl_eval.py`) |
+| `--serve` | off | Persistent engine speaking the line protocol documented in `serve.asm` (for `scripts/server.py`) |
+| `--seq-prefill` | off | GPU build: prefill token by token instead of in batches (reference path) |
 | `--print-tokens` | off | Print `PROMPT_TOKENS:` and `GEN_TOKENS:` CSV lines to stderr |
 | `-h`, `--help` | - | Print usage and exit |
 
@@ -146,9 +153,10 @@ There is no dynamic section in this file.
 
 Designed for zero-copy `mmap()` with **64-byte alignment** for every section, matrix, and row:
 
-- **Header (128 bytes):** magic `"ASML"`, version `2` (FP16 scales, `HDR_FLAG_FP16_SCALES = 4`) or `1` (legacy FP32 scales), model dimensions (`dim=1024`, `hidden_dim=3072`, `n_layers=28`, `n_heads=16`, `n_kv_heads=8`, `head_dim=128`, `vocab_size=151936`, `rms_norm_eps=1e-6`, `rope_theta=1e6`, EOS tokens `151645`/`151643`), hash table mask, flags, and 64-byte aligned section offsets.
+- **Header (128 bytes):** magic `"ASML"`, version `2` (FP16 scales, `HDR_FLAG_FP16_SCALES = 4`) or `1` (legacy FP32 scales), model dimensions (`dim=1024`, `hidden_dim=3072`, `n_layers=28`, `n_heads=16`, `n_kv_heads=8`, `head_dim=128`, `vocab_size=151936`, context limit, `rms_norm_eps=1e-6`, `rope_theta=1e6`, EOS tokens `151645`/`151643`), hash table mask, flags (`1` tied LM head, `2` QK-norm, `4` FP16 scales), 64-byte aligned section offsets, and since this update: YaRN `rope_factor` (f32 @ 112, `0` = plain RoPE), `rope_orig_ctx` (u32 @ 116) and the untied LM head offset (u64 @ 120). Older files have zeros there and load unchanged.
 - **Tokenizer section (~9.5 MiB):** `byte_to_tok[256]`, `tok_offsets[vocab_size+1]`, raw UTF-8 `tok_bytes` pool (`976,309` B), and a pre-built `524,288`-slot open-addressing merge table (`151,387` merges, load factor `0.289`, avg probe `1.20`).
 - **Tied Embeddings / LM Head (`[151936, 1024]` Q8_0):** verified bit-identical in BF16 (`max_diff = 0.0`), stored once (`157.65 MiB` in v2 / `166.92 MiB` in v1).
+- **Untied LM head (only when flag `1` is clear):** `[vocab, dim]` Q8_0 rows after the final norm.
 - **28 Transformer Layers (`stride = 16,720,896 B` v2 / `17,703,936 B` v1):** 4 FP32 norm vectors (`input_layernorm`, `q_norm`, `k_norm`, `post_attention_layernorm`) followed by 7 per-row split Q8_0 matrices (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`). Contiguous layout allows fused QKV (`[4096, 1024]`) and gate+up (`[6144, 1024]`) matmuls in a single thread-pool barrier.
 - **Per-row split Q8_0:** each row of `K` weights stores `[K int8 in -127..127][K/32 scales]`. For `K in {1024, 2048, 3072}`, row strides are `{1088, 2176, 3264}` B in v2 (`--scale-dtype fp16`) and `{1152, 2304, 3456}` B in v1 (`--scale-dtype fp32`), all exact multiples of 64 bytes.
 - **Total size:** `643,469,504` bytes (`613.66 MiB`) in v2 (`680,718,528` B / `649.18 MiB` in v1) vs `1.40 GiB` BF16 safetensors.
