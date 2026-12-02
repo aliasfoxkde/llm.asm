@@ -1,13 +1,12 @@
-# llm.asm roadmap: research phase 2
+# llm.asm roadmap: GPU inference, model coverage, and speculative decoding
 
-Planning doc for the work after the tensor-core prefill. How work is done: [PRACTICES.md](PRACTICES.md). Research behind each item:
-[research/2026-11-landscape.md](research/2026-11-landscape.md). Temper design: `docs/temper.md` on the `harness` branch.
+Planning doc for the existing GPU engine and the next model/runtime expansion. Engineering rules: [PRACTICES.md](PRACTICES.md). Research: [2026-11 landscape](research/2026-11-landscape.md) and [Inkling / DFlash2 research](research/2026-12-02-inkling-dflash2.md). The implementation handoff is [the RTX 5060 Ti / Inkling / DFlash2 plan](planning/2026-12-02-inkling-dflash2-rtx5060ti.md). Temper design remains on the harness branch.
 
 Branches: `main` holds the inference engine (kernels, host, server) and this roadmap. The Temper
 harness lives on the `harness` branch (`temper/`, `docs/temper.md`, lessons); its kernel wins
 reach `main` only through `temper promote` plus a reviewed merge or cherry-pick.
 
-Status: `todo` · `doing` · `done` · `blocked` · `dropped`. Update the table and the log together.
+Status: `todo` · `doing` · `done` · `blocked` · `dropped`. New model-expansion tasks are proposals until their acceptance gates pass. Update the table and the log together.
 
 ## Current baseline (2026-11-29)
 
@@ -25,7 +24,7 @@ Ternary-Bonsai-1.7B, RTX 5060 Laptop (8 GB, sm_120), WSL2. llama.cpp = PrismML `
 
 ## Tasks
 
-Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
+Existing engine order: R1 -> R2 -> R10 (Temper). The Inkling expansion is a separate proposed track; its dependency order is R16 -> R17 -> R18 -> R19 -> R20 -> R21, with R22 optional.
 
 | ID | Task | Status | Size | Acceptance |
 |---|---|---|---|---|
@@ -45,16 +44,45 @@ Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
 | R14 | Capability-enforced agent OS (CaMeL rules in the bare-metal OS / ring -1) | todo | L | candidate |
 | R15 | Sleep-time memory consolidation using idle GPU time | todo | M | candidate; depends on a memory store |
 
+
+| R16 | **RTX 5060 Ti baseline**: reproduce target-only GPU baseline on the 16 GB Blackwell card; capture driver, clocks, thermals, VRAM, context, prompt and decode rates | todo | S | repeatable llama.cpp and current llm.asm baselines; full environment manifest; no extrapolation from the 8 GB laptop figures |
+| R17 | **Inkling target/reference validation**: verify the Pi-adapted and GSQ-RCO target GGUFs, tokenizer, metadata, tensor inventory and llama.cpp compatibility; text-only first | todo | S-M | candidate files load correctly or have documented blockers; baseline logits / PPL / greedy outputs and peak VRAM recorded |
+| R18 | **General GGUF ingestion and quant contract**: parse metadata, tensor types, offsets, alignment, tokenizer and architecture; support per-tensor mixed quantization | todo | M-L | parser tests; tensor inventory matches reference tools; unsupported types fail clearly; Q2_K_XL / IQ3_XXS / GSQ-RCO compatibility decided from actual type IDs |
+| R19 | **Inkling-2-Mini execution backend**: implement prelude / three-pass loop core / coda, gated inter-pass messages, MoE top-8 routing, attention and convolution state | todo | L | layer-by-layer reference parity; all 48 logical layer visits and per-pass state accounted for; target-only text inference matches reference within declared tolerances |
+| R20 | **DFlash2 speculative decoding**: paired draft loading, proposal path, batched target verification and acceptance telemetry | todo | L | greedy target output unchanged; sampler semantics preserved; acceptance histogram and speed measured for lengths 1..8 where supported; end-to-end win required |
+| R21 | **16 GB VRAM and sm_120 optimization**: memory planner, expert residency / eviction if needed, workspace sizing, context scaling, CPU offload boundary, kernel tuning | todo | M-L | measured headroom and no OOM at declared profiles; quality gates pass; throughput / TTFT / peak memory compared against recorded baselines |
+| R22 | **tinygrad kernel research (optional)**: prototype isolated ops against native PTX; no production dependency by default | todo | M | repeatable end-to-end improvement or documented decision to keep tinygrad as a standalone research harness |
+
 Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from the embedded PTX
 (smaller binary).
+
+## Inkling expansion: decision gates
+
+The existing GPU numbers are from Ternary-Bonsai-1.7B on an RTX 5060 Laptop GPU with 8 GB under WSL2. They are **not** RTX 5060 Ti measurements. Establish a new baseline on the target RTX 5060 Ti 16 GB / Fedora machine before comparing performance.
+
+The current backend is not yet an Inkling runtime. Existing GPU support targets dense Qwen3-style shapes and a ternary repack path; the internal model loader is not a general GGUF implementation. Inkling's looped MoE execution and DFlash2 are substantial new capabilities, not flags to enable.
+
+Priority decisions:
+1. Establish a llama.cpp reference on the target hardware before changing kernels.
+2. Inspect exact GGUF tensor-type IDs and metadata. Labels such as UD-Q2_K_XL and UD-IQ3_XXS are not substitutes for the actual per-tensor format.
+3. Bring up text-only target inference first. Defer vision projector support until text parity and memory planning are stable.
+4. Add DFlash2 only after the target exposes the exact hidden states required by the drafter and verifier.
+5. Treat native DSpark and DFlash2 as separate algorithms. DFlash2 is the selected initial target.
+6. Keep tinygrad as a sidecar research tool unless end-to-end measurements justify production use.
 
 ## Open questions
 
 - Is the model useful beyond 32K (R5)? If not, R7 (RLM) is the better route to long documents.
 - 4-bit KV accuracy on a 1.7B ternary model is unknown; published results are on 4B-70B models.
 - Harness2's local-endpoint path is undocumented; R2 may need a LiteLLM bridge as a fallback.
+- Do both Pi-adapted Inkling targets preserve the tokenizer, intermediate-state contract and architecture metadata expected by the available DFlash2 draft?
+- Which concrete GGUF tensor types are used inside the supplied GSQ-RCO file, and are their block formats implemented here or only in llama.cpp?
+- Can the 16 GB card hold the selected target quant, DFlash2 draft, loop KV / convolution states, workspaces and graph memory at useful context lengths without expert offload?
+- What DFlash2 draft length gives the best end-to-end trade-off? The reference llama.cpp example uses --spec-draft-n-max 7; do not assume every proposed token will be accepted.
 
 ## Progress log
+
+- 2026-12-02 — planning: added the RTX 5060 Ti / Inkling-2-Mini / GGUF / DFlash2 track and staged acceptance gates. No new runtime capability is claimed by this documentation change.
 
 Newest first. One line per meaningful step: date, ID, what changed, commit.
 
