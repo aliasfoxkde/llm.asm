@@ -1,29 +1,49 @@
-# llm.asm documentation
+# Documentation map
 
-This directory separates measured implementation facts, research, proposed architecture, and executable work plans. A proposal is not a capability; use the status and acceptance rules in [PRACTICES.md](PRACTICES.md).
+This directory is the human- and agent-facing knowledge system for llm.asm. Use the index below to find the authoritative source for each kind of information. Do not duplicate large documents between folders.
 
 ## Start here
 
-- [Engineering practices](PRACTICES.md)
-- [Current roadmap](ROADMAP.md)
-- [CPU quantization and hybrid inference research](research/2026-12-03-cpu-quant-hybrid.md)
-- [Two-system hardware and heterogeneous memory architecture](research/2026-12-03-heterogeneous-memory-residency.md)
-- [Inkling CPU/GPU execution and autotuning plan](planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md)
-- [Benchmark protocol and result schema](benchmarks/README.md)
+- [Task index](TASKS.md) — execution order and phase checklist links.
+- [Feature matrix](FEATURES.md) — implemented, experimental, planned, blocked and unsupported capabilities.
+- [Roadmap](ROADMAP.md) — milestone-level priorities and progress.
+- [Engineering practices](PRACTICES.md) — correctness, testing, performance, safety and Git conventions.
+- [Canonical agent instructions](instructions/AGENT.md) — full reusable operating prompt.
+- [AI workflow](instructions/AI-WORKFLOW.md) — how to record AI, skills, tools and evidence.
 
-## Target test systems
+## Folder map
 
-- **Fedora workstation:** Intel Core i5-13600K, GeForce RTX 5060 Ti 16GB, 32GB RAM.
-- **Dell Precision T5500:** Intel Xeon X5675, 2× Tesla V100 16GB, 96GB RAM reported; verify installed memory, GPU SKU, PCIe topology, PSU, and cooling before stress tests.
+| Folder | Purpose | Entry point |
+|---|---|---|
+| research/ | Source-backed analysis, technical investigations and hypotheses | [Research index](research/README.md) |
+| planning/ | Intended architecture, delivery strategy and durable decisions | [Planning index](planning/README.md) |
+| tasks/ | Atomic checklists, one file per implementation phase; authoritative task state | [Task files](tasks/README.md) |
+| instructions/ | Long-form agent instructions, workflow and handoff policy | [Instructions index](instructions/README.md) |
+| history/ | Milestones, decision outcomes and evidence-oriented AI work records | [History index](history/README.md) |
+| memory/ | Compact, curated state for resuming work across sessions | [Memory index](memory/README.md) |
+| knowledge/ | Validated facts, glossary, historical baselines and primary references | [Knowledge index](knowledge/README.md) |
+| skills/ | Skill authoring rules, registry and integration policy | [Skills index](skills/README.md) |
+| tools/ | Tool discovery, capability inventory and evidence requirements | [Tools index](tools/README.md) |
+| benchmarks/ | Benchmark protocol and required result schema | [Benchmark protocol](benchmarks/README.md) |
+| templates/ | Consistent formats for tasks, research and decisions | [Templates index](templates/README.md) |
 
-The two systems are intentionally different. The Fedora system is the modern AVX2 / compute-capability 12.0 baseline. The T5500 is the legacy SSE4.2 / Volta compute-capability 7.0 and multi-GPU compatibility target. The current PTX fork documents compute capability 8.0+; V100 support is therefore a separate implementation and acceptance task, not an assumed feature.
+Portable repository skills are stored separately in [../.agents/skills/](../.agents/skills/README.md). The root [../AGENTS.md](../AGENTS.md) is the agent bootstrap.
 
-## Repository lineage and work boundaries
+## Source-of-truth rules
 
-The working repository descends from alesha-pro/llm.asm through ryasrk/llm.asm, which added the PTX CUDA backend. Keep the current aliasfoxkde/llm.asm remote as origin; add the original project as upstream and the PTX fork as ptx. See the [architecture note](research/2026-12-03-heterogeneous-memory-residency.md#3-repository-lineage-and-source-strategy) before changing repository lineage or porting code.
+- Atomic task status: `tasks/phase-*.md`.
+- Task navigation: `TASKS.md`.
+- Feature/support status: `FEATURES.md`.
+- Project-level milestones: `ROADMAP.md`.
+- Engineering conventions: `PRACTICES.md`.
+- Long reusable AI prompt: `instructions/AGENT.md`.
+- AI-run procedure/evidence: `instructions/AI-WORKFLOW.md`.
+- Research and hypotheses: `research/`.
+- Design decisions: `planning/decision-log.md`.
+- Current durable context: `memory/current-state.md`.
+- Validated reusable facts: `knowledge/`.
+- Completed changes and AI work records: `history/`.
+- Skill procedures: `../.agents/skills/*/SKILL.md`; registry in `skills/registry.md`.
+- Tool availability and interface notes: `tools/`.
 
-This planning branch is additive. The earlier [RTX 5060 Ti / Inkling / DFlash2 planning branch](https://github.com/aliasfoxkde/llm.asm/tree/planning/inkling-dflash2-rtx5060ti/docs) remains available as complementary model-specific research and handoff material. Do not rebase, delete, or overwrite that branch as part of this work.
-
-## Status discipline
-
-A proposal is not a capability. Do not describe a model, quantization type, adapter, speculative decoder, CPU ISA path, GPU compute-capability path, memory mapping strategy, or CPU/GPU execution mode as supported until its implementation and acceptance tests pass. Record measured results with hardware, software, model hashes, exact commands, warm-up policy, topology, and raw outputs. Keep model weights, generated binaries, credentials, and private data out of Git.
+Every folder README explains its local structure and maintenance rules. Keep indexes concise, link rather than duplicate, and distinguish verified facts from user-provided information, assumptions and hypotheses.
