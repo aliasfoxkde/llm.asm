@@ -368,29 +368,7 @@ Never change target temperature as an unadvertised side effect of adapter routin
 
 **Gate:** router+adapter must beat general adapter on held-out end-to-end throughput without quality regressions. Classification accuracy alone is insufficient.
 
-### Phase 10 — Multi-session serving (R32)
-
-- [ ] Add explicit multi-session mode and admission control.
-- [ ] Implement/benchmark continuous batching or sequence scheduling.
-- [ ] Test 1/2/4/8/16 sessions where VRAM permits.
-- [ ] Track aggregate and per-session throughput, queue time, latency, fairness and memory.
-- [ ] Test with and without speculation; re-tune batch/verification policy at each concurrency.
-- [ ] Preserve single-session default and performance regression gate.
-
-**Gate:** multi-session mode improves aggregate throughput at stated concurrency without OOM; report per-session and p95 latency. It is not allowed to redefine the default single-stream objective.
-
-### Phase 11 — Heterogeneous work partition (R33)
-
-- [ ] Profile GPU/CPU idle periods and transfer costs.
-- [ ] Keep CPU request preprocessing, tokenizer, compaction and I/O off the GPU critical path.
-- [ ] Evaluate async expert staging/offload only if the 16 GB memory plan requires it.
-- [ ] Evaluate overlap of CPU and GPU tasks and independent CUDA streams.
-- [ ] Avoid moving target compute to CPU unless A/B shows a net gain.
-
-**Gate:** end-to-end single-stream improvement or necessary capacity improvement with quantified latency cost.
-
-
-### Phase 12 — Cooperative single-stream work graph (R35)
+### Phase 10 — Cooperative single-stream work graph (R35)
 
 - [ ] Inspect existing CPU thread loops, GPU work submission, launch geometry, MoE dispatch and synchronization. Classify existing parallelism before adding more.
 - [ ] Define a task graph for one target token step and one speculative verification round.
@@ -401,7 +379,7 @@ Never change target temperature as an unadvertised side effect of adapter routin
 
 **Gate:** exact greedy token equality, sampling semantics preserved, no state races, and end-to-end gain over serial mode.
 
-### Phase 13 — Cooperative worker auto-tuning (R36)
+### Phase 11 — Cooperative worker auto-tuning (R36)
 
 - [ ] Sweep internal worker counts 1/2/4/8/12/16/24/32/40/48 where hardware/runtime supports them.
 - [ ] Measure committed tok/s, p50/p95 inter-token latency, CPU utilization, GPU occupancy/utilization, DRAM throughput, barriers, launches, VRAM/RAM, power and thermals.
@@ -410,7 +388,18 @@ Never change target temperature as an unadvertised side effect of adapter routin
 
 **Gate:** auto-selected worker profile is within measurement tolerance of the best tested profile on held-out prompts and does not regress correctness or tail latency.
 
-### Phase 14 — Packaged OMP coding harness (R37)
+### Phase 12 — Heterogeneous work partition (R33)
+
+- [ ] Profile GPU/CPU idle periods and transfer costs.
+- [ ] Keep CPU request preprocessing, tokenizer, compaction and I/O off the GPU critical path.
+- [ ] Evaluate async expert staging/offload only if the 16 GB memory plan requires it.
+- [ ] Evaluate overlap of CPU and GPU tasks and independent CUDA streams.
+- [ ] Avoid moving target compute to CPU unless A/B shows a net gain.
+
+**Gate:** end-to-end single-stream improvement or necessary capacity improvement with quantified latency cost.
+
+
+### Phase 13 — Packaged OMP coding harness (R37)
 
 - [ ] Pin upstream oh-my-pi commit/version and MIT license; record setup/update procedure.
 - [ ] Package a clean profile with Amortyx as an optional routing layer and llm.asm as an OpenAI-compatible local provider when available.
@@ -419,6 +408,17 @@ Never change target temperature as an unadvertised side effect of adapter routin
 - [ ] Test fresh-install agent workflows and measure task success, tool calls, input/output tokens, wall time and generated-token throughput.
 
 **Gate:** fresh installation runs a real coding task end-to-end against a supported provider or local endpoint; all packaged skills/tools have ownership, tests and safety boundaries.
+
+### Phase 14 — Multi-session serving (R32)
+
+- [ ] Add explicit multi-session mode and admission control.
+- [ ] Implement/benchmark continuous batching or sequence scheduling.
+- [ ] Test 1/2/4/8/16 sessions where VRAM permits.
+- [ ] Track aggregate and per-session throughput, queue time, latency, fairness and memory.
+- [ ] Test with and without speculation; re-tune batch/verification policy at each concurrency.
+- [ ] Preserve single-session default and performance regression gate.
+
+**Gate:** multi-session mode improves aggregate throughput at stated concurrency without OOM; report per-session and p95 latency. It is not allowed to redefine the default single-stream objective.
 
 ### Phase 15 — Temper-driven optimization (R34)
 
