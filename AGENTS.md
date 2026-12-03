@@ -4,7 +4,7 @@ These instructions apply to coding agents working in this repository. Read this 
 
 ## Mission
 
-Deliver a correct, low-overhead inference engine and turnkey local API. For the Parallel Chat Architecture work, optimize **one active generation stream first**. Multi-session throughput is an optional, separate mode.
+Deliver a correct, low-overhead inference engine and turnkey local API. For Parallel Chat Architecture, optimize **one logical generation stream using cooperative parallel workers** first. The workers share one authoritative target state/KV lineage and one ordered token-commit path. Independent multi-session serving is optional and separate.
 
 ## Required reading
 
@@ -41,12 +41,15 @@ Do not enter repetitive speculative reasoning loops. Resolve choices with first 
 
 ## Parallel Chat Architecture requirements
 
-### Single-session default
+### Cooperative single-logical-session default
 
-- Default to one active generation session; queue additional requests.
-- Do **not** equate one active session with one CPU thread. Keep GPU kernel parallelism and measured CPU worker parallelism enabled.
-- Treat CPU worker count, GPU kernel parallelism and concurrent session count as separate controls.
-- Keep target-only generation available as the correctness and performance baseline.
+- Default to one logical generation request; queue additional independent requests.
+- The one request may use multiple cooperating CPU/GPU workers to execute dependency-safe work in a target step or speculative round.
+- Maintain one authoritative target model state/KV lineage and one canonical ordered token-commit stream.
+- Partition safe tensor tiles, attention blocks, MoE expert branches, quant/dequant and staging; use explicit barriers/reductions.
+- Workers must never independently sample separate continuations and concatenate their text. The target verifier/commit stage alone advances authoritative output state.
+- Keep deterministic serial execution as a reference and fallback.
+- Treat cooperative worker width, CPU intra-op threads, GPU streams and independent session count as separate controls.
 - Optimize committed target tokens per total wall-clock time, not draft acceptance rate alone.
 
 ### Optional multi-session mode
@@ -54,7 +57,7 @@ Do not enter repetitive speculative reasoning loops. Resolve choices with first 
 - Require explicit configuration of the active session limit.
 - Use continuous batching only when the scheduler supports it and benchmarks demonstrate benefit.
 - Report aggregate tok/s and per-session tok/s separately, along with queue time, TTFT, p50/p95 latency, fairness and peak VRAM.
-- Never infer linear scaling from N sessions or N threads.
+- Never infer linear scaling from N cooperative workers or N independent sessions. Measure the critical path, resource bottlenecks, barriers and shared memory bandwidth.
 - Preserve the default one-session path and its performance.
 
 ### Speculative decoding
@@ -100,11 +103,13 @@ Do not enter repetitive speculative reasoning loops. Resolve choices with first 
 
 Follow Phase 0 in [the Parallel Chat Architecture plan](docs/planning/2026-12-parallel-chat-architecture.md):
 
-1. Inspect server/session-pool behavior and existing API support.
-2. Inspect R20/DFlash2 implementation state and target feature access.
-3. Run current tests and capture the RTX 5060 Ti environment and baseline.
-4. Determine what telemetry already exists.
-5. Implement R23 telemetry/replay first if no equivalent exists.
-6. Then implement the one-active-session queue/configuration and turnkey launch path without forcing single-threaded execution.
+1. Map current threads/workers precisely: request concurrency, CPU intra-op threads, GPU kernel parallelism, MoE expert dispatch, streams and speculative branch width.
+2. Inspect server/session-pool behavior and existing API support.
+3. Inspect R20/DFlash2 implementation state and target feature access.
+4. Run current tests and reproduce the published RTX 5060 Ti Pi-adapted Inkling reference where possible.
+5. Determine what telemetry already exists.
+6. Implement R23 telemetry/replay if missing, including separate metrics for cooperative workers and independent sessions.
+7. Start R35/R36 cooperative one-stream work graph and worker-count sweep before building multi-session serving.
+8. Implement R24 one-logical-request admission/queue configuration separately; do not force one worker.
 
 Do not begin with a large framework rewrite. Establish a working, measurable path and extend it incrementally.
