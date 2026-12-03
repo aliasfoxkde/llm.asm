@@ -91,6 +91,7 @@ The phase files are authoritative for task status. All six phases begin as todo 
 ## Progress log
 
 Newest first. One line per meaningful step: date, ID, what changed, commit.
+- 2026-12-03 — DOC: established layered documentation and AI workflow system: concise root README, docs map, FEATURES/TASKS, atomic P0–P5 checklists, cross-cutting DOC governance tasks, canonical agent instructions, AI work records, four repository skills, tool inventory, memory/knowledge/history/decision records and templates. Skill/client discovery and actual tool availability on both hosts remain unverified.
 
 - 2026-12-03 — Planning: extended the CPU/GPU workstream to cover the Fedora i5-13600K/RTX 5060 Ti and Dell T5500/X5675/dual-V100 targets; documented CC7 Volta and SSE4.2 compatibility gates, T5500 power/cooling checks, upstream/PTX source strategy, shared host-table access and expert residency. Documentation-only; implementation remains pending. Docs commit series: 42d5999..908dcca.
 - 2026-12-03 — Planning: added CPU quantization, hybrid execution, benchmark protocol and first-run autotuning workstream; implementation remains pending.
