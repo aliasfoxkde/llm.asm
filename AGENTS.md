@@ -1,0 +1,110 @@
+# Agent instructions for llm.asm
+
+These instructions apply to coding agents working in this repository. Read this file before making changes.
+
+## Mission
+
+Deliver a correct, low-overhead inference engine and turnkey local API. For the Parallel Chat Architecture work, optimize **one active generation stream first**. Multi-session throughput is an optional, separate mode.
+
+## Required reading
+
+Before touching relevant code, read:
+
+1. [README.md](README.md)
+2. [docs/README.md](docs/README.md)
+3. [docs/ROADMAP.md](docs/ROADMAP.md)
+4. [docs/PRACTICES.md](docs/PRACTICES.md)
+5. [01-qwen3-inference/GPU.md](01-qwen3-inference/GPU.md)
+6. The relevant implementation plan under [docs/planning](docs/planning/)
+
+For speculative / serving work, also read:
+
+- [Parallel Chat Architecture research](docs/research/2026-12-parallel-chat-architecture.md)
+- [Parallel Chat Architecture plan](docs/planning/2026-12-parallel-chat-architecture.md)
+- [Inkling / DFlash2 research](docs/research/2026-12-02-inkling-dflash2.md)
+- [Inkling / DFlash2 implementation plan](docs/planning/2026-12-02-inkling-dflash2-rtx5060ti.md)
+
+## Execution protocol
+
+1. Inspect the current branch, working tree, repository state and existing code before proposing changes. Preserve user work; never overwrite unrelated changes.
+2. Confirm what is implemented, partially implemented, planned, or broken. Documentation is not proof of runtime support.
+3. Map the relevant call path: CLI -> server -> engine protocol -> model loader -> target execution -> KV/cache -> sampler -> response stream -> tests.
+4. Run current build/tests and capture a no-change baseline before optimizing.
+5. Write/update the atomic task and its measurable acceptance criteria.
+6. Start the first unblocked implementation task in the current authorized branch. Do not stop after producing a plan or asking for approval when the task is already specified.
+7. Change one logical unit at a time. Add the smallest useful test before integrating new kernel or runtime behavior.
+8. Run relevant tests and end-to-end benchmarks. Keep raw results, environment manifest, model hashes and exact commands.
+9. Update roadmap status, progress log, research and user-facing docs with every meaningful result.
+10. Provide a concise handoff: completed, measured, files/commits, remaining blockers and next atomic task.
+
+Do not enter repetitive speculative reasoning loops. Resolve choices with first principles, repository evidence, minimal prototypes and deterministic tests. When two approaches are similarly plausible, choose the simpler reversible implementation and benchmark it.
+
+## Parallel Chat Architecture requirements
+
+### Single-session default
+
+- Default to one active generation session; queue additional requests.
+- Do **not** equate one active session with one CPU thread. Keep GPU kernel parallelism and measured CPU worker parallelism enabled.
+- Treat CPU worker count, GPU kernel parallelism and concurrent session count as separate controls.
+- Keep target-only generation available as the correctness and performance baseline.
+- Optimize committed target tokens per total wall-clock time, not draft acceptance rate alone.
+
+### Optional multi-session mode
+
+- Require explicit configuration of the active session limit.
+- Use continuous batching only when the scheduler supports it and benchmarks demonstrate benefit.
+- Report aggregate tok/s and per-session tok/s separately, along with queue time, TTFT, p50/p95 latency, fairness and peak VRAM.
+- Never infer linear scaling from N sessions or N threads.
+- Preserve the default one-session path and its performance.
+
+### Speculative decoding
+
+- The target model is authoritative. The drafter only proposes.
+- Greedy speculative output must match target-only output.
+- Sampling must preserve the target distribution, including correct acceptance and residual sampling.
+- Measure draft, verify, synchronization, cache update/rollback, and total wall-clock time.
+- Record acceptance by position and current accumulated context length.
+- Never treat accepted-token count as a multiplicative speedup.
+- Test prompt length and decode-position/context growth as separate factors.
+- Do not implement an advanced verifier or overlapping schedule before a simple exact reference verifier exists.
+
+### Context/token efficiency
+
+- Start with deterministic structural compaction of known tool outputs.
+- Preserve code, commands, errors, stack traces, file paths, line numbers, IDs and structured JSON.
+- Keep the raw result accessible and maintain provenance.
+- If a filter fails, pass through the original content.
+- Never rewrite arbitrary user prompts by default or mutate immutable prompt-cache prefixes.
+- Measure token savings using the target tokenizer and include compactor latency and downstream task correctness.
+- Review RTK's exact component/version/license before using or linking any component; the CLI editions, pipeline engine and Proxy have different licensing boundaries.
+
+### VIVERE / OpenCodifier integration
+
+- Keep cross-repository integrations optional and versioned.
+- Capture token-aligned target states/logits and target model/quantization/tokenizer provenance for speculator training.
+- Do not treat lossy rank-8 cards as a replacement for full-fidelity training tensors without an ablation.
+- Use OpenCodifier/JEV as a routing prior only after inspecting real evaluation artifacts; retain a general-adapter fallback and runtime acceptance feedback.
+- Select adapters at request boundaries initially. Do not switch mid-generation without correct cache/state invalidation.
+
+## Branch, commits and documentation
+
+- Work only on the branch authorized by the task. Do not merge to main or create unrelated branches without instruction.
+- Preserve existing author/commit conventions; do not add AI co-author attribution.
+- Keep commits atomic with a meaningful subject and measured effect when known.
+- Never commit model weights, build artifacts, private datasets, credentials, tokens or raw user conversations.
+- Do not claim a benchmark result without model revision/hash, hardware, software version, context, sampling, concurrency and raw evidence.
+- Update [docs/ROADMAP.md](docs/ROADMAP.md) task state and progress log together.
+- Keep proposed work clearly labeled as proposed until implementation and acceptance gates pass.
+
+## First action for the current Parallel Chat workstream
+
+Follow Phase 0 in [the Parallel Chat Architecture plan](docs/planning/2026-12-parallel-chat-architecture.md):
+
+1. Inspect server/session-pool behavior and existing API support.
+2. Inspect R20/DFlash2 implementation state and target feature access.
+3. Run current tests and capture the RTX 5060 Ti environment and baseline.
+4. Determine what telemetry already exists.
+5. Implement R23 telemetry/replay first if no equivalent exists.
+6. Then implement the one-active-session queue/configuration and turnkey launch path without forcing single-threaded execution.
+
+Do not begin with a large framework rewrite. Establish a working, measurable path and extend it incrementally.
