@@ -1,0 +1,42 @@
+# P4 — First-run autotuning and persistent profiles
+
+**Phase status:** todo  
+**Prerequisites:** stable, independently benchmarked CPU and supported GPU paths; defined memory/cache controls.  
+**Primary output:** safe calibration, bounded tuning, reusable profiles and evidence-backed runtime policy selection.
+
+## Checklist
+
+- [ ] **P4.1 — Define hardware fingerprint schema.** Include CPU ISA/topology, RAM/NUMA, each GPU/CC/VRAM/driver, PCIe and peer topology, backend/build versions.  
+  **Evidence:** versioned schema and golden examples from both test systems.
+- [ ] **P4.2 — Define model fingerprint schema.** Include architecture, model hashes, tensor types, quantization, adapter, table hash/layout, KV/context and tokenizer/template.  
+  **Evidence:** stable fingerprint test and manifest.
+- [ ] **P4.3 — Implement capability filtering.** Reject combinations that fail ISA, CC, memory, driver, model-shape or physical safety requirements before running benchmarks.  
+  **Evidence:** negative tests for X5675 AVX2 and V100 CC8-only paths.
+- [ ] **P4.4 — Implement short first-run calibration.** Run smoke tests and bounded CPU/supported-GPU probes without exhaustive search.  
+  **Evidence:** calibration time budget, generated conservative profile and usability test.
+- [ ] **P4.5 — Tune CPU axes independently.** Thread count, affinity, P/E placement, ISA kernel variants and CPU expert workload.  
+  **Evidence:** per-system tuning data.
+- [ ] **P4.6 — Tune GPU axes per device.** Device architecture, kernel variants, batch, streams, concurrency, memory occupancy and supported precision.  
+  **Evidence:** per-device candidates and quality gates.
+- [ ] **P4.7 — Tune memory and lookup policies.** Pinned window, table staging batch, per-GPU hot-row cache and expert residency.  
+  **Evidence:** cache/transfer metrics tied to table/model fingerprints.
+- [ ] **P4.8 — Keep concurrency dimensions separate.** CPU workers, GPU streams, active sequences and per-GPU engines are separate parameters.  
+  **Evidence:** independent measurements and configuration fields.
+- [ ] **P4.9 — Implement hierarchical bounded search.** Search only valid combinations, stop on budget/plateau, repeat promising results and retain near-best alternatives.  
+  **Evidence:** deterministic search replay and bounded-resource test.
+- [ ] **P4.10 — Persist profiles and raw measurements.** Save best/alternate configurations, confidence, hardware/model provenance and raw artifact references.  
+  **Evidence:** restart reuses results without full rescan.
+- [ ] **P4.11 — Implement selective invalidation.** CPU and GPU results have separate dependencies; model quant, adapter, table, driver and topology changes invalidate only affected tests.  
+  **Evidence:** table-driven invalidation tests.
+- [ ] **P4.12 — Add runtime safety controls.** Hysteresis, cooldown, in-flight session protection, rollback and last-known-good profile.  
+  **Evidence:** fault/oscillation tests and safe rollback.
+- [ ] **P4.13 — Maintain multi-objective Pareto frontier.** Quality, aggregate/per-session throughput, TTFT, tail latency, RAM/VRAM, transfer cost and reliability.  
+  **Evidence:** profile selection explainability and comparison output.
+- [ ] **P4.14 — Add DFlash2 only after compatibility proof.** Tune draft model, draft quant/tokens and acceptance/net throughput independently from target quantization.  
+  **Evidence:** compatible model contract, net throughput, quality and memory report.
+
+## References
+
+- [Full autotuning design](../planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md)
+- [Benchmark protocol](../benchmarks/README.md)
+- [Feature matrix](../FEATURES.md)
