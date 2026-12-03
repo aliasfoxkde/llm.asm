@@ -344,7 +344,27 @@ Never change target temperature as an unadvertised side effect of adapter routin
 
 **Gate:** correctness, lower memory/overhead and end-to-end benefit. Do not claim cache sharing merely because two models share an allocator.
 
-### Phase 8 — VIVERE feature capture and universal adapter (R30)
+### Phase 8 — Cooperative single-stream work graph (R35)
+
+- [ ] Inspect existing CPU thread loops, GPU work submission, launch geometry, MoE dispatch and synchronization. Classify existing parallelism before adding more.
+- [ ] Define a task graph for one target token step and one speculative verification round.
+- [ ] Add serial reference execution and compare every intermediate/result against the cooperative path.
+- [ ] Partition safe attention blocks, quantized matmul tiles, independent MoE expert branches, quant/dequant and independent staging work.
+- [ ] Use deterministic barriers/reductions and a single authoritative state/commit owner.
+- [ ] Test cache update, rollback, cancellation and error propagation across workers.
+
+**Gate:** exact greedy token equality, sampling semantics preserved, no state races, and end-to-end gain over serial mode.
+
+### Phase 9 — Cooperative worker auto-tuning (R36)
+
+- [ ] Sweep internal worker counts 1/2/4/8/12/16/24/32/40/48 where hardware/runtime supports them.
+- [ ] Measure committed tok/s, p50/p95 inter-token latency, CPU utilization, GPU occupancy/utilization, DRAM throughput, barriers, launches, VRAM/RAM, power and thermals.
+- [ ] Fit a simple deterministic selection policy; do not begin with a black-box learned scheduler.
+- [ ] Store hardware/model/kernel-specific profile with invalidation rules; retain explicit serial/manual overrides.
+
+**Gate:** auto-selected worker profile is within measurement tolerance of the best tested profile on held-out prompts and does not regress correctness or tail latency.
+
+### Phase 10 — VIVERE feature capture and universal adapter (R30)
 
 - [ ] Inspect VIVERE current extractor APIs and audit real model-backed capture behavior.
 - [ ] Define target feature schema with model/revision/quant/tokenizer/layer/position metadata.
@@ -356,7 +376,7 @@ Never change target temperature as an unadvertised side effect of adapter routin
 
 **Gate:** reproducible extraction receipts, independent validation split, compatible adapter artifact and positive end-to-end result before deployment.
 
-### Phase 9 — Domain and reasoning adapter router (R31)
+### Phase 11 — Domain and reasoning adapter router (R31)
 
 - [ ] Create general/coding/math/tool/structured/reasoning labels.
 - [ ] Evaluate OpenCodifier/JEV as a request-level prior against a simple heuristic baseline.
@@ -367,26 +387,6 @@ Never change target temperature as an unadvertised side effect of adapter routin
 - [ ] Keep adapters fixed for a request unless safe cache invalidation is implemented.
 
 **Gate:** router+adapter must beat general adapter on held-out end-to-end throughput without quality regressions. Classification accuracy alone is insufficient.
-
-### Phase 10 — Cooperative single-stream work graph (R35)
-
-- [ ] Inspect existing CPU thread loops, GPU work submission, launch geometry, MoE dispatch and synchronization. Classify existing parallelism before adding more.
-- [ ] Define a task graph for one target token step and one speculative verification round.
-- [ ] Add serial reference execution and compare every intermediate/result against the cooperative path.
-- [ ] Partition safe attention blocks, quantized matmul tiles, independent MoE expert branches, quant/dequant and independent staging work.
-- [ ] Use deterministic barriers/reductions and a single authoritative state/commit owner.
-- [ ] Test cache update, rollback, cancellation and error propagation across workers.
-
-**Gate:** exact greedy token equality, sampling semantics preserved, no state races, and end-to-end gain over serial mode.
-
-### Phase 11 — Cooperative worker auto-tuning (R36)
-
-- [ ] Sweep internal worker counts 1/2/4/8/12/16/24/32/40/48 where hardware/runtime supports them.
-- [ ] Measure committed tok/s, p50/p95 inter-token latency, CPU utilization, GPU occupancy/utilization, DRAM throughput, barriers, launches, VRAM/RAM, power and thermals.
-- [ ] Fit a simple deterministic selection policy; do not begin with a black-box learned scheduler.
-- [ ] Store hardware/model/kernel-specific profile with invalidation rules; retain explicit serial/manual overrides.
-
-**Gate:** auto-selected worker profile is within measurement tolerance of the best tested profile on held-out prompts and does not regress correctness or tail latency.
 
 ### Phase 12 — Heterogeneous work partition (R33)
 
