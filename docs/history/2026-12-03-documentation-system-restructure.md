@@ -1,17 +1,17 @@
 # 2026-12-03 — Documentation and AI workflow system
 
-- **Task IDs:** documentation architecture bootstrap; implementation phases P0–P5 remain todo.
+- **Task IDs:** DOC.1–DOC.5 completed; DOC.6–DOC.12 pending; P0–P5 implementation phases remain todo.
 - **Repository / branch:** aliasfoxkde/llm.asm, planning/inkling-cpu-quant-hybrid-autotune.
 - **Start commit:** 0d4a3995941a2e8a19a03eba2cf0ae45e4c55b9c (hardware/memory planning update).
-- **End commit:** see the branch HEAD and commits after this history record is created.
-- **Agent/runtime:** ChatGPT GPT-6; connected GitHub repository actions.
-- **Skills:** no pre-existing repository skill was used for this restructure; four initial skills were authored as part of the work.
-- **Tools:** GitHub repository file reads/writes, branch/commit comparison and post-write fetch verification.
-- **Scope:** establish concise root navigation, canonical docs index, FEATURES/TASKS, atomic P0–P5 task lists, long-form instructions, AI workflow and audit requirements, repo-local skills, tool inventory, memory, knowledge, history, decisions and templates.
-- **Files/artifacts:** AGENTS.md, README.md, docs/ and .agents/skills/.
-- **Tests:** file readback and branch/path/link-target inspection; no code builds, runtime tests or hardware benchmarks were run because this change is documentation-only.
+- **End commit:** see the commits on this branch following the start commit; changes were made as individually verified GitHub file commits rather than one squashed commit.
+- **Agent/runtime:** ChatGPT GPT-6 using connected GitHub repository actions.
+- **Skills:** no pre-existing repository skill was used for this restructuring; four initial skills were authored. Their availability in the target coding-agent client remains unverified.
+- **Tools:** GitHub repository file reads/writes, branch search, commit comparison and post-write fetch verification. No local shell, build or hardware tools were executed.
+- **Scope:** replace the oversized root README with concise navigation; establish docs folder ownership and indexes; create TASKS/FEATURES; split P0–P5 work into atomic checklists; add a separate DOC governance track; store the long reusable agent prompt; define AI work/evidence records; author reusable repo skills; document tool discovery; establish history, memory, knowledge, decisions and templates.
+- **Files/artifacts:** root AGENTS.md and README.md; docs/{README,TASKS,FEATURES,ROADMAP,PRACTICES}.md; docs/research, planning, tasks, instructions, history, memory, knowledge, skills, tools, templates; .agents/skills.
+- **Tests:** GitHub readback of created/updated files and verification of referenced path targets; no code builds, runtime tests, skill-client invocation or hardware benchmarks were run.
 - **Measurements:** not applicable.
-- **Decisions:** D-006 through D-009 establish task authority, documentation separation, canonical long instructions and evidence-oriented AI work records.
-- **Evidence class:** repository writes/readbacks verified; implementation and hardware claims remain at the evidence levels stated in their source documents.
-- **Limitations/blockers:** compatibility/availability of root AGENTS.md and .agents/skills/ must be verified against the user's chosen agent clients; no agent runtime or external tool was configured by these documents.
-- **Next task:** P0.1 — Confirm repository state.
+- **Decisions:** D-006 through D-009 define task authority, documentation separation, canonical long instructions and evidence-oriented AI work records.
+- **Evidence class:** repository writes/readbacks verified. Hardware inventory remains user-provided until P0; agent-client compatibility and actual tool availability remain unknown pending DOC.6–DOC.9.
+- **Limitations/blockers:** GitHub file APIs generated a series of individual commits, not one consolidated commit. No target agent runtime was available for validation; no external app/tool integrations were configured.
+- **Next task:** P0.1 — Confirm repository state; in parallel, DOC.6 — Validate agent-client instruction discovery.
