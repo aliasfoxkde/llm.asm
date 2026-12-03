@@ -1,17 +1,20 @@
 # Task index
 
-**Authority:** the phase checklists in [tasks/](tasks/README.md) are the source of truth for atomic task status and acceptance evidence. This page is the navigation/index layer; [ROADMAP.md](ROADMAP.md) is the strategic overview.
+**Authority:** phase checklists in [tasks/](tasks/README.md) are the source of truth for atomic task status and acceptance evidence. This page is the navigation/index layer; [ROADMAP.md](ROADMAP.md) is the strategic overview.
 
 ## Current execution order
 
 | Phase | Focus | Task list | Entry condition |
 |---|---|---|---|
+| DOC | Documentation and AI-agent governance validation | [DOC track](tasks/documentation-ai-governance.md) | Documentation structure is authored; validate it in actual clients/hosts |
 | P0 | Source, hardware, model and baseline inventory | [Phase 0](tasks/phase-0-source-hardware-model-baseline.md) | Start here; no implementation prerequisites |
 | P1 | CPU portability, runtime dispatch and quantization | [Phase 1](tasks/phase-1-cpu-dispatch-quantization.md) | P0 hardware/source/model baseline accepted |
 | P2 | GPU architecture compatibility and multi-GPU | [Phase 2](tasks/phase-2-gpu-architecture-multigpu.md) | P0 accepted; physical T5500 safety gate passed before load testing |
 | P3 | Shared host tables, expert residency and hybrid execution | [Phase 3](tasks/phase-3-shared-memory-expert-residency.md) | Relevant CPU/GPU paths independently validated |
 | P4 | First-run discovery, autotuning and profile persistence | [Phase 4](tasks/phase-4-autotuning-profiles.md) | Stable measurements from supported backends |
 | P5 | Configuration modes, CLI and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) | Config schema/runtime controls stable |
+
+DOC can proceed alongside P0. It validates the documentation and AI-agent infrastructure; it does not gate initial source/hardware inspection.
 
 ## Authoritative references
 
@@ -47,4 +50,4 @@ For every completed atomic task, record: task ID, date, commit/PR, implementatio
 
 ## Current priority
 
-**P0 first.** Do not start speculative kernel or scheduler work until source lineage, both actual hardware inventories, physical safety constraints, model/adapter metadata and existing test baselines are recorded. See [P0 checklist](tasks/phase-0-source-hardware-model-baseline.md).
+Start **P0.1 — Confirm repository state** and perform DOC.6–DOC.7 in the intended coding-agent client when available. Do not start speculative kernel or scheduler work until source lineage, both actual hardware inventories, physical safety constraints, model/adapter metadata and existing test baselines are recorded. See [P0 checklist](tasks/phase-0-source-hardware-model-baseline.md).
