@@ -31,14 +31,19 @@ Hardware details above are user-provided targets until validated with the [hardw
 - Distinguish trained PLE/Engram tables, runtime prompt-lookup n-gram caching and DFlash2 state.
 - Autotuning is staged, bounded, quality-gated, fingerprinted and reversible.
 
-## Current documentation state
+## Documentation and AI workflow
 
-- P0–P5 atomic task checklists are under [docs/tasks/](../tasks/README.md).
-- [docs/TASKS.md](../TASKS.md) is the task index; [docs/ROADMAP.md](../ROADMAP.md) is strategic summary.
-- Canonical long-form instructions live in [docs/instructions/AGENT.md](../instructions/AGENT.md).
-- Repo skills live under [.agents/skills/](../../.agents/skills/README.md); tools are catalogued in [docs/tools/](../tools/README.md).
-- Feature support states are in [docs/FEATURES.md](../FEATURES.md).
+- Root README is a concise user entrypoint; [docs/README.md](../README.md) is the full documentation map.
+- [docs/TASKS.md](../TASKS.md) indexes phase-specific atomic tasks under [docs/tasks/](../tasks/README.md).
+- [docs/FEATURES.md](../FEATURES.md) tracks user-visible support status.
+- Canonical long-form agent instructions live in [docs/instructions/AGENT.md](../instructions/AGENT.md); concise prompts use [handoff-template.md](../instructions/handoff-template.md).
+- AI activity/evidence policy is [AI-WORKFLOW.md](../instructions/AI-WORKFLOW.md); work records live in [history/](../history/README.md).
+- Four repository skills are authored under [.agents/skills/](../../.agents/skills/README.md); discovery/invocation in the selected agent client remains unverified (DOC.6–DOC.7).
+- Tool candidates are listed in [docs/tools/inventory.md](../tools/inventory.md); availability and versions on both target hosts remain unverified (DOC.8–DOC.9).
+- Current task state: DOC.1–DOC.5 done; DOC.6–DOC.12 pending; P0–P5 implementation checklists are todo.
 
-## Immediate next action
+## Immediate next actions
 
-Start **P0.1 — Confirm repository state** and then proceed sequentially through [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md). Do not begin quantization, Volta ports or hybrid scheduling until P0 inventory and baseline gates are complete.
+1. **P0.1 — Confirm repository state** and proceed through [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
+2. In parallel, complete **DOC.6–DOC.7** by checking root instruction and repo skill discovery in the actual coding-agent client.
+3. Do not begin quantization, Volta ports or hybrid scheduling until P0 inventory and baseline gates are complete.
