@@ -6,9 +6,9 @@
 
 ## Executive direction
 
-Build an out-of-the-box local inference server whose default configuration optimizes **one active generation session**. Keep multi-user / multiple-session serving as an explicit, separately tuned mode. Do not confuse single-session operation with single-thread execution: the default path must still use GPU kernel parallelism and appropriate CPU worker threads.
+Build an out-of-the-box local inference server whose default configuration optimizes **one logical generation session using cooperative parallel execution**. This is not N independent users sharing a GPU. It is one request, one canonical target-model/KV lineage, one ordered committed token stream, and a scheduler that divides eligible work across cooperating CPU/GPU workers. Multi-user / multiple-session serving is a distinct optional mode.
 
-The engine should hide backend complexity behind a small set of stable controls and an OpenAI-compatible API. Internally it should optimize target execution, drafting, verification, cache management, request preparation, and safe context compaction. Optional multi-session scheduling should not compromise the single-session objective.
+The engine should hide backend complexity behind a small set of stable controls and an OpenAI-compatible API. Internally it should optimize target execution, MoE expert execution, tensor/operator parallelism, speculative branches, verification, cache management, request preparation, and safe context compaction. The primary research question is how much work can be parallelized within one target step or speculative round without violating autoregressive dependencies. Workers do not independently generate prose and concatenate it.
 
 The research program has five connected loops:
 
@@ -20,18 +20,45 @@ The research program has five connected loops:
 
 Each project should remain independently testable and communicate through versioned artifact/API contracts rather than hard build-time dependencies.
 
-## 1. Correct performance model: do not multiply unrelated gains
+## 1. Correct performance model: parallelize one logical stream
 
-The initial idea of 50 target tok/s × 16 threads/sessions × 6 accepted draft tokens is a useful hypothesis generator, but it is not a valid throughput forecast.
+The owner's 50 tok/s × 16 workers × 50% efficiency = 400 tok/s hypothesis refers to **one logical generation stream**, not 16 independent user sessions. The arithmetic is valid under those assumptions, but the assumptions are unproven. It is achievable only if cooperative workers expose enough previously serialized, dependency-safe work and the GPU/CPU/memory subsystem has headroom.
 
-These are different quantities:
+Parallelism inside one request has distinct layers:
 
-- **CPU worker threads** parallelize host-side work and CPU kernels. They do not create 16 independent copies of GPU capacity.
-- **Concurrent sessions** can increase aggregate throughput by keeping the GPU busier or enabling continuous batching. Their scaling is limited by compute, memory bandwidth, VRAM, cache state, and scheduler overhead. Per-session latency may worsen.
-- **Speculative accepted length** is the number of useful target tokens committed per verification round, not a direct speedup multiplier. Drafter time, verification time, rejected candidates, cache updates, and synchronization all count.
-- **Prompt/context reduction** reduces prefill work, time-to-first-token, context attention work, and KV footprint. It does not directly multiply steady-state output tokens/sec for an unchanged decode workload.
+1. **Operator/tensor parallelism:** partition matrix tiles, attention heads/blocks, quant/dequant, normalization and output projection work across GPU blocks/warps and, when measured, CPU workers.
+2. **MoE expert parallelism:** after routing selects active experts, schedule independent expert branches concurrently, then perform a deterministic weighted reduction. Inkling's top-8 experts are a high-value target; grouped GEMM may outperform eight independent launches.
+3. **Safe pipeline overlap:** overlap weight/expert prefetch, host preparation, copies and independent kernels only when the dependency graph allows it.
+4. **Speculative branch parallelism:** draft multiple candidate continuations and verify them together; commit only the exact target-accepted prefix.
+5. **Draft/verify overlap:** overlap only when the drafter's causal inputs are already available (e.g. PaPaSpec-style designs).
 
-Measure these dimensions independently, then measure the combined system end to end.
+All workers contribute to one dependency graph, one authoritative target KV/cache lineage, and one ordered commit stream. A worker must never independently sample a continuation and concatenate its text with another worker. Sequential autoregressive layer/token dependencies remain sequential unless speculation provides independently verifiable candidate paths.
+
+Why 16 workers do not automatically provide 16×:
+- They share compute units, memory bandwidth, cache, power, thermals and CPU/GPU links.
+- If target kernels already saturate the bottleneck, extra threads add barriers, launches and contention.
+- If the baseline underutilizes the GPU because of small kernels, serialized expert dispatch, excessive launch overhead or poor occupancy, decomposition may produce a real gain.
+- CPU threads help with host orchestration, tokenizer, preprocessing, staging and CPU kernels; they do not multiply GPU capacity.
+- Accepted speculative tokens are not a speedup multiplier; total drafting, verification, synchronization and cache costs define the gain.
+- Context reduction primarily affects prefill, TTFT, KV footprint and long-context attention, not decode tok/s for an unchanged active context.
+
+Measure a serial reference and cooperative worker sweep on one request, then measure any multi-session configuration separately.
+
+### RTX 5060 Ti 16 GB: published Pi-adapted Inkling reference
+
+The [Pi-adapted Inkling-2-Mini GGUF model card](https://huggingface.co/metazero/Inkling-2-Mini-pi-adapted-GGUF) reports a directly relevant llama.cpp run on an RTX 5060 Ti 16 GB (sm_120a), with the Pi-adapted `UD-IQ3_XXS` target, Q8_0 KV, temperature 0, seed 42, high reasoning effort, and five held-out Terminal-Bench 2.1 prompts:
+
+| Mode | Decode tok/s | Relative to target-only | Reported acceptance |
+|---|---:|---:|---:|
+| Target only | 58.4 | 1.00× | — |
+| DSpark Q8_0, n-max 3 | 84.9 | 1.45× | 56.8% |
+| DFlash2 Q8_0, n-max 7 | 87.9 | 1.51× | 40.7% (~2.85 accepted tokens/round) |
+
+The card also reports a best per-task result of 121.3 tok/s; this is a best case, not the five-prompt mean. These are publisher-reported llama.cpp measurements, not llm.asm results, and the small prompt set is not a broad performance distribution. Reproduce the exact workload locally before using it as a baseline. Source: [Pi-adapted Inkling GGUF model card](https://huggingface.co/metazero/Inkling-2-Mini-pi-adapted-GGUF), benchmark section, checked 2026-12-03.
+
+The Pi training results on the card (Terminal-Bench 2.1 avg@3 44.2% → 56.9%, pass@3 56.2% → 70.8%, and on solved-by-both tasks about 38–40% fewer output tokens and 33% fewer tool calls) were measured using the upstream unquantized BF16+LoRA/vLLM path. They are promising harness/model evidence, not validated results for quantized GGUF or llm.asm.
+
+The page also links a Pi-spliced GSQ-RCO quant. Its `IQ3_S` Pi-spliced variant is listed at approximately 11.57 GB with 0.0277 TB2.1 KLD / 92.9% same top-1 against the Pi-adapted Q8 reference; the non-Pi GSQ-RCO control is approximately 11.43 GB with 0.0287 KLD / 92.9%. These figures use their stated reference and should not be compared as though they shared the same baseline as the Pi `UD-IQ3_XXS` result. Run a same-workload head-to-head.
 
 ### Direct Inkling-2-Mini / DFlash2 evidence
 
@@ -75,21 +102,20 @@ For N concurrent streams, separately report:
 
 Also report per-stream throughput, time-to-first-token, queue time, tail latency, fairness, and memory. Do not present aggregate tok/s as per-user tok/s.
 
-Illustrative arithmetic only: 50 tok/s × 16 sessions × 50% of ideal linear scaling = 400 aggregate tok/s. This is merely the result of those assumptions. It is not a hardware estimate. A further speculative multiplier may not remain independent at concurrency, as the H200 results above show. The proposed 2,000+ tok/s target is therefore unsubstantiated until measured on the actual card and model.
+For cooperative execution, 50 tok/s × 16 workers × 50% parallel efficiency = 400 tok/s is arithmetic under an assumption, not a forecast. Workers must expose enough parallelizable work without saturating a shared resource. The published Pi-adapted 5060 Ti reference is 58.4 tok/s target-only and 87.9 tok/s DFlash2 on five prompts, a 1.51× result on llama.cpp—not 50 tok/s measured by llm.asm. Further speculation gains must be measured on top of cooperative execution rather than multiplied from independent optimistic estimates. The 2,000+ tok/s single-stream target is aspirational and unsubstantiated until measured with a declared model, context, workload and runtime.
 
 The existing llm.asm ~345 tok/s result is for Ternary-Bonsai-1.7B on an 8 GB RTX 5060 Laptop GPU under WSL2. It is not an Inkling-2-Mini baseline. Establish a new 16 GB RTX 5060 Ti target-only baseline before forecasting.
 
-## 2. Execution modes and turnkey server contract
+## 2. Cooperative execution modes and turnkey server contract
 
 ### Terminology
 
-Do not expose "single thread" as a synonym for single-session inference.
-
-- **Single-session mode**: at most one active generation request; additional requests queue. Default.
-- **Multi-session mode**: multiple active requests, with a measured scheduler (continuous batching / sequence scheduling) and configurable concurrency.
-- **CPU threads**: an independent setting for host work and CPU execution. The default can be `auto`; it must not be forced to one merely because the default session count is one.
-- **GPU parallelism**: kernel-level parallel execution remains enabled in both modes.
-- **Workload partitioning**: CPU/GPU placement and overlap are backend decisions, not a promise that splitting one model across devices will be faster.
+- **One logical session (default):** one request and one ordered canonical token stream. Its work may execute across many cooperating CPU/GPU workers.
+- **Cooperative workers:** worker threads/queues that execute dependency-safe tasks for the same request. They share the target session's authoritative state; they are not separate inference sessions.
+- **CPU threads:** host/intra-op parallelism, tuned separately from cooperative task width.
+- **GPU parallelism:** kernel blocks/warps and eligible streams remain active in serial-reference and cooperative modes.
+- **Multi-session mode:** multiple independent logical requests with separate state and an explicit concurrency limit. This is optional and not the meaning of Parallel Chat.
+- **Work partitioning:** use dependency graphs, barriers and deterministic reductions. Never concatenate independently generated text continuations.
 
 ### Proposed CLI contract
 
@@ -103,9 +129,12 @@ llm-serve --model models/inkling-target.gguf
 Advanced controls (exact names are proposals and must be reconciled with existing CLI conventions):
 
 ```text
---max-concurrent-sessions 1       # default; queue additional requests
---cpu-threads auto                # host/CPU work; independent of session count
---scheduler auto|fifo|continuous  # multi-session scheduling
+--execution-mode cooperative|serial  # one logical stream; cooperative by default
+--workers auto|N                       # cooperating tasks/workers within one request
+--cpu-threads auto|N                   # host/intra-op CPU thread pool
+--gpu-streams auto|N                   # only where backend scheduling benefits
+--max-concurrent-sessions 1            # independent requests; default one
+--scheduler fifo|continuous            # only relevant when sessions > 1
 --device-plan auto|gpu|hybrid     # only enable hybrid when measured
 --speculation auto|off|dflash2    # choose a supported speculator
 --context-policy safe|off         # conservative tool/context reduction
