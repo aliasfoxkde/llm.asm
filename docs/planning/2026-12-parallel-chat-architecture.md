@@ -1,0 +1,442 @@
+# Planning: Parallel Chat Architecture — single-stream-first local inference server
+
+**Date:** 2026-12-03  
+**Repository:** [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)  
+**Branch:** `planning/inkling-dflash2-rtx5060ti`  
+**Status:** Proposed architecture and execution plan. Implement only after repository inspection and baseline capture.
+
+## 1. Objective and product definition
+
+Deliver a turnkey local inference server that works out of the box, exposes an OpenAI-compatible API, and optimizes the backend automatically.
+
+**Primary optimization objective:** maximize exact, committed target-model tokens per second for one active generation stream, with minimum inter-token latency and no output-distribution drift.
+
+**Default product behavior:**
+- One active generation session; extra requests queue.
+- GPU kernels remain fully parallel; this is not single-threaded GPU execution.
+- Host CPU workers default to `auto`, independently of session concurrency.
+- Backend chooses supported kernels, cache format, and speculative strategy based on validated capability.
+- Existing `/v1/chat/completions` and `/v1/responses` API behavior is preserved.
+- A documented one-command launch starts the server and provides health/readiness checks.
+
+**Optional scaling behavior:** multiple simultaneous generation sessions with continuous batching or another measured scheduler. This is a separate performance mode with separate acceptance criteria. It must not regress default single-session performance.
+
+## 2. Non-goals and terminology
+
+Do not conflate:
+- CPU worker threads;
+- GPU kernel parallelism;
+- concurrent user/session count;
+- speculative tokens per draft block;
+- accepted/committed tokens per verification;
+- aggregate output tokens/sec;
+- per-session output tokens/sec.
+
+Do not promise linear concurrency scaling, an N× gain from N CPU threads, or an M× decode speedup from M accepted draft tokens.
+
+Do not make llm.asm depend on RTK, VIVERE, or OpenCodifier at compile time. Integrate through optional executables, versioned files, or local APIs.
+
+Do not build every speculative method at once. Establish a measured DFlash2 baseline, then add replaceable drafter/verifier backends.
+
+## 3. Target architecture
+
+```text
+                CLI / OpenAI-compatible API
+             /v1/chat/completions  /v1/responses
+                            |
+             admission, queue, session lifecycle
+             default max active generation sessions = 1
+                            |
+                 request/context preprocessing
+           tokenizer, safe compaction, prefix reuse
+                            |
+                request classification (optional)
+              OpenCodifier/JEV prior + confidence
+                            |
+                execution plan / policy selector
+           device plan | CPU workers | speculator | cache
+                            |
+             +--------------+------------------+
+             |                                 |
+       TARGET EXECUTOR                  SPECULATION SUBSYSTEM
+       frozen target model              adapter/drafter router
+       GPU PTX kernels                  DFlash2 baseline
+       target KV/cache                  DSpark / custom drafters
+       hidden-state tap                 optional LoRA adapters
+             |                                 |
+             +---------------+-----------------+
+                             |
+                  VERIFICATION SUBSYSTEM
+             block / tree / exact target verify
+           optional preliminary screening (never commits)
+                             |
+                   committed target tokens
+                             |
+                response stream + telemetry
+                             |
+                   benchmark / trace store
+                             |
+                offline improvement pipeline
+                    VIVERE capture/export
+                    speculator LoRA training
+                    Temper search / replay
+```
+
+### Replaceable interfaces
+
+Define small contracts before implementation:
+- `TargetExecutor`: target forward, logits, selected hidden-state taps, authoritative KV operations.
+- `Drafter`: propose candidate block/tree from target context/features.
+- `AdapterRouter`: select a request-level adapter/profile and return confidence/reason.
+- `Verifier`: exact greedy acceptance or mathematically correct sampling verification/correction.
+- `SpeculationController`: choose draft length/tree budget from measured cost and context features.
+- `ContextPolicy`: deterministic, reversible tool/context compaction.
+- `Scheduler`: single-session FIFO baseline and optional multi-session batching.
+- `TelemetrySink`: per-request, per-round metrics and trace export.
+
+Do not over-generalize these interfaces until the first DFlash2 path works. Use a small number of explicit structs and stable versioned metadata.
+
+## 4. CLI, runtime profile and API
+
+The exact option names must be reconciled with the current NASM/Python server and CLI conventions; do not introduce duplicate flags.
+
+Proposed simple launch:
+
+```bash
+llm-serve --model models/inkling-target.gguf
+```
+
+Proposed advanced controls:
+
+```text
+--max-concurrent-sessions 1       # default; serialize/queue generation requests
+--cpu-threads auto                # CPU worker/intra-op setting; independent of session count
+--scheduler auto|fifo|continuous  # continuous batching only for supported multi-session path
+--device-plan auto|gpu|hybrid     # hybrid only when measured and supported
+--speculation auto|off|dflash2    # resolve only to installed/compatible speculators
+--context-policy safe|off         # conservative deterministic tool/context compaction
+--config path/to/llm.toml         # reproducible deployment profile
+```
+
+Keep the normal user interface small. Advanced configuration belongs in a config file and telemetry, not dozens of undocumented knobs.
+
+API:
+- Preserve `POST /v1/chat/completions` and `POST /v1/responses`.
+- Preserve `GET /v1/models` and `GET /health`.
+- Add standardized readiness/liveness status.
+- Add `GET /metrics` for request, queue, token, latency, cache, and speculation metrics (optional bind).
+- Add `GET /v1/runtime` for active non-secret runtime configuration and supported capabilities.
+- Add request IDs, cancellation, queue reporting and safe session cleanup.
+- Bind to loopback by default; remote serving requires explicit bind and authentication.
+
+Out-of-box release gate: install/build, one launch command, successful health check, and successful OpenAI-compatible request with one active session and automatic backend defaults.
+
+## 5. Session and scheduling modes
+
+### Default single-session mode
+
+- `max_concurrent_sessions=1`.
+- FIFO queue for additional requests.
+- One target execution context and one active generation state by default.
+- Intra-request GPU kernel parallelism remains enabled.
+- CPU tokenizer, I/O, preprocessing and telemetry may run on worker threads where useful.
+- Profile this mode first and protect it from multi-session feature regressions.
+
+### Optional multi-session mode
+
+- User explicitly sets `max_concurrent_sessions=N` or selects multi-session mode.
+- Use continuous batching only when supported and measured.
+- Report aggregate and per-session tok/s, queue time, TTFT, p50/p95 inter-token latency, fairness and VRAM.
+- Add scheduler limits based on cache capacity, workspace, draft buffers and target memory.
+- Backpressure and queue requests safely; do not OOM by admitting all sessions.
+- Benchmark N = 1, 2, 4, 8, 16 where capacity allows. Do not assume N=16 fits or scales.
+
+### Heterogeneous CPU/GPU work
+
+First parallelize independent work that does not steal resources from target execution:
+- CPU: HTTP, tokenizer, request validation, tool-result compaction, routing, serialization, disk snapshots and telemetry.
+- GPU: target forward/verification and drafter kernels.
+- Overlap independent draft and verify work only when algorithm dependencies permit (PaPaSpec is a research target).
+- Consider CPU expert staging/offload only if memory pressure requires it and transfer latency is hidden. Do not assume CPU offload increases single-stream decode speed.
+- Keep one exclusive GPU lock for benchmark/training jobs; production server scheduling is a separate concern.
+
+## 6. Throughput hypothesis and realistic goals
+
+Use the model-card Inkling DFlash2 results as an external reference only: H200/SGLang, concurrency one DFlash2 speedups of 2.03–2.77× and acceptance lengths 3.90–4.97 for the published workloads. At concurrency 8/32, aggregate throughput scaling and speculative speedup change. It is not a forecast for the 5060 Ti.
+
+For the owner's 50 tok/s target-only hypothesis:
+- A 2.0–2.7× measured speculative speedup would imply approximately 100–135 tok/s for one stream, if actually reproduced. This is an illustrative range, not a commitment.
+- 16-session aggregate tok/s must be measured separately; it is not 16 × single-stream tok/s by definition.
+- "6 accepted tokens" is not a 6× speedup.
+- Context compaction primarily reduces input/prefill/TTFT/KV cost, not steady-state output tok/s for the same active context.
+- 2,000+ tok/s is an aspirational aggregate target requiring independent, measured gains and a clearly defined workload. Do not use it as an implementation acceptance criterion before establishing the 5060 Ti baseline.
+
+Record both:
+`single_stream_tok_s = committed output tokens / active generation wall time`
+`aggregate_tok_s = committed output tokens across sessions / shared wall time`
+
+Also report per-session rates and latency so aggregate throughput cannot hide a poor interactive experience.
+
+## 7. Context efficiency / RTK-compatible direction
+
+Study [rtk-ai/rtk](https://github.com/rtk-ai/rtk) as an optional reference/integration:
+- Rust CLI filters common command outputs before they enter an agent context.
+- Pipelines can extend selected file/tool reads and provider API traffic.
+- RTK Proxy is a separate binary and carries BUSL-1.1 terms; the engine also has separate license constraints. RTK offers an Apache-2.0 OSS edition without the full pipeline engine. Verify exact distribution and license before reuse.
+
+Build a native `ContextPolicy` with `off` and conservative `safe` modes first. Compact only recognized structured tool outputs (successful tests, Git status/diff/log, compiler/linter output, progress logs, duplicate lines, ANSI redraws). Preserve unique errors, source paths/line numbers, code, commands, IDs and JSON structure. Always retain a raw result pointer and pass through original content on failure.
+
+Do not rewrite arbitrary user prompts or model outputs by default. Keep immutable prompt-cache prefixes unchanged. Token savings must be measured with the actual target tokenizer. Log original/compacted token counts and compactor latency. Validate downstream task quality and exact retrieval before enabling rules by default.
+
+## 8. Context-aware speculative control
+
+Record prompt tokens and current accumulated context for every speculative round. Benchmark acceptance separately for:
+- prompt length buckets;
+- early/middle/late decode positions;
+- output lengths;
+- general/coding/math/reasoning/tool/JSON domains;
+- greedy and sampling regimes;
+- cold/warm/reused prefix caches.
+
+Do not assume context length monotonically reduces acceptance. Train and test any controller feature on held-out prompts and contexts.
+
+A controller should maximize:
+`expected committed tokens / (draft + verify + sync + cache-update wall time)`
+
+Inputs can include draft acceptance by position, draft confidence, target entropy, context length, draft/verify time, block/tree size, GPU utilization, memory pressure and request category. Begin with a deterministic EWMA/cost-model controller; use learned policies only after a safe offline dataset exists.
+
+## 9. VIVERE, OpenCodifier and model improvement
+
+### VIVERE integration
+
+Use VIVERE for:
+- donor/target manifests and hashes;
+- raw token-aligned hidden-state and logits extraction;
+- selected intermediate layer capture;
+- training/validation data construction and provenance;
+- trace indexing and dataset QA;
+- adapter artifact evaluation and registry metadata.
+
+The current VIVERE donor adapter mainly exposes early/late final-token representations. Add a dedicated architecture-aware speculator capture interface that preserves every required token position and target quantization identity. Keep full-fidelity training tensors; rank-8 cards are lossy and are not a replacement for raw training features without an ablation.
+
+### OpenCodifier/JEV integration
+
+Inspect the existing classifier project and its real evaluation artifacts. Use it as an optional request-level classification prior (domain/category/complexity). Classifier output selects among compatible adapters/profiles but must have:
+- calibrated confidence;
+- general fallback on low confidence or unknown category;
+- runtime acceptance feedback;
+- no expensive classification per generated token;
+- no adapter switch mid-generation unless cache invalidation/state compatibility is handled.
+
+Keep integration optional and versioned. Do not create a compile-time dependency between repositories.
+
+### LoRA training order
+
+1. Verify the target/draft architecture and intermediate-state contract.
+2. Build representative traces from the exact target model, revision, quantization and tokenizer.
+3. Train one universal adapter / drafter baseline.
+4. Measure held-out target agreement and real end-to-end throughput.
+5. Add domain specialists only when they beat the general adapter.
+6. Evaluate low/medium/high reasoning effort as labels and workload buckets; do not assume three adapters are needed.
+7. Calibrate draft temperature per adapter and target sampling regime.
+8. Register adapter metadata, target compatibility, hash, quantization, context range and benchmark receipt.
+
+Never change target temperature as an unadvertised side effect of adapter routing. Target sampling semantics remain under request control; draft calibration is separate.
+
+## 10. Phase plan and atomic tasks
+
+### Phase 0 — Repository analysis and baseline (do immediately)
+
+- [ ] Read root `README.md`, `AGENTS.md` (if present), `docs/README.md`, `docs/ROADMAP.md`, `docs/PRACTICES.md`, `01-qwen3-inference/GPU.md`, `scripts/server.py`, the server engine protocol, and current R20 implementation state.
+- [ ] Inspect branch state, working tree, existing CLI flags, engine protocol, server session pool, KV layout, tokenizer and sampling path.
+- [ ] Determine what is already implemented versus only documented. Do not duplicate API endpoints or existing features.
+- [ ] Build and run current tests. Capture current no-change regression and hardware manifest.
+- [ ] Establish an Inkling target-only llama.cpp reference on RTX 5060 Ti if compatible artifacts and memory allow; otherwise document the blocker precisely.
+- [ ] Record target/draft file hashes, tokenizer, context, sampling, peak VRAM, TTFT, prefill tok/s and decode tok/s.
+- [ ] Produce a code map and implementation-gap list; then start the first safe implementation task rather than ending with a proposal-only report.
+
+**Gate:** reproducible build/tests and honest baseline or explicit blocker; no claimed new performance.
+
+### Phase 1 — Telemetry and performance harness (R23)
+
+- [ ] Add per-request IDs and per-generation-round timing events.
+- [ ] Record draft time, verify time, sync/cache-update time, proposal count, accepted count by position and committed tokens.
+- [ ] Record prompt tokens, current context length, output position, sampling, target/draft model hashes, quantization and adapter ID.
+- [ ] Add deterministic trace export/replay without storing secrets or raw user data by default.
+- [ ] Add scripts to summarize single-stream and aggregate results.
+
+**Gate:** target-only and speculative runs produce comparable machine-readable metrics; replay reproduces decisions and outputs.
+
+### Phase 2 — Turnkey server and scheduling configuration (R24)
+
+- [ ] Audit existing `scripts/server.py`, `--engines`, engine selection, session ownership, prefix cache and API support.
+- [ ] Define one-active-session FIFO default without forcing CPU thread count to one.
+- [ ] Implement the smallest compatible `--max-concurrent-sessions` / config knob.
+- [ ] Keep multi-session scheduling disabled unless explicitly configured.
+- [ ] Standardize health, readiness, runtime status, request cancellation and queue telemetry.
+- [ ] Provide one documented launch command and minimal config.
+- [ ] Test OpenAI Chat Completions and Responses API clients.
+
+**Gate:** default one-session launch works out of the box; additional requests queue safely; no change to target output.
+
+### Phase 3 — Context efficiency layer (R25)
+
+- [ ] Audit RTK command filters, pipeline model, RTK Proxy behavior and exact licenses.
+- [ ] Decide whether to use an optional external RTK executable, native compatible filters, or both; do not vendor BUSL components without review.
+- [ ] Implement deterministic filters for one high-value structured result family first (test output or Git status/diff).
+- [ ] Preserve raw content retrieval, provenance, exact errors and source locations.
+- [ ] Measure tokenizer-level savings and compactor CPU latency.
+- [ ] Add safe fallback and semantic regression tests.
+- [ ] Extend to compiler/linter output, logs and duplicate progress only after tests.
+
+**Gate:** no arbitrary prompt rewriting; no regression in downstream task correctness; prefill/TTFT benefit is measured separately from decode tok/s.
+
+### Phase 4 — Context-aware speculation control (R26)
+
+- [ ] Build prompt/context/decode-position buckets for Inkling.
+- [ ] Measure acceptance histogram, draft confidence, target entropy and time cost by bucket.
+- [ ] Compare fixed draft lengths against a simple deterministic EWMA/cost model.
+- [ ] Add calibrated draft-temperature experiments without changing target sampling.
+- [ ] Add adapter/profile selection only at request boundaries initially.
+- [ ] Add hysteresis and a general fallback to prevent noisy mode switching.
+
+**Gate:** controller beats best fixed policy on held-out workloads in end-to-end single-stream tok/s without correctness changes.
+
+### Phase 5 — Verification and longer candidate blocks (R27)
+
+- [ ] Preserve a simple exact block verifier as the reference.
+- [ ] Prototype tree candidate representation and bounded tree attention.
+- [ ] Compare linear DFlash2 against candidate correlation / LiLiCorr-inspired selection.
+- [ ] Test block lengths 4/7/8/12/16 and larger only when draft model supports training and memory.
+- [ ] Prototype best-first tree verification and report candidate-node cost.
+- [ ] Investigate two-level verification where low-precision screening cannot commit tokens.
+
+**Gate:** exact target outputs, correct sampling, measured gain per total round time and VRAM.
+
+### Phase 6 — Concurrent drafting and verification (R28)
+
+- [ ] Study PaPaSpec prefix/depth-causal latent contract and prerequisites.
+- [ ] Identify which target latents are available at each verification stage.
+- [ ] Prototype overlap behind the existing DFlash2 implementation.
+- [ ] Measure critical-path latency, drafter utilization, synchronization and acceptance gains.
+- [ ] Preserve sequential fallback for unsupported target/drafter configurations.
+
+**Gate:** repeatable single-stream gain; no speculative state race or target-output divergence.
+
+### Phase 7 — Shared KV and cache strategy (R29)
+
+- [ ] Separate shared cache allocator/manager from actual target/draft tensor sharing.
+- [ ] Define cache ownership, format, sequence IDs, layer compatibility and lifetime.
+- [ ] Benchmark separate draft KV, shared manager, target-KV reuse, selective cache and compression.
+- [ ] Only reuse target KV when dimensions, positions, RoPE/layout and semantic requirements are compatible.
+- [ ] Test cancellation, rollback, prefix reuse and session isolation.
+
+**Gate:** correctness, lower memory/overhead and end-to-end benefit. Do not claim cache sharing merely because two models share an allocator.
+
+### Phase 8 — VIVERE feature capture and universal adapter (R30)
+
+- [ ] Inspect VIVERE current extractor APIs and audit real model-backed capture behavior.
+- [ ] Define target feature schema with model/revision/quant/tokenizer/layer/position metadata.
+- [ ] Capture token-aligned hidden states, logits and target-generated continuation traces.
+- [ ] Store full-fidelity tensors or a documented lossless representation; use rank-r compressed artifacts only as an evaluated optional path.
+- [ ] Build data splits by prompt/source/domain to prevent leakage.
+- [ ] Train one universal target-specific adapter/drafter baseline.
+- [ ] Evaluate acceptance by position/context and actual throughput.
+
+**Gate:** reproducible extraction receipts, independent validation split, compatible adapter artifact and positive end-to-end result before deployment.
+
+### Phase 9 — Domain and reasoning adapter router (R31)
+
+- [ ] Create general/coding/math/tool/structured/reasoning labels.
+- [ ] Evaluate OpenCodifier/JEV as a request-level prior against a simple heuristic baseline.
+- [ ] Train specialist adapters only for domains with adequate trace volume and measurable headroom.
+- [ ] Evaluate low/medium/high reasoning labels independently.
+- [ ] Calibrate per-adapter draft temperature for each supported target sampling regime.
+- [ ] Implement confidence threshold, general fallback and adapter manifest validation.
+- [ ] Keep adapters fixed for a request unless safe cache invalidation is implemented.
+
+**Gate:** router+adapter must beat general adapter on held-out end-to-end throughput without quality regressions. Classification accuracy alone is insufficient.
+
+### Phase 10 — Multi-session serving (R32)
+
+- [ ] Add explicit multi-session mode and admission control.
+- [ ] Implement/benchmark continuous batching or sequence scheduling.
+- [ ] Test 1/2/4/8/16 sessions where VRAM permits.
+- [ ] Track aggregate and per-session throughput, queue time, latency, fairness and memory.
+- [ ] Test with and without speculation; re-tune batch/verification policy at each concurrency.
+- [ ] Preserve single-session default and performance regression gate.
+
+**Gate:** multi-session mode improves aggregate throughput at stated concurrency without OOM; report per-session and p95 latency. It is not allowed to redefine the default single-stream objective.
+
+### Phase 11 — Heterogeneous work partition (R33)
+
+- [ ] Profile GPU/CPU idle periods and transfer costs.
+- [ ] Keep CPU request preprocessing, tokenizer, compaction and I/O off the GPU critical path.
+- [ ] Evaluate async expert staging/offload only if the 16 GB memory plan requires it.
+- [ ] Evaluate overlap of CPU and GPU tasks and independent CUDA streams.
+- [ ] Avoid moving target compute to CPU unless A/B shows a net gain.
+
+**Gate:** end-to-end single-stream improvement or necessary capacity improvement with quantified latency cost.
+
+### Phase 12 — Temper-driven optimization (R34)
+
+- [ ] Add controlled parameter search for draft length, calibration, cache policy, controller thresholds and scheduler.
+- [ ] Add kernel candidates only after profiling identifies a bottleneck.
+- [ ] Ensure replay, correctness, memory, thermal and performance gates are read-only to proposers.
+- [ ] Preserve near-misses and failed experiments.
+- [ ] Promote only repeated end-to-end wins with review.
+
+**Gate:** reproducible gain over the best fixed configuration; no hidden-test/correctness regressions.
+
+## 11. Benchmark protocol
+
+Use one GPU job at a time. Freeze model files, binaries, config and code commit for each run.
+
+For single-session runs:
+- target-only baseline;
+- fixed DFlash2 configurations;
+- adaptive speculation;
+- each candidate verification policy;
+- token-compaction off/on as separate request-level dimension;
+- context buckets;
+- at least several interleaved repetitions and median/p95.
+
+For multi-session runs:
+- same model, target/draft files, prompt sets and context;
+- N=1/2/4/8/16 only when capacity allows;
+- report aggregate and per-session rates;
+- queue, TTFT and p95 inter-token latency;
+- do not compare aggregate concurrency results to a single-session number without labeling them.
+
+Minimum output schema:
+`run_id, commit, model_hash, draft_hash, target_quant, draft_quant, tokenizer_hash, gpu, driver, context_start, context_end, prompt_tokens, output_tokens, concurrency, scheduler, speculation, draft_block, adapter, target_temp, draft_temp, top_p, draft_ms, verify_ms, sync_ms, accepted_by_position, committed_tokens, ttft_ms, decode_tok_s, aggregate_tok_s, per_session_tok_s, p50_itl_ms, p95_itl_ms, peak_vram_mb, host_ram_mb, correctness_result`.
+
+## 12. Immediate agent execution instructions
+
+The agent must not stop after writing or polishing documents.
+
+1. Check current branch and working tree; preserve uncommitted user work.
+2. Read the docs listed in Phase 0 and inspect the actual code paths.
+3. Produce a concise implementation map: current API/server, engine protocol, model loader, KV manager, sampling, GPU execution, test harness and R20 state.
+4. Run existing build/tests and capture the no-change baseline.
+5. Verify the Inkling reference on the RTX 5060 Ti or record exact compatibility/memory blockers.
+6. Implement R23 telemetry/replay as the first code task if no equivalent telemetry already exists.
+7. Implement R24 single-session admission/queue config only after confirming current server semantics; do not force a one-thread build.
+8. Keep each change atomic, tested, documented and measured.
+9. Only then proceed to context middleware and speculative optimization in dependency order.
+10. Update roadmap status and progress log in the same change as each meaningful implementation result.
+11. Do not create a large speculative framework before the first working target/DFlash2 path.
+12. Commit/push only to the authorized planning branch and follow the repository's existing author/commit conventions.
+
+## 13. Definition of done
+
+- Turnkey local server and working OpenAI API.
+- Default single-session mode with optimal internal CPU/GPU parallelism.
+- Optional, measured multi-session mode.
+- Transparent telemetry for TTFT, decode, committed tokens, accepted positions, cache and queue costs.
+- Context-aware speculation and verification selected from measured evidence.
+- Safe token/context compaction with raw fallback and semantic regression tests.
+- VIVERE-backed reproducible training datasets and adapter manifests.
+- Domain/effort routing with general fallback and no unsafe mid-request state switch.
+- Performance claims separated into per-session and aggregate throughput.
+- No unsupported promise of 2,000+ tok/s or linear scaling; results must be measured on declared hardware and workload.
