@@ -5,11 +5,13 @@ This directory is the human- and agent-facing knowledge system for llm.asm. Use 
 ## Start here
 
 - [Task index](TASKS.md) — execution order and phase checklist links.
+- [Documentation/AI governance tasks](tasks/documentation-ai-governance.md) — validate agent instruction discovery, skills, tools and documentation automation.
 - [Feature matrix](FEATURES.md) — implemented, experimental, planned, blocked and unsupported capabilities.
 - [Roadmap](ROADMAP.md) — milestone-level priorities and progress.
 - [Engineering practices](PRACTICES.md) — correctness, testing, performance, safety and Git conventions.
 - [Canonical agent instructions](instructions/AGENT.md) — full reusable operating prompt.
 - [AI workflow](instructions/AI-WORKFLOW.md) — how to record AI, skills, tools and evidence.
+- [Concise handoff template](instructions/handoff-template.md) — short task prompt pointing back to the canonical instructions.
 
 ## Folder map
 
@@ -31,19 +33,19 @@ Portable repository skills are stored separately in [../.agents/skills/](../.age
 
 ## Source-of-truth rules
 
-- Atomic task status: `tasks/phase-*.md`.
-- Task navigation: `TASKS.md`.
-- Feature/support status: `FEATURES.md`.
-- Project-level milestones: `ROADMAP.md`.
-- Engineering conventions: `PRACTICES.md`.
-- Long reusable AI prompt: `instructions/AGENT.md`.
-- AI-run procedure/evidence: `instructions/AI-WORKFLOW.md`.
-- Research and hypotheses: `research/`.
-- Design decisions: `planning/decision-log.md`.
-- Current durable context: `memory/current-state.md`.
-- Validated reusable facts: `knowledge/`.
-- Completed changes and AI work records: `history/`.
-- Skill procedures: `../.agents/skills/*/SKILL.md`; registry in `skills/registry.md`.
-- Tool availability and interface notes: `tools/`.
+- Atomic task status: tasks/phase-*.md and the cross-cutting documentation governance checklist.
+- Task navigation: TASKS.md.
+- Feature/support status: FEATURES.md.
+- Project-level milestones: ROADMAP.md.
+- Engineering conventions: PRACTICES.md.
+- Long reusable AI prompt: instructions/AGENT.md.
+- AI-run procedure/evidence: instructions/AI-WORKFLOW.md.
+- Research and hypotheses: research/.
+- Design decisions: planning/decision-log.md.
+- Current durable context: memory/current-state.md.
+- Validated reusable facts: knowledge/.
+- Completed changes and AI work records: history/.
+- Skill procedures: ../.agents/skills/*/SKILL.md; registry in skills/registry.md.
+- Tool availability and interface notes: tools/.
 
 Every folder README explains its local structure and maintenance rules. Keep indexes concise, link rather than duplicate, and distinguish verified facts from user-provided information, assumptions and hypotheses.
