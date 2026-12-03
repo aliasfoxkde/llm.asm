@@ -1,4 +1,4 @@
-# Planning: Parallel Chat Architecture — single-stream-first local inference server
+# Planning: Parallel Chat Architecture — cooperative single-session inference
 
 **Date:** 2026-12-03  
 **Repository:** [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)  
@@ -9,12 +9,13 @@
 
 Deliver a turnkey local inference server that works out of the box, exposes an OpenAI-compatible API, and optimizes the backend automatically.
 
-**Primary optimization objective:** maximize exact, committed target-model tokens per second for one active generation stream, with minimum inter-token latency and no output-distribution drift.
+**Primary optimization objective:** maximize exact, committed target-model tokens per second for **one logical generation stream**, using multiple cooperating CPU/GPU workers where dependency-safe. There is one target-model state/KV lineage and one ordered token-commit stream; workers partition execution, they do not produce independent chat continuations.
 
 **Default product behavior:**
-- One active generation session; extra requests queue.
-- GPU kernels remain fully parallel; this is not single-threaded GPU execution.
-- Host CPU workers default to `auto`, independently of session concurrency.
+- One logical generation request; additional independent requests queue.
+- Cooperative execution is enabled by default when measured/validated; serial mode remains the reference/fallback.
+- CPU worker count, cooperative task width, GPU streams and independent request concurrency are separate settings.
+- GPU kernels remain fully parallel; this is not single-threaded execution.
 - Backend chooses supported kernels, cache format, and speculative strategy based on validated capability.
 - Existing `/v1/chat/completions` and `/v1/responses` API behavior is preserved.
 - A documented one-command launch starts the server and provides health/readiness checks.
@@ -24,15 +25,16 @@ Deliver a turnkey local inference server that works out of the box, exposes an O
 ## 2. Non-goals and terminology
 
 Do not conflate:
-- CPU worker threads;
-- GPU kernel parallelism;
+- cooperative workers executing one logical request;
+- CPU host/intra-op thread count;
+- GPU kernel/stream parallelism;
 - concurrent user/session count;
 - speculative tokens per draft block;
 - accepted/committed tokens per verification;
 - aggregate output tokens/sec;
 - per-session output tokens/sec.
 
-Do not promise linear concurrency scaling, an N× gain from N CPU threads, or an M× decode speedup from M accepted draft tokens.
+Do not promise linear scaling from N cooperative workers, N independent sessions, or M accepted draft tokens. Worker count is not a direct throughput multiplier; it must expose additional dependency-safe work and stay within shared compute/memory limits.
 
 Do not make llm.asm depend on RTK, VIVERE, or OpenCodifier at compile time. Integrate through optional executables, versioned files, or local APIs.
 
@@ -45,7 +47,7 @@ Do not build every speculative method at once. Establish a measured DFlash2 base
              /v1/chat/completions  /v1/responses
                             |
              admission, queue, session lifecycle
-             default max active generation sessions = 1
+             default = one logical request / one token stream
                             |
                  request/context preprocessing
            tokenizer, safe compaction, prefix reuse
@@ -54,7 +56,7 @@ Do not build every speculative method at once. Establish a measured DFlash2 base
               OpenCodifier/JEV prior + confidence
                             |
                 execution plan / policy selector
-           device plan | CPU workers | speculator | cache
+      cooperative workers | CPU threads | GPU streams | speculator | cache
                             |
              +--------------+------------------+
              |                                 |
@@ -82,6 +84,10 @@ Do not build every speculative method at once. Establish a measured DFlash2 base
                     Temper search / replay
 ```
 
+### Cooperative execution contract
+
+All workers contribute to one dependency graph and one authoritative target state. Partition safe tensor tiles, attention blocks, independent expert branches, quant/dequant and staging work. Use deterministic barriers/reductions. A worker cannot independently commit generated text. Speculative candidate paths remain provisional until exact target verification commits the valid prefix. Preserve a serial reference path for parity and benchmarking.
+
 ### Replaceable interfaces
 
 Define small contracts before implementation:
@@ -91,7 +97,9 @@ Define small contracts before implementation:
 - `Verifier`: exact greedy acceptance or mathematically correct sampling verification/correction.
 - `SpeculationController`: choose draft length/tree budget from measured cost and context features.
 - `ContextPolicy`: deterministic, reversible tool/context compaction.
-- `Scheduler`: single-session FIFO baseline and optional multi-session batching.
+- `WorkGraph`: dependency-aware operator/expert tasks for one logical request, with serial reference and cooperative execution backends.
+- `WorkerPolicy`: choose cooperating workers, CPU thread pool and eligible GPU streams from hardware/model profiles.
+- `Scheduler`: admission/queue for logical requests and optional multi-session batching. It is not the cooperative worker scheduler.
 - `TelemetrySink`: per-request, per-round metrics and trace export.
 
 Do not over-generalize these interfaces until the first DFlash2 path works. Use a small number of explicit structs and stable versioned metadata.
@@ -109,9 +117,12 @@ llm-serve --model models/inkling-target.gguf
 Proposed advanced controls:
 
 ```text
---max-concurrent-sessions 1       # default; serialize/queue generation requests
---cpu-threads auto                # CPU worker/intra-op setting; independent of session count
---scheduler auto|fifo|continuous  # continuous batching only for supported multi-session path
+--execution-mode cooperative|serial  # one logical token stream; cooperative by default
+--workers auto|N                       # dependency-safe internal workers for one request
+--cpu-threads auto|N                   # host/intra-op CPU thread pool
+--gpu-streams auto|N                   # only when supported and measured
+--max-concurrent-sessions 1            # independent requests; default one
+--scheduler fifo|continuous            # only relevant when sessions > 1
 --device-plan auto|gpu|hybrid     # hybrid only when measured and supported
 --speculation auto|off|dflash2    # resolve only to installed/compatible speculators
 --context-policy safe|off         # conservative deterministic tool/context compaction
@@ -133,18 +144,18 @@ Out-of-box release gate: install/build, one launch command, successful health ch
 
 ## 5. Session and scheduling modes
 
-### Default single-session mode
+### Default cooperative single-session mode
 
-- `max_concurrent_sessions=1`.
-- FIFO queue for additional requests.
-- One target execution context and one active generation state by default.
-- Intra-request GPU kernel parallelism remains enabled.
-- CPU tokenizer, I/O, preprocessing and telemetry may run on worker threads where useful.
-- Profile this mode first and protect it from multi-session feature regressions.
+- One logical generation request, one canonical ordered output stream and one target KV/cache lineage. FIFO-queue additional requests.
+- Use cooperating workers internally when the backend can expose independent tasks; retain deterministic serial execution as a fallback/reference.
+- Partition tensor tiles, attention blocks, MoE expert branches, quant/dequant, prefetch and host-side work according to the model dependency graph.
+- Synchronize with explicit barriers and deterministic reductions. The verifier/commit stage alone advances authoritative output state.
+- Sweep workers at 1/2/4/8/12/16/24/32/40/48 where supported; select defaults from measured end-to-end performance, not CPU core count alone.
+- Optimize committed tokens per wall-clock time and p50/p95 inter-token latency. More workers may reduce speed when synchronization or memory contention dominates.
 
 ### Optional multi-session mode
 
-- User explicitly sets `max_concurrent_sessions=N` or selects multi-session mode.
+- User explicitly sets `max_concurrent_sessions=N`; these are independent logical requests, not the worker count inside one request.
 - Use continuous batching only when supported and measured.
 - Report aggregate and per-session tok/s, queue time, TTFT, p50/p95 inter-token latency, fairness and VRAM.
 - Add scheduler limits based on cache capacity, workspace, draft buffers and target memory.
@@ -162,20 +173,20 @@ First parallelize independent work that does not steal resources from target exe
 
 ## 6. Throughput hypothesis and realistic goals
 
-Use the model-card Inkling DFlash2 results as an external reference only: H200/SGLang, concurrency one DFlash2 speedups of 2.03–2.77× and acceptance lengths 3.90–4.97 for the published workloads. At concurrency 8/32, aggregate throughput scaling and speculative speedup change. It is not a forecast for the 5060 Ti.
+Use two external references with their limitations stated. The H200/SGLang Inco DFlash2 card reports 2.03–2.77× on single-request workloads. More importantly, the Pi-adapted Inkling GGUF card reports a direct RTX 5060 Ti 16 GB llama.cpp result on five Terminal-Bench prompts: target-only 58.4 tok/s, DSpark 84.9 tok/s, and DFlash2 87.9 tok/s (1.51×); DFlash2 reported 40.7% acceptance / about 2.85 accepted tokens per round. This is a valuable hardware/model-quant reference, not an llm.asm result or a broad workload guarantee.
 
 For the owner's 50 tok/s target-only hypothesis:
-- A 2.0–2.7× measured speculative speedup would imply approximately 100–135 tok/s for one stream, if actually reproduced. This is an illustrative range, not a commitment.
-- 16-session aggregate tok/s must be measured separately; it is not 16 × single-stream tok/s by definition.
-- "6 accepted tokens" is not a 6× speedup.
-- Context compaction primarily reduces input/prefill/TTFT/KV cost, not steady-state output tok/s for the same active context.
-- 2,000+ tok/s is an aspirational aggregate target requiring independent, measured gains and a clearly defined workload. Do not use it as an implementation acceptance criterion before establishing the 5060 Ti baseline.
+- A cooperative worker scaling target (e.g. 16 workers, 50% efficiency) may imply 400 tok/s for one logical stream arithmetically; it is not a prediction. Prove the available dependency-safe parallel work and shared-resource headroom first.
+- The Pi-adapted DFlash2 1.51× result is a benchmark to reproduce, not a multiplier to assume on top of cooperative gains.
+- Accepted tokens per verification round are not a direct speedup multiplier.
+- Context compaction primarily reduces input/prefill/TTFT/KV cost; it can improve long-context decode indirectly but does not multiply decode tok/s by its token reduction percentage.
+- 2,000+ tok/s for one logical stream is aspirational and currently unsubstantiated. Keep it out of acceptance criteria until measured on the declared target model, quantization, context and runtime.
 
-Record both:
-`single_stream_tok_s = committed output tokens / active generation wall time`
-`aggregate_tok_s = committed output tokens across sessions / shared wall time`
+Record separate metrics:
+`cooperative_single_stream_tok_s = committed output tokens / one request wall time`
+`multi_session_aggregate_tok_s = committed output tokens across independent requests / shared wall time`
 
-Also report per-session rates and latency so aggregate throughput cannot hide a poor interactive experience.
+Also record worker count, CPU threads, GPU streams, committed tokens/round, p50/p95 inter-token latency, queue time and VRAM. Never label speculative candidate tokens as committed output.
 
 ## 7. Context efficiency / RTK-compatible direction
 
@@ -378,7 +389,38 @@ Never change target temperature as an unadvertised side effect of adapter routin
 
 **Gate:** end-to-end single-stream improvement or necessary capacity improvement with quantified latency cost.
 
-### Phase 12 — Temper-driven optimization (R34)
+
+### Phase 12 — Cooperative single-stream work graph (R35)
+
+- [ ] Inspect existing CPU thread loops, GPU work submission, launch geometry, MoE dispatch and synchronization. Classify existing parallelism before adding more.
+- [ ] Define a task graph for one target token step and one speculative verification round.
+- [ ] Add serial reference execution and compare every intermediate/result against the cooperative path.
+- [ ] Partition safe attention blocks, quantized matmul tiles, independent MoE expert branches, quant/dequant and independent staging work.
+- [ ] Use deterministic barriers/reductions and a single authoritative state/commit owner.
+- [ ] Test cache update, rollback, cancellation and error propagation across workers.
+
+**Gate:** exact greedy token equality, sampling semantics preserved, no state races, and end-to-end gain over serial mode.
+
+### Phase 13 — Cooperative worker auto-tuning (R36)
+
+- [ ] Sweep internal worker counts 1/2/4/8/12/16/24/32/40/48 where hardware/runtime supports them.
+- [ ] Measure committed tok/s, p50/p95 inter-token latency, CPU utilization, GPU occupancy/utilization, DRAM throughput, barriers, launches, VRAM/RAM, power and thermals.
+- [ ] Fit a simple deterministic selection policy; do not begin with a black-box learned scheduler.
+- [ ] Store hardware/model/kernel-specific profile with invalidation rules; retain explicit serial/manual overrides.
+
+**Gate:** auto-selected worker profile is within measurement tolerance of the best tested profile on held-out prompts and does not regress correctness or tail latency.
+
+### Phase 14 — Packaged OMP coding harness (R37)
+
+- [ ] Pin upstream oh-my-pi commit/version and MIT license; record setup/update procedure.
+- [ ] Package a clean profile with Amortyx as an optional routing layer and llm.asm as an OpenAI-compatible local provider when available.
+- [ ] Include curated tools, hooks, skills, commands and OpenCodifier integration with explicit permissions and trust boundaries.
+- [ ] Define profiles for Pi-adapted UD-IQ3_XXS and Pi-spliced GSQ-RCO IQ3_S; verify exact model hashes, tokenizer, context/output limits, thinking effort, tool calling and DFlash2 compatibility.
+- [ ] Test fresh-install agent workflows and measure task success, tool calls, input/output tokens, wall time and generated-token throughput.
+
+**Gate:** fresh installation runs a real coding task end-to-end against a supported provider or local endpoint; all packaged skills/tools have ownership, tests and safety boundaries.
+
+### Phase 15 — Temper-driven optimization (R34)
 
 - [ ] Add controlled parameter search for draft length, calibration, cache policy, controller thresholds and scheduler.
 - [ ] Add kernel candidates only after profiling identifies a bottleneck.
@@ -431,7 +473,7 @@ The agent must not stop after writing or polishing documents.
 ## 13. Definition of done
 
 - Turnkey local server and working OpenAI API.
-- Default single-session mode with optimal internal CPU/GPU parallelism.
+- Default one-logical-session mode with cooperating CPU/GPU workers and hardware/model-specific auto tuning.
 - Optional, measured multi-session mode.
 - Transparent telemetry for TTFT, decode, committed tokens, accepted positions, cache and queue costs.
 - Context-aware speculation and verification selected from measured evidence.
