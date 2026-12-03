@@ -482,3 +482,64 @@ The agent must not stop after writing or polishing documents.
 - Domain/effort routing with general fallback and no unsafe mid-request state switch.
 - Performance claims separated into per-session and aggregate throughput.
 - No unsupported promise of 2,000+ tok/s or linear scaling; results must be measured on declared hardware and workload.
+
+## 16. Cross-project product sequencing and integration contract
+
+The recommended portfolio sequence is **Amortyx commercial pilot first; llm.asm inference research continues as a bounded technical track; the OMP bundle joins once the model/runtime profiles are reproducible**. Do not make Amortyx onboarding wait for speculative-decoding research, and do not make llm.asm a release dependency for Amortyx's current cloud/provider routing.
+
+### Product responsibilities
+
+- **Amortyx:** local-first router, provider compatibility, token/context optimization, policy, measured savings, usage ledger, account/tier and commercial distribution.
+- **llm.asm:** optional local inference backend with an OpenAI-compatible API; cooperative one-stream execution, KV/speculation/verification and hardware optimization.
+- **oh-my-pi (OMP):** agent UX and workflow layer: sessions, tools, skills, hooks, commands and extensions. The upstream project documents native provider configuration and custom OpenAI-compatible providers; pin an exact release/commit and license before packaging.
+- **OpenCodifier:** request/task classification prior and deterministic tool/agent decisions; retain abstention and general fallback.
+- **VIVERE:** target-feature capture, dataset provenance, training data QA and speculator/adaptor research.
+- **Temper:** safe, measured search over execution policies and kernels, behind correctness and end-to-end performance gates.
+
+### Integration shape
+
+```text
+OMP coding agent
+   |
+   +-- task tools / skills / hooks / policy
+   |
+Amortyx (optional router / optimizer / accounting)
+   |
+   +-- selected cloud/provider route
+   |
+   +-- llm.asm local OpenAI-compatible endpoint
+          |
+       target model
+       cooperative worker graph
+       speculative drafter / verifier
+```
+
+The integrations are optional and independently usable:
+- OMP can use Amortyx as a provider endpoint and llm.asm as a local provider where the relevant wire/API support has been validated.
+- Amortyx should not assume llm.asm exists. If the local model is unavailable or ineligible, use the configured safe provider/fallback policy.
+- llm.asm should not link against Amortyx, VIVERE or OMP. Use HTTP APIs, declarative profiles and versioned artifacts.
+- OMP skills/tools/hooks must have explicit permissions, provenance and trust boundaries. Never enable arbitrary shell/network actions simply because they are bundled.
+
+### Launch sequencing
+
+1. Finish the bounded Amortyx launch-readiness scope and verify actual provider-reported savings across supported APIs. The Amortyx repository's current commercial-launch package is the status authority; its 2026-11/12 audit package identifies a staged free-pilot path and unresolved verification/owner gates. Re-read the live status before onboarding; do not treat an old audit or an implemented-but-unreleased branch as production proof.
+2. A private free pilot can validate activation-free local routing and the savings/UX proposition once security, install, provider, privacy and accounting gates are satisfied. Paid GA remains separately gated by seller onboarding, entitlement-plan mapping and billing round-trip proof.
+3. Keep the llm.asm branch focused on one reproducible Inkling target path, cooperative worker execution and speculative performance. Do not expand into a complete agent platform before the backend is useful.
+4. Integrate the OMP bundle as a separately versioned, optional install/profile. Establish the model and task-quality matrix before calling it the default.
+5. Publish combined end-to-end task results only after comparing the same task with the same acceptance criteria and accounting for local generation time, provider input/output/cache tokens, tool calls, retries, compaction time and task quality.
+
+### Product-level evaluation
+
+The useful metric is not just tokens/sec or the percentage removed from a prompt. For a validated task, compare:
+- wall-clock time to successful completion;
+- task correctness/pass rate and reviewer score;
+- provider-billed input/output/cache tokens and dollar cost;
+- local generated tokens, target decode throughput and draft acceptance;
+- tool calls, retries and context/prompt tokens;
+- setup time, failure rate and recovery behavior.
+
+Do not multiply Amortyx token reduction, OMP output-token reduction, speculative speedup and cooperative worker scaling into one projected multiplier. Their effects overlap and interact. Measure the complete stack against a direct baseline and report each component's marginal contribution.
+
+### OMP reference contract
+
+The upstream [can1357/oh-my-pi](https://github.com/can1357/oh-my-pi) repository describes extensible tools, slash commands, skills, hooks and extensions, with native project/user configuration; its repository advertises MIT licensing. The [provider configuration guide](https://github.com/can1357/oh-my-pi/blob/main/docs/providers.md) documents custom OpenAI-compatible endpoints. The package should pin the exact tested revision and preserve upstream attribution/license files.
