@@ -9,6 +9,8 @@
 
 Extend this existing fork as a separate model/runtime track. This plan does not claim the current engine already supports Inkling, general GGUF or DFlash2.
 
+**Scope boundary:** this document covers target bring-up and the first DFlash2 integration (roadmap R16–R22). The broader server, single-session-first execution model, optional multi-session mode, RTK-inspired context efficiency, adaptive speculation, verifier research, VIVERE capture and LoRA routing live in the [Parallel Chat Architecture research](../research/2026-12-parallel-chat-architecture.md) and [implementation plan](2026-12-parallel-chat-architecture.md). Complete R16–R20 prerequisites before assuming those higher-level features can be integrated.
+
 Preserve the working NASM host, CUDA Driver API, handwritten PTX, existing KV variants, current internal model format, CPU paths, bare-metal OS, trainer, server and test suite. Prefer a separate architecture backend / execution mode over Inkling-specific conditionals throughout the existing dense Qwen3 path.
 
 ### Target candidates
