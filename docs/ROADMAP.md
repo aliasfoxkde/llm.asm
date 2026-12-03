@@ -1,6 +1,6 @@
 # llm.asm roadmap: GPU inference, model coverage, and speculative decoding
 
-Planning doc for the existing GPU engine and the next model/runtime expansion. Engineering rules: [PRACTICES.md](PRACTICES.md). Research: [2026-11 landscape](research/2026-11-landscape.md) and [Inkling / DFlash2 research](research/2026-12-02-inkling-dflash2.md). The implementation handoff is [the RTX 5060 Ti / Inkling / DFlash2 plan](planning/2026-12-02-inkling-dflash2-rtx5060ti.md). Temper design remains on the harness branch.
+Planning doc for the existing GPU engine and the next model/runtime expansion. Engineering rules: [PRACTICES.md](PRACTICES.md). Research: [2026-11 landscape](research/2026-11-landscape.md) and [Inkling / DFlash2 research](research/2026-12-02-inkling-dflash2.md). The implementation handoffs are [the RTX 5060 Ti / Inkling / DFlash2 plan](planning/2026-12-02-inkling-dflash2-rtx5060ti.md) and [the Parallel Chat Architecture plan](planning/2026-12-parallel-chat-architecture.md). Research: [Parallel Chat Architecture and token efficiency](research/2026-12-parallel-chat-architecture.md). Temper design remains on the harness branch.
 
 Branches: `main` holds the inference engine (kernels, host, server) and this roadmap. The Temper
 harness lives on the `harness` branch (`temper/`, `docs/temper.md`, lessons); its kernel wins
@@ -24,7 +24,7 @@ Ternary-Bonsai-1.7B, RTX 5060 Laptop (8 GB, sm_120), WSL2. llama.cpp = PrismML `
 
 ## Tasks
 
-Existing engine order: R1 -> R2 -> R10 (Temper). The Inkling expansion is a separate proposed track; its dependency order is R16 -> R17 -> R18 -> R19 -> R20 -> R21, with R22 optional.
+Existing engine order: R1 -> R2 -> R10 (Temper). The Inkling expansion is a separate proposed track; its dependency order is R16 -> R17 -> R18 -> R19 -> R20 -> R21, with R22 optional. Parallel Chat Architecture follows R23 -> R24 -> R25 -> R26 -> R27 -> R28/R29 -> R30 -> R31; R32/R33 add optional multi-session and heterogeneous scheduling; R34 connects the work to Temper.
 
 | ID | Task | Status | Size | Acceptance |
 |---|---|---|---|---|
@@ -52,6 +52,32 @@ Existing engine order: R1 -> R2 -> R10 (Temper). The Inkling expansion is a sepa
 | R20 | **DFlash2 speculative decoding**: paired draft loading, proposal path, batched target verification and acceptance telemetry | todo | L | greedy target output unchanged; sampler semantics preserved; acceptance histogram and speed measured for lengths 1..8 where supported; end-to-end win required |
 | R21 | **16 GB VRAM and sm_120 optimization**: memory planner, expert residency / eviction if needed, workspace sizing, context scaling, CPU offload boundary, kernel tuning | todo | M-L | measured headroom and no OOM at declared profiles; quality gates pass; throughput / TTFT / peak memory compared against recorded baselines |
 | R22 | **tinygrad kernel research (optional)**: prototype isolated ops against native PTX; no production dependency by default | todo | M | repeatable end-to-end improvement or documented decision to keep tinygrad as a standalone research harness |
+| R23 | **Single-stream and multi-session telemetry/replay**: capture per-round draft/verify/sync/cache timing, accepted positions, context and per-session/aggregate throughput | todo | M | reproducible target-only/speculative traces; single-stream and multi-session metrics are distinct |
+| R24 | **Turnkey serving and admission modes**: one-command server, default one active generation session with FIFO queue, explicit multi-session knob; CPU threads remain independent | todo | M | default API works out of the box; requests queue safely; internal GPU/CPU parallelism remains enabled |
+| R25 | **Safe context-efficiency middleware**: RTK-inspired deterministic compaction for recognized tool/command outputs, raw fallback and provenance | todo | M | token savings measured with actual tokenizer; semantic/task correctness preserved; no arbitrary prompt rewriting |
+| R26 | **Context-aware speculation controller**: prompt/current-context buckets, per-position acceptance, calibrated draft temperature, adaptive draft length | todo | M-L | beats best fixed policy on held-out single-stream throughput; exact target semantics preserved |
+| R27 | **Advanced verification**: block/tree candidates, bounded best-first verification, candidate correlation and two-level screening research | todo | L | more committed tokens per wall-clock time; exact target verification remains final authority |
+| R28 | **Concurrent drafting and verification**: PaPaSpec-style prefix/depth-causal latent conditioning and execution overlap | todo | L | repeatable single-stream speedup; no state races; sequential fallback remains |
+| R29 | **KV sharing/reuse research**: shared cache manager vs actual tensor reuse, H-Spec-style target KV reuse and selective cache strategies | todo | L | compatibility contract documented; lower memory/overhead and end-to-end benefit demonstrated |
+| R30 | **VIVERE speculator feature capture**: token-aligned hidden states/logits, target quantization metadata, provenance and dataset export | todo | M-L | real target-backed extraction receipts; reproducible held-out training data; full-fidelity features retained |
+| R31 | **LoRA speculator training and routing**: universal target-specific adapter first; domain/reasoning specialists and OpenCodifier/JEV routing prior only when justified | todo | L | adapter improves held-out committed tok/s; general fallback; safe request-boundary selection |
+| R32 | **Multi-session serving**: explicit N-session mode, continuous batching/admission control and fairness/latency reporting | todo | M-L | 1/2/4/8/16-session matrix where VRAM allows; aggregate and per-session results; default single-session path unaffected |
+| R33 | **Heterogeneous CPU/GPU scheduling**: preprocessing, tokenizer, compaction, expert staging/offload and independent work overlap | todo | M-L | measured end-to-end gain or justified capacity improvement; no assumed benefit from CPU offload |
+| R34 | **Temper optimization for serving/speculation**: search controller, cache, verifier, scheduler and kernel choices behind correctness/performance gates | todo | L | repeatable whole-request or decode gain; negative results retained; human promotion gate |
+
+
+
+## Parallel Chat Architecture: single-stream-first serving
+
+The primary objective is **maximum exact committed target tokens/sec for one active generation stream**. The default server profile admits one active generation session and queues additional requests; it does **not** force CPU execution to one thread or disable GPU kernel parallelism. CPU worker count and session concurrency are separate controls.
+
+Optional multi-session serving is a distinct mode. Report aggregate throughput, per-session throughput, queue time, TTFT, tail latency, fairness and VRAM separately. Never infer N-session scaling as N times single-session throughput.
+
+The turnkey product target is one documented launch command, OpenAI-compatible `/v1/chat/completions` and `/v1/responses`, health/readiness, runtime status and telemetry. Keep existing endpoint implementations; extend and standardize rather than duplicate them.
+
+RTK-inspired context compaction is an input/prefill optimization, not a decode-speed multiplier. Begin with deterministic, auditable filters for known tool outputs; preserve raw results and exact errors; do not rewrite arbitrary prompts. Verify RTK component licensing before reuse or linking.
+
+The owner-proposed 50 tok/s × 16 sessions × 50% efficiency = 400 aggregate tok/s is arithmetic under an assumption, not a forecast. An accepted draft length of six is not a 6× speedup. Published Inkling DFlash2 H200 results report about 2.03–2.77× at concurrency one and lower speculative uplift at higher concurrency. The RTX 5060 Ti Inkling baseline must be measured before setting numeric throughput commitments. See [research](research/2026-12-parallel-chat-architecture.md) and [implementation plan](planning/2026-12-parallel-chat-architecture.md).
 
 Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from the embedded PTX
 (smaller binary).
@@ -71,6 +97,18 @@ Priority decisions:
 6. Keep tinygrad as a sidecar research tool unless end-to-end measurements justify production use.
 
 ## Open questions
+## Parallel Chat open questions
+
+- What is the true target-only Inkling throughput and usable context on the RTX 5060 Ti 16 GB?
+- Which server engine/session pool semantics already support a default one-active-session queue, and what is the smallest compatible CLI/config change?
+- Does context-aware acceptance predict held-out draft performance beyond domain and target entropy?
+- Which RTK filters/pipeline components can be used as an optional external tool without adding prohibited licensing obligations?
+- Which candidate verifier (linear block, tree, best-first, two-level) gives the best single-stream end-to-end result on this hardware?
+- Can PaPaSpec-style overlap hide drafter latency on the target GPU when only one request is active?
+- Does target KV reuse provide a real benefit for the actual Inkling DFlash2 feature contract?
+- Does VIVERE extraction capture exact per-token states needed for training, and which current extraction limitations must be fixed first?
+- Do OpenCodifier/JEV labels improve adapter routing compared with simple heuristics and general-adapter fallback?
+
 
 - Is the model useful beyond 32K (R5)? If not, R7 (RLM) is the better route to long documents.
 - 4-bit KV accuracy on a 1.7B ternary model is unknown; published results are on 4B-70B models.
@@ -81,6 +119,8 @@ Priority decisions:
 - What DFlash2 draft length gives the best end-to-end trade-off? The reference llama.cpp example uses --spec-draft-n-max 7; do not assume every proposed token will be accepted.
 
 ## Progress log
+
+- 2026-12-03 — planning: added single-stream-first Parallel Chat Architecture, explicit single/multi-session separation, turnkey API goals, RTK-inspired context efficiency, VIVERE/LoRA feedback loop, context-aware speculation, and R23–R34 tasks. Research figures are external references, not RTX 5060 Ti measurements.
 
 - 2026-12-02 — planning: added the RTX 5060 Ti / Inkling-2-Mini / GGUF / DFlash2 track and staged acceptance gates. No new runtime capability is claimed by this documentation change.
 
