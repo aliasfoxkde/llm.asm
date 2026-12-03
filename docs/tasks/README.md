@@ -2,7 +2,11 @@
 
 Each phase file is the authoritative checklist for task status, prerequisites, implementation steps, evidence and acceptance criteria. [../TASKS.md](../TASKS.md) indexes them; [../ROADMAP.md](../ROADMAP.md) summarizes strategy.
 
-## Phase files
+## Cross-cutting governance
+
+- [Documentation and AI-agent governance](documentation-ai-governance.md) — verify docs architecture, root agent instructions, repository skills, actual host tool availability, automated docs checks and evidence-based AI work records. This track can proceed alongside P0.
+
+## Implementation phases
 
 - [P0 — Source, hardware, model and baseline inventory](phase-0-source-hardware-model-baseline.md)
 - [P1 — CPU portability, dispatch and quantization](phase-1-cpu-dispatch-quantization.md)
