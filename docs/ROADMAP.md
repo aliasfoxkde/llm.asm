@@ -47,7 +47,7 @@ Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
 
 ## New workstream: CPU quantization, hybrid execution and autotuning
 
-This is a separate proposed track for the user's CUDA fork and Inkling 2 Mini target. It does not change the status of existing GPU tasks or imply current Inkling support.
+This is a separate proposed track for the user's CUDA fork and Inkling 2 Mini target. It does not change the status of existing GPU tasks or imply current Inkling support. The earlier [RTX 5060 Ti / Inkling / DFlash2 planning branch](https://github.com/aliasfoxkde/llm.asm/tree/planning/inkling-dflash2-rtx5060ti/docs) remains available as complementary model-specific research and handoff material.
 
 - [Research: CPU quantization and hybrid CPU/GPU inference](research/2026-12-03-cpu-quant-hybrid.md)
 - [Implementation plan: Inkling CPU/GPU quantization and autotuning](planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md)
