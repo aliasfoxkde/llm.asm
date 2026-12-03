@@ -4,12 +4,12 @@
 
 ## Repository and source control
 
-| Capability | Candidate tools | Record |
+| Capability | Candidate tools | Notes / observed use |
 |---|---|---|
-| Local Git | git | version, remotes, branches, status, commit SHA |
-| GitHub repository operations | GitHub CLI/API or connected GitHub tool | authorization, repository, action, resulting URL/SHA |
-| Source inspection | rg, grep, find, sed, awk, file, objdump, readelf | version, command, artifact |
-| Patch validation | git diff --check, compiler/linker | exact command and exit code |
+| Local Git | git | Not executed in the 2026-12-03 documentation session; validate on each target environment |
+| GitHub repository operations | GitHub CLI/API or connected GitHub integration | **Session-observed 2026-12-03:** repository file read/write, branch search, commit inspection and branch comparison were available and successful for aliasfoxkde/llm.asm. This is not proof that a local CLI is installed or that another agent client has the same integration. |
+| Source inspection | rg, grep, find, sed, awk, file, objdump, readelf | Candidate list; target-host availability unverified |
+| Patch validation | git diff --check, compiler/linker | Candidate list; target-host availability unverified |
 
 ## CPU / operating system
 
@@ -43,7 +43,7 @@
 
 ## Inventory states
 
-Use one of: `available`, `missing`, `permission-limited`, `incompatible`, `not-needed`, `unknown`.
+Use one of: available, missing, permission-limited, incompatible, not-needed, unknown.
 
 For each actual tool record:
 - exact command or API/action;
