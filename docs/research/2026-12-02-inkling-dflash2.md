@@ -119,7 +119,49 @@ llama-server \
 
 This is not a guaranteed 16 GB profile. Context, parallel slots, projector and draft allocations change VRAM. Begin with one slot and text-only.
 
-## 7. Sources
+
+## 8. Owner-selected Pi-adapted model variants and the 5060 Ti benchmark
+
+The previous plan treated an RTX 5060 Ti baseline as entirely unmeasured. That is too broad: the Pi-adapted model card now contains a useful **external llama.cpp reference** on an RTX 5060 Ti 16 GB. It is not an llm.asm measurement and must be reproduced before treating it as a local baseline.
+
+### Pi-adapted UD-IQ3_XXS + DFlash2
+
+The [metazero Pi-adapted Inkling-2-Mini GGUF card](https://huggingface.co/metazero/Inkling-2-Mini-pi-adapted-GGUF) reports this controlled run:
+- RTX 5060 Ti 16 GB, sm_120a;
+- target quant: UD-IQ3_XXS;
+- Q8_0 KV;
+- temperature 0, seed 42, high reasoning effort;
+- five held-out Terminal-Bench 2.1 prompts;
+- llama.cpp commit 945245276.
+
+| Mode | Decode tok/s | Relative to target-only | Acceptance |
+|---|---:|---:|---:|
+| Target only | 58.4 | 1.00× | — |
+| DSpark Q8_0, n-max 3 | 84.9 | 1.45× | 56.8% |
+| DFlash2 Q8_0, n-max 7 | 87.9 | 1.51× | 40.7% (~2.85 accepted tokens/round) |
+
+The model card lists 121.3 tok/s as its best per-task result; do not present it as the mean. Five prompts are useful smoke/benchmark evidence, not a broad latency distribution. These are llama.cpp results, not llm.asm results.
+
+The same card reports Pi training quality improvements on its upstream unquantized BF16+LoRA/vLLM path (Terminal-Bench 2.1 avg@3 44.2% to 56.9%; pass@3 56.2% to 70.8%). It also reports about 38–40% fewer output tokens and 33% fewer tool calls on solved-by-both tasks. These are not verified for the GGUF quantizations or llm.asm; use them as a reason to run an identical OMP task suite.
+
+### Pi-spliced GSQ-RCO variant
+
+The owner-supplied [Pi-adapted GSQ-RCO GGUF](https://huggingface.co/metazero/Inkling-2-Mini-pi-adapted-GSQ-RCO-GGUF) is the second target candidate. Its model card lists a Pi-spliced GSQ-RCO IQ3_S file at approximately 11.57 GB, with TB2.1 KLD 0.0277 and 92.9% same-top-1 against its Pi-adapted Q8 reference. The non-Pi GSQ-RCO IQ3_S control is approximately 11.43 GB, KLD 0.0287 and 92.9%. These are the card's stated comparisons; do not compare them directly with Pi UD-IQ3_XXS KLD because the quantization/reference contracts differ.
+
+### Required same-hardware head-to-head
+
+Run both target variants with the same:
+- RTX 5060 Ti 16 GB system, driver, clocks, thermal state and llama.cpp commit;
+- OMP version, tool/skill bundle, system instructions and model reasoning effort;
+- prompt corpus, seed, temperature, top-p, output limit and context length;
+- KV format and DFlash2 draft quantization;
+- cold/warm cache conditions and repeated runs.
+
+Compare target-only, DFlash2 and DSpark where each supported pair is available. Record task-success/completion, tool calls, input/output/reasoning tokens, wall time, TTFT, decode tok/s, draft acceptance by position, peak VRAM and memory headroom. Pin exact GGUF hashes/revisions and exact paired draft files.
+
+Do not pick a winner from speed alone. The Pi-adapted target may reduce agent tokens/tool calls while GSQ-RCO may have a different quantization/quality profile. The product-relevant metric is **time and tokens to complete the same validated coding task**, with quality held constant.
+
+## 9. Sources
 
 - [CUDA/PTX fork](https://github.com/ryasrk/llm.asm)
 - [Original llm.asm](https://github.com/alesha-pro/llm.asm)
