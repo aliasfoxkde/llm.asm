@@ -109,7 +109,8 @@ Follow Phase 0 in [the Parallel Chat Architecture plan](docs/planning/2026-12-pa
 4. Run current tests and reproduce the published RTX 5060 Ti Pi-adapted Inkling reference where possible.
 5. Determine what telemetry already exists.
 6. Implement R23 telemetry/replay if missing, including separate metrics for cooperative workers and independent sessions.
-7. Start R35/R36 cooperative one-stream work graph and worker-count sweep before building multi-session serving.
-8. Implement R24 one-logical-request admission/queue configuration separately; do not force one worker.
+7. Implement R24 one-logical-request API/server admission and queue configuration, without forcing one worker.
+8. Once the Inkling target executor and telemetry are usable, implement R35/R36 cooperative one-stream work graph and worker-count sweep. This takes priority over multi-session serving and adapter-router expansion.
+9. Add R37 OMP packaging only after the local/provider API and both model profiles are validated.
 
 Do not begin with a large framework rewrite. Establish a working, measurable path and extend it incrementally.
