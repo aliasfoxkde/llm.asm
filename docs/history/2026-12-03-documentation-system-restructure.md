@@ -3,7 +3,7 @@
 - **Task IDs:** DOC.1–DOC.5 completed; DOC.6–DOC.12 pending; P0–P5 implementation phases remain todo.
 - **Repository / branch:** aliasfoxkde/llm.asm, planning/inkling-cpu-quant-hybrid-autotune.
 - **Start commit:** 0d4a3995941a2e8a19a03eba2cf0ae45e4c55b9c (hardware/memory planning update).
-- **End commit:** see the commits on this branch following the start commit; changes were made as individually verified GitHub file commits rather than one squashed commit.
+- **End of substantive documentation changes:** f9478ce4226b69b58533d30969745f44abae4355. The history record itself is finalized in the following commit. Changes were made as individually verified GitHub file commits rather than one squashed commit.
 - **Agent/runtime:** ChatGPT GPT-6 using connected GitHub repository actions.
 - **Skills:** no pre-existing repository skill was used for this restructuring; four initial skills were authored. Their availability in the target coding-agent client remains unverified.
 - **Tools:** GitHub repository file reads/writes, branch search, commit comparison and post-write fetch verification. No local shell, build or hardware tools were executed.
