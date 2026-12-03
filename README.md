@@ -12,11 +12,12 @@
 ---
 
 > [!NOTE]
-> **This is a fork of [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm)** by Alexey Fateev.
-> Everything below the [GPU backend](#this-fork-nvidia-gpu-backend) section is upstream's work and
-> documentation, kept as is and merged regularly. This fork adds an **NVIDIA GPU backend** for the
-> inference engine (`01`) and an **OpenAI-compatible server**. Bugs in the GPU parts belong
-> [here](https://github.com/ryasrk/llm.asm/issues), not upstream.
+> **Code lineage:** based on [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) through
+> the [ryasrk PTX CUDA fork](https://github.com/ryasrk/llm.asm), which adds a hand-written NVIDIA
+> backend and server. This repository is the downstream working fork. Keep alesha-pro as the
+> architectural upstream and treat ryasrk as the PTX implementation reference; see
+> [docs/README.md](docs/README.md) for the current source/remote strategy.
+> Issues for this downstream repository belong [here](https://github.com/aliasfoxkde/llm.asm/issues).
 
 ## This fork: NVIDIA GPU backend
 
@@ -45,11 +46,11 @@ runs ternary models (Ternary-Bonsai) on int8 `dp4a` and int8 tensor cores.
 
 ### GPU quick start
 
-Needs an NVIDIA GPU with compute capability 8.0+ (Ampere or newer) and its driver. Prebuilt binaries are on the
-[Releases](https://github.com/ryasrk/llm.asm/releases) page; to build them yourself you need `nasm` and `ld`.
+Needs an NVIDIA GPU with compute capability 8.0+ (Ampere or newer) and its driver. Prebuilt binaries for the PTX reference are on the
+[ryasrk Releases](https://github.com/ryasrk/llm.asm/releases) page; to build them yourself you need `nasm` and `ld`.
 
 ```bash
-git clone https://github.com/ryasrk/llm.asm && cd llm.asm
+git clone https://github.com/aliasfoxkde/llm.asm && cd llm.asm
 make gpu                                   # or use build/asm-llm-gpu from a release
 pip install numpy tokenizers huggingface_hub
 
