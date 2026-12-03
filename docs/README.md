@@ -11,12 +11,18 @@ This fork extends the original low-level x86-64 assembly project with a separate
 
 ## Planning
 
-- [RTX 5060 Ti / GGUF / Inkling-2-Mini / DFlash2 implementation plan](planning/2026-12-02-inkling-dflash2-rtx5060ti.md) — staged engineering handoff and acceptance criteria.
+- [Parallel Chat Architecture](planning/2026-12-parallel-chat-architecture.md) — single-stream-first turnkey serving, explicit multi-session mode, context efficiency, adaptive speculation, VIVERE/LoRA and execution phases.
+- [RTX 5060 Ti / GGUF / Inkling-2-Mini / DFlash2 implementation plan](planning/2026-12-02-inkling-dflash2-rtx5060ti.md) — staged model bring-up and DFlash2 implementation handoff.
 
 ## Research
 
+- [Parallel Chat Architecture and token efficiency](research/2026-12-parallel-chat-architecture.md) — single-stream vs multi-session throughput, RTK-inspired compaction, context-aware speculation, PaPaSpec, VIVERE and LoRA.
 - [Inkling-2-Mini, GGUF and DFlash2](research/2026-12-02-inkling-dflash2.md) — architecture, quant options, draft model and tinygrad assessment.
 - [LLM / agent landscape, November 2026](research/2026-11-landscape.md) — broader inference, KV and agent research.
+
+## Agent instructions
+
+- [AGENTS.md](../AGENTS.md) — repository analysis, atomic execution, correctness gates and handoff rules.
 
 ## Documentation policy
 
