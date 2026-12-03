@@ -65,7 +65,7 @@ python3 scripts/server.py --model models/tb17.asmbin --tokenizer models/tokenize
 ```
 
 Full guide (build variants, other models, server API, benchmarks, tests): **[01-qwen3-inference/GPU.md](01-qwen3-inference/GPU.md)**.
-Work in progress and plans: [docs/ROADMAP.md](docs/ROADMAP.md). The `harness` branch holds Temper, an
+Work in progress and plans: [docs/ROADMAP.md](docs/ROADMAP.md). The [Parallel Chat Architecture plan](docs/planning/2026-12-parallel-chat-architecture.md) defines the single-stream-first turnkey API, context efficiency and optional multi-session direction; the [RTX 5060 Ti / Inkling-2-Mini / GGUF / DFlash2 plan](docs/planning/2026-12-02-inkling-dflash2-rtx5060ti.md) records model bring-up. [AGENTS.md](AGENTS.md) contains coding-agent execution rules; [docs/](docs/README.md) is the documentation index. The `harness` branch holds Temper, an
 experimental agent harness that searches for faster kernels behind strict correctness gates.
 
 ---

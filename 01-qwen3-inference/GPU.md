@@ -267,3 +267,19 @@ on the binary like on any CUDA program: `compute-sanitizer --tool memcheck ./bui
   and attention biases (Qwen2) are not supported. GGUF input is converted once to `.asmbin`
   (ternary Q2_0 / PQ2_0 GGUFs; other models via their HF checkpoint).
 - Measured on one GPU (RTX 5060 Laptop, WSL2).
+
+
+---
+
+## Planned model expansion: Inkling-2-Mini, GGUF and DFlash2
+
+The current GPU backend does **not** yet support Inkling-2-Mini, arbitrary GGUF quantizations or DFlash2. Current support is limited to the model families / tensor shapes described above and the existing internal-container + ternary conversion paths. A compatible NVIDIA GPU does not imply support for every model architecture or tensor format.
+
+The next planned target is an RTX 5060 Ti 16 GB, with the owner-selected Pi-adapted Inkling GGUF candidates and a paired Inkling DFlash2 draft. This requires a separate execution path for the prelude / three-pass loop core / coda, pass-indexed KV and convolution states, gated inter-pass messages and routed experts. It also requires explicit per-tensor GGUF parsing and kernels; the current ternary Q2 converter is not a general Q2_K / IQ3_XXS importer.
+
+The DFlash2 draft is a paired proposal model, not a standalone replacement for the target. It must be validated against each adapted target, then verified by the target model. Inkling's native DSpark speculator is a different algorithm and is not a synonym for DFlash2.
+
+See:
+- [Implementation plan](../docs/planning/2026-12-02-inkling-dflash2-rtx5060ti.md)
+- [Research note](../docs/research/2026-12-02-inkling-dflash2.md)
+- [Project roadmap](../docs/ROADMAP.md)
