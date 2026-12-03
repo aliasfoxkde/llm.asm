@@ -9,7 +9,7 @@
 
 Extend this existing fork as a separate model/runtime track. This plan does not claim the current engine already supports Inkling, general GGUF or DFlash2.
 
-**Scope boundary:** this document covers target bring-up and the first DFlash2 integration (roadmap R16–R22). The broader server, single-session-first execution model, optional multi-session mode, RTK-inspired context efficiency, adaptive speculation, verifier research, VIVERE capture and LoRA routing live in the [Parallel Chat Architecture research](../research/2026-12-parallel-chat-architecture.md) and [implementation plan](2026-12-parallel-chat-architecture.md). Complete R16–R20 prerequisites before assuming those higher-level features can be integrated.
+**Scope boundary:** this document covers target bring-up and the first DFlash2 integration (roadmap R16–R22). Parallel Chat Architecture's primary objective is one logical generation stream using cooperative workers—not independent concurrent sessions. Its work graph, worker autotuning, optional multi-session serving, RTK-inspired context efficiency, adaptive speculation, VIVERE capture, LoRA routing and OMP harness bundle live in the [Parallel Chat research](../research/2026-12-parallel-chat-architecture.md) and [implementation plan](2026-12-parallel-chat-architecture.md). Complete target bring-up before attempting these higher-level integrations.
 
 Preserve the working NASM host, CUDA Driver API, handwritten PTX, existing KV variants, current internal model format, CPU paths, bare-metal OS, trainer, server and test suite. Prefer a separate architecture backend / execution mode over Inkling-specific conditionals throughout the existing dense Qwen3 path.
 
@@ -23,6 +23,13 @@ Before implementation, freeze exact revisions and record file hashes, GGUF versi
 ### Draft
 
 Use the published Inkling DFlash2 draft package. Start Q8_0 as the reference draft; test Q6_K / Q5_K_M / Q4_K_M as explicit trade-offs. The draft is paired with the target, not a standalone model. Native DSpark is not the same algorithm; DFlash2 is the selected first implementation.
+
+
+## External RTX 5060 Ti reference to reproduce
+
+The Pi-adapted Inkling model card reports a five-prompt llama.cpp benchmark on RTX 5060 Ti 16 GB / sm_120a with target UD-IQ3_XXS, Q8_0 KV, temperature 0, seed 42 and high reasoning effort: target-only 58.4 tok/s, DSpark Q8_0 n-max 3 at 84.9 tok/s, and DFlash2 Q8_0 n-max 7 at 87.9 tok/s (1.51×; 40.7% acceptance, about 2.85 accepted tokens/round). Best per-task was 121.3 tok/s, not the mean. See the [model card](https://huggingface.co/metazero/Inkling-2-Mini-pi-adapted-GGUF) and expanded [research note](../research/2026-12-02-inkling-dflash2.md#8-owner-selected-pi-adapted-model-variants-and-the-5060-ti-benchmark).
+
+This materially improves the reference baseline: R16 should reproduce the exact five-prompt setup and also run a broader held-out corpus. It remains an upstream llama.cpp result—not an llm.asm result or a general performance guarantee. Add the owner-selected Pi-spliced GSQ-RCO IQ3_S variant to the same OMP/hardware head-to-head; compare task success, tool calls, total tokens and wall time in addition to decode tok/s.
 
 ## 2. Current gap
 
@@ -82,10 +89,12 @@ This is a logical architecture only. Derive the concrete API after inspecting th
 
 ### Phase 0 — Hardware and engine baseline
 
+Reproduce the published Pi-adapted 5060 Ti llama.cpp reference before establishing the llm.asm comparison. Use target-only and supported DFlash2 modes. Keep OMP coding-task quality/token metrics separate from raw decode throughput.
+
 Deliver:
 - hardware manifest: GPU, PCI ID, compute capability, VRAM, driver, kernel, Fedora version, clocks, power limit and thermals;
 - current fork build, PTX test and full regression results;
-- llama.cpp commit/build containing Inkling DFlash2 support;
+- llama.cpp commit/build containing Inkling DFlash2 support (the Pi-adapted model card reports commit 945245276; verify the exact supported revision locally);
 - standard benchmark output format.
 
 Run nvidia-smi -q, make gpu, make gpu-test, architecture tests and regressions. Save commands, stdout/stderr, model hash, context, prompt and output lengths, clocks and temperature.
