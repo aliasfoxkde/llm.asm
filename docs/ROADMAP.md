@@ -96,7 +96,7 @@ Do not start by attempting general layer splitting or full-table pinning. Establ
 
 Newest first. One line per meaningful step: date, ID, what changed, commit.
 
-- 2026-12-03 — Planning: extended the CPU/GPU workstream to cover the Fedora i5-13600K/RTX 5060 Ti and Dell T5500/X5675/dual-V100 targets; documented CC7 Volta and SSE4.2 compatibility gates, T5500 power/cooling checks, upstream/PTX source strategy, shared host-table access and expert residency. Documentation-only; implementation remains pending.
+- 2026-12-03 — Planning: extended the CPU/GPU workstream to cover the Fedora i5-13600K/RTX 5060 Ti and Dell T5500/X5675/dual-V100 targets; documented CC7 Volta and SSE4.2 compatibility gates, T5500 power/cooling checks, upstream/PTX source strategy, shared host-table access and expert residency. Documentation-only; implementation remains pending. Docs commit series: 42d5999..908dcca.
 - 2026-12-03 — Planning: added CPU quantization, hybrid execution, benchmark protocol and first-run autotuning workstream; implementation remains pending.
 - 2026-12-01 — GPU sampling: temperature + top-p on the GPU (sample_tp after argmax, inside the graphs, device chaining kept), bit-exact with the CPU sampler (84/84 CLI sequences, 8/8 server replies, 200/200 kernel cases); sampled decode +22-24% (int8 KV short 287 -> 357, 2.3K ctx 251 -> 309 tok/s), within 3-5% of greedy. Found via asmcode's tok/s readout.
 - 2026-11-30 — R10: promoted Temper run 20261129-215337-matmul_t2q_mma3 (vectorized-permuted-xscale-smem-loads) onto 4aa52a0: re-judged there, class exact, matmul_t2q_glu x1.012, matmul_t2q_mma3 x1.027 (replicated x1.032), identical120 passed; test_ptx ALL PASS, regress 19/19; branch promote/20261129-215337-matmul_t2q_mma3 (cherry-picked 72815af).
