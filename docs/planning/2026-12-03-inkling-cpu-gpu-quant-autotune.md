@@ -4,6 +4,22 @@
 **Branch:** planning/inkling-cpu-quant-hybrid-autotune  
 **Status:** Proposed engineering plan. Tasks remain unimplemented until their acceptance gates pass.
 
+> **Task tracking authority:** this document preserves the architecture, design rationale, implementation sequencing and acceptance philosophy. The current actionable checklist and status for each task live in [docs/TASKS.md](../TASKS.md) and [docs/tasks/](../tasks/README.md). When a task's status or wording differs between this plan and a phase checklist, the phase checklist is authoritative. Keep this file focused on the why/how; keep live checkboxes and evidence in the phase files.
+
+## Documentation and AI workflow
+
+The repository uses a layered documentation system:
+- Root [README](../../README.md) is the concise user entrypoint.
+- [docs/README](../README.md) maps the documentation system.
+- [FEATURES.md](../FEATURES.md) is the user-facing support matrix.
+- [TASKS.md](../TASKS.md) indexes atomic task checklists.
+- [instructions/AGENT.md](../instructions/AGENT.md) is the canonical long-form agent prompt.
+- [instructions/AI-WORKFLOW.md](../instructions/AI-WORKFLOW.md) defines work records, evidence, skills and tool lifecycle.
+- Repository skills are stored under [../../.agents/skills/](../../.agents/skills/README.md).
+- Current context, validated facts and work history live in [memory/](../memory/README.md), [knowledge/](../knowledge/README.md) and [history/](../history/README.md).
+
+Short agent handoffs should refer to the relevant task ID and these canonical documents rather than copying this entire plan into each conversation.
+
 ## Objective
 
 Build a measured, model-aware inference platform that can use two materially different Linux systems:
