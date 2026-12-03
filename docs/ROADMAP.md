@@ -23,7 +23,7 @@ Ternary-Bonsai-1.7B, RTX 5060 Laptop (8 GB, sm_120), WSL2. llama.cpp = PrismML `
 | prefill KL vs FP32 (120 prompts) | 2.5e-4 | |
 | wikitext-2 PPL 20x512 | 20.0709 (F16 ref 20.0816) | 20.0751 |
 
-## Tasks
+## Existing tasks
 
 Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
 
@@ -45,19 +45,41 @@ Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
 | R14 | Capability-enforced agent OS (CaMeL rules in the bare-metal OS / ring -1) | todo | L | candidate |
 | R15 | Sleep-time memory consolidation using idle GPU time | todo | M | candidate; depends on a memory store |
 
-Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from the embedded PTX
-(smaller binary).
+## New workstream: CPU quantization, hybrid execution and autotuning
+
+This is a separate proposed track for the user's CUDA fork and Inkling 2 Mini target. It does not change the status of existing GPU tasks or imply current Inkling support.
+
+- [Research: CPU quantization and hybrid CPU/GPU inference](research/2026-12-03-cpu-quant-hybrid.md)
+- [Implementation plan: Inkling CPU/GPU quantization and autotuning](planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md)
+- [Benchmark protocol](benchmarks/README.md)
+
+| ID | Task | Status | Size | Acceptance |
+|---|---|---|---|---|
+| P0 | Exact fork/model/adapter inventory and reproducible baseline | todo | S-M | pinned commits and hashes; CPU/GPU build and regression status; GGUF tensor inventory |
+| P1 | CPU Q4_0 and selected mixed quantization support | todo | M-L | exporter/loader/kernel/reference tests pass; Q8 regression preserved; quality and throughput recorded |
+| P2 | GPU Q4 research and supported-format contract | todo | M | isolated PTX kernel validated before loader integration; no regression to Q8/ternary |
+| P3 | Optional CPU/GPU hybrid scheduling and expert residency | todo | L | repeatable end-to-end win over best single backend; bounded memory and correct output |
+| P4 | First-run autotuning with persistent profiles | todo | M-L | hardware/model discovery, short calibration, cached results, dependency-aware invalidation and rollback |
+| P5 | Automatic/Optimal/Custom/Expert configuration UX | todo | M | sliders express objective preferences; settings are transparent and reversible |
+
+### New workstream sequencing
+
+P0 -> P1 CPU correctness -> P2 GPU capability assessment -> P4 single-backend autotuning -> P3 opt-in hybrid -> P5 UI. Do not make hybrid execution or automatic quality/performance trade-offs the default before the acceptance gates pass.
 
 ## Open questions
 
 - Is the model useful beyond 32K (R5)? If not, R7 (RLM) is the better route to long documents.
 - 4-bit KV accuracy on a 1.7B ternary model is unknown; published results are on 4B-70B models.
 - Harness2's local-endpoint path is undocumented; R2 may need a LiteLLM bridge as a fallback.
+- Which Inkling GGUF tensor types are present in each candidate file, and which are supported by the current CPU/GPU loaders?
+- Does CPU-assisted expert execution beat GPU-only execution after transfer and synchronization costs?
+- Which model quantization and KV precision produce the best quality/throughput/memory Pareto point on the target system?
 
 ## Progress log
 
 Newest first. One line per meaningful step: date, ID, what changed, commit.
 
+- 2026-12-03 — Planning: added CPU quantization, hybrid execution, benchmark protocol and first-run autotuning workstream; implementation remains pending.
 - 2026-12-01 — GPU sampling: temperature + top-p on the GPU (`sample_tp` after argmax, inside the graphs, device chaining kept), bit-exact with the CPU sampler (84/84 CLI sequences, 8/8 server replies, 200/200 kernel cases); sampled decode +22-24% (int8 KV short 287 -> 357, 2.3K ctx 251 -> 309 tok/s), within 3-5% of greedy. Found via asmcode's tok/s readout.
 - 2026-11-30 — R10: promoted Temper run 20261129-215337-matmul_t2q_mma3 (vectorized-permuted-xscale-smem-loads) onto `4aa52a0`: re-judged there, class exact, matmul_t2q_glu x1.012, matmul_t2q_mma3 x1.027 (replicated x1.032), identical120 passed; test_ptx ALL PASS, regress 19/19; branch `promote/20261129-215337-matmul_t2q_mma3` (cherry-picked `72815af`).
 - 2026-11-29 — R10: Temper run 6 kept its first real change: mma3 vectorized scale loads, bit-exact, x1.023 replicated (`72815af` on `temper/20261129-215337-matmul_t2q_mma3`, not promoted); near-miss x1.016 queued for composition.
@@ -71,7 +93,6 @@ Newest first. One line per meaningful step: date, ID, what changed, commit.
 - 2026-11-29 — R10: Temper milestone 1 built (`temper/`: judge with 8 gates, sandboxed proposers, replays self-test, lessons seeded from manual history).
 - 2026-11-29 — planning: research notes, roadmap, practices and Temper design written (`docs/`).
 - 2026-11-29 — README: tensor-core prefill numbers, test counts, new scripts (`1813bbd`).
-- 2026-11-29 — GPU tensor-core prefill: mma3 per-32, fused gate/up GLU, FA2 f16 attention;
-  pp512 ~12,200 tok/s, KL 2.5e-4 (`0da4c90`).
+- 2026-11-29 — GPU tensor-core prefill: mma3 per-32, fused gate/up GLU, FA2 f16 attention; pp512 ~12,200 tok/s, KL 2.5e-4 (`0da4c90`).
 - 2026-11-29 — opt-in PDL build `make gpu-pdl`, ~+2% decode (`b829164`).
 - 2026-11-28 — int8 KV cache `make gpu-kv8` (`6491887`).
