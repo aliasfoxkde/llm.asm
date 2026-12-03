@@ -24,7 +24,7 @@ Ternary-Bonsai-1.7B, RTX 5060 Laptop (8 GB, sm_120), WSL2. llama.cpp = PrismML `
 
 ## Tasks
 
-Existing engine order: R1 -> R2 -> R10 (Temper). The Inkling expansion is a separate proposed track; its dependency order is R16 -> R17 -> R18 -> R19 -> R20 -> R21, with R22 optional. Parallel Chat Architecture follows R23 -> R24 -> R25 -> R26 -> R27 -> R28/R29 -> R30 -> R31 -> R35 -> R36; R32 is optional independent multi-session serving, R33 is heterogeneous scheduling, R37 packages the OMP harness, and R34 connects the work to Temper.
+Existing engine order: R1 -> R2 -> R10 (Temper). The Inkling expansion is a separate proposed track; its dependency order is R16 -> R17 -> R18 -> R19 -> R20 -> R21, with R22 optional. Parallel Chat Architecture follows R23 -> R24 -> R25 -> R26 -> R27 -> R28 -> R29 -> R35 -> R36 -> R30 -> R31 -> R33 -> R37; R32 is optional independent multi-session serving, and R34 connects the work to Temper. R35/R36 depend on a working target executor and telemetry; they take priority over adapter specialization and multi-session scaling.
 
 | ID | Task | Status | Size | Acceptance |
 |---|---|---|---|---|
