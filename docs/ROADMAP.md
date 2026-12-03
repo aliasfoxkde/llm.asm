@@ -1,5 +1,9 @@
 # llm.asm roadmap: research phase 2
 
+**Task authority:** current atomic task status and acceptance evidence live in [docs/TASKS.md](TASKS.md) and the phase checklists under [docs/tasks/](tasks/README.md). This roadmap is a strategic summary; do not maintain a competing task tracker here.
+
+**Documentation architecture:** [docs/README.md](README.md) is the complete navigation map. Feature claims are governed by [FEATURES.md](FEATURES.md); the long-form agent prompt is [instructions/AGENT.md](instructions/AGENT.md).
+
 Planning doc for the work after the tensor-core prefill. How work is done: [PRACTICES.md](PRACTICES.md). Research behind earlier items:
 [research/2026-11-landscape.md](research/2026-11-landscape.md). Temper design: docs/temper.md on the harness branch.
 
@@ -45,42 +49,34 @@ Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
 
 ## Workstream: two-system CPU quantization, GPU compatibility, shared memory and autotuning
 
-This workstream supersedes the earlier narrower CPU/GPU proposal. It targets two distinct systems, not one generic machine:
+This workstream targets two deliberately different platforms:
 
-| System | Hardware | Expected path / purpose |
+| System | Hardware | Expected role |
 |---|---|---|
-| Fedora workstation | Intel Core i5-13600K, RTX 5060 Ti 16GB, 32GB RAM | AVX2 CPU + CC 12.0 GPU baseline; modern latency, quantization and memory-staging tests |
-| Dell Precision T5500 | Intel Xeon X5675, 2× V100 16GB, 96GB RAM reported | SSE4.2-safe CPU + CC 7.0 Volta path; multi-GPU and host-memory tests |
+| Fedora | Intel i5-13600K, RTX 5060 Ti 16GB, 32GB RAM | AVX2 CPU and CC12.0 GPU baseline |
+| Dell Precision T5500 | Intel Xeon X5675, 2× V100 16GB, 96GB RAM reported | SSE4.2-safe CPU and CC7.0 Volta compatibility, multi-GPU and host-memory tests |
 
-Critical compatibility findings:
-- i5-13600K is listed with AVX2; X5675 is listed with SSE4.2. A single AVX2-only CPU binary is not a valid cross-system solution.
-- RTX 5060 Ti is CC 12.0; V100 is CC 7.0. The current PTX fork's GPU guide documents CC 8.0+; V100 requires an explicit Volta-compatible path or remains unsupported.
-- Dell's T5500 spec describes PCIe Gen2 graphics slots up to 150W; a V100 PCIe 16GB board is specified at 250W. Verify exact cards, power, cabling and cooling before dual-GPU stress tests.
-- The reported T5500 96GB RAM, actual PCIe topology, NVLink/P2P and BAR1 capability must be verified on the machine.
-- A CPU can dispatch a GPU kernel that uses an expert resident in VRAM without copying the expert to host RAM. CPU execution of that expert itself requires host-accessible weights.
-- One immutable host-resident n-gram/PLE table can be shared as canonical backing by CPU and multiple GPUs through mapped pinned memory or batched staging. Shared addressability is not device-local bandwidth; use bounded pinned windows and per-GPU caches.
-- Current repository lineage is through ryasrk's PTX fork. Add alesha-pro as the official architectural upstream remote; keep ryasrk as the PTX source remote. A remote does not change GitHub fork-parent metadata. Do not migrate repositories until P0 inventory.
+Critical gates: the X5675 must not enter AVX2 code; V100 requires a CC7.0-compatible kernel path because the current PTX guide specifies CC8.0+; and the T5500 dual-V100 power/cooling/slot configuration must be verified before stress testing. A CPU can dispatch GPU work using a VRAM-resident expert without copying its weights to RAM, but CPU computation requires host-accessible weights. One canonical host-side table may serve CPU and multiple GPU mappings/staging buffers, but mapped-host accesses still cross the interconnect and must be benchmarked.
 
-Architecture and implementation documents:
-- [CPU quantization and hybrid CPU/GPU research](research/2026-12-03-cpu-quant-hybrid.md)
-- [Two-system hardware, source lineage and heterogeneous memory architecture](research/2026-12-03-heterogeneous-memory-residency.md)
-- [Atomic implementation plan](planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md)
-- [Benchmark protocol and result schema](benchmarks/README.md)
+Detailed design and atomic work now live in dedicated documents:
 
-| ID | Task | Status | Size | Acceptance |
-|---|---|---|---|---|
-| P0 | Source, hardware and model truth: pin upstream/PTX commits; inventory both systems; validate T5500 power/cooling; baseline tests; exact Inkling/adapter/PLE metadata | todo | M | reproducible manifests and an explicit pass/blocker for every target |
-| P1 | CPU backend tiers and quantization: safe baseline, AVX2 dispatch for i5, SSE4.2-compatible X5675 path, Q8 baseline, Q4_0 and mixed Q4/Q8 | todo | L | same reference outputs; no illegal instructions; quality/performance report on both CPUs |
-| P2 | GPU architecture tiers: preserve RTX CC12 path; develop and test V100 CC7 Volta path; multi-GPU topology and execution | todo | L | RTX regressions pass; V100 compatibility independently proven; dual-GPU claim backed by topology and end-to-end results |
-| P3 | Shared host-memory table and expert residency: mmap source, bounded pinned buffers, per-GPU mapping/staging/cache, GPU-local expert scheduling, optional CPU/GPU overlap | todo | L | correct shared reads; transfer/cache telemetry; hybrid wins against best single backend |
-| P4 | First-run autotuning and persistent profiles | todo | M-L | per-system/per-device fingerprints, short calibration, bounded search, dependency-aware invalidation and rollback |
-| P5 | Automatic/Optimal/Custom/Expert configuration UX | todo | M | objective preferences, clear supported settings and reversible overrides |
+- [Two-system hardware and heterogeneous memory architecture](research/2026-12-03-heterogeneous-memory-residency.md)
+- [CPU quantization and hybrid research](research/2026-12-03-cpu-quant-hybrid.md)
+- [Full implementation strategy](planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md)
+- [Task index and phase checklists](TASKS.md)
+- [Feature/support matrix](FEATURES.md)
+- [Benchmark protocol](benchmarks/README.md)
 
-### Required sequencing
+| Phase | Focus | Current task list |
+|---|---|---|
+| P0 | Source, hardware, model and baseline inventory | [Phase 0](tasks/phase-0-source-hardware-model-baseline.md) |
+| P1 | CPU ISA dispatch, CPU Q8/Q4 and quality validation | [Phase 1](tasks/phase-1-cpu-dispatch-quantization.md) |
+| P2 | RTX/Volta kernel compatibility and multi-GPU topology | [Phase 2](tasks/phase-2-gpu-architecture-multigpu.md) |
+| P3 | Shared host tables, per-GPU caches, expert residency and hybrid scheduling | [Phase 3](tasks/phase-3-shared-memory-expert-residency.md) |
+| P4 | First-run discovery, autotuning, profile persistence and rollback | [Phase 4](tasks/phase-4-autotuning-profiles.md) |
+| P5 | Configuration modes, CLI, profiles and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) |
 
-P0 -> P1 CPU reference and quantization -> P2 preserve RTX baseline and separately assess V100 -> P3 shared memory and expert residency -> P4 autotune only validated combinations -> P5 UX.
-
-Do not start by attempting general layer splitting or full-table pinning. Establish one correct table row path and one correct expert-residency path first. CPU/GPU concurrent expert computation is opt-in and only follows measured single-device baselines.
+The phase files are authoritative for task status. All six phases begin as todo until execution evidence is recorded. Recommended sequence: P0 -> P1/P2 baselines -> P3 -> P4 -> P5; some P1 and P2 inventory work can proceed independently after P0, but hybrid work depends on separately verified backends.
 
 ## Open questions
 
