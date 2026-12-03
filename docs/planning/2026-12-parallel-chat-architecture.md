@@ -434,24 +434,23 @@ Never change target temperature as an unadvertised side effect of adapter routin
 
 Use one GPU job at a time. Freeze model files, binaries, config and code commit for each run.
 
-For single-session runs:
-- target-only baseline;
-- fixed DFlash2 configurations;
-- adaptive speculation;
+For one logical stream (independent session concurrency held at one), run separate sweeps:
+- serial target-only baseline;
+- cooperative target-only worker sweep at 1/2/4/8/12/16/24/32/40/48 where supported;
+- fixed DFlash2 configurations and adaptive speculation;
 - each candidate verification policy;
-- token-compaction off/on as separate request-level dimension;
-- context buckets;
-- at least several interleaved repetitions and median/p95.
+- token compaction off/on as a separate request-level dimension;
+- prompt-length and accumulated-context buckets;
+- several interleaved repetitions with median/p95 and thermal stability.
 
-For multi-session runs:
+For independent multi-session runs (separate from cooperative worker count):
 - same model, target/draft files, prompt sets and context;
 - N=1/2/4/8/16 only when capacity allows;
-- report aggregate and per-session rates;
-- queue, TTFT and p95 inter-token latency;
-- do not compare aggregate concurrency results to a single-session number without labeling them.
+- report aggregate and per-session rates, queue, TTFT, p95 inter-token latency and fairness;
+- do not compare aggregate concurrency results to one logical stream without labeling them.
 
 Minimum output schema:
-`run_id, commit, model_hash, draft_hash, target_quant, draft_quant, tokenizer_hash, gpu, driver, context_start, context_end, prompt_tokens, output_tokens, concurrency, scheduler, speculation, draft_block, adapter, target_temp, draft_temp, top_p, draft_ms, verify_ms, sync_ms, accepted_by_position, committed_tokens, ttft_ms, decode_tok_s, aggregate_tok_s, per_session_tok_s, p50_itl_ms, p95_itl_ms, peak_vram_mb, host_ram_mb, correctness_result`.
+`run_id, commit, model_hash, draft_hash, target_quant, draft_quant, tokenizer_hash, gpu, driver, context_start, context_end, prompt_tokens, output_tokens, session_concurrency, cooperative_workers, cpu_threads, gpu_streams, scheduler, speculation, draft_block, adapter, target_temp, draft_temp, top_p, draft_ms, verify_ms, sync_ms, accepted_by_position, committed_tokens, ttft_ms, cooperative_single_stream_tok_s, multi_session_aggregate_tok_s, per_session_tok_s, p50_itl_ms, p95_itl_ms, peak_vram_mb, host_ram_mb, correctness_result`.
 
 ## 12. Immediate agent execution instructions
 
@@ -459,16 +458,17 @@ The agent must not stop after writing or polishing documents.
 
 1. Check current branch and working tree; preserve uncommitted user work.
 2. Read the docs listed in Phase 0 and inspect the actual code paths.
-3. Produce a concise implementation map: current API/server, engine protocol, model loader, KV manager, sampling, GPU execution, test harness and R20 state.
-4. Run existing build/tests and capture the no-change baseline.
-5. Verify the Inkling reference on the RTX 5060 Ti or record exact compatibility/memory blockers.
-6. Implement R23 telemetry/replay as the first code task if no equivalent telemetry already exists.
-7. Implement R24 single-session admission/queue config only after confirming current server semantics; do not force a one-thread build.
-8. Keep each change atomic, tested, documented and measured.
-9. Only then proceed to context middleware and speculative optimization in dependency order.
-10. Update roadmap status and progress log in the same change as each meaningful implementation result.
-11. Do not create a large speculative framework before the first working target/DFlash2 path.
-12. Commit/push only to the authorized planning branch and follow the repository's existing author/commit conventions.
+3. Map all existing parallelism: request/session pool, CPU intra-op threads, GPU kernel blocks/warps, streams, Inkling MoE expert dispatch, memory transfers and speculative candidate width. Do not infer the meaning of a thread-count knob from its name.
+4. Produce a concise implementation map: current API/server, engine protocol, model loader, KV manager, sampler, GPU execution, MoE/expert dispatch, tests and R20 state.
+5. Run existing build/tests and capture the no-change baseline.
+6. Reproduce the published Pi-adapted Inkling 5060 Ti llama.cpp reference where possible; run a wider held-out target-only set and pin all model/draft hashes.
+7. Implement R23 telemetry/replay if no equivalent telemetry already exists. Capture cooperative workers and independent session count as separate fields.
+8. Implement R24 one-logical-request API/server admission and queue configuration without forcing one worker.
+9. Once the Inkling target executor and telemetry are valid, implement R35/R36 cooperative work graph and worker-count tuning. This is the primary throughput workstream; multi-session serving is later and optional.
+10. Continue through context efficiency, adaptive speculation, advanced verification and VIVERE-backed training in dependency order.
+11. Package R37 OMP only after the API, both model profiles and real coding-task benchmark are validated.
+12. Keep each change atomic, tested, documented and measured; update roadmap/progress logs.
+13. Commit/push only to the authorized planning branch and follow the repository's existing author/commit conventions.
 
 ## 13. Definition of done
 
