@@ -292,9 +292,10 @@ Correctness and performance gates:
 - Claim a throughput win only when repeated end-to-end A/B runs exceed measurement noise.
 - Single-session and multi-session wins are reported separately.
 
-## 8. Sources and review notes
+## 10. Sources and review notes
 
 - RTK repository and current README: https://github.com/rtk-ai/rtk (reviewed 2026-12-03).
+- oh-my-pi upstream and provider configuration: https://github.com/can1357/oh-my-pi and https://github.com/can1357/oh-my-pi/blob/main/docs/providers.md.
 - RTK Proxy README and license: https://github.com/rtk-ai/rtk/tree/develop/proxy (BUSL-1.1; separate binary).
 - RTK Engine README and license: https://github.com/rtk-ai/rtk/tree/develop/engine (BUSL-1.1; separate pipeline engine).
 - PaPaSpec: https://arxiv.org/abs/2611.37439 (2026-11-27).
