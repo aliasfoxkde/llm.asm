@@ -108,15 +108,18 @@ reason goes in the commit message.
 - Score includes memory and registers, not just time.
 - A human approves promotion to `main`.
 
-## 9. Serving and concurrency semantics
+## 9. Cooperative execution, serving and concurrency semantics
 
-- **Single-session is the default optimization target.** The default server admits one active generation request and queues additional requests unless the user opts into multi-session mode.
-- **Single-session does not mean single-threaded.** Keep GPU kernel parallelism enabled. CPU worker count / intra-op threads are separate from active session count and should default to a measured `auto` setting where supported.
-- Multi-session mode is opt-in and must expose an explicit session/concurrency limit. Use batching only when it is implemented and measured.
-- Report per-session tok/s, aggregate tok/s, TTFT, queue time, p50/p95 inter-token latency, fairness, VRAM and OOM behavior separately.
-- Never multiply session count by single-session throughput and call it a forecast. GPU compute and memory bandwidth are shared; batch efficiency and latency change with concurrency.
+- **One logical generation stream is the default optimization target.** The request may use many cooperating workers; additional independent requests queue by default.
+- Cooperative workers share one authoritative target state/KV lineage and one ordered output-commit stream. They schedule dependency-safe operator/expert/staging/speculative work; they do not generate separate text streams to concatenate.
+- Retain a deterministic serial path as the reference/fallback. Compare all cooperative results against it under the established correctness contract.
+- Distinguish cooperative worker count, CPU intra-op threads, GPU streams/kernel parallelism and independent session concurrency. Do not overload one setting to control them all.
+- For Inkling, measure whether the active top-8 MoE expert branches benefit from grouped or parallel expert execution; preserve deterministic reduction semantics.
+- Multi-session mode is opt-in and must expose an explicit independent-session limit. Use batching only when implemented and measured.
+- Report committed tok/s for one logical request separately from aggregate tok/s across multiple requests. Record worker count, CPU threads, GPU streams, TTFT, p50/p95 inter-token latency, synchronization, resource utilization, VRAM and OOM behavior.
+- Never infer linear scaling from worker count. GPU compute, memory bandwidth, cache, power and host/GPU transfer resources are shared.
 - A speculative acceptance length is not a speedup multiplier. Include drafter time, verifier time, synchronization, sampling and cache update/rollback in end-to-end measurements.
-- Keep target-only decode as a baseline and fallback. Speculative output must preserve greedy equality and target sampling semantics.
+- Speculative output must preserve greedy equality and target sampling semantics.
 
 ## 10. Context efficiency and input-token reduction
 
@@ -137,7 +140,7 @@ reason goes in the commit message.
 - Run the existing baseline and regression suite before optimization.
 - Break work into atomic tasks with explicit prerequisites, measurable acceptance criteria and a named output artifact.
 - Execute the first unblocked implementation task after analysis; do not stop after producing another plan unless blocked by a real dependency.
-- Keep single-session and multi-session goals separate in task definitions and benchmark reports.
+- Keep cooperative one-stream and independent multi-session goals separate in task definitions and benchmark reports. A sweep over cooperative workers for one request is not a multi-user load test.
 - Track context length at the beginning and throughout generation; acceptance may vary by prompt, accumulated context, domain, sampling and target/draft quantization.
 - Preserve failed experiments, near-misses and benchmark artifacts so the same dead ends are not repeated.
 - Update roadmap status, progress log, research and instructions with each meaningful result.
