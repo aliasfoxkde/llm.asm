@@ -107,3 +107,37 @@ reason goes in the commit message.
 - No network during agent runs.
 - Score includes memory and registers, not just time.
 - A human approves promotion to `main`.
+
+## 9. Serving and concurrency semantics
+
+- **Single-session is the default optimization target.** The default server admits one active generation request and queues additional requests unless the user opts into multi-session mode.
+- **Single-session does not mean single-threaded.** Keep GPU kernel parallelism enabled. CPU worker count / intra-op threads are separate from active session count and should default to a measured `auto` setting where supported.
+- Multi-session mode is opt-in and must expose an explicit session/concurrency limit. Use batching only when it is implemented and measured.
+- Report per-session tok/s, aggregate tok/s, TTFT, queue time, p50/p95 inter-token latency, fairness, VRAM and OOM behavior separately.
+- Never multiply session count by single-session throughput and call it a forecast. GPU compute and memory bandwidth are shared; batch efficiency and latency change with concurrency.
+- A speculative acceptance length is not a speedup multiplier. Include drafter time, verifier time, synchronization, sampling and cache update/rollback in end-to-end measurements.
+- Keep target-only decode as a baseline and fallback. Speculative output must preserve greedy equality and target sampling semantics.
+
+## 10. Context efficiency and input-token reduction
+
+- Treat input/prefill optimization and output/decode optimization as different measurements.
+- Token savings from compacting tool output can improve prefill, TTFT, context/KV footprint and agent workflow duration; do not report it as a direct increase in steady-state decode tok/s.
+- Use the actual model tokenizer for token counts. Byte reduction is not a reliable proxy for token reduction.
+- Start with deterministic structural transformations of recognized tool outputs. Preserve code, commands, unique errors, tracebacks, file paths, line references, identifiers and JSON structure.
+- Keep a raw-result retrieval path and provenance for every compacted payload. On parser/filter failure, pass through the original payload.
+- Do not rewrite arbitrary user prompts, target outputs, or immutable prompt-cache prefixes by default.
+- Any semantic summarization or delegation to a cheaper model must be opt-in and costed against the prefill/decode work it saves.
+- Verify downstream task correctness, retrieval completeness and tool behavior, not just token savings.
+- Review the exact RTK component/version/license before depending on it. RTK CLI editions, its pipeline engine and RTK Proxy have different distribution/license boundaries; do not assume the entire repository is Apache-2.0.
+
+## 11. Research-to-agent execution discipline
+
+- Start by reading the current code and docs; distinguish implemented behavior from roadmap proposals.
+- Build a concise code map for the target subsystem before changing interfaces.
+- Run the existing baseline and regression suite before optimization.
+- Break work into atomic tasks with explicit prerequisites, measurable acceptance criteria and a named output artifact.
+- Execute the first unblocked implementation task after analysis; do not stop after producing another plan unless blocked by a real dependency.
+- Keep single-session and multi-session goals separate in task definitions and benchmark reports.
+- Track context length at the beginning and throughout generation; acceptance may vary by prompt, accumulated context, domain, sampling and target/draft quantization.
+- Preserve failed experiments, near-misses and benchmark artifacts so the same dead ends are not repeated.
+- Update roadmap status, progress log, research and instructions with each meaningful result.
