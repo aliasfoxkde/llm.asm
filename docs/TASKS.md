@@ -23,6 +23,7 @@
 - [Benchmark protocol](benchmarks/README.md)
 - [Agent operating instructions](instructions/AGENT.md)
 - [AI workflow and evidence requirements](instructions/AI-WORKFLOW.md)
+- [Concise handoff template](instructions/handoff-template.md)
 - [Skills catalogue and integration rules](skills/README.md)
 - [Tools catalogue and discovery rules](tools/README.md)
 - [Decision log](planning/decision-log.md)
