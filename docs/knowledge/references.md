@@ -7,6 +7,7 @@ Links are grouped by implementation domain. Pin exact commit, release or documen
 - [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) — architectural upstream.
 - [ryasrk/llm.asm](https://github.com/ryasrk/llm.asm) — PTX CUDA implementation reference.
 - [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm) — working fork.
+- [ggml-org/llama.cpp Q4_0 reference](https://github.com/ggml-org/llama.cpp/tree/7a7142b20f012d06e9a351e3ab0bc9b6553b9475) — P1.7 pinned source for Q4_0 block layout and reference quantization; see [local format research](../research/2026-12-04-q4-0-upstream-format.md).
 
 ## CPU and hardware
 

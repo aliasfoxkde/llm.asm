@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1–P1.4 complete; P1.5 blocked; P1.6 in progress)
+**Phase status:** doing (P1.1–P1.4 and P1.7 complete; P1.5 blocked; P1.6 in progress)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -18,8 +18,8 @@
   **Evidence:** correctness, throughput and ISA diagnostics.
 - [ ] **P1.6 — Add ISA dispatch regression tests.** Progress: feature combinations, unsupported-request decisions, the rejection message/status, and live P/E-core selection are tested. The current dispatcher has no compatible fallback family, so fallback-selection coverage remains pending its implementation.
   **Evidence:** [P1.6 progress report](../history/2026-12-04-p1-6-isa-dispatch-test-progress.md), [test and regression results](../history/evidence/2026-12-04-p1-6-cpu-dispatch-tests.txt), [P/E core inventory output](../history/evidence/2026-12-04-p1-6-hybrid-core-dispatch.txt).
-- [ ] **P1.7 — Pin and document upstream Q4 format rules.** Identify exact source commit, block layout, scale representation, quantization math, padding and exporter/loader expectations.  
-  **Evidence:** format specification and source file/commit links.
+- [x] **P1.7 — Pin and document upstream Q4 format rules.** Pinned `ggml-org/llama.cpp` at `7a7142b20f012d06e9a351e3ab0bc9b6553b9475`; documented Q4_0 block/scale/nibble rules, deterministic reference math, row sizing, GGUF alignment, and the mismatch with this project's custom Q8 `.asmbin` layout.
+  **Evidence:** [Q4_0 format research](../research/2026-12-04-q4-0-upstream-format.md), [source commit and file hashes](../history/evidence/2026-12-04-p1-7-q4-0-source-pin.txt).
 - [ ] **P1.8 — Implement independent Q4_0 reference quantizer.** Build a simple readable reference path before assembly optimization.  
   **Evidence:** known-vector tests and quant/dequant error report.
 - [ ] **P1.9 — Add Q4_0 file/container metadata.** Add versioned storage metadata with explicit type, dimensions, offsets and validation; preserve old Q8 compatibility.  

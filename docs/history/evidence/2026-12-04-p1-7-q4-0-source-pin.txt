@@ -1,0 +1,21 @@
+P1.7 upstream source pin and local source checks (2026-12-04)
+
+`git ls-remote https://github.com/ggml-org/llama.cpp.git refs/heads/master`
+Result: 7a7142b20f012d06e9a351e3ab0bc9b6553b9475
+
+Fetched immutable raw files from https://raw.githubusercontent.com/ggml-org/llama.cpp/7a7142b20f012d06e9a351e3ab0bc9b6553b9475/ and verified these SHA-256 values:
+- ggml/src/ggml-common.h: 0061131b615c5721fc88a78feeb22c1f8c450f1c2646a317d80796a653bf595c
+- ggml/src/ggml-quants.c: 1665bffa9c0ef0e692f8799523a729879960a6aa07adaa32f9efb41f7076a3da
+- ggml/src/ggml.c: f3d767cfef2d77d1a0a9805fcf016cb0e67b16be6042876abb3fa2eadd3dcf19
+- ggml/include/ggml.h: b9d78326a718c78caadb2d64663026853f3995587bbce6faf1a35baf1057cbc1
+- ggml/include/gguf.h: 108cb431b4e2c04e1ff1f1f21a8588a019da7d1f24ceca610d0d1ff0e24769fa
+- ggml/src/gguf.cpp: 318d8b4dd9ddb9907ea56673e11cfebbfb893e686c77ff3170f374643c54c5cc
+- ggml/src/ggml-cpu/quants.c: 6447ac34938660c396c63ea06e840f3ee714d606c36e1674fd09c9e56c3f9945
+
+Reviewed local exporter and loader sources with `rg`/`sed`:
+- scripts/export_weights.py currently emits custom per-row split Q8 (`[K int8][K/32 scales]`), not GGML block_q8_0.
+- shared/transformer.asm computes current row strides from the Q8 scale mode; no per-tensor Q4 type metadata exists.
+
+Primary sources: `ggml-common.h` block struct, `ggml.h` type ID, `ggml.c` block/type size and row-size function, `ggml-quants.c` deterministic reference quantizer and dequantizer, `ggml-cpu/quants.c` generic wrapper, `gguf.h` default alignment, `gguf.cpp` tensor payload/offset padding. The exact findings and implementation implications are in `docs/research/2026-12-04-q4-0-upstream-format.md`.
+
+No application tests were applicable: this task pins and documents an upstream format; P1.8 owns local quantizer implementation and deterministic known-vector tests. No code or model artifacts were modified.
