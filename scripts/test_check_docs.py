@@ -41,6 +41,20 @@ class DocumentationCheckerTests(unittest.TestCase):
         errors = check(root)
         self.assertTrue(any("duplicate task ID P0.1" in error for error in errors), errors)
 
+    def test_duplicate_numbered_subtask_id_is_reported(self) -> None:
+        root = self.make_repo("target.md")
+        (root / "docs/tasks/phase-1-example.md").write_text(
+            "- [ ] **P1.5b1 — Duplicate child.**\n", encoding="utf-8"
+        )
+        (root / "docs/tasks/phase-2-example.md").write_text(
+            "- [ ] **P1.5b1 — Duplicate child.**\n", encoding="utf-8"
+        )
+        with (root / "docs/TASKS.md").open("a", encoding="utf-8") as index:
+            index.write("[phase 1](tasks/phase-1-example.md)\n")
+            index.write("[phase 2](tasks/phase-2-example.md)\n")
+        errors = check(root)
+        self.assertTrue(any("duplicate task ID P1.5b1" in error for error in errors), errors)
+
     def test_unindexed_task_file_is_reported(self) -> None:
         root = self.make_repo("target.md")
         (root / "docs/tasks/phase-1-example.md").write_text("- [ ] **P1.2 — Example.**\n")

@@ -19,6 +19,10 @@
   - [x] **P1.5a — Audit the complete safe-backend boundary.** Mapped the full CPU inference call path and confirmed `FAST_Q8=0` remains AVX2/FMA/F16C. Scan: 675 VEX-encoded source lines across the core files. No emulator is installed; no inference or benchmark ran, and X5675 remains untouched.
     **Evidence:** [P1.5a report](../history/2026-12-04-p1-5-safe-backend-audit.md), [source/tool audit](../history/evidence/2026-12-04-p1-5-safe-backend-audit.txt).
   - [ ] **P1.5b — Implement baseline-safe scalar math primitives.** Preserve all called interfaces; test numerical parity and deterministic edge cases on the current AVX2 host.
+    - [x] **P1.5b1 — Add scalar expf and math/vector primitives.** Added x87 `fast_expf_scalar_safe` plus SSE2 scalar RoPE application, RMSNorm, softmax, SiLU and vector addition. These functions are standalone and not wired into inference.
+      **Evidence:** [P1.5b1 work record](../history/2026-12-04-p1-5b1-scalar-math.md), [test and ISA audit output](../history/evidence/2026-12-04-p1-5b1-scalar-math.txt).
+    - [ ] **P1.5b2 — Add scalar transcendental and RoPE-frequency helpers.** Implement safe sin/cos, log/exp and frequency initialization/adjustment with parity tests.
+    - [ ] **P1.5b3 — Add scalar selection helpers.** Implement deterministic argmax and sampling helpers and test tie/edge behavior.
   - [ ] **P1.5c — Implement baseline-safe Q8 matmul and FP16 scale decoding.** Cover v1/v2/v3 scales and row-range partitioning against the existing kernels/reference.
   - [ ] **P1.5d — Make transformer, attention, serving and startup safe.** Remove remaining unsupported instructions from the selected fallback path and preserve existing inference behavior.
   - [ ] **P1.5e — Add fallback dispatch and full-binary ISA proof.** Test mocked feature selection, baseline-host execution and final executable instruction audit before allowing any X5675 run.

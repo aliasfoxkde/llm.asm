@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK_RE = re.compile(r"!?\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+[^)]*)?\)")
-TASK_ID_RE = re.compile(r"\*\*([A-Z]+(?:\d+)?\.\d+[a-z]?)\s+—")
+TASK_ID_RE = re.compile(r"\*\*([A-Z]+(?:\d+)?\.\d+(?:[a-z]\d*)?)\s+—")
 
 
 def local_target(markdown_file: Path, raw_target: str) -> Path | None:
