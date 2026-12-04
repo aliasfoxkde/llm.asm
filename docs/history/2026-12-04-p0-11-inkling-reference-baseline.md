@@ -4,7 +4,7 @@
 - **Task IDs:** P0.11a (reference-runtime baseline); P0.11 remains blocked for project/full-target coverage
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `fc69876`
-- **End commit:** baseline evidence commit to be recorded in the final handoff
+- **End commit:** `bdfb8a3` (baseline evidence and task-state update)
 - **Agent/runtime:** Codex CLI client; exact model/runtime identifier unknown. DOC.6 records the client version check.
 - **Skills:** repository `hardware-inventory`, `benchmarking`, `task-execution`, and `docs-maintenance` were read and applied.
 - **Scope:** determine whether a pinned upstream reference runtime can load and run the pinned Inkling GGUF on the actual X5675 without touching GPU execution or changing `llm.asm` runtime support.

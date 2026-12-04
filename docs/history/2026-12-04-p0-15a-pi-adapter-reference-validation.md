@@ -4,7 +4,7 @@
 - **Task IDs:** P0.15a complete for upstream adapter loading/inference; `llm.asm` adapter support remains unimplemented
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `fc69876`
-- **End commit:** baseline evidence commit to be recorded in the final handoff
+- **End commit:** `bdfb8a3` (baseline evidence and task-state update)
 - **Agent/runtime:** Codex CLI client; exact model/runtime identifier unknown.
 - **Skills:** repository `hardware-inventory`, `benchmarking`, `task-execution`, and `docs-maintenance` were read and applied.
 - **Tools:** SSH, `curl`, `sha256sum`, CMake, `llama-completion`, `/usr/bin/time`, `sensors`, `nvidia-smi`, SCP.
