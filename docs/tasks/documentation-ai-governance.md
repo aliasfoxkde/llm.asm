@@ -1,6 +1,6 @@
 # DOC — Documentation and AI-agent governance
 
-**Track status:** doing (client, skills and host tool discovery validated; DOC.10–DOC.11 complete; DOC.12 remains).
+**Track status:** done (client, skills and host tool discovery validated; DOC.10–DOC.12 complete).
 **Purpose:** verify the documentation, skill and tool infrastructure is actually consumed by the selected coding-agent clients and target machines.  
 **Relationship:** this is a cross-cutting maintenance track; it does not replace P0–P5 implementation tasks.
 
@@ -28,8 +28,8 @@
   **Evidence:** [DOC.10 work record](../history/2026-12-04-doc-10-automated-validation.md), [check output](../history/evidence/2026-12-04-doc-10-doc-checks.txt).
 - [x] **DOC.11 — Exercise AI work ledger.** The DOC.10 record follows the template and captures task/branch, exact start and end commits, skills read, commands, changed files, tests, evidence class, limitations and next task. It contains no private data or chain-of-thought.
   **Evidence:** [DOC.10 work record](../history/2026-12-04-doc-10-automated-validation.md), [DOC.10 check output](../history/evidence/2026-12-04-doc-10-doc-checks.txt).
-- [ ] **DOC.12 — Review documentation quality after P0.** Remove stale duplicative guidance, refresh memory/feature status, and verify every task's reference links remain valid.  
-  **Acceptance:** documentation audit report and updated indexes.
+- [x] **DOC.12 — Review documentation quality after P0.** Updated current P1 status in the task index, feature matrix and project memory after SAFE_CPU dispatch landed; retained commit-scoped historical statements. Audited all phase checklist references with the repository-wide Markdown/link and task-index checker.
+  **Evidence:** [DOC.12 audit](../history/2026-12-04-doc-12-documentation-audit.md), [audit output](../history/evidence/2026-12-04-doc-12-audit.txt).
 
 ## References
 

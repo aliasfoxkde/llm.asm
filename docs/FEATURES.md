@@ -17,7 +17,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
-| Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no AVX instructions | `make inference-safe` builds a separate binary; synthetic one-layer Qwen3 forward parity passes, but runtime dispatch still rejects X5675 and target baseline validation is pending |
+| Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no AVX instructions | `make inference-safe` builds a separate binary; SAFE_CPU dispatch selects the scalar family, mocked X5675-class startup and synthetic one-layer Qwen3 forward parity pass; actual target baseline validation is pending |
 | `.asmbin` v3 per-tensor descriptors | Experimental: Q8/F32 runtime validation; Q4_0 storage round-trip only | P1.9; Q4_0 inference integration remains gated on P1.12 |
 | Q4_0 AVX2 matvec kernel | Experimental standalone kernel; not used by model inference | P1.10 parity passes; loader/inference integration remains pending |
 | Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
