@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1–P1.6 and P1.7–P1.10 complete; P1.5e2 establishes actual X5675 Q8 baseline; Q4_0 fallback/integration/quality tasks remain open)
+**Phase status:** doing (P1.1–P1.11 complete; Q4_0 per-tensor model integration, quality and benchmarking remain open)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -62,17 +62,18 @@
   **Evidence:** old-file regression, new-file round trip and malformed-file rejection.
 - [x] **P1.10 — Implement Q4_0 AVX2 CPU kernel.** Added `matmul_q4_0_range`, which decodes 18-byte Q4_0 blocks, expands the two nibble halves, applies FP16 scales, and accumulates FP32 vector products. A generic C test harness checks CPU AVX2/FMA/F16C before calling the AVX2 object, so it safely skips instead of executing on X5675-class CPUs. Six K/row shapes, full and partial row ranges, adversarial rows, and deliberately misaligned activation/output buffers pass against the Python reference. The standalone kernel is not wired into model inference; the loader still rejects Q4_0 files.
   **Evidence:** [P1.10 kernel record](../history/2026-12-04-p1-10-q4-0-avx2-kernel.md), [AVX2 parity results](../history/evidence/2026-12-04-p1-10-q4-0-avx2-parity.txt).
-- [ ] **P1.11 — Implement Q4_0 safe CPU fallback.** Add SSE4.2 or scalar execution for X5675 as appropriate; do not introduce unsupported instructions.  
-  **Evidence:** same reference output on X5675 and i5 within declared tolerance.
-- [ ] **P1.12 — Add mixed per-tensor Q4/Q8 policy.** Store and expose actual precision for every tensor; ensure sensitive tensors can remain high precision.  
+- [x] **P1.11 — Implement Q4_0 safe CPU fallback.** Added isolated scalar Q4_0 × FP32 row-range matvec using baseline-safe instructions and software FP16 scale conversion. It is not wired into model inference; P1.12 owns per-tensor integration.
+  **Evidence:** [P1.11 work record](../history/2026-12-04-p1-11-q4-0-scalar-fallback.md), [no-AVX audit and cross-host parity](../history/evidence/2026-12-04-p1-11-q4-0-scalar-parity.txt).
+**Next atomic work:** P1.12 — Add mixed per-tensor Q4/Q8 policy, preserving v1/v2/Q8 behavior and SAFE_CPU support.
+- [ ] **P1.12 — Add mixed per-tensor Q4/Q8 policy.** Store and expose actual precision for every tensor; ensure sensitive tensors can remain high precision.
   **Evidence:** manifest inspection and mixed-layout correctness tests.
-- [ ] **P1.13 — Add quantization quality gate.** Compare BF16/F16 reference where available using logit error, cosine/KL, perplexity and task-level checks.  
+- [ ] **P1.13 — Add quantization quality gate.** Compare BF16/F16 reference where available using logit error, cosine/KL, perplexity and task-level checks.
   **Evidence:** repeatable quality report with thresholds declared before runs.
-- [ ] **P1.14 — Benchmark CPU quantization.** Compare Q8, Q4_0 and justified Q5/Q6 candidates across single/multi-thread, affinity and context.  
+- [ ] **P1.14 — Benchmark CPU quantization.** Compare Q8, Q4_0 and justified Q5/Q6 candidates across single/multi-thread, affinity and context.
   **Evidence:** raw + summarized results for both systems, no extrapolated speedup claims.
-- [ ] **P1.15 — Evaluate further formats.** Only prototype Q4_K/Q5_K/Q6_K after Q4_0 is correct and measurable.  
+- [ ] **P1.15 — Evaluate further formats.** Only prototype Q4_K/Q5_K/Q6_K after Q4_0 is correct and measurable.
   **Evidence:** decision to proceed or defer based on Pareto value.
-- [ ] **P1.16 — Document CPU support boundaries.** Update feature matrix and usage docs with exact ISA/build/model scope.  
+- [ ] **P1.16 — Document CPU support boundaries.** Update feature matrix and usage docs with exact ISA/build/model scope.
   **Acceptance:** both CPU tiers have explicit tested support or honest limitations; existing Q8 regression preserved.
 
 ## References

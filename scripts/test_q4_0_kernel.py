@@ -38,6 +38,7 @@ def run_case(binary, rows, cols, row_start, row_end, weights, x):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bin", default="build/test_q4_0")
+    parser.add_argument("--label", default="AVX2")
     args = parser.parse_args()
     rng = np.random.default_rng(0x51404B)
     cases = [(1, 32), (5, 32), (8, 64), (9, 96), (17, 128), (7, 256)]
@@ -57,7 +58,7 @@ def main():
         ranges = [(0, rows), (rows // 3, rows)]
         for row_start, row_end in ranges:
             max_error = max(max_error, run_case(args.bin, rows, cols, row_start, row_end, weights, x))
-    print(f"PASS Q4_0 AVX2 parity: {len(cases)} shapes, {2 * len(cases)} row ranges, max_abs_error={max_error:.8g}")
+    print(f"PASS Q4_0 {args.label} parity: {len(cases)} shapes, {2 * len(cases)} row ranges, max_abs_error={max_error:.8g}")
 
 
 if __name__ == "__main__":

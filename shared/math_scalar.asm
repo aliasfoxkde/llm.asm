@@ -24,6 +24,7 @@ global fp16_to_f32_safe
 global matmul_set_fp16_safe
 global dequant_row_q8_0_scalar_safe
 global matmul_q8_0_range_scalar_safe
+global matmul_q4_0_range_scalar_safe
 global rope_mscale_safe
 
 ; float fast_expf_scalar_safe(float x), x in/out in xmm0.
@@ -856,6 +857,93 @@ matmul_q8_0_range_scalar_safe:
     pop     r14
     pop     r13
     pop     r12
+    pop     rbx
+    ret
+
+; Baseline-safe Q4_0 x FP32 row-range matvec. Each packed block is half scale
+; plus 16 bytes; low/high nibbles decode the first/second 16 values.
+matmul_q4_0_range_scalar_safe:
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 40                     ; align calls; blocks/stride/index/row ptr
+    mov     r12, rdi                    ; W
+    mov     r13, rsi                    ; x
+    mov     r14, rdx                    ; output
+    mov     r15, rcx                    ; K
+    mov     rbx, r8                     ; row index
+    mov     rbp, r9                     ; row end
+    mov     rax, r15
+    shr     rax, 5
+    mov     [rsp], rax                  ; blocks per row
+    imul    rax, 18
+    mov     [rsp + 8], rax              ; row stride
+.q4_row:
+    cmp     rbx, rbp
+    jae     .q4_done
+    mov     rax, rbx
+    imul    rax, [rsp + 8]
+    lea     rax, [r12 + rax]
+    mov     [rsp + 32], rax             ; row pointer
+    mov     qword [rsp + 16], 0         ; block index
+    xorps   xmm5, xmm5                  ; row accumulator
+.q4_block:
+    mov     rax, [rsp + 16]
+    cmp     rax, [rsp]
+    jae     .q4_store
+    mov     rdx, rax
+    imul    rdx, 18
+    mov     rdi, [rsp + 32]
+    movzx   edi, word [rdi + rdx]
+    call    fp16_to_f32_safe
+    movaps  xmm3, xmm0                  ; block scale
+    mov     rax, [rsp + 16]
+    imul    rax, 18
+    mov     rdi, [rsp + 32]
+    lea     rdi, [rdi + rax + 2]        ; packed nibble bytes
+    mov     rax, [rsp + 16]
+    shl     rax, 7
+    lea     rsi, [r13 + rax]            ; activation block
+    xor     ecx, ecx
+    xorps   xmm4, xmm4                  ; block dot
+.q4_pair:
+    cmp     ecx, 16
+    jae     .q4_pair_done
+    movzx   edx, byte [rdi + rcx]
+    mov     eax, edx
+    and     eax, 15
+    sub     eax, 8
+    cvtsi2ss xmm0, eax
+    mulss   xmm0, [rsi + rcx*4]
+    addss   xmm4, xmm0
+    shr     edx, 4
+    sub     edx, 8
+    cvtsi2ss xmm0, edx
+    mov     eax, ecx
+    add     eax, 16
+    mulss   xmm0, [rsi + rax*4]
+    addss   xmm4, xmm0
+    inc     ecx
+    jmp     .q4_pair
+.q4_pair_done:
+    mulss   xmm4, xmm3
+    addss   xmm5, xmm4
+    inc     qword [rsp + 16]
+    jmp     .q4_block
+.q4_store:
+    movss   [r14 + rbx*4], xmm5
+    inc     rbx
+    jmp     .q4_row
+.q4_done:
+    add     rsp, 40
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
     pop     rbx
     ret
 

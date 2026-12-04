@@ -56,6 +56,7 @@ SAFE_MATH_TEST := $(BUILD)/test_safe_math
 SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
 SAFE_TP_Q8_TEST := $(BUILD)/test_safe_tp_q8
+SAFE_Q4_TEST := $(BUILD)/test_safe_q4_0
 SAFE_CPU_GATE_TEST := $(BUILD)/test_cpu_safe_gate
 
 P1_SHARED_OBJS := \
@@ -114,7 +115,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -200,6 +201,14 @@ $(Q4_KERNEL_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/matmul.o
 
 test-q4-kernel: $(Q4_KERNEL_TEST)
 	python3 scripts/test_q4_0_kernel.py --bin $(Q4_KERNEL_TEST)
+
+$(SAFE_Q4_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/math_scalar.o
+	$(CC) -DSAFE_Q4 -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -o $@
+
+test-safe-q4-kernel: $(SAFE_Q4_TEST)
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/math_scalar.o
+	python3 scripts/audit_isa.py --no-avx $(SAFE_Q4_TEST)
+	python3 scripts/test_q4_0_kernel.py --bin $(SAFE_Q4_TEST) --label scalar-safe
 
 $(BUILD)/math_scalar.o: shared/math_scalar.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@

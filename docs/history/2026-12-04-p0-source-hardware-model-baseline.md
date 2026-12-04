@@ -91,4 +91,4 @@ The active client was Codex CLI `0.149.0`. `codex debug prompt-input 'Minimal DO
 - **Decisions:** physical T5500 gate remains blocked; no GPU runtime tests, kernel rewrites or hybrid scheduling before prerequisite gates
 - **Evidence class:** hardware/build/test facts runtime-observed; model and adapter metadata source-verified; missing local artifacts and permissions runtime-observed; unknown local GGUF publisher explicitly unknown
 - **Limitations/blockers:** as listed in P0.6–P0.13 and capability matrix
-- **Next task:** P1.11 — safe Q4_0 fallback; Inkling, GPU, physical-safety and parser blockers remain gated
+- **Next task:** P1.12 — per-tensor Q4_0/Q8 model integration; Inkling, GPU, physical-safety and parser blockers remain gated
