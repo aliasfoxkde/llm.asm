@@ -66,6 +66,32 @@ def make_fixture(directory, qk_norm=True, tied=True):
     return model
 
 
+def assert_q4_binary_logits(binary, model_path, expected, directory, label):
+    dump_path = os.path.join(directory, f"{label}-logits.bin")
+    result = subprocess.run(
+        [binary, "-m", model_path, "--raw", "--tokens", "1,2", "-n", "1", "-t", "1",
+         "--dump-logits", dump_path],
+        capture_output=True, timeout=60,
+    )
+    if result.returncode:
+        raise AssertionError(f"{label} Q4 inference exited {result.returncode}: "
+                             f"{result.stderr[-500:].decode(errors='replace')}")
+    actual = np.fromfile(dump_path, dtype="<f4")
+    cosine = float(actual @ expected / (np.linalg.norm(actual) * np.linalg.norm(expected)))
+    rmse = float(np.sqrt(np.mean((actual - expected) ** 2)))
+    max_abs = float(np.max(np.abs(actual - expected)))
+    if "safe" in os.path.basename(binary):
+        np.testing.assert_allclose(actual, expected, rtol=2e-4, atol=2e-4,
+                                   err_msg=f"{label} SAFE_CPU Q4 logits differ from reference")
+    else:
+        top1_match = int(actual.argmax()) == int(expected.argmax())
+        if not np.isfinite(cosine) or cosine < 0.999 or not top1_match:
+            raise AssertionError(f"{label} AVX2 Q4 logits mismatch: cosine={cosine:.8g}, "
+                                 f"top1_match={top1_match}, max_abs={max_abs:.8g}")
+    print(f"PASS {label} {os.path.basename(binary)} logits: cosine={cosine:.9f}, "
+          f"rmse={rmse:.8g}, max_abs={max_abs:.8g}, top1_match={actual.argmax() == expected.argmax()}")
+
+
 class ExportMetadataTests(unittest.TestCase):
     def test_legacy_export_stays_v2_and_v3_round_trips_descriptors(self):
         with tempfile.TemporaryDirectory() as td:
@@ -103,6 +129,7 @@ class ExportMetadataTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", v3, 4)[0], ew.VERSION_V3)
             offset, size, count, entry_size = struct.unpack_from("<QQII", v3, 128)
             binary = os.environ.get("ASM_BIN")
+            q4_test_binary = os.environ.get("ASM_Q4_TEST_BIN")
             if binary:
                 runtime_outputs = {}
                 for old_path in (legacy_v1_path, legacy_path, v3_path, v3_fp32_path):
@@ -255,9 +282,10 @@ class ExportMetadataTests(unittest.TestCase):
                                    dtype=np.float32)
                         for row in range(desc.dims[0])
                     ])
-                actual_k = np.zeros((1, 2, 1, 32), dtype=np.float32)
+                actual_k = np.zeros((1, 2, 2, 32), dtype=np.float32)
                 actual_v = np.zeros_like(actual_k)
-                logits = mixed_model.forward_token(1, 0, actual_k, actual_v)
+                mixed_model.forward_token(1, 0, actual_k, actual_v, compute_logits=False)
+                logits = mixed_model.forward_token(2, 1, actual_k, actual_v)
                 self.assertEqual(logits.shape, (256,))
                 self.assertTrue(np.isfinite(logits).all())
 
@@ -273,8 +301,12 @@ class ExportMetadataTests(unittest.TestCase):
                 )
                 oracle_k = np.zeros_like(actual_k)
                 oracle_v = np.zeros_like(actual_v)
-                oracle_logits = mixed_model.forward_token(1, 0, oracle_k, oracle_v)
+                mixed_model.forward_token(1, 0, oracle_k, oracle_v, compute_logits=False)
+                oracle_logits = mixed_model.forward_token(2, 1, oracle_k, oracle_v)
                 np.testing.assert_allclose(logits, oracle_logits, rtol=2e-4, atol=2e-4)
+                if q4_test_binary:
+                    assert_q4_binary_logits(q4_test_binary, v3_mixed_path, oracle_logits,
+                                             td, "mixed-tied")
             finally:
                 if "source" in locals():
                     del source
@@ -318,6 +350,21 @@ class ExportMetadataTests(unittest.TestCase):
                     capture_output=True, timeout=60,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr[-500:].decode(errors="replace"))
+            if q4_test_binary:
+                untied_q4_path = os.path.join(td, "metadata-untied-q4.asmbin")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    ew.export_model(untied_model, untied_q4_path, 256, tensor_metadata=True,
+                                    q4_tensors={TENSOR_IDS["embedding"], TENSOR_IDS["lm_head"]})
+                untied_q4 = AsmBinModel(untied_q4_path)
+                try:
+                    untied_k = np.zeros((1, 2, 2, 32), dtype=np.float32)
+                    untied_v = np.zeros_like(untied_k)
+                    untied_q4.forward_token(1, 0, untied_k, untied_v, compute_logits=False)
+                    untied_logits = untied_q4.forward_token(2, 1, untied_k, untied_v)
+                    assert_q4_binary_logits(q4_test_binary, untied_q4_path, untied_logits,
+                                             td, "untied")
+                finally:
+                    untied_q4.close()
 
 
 if __name__ == "__main__":

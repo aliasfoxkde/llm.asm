@@ -60,6 +60,11 @@ SAFE_Q4_TEST := $(BUILD)/test_safe_q4_0
 TP_Q4_TEST := $(BUILD)/test_tp_q4_0
 SAFE_TP_Q4_TEST := $(BUILD)/test_safe_tp_q4_0
 TENSOR_METADATA_TEST := $(BUILD)/test_tensor_metadata
+Q4_DEQUANT_TEST := $(BUILD)/test_q4_0_dequant
+Q4_TEST_TARGET := $(BUILD)/asm-llm-q4-test
+SAFE_Q4_TEST_TARGET := $(BUILD)/asm-llm-safe-q4-test
+Q4_TEST_OBJS = $(filter-out $(BUILD)/transformer.o,$(P1_OBJS)) $(BUILD)/transformer_q4_test.o
+SAFE_Q4_TEST_OBJS = $(filter-out $(BUILD)/safe/transformer.o,$(SAFE_CPU_OBJS)) $(BUILD)/safe/transformer_q4_test.o
 SAFE_CPU_GATE_TEST := $(BUILD)/test_cpu_safe_gate
 
 P1_SHARED_OBJS := \
@@ -119,7 +124,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -240,6 +245,32 @@ $(TENSOR_METADATA_TEST): 01-qwen3-inference/test_tensor_metadata.c $(BUILD)/tens
 
 test-tensor-metadata: $(TENSOR_METADATA_TEST)
 	$(TENSOR_METADATA_TEST)
+
+$(Q4_DEQUANT_TEST): 01-qwen3-inference/test_q4_0_dequant.c $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -o $@
+
+test-q4-dequant: $(Q4_DEQUANT_TEST)
+	python3 scripts/audit_isa.py --no-avx $(Q4_DEQUANT_TEST)
+	python3 scripts/test_q4_0_dequant.py --bin $(Q4_DEQUANT_TEST)
+
+$(BUILD)/transformer_q4_test.o: shared/transformer.asm shared/constants.inc shared/cpu_features.inc | $(BUILD)
+	$(NASM) $(AFLAGS) -DALLOW_Q4_TEST=1 $< -o $@
+
+$(BUILD)/safe/transformer_q4_test.o: shared/transformer.asm shared/constants.inc shared/cpu_features.inc | $(BUILD)/safe
+	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=1 -DALLOW_Q4_TEST=1 -Ishared/ $< -o $@
+
+$(Q4_TEST_TARGET): $(Q4_TEST_OBJS)
+	$(LD) $(LDFLAGS) $(Q4_TEST_OBJS) -o $@
+
+$(SAFE_Q4_TEST_TARGET): $(SAFE_Q4_TEST_OBJS)
+	$(LD) $(LDFLAGS) $(SAFE_Q4_TEST_OBJS) -o $@
+
+test-inference-q4: $(TARGET) $(SAFE_TARGET) $(Q4_TEST_TARGET) $(SAFE_Q4_TEST_TARGET) $(Q4_DEQUANT_TEST)
+	python3 scripts/audit_isa.py --no-avx $(SAFE_Q4_TEST_TARGET)
+	ASM_BIN=$(TARGET) ASM_Q4_TEST_BIN=$(Q4_TEST_TARGET) python3 scripts/test_asmbin_export_metadata.py
+	ASM_BIN=$(SAFE_TARGET) ASM_Q4_TEST_BIN=$(SAFE_Q4_TEST_TARGET) python3 scripts/test_asmbin_export_metadata.py
+	python3 scripts/audit_isa.py --no-avx $(Q4_DEQUANT_TEST)
+	python3 scripts/test_q4_0_dequant.py --bin $(Q4_DEQUANT_TEST)
 
 $(BUILD)/math_scalar.o: shared/math_scalar.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@

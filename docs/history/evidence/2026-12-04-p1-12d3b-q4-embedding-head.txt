@@ -1,0 +1,16 @@
+P1.12d3b Q4_0 embedding and tied/untied LM-head validation
+Date: 2026-12-04
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and results:
+- make test-inference-q4: PASS. Production optimized and SAFE_CPU binaries continue rejecting Q4-only/mixed files; test-only ALLOW_Q4_TEST builds execute mixed tied and untied fixtures.
+- Mixed tied optimized AVX2 logits vs Python reference after a two-token prompt: cosine=0.999886453, RMSE=0.086901918, max_abs=0.26661515, top1 match.
+- Untied embedding/head Q4 optimized AVX2 logits: cosine=0.999821126, RMSE=0.11610533, max_abs=0.31112003, top1 match.
+- Mixed tied SAFE_CPU logits: cosine=0.999999881, RMSE=1.480205e-06, max_abs=5.7220459e-06, top1 match.
+- Untied embedding/head Q4 SAFE_CPU logits: cosine=1.0, RMSE=2.3264213e-06, max_abs=6.6757202e-06, top1 match.
+- SAFE_CPU Q4 test inference binary and standalone row decoder passed the no-VEX/AVX audit.
+- `make test-q4-dequant`: PASS; five row sizes matched the independent Q4_0 reference exactly.
+- `make test-tp-q4 test-safe-tp-q4`: PASS; six matrix shapes and twelve full/partial ranges at one and three threads; AVX2 max_abs=1.4125835e-06, SAFE_CPU max_abs=3.3644583e-06.
+- `make test-inference-safe test-q4-kernel test-safe-q4-kernel test-tensor-metadata docs-check`: PASS.
+
+Coverage: mixed tied model has Q4 embedding, Q projection, up projection, down projection; Q/K/V and gate/up use mixed formats and F32 norms stay descriptor-driven. Untied model has Q4 embedding and distinct Q4 LM head. Two-token prompt exercises attention at position 1. Reference expected logits use Python Q4 block dequantization and forward path. AVX2 uses cosine >=0.999 plus top-1 match due measured AVX2/reference floating-point drift; SAFE_CPU uses rtol/atol 2e-4. The ordinary production binaries retain the Q4 rejection gate.

@@ -23,6 +23,7 @@ global sample_top_p_scalar_safe
 global fp16_to_f32_safe
 global matmul_set_fp16_safe
 global dequant_row_q8_0_scalar_safe
+global dequant_row_q4_0_scalar_safe
 global matmul_q8_0_range_scalar_safe
 global matmul_q4_0_range_scalar_safe
 global rope_mscale_safe
@@ -758,6 +759,67 @@ dequant_row_q8_0_scalar_safe:
     inc     r10
     jmp     .dequant_block
 .dequant_done:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
+; dequant_row_q4_0_scalar_safe(row_ptr, out, K), K a multiple of 32.
+; Each block stores an fp16 scale followed by 16 bytes of low/high nibbles.
+dequant_row_q4_0_scalar_safe:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 16
+    mov     r12, rdi
+    mov     r13, rsi
+    mov     r14, rdx
+    mov     r15, r14
+    shr     r15, 5
+    xor     ebx, ebx
+.q4_dequant_block:
+    cmp     rbx, r15
+    jae     .q4_dequant_done
+    mov     rax, rbx
+    imul    rax, 18
+    movzx   edi, word [r12 + rax]
+    call    fp16_to_f32_safe
+    movaps  xmm3, xmm0
+    mov     rax, rbx
+    imul    rax, 18
+    lea     r8, [r12 + rax + 2]
+    mov     r9, rbx
+    shl     r9, 5
+    lea     r10, [r13 + r9*4]
+    xor     ecx, ecx
+.q4_dequant_pair:
+    cmp     ecx, 16
+    jae     .q4_dequant_next
+    movzx   edx, byte [r8 + rcx]
+    mov     eax, edx
+    and     eax, 15
+    sub     eax, 8
+    cvtsi2ss xmm1, eax
+    mulss   xmm1, xmm3
+    movss   [r10 + rcx*4], xmm1
+    shr     edx, 4
+    sub     edx, 8
+    cvtsi2ss xmm1, edx
+    mulss   xmm1, xmm3
+    mov     eax, ecx
+    add     eax, 16
+    movss   [r10 + rax*4], xmm1
+    inc     ecx
+    jmp     .q4_dequant_pair
+.q4_dequant_next:
+    inc     rbx
+    jmp     .q4_dequant_block
+.q4_dequant_done:
+    add     rsp, 16
     pop     r15
     pop     r14
     pop     r13

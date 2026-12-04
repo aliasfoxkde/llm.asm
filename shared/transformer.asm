@@ -88,6 +88,7 @@ extern tp_matmul_q4_0
 %define FN_TP_MATMUL tp_matmul_q8_0
 %endif
 extern tensor_metadata_find
+extern dequant_row_q4_0_scalar_safe
 %ifdef GPU
 extern gpu_init
 extern gpu_forward
@@ -723,6 +724,7 @@ validate_asmbin:
     test    rax, rax
     jnz     .out
 
+%ifndef ALLOW_Q4_TEST
     cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
     jne     .valid
     mov     rbx, [r12 + HDR_META_OFF]
@@ -740,6 +742,7 @@ validate_asmbin:
 .q4_unavailable:
     lea     rax, [rel vm_q4_unavailable]
     jmp     .out
+%endif
 
 .valid:
     xor     eax, eax
@@ -1105,6 +1108,7 @@ transformer_forward:
 
     mov     [rsp + 0], rsi              ; pos
     mov     [rsp + 8], rdx              ; compute_logits
+    mov     [rsp + 128], rdi            ; token_id
     lea     rbx, [rel g_ctx]
 
     ; Precompute att_scale = 1.0f / sqrt(head_dim) and gqa_ratio = n_heads / n_kv_heads
@@ -1120,7 +1124,9 @@ transformer_forward:
     div     qword [rbx + CTX_N_KV_HEADS]
     mov     [rsp + 116], eax
 
-    ; 1. Embedding lookup: dequantize row token_id of embed_tokens into buf_x
+    ; 1. Embedding lookup: descriptor-aware for v3, fixed-stride for v1/v2.
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_embedding
     mov     rax, [rbx + CTX_DIM]
     mov     ecx, [rbx + CTX_SCALE_SHIFT]
     mov     rdx, rax
@@ -1131,6 +1137,30 @@ transformer_forward:
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, rax                    ; dim
     call    FN_DEQUANT
+    jmp     .embedding_done
+.v3_embedding:
+    mov     rdi, [rbx + CTX_META_TABLE_PTR]
+    mov     esi, [rbx + CTX_N_LAYERS]
+    mov     edx, 1
+    mov     ecx, -1
+    call    tensor_metadata_find
+    mov     r11, rax
+    mov     rax, [r11 + 32]             ; payload length
+    xor     edx, edx
+    div     qword [rbx + CTX_VOCAB_SIZE]
+    imul    rax, [rsp + 128]            ; token_id * descriptor row bytes
+    add     rax, [r11 + 24]
+    add     rax, [rbx + CTX_MMAP_BASE]
+    mov     rdi, rax
+    mov     rsi, [rbx + CTX_BUF_X]
+    mov     rdx, [rbx + CTX_DIM]
+    cmp     word [r11 + 8], 3
+    je      .v3_embedding_q4
+    call    FN_DEQUANT
+    jmp     .embedding_done
+.v3_embedding_q4:
+    call    dequant_row_q4_0_scalar_safe
+.embedding_done:
 
     ; 2. Compute RoPE cos/sin tables ONCE for this position (reused by all 28 layers!)
     mov     rdi, [rbx + CTX_BUF_COS]
@@ -1640,12 +1670,31 @@ transformer_forward:
     movss   xmm0, [rbx + CTX_RMS_EPS]
     call    FN_RMSNORM
 
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_lm_head
     mov     rdi, [rbx + CTX_LM_HEAD_PTR] ; = embeddings when tied
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rbx + CTX_BUF_LOGITS]
     mov     rcx, [rbx + CTX_VOCAB_SIZE]
     mov     r8,  [rbx + CTX_DIM]
     call    FN_TP_MATMUL
+    jmp     .logits_done
+.v3_lm_head:
+    mov     rdi, [rbx + CTX_MMAP_BASE]
+    test    dword [rdi + HDR_FLAGS], HDR_FLAG_TIED_EMB
+    jz      .v3_untied_head
+    mov     edi, 1
+    jmp     .v3_head_call
+.v3_untied_head:
+    mov     edi, 14
+.v3_head_call:
+    mov     rsi, -1
+    mov     rdx, [rbx + CTX_BUF_X]
+    mov     rcx, [rbx + CTX_BUF_LOGITS]
+    mov     r8,  [rbx + CTX_VOCAB_SIZE]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+.logits_done:
 
 .done:
     add     rsp, 136
