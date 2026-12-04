@@ -7,6 +7,7 @@ Stale current-status statements found and corrected:
 - docs/TASKS.md claimed the X5675-safe Q8 backend was still needed.
 - docs/FEATURES.md claimed SAFE_CPU dispatch rejected X5675.
 - docs/tasks/phase-1-cpu-dispatch-quantization.md said P1.5e dispatch tests and full binary audit were still pending.
+- docs/tasks/phase-1-cpu-dispatch-quantization.md still named fallback dispatch implementation as the next atomic P1.5 task; corrected to P1.5e2 target execution.
 - docs/memory/current-state.md repeated that P1.5e dispatch had not been added.
 
 Historical work records were left as written because those statements describe the state at their recorded commit.
