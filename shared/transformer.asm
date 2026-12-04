@@ -44,6 +44,7 @@ extern dequant_row_q8_0_scalar_safe
 extern dot_f32_scalar_safe
 extern saxpy_f32_scalar_safe
 extern tp_matmul_q8_0_scalar_safe
+extern tp_matmul_q4_0_scalar_safe
 %define FN_INIT_ROPE init_rope_freqs_safe
 %define FN_COMPUTE_ROPE compute_rope_cs_safe
 %define FN_YARN yarn_adjust_safe
@@ -71,6 +72,7 @@ extern dequant_row_q8_0
 extern dot_f32_avx2
 extern saxpy_f32_avx2
 extern tp_matmul_q8_0
+extern tp_matmul_q4_0
 %define FN_INIT_ROPE init_rope_freqs
 %define FN_COMPUTE_ROPE compute_rope_cs
 %define FN_YARN yarn_adjust
@@ -85,6 +87,7 @@ extern tp_matmul_q8_0
 %define FN_SAXPY saxpy_f32_avx2
 %define FN_TP_MATMUL tp_matmul_q8_0
 %endif
+extern tensor_metadata_find
 %ifdef GPU
 extern gpu_init
 extern gpu_forward
@@ -1211,6 +1214,27 @@ transformer_forward:
     ALIGN64 rax
     mov     [rsp + 104], rax            ; down_proj [dim, hidden_dim]
 
+    ; v3 metadata is authoritative for norm offsets. Legacy models keep the
+    ; existing fixed-stride pointers; projection calls resolve descriptors.
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    je      .legacy_norm_ptrs
+    %macro RESOLVE_V3_NORM 2
+        mov     rdi, [rbx + CTX_META_TABLE_PTR]
+        mov     esi, [rbx + CTX_N_LAYERS]
+        mov     edx, %1
+        mov     ecx, [rsp + 16]
+        call    tensor_metadata_find
+        mov     rax, [rax + 24]
+        add     rax, [rbx + CTX_MMAP_BASE]
+        mov     [rsp + %2], rax
+    %endmacro
+    RESOLVE_V3_NORM 2, 24
+    RESOLVE_V3_NORM 3, 32
+    RESOLVE_V3_NORM 4, 40
+    RESOLVE_V3_NORM 5, 48
+    %unmacro RESOLVE_V3_NORM 2
+.legacy_norm_ptrs:
+
     ; --- 3a. Input RMSNorm: buf_xb = rmsnorm(buf_x, in_norm) ---
     mov     rdi, [rbx + CTX_BUF_XB]
     mov     rsi, [rbx + CTX_BUF_X]
@@ -1219,7 +1243,9 @@ transformer_forward:
     movss   xmm0, [rbx + CTX_RMS_EPS]
     call    FN_RMSNORM
 
-    ; --- 3b. Fused Q + K + V projection in ONE parallel matmul (zero padding between q/k/v!) ---
+    ; --- 3b. Fused legacy Q/K/V or per-descriptor v3 projections ---
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_qkv
     mov     rdi, [rsp + 56]             ; q_proj (contiguous with k_proj, v_proj)
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_BUF_Q]      ; buf_q (contiguous with buf_k, buf_v)
@@ -1228,6 +1254,30 @@ transformer_forward:
     add     rcx, [rbx + CTX_KV_DIM]     ; M = q_dim + 2*kv_dim (4096)
     mov     r8,  [rbx + CTX_DIM]        ; K = dim (1024)
     call    FN_TP_MATMUL
+    jmp     .qkv_done
+.v3_qkv:
+    mov     edi, 6
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_Q]
+    mov     r8,  [rbx + CTX_Q_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+    mov     edi, 7
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_K]
+    mov     r8,  [rbx + CTX_KV_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+    mov     edi, 8
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_V]
+    mov     r8,  [rbx + CTX_KV_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+.qkv_done:
 
     ; --- 3c. Qwen3 QK-Norm (RMSNorm per head over head_dim, in-place) ---
     cmp     dword [rbx + CTX_QK_NORM], 0
@@ -1489,7 +1539,19 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_XB]
     mov     rcx, [rbx + CTX_DIM]
     mov     r8,  [rbx + CTX_Q_DIM]
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_o_proj
     call    FN_TP_MATMUL
+    jmp     .o_proj_done
+.v3_o_proj:
+    mov     edi, 9
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_ATT_OUT]
+    mov     rcx, [rbx + CTX_BUF_XB]
+    mov     r8,  [rbx + CTX_DIM]
+    mov     r9,  [rbx + CTX_Q_DIM]
+    call    tensor_matmul
+.o_proj_done:
 
     mov     rdi, [rbx + CTX_BUF_X]
     mov     rsi, [rbx + CTX_BUF_XB]
@@ -1504,7 +1566,9 @@ transformer_forward:
     movss   xmm0, [rbx + CTX_RMS_EPS]
     call    FN_RMSNORM
 
-    ; Fused gate_proj + up_proj in ONE parallel matmul (contiguous in weights & arena!)
+    ; Fused legacy gate/up or descriptor-dispatched v3 projections.
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_gate_up
     mov     rdi, [rsp + 88]             ; gate_proj (contiguous with up_proj)
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_BUF_GATE]   ; buf_gate (contiguous with buf_up)
@@ -1512,6 +1576,23 @@ transformer_forward:
     add     rcx, rcx                    ; M = 2 * hidden_dim (6144)
     mov     r8,  [rbx + CTX_DIM]        ; K = dim (1024)
     call    FN_TP_MATMUL
+    jmp     .gate_up_done
+.v3_gate_up:
+    mov     edi, 10
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_GATE]
+    mov     r8,  [rbx + CTX_HIDDEN_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+    mov     edi, 11
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_UP]
+    mov     r8,  [rbx + CTX_HIDDEN_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+.gate_up_done:
 
     ; SwiGLU: buf_gate = silu(buf_gate) * buf_up
     mov     rdi, [rbx + CTX_BUF_GATE]
@@ -1525,7 +1606,19 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_XB]
     mov     rcx, [rbx + CTX_DIM]
     mov     r8,  [rbx + CTX_HIDDEN_DIM]
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_down_proj
     call    FN_TP_MATMUL
+    jmp     .down_proj_done
+.v3_down_proj:
+    mov     edi, 12
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_GATE]
+    mov     rcx, [rbx + CTX_BUF_XB]
+    mov     r8,  [rbx + CTX_DIM]
+    mov     r9,  [rbx + CTX_HIDDEN_DIM]
+    call    tensor_matmul
+.down_proj_done:
 
     mov     rdi, [rbx + CTX_BUF_X]
     mov     rsi, [rbx + CTX_BUF_XB]
@@ -1561,6 +1654,66 @@ transformer_forward:
     pop     r13
     pop     r12
     pop     rbp
+    pop     rbx
+    ret
+
+; Per-tensor v3 projection dispatch.
+; Args: id, layer, x, out, rows, cols. Descriptors have been validated by
+; model_init; offsets are relative to the .asmbin mmap base.
+tensor_matmul:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 16
+    mov     r12d, edi
+    mov     r13d, esi
+    mov     r14, rdx
+    mov     r15, rcx
+    mov     [rsp], r8
+    mov     [rsp + 8], r9
+    lea     rbx, [rel g_ctx]
+    mov     rdi, [rbx + CTX_META_TABLE_PTR]
+    mov     esi, [rbx + CTX_N_LAYERS]
+    mov     edx, r12d
+    mov     ecx, r13d
+    call    tensor_metadata_find
+    test    rax, rax
+    jz      .invalid
+    mov     r10, rax
+    movzx   r11d, word [r10 + 8]
+    mov     rdi, [rbx + CTX_MMAP_BASE]
+    add     rdi, [r10 + 24]
+    mov     rsi, r14
+    mov     rdx, r15
+    mov     rcx, [rsp]
+    mov     r8,  [rsp + 8]
+    cmp     r11d, 3
+    je      .q4
+    cmp     r11d, 2
+    jne     .invalid
+%if SAFE_CPU
+    call    tp_matmul_q8_0_scalar_safe
+%else
+    call    tp_matmul_q8_0
+%endif
+    jmp     .return
+.q4:
+%if SAFE_CPU
+    call    tp_matmul_q4_0_scalar_safe
+%else
+    call    tp_matmul_q4_0
+%endif
+    jmp     .return
+.invalid:
+    ; Impossible after metadata validation; fail closed if context is corrupted.
+.return:
+    add     rsp, 16
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
     pop     rbx
     ret
 

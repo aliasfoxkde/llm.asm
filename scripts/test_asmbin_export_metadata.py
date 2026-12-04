@@ -104,12 +104,16 @@ class ExportMetadataTests(unittest.TestCase):
             offset, size, count, entry_size = struct.unpack_from("<QQII", v3, 128)
             binary = os.environ.get("ASM_BIN")
             if binary:
+                runtime_outputs = {}
                 for old_path in (legacy_v1_path, legacy_path, v3_path, v3_fp32_path):
                     result = subprocess.run(
                         [binary, "-m", old_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
                         capture_output=True, timeout=60,
                     )
                     self.assertEqual(result.returncode, 0, f"{old_path}: {result.stderr[-500:].decode(errors='replace')}")
+                    runtime_outputs[old_path] = result.stdout
+                self.assertEqual(runtime_outputs[legacy_path], runtime_outputs[v3_path],
+                                 "Q8 v3 descriptor dispatch changed generated output from v2")
                 q4_rejected = subprocess.run(
                     [binary, "-m", v3_q4_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
                     capture_output=True, timeout=60,

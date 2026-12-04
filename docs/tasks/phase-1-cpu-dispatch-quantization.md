@@ -79,6 +79,9 @@
     - [x] **P1.12d2 — Resolve descriptor identities into model pointers and split projection groups by per-tensor precision.** Added validated v3 table pointer to model context and constant-time descriptor lookup/format comparison. Synthetic tests cover every ID over 1/3/28 layers, tied/untied tails, invalid lookups, and same/different dtype-layout projection pairs; Q4 inference remains fail-closed.
       **Evidence:** [descriptor lookup and format grouping](../history/evidence/2026-12-04-p1-12d2-descriptor-lookup.txt).
     - [ ] **P1.12d3 — Wire mixed Q4/Q8 projection, embedding and LM-head execution.** Acceptance: synthetic mixed forward parity on optimized and SAFE_CPU paths, unchanged Q8 goldens, and no-AVX audit; keep Q4 rejection until every path passes.
+      - [x] **P1.12d3a — Route v3 Q8 norms and projections through descriptors.** Resolved descriptor offsets for norms and per-tensor dispatch for Q/K/V, O, gate, up and down; split fused groups that can have different formats. Optimized and SAFE_CPU v2/v3 generated output matches byte-for-byte; SAFE_CPU no-AVX audit passes; Q4 remains fail-closed.
+        **Evidence:** [v3 Q8 descriptor dispatch](../history/evidence/2026-12-04-p1-12d3a-v3-q8-dispatch.txt).
+      - [ ] **P1.12d3b — Implement descriptor-aware Q4 embedding lookup and tied/untied LM-head projection.** Acceptance: Q4 row dequantization and logit matvec match independent dense oracles in AVX2 and SAFE_CPU; keep model Q4 gate until all projection paths pass.
   - [ ] **P1.12e — Enable and report mixed v3 Q4_0 inference.** Acceptance: tied/untied and mixed tensor matrix passes; actual per-tensor precision is exposed; support docs updated.
 - [ ] **P1.13 — Add quantization quality gate.** Compare BF16/F16 reference where available using logit error, cosine/KL, perplexity and task-level checks.
   **Evidence:** repeatable quality report with thresholds declared before runs.

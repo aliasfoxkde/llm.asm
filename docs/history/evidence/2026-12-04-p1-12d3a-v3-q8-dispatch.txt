@@ -1,0 +1,14 @@
+P1.12d3a v3 Q8 descriptor-dispatch validation
+Date: 2026-12-04
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and results:
+- make inference inference-safe: PASS.
+- ASM_BIN=build/asm-llm python3 scripts/test_asmbin_export_metadata.py: PASS; generated output from v3 Q8 exactly matches v2 Q8 output.
+- ASM_BIN=build/asm-llm-safe python3 scripts/test_asmbin_export_metadata.py: PASS; the same byte-for-byte v2/v3 generated-output parity holds on SAFE_CPU.
+- make test-inference-safe: PASS; no VEX/AVX in complete SAFE_CPU executable; CPU gate passes; synthetic one-layer Qwen3 Q8 parity cosine=1.0, max_abs=7.6293945e-06, top1 match.
+- make test-tensor-metadata: PASS; all canonical identities and same/mixed format cases.
+- make test-tp-q4 test-safe-tp-q4: PASS; 1/3 thread oracle runs, 6 shapes and 12 row ranges; AVX2 max_abs=1.4125835e-06, SAFE_CPU max_abs=3.3644583e-06, SAFE_CPU test executable no-AVX audit passes.
+- make docs-check: PASS.
+
+Implementation resolves v3 norm pointers from descriptors; Q/K/V and gate/up use separate per-tensor calls; O and down use per-tensor dispatch. The dispatcher reads dtype and calls the Q8 or Q4 threadpool entry point. v1/v2 execution retains its legacy fixed-stride path. The existing validation gate still rejects any Q4 descriptor before inference, so only v3 Q8 execution was exercised end to end.
