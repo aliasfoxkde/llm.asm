@@ -32,4 +32,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.7 pinned Q4_0 format research, 2026-12-04](2026-12-04-p1-7-q4-0-format-research.md)
 - [P1.8 independent Q4_0 reference quantizer, 2026-12-04](2026-12-04-p1-8-q4-0-reference.md)
 - [P1.9 versioned tensor metadata implementation, 2026-12-04](2026-12-04-p1-9-metadata-progress.md)
+- [P1.10 standalone Q4_0 AVX2 kernel, 2026-12-04](2026-12-04-p1-10-q4-0-avx2-kernel.md)
 - [Work log template](work-log-template.md)

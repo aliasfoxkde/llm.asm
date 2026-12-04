@@ -40,7 +40,7 @@ The tiny synthetic exporter test covers tied/QK-norm and untied/no-QK-norm model
 ### Final validation
 
 - `make clean && make inference` — clean NASM/LD build passed.
-- `ASM_BIN=build/asm-llm python3 scripts/test_asmbin_export_metadata.py` — passed, including legacy and v3 runtime loads, Q4_0 rejection, and five malformed-container cases. Output: [export/runtime tests](evidence/2026-12-04-p1-9-metadata-export-tests.txt).
+- `ASM_BIN=build/asm-llm python3 scripts/test_asmbin_export_metadata.py` — passed, including legacy and v3 runtime loads, Q4_0 rejection, and seven malformed-container cases. Output: [export/runtime tests](evidence/2026-12-04-p1-9-metadata-export-tests.txt).
 - `python3 scripts/test_asmbin_metadata.py` — 5 tests passed; see [codec tests](evidence/2026-12-04-p1-9-metadata-codec-tests.txt).
 - `python3 scripts/test_q4_0_ref.py` — 5 P1.8 fixed-vector tests passed; deterministic quality metrics are retained in [P1.8 evidence](evidence/2026-12-04-p1-8-q4-0-reference-tests.txt).
 - `make test-math && python3 scripts/test_math.py build/test_math` — pure assembly math and Q8 SIMD tests passed; see [math regression](evidence/2026-12-04-p1-9-math-regression.txt).

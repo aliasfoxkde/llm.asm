@@ -26,6 +26,8 @@
 ;   dequant_row_q8_0  : (const void *row_ptr, float *out, uint64 K)
 ;   matmul_q8_0_range : (const void *W, const float *x, float *out,
 ;                        uint64 K, uint64 r0, uint64 r1)
+;   matmul_q4_0_range : (const void *W, const float *x, float *out,
+;                        uint64 K, uint64 r0, uint64 r1)
 ;   dot_f32_avx2      : (const float *a, const float *b, uint64 n) -> xmm0
 ;   saxpy_f32_avx2    : (float *dst, const float *src, uint64 n, float alpha)
 ; ============================================================================
@@ -51,6 +53,7 @@ global quantize_x_q8_0
 %endif
 global dequant_row_q8_0
 global matmul_q8_0_range
+global matmul_q4_0_range
 global dot_f32_avx2
 global saxpy_f32_avx2
 
@@ -771,8 +774,102 @@ saxpy_f32_avx2:
 .done:
     ret
 
-%if FAST_Q8
+; ----------------------------------------------------------------------------
+; void matmul_q4_0_range(const void *W, const float *x, float *out,
+;                        uint64 K, uint64 r0, uint64 r1)
+; Q4_0 rows are consecutive 18-byte blocks (32 values each). This AVX2/FMA/
+; F16C kernel expands low/high nibbles, applies the per-block half scale and
+; accumulates one output per requested row. K must be divisible by 32.
+; ----------------------------------------------------------------------------
+matmul_q4_0_range:
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    mov     r12, rdi                    ; weight matrix base
+    mov     r13, rsi                    ; activation vector
+    mov     r14, rdx                    ; output base
+    mov     r15, rcx                    ; K
+    mov     rbx, r8                     ; first row
+    mov     rbp, r9                     ; one past last row
+    cmp     rbx, rbp
+    jae     .q4_done
+    mov     rax, r15
+    shr     rax, 5
+    imul    rax, 18                     ; row stride = (K / 32) * 18
+    imul    rax, rbx
+    lea     rdi, [r12 + rax]            ; first selected weight row
+    lea     rdx, [r14 + rbx * 4]        ; first selected output
+.q4_row:
+    cmp     rbx, rbp
+    jae     .q4_done
+    vxorps  ymm0, ymm0, ymm0            ; 8-lane FP32 accumulator
+    mov     rsi, r13                    ; restart activation vector
+    mov     r8, r15
+    shr     r8, 5                       ; block count
+.q4_block:
+    test    r8, r8
+    jz      .q4_reduce
+    vmovq   xmm2, [rdi]                 ; scale is the low FP16 in these 8 bytes
+    vcvtph2ps xmm2, xmm2
+    vbroadcastss ymm1, xmm2
+    vmovdqu xmm3, [rdi + 2]             ; 16 packed nibbles
+    vpand   xmm4, xmm3, [rel q4_nibble_mask]
+    vpsrlw  xmm5, xmm3, 4
+    vpand   xmm5, xmm5, [rel q4_nibble_mask]
+    vpsubb  xmm4, xmm4, [rel q4_eight_bytes]
+    vpsubb  xmm5, xmm5, [rel q4_eight_bytes]
+
+    ; Low nibbles are values 0..15; high nibbles are values 16..31.
+    vpmovsxbd ymm6, xmm4
+    vcvtdq2ps ymm6, ymm6
+    vmulps  ymm6, ymm6, ymm1
+    vfmadd231ps ymm0, ymm6, [rsi]
+    vpsrldq xmm7, xmm4, 8
+    vpmovsxbd ymm6, xmm7
+    vcvtdq2ps ymm6, ymm6
+    vmulps  ymm6, ymm6, ymm1
+    vfmadd231ps ymm0, ymm6, [rsi + 32]
+    vpmovsxbd ymm6, xmm5
+    vcvtdq2ps ymm6, ymm6
+    vmulps  ymm6, ymm6, ymm1
+    vfmadd231ps ymm0, ymm6, [rsi + 64]
+    vpsrldq xmm7, xmm5, 8
+    vpmovsxbd ymm6, xmm7
+    vcvtdq2ps ymm6, ymm6
+    vmulps  ymm6, ymm6, ymm1
+    vfmadd231ps ymm0, ymm6, [rsi + 96]
+
+    add     rdi, 18
+    add     rsi, 128
+    dec     r8
+    jmp     .q4_block
+.q4_reduce:
+    vextractf128 xmm1, ymm0, 1
+    vaddps  xmm0, xmm0, xmm1
+    vhaddps xmm0, xmm0, xmm0
+    vhaddps xmm0, xmm0, xmm0
+    vmovss  [rdx], xmm0
+    add     rdx, 4
+    inc     rbx
+    jmp     .q4_row
+.q4_done:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
+    pop     rbx
+    vzeroupper
+    ret
+
 section .rodata
+align 32
+q4_nibble_mask: db 16 dup(0x0f)
+q4_eight_bytes: db 16 dup(8)
+%if FAST_Q8
 align 32
 q8_pack_perm: dd 0, 4, 1, 5, 2, 6, 3, 7
 q8_abs_mask:  dd 0x7FFFFFFF

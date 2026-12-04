@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1–P1.4 and P1.7–P1.9 complete; P1.5 blocked; P1.6 in progress)
+**Phase status:** doing (P1.1–P1.4 and P1.7–P1.10 complete; P1.5 blocked; P1.6 in progress)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -22,11 +22,11 @@
   **Evidence:** [Q4_0 format research](../research/2026-12-04-q4-0-upstream-format.md), [source commit and file hashes](../history/evidence/2026-12-04-p1-7-q4-0-source-pin.txt).
 - [x] **P1.8 — Implement independent Q4_0 reference quantizer.** Added a dependency-free Python reference quantizer/dequantizer with explicit float32 operations, block shape and finite-value checks. Five known-vector/input-validation tests cover zero (including negative-zero scale), signed constants, signed-extremum tie behavior, nibble order and truncation. A seeded 4096-value report records packed bytes and quant/dequant error. This remains a readable oracle; it is not integrated into the exporter or loader.
   **Evidence:** [P1.8 report](../history/2026-12-04-p1-8-q4-0-reference.md), [test output](../history/evidence/2026-12-04-p1-8-q4-0-reference-tests.txt).
-- [x] **P1.9 — Add Q4_0 file/container metadata.** Added opt-in v3 descriptors and selected-tensor Q4_0 export while preserving default v1/v2 export. The assembly runtime validates the complete F32/Q8 descriptor inventory, dimensions, dtype/layout, byte lengths, exact legacy-layout offsets and nonoverlapping ranges. Generated v1/v2/v3 Q8 fixtures load and run; five malformed v3 descriptor/header mutations reject with status 2. A Q4_0 fixture round-trips its metadata and is rejected by the current inference runtime until P1.10/P1.11 add kernels.
+- [x] **P1.9 — Add Q4_0 file/container metadata.** Added opt-in v3 descriptors and selected-tensor Q4_0 export while preserving default v1/v2 export. The assembly runtime validates the complete F32/Q8 descriptor inventory, dimensions, dtype/layout, byte lengths, exact legacy-layout offsets and nonoverlapping ranges. Generated v1/v2/v3 Q8 fixtures load and run; seven malformed v3 descriptor/header mutations reject with status 2. A Q4_0 fixture round-trips its metadata and remains rejected by model inference until P1.12 integrates the per-tensor path; P1.10's kernel is standalone and P1.11 fallback remains pending.
   **Evidence:** [P1.9 implementation and validation record](../history/2026-12-04-p1-9-metadata-progress.md), [export/runtime tests](../history/evidence/2026-12-04-p1-9-metadata-export-tests.txt), [math/Q8 regression](../history/evidence/2026-12-04-p1-9-math-regression.txt).
   **Evidence:** old-file regression, new-file round trip and malformed-file rejection.
-- [ ] **P1.10 — Implement Q4_0 AVX2 CPU kernel.** Port/author the i5 fast path with shape/tail/alignment handling.  
-  **Evidence:** kernel parity tests over representative and adversarial shapes.
+- [x] **P1.10 — Implement Q4_0 AVX2 CPU kernel.** Added `matmul_q4_0_range`, which decodes 18-byte Q4_0 blocks, expands the two nibble halves, applies FP16 scales, and accumulates FP32 vector products. A generic C test harness checks CPU AVX2/FMA/F16C before calling the AVX2 object, so it safely skips instead of executing on X5675-class CPUs. Six K/row shapes, full and partial row ranges, adversarial rows, and deliberately misaligned activation/output buffers pass against the Python reference. The standalone kernel is not wired into model inference; the loader still rejects Q4_0 files.
+  **Evidence:** [P1.10 kernel record](../history/2026-12-04-p1-10-q4-0-avx2-kernel.md), [AVX2 parity results](../history/evidence/2026-12-04-p1-10-q4-0-avx2-parity.txt).
 - [ ] **P1.11 — Implement Q4_0 safe CPU fallback.** Add SSE4.2 or scalar execution for X5675 as appropriate; do not introduce unsupported instructions.  
   **Evidence:** same reference output on X5675 and i5 within declared tolerance.
 - [ ] **P1.12 — Add mixed per-tensor Q4/Q8 policy.** Store and expose actual precision for every tensor; ensure sensitive tensors can remain high precision.  

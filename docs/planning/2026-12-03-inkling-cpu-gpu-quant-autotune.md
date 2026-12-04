@@ -133,20 +133,24 @@ Keep the existing Linux CPU and PTX GPU backends distinct behind a small executi
 
 | ID | Atomic task | Acceptance |
 |---|---|---|
-| P1.1 | Define a safe x86-64 baseline that avoids unsupported AVX instructions | X5675 starts and runs baseline without illegal instructions |
-| P1.2 | Implement runtime CPU feature detection and function-level dispatch | ISA choice appears in diagnostics; unsupported paths are never entered |
-| P1.3 | Establish AVX2 CPU Q8 baseline on i5-13600K | Repeatable prefill/decode baseline and thread-scaling data |
-| P1.4 | Establish scalar/SSE4.2-compatible CPU Q8 baseline on X5675 | Correct output and repeatable throughput baseline |
-| P1.5 | Compare P-core/E-core-aware thread placement on i5 | Affinity and throughput curves; no assumption of homogeneous cores |
-| P1.6 | Inspect upstream Q4_0/Q4_K implementation at a pinned commit | Port note identifies layout, scale rules, kernels, exporter and tests |
-| P1.7 | Add isolated Q4_0 quantization/dequantization reference tests | Packed values and scales match independent reference |
-| P1.8 | Implement Q4_0 CPU kernel with AVX2 dispatch and a safe fallback where feasible | Kernel parity on supported shapes and tails on both CPU families |
-| P1.9 | Extend exporter/container format with explicit version/type metadata | Old Q8 files remain readable; unsupported or malformed files fail closed |
-| P1.10 | Add mixed Q4/Q8 per-tensor policy and inspectable manifest | Exact storage type and precision visible for every tensor |
-| P1.11 | Add Q4_K only after Q4_0 correctness and performance are established | Reference parity and benchmark report |
-| P1.12 | Add Q5/Q6 only where the quality/performance frontier justifies it | Measured benefit, not format-count completion |
-| P1.13 | Add quantization quality harness against BF16/F16 reference | Logit error, cosine/KL, perplexity and task checks as applicable |
-| P1.14 | Compare single-thread, physical-core, logical-thread, pinned and unpinned execution | Scaling and saturation point recorded for each CPU |
+| P1.1 | Define the current CPU ISA floor | Existing optimized code requirements and unsafe fallback assumptions are audited |
+| P1.2 | Detect CPU and OS-enabled vector features | CPUID/XCR0 facts and compatible kernel family are reported and unit-tested |
+| P1.3 | Gate optimized inference before argument parsing/loading | Unsupported requests fail closed; supported diagnostics remain available |
+| P1.4 | Establish the Fedora i5 Q8 affinity/thread baseline | Fixed-token raw runs cover P/E/mixed affinity and 1/4/8 threads |
+| P1.5 | Establish the X5675 Q8 reference baseline | Safe SSE4.2/scalar Q8 path passes correctness and whole-binary ISA checks before inference |
+| P1.6 | Add ISA dispatch regression coverage | Supported/fallback selection, unsupported rejection and hybrid-core behavior are covered |
+| P1.7 | Pin upstream Q4_0 format rules | Immutable source revision documents block, scale, nibble, row and container rules |
+| P1.8 | Implement an independent Q4_0 reference quantizer | Fixed packed vectors and deterministic quantize/dequantize metrics pass |
+| P1.9 | Add versioned per-tensor storage metadata | Legacy Q8 remains readable; v3 descriptors round-trip and malformed containers reject |
+| P1.10 | Implement the AVX2 Q4_0 CPU kernel | Reference parity passes across representative shapes, row ranges and alignments |
+| P1.11 | Implement a safe Q4_0 CPU fallback | Same declared output tolerance on X5675 and i5 without unsupported instructions |
+| P1.12 | Integrate mixed per-tensor Q4/Q8 inference | Manifest reports actual tensor precision and mixed layouts run correctly |
+| P1.13 | Gate quantization quality against BF16/F16 | Predeclared logit, cosine/KL, perplexity and task thresholds pass |
+| P1.14 | Benchmark CPU quantization formats | Raw and summarized Q8/Q4 results cover both systems without extrapolation |
+| P1.15 | Evaluate additional Q4_K/Q5_K/Q6_K formats | Proceed/defer decision follows measured quality, speed and memory value |
+| P1.16 | Document tested CPU support boundaries | ISA/build/model scope is explicit for both CPU tiers; Q8 regression remains intact |
+
+Atomic task status and evidence live in the canonical [P1 checklist](../tasks/phase-1-cpu-dispatch-quantization.md); this table is the phase-level plan.
 
 ### Phase 2 — GPU capability tiers and multi-GPU execution
 

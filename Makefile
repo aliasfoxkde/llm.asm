@@ -50,6 +50,7 @@ TEST    := $(BUILD)/test_math
 CPU_FEATURES_TEST := $(BUILD)/test_cpu_features
 CPU_GATE_TEST := $(BUILD)/test_cpu_gate
 CPU_REJECT_TEST := $(BUILD)/test_cpu_reject
+Q4_KERNEL_TEST := $(BUILD)/test_q4_0
 
 P1_SHARED_OBJS := \
 	$(BUILD)/cpu_features.o \
@@ -104,7 +105,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -177,6 +178,12 @@ test-cpu-gate: $(CPU_GATE_TEST) $(CPU_REJECT_TEST) $(TARGET)
 
 test-cpu-topology: $(TARGET)
 	python3 scripts/test_cpu_topology.py --bin $(TARGET) --p-cpu 0 --e-cpu 12
+
+$(Q4_KERNEL_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/matmul.o
+	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-fma -mno-f16c $^ -o $@
+
+test-q4-kernel: $(Q4_KERNEL_TEST)
+	python3 scripts/test_q4_0_kernel.py --bin $(Q4_KERNEL_TEST)
 
 $(BUILD):
 	mkdir -p $(BUILD)
