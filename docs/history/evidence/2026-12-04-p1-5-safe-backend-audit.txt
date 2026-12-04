@@ -1,0 +1,43 @@
+P1.5 safe-backend source audit
+Date: 2026-12-04
+Repository: aliasfoxkde/llm.asm
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+Audit host: SWARMONE, Debian 13 x86_64, AMD Ryzen 7 5700U; not either target CPU
+Start commit: ef62c2486ec65cd96d1954276919a89a6c89b2bd
+
+Tool discovery:
+  NASM: NASM version 2.16.03
+  linker: GNU ld (GNU Binutils for Debian) 2.44
+  qemu-x86_64: not installed
+  qemu-system-x86_64: not installed
+
+Source findings (current CPU inference build):
+  shared/cpu_features.asm selects CPU_KERNEL_AVX2_Q8 only after AVX2, FMA,
+  F16C and OS YMM state are all present; CPUs without this combination are
+  currently rejected for inference. No scalar kernel family is selected.
+  FAST_Q8=0 changes the activation/matmul algorithm but continues to use AVX2
+  and FMA instructions and the Q8 decoder still uses F16C for v2/v3 FP16 scales.
+  shared/transformer.asm directly contains AVX/YMM instructions and calls the
+  AVX-named math/vector helpers. Inference uses matmul, dequant, RMSNorm, RoPE,
+  GQA attention, dot, softmax, SiLU, residual-add and sampling routines.
+  shared/math.asm contains vector AVX2/FMA exponentiation and multiple VEX
+  scalar FP64/F32 routines; legacy SSE2-equivalent routines do not exist for
+  the full exported surface.
+  01-qwen3-inference/main.asm, serve.asm and shared/syscalls.asm also contain
+  VEX-encoded scalar operations. These must be removed or made unreachable in
+  any X5675-capable full executable.
+  shared/threads.asm has no AVX kernel implementation of its own, but its
+  Q8 worker path calls quantize_x_q8_0 and matmul_q8_0_range; the attention
+  worker path calls gqa_attn_range. Thus it cannot make the current kernel safe.
+
+Static source scan:
+  rg -n 'v[a-z0-9]+\\s+(xmm|ymm)' over main.asm, serve.asm, syscalls.asm,
+  math.asm, matmul.asm, transformer.asm returned 675 matching source lines.
+  This is a lexical count, not a count of unique machine instructions.
+
+Conclusion:
+  P1.5 remains blocked. Before execution on X5675, implement a complete scalar
+  or SSE2/SSE4.2 backend, including Q8 row matmul and software FP16 scale decode,
+  transformer/math helpers, and baseline-safe entry/serving code. Add runtime
+  selection tests and inspect the final executable for unsupported encodings.
+  No inference was run on the X5675. No benchmark was run.

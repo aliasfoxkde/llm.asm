@@ -33,4 +33,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.8 independent Q4_0 reference quantizer, 2026-12-04](2026-12-04-p1-8-q4-0-reference.md)
 - [P1.9 versioned tensor metadata implementation, 2026-12-04](2026-12-04-p1-9-metadata-progress.md)
 - [P1.10 standalone Q4_0 AVX2 kernel, 2026-12-04](2026-12-04-p1-10-q4-0-avx2-kernel.md)
+- [P1.5a safe-backend boundary audit, 2026-12-04](2026-12-04-p1-5-safe-backend-audit.md)
+- [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)

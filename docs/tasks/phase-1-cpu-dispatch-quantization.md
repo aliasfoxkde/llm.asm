@@ -15,7 +15,14 @@
 - [x] **P1.4 — Establish i5 Q8 reference baseline.** Captured fixed-token Qwen3-0.6B Q8 decode runs on P-core-only, E-core-only and mixed affinity at 1, 4 and 8 threads, with three repetitions per profile. The host was under substantial shared load, so the results are a provisional reference and do not support selecting a default thread policy.
   **Evidence:** [P1.4 report](../history/2026-12-04-p1-4-fedora-cpu-baseline.md), [JSON manifest with all raw runs and host per-CPU busy deltas](../history/evidence/2026-12-04-p1-4-fedora-cpu-baseline.json).
 - [ ] **P1.5 — Establish X5675 Q8 reference baseline.** **Blocked:** the current inference path still requires AVX2/FMA3/F16C and no SSE4.2/scalar-compatible Q8 fallback exists. Implement and validate that fallback before any X5675 inference; never test an AVX2-only binary on this CPU.
-  **Evidence:** correctness, throughput and ISA diagnostics.
+  **Subtasks:**
+  - [x] **P1.5a — Audit the complete safe-backend boundary.** Mapped the full CPU inference call path and confirmed `FAST_Q8=0` remains AVX2/FMA/F16C. Scan: 675 VEX-encoded source lines across the core files. No emulator is installed; no inference or benchmark ran, and X5675 remains untouched.
+    **Evidence:** [P1.5a report](../history/2026-12-04-p1-5-safe-backend-audit.md), [source/tool audit](../history/evidence/2026-12-04-p1-5-safe-backend-audit.txt).
+  - [ ] **P1.5b — Implement baseline-safe scalar math primitives.** Preserve all called interfaces; test numerical parity and deterministic edge cases on the current AVX2 host.
+  - [ ] **P1.5c — Implement baseline-safe Q8 matmul and FP16 scale decoding.** Cover v1/v2/v3 scales and row-range partitioning against the existing kernels/reference.
+  - [ ] **P1.5d — Make transformer, attention, serving and startup safe.** Remove remaining unsupported instructions from the selected fallback path and preserve existing inference behavior.
+  - [ ] **P1.5e — Add fallback dispatch and full-binary ISA proof.** Test mocked feature selection, baseline-host execution and final executable instruction audit before allowing any X5675 run.
+  **Evidence for parent completion:** correctness, throughput and ISA diagnostics on X5675 and i5.
 - [ ] **P1.6 — Add ISA dispatch regression tests.** Progress: feature combinations, unsupported-request decisions, the rejection message/status, and live P/E-core selection are tested. The current dispatcher has no compatible fallback family, so fallback-selection coverage remains pending its implementation.
   **Evidence:** [P1.6 progress report](../history/2026-12-04-p1-6-isa-dispatch-test-progress.md), [test and regression results](../history/evidence/2026-12-04-p1-6-cpu-dispatch-tests.txt), [P/E core inventory output](../history/evidence/2026-12-04-p1-6-hybrid-core-dispatch.txt).
 - [x] **P1.7 — Pin and document upstream Q4 format rules.** Pinned `ggml-org/llama.cpp` at `7a7142b20f012d06e9a351e3ab0bc9b6553b9475`; documented Q4_0 block/scale/nibble rules, deterministic reference math, row sizing, GGUF alignment, and the mismatch with this project's custom Q8 `.asmbin` layout.
