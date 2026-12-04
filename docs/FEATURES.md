@@ -28,7 +28,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
 | Intel i5-13600K runtime tuning | Baseline measured; tuning pending | P1.4 recorded fixed-token P/E/mixed affinity at 1/4/8 threads; shared-host contention prevents choosing a default |
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |
-| Xeon X5675 CPU inference | Blocked pending dispatch and target validation | X5675 has SSE4.2 but no AVX. The compile-time scalar Q8 backend now passes no-AVX binary audit and synthetic forward parity, but the startup dispatcher still rejects X5675 and no target baseline was run. |
+| Xeon X5675 CPU inference | Experimental fallback ready for target validation | The standard optimized binary rejects X5675. The separate SAFE_CPU binary selects `SCALAR_Q8_SAFE`, passes a full no-AVX audit and synthetic forward parity, and has mocked X5675-class startup coverage. No actual T5500 inference or baseline has been run. |
 | RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
 | Tesla V100 16GB | Blocked pending Volta backend | CC7.0, below documented CC8.0 minimum |
 | Dual-V100 execution | Planned / physically gated | T5500 power, cooling, SKU, PCIe and peer checks |

@@ -56,6 +56,7 @@ SAFE_MATH_TEST := $(BUILD)/test_safe_math
 SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
 SAFE_TP_Q8_TEST := $(BUILD)/test_safe_tp_q8
+SAFE_CPU_GATE_TEST := $(BUILD)/test_cpu_safe_gate
 
 P1_SHARED_OBJS := \
 	$(BUILD)/cpu_features.o \
@@ -67,7 +68,7 @@ P1_SHARED_OBJS := \
 	$(BUILD)/transformer.o
 
 P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o $(BUILD)/serve.o $(BUILD)/math_scalar.o
-SAFE_CPU_OBJS := $(BUILD)/cpu_features.o $(BUILD)/syscalls.o $(BUILD)/math_scalar.o \
+SAFE_CPU_OBJS := $(BUILD)/safe/cpu_features.o $(BUILD)/syscalls.o $(BUILD)/math_scalar.o \
 	$(BUILD)/tokenizer.o $(BUILD)/safe/threads.o $(BUILD)/safe/transformer.o \
 	$(BUILD)/safe/main.o $(BUILD)/safe/serve.o
 
@@ -113,7 +114,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -178,8 +179,9 @@ inference: $(TARGET)
 
 inference-safe: $(SAFE_TARGET)
 
-test-inference-safe: $(SAFE_TARGET)
+test-inference-safe: $(SAFE_TARGET) $(SAFE_CPU_GATE_TEST)
 	python3 scripts/audit_isa.py --no-avx $(SAFE_TARGET)
+	$(SAFE_CPU_GATE_TEST)
 	python3 scripts/test_safe_inference.py --bin $(SAFE_TARGET)
 
 test-math: $(TEST)
@@ -234,6 +236,9 @@ test-safe-tp-q8: $(SAFE_TP_Q8_TEST)
 $(BUILD)/safe:
 	mkdir -p $@
 
+$(BUILD)/safe/cpu_features.o: shared/cpu_features.asm shared/cpu_features.inc | $(BUILD)/safe
+	$(NASM) -f elf64 -DSAFE_CPU=1 -Ishared/ $< -o $@
+
 $(BUILD)/safe/threads.o: shared/threads.asm | $(BUILD)/safe
 	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=1 -Ishared/ $< -o $@
 
@@ -248,6 +253,13 @@ $(BUILD)/safe/serve.o: 01-qwen3-inference/serve.asm | $(BUILD)/safe
 
 $(SAFE_TARGET): $(SAFE_CPU_OBJS)
 	$(LD) --gc-sections -s -z noexecstack -z noseparate-code $(SAFE_CPU_OBJS) -o $@
+
+$(SAFE_CPU_GATE_TEST): 01-qwen3-inference/test_cpu_safe_gate.asm $(BUILD)/safe/cpu_features.o $(BUILD)/syscalls.o
+	$(NASM) -f elf64 -DSAFE_CPU=1 -Ishared/ 01-qwen3-inference/test_cpu_safe_gate.asm -o $(BUILD)/test_cpu_safe_gate.o
+	$(LD) --gc-sections -s -z noexecstack -z noseparate-code $(BUILD)/test_cpu_safe_gate.o $(BUILD)/safe/cpu_features.o $(BUILD)/syscalls.o -o $@
+
+test-safe-dispatch: $(SAFE_CPU_GATE_TEST)
+	$(SAFE_CPU_GATE_TEST)
 
 docs-check:
 	python3 scripts/check_docs.py

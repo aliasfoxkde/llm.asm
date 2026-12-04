@@ -3,6 +3,10 @@ default rel
 
 %include "cpu_features.inc"
 
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
+
 section .text
 global cpu_detect
 global cpu_decode
@@ -84,6 +88,9 @@ cpu_decode:
     mov     dword [rsi + CPU_OUT_KERNEL], CPU_KERNEL_UNSUPPORTED
     cmp     dword [rdi + CPU_IN_MAX_LEAF], 1
     jb      .return
+%if SAFE_CPU
+    mov     dword [rsi + CPU_OUT_KERNEL], CPU_KERNEL_SCALAR_Q8_SAFE
+%endif
 
     mov     r10d, [rdi + CPU_IN_SIGNATURE]
     mov     r8d, r10d
@@ -172,7 +179,9 @@ cpu_decode:
     and     rax, rdx
     cmp     rax, rdx
     jne     .return
+%if !SAFE_CPU
     mov     dword [rsi + CPU_OUT_KERNEL], CPU_KERNEL_AVX2_Q8
+%endif
 .return:
     ret
 
@@ -182,6 +191,10 @@ cpu_startup_action:
     push    rbx                            ; align nested str_eq calls
     cmp     edi, CPU_KERNEL_AVX2_Q8
     je      .run
+%if SAFE_CPU
+    cmp     edi, CPU_KERNEL_SCALAR_Q8_SAFE
+    je      .run
+%endif
     cmp     edi, CPU_KERNEL_UNSUPPORTED
     jne     .reject
     cmp     esi, 2
@@ -283,6 +296,14 @@ cpu_print_info:
     mov     edi, 1
     lea     rsi, [rel msg_kernel]
     call    write_cstr
+%if SAFE_CPU
+    cmp     dword [rel cpu_selected_kernel], CPU_KERNEL_SCALAR_Q8_SAFE
+    jne     .unsupported_kernel
+    mov     edi, 1
+    lea     rsi, [rel msg_kernel_scalar]
+    call    write_cstr
+    jmp     .printed
+%endif
     cmp     dword [rel cpu_selected_kernel], CPU_KERNEL_AVX2_Q8
     jne     .unsupported_kernel
     mov     edi, 1
@@ -316,6 +337,7 @@ msg_avx_state:    db " AVX_STATE=", 0
 msg_avx2_usable:  db " AVX2_USABLE=", 0
 msg_kernel:       db 10, "selected_kernel_family=", 0
 msg_kernel_avx2:  db "AVX2_Q8", 10, 0
+msg_kernel_scalar: db "SCALAR_Q8_SAFE", 10, 0
 msg_kernel_none:  db "unsupported (no compatible fallback)", 10, 0
 msg_yes:          db "1", 0
 msg_no:           db "0", 0

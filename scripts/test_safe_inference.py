@@ -26,8 +26,8 @@ def main() -> int:
     info = subprocess.run([binary, "--cpu-info"], capture_output=True, text=True)
     if info.returncode != 0:
         raise RuntimeError(f"safe binary CPU discovery failed: {info.stderr[-400:]}")
-    if "AVX2_USABLE=1" not in info.stdout:
-        print("SKIP safe forward test: current startup gate rejects inference on this CPU")
+    if "selected_kernel_family=SCALAR_Q8_SAFE" not in info.stdout:
+        print("SKIP safe forward test: scalar CPU dispatch is unavailable")
         return 0
 
     # A compact one-layer Qwen3-shaped model exercises the full CPU forward path while

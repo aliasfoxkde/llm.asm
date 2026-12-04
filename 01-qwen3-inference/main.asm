@@ -1385,7 +1385,7 @@ msg_usage:
     db "  --dump-all-logits <path>  Dump float32 logits of every prompt position", 10
     db "  --print-tokens       Print prompt & generated token IDs to stderr", 10
     db "  --cpu-info           Report CPU features and selected kernel family", 10, 0
-msg_execution_backend_safe: db "execution_backend=SCALAR_SAFE (inference dispatch remains CPU-gated)", 10, 0
+msg_execution_backend_safe: db "execution_backend=SCALAR_SAFE (baseline CPU fallback)", 10, 0
 
 section .bss
 alignb 8
