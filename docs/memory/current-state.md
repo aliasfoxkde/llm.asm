@@ -62,6 +62,6 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 1. Wait for an idle RTX window to begin P2.3 under the repository GPU lock; do not load kernels while P0.10 remains closed.
 2. Resolve P0.7 with verified carrier, auxiliary power, PSU/cabling, cooling and chassis documentation before any V100 load test.
-3. Complete P1.18: implement and test CPU-only cross-pass message-bank and controller reference semantics against the pinned upstream source. P1.17 already verifies physical visits and pass-isolated state slots; no project Inkling runtime path exists yet.
+3. Complete P1.19: validate official IQ3_S loop-controller/query tensor names, shapes, types and layer coverage against pinned upstream source before runtime tensor binding. P1.17–P1.18 already cover state-slot and cross-pass/controller equations; no project Inkling runtime path exists yet.
 4. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
 5. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.
