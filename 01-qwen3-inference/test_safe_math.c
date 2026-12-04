@@ -11,6 +11,18 @@ extern void rmsnorm_scalar_safe(float *out, const float *x, const float *w,
 extern void softmax_scalar_safe(float *x, uint64_t n);
 extern void silu_mul_scalar_safe(float *gate, const float *up, uint64_t n);
 extern void vec_add_scalar_safe(float *dst, const float *src, uint64_t n);
+struct DoublePair { double sin_value, cos_value; };
+extern struct DoublePair fast_sincos_f64_safe(double angle);
+extern void test_fast_sincosf(float angle, float *sin_out, float *cos_out);
+extern double log_f64_safe(double x);
+extern double exp_f64_safe(double x);
+extern void init_rope_freqs_safe(double *out, uint64_t head_dim, float theta);
+extern void yarn_adjust_safe(double *freq, uint64_t head_dim, float theta,
+                             float factor, uint32_t original_context);
+extern void compute_rope_cs_safe(float *cos_out, float *sin_out,
+                                 const double *inv_freq, uint64_t half_dim,
+                                 uint64_t position);
+extern double rope_mscale_safe;
 
 static uint32_t rng_state = UINT32_C(0x51a1a5e5);
 
@@ -130,6 +142,112 @@ static int test_vector_primitives(void) {
     return 0;
 }
 
+static int test_transcendentals_and_rope(void) {
+    static const double trig_cases[] = {
+        -10000000.0, -12345.67, -4096.0, -M_PI, -M_PI_2, -0.1,
+        0.0, 0.1, M_PI_2, M_PI, 4096.0, 12345.67, 10000000.0,
+    };
+    for (unsigned i = 0; i < sizeof(trig_cases) / sizeof(trig_cases[0]); ++i) {
+        const struct DoublePair got = fast_sincos_f64_safe(trig_cases[i]);
+        if (fabs(got.sin_value - sin(trig_cases[i])) > 3e-14 ||
+            fabs(got.cos_value - cos(trig_cases[i])) > 3e-14) {
+            fprintf(stderr, "scalar f64 sincos mismatch at %g: ds=%.3g dc=%.3g\n",
+                    trig_cases[i], got.sin_value - sin(trig_cases[i]),
+                    got.cos_value - cos(trig_cases[i]));
+            return 1;
+        }
+    }
+    for (unsigned i = 0; i < sizeof(trig_cases) / sizeof(trig_cases[0]); ++i) {
+        const float x = (float)trig_cases[i];
+        float sine, cosine;
+        test_fast_sincosf(x, &sine, &cosine);
+        if (fabsf(sine - sinf(x)) > 2e-6f ||
+            fabsf(cosine - cosf(x)) > 2e-6f) {
+            fprintf(stderr, "scalar f32 sincos mismatch at %g: ds=%g dc=%g\n",
+                    x, sine - sinf(x), cosine - cosf(x));
+            return 1;
+        }
+    }
+
+    static const double log_inputs[] = {1e-300, 1e-100, 1e-12, 0.125, 0.5,
+                                        1.0, 2.0, 100.0, 1e100, 1e300};
+    for (unsigned i = 0; i < sizeof(log_inputs) / sizeof(log_inputs[0]); ++i) {
+        const double actual = log_f64_safe(log_inputs[i]);
+        if (fabs(actual - log(log_inputs[i])) > 2e-13) {
+            fprintf(stderr, "scalar log mismatch at %.3g\n", log_inputs[i]);
+            return 1;
+        }
+    }
+
+    static const double exp_inputs[] = {-700.0, -100.0, -1.0, -0.5, 0.0,
+                                        0.5, 1.0, 100.0, 700.0};
+    for (unsigned i = 0; i < sizeof(exp_inputs) / sizeof(exp_inputs[0]); ++i) {
+        const double expected = exp(exp_inputs[i]);
+        const double actual = exp_f64_safe(exp_inputs[i]);
+        if (!isfinite(actual) || fabs(actual - expected) / expected > 3e-15) {
+            fprintf(stderr, "scalar exp mismatch at %g\n", exp_inputs[i]);
+            return 1;
+        }
+    }
+    for (unsigned i = 0; i < 100000; ++i) {
+        const double unit = (double)(next_u32() >> 8) / 16777215.0;
+        const double x = (unit * 2.0 - 1.0) * 700.0;
+        const double actual = exp_f64_safe(x);
+        const double expected = exp(x);
+        if (!isfinite(actual) || fabs(actual - expected) / expected > 4e-15) {
+            fprintf(stderr, "scalar exp random mismatch at %.17g\n", x);
+            return 1;
+        }
+    }
+
+    double freq[64];
+    init_rope_freqs_safe(freq, 128, 1000000.0f);
+    for (unsigned i = 0; i < 64; ++i) {
+        const double expected = pow(1000000.0, -(double)(2 * i) / 128.0);
+        if (fabs(freq[i] - expected) > 2e-13) {
+            fprintf(stderr, "scalar RoPE frequency mismatch at %u\n", i);
+            return 1;
+        }
+    }
+
+    const double factor = 4.0;
+    const double theta = 1000000.0;
+    const double orig = 4096.0;
+    const double denom = 2.0 * log(theta);
+    double low = floor(128.0 * log(orig / (2.0 * M_PI * 32.0)) / denom);
+    if (low < 0.0) low = 0.0;
+    double high = ceil(128.0 * log(orig / (2.0 * M_PI)) / denom);
+    if (high > 127.0) high = 127.0;
+    if (high == low) high += 0.001;
+    yarn_adjust_safe(freq, 128, (float)theta, (float)factor, 4096);
+    if (fabs(rope_mscale_safe - (0.1 * log(factor) + 1.0)) > 2e-15) {
+        fputs("scalar YaRN attention scale mismatch\n", stderr);
+        return 1;
+    }
+    for (unsigned i = 0; i < 64; ++i) {
+        double ramp = ((double)i - low) / (high - low);
+        if (ramp < 0.0) ramp = 0.0;
+        if (ramp > 1.0) ramp = 1.0;
+        const double expected = pow(1000000.0, -(double)(2 * i) / 128.0) *
+                                (1.0 + ramp * (1.0 / factor - 1.0));
+        if (fabs(freq[i] - expected) > 3e-13) {
+            fprintf(stderr, "scalar YaRN frequency mismatch at %u\n", i);
+            return 1;
+        }
+    }
+    float cosine[64], sine[64];
+    compute_rope_cs_safe(cosine, sine, freq, 64, 12345);
+    for (unsigned i = 0; i < 64; ++i) {
+        const double angle = 12345.0 * freq[i];
+        if (fabs((double)cosine[i] - cos(angle) * rope_mscale_safe) > 3e-7 ||
+            fabs((double)sine[i] - sin(angle) * rope_mscale_safe) > 3e-7) {
+            fprintf(stderr, "scalar RoPE table mismatch at %u\n", i);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int main(void) {
     static const float cases[] = {
         -120.0f, -88.0f, -87.33655f, -87.33654f, -50.0f, -10.0f,
@@ -151,6 +269,7 @@ int main(void) {
         if (check(x)) return 1;
     }
     if (test_vector_primitives()) return 1;
-    puts("safe scalar math: 19 exp edge cases + infinity/NaN + 100000 deterministic samples + RoPE/RMSNorm/softmax/SiLU/add passed");
+    if (test_transcendentals_and_rope()) return 1;
+    puts("safe scalar math: exp/sincos/log/RoPE/YaRN and vector primitives passed");
     return 0;
 }

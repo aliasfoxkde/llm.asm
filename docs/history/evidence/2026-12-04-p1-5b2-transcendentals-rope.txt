@@ -1,0 +1,6 @@
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_math
+build/test_safe_math: no VEX/AVX instructions found
+build/test_safe_math
+safe scalar math: exp/sincos/log/RoPE/YaRN and vector primitives passed
