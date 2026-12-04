@@ -6,8 +6,8 @@ This is the durable record of decisions and current proposals. Task status lives
 
 **Date:** 2026-12-03  
 **Status:** accepted for P0  
-**Decision:** keep aliasfoxkde/llm.asm as the working repository; treat alesha-pro/llm.asm as architectural upstream and ryasrk/llm.asm as selected PTX source. Add remotes and pin commits before porting.  
-**Rationale:** retain current code, branches and planning history while restoring direct visibility into upstream. A remote does not change GitHub's fork-parent relationship.  
+**Decision:** keep aliasfoxkde/llm.asm as working repository; treat alesha-pro/llm.asm as architectural upstream and ryasrk/llm.asm as selected PTX source. Add remotes and pin commits before porting.  
+**Rationale:** retain current code, branches and planning history while restoring direct upstream visibility. A remote does not change GitHub fork-parent metadata.  
 **Validation:** P0.1–P0.3.  
 **References:** [lineage and porting strategy](../research/2026-12-03-heterogeneous-memory-residency.md#3-repository-lineage-and-source-strategy).
 
@@ -15,8 +15,8 @@ This is the durable record of decisions and current proposals. Task status lives
 
 **Date:** 2026-12-03  
 **Status:** accepted  
-**Decision:** safe x86-64 baseline + runtime CPU dispatch; independent GPU kernel paths selected by CC. The i5 AVX2 / RTX CC12.0 path and X5675 SSE4.2 / V100 CC7.0 path must be independently validated.  
-**Rationale:** a single AVX2/CC8+ implementation cannot be assumed to run on X5675/Volta.  
+**Decision:** safe x86-64 baseline + runtime CPU dispatch; independent GPU kernel paths selected by compute capability. i5 AVX2/RTX CC12.0 and X5675 SSE4.2/V100 CC7.0 must be independently validated.  
+**Rationale:** one AVX2/CC8+ implementation cannot be assumed to run on X5675/Volta.  
 **Validation:** P0 inventory, P1 dispatch tests, P2 per-architecture tests.  
 **References:** [hardware matrix](../research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix).
 
@@ -24,8 +24,8 @@ This is the durable record of decisions and current proposals. Task status lives
 
 **Date:** 2026-12-03  
 **Status:** accepted as architecture  
-**Decision:** treat CPU RAM, each GPU VRAM and NVMe as separate memory tiers behind a logical residency manager. Do not claim a uniform shared memory pool.  
-**Rationale:** ownership, bandwidth, latency, mapping and transfer costs differ by tier/device.  
+**Decision:** treat CPU RAM, each GPU VRAM and NVMe as separate memory tiers behind a logical residency manager. Do not claim a uniform shared pool.  
+**Rationale:** ownership, bandwidth, latency, mapping and transfer costs differ.  
 **Validation:** P3.1–P3.16 and benchmark gates.  
 **References:** [memory and expert architecture](../research/2026-12-03-heterogeneous-memory-residency.md#4-memory-model-and-expert-execution).
 
@@ -33,7 +33,7 @@ This is the durable record of decisions and current proposals. Task status lives
 
 **Date:** 2026-12-03  
 **Status:** accepted as execution model  
-**Decision:** CPU may prepare and dispatch GPU work using an expert already resident in that GPU's VRAM; the GPU performs the matrix operations. A CPU worker computing the expert itself needs host-accessible weights.  
+**Decision:** CPU may prepare and dispatch GPU work using an expert already resident in VRAM; GPU performs matrix operations. CPU execution requires host-accessible weights.  
 **Rationale:** distinguish orchestration from compute ownership.  
 **Validation:** P3.10–P3.14 through transfer telemetry and parity.  
 **References:** [expert residency](../research/2026-12-03-heterogeneous-memory-residency.md#41-expert-residency).
@@ -42,8 +42,8 @@ This is the durable record of decisions and current proposals. Task status lives
 
 **Date:** 2026-12-03  
 **Status:** accepted as architecture; access strategy benchmark-dependent  
-**Decision:** use one canonical read-only host backing where suitable; map/register bounded regions or gather/stage requested rows, with per-GPU mappings and optional VRAM caches.  
-**Rationale:** avoid full per-GPU table duplication while making PCIe/remote-read costs explicit.  
+**Decision:** use canonical read-only host backing where suitable; map/register bounded regions or gather/stage rows, with per-GPU mappings and optional VRAM caches.  
+**Rationale:** avoid per-GPU table duplication while exposing interconnect costs.  
 **Validation:** P3.2–P3.9 on actual PLE/Engram workload.  
 **References:** [shared table design](../research/2026-12-03-heterogeneous-memory-residency.md#42-shared-host-resident-n-gram--ple-table).
 
@@ -51,30 +51,39 @@ This is the durable record of decisions and current proposals. Task status lives
 
 **Date:** 2026-12-03  
 **Status:** accepted  
-**Decision:** task execution lives in phase-specific checklists. TASKS.md indexes them; ROADMAP.md summarizes.  
-**Rationale:** avoid duplicating mutable status across several large planning documents.  
-**Validation:** documentation-maintenance checks and task updates.
+**Decision:** task execution lives in phase checklists. TASKS.md indexes them; ROADMAP.md summarizes.  
+**Rationale:** avoid competing mutable status trackers.  
+**Validation:** docs maintenance checks.
 
 ## D-007 — Separate project knowledge stores by purpose
 
 **Date:** 2026-12-03  
 **Status:** accepted  
-**Decision:** instructions, tasks, research, planning, history, memory, knowledge, features, skills and tools each have separate ownership and a short folder index.  
-**Rationale:** improve human navigation, agent retrieval and context management without copying whole documents between folders.  
-**Validation:** each folder's README, link validation and docs maintenance skill.
+**Decision:** instructions, tasks, research, planning, history, memory, knowledge, features, skills and tools have separate ownership and short folder indexes.  
+**Rationale:** improve navigation and context management without duplication.  
+**Validation:** folder READMEs and link validation.
 
 ## D-008 — Store long reusable instructions in the repository
 
 **Date:** 2026-12-03  
 **Status:** accepted  
-**Decision:** docs/instructions/AGENT.md is the canonical long-form agent prompt; root AGENTS.md is the bootstrap. Individual handoffs should be concise references to a task ID and these documents.  
-**Rationale:** durable instructions survive chat/session changes and remain reviewable.  
-**Validation:** confirm supported coding-agent clients read root AGENTS.md; add adapters only as needed.
+**Decision:** docs/instructions/AGENT.md is canonical long-form agent prompt; root AGENTS.md is bootstrap. Handoffs should reference task IDs and canonical docs.  
+**Rationale:** durable, reviewable instructions.  
+**Validation:** confirm supported clients read root AGENTS.md.
 
 ## D-009 — Record AI work as evidence-oriented activity, not transcripts
 
 **Date:** 2026-12-03  
 **Status:** accepted  
-**Decision:** substantive AI runs record task IDs, known agent identity, skills actually used, tools/commands actually invoked, changed files, tests, evidence and commits. Do not record hidden deliberation or raw irrelevant transcripts.  
-**Rationale:** auditable engineering and reproducible work without storing private reasoning traces.  
-**Validation:** use [work-log template](../history/work-log-template.md) for next substantive agent run.
+**Decision:** substantive AI runs record task IDs, agent identity when known, skills actually used, tools/commands invoked, changed files, tests, evidence and commits. Do not record hidden deliberation.  
+**Rationale:** auditable engineering without private reasoning traces.  
+**Validation:** use [work-log template](../history/work-log-template.md).
+
+## D-010 — Keep ARM/mobile as a portable downstream backend workstream
+
+**Date:** 2026-12-04  
+**Status:** accepted future direction; implementation deferred  
+**Decision:** define backend boundaries so AArch64 can be added without rewriting model loading, tokenization, scheduling or serving. Linux ARM64 CPU is the first portability target; Android NDK, Adreno Vulkan and Qualcomm QNN/Hexagon are separate optional backends. Phone-hosted inference is a stretch goal, not a core milestone requirement.  
+**Rationale:** ARM offers low-power edge capacity, but SoC accelerators, Android lifecycle, thermals and model support vary by device. Avoid coupling the portable core to one vendor runtime.  
+**Validation:** P6.1–P6.14; exact handset and SDK support must be verified before claims.  
+**References:** [ARM64/Android research](../research/2026-12-04-arm64-android-mobile.md), [P6 checklist](../tasks/phase-6-arm64-android-mobile.md).

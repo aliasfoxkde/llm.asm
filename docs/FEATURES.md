@@ -1,47 +1,68 @@
 # Features and support matrix
 
-This document is the user-facing capability index. Detailed implementation, commands and acceptance evidence remain in their linked references. Status describes documented evidence, not aspiration.
+This is the user-facing capability index. Status describes evidence, not aspiration.
 
 ## Status definitions
 
-- **Supported:** implemented and exercised by the documented tests on a specified target.
-- **Experimental:** implemented but limited, opt-in, or not yet validated across all relevant workloads.
-- **Planned:** design exists; implementation is not complete.
-- **Blocked:** progress depends on an unresolved compatibility, hardware, model or external constraint.
+- **Supported:** implemented and tested on a specified target.
+- **Experimental:** implemented but limited, opt-in or incompletely validated.
+- **Planned:** design exists; implementation is incomplete.
+- **Blocked:** unresolved compatibility, hardware, model or external constraint.
 - **Not supported:** explicitly outside the current implementation.
 
-## Current repository capabilities
+## Current capabilities
 
-| Capability | Status | Scope / detail |
+| Capability | Status | Scope |
 |---|---|---|
-| Linux x86-64 CPU inference | Supported, target-dependent | Existing CPU executable; exact ISA requirements must be checked against [target matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
-| NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies compute capability 8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
-| Q8_0 model weights | Supported for documented formats | See exporters and [GPU guide](../01-qwen3-inference/GPU.md) |
-| Dedicated ternary / 2-bit path | Supported for documented ternary models | See [GPU guide](../01-qwen3-inference/GPU.md) |
-| FP32 / FP16 / INT8 KV variants | Supported for documented builds | Per-build accuracy/performance characteristics in [GPU guide](../01-qwen3-inference/GPU.md) |
-| OpenAI-compatible server | Supported for documented endpoints | See [GPU guide](../01-qwen3-inference/GPU.md) |
-| KV snapshots | Supported for documented CPU/GPU configurations | See [GPU guide](../01-qwen3-inference/GPU.md) |
-| General CPU Q4_0 / Q4_K | Planned | Phase P1; validate upstream format/kernel port before support claims |
-| General GPU Q4 weights | Planned / unverified | Phase P2; existing guide does not document general Q4 GPU weights |
-| Intel i5-13600K runtime tuning | Planned | AVX2 and P/E core-aware validation required |
-| Xeon X5675 CPU inference | Blocked pending ISA validation | Require a safe baseline / SSE4.2-compatible execution path; do not assume AVX2 |
-| RTX 5060 Ti 16GB | Planned target validation | CC 12.0; reproduce current documented backend and establish fresh baselines |
-| Tesla V100 16GB | Blocked pending Volta backend | CC 7.0, below current documented CC 8.0 minimum |
-| Dual-V100 execution | Planned / physically gated | Verify T5500 power, cooling, PCIe links, card SKU and peer access first |
-| Shared host-resident PLE/Engram table | Planned | One canonical host backing, bounded mappings/staging, per-GPU cache |
-| GPU-resident expert scheduled by CPU | Architecture supported in principle; implementation planned | GPU executes its local resident weights; CPU dispatch does not imply CPU can compute against VRAM |
-| CPU/GPU concurrent expert execution | Planned, opt-in | Must beat best single-backend baseline at matched quality |
-| First-run hardware/model autotuning | Planned | Phase P4 |
-| Configuration UI and optimization dashboard | Planned | Phase P5 |
+| Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
+| NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
+| Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
+| Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
+| FP32 / FP16 / INT8 KV variants | Supported for documented builds | GPU guide |
+| OpenAI-compatible server | Supported for documented endpoints | GPU guide |
+| KV snapshots | Supported for documented CPU/GPU configurations | GPU guide |
+| General CPU Q4_0 / Q4_K | Planned | P1; reference and quality validation required |
+| General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
+| Intel i5-13600K runtime tuning | Planned | AVX2 and P/E-core validation |
+| Xeon X5675 CPU inference | Blocked pending ISA validation | Safe baseline/SSE4.2 path; no AVX2 assumption |
+| RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
+| Tesla V100 16GB | Blocked pending Volta backend | CC7.0, below documented CC8.0 minimum |
+| Dual-V100 execution | Planned / physically gated | T5500 power, cooling, SKU, PCIe and peer checks |
+| Shared host-resident PLE/Engram table | Planned | Canonical host backing, bounded staging, per-GPU cache |
+| GPU-resident expert dispatched by CPU | Planned | GPU executes its resident weights |
+| CPU/GPU concurrent expert execution | Planned, opt-in | Must beat best single-backend result at matched quality |
+| First-run autotuning | Planned | P4 |
+| Configuration UI/dashboard | Planned | P5 |
+
+## Future and stretch capabilities
+
+These are roadmap candidates, not support claims.
+
+| Capability | Status | Acceptance boundary |
+|---|---|---|
+| Architecture-neutral backend, tensor and memory interfaces | Planned foundation | Explicit ownership/capability negotiation; preserve existing x86/PTX backends |
+| Linux ARM64/AArch64 CPU inference | Future P6 | AArch64 baseline, NEON kernels and runtime HWCAP dispatch pass parity/benchmark gates |
+| ARM dot-product / I8MM | Stretch P6 | Runtime-detected optional tiers only |
+| Android NDK / arm64-v8a runtime | Stretch P6 | Native CPU inference on an actual device with physical memory accounting |
+| Android local inference service | Stretch P6 | User-started foreground service, visible notification, authentication, bounded queue and safe shutdown |
+| Phone as low-power local AI server | Stretch P6 | Sustained useful throughput per joule; no server-class capacity claim |
+| Adreno GPU via Vulkan | Exploratory P6 | Device/driver probe, operator coverage, correctness and sustained thermal win |
+| Qualcomm Hexagon / QNN | Exploratory P6 | Exact SoC, SDK and operator support verified |
+| Mobile model roles | Exploratory P6 | Small quantized models, embeddings, reranking, classification and extraction within physical RAM |
+| Thermal/power/energy-aware scheduling | Future | Useful completed tokens/joule with safe limits and hysteresis |
+| ARM edge-node discovery/cooperative inference | Long-range stretch | Authenticated capability exchange and transfer-aware placement |
+| Workstation + phone inference pool | Long-range stretch | End-to-end improvement after network and coordination costs |
 
 ## User-facing capability rule
 
-Never advertise a row as supported more broadly than its acceptance evidence. Include exact CPU ISA, GPU compute capability, driver, model format, quantization, and workload scope when relevant. A capability proven on the RTX 5060 Ti does not imply V100 support, and vice versa.
+Never advertise support more broadly than acceptance evidence. Name CPU ISA, GPU compute capability, driver, model, quantization and workload where relevant. RTX success does not imply V100 support. Generic AArch64 support does not imply Android, Adreno or Hexagon support.
 
-## Where to find detail
+## Detail
 
-- Implementation status: [TASKS.md](TASKS.md)
-- Design and rationale: [planning/](planning/README.md)
-- Research and external references: [research/](research/README.md)
-- Current measured baselines: [knowledge/baselines.md](knowledge/baselines.md)
-- Runtime and model constraints: [knowledge/glossary.md](knowledge/glossary.md)
+- [TASKS.md](TASKS.md) — task status
+- [planning/](planning/README.md) — architecture
+- [research/](research/README.md) — technical investigations
+- [knowledge/baselines.md](knowledge/baselines.md) — measured baselines
+- [knowledge/glossary.md](knowledge/glossary.md) — terminology
+- [ARM64/Android research](research/2026-12-04-arm64-android-mobile.md)
+- [P6 tasks](tasks/phase-6-arm64-android-mobile.md)

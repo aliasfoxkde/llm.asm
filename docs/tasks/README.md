@@ -1,12 +1,12 @@
 # Atomic task lists
 
-Each phase file is the authoritative checklist for task status, prerequisites, implementation steps, evidence and acceptance criteria. [../TASKS.md](../TASKS.md) indexes them; [../ROADMAP.md](../ROADMAP.md) summarizes strategy.
+Each phase file is authoritative for task status, prerequisites, evidence and acceptance criteria. [../TASKS.md](../TASKS.md) indexes tasks; [../ROADMAP.md](../ROADMAP.md) summarizes strategy.
 
 ## Cross-cutting governance
 
-- [Documentation and AI-agent governance](documentation-ai-governance.md) — verify docs architecture, root agent instructions, repository skills, actual host tool availability, automated docs checks and evidence-based AI work records. This track can proceed alongside P0.
+- [Documentation and AI-agent governance](documentation-ai-governance.md) — validate docs, agent instructions, repository skills, host tools, automated checks and evidence-oriented AI records. Can proceed alongside P0.
 
-## Implementation phases
+## Core implementation phases
 
 - [P0 — Source, hardware, model and baseline inventory](phase-0-source-hardware-model-baseline.md)
 - [P1 — CPU portability, dispatch and quantization](phase-1-cpu-dispatch-quantization.md)
@@ -15,8 +15,12 @@ Each phase file is the authoritative checklist for task status, prerequisites, i
 - [P4 — Autotuning and persistent profiles](phase-4-autotuning-profiles.md)
 - [P5 — Configuration and UX](phase-5-configuration-ux.md)
 
+## Future and stretch phases
+
+- [P6 — ARM64, Android and low-power mobile/edge inference](phase-6-arm64-android-mobile.md) — downstream future phase; feasibility first, implementation only after a go/no-go review.
+
+P6 does not gate P0–P5. Keep it visible as a deliberate expansion target without fragmenting the current delivery sequence.
+
 ## Checklist format
 
-Every task has a stable ID, status, prerequisite, single primary action, expected artifact and explicit acceptance criteria. Subtasks may use suffixes (for example P0.3a) when a parent task contains independently verifiable work.
-
-A checklist item is checked only after its evidence is linked. Add a concise completion record and commit/PR reference. If blocked, record the blocker and unblock condition inline. Do not check a task merely because code was written.
+Every task has a stable ID, status, prerequisite, single primary action, expected artifact and explicit acceptance criteria. Subtasks may use suffixes when independently verifiable. Check an item only after evidence is linked. Record commit/PR and concise completion notes. If blocked, record the blocker and unblock condition.
