@@ -45,5 +45,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.5d4b/c safe CPU inference path, 2026-12-04](2026-12-04-p1-5d4b-safe-inference.md)
 - [P1.5e1 safe scalar dispatch, 2026-12-04](2026-12-04-p1-5e1-safe-dispatch.md)
 - [DOC.12 documentation audit, 2026-12-04](2026-12-04-doc-12-documentation-audit.md)
+- [P0 T5500 inventory follow-up, 2026-12-04](2026-12-04-p0-t5500-inventory-followup.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)
