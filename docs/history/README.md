@@ -40,6 +40,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.21 metadata-only Inkling layer mapping, 2026-12-04](2026-12-04-p1-21-inkling-layer-mapping.md)
 - [P1.22 `.asmbin` topology gap, 2026-12-04](2026-12-04-p1-22-asmbin-topology-gap.md)
 - [P1.23 Inkling runtime schema proposal, 2026-12-04](2026-12-04-p1-23-inkling-runtime-schema.md)
+- [P1.24 full Inkling tensor-family metadata validation, 2026-12-04](2026-12-04-p1-24-inkling-full-inventory.md)
 - [P0.13a official Inkling IQ3_S tensor metadata cross-check, 2026-12-04](2026-12-04-p0-13a-inkling-iq3s-metadata.md)
 - [P0.15a Pi adapter upstream CPU reference validation, 2026-12-04](2026-12-04-p0-15a-pi-adapter-reference-validation.md)
 - [Inkling2Loop runtime gap and acceptance contract, 2026-12-04](../research/2026-12-04-inkling2loop-runtime-gap.md)

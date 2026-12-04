@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.24 — validate the complete Inkling tensor-family inventory against pinned architecture metadata.** Require metadata-only checks and negative mutations; keep payload conversion and inference gated.
+**P1.25 — define a synthetic F32/BF16-to-F32 byte conversion contract.** Test byte order, exact F32 identity and BF16 widening while preserving the production Qwen3 export path; do not convert Inkling tensors or add inference.
