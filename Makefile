@@ -250,6 +250,7 @@ test-q4-dequant: $(Q4_DEQUANT_TEST)
 	python3 scripts/test_q4_0_dequant.py --bin $(Q4_DEQUANT_TEST)
 
 test-inference-q4: $(TARGET) $(SAFE_TARGET) $(Q4_DEQUANT_TEST)
+	python3 scripts/test_q4_export_vectorized.py
 	python3 scripts/audit_isa.py --no-avx $(SAFE_TARGET)
 	ASM_BIN=$(TARGET) python3 scripts/test_asmbin_export_metadata.py
 	ASM_BIN=$(SAFE_TARGET) python3 scripts/test_asmbin_export_metadata.py

@@ -23,7 +23,6 @@ from asmbin_metadata import (
     LAYOUT_Q8_SPLIT_F32, DTYPE_Q4_0, LAYOUT_Q4_0, TENSOR_IDS,
     TensorDescriptor, encode_table, ENTRY_BYTES,
 )
-from q4_0_ref import quantize_q4_0
 
 MAGIC = b"ASML"
 VERSION_V1 = 1
@@ -153,11 +152,34 @@ def quantize_matrix_q8_0_row_split(w: np.ndarray, scale_dtype: str = "fp16") -> 
 
 
 def quantize_matrix_q4_0(w: np.ndarray) -> bytes:
-    """Readable reference Q4_0 path, quantized independently per matrix row."""
+    """Quantize a matrix in row batches, preserving the scalar Q4_0 oracle."""
     if w.ndim != 2 or w.shape[1] % 32:
         raise ValueError("Q4_0 matrices must be rank 2 with row width divisible by 32")
-    rows = np.asarray(w, dtype=np.float32)
-    return b"".join(quantize_q4_0(row) for row in rows)
+    rows, cols = w.shape
+    blocks_per_row = cols // 32
+    output = bytearray()
+    # Bound temporary storage while avoiding a Python call per 32-value block.
+    for row_start in range(0, rows, 4096):
+        batch = np.ascontiguousarray(w[row_start:row_start + 4096], dtype=np.float32)
+        if not np.isfinite(batch).all():
+            raise ValueError("Q4_0 input values must be finite")
+        blocks = batch.reshape(batch.shape[0], blocks_per_row, 32)
+        max_indices = np.argmax(np.abs(blocks), axis=2)
+        signed_max = np.take_along_axis(blocks, max_indices[..., None], axis=2)[..., 0]
+        scales = (signed_max / np.float32(-8.0)).astype(np.float32, copy=False)
+        inverse = np.divide(np.float32(1.0), scales, out=np.zeros_like(scales), where=scales != 0.0)
+        normalized = np.add(
+            np.multiply(blocks, inverse[..., None], dtype=np.float32),
+            np.float32(8.5), dtype=np.float32,
+        )
+        quantized = np.clip(normalized.astype(np.int32), 0, 15).astype(np.uint8)
+        packed = quantized[..., :16] | (quantized[..., 16:] << 4)
+        scale_bytes = scales.astype("<f2", copy=False).view(np.uint8).reshape(-1, blocks_per_row, 2)
+        encoded = np.empty((*packed.shape[:-1], 18), dtype=np.uint8)
+        encoded[..., :2] = scale_bytes
+        encoded[..., 2:] = packed
+        output.extend(encoded.tobytes())
+    return bytes(output)
 
 
 def build_tokenizer_blob(tok_json_path: str, vocab_size: int) -> bytes:
@@ -355,7 +377,8 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
             assert max_diff == 0.0, f"tie_word_embeddings=True but diff={max_diff}"
             print("Verified embed_tokens == lm_head exact (max_diff=0.0)")
             del lmh
-        print(f"Quantizing embed_tokens {emb.shape} -> Q8_0 (scale_dtype={scale_dtype}, v{version})...")
+        embed_precision = "Q4_0" if 1 in q4_tensors else f"Q8_0 (scale_dtype={scale_dtype})"
+        print(f"Quantizing embed_tokens {emb.shape} -> {embed_precision} (v{version})...")
         write_weight(1, GLOBAL_LAYER, emb)
         del emb
 

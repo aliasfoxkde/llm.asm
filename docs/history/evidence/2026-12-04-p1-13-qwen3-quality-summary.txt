@@ -1,0 +1,53 @@
+P1.13 Qwen3-0.6B BF16 / Q8 / Q4_0 quality screen
+Date: 2026-12-04
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+Host: Fedora i5-13600K, production AVX2 binary; no GPU used.
+
+Pinned source and data
+- Model: Qwen/Qwen3-0.6B, HF revision c1899de289a04d12100db370d81485cdf75e47ca.
+- BF16 model.safetensors SHA256: f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b.
+- tokenizer.json SHA256: aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4.
+- Dataset: Salesforce/wikitext revision b08601e04326c79dfdd32d625aee71d232d685c3, wikitext-2-raw-v1 test parquet SHA256 5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91.
+- Reconstructed test text SHA256 aca2f46735043bcfd0a44eca981d04627b9cdf74c4c9a04bf0856d04066f58fc; 298,939 tokens with the pinned tokenizer.
+- Ten logit prompts are 32 token windows starting at offsets 0, 512, ... 4,608; prompt JSON SHA256 cec8a6df6aa5ab4fab7e3e10bb2e3298260020be2b1ee1287ca74b72179a5712.
+
+Predeclared screen, applied before the final 10-prompt candidate run
+- Mean cosine >= 0.99 against BF16 logits and top-1 agreement >= 95% across the ten prompts.
+- WikiText-2 raw perplexity increase <= 5% against the BF16 source on four 512-token chunks (1,020 scored tokens).
+- Additionally inspect an 8-token greedy continuation on a fixed prompt. These are project screening thresholds, not universal quality claims.
+
+Ten-prompt logits screen (production assembly binary vs PyTorch FP32 from BF16 weights)
+- Q8 v3: mean cosine 0.9993736, minimum cosine 0.9984114, top-1 agreement 100%; PASS.
+- All-Q4 v3 (embedding and all eligible projections): mean cosine 0.9687489, minimum 0.9532234, top-1 agreement 90%; FAIL.
+- Q4 embedding with Q8 projections: mean cosine 0.9925392, minimum 0.9886066, top-1 agreement 100%; PASS.
+
+Four-chunk WikiText PPL, same token IDs/context/scored rows
+- BF16 source: 20.2554 +/- 2.2637.
+- Q8 v3 from the same BF16 source: 20.2141 +/- 2.2529 (-0.20% vs BF16).
+- Q4 embedding / Q8 projections: 20.2029 +/- 2.2411 (-0.26% vs BF16, -0.06% vs Q8); PASS <= 5% screen.
+- 1,020 target tokens scored per result; standard errors overlap substantially. This is a small screening sample, not a definitive language-quality claim.
+
+Fixed continuation and implementation parity
+- Prompt text: `A CPU cache stores`; tokenizer exact match with HF.
+- Q4 embedding / Q8 projections generated the same eight greedy tokens as BF16: `32,13940,6500,10533,3070,691,323,11221`.
+- All-Q4 generated six of the eight tokens before diverging; its 10-prompt screen also fails.
+- All-Q4 production assembly vs independent Python Q4 reference: cosine 1.0, max absolute logit error 3.05e-5, exact top-10 and 8/8 generated-token parity. The low BF16 quality score is quantization loss, not an assembly dispatch mismatch.
+
+Exported candidate sizes and hashes
+- Q8 v3: 643,481,984 bytes; SHA256 9ffcd5e57dd4cb3c5fbe8f8503a5085a2ba5171e3561168095ccdc43d1b30f41.
+- All-Q4 v3: 345,489,792 bytes; SHA256 de029e8523ac4236874d3f303c62cb56ee254f7b3f89a0a92e861fd2a0ccd51d; 46.3% smaller, but FAIL quality screen.
+- Q4 embedding / Q8 projections: 565,690,752 bytes; SHA256 e447eaf7c3555653a7f321a83cb290392c28855900ae1b1959acf056f57698ef; 12.1% smaller and PASS this screen.
+- The Q4 projection-only exploratory model was 423,281,024 bytes; one fixed prompt scored cosine 0.5734 and only 6/8 greedy tokens. It was not included in the final ten-prompt screen.
+
+Matched one-chunk exploratory PPL for all-Q4 was 14.5031 vs same-source Q8 13.0404 (+11.2%) on the first 255 scored tokens. Do not compare it as a full-run result; the final gate rejects all-Q4 on the ten-prompt screen and requires four chunks for acceptance.
+
+Code/tooling
+- `scripts/quant_quality_eval.py` produces JSON logit/cosine/KL/top-1 reports; copied raw Q8, all-Q4 and embedding-only reports are adjacent JSON evidence files.
+- `scripts/ppl_hf_eval.py` evaluates the pinned BF16 source on the same token sequence and context windows.
+- Q4 matrix export was changed to bounded NumPy row batches. `scripts/test_q4_export_vectorized.py` passes exact byte comparison against scalar `quantize_q4_0` over random, tie and zero cases. A full 345 MB all-Q4 export completed in 17.54 s and was byte-identical across reruns.
+- `verify_ref.py` no longer requires Accelerate merely to load the PyTorch CPU reference and now passes an explicit attention mask.
+
+Scope and blockers
+- P1.13 screening is complete for this pinned Qwen3-compatible architecture. The all-Q4 export is not quality-approved; only the embedding-only mixed candidate passes the declared screen.
+- The Inkling base, Pi adapter weights and a supported Inkling runtime remain absent. These Qwen3 measurements do not establish Inkling quality or adapter behavior.
+- P1.14 may benchmark the passing Q4-embedding candidate against same-source Q8; do not benchmark all-Q4 as a supported candidate. No Q4 speedup claim is made here.

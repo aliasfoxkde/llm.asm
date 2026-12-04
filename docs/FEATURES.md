@@ -18,8 +18,8 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
 | Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no VEX/AVX instructions | `make inference-safe` builds a separate binary; actual T5500 X5675 Qwen3-0.6B Q8 fixed-token decode and logits comparison against Fedora AVX2 are recorded; no Inkling, adapter, Q4, or task-quality claim |
-| `.asmbin` v3 per-tensor descriptors | Experimental: Q8_0, Q4_0 and F32 tensors execute through descriptor-based inference; `--model-info` reports actual per-tensor precision/layout | Synthetic tied/untied and mixed/all-Q4 fixtures pass optimized AVX2 and SAFE_CPU; model quality and real Q4 model baseline remain pending |
-| Q4_0 CPU inference | Experimental on AVX2 and SAFE_CPU | Mixed, all-Q4, tied and untied synthetic forward tests pass; AVX2 top-1/cosine gates and SAFE_CPU tight parity are recorded; real model quality/throughput validation remains |
+| `.asmbin` v3 per-tensor descriptors | Experimental: Q8_0, Q4_0 and F32 tensors execute through descriptor-based inference; `--model-info` reports actual per-tensor precision/layout | Synthetic tied/untied and mixed/all-Q4 fixtures pass optimized AVX2 and SAFE_CPU; Qwen3 BF16 quality screen passes for Q4 embedding + Q8 projections, while all-Q4 fails |
+| Q4_0 CPU inference | Experimental on AVX2 and SAFE_CPU | Synthetic mixed/all-Q4 fixtures pass; on pinned Qwen3, Q4 embedding + Q8 projections passes the limited logit/PPL screen, all-Q4 does not; CPU speed comparison remains P1.14 and Inkling is unvalidated |
 | Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
 | FP32 / FP16 / INT8 KV variants | Supported for documented builds | GPU guide |
 | OpenAI-compatible server | Supported for documented endpoints | GPU guide |

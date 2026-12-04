@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--output", required=True)
     ap.add_argument("--source-commit", default="unknown")
     ap.add_argument("--run-id", default=None,
-                    help="manifest run ID (default: <host>-cpu-q8-baseline)")
+                    help="manifest run ID (default: <host>-cpu-inference-baseline)")
     ap.add_argument("--backend", default="cpu",
                     help="backend label, e.g. AVX2_Q8 or SCALAR_Q8_SAFE")
     ap.add_argument("--build-flags", default="",
@@ -160,7 +160,7 @@ def main():
             "max_tok_s": vals[-1], "range_tok_s": round(vals[-1] - vals[0], 2),
         }
     manifest = {
-        "run_id": a.run_id or f"{platform.node()}-cpu-q8-baseline", "host": platform.node(),
+        "run_id": a.run_id or f"{platform.node()}-cpu-inference-baseline", "host": platform.node(),
         "os": platform.platform(), "kernel": platform.release(),
         "allowed_cpus": sorted(host_cpu_stats().keys()), "binary": str(binary),
         "binary_sha256": sha256(binary), "model": str(model), "model_sha256": sha256(model),
@@ -174,7 +174,7 @@ def main():
             "nice": a.nice, "per_cpu_busy_percent_scope": "whole host /proc/stat delta; includes unrelated activity",
             "order": "seeded randomized schedule", "clock": "binary-reported decode timing",
             "limitations": ["Shared-host load affects timings and per-CPU busy percentages.",
-                            "CPU-only Q8 baseline; not an Inkling or quantization comparison."],
+                            "Fixed-token throughput does not establish model quality or application suitability."],
         },
         "policies": {name: cpus for name, cpus in a.policy}, "threads": threads,
         "summary": summary, "warmups": warmups, "runs": runs,

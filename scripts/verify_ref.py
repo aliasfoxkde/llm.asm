@@ -490,6 +490,9 @@ def main():
     args = ap.parse_args()
 
     model = AsmBinModel(args.asmbin)
+    stored_precisions = {item["precision"] for item in model.precision_manifest
+                         if item["precision"] != "F32"}
+    precision_label = "+".join(sorted(stored_precisions)) if stored_precisions else "Q8_0"
     prompt_ids = model.format_chat_prompt(args.prompt, think=args.think)
     print(f"Prompt ({len(prompt_ids)} tokens): {args.prompt!r}")
     print(f"Prompt IDs: {prompt_ids}")
@@ -497,7 +500,7 @@ def main():
     t0 = time.time()
     ref_logits, ref_gen = model.generate_greedy(prompt_ids, max_new_tokens=args.max_tokens)
     dt = time.time() - t0
-    print(f"\n[Python .asmbin Q8_0 ref] ({dt:.1f}s, {len(ref_gen)} tokens):")
+    print(f"\n[Python .asmbin {precision_label} ref] ({dt:.1f}s, {len(ref_gen)} tokens):")
     print(f"  top5 ids   : {np.argsort(ref_logits)[-5:][::-1].tolist()}")
     print(f"  top5 logits: {[round(float(x), 4) for x in np.sort(ref_logits)[-5:][::-1]]}")
     print(f"  gen ids    : {ref_gen}")
@@ -521,14 +524,16 @@ def main():
             print(f"  ASM ids: {prompt_ids}")
 
         pt_model = AutoModelForCausalLM.from_pretrained(
-            args.compare_pt, dtype=torch.float32, device_map="cpu"
+            args.compare_pt, dtype=torch.float32
         )
         pt_model.eval()
         with torch.no_grad():
             inp = torch.tensor([prompt_ids])
-            pt_logits = pt_model(inp).logits[0, -1].numpy()
+            attention_mask = torch.ones_like(inp)
+            pt_logits = pt_model(inp, attention_mask=attention_mask).logits[0, -1].numpy()
             pt_gen = pt_model.generate(
-                inp, max_new_tokens=args.max_tokens, do_sample=False
+                inp, attention_mask=attention_mask,
+                max_new_tokens=args.max_tokens, do_sample=False
             )[0, len(prompt_ids) :].tolist()
         # Strip EOS
         pt_gen_clean = []
@@ -544,7 +549,7 @@ def main():
                 prefix_match += 1
             else:
                 break
-        print(f"\n[Python .asmbin Q8_0 vs PyTorch FP32]")
+        print(f"\n[Python .asmbin {precision_label} vs PyTorch FP32]")
         print(f"  max_abs_diff     : {max_d:.6f}")
         print(f"  mean_abs_diff    : {mean_d:.6f}")
         print(f"  cosine_similarity: {cos:.7f}")
@@ -590,7 +595,7 @@ def main():
             top10_ref = np.argsort(ref_logits)[-10:][::-1].tolist()
             exact_gen = asm_gen_ids == ref_gen
             match_cnt = sum(1 for a, b in zip(asm_gen_ids or [], ref_gen) if a == b)
-            print(f"\n[Pure x86-64 asm-llm vs Python .asmbin Q8_0 ref]")
+            print(f"\n[Pure x86-64 asm-llm vs Python .asmbin {precision_label} ref]")
             print(f"  prompt_tok_match : {asm_prompt_ids == prompt_ids}")
             print(f"  max_abs_diff     : {max_d:.7f}")
             print(f"  mean_abs_diff    : {mean_d:.7f}")
