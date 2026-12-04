@@ -4,7 +4,7 @@
 - **Task IDs:** P0.7 remains blocked; P2.6 remains blocked behind it.
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `58e42d8`
-- **End commit:** pending
+- **End commit:** `d0c1de3`
 - **Agent/runtime:** Codex; exact runtime build unknown.
 - **Skills:** `.agents/skills/hardware-inventory/SKILL.md`, `.agents/skills/task-execution/SKILL.md`, `.agents/skills/docs-maintenance/SKILL.md`; read and applied.
 - **Tools:** SSH, `dmidecode`, `lspci`, NVIDIA telemetry, official Dell/NVIDIA vendor specifications, Git.
