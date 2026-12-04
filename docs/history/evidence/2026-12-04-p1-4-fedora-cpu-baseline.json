@@ -1,0 +1,1587 @@
+{
+  "run_id": "fedora-cpu-q8-affinity-baseline",
+  "host": "fedora",
+  "os": "Linux-7.2.9-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "kernel": "7.2.9-200.fc44.x86_64",
+  "allowed_cpus": [
+    "cpu0",
+    "cpu1",
+    "cpu10",
+    "cpu11",
+    "cpu12",
+    "cpu13",
+    "cpu14",
+    "cpu15",
+    "cpu16",
+    "cpu17",
+    "cpu18",
+    "cpu19",
+    "cpu2",
+    "cpu3",
+    "cpu4",
+    "cpu5",
+    "cpu6",
+    "cpu7",
+    "cpu8",
+    "cpu9"
+  ],
+  "binary": "/var/tmp/llm.asm-p0.11-97b2e54/build-p1-3-final/asm-llm",
+  "binary_sha256": "a6433bd6c97c3123babe8f34c9424bbba8bdc742a7216be6dbd2a19c82bfec88",
+  "model": "/var/tmp/llm.asm-p0.11-97b2e54/models/qwen3-0.6b-q8_0.asmbin",
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "source_commit": "bf2fec1",
+  "workload": {
+    "prompt_token_ids": "100-227",
+    "prompt_tokens": 128,
+    "generation_tokens": 32,
+    "repetitions_per_profile": 3,
+    "warmup_runs": 1,
+    "temperature": 0,
+    "schedule_seed": 1404
+  },
+  "measurement": {
+    "nice": 19,
+    "per_cpu_busy_percent_scope": "whole host /proc/stat delta; includes unrelated activity",
+    "order": "seeded randomized schedule",
+    "clock": "binary-reported decode timing",
+    "limitations": [
+      "Shared-host load affects timings and per-CPU busy percentages.",
+      "CPU-only Q8 baseline; not an Inkling or quantization comparison."
+    ]
+  },
+  "policies": {
+    "P-cores": "0-11",
+    "E-cores": "12-19",
+    "mixed": "0-11,12-19"
+  },
+  "threads": [
+    1,
+    4,
+    8
+  ],
+  "summary": {
+    "P-cores/threads=1": {
+      "runs": 3,
+      "median_tok_s": 20.69,
+      "min_tok_s": 19.97,
+      "max_tok_s": 22.76,
+      "range_tok_s": 2.79
+    },
+    "P-cores/threads=4": {
+      "runs": 3,
+      "median_tok_s": 32.24,
+      "min_tok_s": 21.79,
+      "max_tok_s": 32.33,
+      "range_tok_s": 10.54
+    },
+    "P-cores/threads=8": {
+      "runs": 3,
+      "median_tok_s": 30.58,
+      "min_tok_s": 28.24,
+      "max_tok_s": 33.42,
+      "range_tok_s": 5.18
+    },
+    "E-cores/threads=1": {
+      "runs": 3,
+      "median_tok_s": 12.26,
+      "min_tok_s": 10.23,
+      "max_tok_s": 13.68,
+      "range_tok_s": 3.45
+    },
+    "E-cores/threads=4": {
+      "runs": 3,
+      "median_tok_s": 19.1,
+      "min_tok_s": 17.87,
+      "max_tok_s": 21.92,
+      "range_tok_s": 4.05
+    },
+    "E-cores/threads=8": {
+      "runs": 3,
+      "median_tok_s": 24.86,
+      "min_tok_s": 17.82,
+      "max_tok_s": 26.35,
+      "range_tok_s": 8.53
+    },
+    "mixed/threads=1": {
+      "runs": 3,
+      "median_tok_s": 18.26,
+      "min_tok_s": 16.41,
+      "max_tok_s": 22.5,
+      "range_tok_s": 6.09
+    },
+    "mixed/threads=4": {
+      "runs": 3,
+      "median_tok_s": 35.83,
+      "min_tok_s": 34.49,
+      "max_tok_s": 37.7,
+      "range_tok_s": 3.21
+    },
+    "mixed/threads=8": {
+      "runs": 3,
+      "median_tok_s": 25.97,
+      "min_tok_s": 24.6,
+      "max_tok_s": 27.08,
+      "range_tok_s": 2.48
+    }
+  },
+  "warmups": [
+    {
+      "policy": "warmup",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": true,
+      "decode_tokens": 32,
+      "decode_ms": 1431.54,
+      "decode_tok_s": 21.65,
+      "prefill": "128 tok in 3846.15 ms (33.28 tok/s)",
+      "wall_s": 5.293,
+      "process_time": {
+        "elapsed_s": 5.29,
+        "user_s": 5.24,
+        "system_s": 0.03,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665604
+      },
+      "host_loadavg_before": [
+        7.01,
+        9.07,
+        13.01
+      ],
+      "host_loadavg_after": [
+        7.33,
+        9.1,
+        13.0
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 21.21,
+        "cpu1": 45.27,
+        "cpu2": 20.47,
+        "cpu3": 23.94,
+        "cpu4": 61.82,
+        "cpu5": 25.7,
+        "cpu6": 17.97,
+        "cpu7": 22.26,
+        "cpu8": 45.72,
+        "cpu9": 31.16,
+        "cpu10": 19.2,
+        "cpu11": 15.37,
+        "cpu12": 7.94,
+        "cpu13": 6.81,
+        "cpu14": 6.89,
+        "cpu15": 6.36,
+        "cpu16": 7.91,
+        "cpu17": 7.08,
+        "cpu18": 15.11,
+        "cpu19": 8.83
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    }
+  ],
+  "runs": [
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 8,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1176.49,
+      "decode_tok_s": 26.35,
+      "prefill": "128 tok in 3619.94 ms (35.36 tok/s)",
+      "wall_s": 4.819,
+      "process_time": {
+        "elapsed_s": 4.81,
+        "user_s": 20.2,
+        "system_s": 1.01,
+        "cpu_percent": "440%",
+        "max_rss_kb": 664644
+      },
+      "host_loadavg_before": [
+        7.33,
+        9.1,
+        13.0
+      ],
+      "host_loadavg_after": [
+        8.03,
+        9.22,
+        13.02
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 7.25,
+        "cpu1": 15.56,
+        "cpu2": 7.52,
+        "cpu3": 7.05,
+        "cpu4": 4.27,
+        "cpu5": 6.51,
+        "cpu6": 4.51,
+        "cpu7": 4.58,
+        "cpu8": 6.94,
+        "cpu9": 2.08,
+        "cpu10": 5.0,
+        "cpu11": 5.3,
+        "cpu12": 100.0,
+        "cpu13": 67.81,
+        "cpu14": 98.55,
+        "cpu15": 79.84,
+        "cpu16": 70.85,
+        "cpu17": 69.04,
+        "cpu18": 88.45,
+        "cpu19": 72.47
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 2265.54,
+      "decode_tok_s": 13.68,
+      "prefill": "128 tok in 7438.38 ms (17.21 tok/s)",
+      "wall_s": 9.728,
+      "process_time": {
+        "elapsed_s": 9.72,
+        "user_s": 9.38,
+        "system_s": 0.16,
+        "cpu_percent": "98%",
+        "max_rss_kb": 665660
+      },
+      "host_loadavg_before": [
+        8.03,
+        9.22,
+        13.02
+      ],
+      "host_loadavg_after": [
+        7.79,
+        9.13,
+        12.95
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 6.96,
+        "cpu1": 7.66,
+        "cpu2": 26.46,
+        "cpu3": 55.21,
+        "cpu4": 7.62,
+        "cpu5": 8.04,
+        "cpu6": 10.41,
+        "cpu7": 8.27,
+        "cpu8": 28.17,
+        "cpu9": 28.32,
+        "cpu10": 21.51,
+        "cpu11": 7.64,
+        "cpu12": 65.66,
+        "cpu13": 35.59,
+        "cpu14": 9.68,
+        "cpu15": 9.19,
+        "cpu16": 26.13,
+        "cpu17": 37.96,
+        "cpu18": 35.68,
+        "cpu19": 44.2
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1498.2,
+      "decode_tok_s": 20.69,
+      "prefill": "128 tok in 5440.90 ms (23.53 tok/s)",
+      "wall_s": 6.956,
+      "process_time": {
+        "elapsed_s": 6.95,
+        "user_s": 6.88,
+        "system_s": 0.04,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665500
+      },
+      "host_loadavg_before": [
+        7.79,
+        9.13,
+        12.95
+      ],
+      "host_loadavg_after": [
+        8.61,
+        9.27,
+        12.97
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 45.69,
+        "cpu1": 71.41,
+        "cpu2": 59.94,
+        "cpu3": 47.25,
+        "cpu4": 24.11,
+        "cpu5": 79.08,
+        "cpu6": 68.48,
+        "cpu7": 79.94,
+        "cpu8": 81.92,
+        "cpu9": 64.85,
+        "cpu10": 54.73,
+        "cpu11": 62.34,
+        "cpu12": 59.83,
+        "cpu13": 58.63,
+        "cpu14": 57.39,
+        "cpu15": 57.55,
+        "cpu16": 58.46,
+        "cpu17": 58.63,
+        "cpu18": 58.95,
+        "cpu19": 60.26
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 4,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 898.73,
+      "decode_tok_s": 34.49,
+      "prefill": "128 tok in 3314.08 ms (38.62 tok/s)",
+      "wall_s": 4.231,
+      "process_time": {
+        "elapsed_s": 4.22,
+        "user_s": 15.59,
+        "system_s": 0.18,
+        "cpu_percent": "373%",
+        "max_rss_kb": 664612
+      },
+      "host_loadavg_before": [
+        8.61,
+        9.27,
+        12.97
+      ],
+      "host_loadavg_after": [
+        8.72,
+        9.29,
+        12.96
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 37.95,
+        "cpu1": 51.65,
+        "cpu2": 36.94,
+        "cpu3": 57.11,
+        "cpu4": 26.7,
+        "cpu5": 68.16,
+        "cpu6": 39.53,
+        "cpu7": 50.71,
+        "cpu8": 31.31,
+        "cpu9": 69.88,
+        "cpu10": 44.6,
+        "cpu11": 55.19,
+        "cpu12": 40.79,
+        "cpu13": 43.46,
+        "cpu14": 24.59,
+        "cpu15": 21.02,
+        "cpu16": 27.19,
+        "cpu17": 24.83,
+        "cpu18": 42.59,
+        "cpu19": 29.59
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 8,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1013.78,
+      "decode_tok_s": 30.58,
+      "prefill": "128 tok in 3331.43 ms (38.42 tok/s)",
+      "wall_s": 4.365,
+      "process_time": {
+        "elapsed_s": 4.36,
+        "user_s": 28.68,
+        "system_s": 0.23,
+        "cpu_percent": "663%",
+        "max_rss_kb": 664516
+      },
+      "host_loadavg_before": [
+        8.72,
+        9.29,
+        12.96
+      ],
+      "host_loadavg_after": [
+        9.94,
+        9.53,
+        13.02
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 89.73,
+        "cpu1": 95.86,
+        "cpu2": 85.35,
+        "cpu3": 97.48,
+        "cpu4": 83.52,
+        "cpu5": 93.82,
+        "cpu6": 86.14,
+        "cpu7": 96.1,
+        "cpu8": 68.88,
+        "cpu9": 94.06,
+        "cpu10": 81.74,
+        "cpu11": 89.73,
+        "cpu12": 38.27,
+        "cpu13": 38.55,
+        "cpu14": 44.34,
+        "cpu15": 44.19,
+        "cpu16": 52.85,
+        "cpu17": 63.64,
+        "cpu18": 59.36,
+        "cpu19": 50.91
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 4,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1414.55,
+      "decode_tok_s": 21.92,
+      "prefill": "128 tok in 3942.08 ms (32.47 tok/s)",
+      "wall_s": 5.381,
+      "process_time": {
+        "elapsed_s": 5.37,
+        "user_s": 21.31,
+        "system_s": 0.06,
+        "cpu_percent": "397%",
+        "max_rss_kb": 665316
+      },
+      "host_loadavg_before": [
+        9.94,
+        9.53,
+        13.02
+      ],
+      "host_loadavg_after": [
+        10.03,
+        9.56,
+        13.01
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 16.79,
+        "cpu1": 45.66,
+        "cpu2": 13.14,
+        "cpu3": 48.8,
+        "cpu4": 20.58,
+        "cpu5": 24.36,
+        "cpu6": 13.31,
+        "cpu7": 7.0,
+        "cpu8": 52.04,
+        "cpu9": 43.33,
+        "cpu10": 27.5,
+        "cpu11": 6.83,
+        "cpu12": 100.0,
+        "cpu13": 99.63,
+        "cpu14": 25.91,
+        "cpu15": 99.63,
+        "cpu16": 55.62,
+        "cpu17": 99.63,
+        "cpu18": 50.37,
+        "cpu19": 76.94
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 4,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 865.2,
+      "decode_tok_s": 35.83,
+      "prefill": "128 tok in 2579.23 ms (49.63 tok/s)",
+      "wall_s": 3.461,
+      "process_time": {
+        "elapsed_s": 3.45,
+        "user_s": 13.69,
+        "system_s": 0.06,
+        "cpu_percent": "397%",
+        "max_rss_kb": 664284
+      },
+      "host_loadavg_before": [
+        10.03,
+        9.56,
+        13.01
+      ],
+      "host_loadavg_after": [
+        9.95,
+        9.55,
+        12.98
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 26.16,
+        "cpu1": 68.22,
+        "cpu2": 12.0,
+        "cpu3": 88.18,
+        "cpu4": 33.24,
+        "cpu5": 66.67,
+        "cpu6": 56.32,
+        "cpu7": 31.9,
+        "cpu8": 25.79,
+        "cpu9": 63.37,
+        "cpu10": 19.2,
+        "cpu11": 78.39,
+        "cpu12": 16.1,
+        "cpu13": 11.27,
+        "cpu14": 10.7,
+        "cpu15": 25.63,
+        "cpu16": 23.4,
+        "cpu17": 12.29,
+        "cpu18": 53.8,
+        "cpu19": 16.29
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 4,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 822.27,
+      "decode_tok_s": 37.7,
+      "prefill": "128 tok in 2432.21 ms (52.63 tok/s)",
+      "wall_s": 3.271,
+      "process_time": {
+        "elapsed_s": 3.26,
+        "user_s": 12.93,
+        "system_s": 0.06,
+        "cpu_percent": "397%",
+        "max_rss_kb": 663996
+      },
+      "host_loadavg_before": [
+        9.95,
+        9.55,
+        12.98
+      ],
+      "host_loadavg_after": [
+        9.95,
+        9.55,
+        12.98
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 49.85,
+        "cpu1": 42.15,
+        "cpu2": 30.28,
+        "cpu3": 68.4,
+        "cpu4": 32.11,
+        "cpu5": 68.71,
+        "cpu6": 61.28,
+        "cpu7": 37.61,
+        "cpu8": 61.47,
+        "cpu9": 0.0,
+        "cpu10": 35.58,
+        "cpu11": 63.61,
+        "cpu12": 9.71,
+        "cpu13": 8.53,
+        "cpu14": 6.87,
+        "cpu15": 16.96,
+        "cpu16": 10.09,
+        "cpu17": 6.01,
+        "cpu18": 25.98,
+        "cpu19": 18.15
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1378.05,
+      "decode_tok_s": 22.5,
+      "prefill": "128 tok in 4431.86 ms (28.88 tok/s)",
+      "wall_s": 5.828,
+      "process_time": {
+        "elapsed_s": 5.82,
+        "user_s": 5.73,
+        "system_s": 0.06,
+        "cpu_percent": "99%",
+        "max_rss_kb": 664988
+      },
+      "host_loadavg_before": [
+        9.95,
+        9.55,
+        12.98
+      ],
+      "host_loadavg_after": [
+        11.15,
+        9.8,
+        13.05
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 72.73,
+        "cpu1": 61.58,
+        "cpu2": 76.75,
+        "cpu3": 61.6,
+        "cpu4": 57.99,
+        "cpu5": 63.99,
+        "cpu6": 53.92,
+        "cpu7": 87.01,
+        "cpu8": 56.22,
+        "cpu9": 78.12,
+        "cpu10": 62.88,
+        "cpu11": 65.3,
+        "cpu12": 57.94,
+        "cpu13": 56.66,
+        "cpu14": 57.24,
+        "cpu15": 57.5,
+        "cpu16": 58.06,
+        "cpu17": 58.4,
+        "cpu18": 61.11,
+        "cpu19": 59.39
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 1,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 2528.14,
+      "decode_tok_s": 12.26,
+      "prefill": "128 tok in 8098.18 ms (15.81 tok/s)",
+      "wall_s": 10.651,
+      "process_time": {
+        "elapsed_s": 10.64,
+        "user_s": 10.5,
+        "system_s": 0.09,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665724
+      },
+      "host_loadavg_before": [
+        11.15,
+        9.8,
+        13.05
+      ],
+      "host_loadavg_after": [
+        10.73,
+        9.76,
+        13.0
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 10.94,
+        "cpu1": 8.63,
+        "cpu2": 9.13,
+        "cpu3": 22.4,
+        "cpu4": 23.86,
+        "cpu5": 8.51,
+        "cpu6": 10.28,
+        "cpu7": 11.69,
+        "cpu8": 16.92,
+        "cpu9": 57.04,
+        "cpu10": 11.08,
+        "cpu11": 16.91,
+        "cpu12": 92.9,
+        "cpu13": 26.68,
+        "cpu14": 17.29,
+        "cpu15": 24.13,
+        "cpu16": 34.2,
+        "cpu17": 38.69,
+        "cpu18": 58.92,
+        "cpu19": 38.01
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1362.26,
+      "decode_tok_s": 22.76,
+      "prefill": "128 tok in 3859.23 ms (33.17 tok/s)",
+      "wall_s": 5.237,
+      "process_time": {
+        "elapsed_s": 5.23,
+        "user_s": 5.18,
+        "system_s": 0.03,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665436
+      },
+      "host_loadavg_before": [
+        10.73,
+        9.76,
+        13.0
+      ],
+      "host_loadavg_after": [
+        11.82,
+        10.02,
+        13.05
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 17.65,
+        "cpu1": 14.26,
+        "cpu2": 32.83,
+        "cpu3": 36.09,
+        "cpu4": 17.77,
+        "cpu5": 46.86,
+        "cpu6": 16.1,
+        "cpu7": 33.21,
+        "cpu8": 19.32,
+        "cpu9": 58.94,
+        "cpu10": 9.85,
+        "cpu11": 84.38,
+        "cpu12": 7.33,
+        "cpu13": 5.59,
+        "cpu14": 5.72,
+        "cpu15": 5.55,
+        "cpu16": 8.33,
+        "cpu17": 8.57,
+        "cpu18": 17.83,
+        "cpu19": 9.87
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 8,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1740.1,
+      "decode_tok_s": 17.82,
+      "prefill": "128 tok in 2940.64 ms (43.53 tok/s)",
+      "wall_s": 4.713,
+      "process_time": {
+        "elapsed_s": 4.71,
+        "user_s": 25.41,
+        "system_s": 0.83,
+        "cpu_percent": "557%",
+        "max_rss_kb": 664292
+      },
+      "host_loadavg_before": [
+        11.82,
+        10.02,
+        13.05
+      ],
+      "host_loadavg_after": [
+        11.82,
+        10.02,
+        13.05
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 19.17,
+        "cpu1": 46.56,
+        "cpu2": 10.83,
+        "cpu3": 99.15,
+        "cpu4": 30.32,
+        "cpu5": 32.79,
+        "cpu6": 34.58,
+        "cpu7": 33.54,
+        "cpu8": 30.42,
+        "cpu9": 96.6,
+        "cpu10": 35.68,
+        "cpu11": 55.88,
+        "cpu12": 87.5,
+        "cpu13": 87.97,
+        "cpu14": 88.35,
+        "cpu15": 88.4,
+        "cpu16": 95.32,
+        "cpu17": 91.74,
+        "cpu18": 94.49,
+        "cpu19": 92.14
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 8,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1246.74,
+      "decode_tok_s": 24.86,
+      "prefill": "128 tok in 5495.47 ms (23.29 tok/s)",
+      "wall_s": 6.771,
+      "process_time": {
+        "elapsed_s": 6.76,
+        "user_s": 23.28,
+        "system_s": 0.78,
+        "cpu_percent": "355%",
+        "max_rss_kb": 664444
+      },
+      "host_loadavg_before": [
+        11.82,
+        10.02,
+        13.05
+      ],
+      "host_loadavg_after": [
+        12.9,
+        10.31,
+        13.11
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 32.7,
+        "cpu1": 73.61,
+        "cpu2": 48.1,
+        "cpu3": 76.51,
+        "cpu4": 51.82,
+        "cpu5": 88.82,
+        "cpu6": 49.85,
+        "cpu7": 68.53,
+        "cpu8": 62.63,
+        "cpu9": 89.54,
+        "cpu10": 58.04,
+        "cpu11": 57.87,
+        "cpu12": 91.61,
+        "cpu13": 97.04,
+        "cpu14": 94.26,
+        "cpu15": 94.55,
+        "cpu16": 92.22,
+        "cpu17": 93.52,
+        "cpu18": 94.26,
+        "cpu19": 93.53
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 1,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 3031.3,
+      "decode_tok_s": 10.23,
+      "prefill": "128 tok in 9893.58 ms (12.94 tok/s)",
+      "wall_s": 12.949,
+      "process_time": {
+        "elapsed_s": 12.94,
+        "user_s": 12.83,
+        "system_s": 0.07,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665764
+      },
+      "host_loadavg_before": [
+        12.9,
+        10.31,
+        13.11
+      ],
+      "host_loadavg_after": [
+        13.1,
+        10.44,
+        13.12
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 19.3,
+        "cpu1": 32.64,
+        "cpu2": 19.07,
+        "cpu3": 30.54,
+        "cpu4": 15.44,
+        "cpu5": 40.32,
+        "cpu6": 20.35,
+        "cpu7": 29.85,
+        "cpu8": 22.42,
+        "cpu9": 65.92,
+        "cpu10": 23.32,
+        "cpu11": 23.86,
+        "cpu12": 15.79,
+        "cpu13": 14.08,
+        "cpu14": 12.53,
+        "cpu15": 100.0,
+        "cpu16": 42.0,
+        "cpu17": 42.42,
+        "cpu18": 46.36,
+        "cpu19": 51.1
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1552.14,
+      "decode_tok_s": 19.97,
+      "prefill": "128 tok in 4757.97 ms (26.90 tok/s)",
+      "wall_s": 6.328,
+      "process_time": {
+        "elapsed_s": 6.32,
+        "user_s": 6.26,
+        "system_s": 0.04,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665764
+      },
+      "host_loadavg_before": [
+        13.1,
+        10.44,
+        13.12
+      ],
+      "host_loadavg_after": [
+        12.16,
+        10.32,
+        13.06
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 35.39,
+        "cpu1": 22.52,
+        "cpu2": 22.24,
+        "cpu3": 29.2,
+        "cpu4": 22.17,
+        "cpu5": 78.14,
+        "cpu6": 21.44,
+        "cpu7": 50.55,
+        "cpu8": 0.63,
+        "cpu9": 99.84,
+        "cpu10": 41.24,
+        "cpu11": 21.14,
+        "cpu12": 17.53,
+        "cpu13": 11.91,
+        "cpu14": 9.33,
+        "cpu15": 7.16,
+        "cpu16": 14.02,
+        "cpu17": 10.53,
+        "cpu18": 25.31,
+        "cpu19": 19.17
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 4,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1623.17,
+      "decode_tok_s": 19.1,
+      "prefill": "128 tok in 4636.62 ms (27.61 tok/s)",
+      "wall_s": 6.288,
+      "process_time": {
+        "elapsed_s": 6.28,
+        "user_s": 22.51,
+        "system_s": 0.46,
+        "cpu_percent": "365%",
+        "max_rss_kb": 664836
+      },
+      "host_loadavg_before": [
+        12.16,
+        10.32,
+        13.06
+      ],
+      "host_loadavg_after": [
+        11.91,
+        10.3,
+        13.03
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 18.71,
+        "cpu1": 35.33,
+        "cpu2": 16.64,
+        "cpu3": 32.71,
+        "cpu4": 15.18,
+        "cpu5": 53.8,
+        "cpu6": 21.72,
+        "cpu7": 56.38,
+        "cpu8": 13.78,
+        "cpu9": 61.09,
+        "cpu10": 13.01,
+        "cpu11": 74.57,
+        "cpu12": 79.27,
+        "cpu13": 75.91,
+        "cpu14": 75.79,
+        "cpu15": 80.6,
+        "cpu16": 71.86,
+        "cpu17": 70.09,
+        "cpu18": 68.18,
+        "cpu19": 79.43
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 1,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1697.24,
+      "decode_tok_s": 18.26,
+      "prefill": "128 tok in 5130.29 ms (24.95 tok/s)",
+      "wall_s": 6.849,
+      "process_time": {
+        "elapsed_s": 6.84,
+        "user_s": 6.75,
+        "system_s": 0.05,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665052
+      },
+      "host_loadavg_before": [
+        11.91,
+        10.3,
+        13.03
+      ],
+      "host_loadavg_after": [
+        12.32,
+        10.41,
+        13.06
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 29.3,
+        "cpu1": 33.82,
+        "cpu2": 16.96,
+        "cpu3": 67.63,
+        "cpu4": 38.74,
+        "cpu5": 21.68,
+        "cpu6": 42.88,
+        "cpu7": 34.4,
+        "cpu8": 23.78,
+        "cpu9": 58.49,
+        "cpu10": 30.54,
+        "cpu11": 62.54,
+        "cpu12": 21.32,
+        "cpu13": 19.46,
+        "cpu14": 18.0,
+        "cpu15": 15.13,
+        "cpu16": 19.92,
+        "cpu17": 18.04,
+        "cpu18": 30.0,
+        "cpu19": 23.88
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 8,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1097.88,
+      "decode_tok_s": 28.24,
+      "prefill": "128 tok in 2547.59 ms (50.24 tok/s)",
+      "wall_s": 3.685,
+      "process_time": {
+        "elapsed_s": 3.68,
+        "user_s": 27.34,
+        "system_s": 0.14,
+        "cpu_percent": "746%",
+        "max_rss_kb": 664708
+      },
+      "host_loadavg_before": [
+        12.32,
+        10.41,
+        13.06
+      ],
+      "host_loadavg_after": [
+        12.53,
+        10.49,
+        13.07
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 16.89,
+        "cpu1": 99.46,
+        "cpu2": 97.02,
+        "cpu3": 75.41,
+        "cpu4": 97.57,
+        "cpu5": 98.64,
+        "cpu6": 44.27,
+        "cpu7": 81.35,
+        "cpu8": 97.29,
+        "cpu9": 98.11,
+        "cpu10": 95.41,
+        "cpu11": 99.46,
+        "cpu12": 78.92,
+        "cpu13": 37.5,
+        "cpu14": 50.66,
+        "cpu15": 51.2,
+        "cpu16": 44.36,
+        "cpu17": 36.2,
+        "cpu18": 53.95,
+        "cpu19": 33.42
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 8,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1260.34,
+      "decode_tok_s": 24.6,
+      "prefill": "128 tok in 3820.90 ms (33.50 tok/s)",
+      "wall_s": 5.111,
+      "process_time": {
+        "elapsed_s": 5.1,
+        "user_s": 27.39,
+        "system_s": 0.75,
+        "cpu_percent": "551%",
+        "max_rss_kb": 662972
+      },
+      "host_loadavg_before": [
+        12.53,
+        10.49,
+        13.07
+      ],
+      "host_loadavg_after": [
+        15.05,
+        11.04,
+        13.23
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 58.51,
+        "cpu1": 72.21,
+        "cpu2": 57.73,
+        "cpu3": 77.1,
+        "cpu4": 61.91,
+        "cpu5": 72.41,
+        "cpu6": 57.81,
+        "cpu7": 78.75,
+        "cpu8": 61.25,
+        "cpu9": 72.8,
+        "cpu10": 53.12,
+        "cpu11": 85.32,
+        "cpu12": 75.2,
+        "cpu13": 79.37,
+        "cpu14": 80.78,
+        "cpu15": 82.81,
+        "cpu16": 81.21,
+        "cpu17": 86.86,
+        "cpu18": 89.43,
+        "cpu19": 98.63
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 4,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1422.99,
+      "decode_tok_s": 21.79,
+      "prefill": "128 tok in 5431.86 ms (23.56 tok/s)",
+      "wall_s": 6.887,
+      "process_time": {
+        "elapsed_s": 6.88,
+        "user_s": 13.79,
+        "system_s": 0.41,
+        "cpu_percent": "206%",
+        "max_rss_kb": 664580
+      },
+      "host_loadavg_before": [
+        15.05,
+        11.04,
+        13.23
+      ],
+      "host_loadavg_after": [
+        16.01,
+        11.31,
+        13.31
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 97.96,
+        "cpu1": 97.68,
+        "cpu2": 97.97,
+        "cpu3": 98.4,
+        "cpu4": 97.38,
+        "cpu5": 98.26,
+        "cpu6": 98.26,
+        "cpu7": 96.51,
+        "cpu8": 98.69,
+        "cpu9": 97.97,
+        "cpu10": 97.53,
+        "cpu11": 97.24,
+        "cpu12": 99.42,
+        "cpu13": 99.28,
+        "cpu14": 99.42,
+        "cpu15": 99.71,
+        "cpu16": 98.69,
+        "cpu17": 98.84,
+        "cpu18": 99.71,
+        "cpu19": 99.71
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 1,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1889.59,
+      "decode_tok_s": 16.41,
+      "prefill": "128 tok in 6316.43 ms (20.26 tok/s)",
+      "wall_s": 8.236,
+      "process_time": {
+        "elapsed_s": 8.23,
+        "user_s": 8.13,
+        "system_s": 0.06,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665764
+      },
+      "host_loadavg_before": [
+        16.01,
+        11.31,
+        13.31
+      ],
+      "host_loadavg_after": [
+        17.93,
+        11.88,
+        13.47
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 92.12,
+        "cpu1": 97.45,
+        "cpu2": 95.51,
+        "cpu3": 93.7,
+        "cpu4": 95.87,
+        "cpu5": 97.69,
+        "cpu6": 97.21,
+        "cpu7": 98.67,
+        "cpu8": 93.95,
+        "cpu9": 95.64,
+        "cpu10": 97.82,
+        "cpu11": 100.0,
+        "cpu12": 98.79,
+        "cpu13": 99.64,
+        "cpu14": 99.51,
+        "cpu15": 98.91,
+        "cpu16": 99.39,
+        "cpu17": 99.51,
+        "cpu18": 99.51,
+        "cpu19": 99.64
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "E-cores",
+      "affinity": "12-19",
+      "threads": 4,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1734.36,
+      "decode_tok_s": 17.87,
+      "prefill": "128 tok in 6766.95 ms (18.92 tok/s)",
+      "wall_s": 8.535,
+      "process_time": {
+        "elapsed_s": 8.53,
+        "user_s": 23.22,
+        "system_s": 0.76,
+        "cpu_percent": "281%",
+        "max_rss_kb": 664644
+      },
+      "host_loadavg_before": [
+        17.93,
+        11.88,
+        13.47
+      ],
+      "host_loadavg_after": [
+        17.99,
+        12.09,
+        13.52
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 48.79,
+        "cpu1": 74.57,
+        "cpu2": 52.67,
+        "cpu3": 76.47,
+        "cpu4": 48.13,
+        "cpu5": 82.6,
+        "cpu6": 52.73,
+        "cpu7": 76.84,
+        "cpu8": 53.13,
+        "cpu9": 71.54,
+        "cpu10": 54.25,
+        "cpu11": 66.4,
+        "cpu12": 76.16,
+        "cpu13": 79.45,
+        "cpu14": 82.99,
+        "cpu15": 81.57,
+        "cpu16": 82.2,
+        "cpu17": 85.53,
+        "cpu18": 92.67,
+        "cpu19": 99.77
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 8,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 927.57,
+      "decode_tok_s": 33.42,
+      "prefill": "128 tok in 3465.75 ms (36.93 tok/s)",
+      "wall_s": 4.415,
+      "process_time": {
+        "elapsed_s": 4.41,
+        "user_s": 28.52,
+        "system_s": 0.28,
+        "cpu_percent": "652%",
+        "max_rss_kb": 664420
+      },
+      "host_loadavg_before": [
+        17.99,
+        12.09,
+        13.52
+      ],
+      "host_loadavg_after": [
+        17.99,
+        12.19,
+        13.55
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 80.22,
+        "cpu1": 91.2,
+        "cpu2": 83.52,
+        "cpu3": 96.61,
+        "cpu4": 78.43,
+        "cpu5": 93.89,
+        "cpu6": 78.38,
+        "cpu7": 92.31,
+        "cpu8": 70.98,
+        "cpu9": 98.64,
+        "cpu10": 80.18,
+        "cpu11": 90.56,
+        "cpu12": 40.13,
+        "cpu13": 40.13,
+        "cpu14": 41.76,
+        "cpu15": 42.16,
+        "cpu16": 52.84,
+        "cpu17": 60.35,
+        "cpu18": 53.42,
+        "cpu19": 61.18
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 8,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1193.88,
+      "decode_tok_s": 25.97,
+      "prefill": "128 tok in 3549.54 ms (36.06 tok/s)",
+      "wall_s": 4.769,
+      "process_time": {
+        "elapsed_s": 4.76,
+        "user_s": 30.69,
+        "system_s": 0.7,
+        "cpu_percent": "658%",
+        "max_rss_kb": 663356
+      },
+      "host_loadavg_before": [
+        17.99,
+        12.19,
+        13.55
+      ],
+      "host_loadavg_after": [
+        18.55,
+        12.41,
+        13.61
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 30.35,
+        "cpu1": 75.1,
+        "cpu2": 25.71,
+        "cpu3": 89.4,
+        "cpu4": 35.29,
+        "cpu5": 66.12,
+        "cpu6": 35.63,
+        "cpu7": 64.8,
+        "cpu8": 26.87,
+        "cpu9": 74.17,
+        "cpu10": 16.7,
+        "cpu11": 95.16,
+        "cpu12": 69.63,
+        "cpu13": 76.54,
+        "cpu14": 74.33,
+        "cpu15": 78.05,
+        "cpu16": 74.95,
+        "cpu17": 76.13,
+        "cpu18": 81.54,
+        "cpu19": 78.05
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 4,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 958.93,
+      "decode_tok_s": 32.33,
+      "prefill": "128 tok in 3260.98 ms (39.25 tok/s)",
+      "wall_s": 4.243,
+      "process_time": {
+        "elapsed_s": 4.24,
+        "user_s": 16.78,
+        "system_s": 0.07,
+        "cpu_percent": "397%",
+        "max_rss_kb": 664828
+      },
+      "host_loadavg_before": [
+        18.55,
+        12.41,
+        13.61
+      ],
+      "host_loadavg_after": [
+        18.55,
+        12.41,
+        13.61
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 34.43,
+        "cpu1": 70.05,
+        "cpu2": 55.27,
+        "cpu3": 33.1,
+        "cpu4": 11.81,
+        "cpu5": 79.63,
+        "cpu6": 5.84,
+        "cpu7": 97.88,
+        "cpu8": 68.07,
+        "cpu9": 99.29,
+        "cpu10": 17.36,
+        "cpu11": 100.0,
+        "cpu12": 16.06,
+        "cpu13": 21.72,
+        "cpu14": 19.2,
+        "cpu15": 16.96,
+        "cpu16": 16.48,
+        "cpu17": 25.61,
+        "cpu18": 24.49,
+        "cpu19": 23.37
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 4,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 961.55,
+      "decode_tok_s": 32.24,
+      "prefill": "128 tok in 2804.37 ms (45.64 tok/s)",
+      "wall_s": 3.786,
+      "process_time": {
+        "elapsed_s": 3.78,
+        "user_s": 14.97,
+        "system_s": 0.07,
+        "cpu_percent": "397%",
+        "max_rss_kb": 664860
+      },
+      "host_loadavg_before": [
+        18.55,
+        12.41,
+        13.61
+      ],
+      "host_loadavg_after": [
+        17.87,
+        12.37,
+        13.59
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 14.11,
+        "cpu1": 92.63,
+        "cpu2": 4.53,
+        "cpu3": 100.0,
+        "cpu4": 7.0,
+        "cpu5": 89.5,
+        "cpu6": 45.5,
+        "cpu7": 55.67,
+        "cpu8": 51.17,
+        "cpu9": 49.36,
+        "cpu10": 15.92,
+        "cpu11": 82.25,
+        "cpu12": 30.26,
+        "cpu13": 26.67,
+        "cpu14": 35.55,
+        "cpu15": 32.32,
+        "cpu16": 31.06,
+        "cpu17": 30.08,
+        "cpu18": 38.14,
+        "cpu19": 66.75
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "mixed",
+      "affinity": "0-11,12-19",
+      "threads": 8,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1144.94,
+      "decode_tok_s": 27.08,
+      "prefill": "128 tok in 2902.84 ms (44.09 tok/s)",
+      "wall_s": 4.065,
+      "process_time": {
+        "elapsed_s": 4.06,
+        "user_s": 28.26,
+        "system_s": 0.43,
+        "cpu_percent": "706%",
+        "max_rss_kb": 664068
+      },
+      "host_loadavg_before": [
+        17.87,
+        12.37,
+        13.59
+      ],
+      "host_loadavg_after": [
+        17.4,
+        12.36,
+        13.58
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 24.52,
+        "cpu1": 68.6,
+        "cpu2": 17.52,
+        "cpu3": 85.61,
+        "cpu4": 20.47,
+        "cpu5": 80.44,
+        "cpu6": 18.65,
+        "cpu7": 80.0,
+        "cpu8": 30.91,
+        "cpu9": 61.84,
+        "cpu10": 13.82,
+        "cpu11": 90.71,
+        "cpu12": 57.91,
+        "cpu13": 61.99,
+        "cpu14": 62.17,
+        "cpu15": 74.58,
+        "cpu16": 77.67,
+        "cpu17": 80.34,
+        "cpu18": 81.8,
+        "cpu19": 80.24
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    }
+  ]
+}

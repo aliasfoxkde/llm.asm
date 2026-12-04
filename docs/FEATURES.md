@@ -23,7 +23,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | KV snapshots | Supported for documented CPU/GPU configurations | GPU guide |
 | General CPU Q4_0 / Q4_K | Planned | P1; reference and quality validation required |
 | General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
-| Intel i5-13600K runtime tuning | Planned | AVX2 and P/E-core validation |
+| Intel i5-13600K runtime tuning | Baseline measured; tuning pending | P1.4 recorded fixed-token P/E/mixed affinity at 1/4/8 threads; shared-host contention prevents choosing a default |
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |
 | Xeon X5675 CPU inference | Blocked; current engine unsupported | X5675 has SSE4.2 but no AVX; current engine requires AVX2 + FMA3 + F16C. A safe fallback is not implemented. |
 | RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
