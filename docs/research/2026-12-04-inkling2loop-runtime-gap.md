@@ -2,14 +2,14 @@
 
 - **Date:** 2026-12-04
 - **Status:** source-backed design contract; no `llm.asm` model implementation started
-- **Task IDs:** P0.11b complete; P0.11c is the next prerequisite
+- **Task IDs:** P0.11b, P0.11c and P0.13a complete; CPU-only state mapping is the next implementation slice
 - **Question:** What does the pinned Inkling2Loop reference runtime actually do, and what must be proven before this Qwen3-focused fork can claim Inkling CPU support?
 
 ## Summary
 
 The T5500 reference runs establish that upstream llama.cpp v1.1.0 can load the pinned Inkling IQ3_S base and apply the pinned GGUF Pi LoRA on X5675 CPU. This fork still has no Inkling2Loop runtime. Its current model path expects a direct layer loop, fixed dense Qwen3-style attention/MLP tensors, and `.asmbin` Q8/Q4/F32 payloads. Inkling2Loop adds a 3-pass shared core with cross-pass message controllers, pass-specific KV and convolution state, custom relative/sink attention, and sigmoid top-8 MoE. These are model semantics, not kernel tuning parameters.
 
-The next safe task is to preserve deterministic reference inputs and logits from the pinned upstream build. Only after that evidence exists should an architecture-specific CPU design be scoped. RTX and V100 work remains gated by P0.10 and P0.7.
+The pinned upstream build now has deterministic base/adapter token and top-k logits fixtures, and the official IQ3_S tensor metadata is independently cross-checked. The next safe task is a pure CPU reference for physical-layer to per-pass state-slot mapping. RTX and V100 work remains gated by P0.10 and P0.7.
 
 ## Pinned facts
 
@@ -47,6 +47,8 @@ The implementation facts below are from upstream llama.cpp **commit `17152752261
 - Keep P0.7/P0.10 gates closed; the first feature lane is CPU-only and must pass on X5675 without AVX instructions before any accelerator work.
 - Keep quality, base-vs-adapter behavior, and quantization acceptance separate. A successful load or a short generated fragment is not model-quality evidence.
 
+The deterministic base and adapter fixtures are preserved in the [P0.11c report](../history/2026-12-04-p0-11c-inkling-reference-fixtures.md). The official IQ3_S metadata cross-check is recorded in [P0.13a](../history/2026-12-04-p0-13a-inkling-iq3s-metadata.md).
+
 ## Next task
 
-**P0.11c — capture deterministic upstream Inkling reference token/logit fixtures for the pinned IQ3_S base and Pi adapter.** Use a bounded CPU-only run, record model/adapter/tokenizer provenance and exact token IDs, and preserve final logits or a documented top-k logit fixture. This does not authorize a kernel rewrite or GPU work.
+**P1.17 — implement a CPU-only Inkling loop state-slot reference model.** Encode prelude/core/suffix visits and the separation between shared physical weights and pass-isolated attention/recurrent state. Validate the pinned 24-layer, `[6,18)`, three-pass configuration with deterministic tests; do not change assembly kernels or run GPU work.

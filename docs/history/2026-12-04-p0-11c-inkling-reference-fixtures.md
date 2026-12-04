@@ -4,7 +4,7 @@
 - **Task IDs:** P0.11c complete for upstream base and Pi-adapter fixtures; P0.11 remains blocked for `llm.asm` runtime and full target/GPU coverage
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `bdfb8a3`; fixture source was uncommitted during reference runs and is pinned by SHA-256 in the manifest
-- **End commit:** pending
+- **End commit:** `f6cea48` (fixtures, manifest, dumper and P0.11c task state)
 - **Skills:** repository `hardware-inventory`, `benchmarking`, `task-execution`, and `docs-maintenance`
 - **Tools:** SSH/SCP to T5500, GNU C++ 13.3, pinned llama.cpp C API, `/usr/bin/time`, `sha256sum`, `cmp`, `nvidia-smi`
 - **Scope:** preserve a deterministic CPU-only top-k logits oracle for the pinned IQ3_S base and Pi-LoRA adapter before any Inkling runtime implementation.
@@ -35,4 +35,4 @@ The fixture is a parity oracle, not quality evidence. It does not validate the `
 
 P0.7 remains blocked by unverified V100 SXM2 carrier/power/cooling integration and occupied V100 memory. P0.10/P2.3 remain blocked by RTX occupancy. P0.11 remains open because `llm.asm` has no Inkling2Loop path and full supported-target regression has not been established.
 
-**Next atomic task:** P0.13a — cross-check the official pinned IQ3_S GGUF tensor metadata with a generic GGUF reader. The existing 724-tensor cross-check is for the separate IQ3_XS artifact; the installed Python reader cannot parse IQ3_S type ID 42.
+**Next atomic task:** define the first bounded CPU-only Inkling2Loop implementation slice against these fixtures. Keep accelerator work behind the P0.7/P0.10 safety gates.

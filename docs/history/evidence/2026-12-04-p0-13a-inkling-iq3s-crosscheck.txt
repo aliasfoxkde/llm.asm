@@ -1,0 +1,26 @@
+P0.13a official pinned Inkling IQ3_S metadata-only tensor cross-check
+Date: 2026-12-04 UTC
+Host: Dell Precision T5500, Intel Xeon X5675; no GPU APIs or inference runtime used
+
+Model: ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF revision f0da1097633dd7c2f5733e4077cff861be122245
+File: Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf, 11,425,259,648 bytes
+SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb (matched pinned model manifest)
+
+Pinned reference source: ggml-org/llama.cpp v1.1.0, commit 171527522610996f5f0acf12334e185156ca8f44
+Reference generic reader: gguf_init_from_file(no_alloc=true), via gguf_c_api_dump.cpp
+Independent parser: scripts/gguf_raw_metadata_inventory.py, streaming GGUF metadata/header only; reads type IDs as raw integers and does not import Python gguf quantization enums.
+Comparison: scripts/check_gguf_crosscheck.py
+Build command: g++ -O2 -std=c++17 -I/home/mkinney/LLM/reference/llama.cpp-v1.1.0/ggml/include /tmp/gguf_c_api_dump.cpp /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libggml-base.so -Wl,-rpath,/home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin -o /tmp/gguf_c_api_dump_iq3s
+Reader command: python3 /tmp/gguf_raw_metadata_inventory.py MODEL.gguf /tmp/inkling-iq3s-raw-inventory.json
+Compare command: python3 /tmp/check_gguf_crosscheck.py /tmp/inkling-iq3s-raw-inventory.json /tmp/gguf_c_api_iq3s.tsv
+
+Result: PASS. GGUF v3, alignment 32, data offset 11,977,856, architecture inkling2_loop, 704 tensors. Python/raw parser and C API match every tensor name, ggml dimension tuple, raw type ID, absolute offset and exact byte size. Raw type IDs present: 0, 8, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 30 and 42. The type 42 entry is Q2_0 in this pinned ggml.h; the prior Python gguf 0.19.0 enum rejected this ID.
+
+Validation: the independent raw parser produced byte-identical JSON on a second run; the full comparison command exited 0. An initial parser attempt reversed the GGUF ggml dimension order and rejected output.weight as misaligned; it was corrected to preserve ne[0]-first order, after which all 704 tensors matched. No tensor payloads were loaded into the parser, no model inference was run, and no GPU use occurred.
+
+Evidence hashes:
+  raw-parser script SHA-256: 6025b565197d366e95c436e542ceffc1133a7b0a928142867079f6708d98e0d2
+  raw inventory JSON SHA-256: 5111c9a615b34c2ad8d91490d63fb97c952ea56e4f0a39c8645b71a29da55dea
+  C API TSV SHA-256: eaa3dda6637cb54a8d5c6b9c8e4fa7f0004e3fc451432f2ff44d4e4ba375fac4
+  C API dumper binary SHA-256: 739ddba7ec389c8fcb21ab87c71dd9fa2ab7833bc5d2ac4c970650fd978e59c3
+  C API dumper source SHA-256: 5f214242f56191c9b00da713f10d5e577d55e020830ff4d0340c85659975fc10
