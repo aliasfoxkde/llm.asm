@@ -4,7 +4,7 @@
 - **Task ID:** P1.6 (in progress; not complete)
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `a924517`
-- **End commit:** `6067813`
+- **End commit:** `6ceda3d`
 - **Agent/runtime:** Codex; exact model/runtime version unknown
 - **Skills used:** repository `task-execution`, `hardware-inventory`, and `docs-maintenance`
 - **Tools:** `ssh`, `scp`, Fedora `make`/NASM/`ld`, Python test scripts, `taskset`, `objdump`, `rg`, `sha256sum`, shell
