@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1–P1.11 complete; Q4_0 per-tensor model integration, quality and benchmarking remain open)
+**Phase status:** complete (P1.1–P1.16 are complete or explicitly deferred; Inkling model validation and GPU runtime remain tracked as P0/P2 blockers)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 

@@ -26,6 +26,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P0 topology and tensor cross-check follow-up, 2026-12-04](2026-12-04-p0-followup.md)
 - [P2.1 PTX capability inventory, 2026-12-04](2026-12-04-p2-1-ptx-capability-inventory.md)
 - [P2.2 GPU discovery diagnostics, 2026-12-04](2026-12-04-p2-2-gpu-discovery.md)
+- [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [P0.11 Qwen3 CPU baseline follow-up, 2026-12-04](2026-12-04-p0-11-qwen3-cpu-baseline.md)
 - [P1.1 safe CPU ISA audit, 2026-12-04](2026-12-04-p1-1-safe-isa-audit.md)
 - [P1.2 CPU feature discovery, 2026-12-04](2026-12-04-p1-2-cpu-feature-discovery.md)

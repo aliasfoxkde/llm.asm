@@ -1,6 +1,6 @@
 {
   "host": "t5500",
-  "observed_at": "2026-12-04T21:20:49+00:00",
+  "observed_at": "2026-12-04T21:24:26+00:00",
   "collection": "read-only; nvidia-smi, lspci, and PCI sysfs only; no CUDA context, module load, or kernel launch",
   "lock": "exclusive ~/LLM/.gpu.lock held during collection",
   "devices": [
@@ -58,7 +58,7 @@
       "driver_version": "580.196.07",
       "memory_total": "16384 MiB",
       "memory_used": "0 MiB",
-      "temperature_c": "42",
+      "temperature_c": "41",
       "utilization": "0 %",
       "power_draw": "25.94 W",
       "power_limit": "150.00 W",

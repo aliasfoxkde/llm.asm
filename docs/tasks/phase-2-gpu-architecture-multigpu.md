@@ -10,8 +10,8 @@
   **Evidence:** [kernel capability matrix](../knowledge/gpu-kernel-capability.md), [deterministic PTX scan](../history/evidence/2026-12-04-p2-1-ptx-capability-scan.json), [scanner](../../scripts/scan_ptx_capabilities.py).
 - [x] **P2.2 — Improve GPU discovery diagnostics.** `scripts/gpu_inventory.py` acquires the repository GPU lock and records identity, CC, PCI IDs, memory, driver, PCIe link from PCI sysfs and `nvidia-smi`, BAR1, the static PTX-compatible candidate, and explicitly reports that no backend was selected because diagnostics never initializes CUDA. Deterministic tests cover parsing and the CC gate.
   **Evidence:** [Fedora report](../history/evidence/2026-12-04-fedora-p2-2-gpu-inventory.json), [T5500 report](../history/evidence/2026-12-04-t5500-p2-2-gpu-inventory.json), [collector](../../scripts/gpu_inventory.py), [tests](../../scripts/test_gpu_inventory.py), [work record](../history/2026-12-04-p2-2-gpu-discovery.md).
-- [ ] **P2.3 — Reproduce RTX Q8/ternary baselines — blocked.** The RTX was at 100% utilization with 15,229/16,311 MiB in use in the latest passive sample, and no safe idle window is available.
-  **Unblock:** wait for an idle RTX and use the repository GPU lock. **Evidence:** [latest P2.2 inventory](../history/evidence/2026-12-04-fedora-p2-2-gpu-inventory.json).
+- [ ] **P2.3 — Reproduce RTX Q8/ternary baselines — blocked.** The 2026-12-04 15:24:43 CDT nonblocking lock-held sample found 99% utilization and 15,109/16,311 MiB in use. The repository lock was available, but the GPU was not idle.
+  **Unblock:** wait for an idle RTX and use the repository GPU lock. **Evidence:** [latest P2.2 inventory](../history/evidence/2026-12-04-fedora-p2-2-gpu-inventory.json), [nonblocking gate check](../history/evidence/2026-12-04-fedora-p2-3-gate-check.txt).
 - [ ] **P2.4 — Profile RTX kernel bottlenecks — blocked.** Profiling requires a valid P2.3 baseline and an idle, locked RTX window.
   **Unblock:** complete P2.3 first.
 - [ ] **P2.5 — Prototype GPU Q4 kernel independently — blocked.** The standalone microkernel requires actual CC12.0 parity and timing validation; no safe RTX window is available.
