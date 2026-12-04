@@ -139,6 +139,9 @@
 - [x] **P1.32 — Repack one real Q8_0 tensor and validate its conversion manifest.** The same verified `blk.2.attn_v.weight` payload was repacked to split-row layout; all 2,359,296 source/target decoded F32 values matched bitwise. Result evidence contains only hashes/metadata and keeps runtime identity unassigned and `runtime_loadable=false`.
   **Evidence:** [P1.32 report](../history/2026-12-04-p1-32-real-q8-repack.md), [repack result](../history/evidence/2026-12-04-p1-32-real-q8-repack.json), [verifier](../../scripts/verify_gguf_q8_repack.py), [manifest contract](../../scripts/tensor_conversion_manifest.py).
   **Next atomic work:** P1.33 — independently verify target row organization through production Q8 matmul using one bounded real tensor row and deterministic activation; do not load a full model or run GPU work.
+- [x] **P1.33 — Run one actual repacked Q8_0 row through production matmul.** Row 0 of real `blk.2.attn_v.weight` passed the AVX2 assembly Q8 kernel against deterministic Q8xQ8 reference math: max absolute error `2.9802322387695312e-08` (<`1e-5`). The harness uses only a bounded row and records hashes/metadata.
+  **Evidence:** [P1.33 report](../history/2026-12-04-p1-33-real-q8-matmul.md), [row result](../history/evidence/2026-12-04-p1-33-real-q8-matmul.json), [verifier](../../scripts/verify_actual_q8_row_matmul.py), [C harness](../../scripts/reference/q8_matmul_row_harness.c).
+  **Next atomic work:** P1.34 — compare all 11 actual Q8_0 tensor payloads against the compiled C decoder oracle; metadata/hashes only, no inference/GPU.
 
 ## References
 
