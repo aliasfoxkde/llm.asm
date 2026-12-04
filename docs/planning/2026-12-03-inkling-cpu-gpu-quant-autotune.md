@@ -149,6 +149,8 @@ Keep the existing Linux CPU and PTX GPU backends distinct behind a small executi
 | P1.14 | Benchmark CPU quantization formats | Raw and summarized Q8/Q4 results cover both systems without extrapolation |
 | P1.15 | Evaluate additional Q4_K/Q5_K/Q6_K formats | Proceed/defer decision follows measured quality, speed and memory value |
 | P1.16 | Document tested CPU support boundaries | ISA/build/model scope is explicit for both CPU tiers; Q8 regression remains intact |
+| P1.17 | Build a pure CPU Inkling2Loop layer-visit/state-slot reference | Pinned 24-layer, three-pass fixture maps 48 visits to 48 independent state slots while sharing core weights; malformed/varying loops reject |
+| P1.18 | Add a pure CPU reference for pass restarts, previous-pass messages and controller gates | Fixed synthetic vectors match source equations; malformed dimensions fail closed; no assembly/GPU execution |
 
 Atomic task status and evidence live in the canonical [P1 checklist](../tasks/phase-1-cpu-dispatch-quantization.md); this table is the phase-level plan.
 

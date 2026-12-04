@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** complete (P1.1–P1.16 are complete or explicitly deferred; Inkling model validation and GPU runtime remain tracked as P0/P2 blockers)
+**Phase status:** in progress (P1.1–P1.16 are complete or explicitly deferred; P1.17 opens a bounded CPU-only Inkling state-mapping reference task; project model runtime and GPU work remain gated)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -94,6 +94,10 @@
   **Evidence:** P1.13 Qwen3 quality screen and P1.14 paired CPU benchmark.
 - [x] **P1.16 — Document CPU support boundaries.** User-facing support matrix and Qwen inference guide state optimized AVX2/FMA/F16C requirements, experimental no-AVX SAFE_CPU scope, exact Qwen3 Q4 candidate evidence, all-Q4 quality failure, mixed-candidate throughput uncertainty and the unvalidated Inkling/adapter gap. Existing v1/v2 Q8 regression remains covered.
   **Evidence:** [feature matrix](../FEATURES.md), [Qwen inference guide](../../01-qwen3-inference/README.md), P1.12e/P1.13/P1.14 records.
+- [x] **P1.17 — Add a CPU-only Inkling2Loop state-slot reference model.** A pure reference maps physical layer visits through the one-time prelude, three shared-weight core passes and one-time suffix. The pinned model produces 48 visits and 48 independent KV/recurrent state slots while core passes share physical weight IDs. Invalid ranges, varying loops and invalid pass use reject. This is an indexing oracle only; it does not load GGUF tensors or implement inference.
+  **Evidence:** [P1.17 report](../history/2026-12-04-p1-17-inkling-loop-state-reference.md), [reference](../../scripts/inkling_loop_reference.py), [deterministic tests](../../scripts/test_inkling_loop_reference.py).
+- [ ] **P1.18 — Add a CPU-only Inkling cross-pass/controller semantics reference.** Model the source-defined pass restart from prelude output, previous-pass message bank selection and rank-gate equation in a deterministic mathematical reference. Verify fixed synthetic vectors and reject malformed dimensions before later considering assembly integration.
+  **Unblock:** encode equations from the pinned `inkling2-loop.cpp`/`inkling2.cpp`; use fixed seeded matrices/vectors, tolerance checks and explicit state ownership. Do not consume model tensor payloads, alter assembly kernels or run GPU work in this task.
 
 ## References
 
