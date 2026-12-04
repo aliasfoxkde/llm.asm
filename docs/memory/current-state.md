@@ -56,12 +56,12 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - [Task index](../TASKS.md), [feature matrix](../FEATURES.md), [agent instructions](../instructions/AGENT.md), [handoff template](../instructions/handoff-template.md) and [AI workflow](../instructions/AI-WORKFLOW.md) are canonical.
 - Four repository skills are authored under [.agents/skills](../../.agents/skills/README.md); Codex CLI 0.149.0 exposed them and three applicable skills were read and used. Root `AGENTS.md` was explicitly read because auto-injection was not shown in the client diagnostic; see DOC.6–DOC.7 and the [P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md).
 - Actual target tool availability is recorded in the [tools inventory](../tools/inventory.md) and P0 host manifests (DOC.8–DOC.9).
-- DOC.1–DOC.12 and P1.1–P1.16 are complete or explicitly deferred. P0.8 and P0.13 are now complete; P0 remains accepted with physical V100 safety, RTX runtime, Inkling runtime and target-coverage blockers. P2.1 source inventory is complete: the normal GPU module requires CC8.0, so the T5500 CC7.0 V100 needs a distinct path. P2.2 device diagnostics is next; GPU load tests remain gated. P3–P5 remain gated; P6 is future/stretch.
+- DOC.1–DOC.12 and P1.1–P1.16 are complete or explicitly deferred. P0.8 and P0.13 are now complete; P0 remains accepted with physical V100 safety, RTX runtime, Inkling runtime and target-coverage blockers. P2.1 source inventory is complete: the normal GPU module requires CC8.0, so the T5500 CC7.0 V100 needs a distinct path. P2.2 lock-protected, read-only inventory diagnostics and reports are complete; GPU load tests remain gated. P3–P5 remain gated; P6 is future/stretch.
 
 ## Immediate next actions
 
-1. Implement and validate P2.2 read-only GPU discovery diagnostics; do not load kernels while P0.7/P0.10 gates are closed.
-2. Resolve P0.7 with verified carrier, auxiliary power, PSU/cabling, cooling and chassis documentation; resolve P0.10 only during an idle RTX window under the repository GPU lock.
+1. Wait for an idle RTX window to begin P2.3 under the repository GPU lock; do not load kernels while P0.10 remains closed.
+2. Resolve P0.7 with verified carrier, auxiliary power, PSU/cabling, cooling and chassis documentation before any V100 load test.
 3. Obtain a runnable Inkling-compatible base/adapter artifact and runtime path before claiming Inkling model support or closing P0.11.
 4. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
 5. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.

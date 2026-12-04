@@ -4,7 +4,7 @@
 - **Task IDs:** P2.1 complete; P2.2 next; P2.3–P2.13 blocked or gated as listed in the Phase 2 checklist
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `17d1641`
-- **End commit:** pending
+- **End commit:** `9b59c0e`
 - **Agent/runtime:** Codex; exact runtime build unknown
 - **Skills:** `.agents/skills/task-execution/SKILL.md`, `.agents/skills/docs-maintenance/SKILL.md`, `.agents/skills/hardware-inventory/SKILL.md`; read and applied. No benchmark was run.
 - **Tools:** `rg`, `sed`, Python 3 static PTX scanner, Git; official NVIDIA PTX ISA, CUDA 12.0 release notes, CUDA Driver API and CUDA Programming Guide references.
@@ -37,4 +37,4 @@ No CUDA context, PTX module JIT, kernel launch, profiler, or performance test wa
 
 ## Next atomic task
 
-P2.2 — implement and validate read-only GPU discovery diagnostics with a machine-readable device report. Keep load tests gated by P0.7 and P0.10.
+P2.2 — complete. Next is P2.3, blocked until the RTX is idle and available under the repository GPU lock. Keep V100 load tests gated by P0.7 and a separate CC7.0 path.
