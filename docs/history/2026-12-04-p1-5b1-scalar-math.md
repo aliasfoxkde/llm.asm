@@ -4,7 +4,7 @@
 - **Task IDs:** P1.5b1 (partial progress within P1.5b and P1.5)
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `babaa01368a88ab4a9d05f186d7f98cd2588ae07`
-- **End commit:** pending at record creation
+- **End commit:** `67ad1483ecda4e7999f34c5f0975d7a54e4bccfc`
 - **Agent/runtime:** Codex; execution host `SWARMONE`, Debian 13 x86_64, AMD Ryzen 7 5700U
 - **Skills:** `task-execution`, `hardware-inventory`, `benchmarking`, `docs-maintenance`; repository skill instructions are under `.agents/skills/`.
 - **Tools:** NASM; GNU C compiler; GNU `objdump`; Python 3; `make test-safe-math`.
