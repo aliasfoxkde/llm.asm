@@ -4,7 +4,7 @@
 - **Task IDs:** P1.18 complete; model tensor binding and inference remain unimplemented
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `87ba509`
-- **End commit:** pending
+- **End commit:** `fa870da` (cross-pass/controller reference, tests and P1.18 task state)
 - **Skills:** repository `task-execution` and `docs-maintenance`
 - **Tools:** pinned-source SSH reads, Python 3.13 `unittest`, `py_compile`, shell, Git
 - **Scope:** encode upstream cross-pass message-bank, depth-attention and low-rank controller math using synthetic vectors only.
