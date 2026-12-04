@@ -1,0 +1,76 @@
+{
+  "run_id": "2026-12-04-t5500-inkling-pi-adapter-upstream-reference",
+  "observation_date": "2026-12-04",
+  "project": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "fc69876",
+    "scope": "external llama.cpp reference adapter load; no llm.asm adapter support claim"
+  },
+  "runtime": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "binary": "llama-completion",
+    "binary_sha256": "e7de099383b44da6af3a270317e98a89efa3f3ff137341f7941c3793dcdf516d",
+    "backend": "CPU; binary built without CUDA or Vulkan",
+    "cpu_build": "SSE4.2 enabled; AVX/AVX2/FMA/F16C disabled"
+  },
+  "host": {
+    "name": "Dell Precision T5500",
+    "cpu": "Intel Xeon X5675",
+    "max_rss_kib": 11419256,
+    "wall_seconds": 119.82,
+    "swap_used": "0 B",
+    "v100_memory_before_mib": [14893, 14855],
+    "v100_memory_after_mib": [14893, 14855],
+    "v100_utilization_before_after": "0%",
+    "note": "V100 memory was occupied by existing llama-server processes; this CPU run did not use or modify them"
+  },
+  "base_model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+  },
+  "adapter": {
+    "repository": "harness-hub/Inkling-2-Mini-pi-adapted-GGUF",
+    "revision": "610e917bb610be98cbfd0873ad1f28c56775cea5",
+    "file": "Inkling-2-Mini-pi-adapted-lora-F16.gguf",
+    "bytes": 26752000,
+    "sha256": "cb4e8974357f1014b161a57533e6aca626fcc55a0f4300ef61c08d671bbb78dc",
+    "configured_scale": 1.0,
+    "base_lineage_note": "adapter identifies the original Inkling-2-Mini base; run applies it to the IQ3_S GGUF conversion, not the original full-precision checkpoint"
+  },
+  "command_parameters": {
+    "prompt": "What is 1 + 1?",
+    "chat_template": "GGUF template through --jinja",
+    "temperature": 0,
+    "predict_limit": 4,
+    "context": 512,
+    "batch": 16,
+    "threads": 1,
+    "gpu_layers": 0,
+    "single_turn": true
+  },
+  "result": {
+    "exit_code": 0,
+    "base_and_adapter_load": "completed; verbose confirmation reports 192 LoRA tensors loaded",
+    "prompt_eval": {"tokens": 23, "tok_s": 0.24},
+    "decode": {"tokens": 3, "tok_s": 0.23},
+    "visible_completion": "The user",
+    "quality": "not evaluated; output is too short to establish correctness or adapter utility",
+    "template_note": "default template parser failed on attempt 1; --jinja on attempt 2 completed",
+    "default_template_failure_max_rss_kib": 44683452,
+    "warnings": ["special_eos_id is not in special_eog_ids", "CPU-only build reports no usable GPU and ignores --gpu-layers"]
+  },
+  "evidence": {
+    "successful_output": "2026-12-04-t5500-inkling-adapter-completion.txt",
+    "explicit_adapter_load_proof": "2026-12-04-t5500-inkling-pi-adapter-loader-proof.txt",
+    "resources": "2026-12-04-t5500-inkling-adapter-completion-time.txt",
+    "status_and_gpu_telemetry": "2026-12-04-t5500-inkling-adapter-completion-status.txt",
+    "failed_default_template_attempt": "2026-12-04-t5500-inkling-adapter-attempt1.txt",
+    "failed_attempt_resources": "2026-12-04-t5500-inkling-adapter-attempt1-time.txt",
+    "adapter_hash": "2026-12-04-t5500-inkling-pi-adapter.sha256",
+    "completion_build": "2026-12-04-t5500-inkling-completion-build.txt"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "run_id": "2026-12-04-t5500-inkling-upstream-cpu-reference",
+  "observation_date": "2026-12-04",
+  "project": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "fc69876",
+    "scope": "upstream reference runtime only; does not establish llm.asm Inkling support"
+  },
+  "reference_runtime": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "tag": "v1.1.0",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "worktree": "clean",
+    "version_output": "1.1.0-dev (build 1, commit 1715275)",
+    "build_type": "Release",
+    "compiler": "GNU 13.3.0",
+    "cpu_features": {
+      "GGML_NATIVE": false,
+      "GGML_SSE42": true,
+      "GGML_AVX": false,
+      "GGML_AVX2": false,
+      "GGML_AVX_VNNI": false,
+      "GGML_FMA": false,
+      "GGML_F16C": false
+    },
+    "accelerators": {"CUDA": false, "Vulkan": false},
+    "llama_bench_sha256": "d7f2de7216391025face7524ccca0998d05fe6402c3c913664e4768325d989c1",
+    "llama_simple_chat_sha256": "e14ae92a3194fba5f7948503dc76d5a0c026ae83db19cb59235dc0b3cbdb3ff8",
+    "libllama_sha256": "99d749519966b2c943412dabe2225925d8ea42c3e4b898433a4d69c043573d0b",
+    "libggml_cpu_sha256": "af3dc531c705caf7e3e97e338e1c7020d0f8f0e10e434102e078f5e3389a78a7"
+  },
+  "host": {
+    "name": "Dell Precision T5500",
+    "os": "Ubuntu; Linux 6.8.0-151-generic x86_64",
+    "cpu": "Intel Xeon X5675, stepping 2, 1 socket, 6 cores / 12 threads",
+    "isa": "SSE4.2; no AVX flag",
+    "memory_available_before": "92 GiB",
+    "max_rss_kib": 11329172,
+    "swap_used_after": "0 B",
+    "v100s_before": "2 x Tesla V100-SXM2-16GB; 0% utilization, 0 MiB used",
+    "v100s_after": "2 x Tesla V100-SXM2-16GB; 0% utilization, 0 MiB used",
+    "core_temperatures_c_before": [30, 33, 30, 28, 35, 29],
+    "core_temperatures_c_after": [34, 39, 34, 32, 40, 38],
+    "duration_wall_seconds": 254.80
+  },
+  "model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "bytes": 11425259648,
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "architecture": "inkling2_loop",
+    "parameters": 26070385152,
+    "quantization": "IQ3_S",
+    "adapter": null
+  },
+  "workload": {
+    "backend": "CPU",
+    "threads": 1,
+    "gpu_layers": 0,
+    "prompt_tokens": 16,
+    "generated_tokens": 4,
+    "warmup": 0,
+    "repetitions": 3,
+    "prompt_kind": "llama-bench built-in synthetic token workload; no natural-language quality claim",
+    "kv_type": "f16/f16"
+  },
+  "results": {
+    "prefill_tok_s": {
+      "samples": [0.237982, 0.240204, 0.240172],
+      "median": 0.240172,
+      "mean": 0.239453,
+      "reported_stddev": 0.001273
+    },
+    "decode_tok_s": {
+      "samples": [0.227422, 0.227824, 0.227655],
+      "median": 0.227655,
+      "mean": 0.227634,
+      "reported_stddev": 0.000202
+    }
+  },
+  "validation": {
+    "model_load_and_bounded_inference": "passed; both prefill and decode benchmark records emitted for all three repetitions",
+    "project_llm_asm_runtime": "not tested; repository runtime does not implement Inkling2Loop",
+    "adapter_load": "not tested; no adapter file used",
+    "quality_or_task_accuracy": "not tested",
+    "gpu_execution": "not tested and not enabled",
+    "volta_safety_gate": "unchanged and blocked; this run made no GPU calls"
+  },
+  "evidence": {
+    "raw_runs": "2026-12-04-t5500-inkling-bench-runs.jsonl",
+    "time_and_rss": "2026-12-04-t5500-inkling-bench-time.txt",
+    "host_before": "2026-12-04-t5500-inkling-host-before.txt",
+    "host_after": "2026-12-04-t5500-inkling-host-after.txt",
+    "model_hash": "2026-12-04-t5500-inkling-iq3s.sha256",
+    "build_and_binary_hashes": "2026-12-04-t5500-inkling-build-runtime.txt",
+    "binary_version": "2026-12-04-t5500-inkling-llama-version.txt",
+    "pinned_model_manifest": "2026-12-04-inkling-model-manifest.json"
+  }
+}

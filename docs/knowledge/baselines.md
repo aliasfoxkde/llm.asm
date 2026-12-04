@@ -51,6 +51,12 @@ The official pinned WikiText-2 raw test split produced a one-chunk preliminary P
 
 Evidence: [machine-readable CPU baseline](../history/evidence/2026-12-04-fedora-qwen3-06b-baseline-manifest.json), [model/dataset hashes and PPL](../history/evidence/2026-12-04-fedora-qwen3-06b-wikitext-ppl.txt), [decode runs](../history/evidence/2026-12-04-fedora-qwen3-06b-decode-smoke.txt), [server suite](../history/evidence/2026-12-04-fedora-qwen3-06b-server-tests.txt), [combined regression](../history/evidence/2026-12-04-fedora-qwen3-06b-combined-regress.txt), [loader fuzz](../history/evidence/2026-12-04-fedora-qwen3-06b-loader-fuzz.txt), [pinned corpus provenance](../history/evidence/2026-12-04-fedora-wikitext-parquet-fetch.txt).
 
+## 2026-12-04 — T5500 Inkling IQ3_S upstream CPU reference
+
+Official llama.cpp v1.1.0 at pinned source commit `171527522610996f5f0acf12334e185156ca8f44` loaded the pinned Inkling2Loop IQ3_S GGUF (`f0da1097633dd7c2f5733e4077cff861be122245`, SHA-256 `8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb`) on the actual Xeon X5675. Release build used SSE4.2 and disabled AVX, AVX2, FMA, F16C, CUDA and Vulkan. With one CPU thread, 16 prompt tokens, four generated tokens, no warmup and three repetitions, prompt throughput was 0.237982/0.240204/0.240172 tok/s (median 0.240172); decode was 0.227422/0.227824/0.227655 tok/s (median 0.227655). Peak RSS was 11,329,172 KiB, wall time 254.80 s, and no swap was used. Both V100s remained at 0%/0 MiB. This is a short upstream reference-runtime benchmark with synthetic benchmark tokens, not `llm.asm` support, semantic quality, adapter validation, or a GPU result.
+
+Evidence: [P0.11a report](../history/2026-12-04-p0-11-inkling-reference-baseline.md), [machine-readable manifest](../history/evidence/2026-12-04-t5500-inkling-reference-baseline.json), [raw rows](../history/evidence/2026-12-04-t5500-inkling-bench-runs.jsonl), [build flags and binary hashes](../history/evidence/2026-12-04-t5500-inkling-build-runtime.txt).
+
 
 ## 2026-12-04 — T5500 X5675 SAFE_CPU Qwen3 Q8 baseline
 

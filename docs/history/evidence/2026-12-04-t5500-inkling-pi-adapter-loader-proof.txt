@@ -1,0 +1,8 @@
+run=verbose adapter-load proof; exit_code=0
+source_commit=171527522610996f5f0acf12334e185156ca8f44
+0.01.716.192 I llama_adapter_lora_init: loading lora adapter from '/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-pi-adapted-lora-F16.gguf' ...
+0.01.735.529 I llama_adapter_lora_init_impl: loaded 192 tensors from lora file
+1.14.118.693 I common_perf_print: prompt eval time =   67779.11 ms /    16 tokens ( 4236.19 ms per token,     0.24 tokens per second)
+1.14.118.694 I common_perf_print:        eval time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)
+exit_code=0
+2026-12-04T22:20:54+00:00
