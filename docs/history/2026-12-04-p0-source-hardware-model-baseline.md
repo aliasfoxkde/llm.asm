@@ -56,7 +56,7 @@ The inspected local GGUF contains no tensor names indicating trained Engram/PLE 
 
 | Capability | State | Evidence / condition |
 |---|---|---|
-| Fedora CPU build and SIMD baseline | Supported for current Qwen3 Q8 path | Build and math checks pass; model-dependent suite still running |
+| Fedora CPU build and SIMD baseline | Supported for current Qwen3 Q8 path | Build/math, 16 server tests, four goldens, 27 snapshots and loader robustness pass; see the [P0.11 follow-up](2026-12-04-p0-11-qwen3-cpu-baseline.md) |
 | Fedora RTX binary build | Built, runtime unverified | GPU occupied and shared lock absent; retry only when idle under lock |
 | T5500 CPU inference on this code | Unsupported by current binary | X5675 lacks AVX/AVX2 while current engine is AVX2/FMA; no NASM available |
 | T5500 V100 execution/stress | Blocked | SXM2 physical integration and 300 W power/cooling mismatch unresolved; NVML also broken |
@@ -67,7 +67,7 @@ The inspected local GGUF contains no tensor names indicating trained Engram/PLE 
 
 ## 7. P0 disposition and next task
 
-P0.1–P0.5, P0.9, P0.12, P0.14–P0.17 are evidence-complete. P0.6, P0.7, P0.8, P0.10, P0.11 and P0.13 are blocked or partial for the explicit reasons recorded in the checklist; see each acceptance condition before changing status. P0.18 is complete as a decision report because every unresolved prerequisite is called out and given an unblock condition. The next atomic task is **P0.11 fixture resolution**: acquire the missing compatible `.asmbin` test fixtures and rerun regression/server tests; run PTX tests only after a safe, idle GPU and lock are available. No downstream kernel rewrite or hybrid scheduling task is unblocked by this report.
+P0.1–P0.5, P0.9, P0.12, P0.14–P0.17 are evidence-complete. P0.6, P0.7, P0.8, P0.10, P0.11 and P0.13 are blocked or partial for the explicit reasons recorded in the checklist; see each acceptance condition before changing status. P0.18 is complete as a decision report because every unresolved prerequisite is called out and given an unblock condition. **Follow-up correction, 2026-12-04:** P0.11 fixture resolution established a pinned Fedora Qwen3 CPU baseline and fixed silent zero-check snapshot reporting. P0.11 remains blocked for full target coverage: T5500 lacks a compatible CPU binary, Inkling has no runnable artifact, and GPU execution remains gated. See the [follow-up report](2026-12-04-p0-11-qwen3-cpu-baseline.md). No downstream kernel rewrite or hybrid scheduling task is unblocked by this report.
 
 ## Client and skill validation
 

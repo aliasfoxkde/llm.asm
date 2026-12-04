@@ -248,15 +248,16 @@ def main():
     bins = [b for b in a.bins.split(",") if os.path.exists(os.path.join(ROOT, "build", b))]
     if not bins:
         sys.exit("no engine binaries in build/")
+    for b in bins:
+        model = a.gpu_model if b in GPU_BINS else a.cpu_model
+        if not os.path.isfile(model):
+            sys.exit(f"{b}: required model not found: {model}")
     chk = Checks()
     tmp = tempfile.mkdtemp(dir=os.path.join(ROOT, "build"))
     snaps = {}
     try:
         for b in bins:
             model = a.gpu_model if b in GPU_BINS else a.cpu_model
-            if not os.path.exists(model):
-                print(f"{b}: model {model} not found, skipped")
-                continue
             print(f"{b} ({os.path.basename(model)})")
             snaps[b] = roundtrip(chk, b, os.path.join(ROOT, "build", b), model, tmp, a.ctx, a.n1)
         for b in snaps:                         # same model + KV format, other memory layout / device

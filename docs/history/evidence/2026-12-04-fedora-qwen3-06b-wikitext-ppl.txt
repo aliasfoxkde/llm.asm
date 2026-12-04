@@ -1,0 +1,7 @@
+20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8  models/qwen3-0.6b-q8_0.asmbin
+aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4  models/qwen3-0.6b-tokenizer.json
+bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a  data/wikitext-2-raw/wiki.test.raw
+298938 tokens, 1 chunks x 512, scoring 255/chunk
+[1]12.2721
+build/asm-llm: PPL = 12.2721 +/- 2.6910
+255 tokens scored in 38s

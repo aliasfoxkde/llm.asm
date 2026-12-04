@@ -1,0 +1,3 @@
+valid tiny model (20366528 B): ran
+470 corrupted files: ran=58, rejected=412
+PASS

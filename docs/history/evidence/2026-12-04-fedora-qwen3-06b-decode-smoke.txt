@@ -1,0 +1,16 @@
+commit=97b2e542a6f38766bd078931f07d356d9c11e45f
+d1481dad6cb33e397c438d8d5ccdbf6b079b63a66ae852a9c86f9cd52bb09207  build/asm-llm
+20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8  models/qwen3-0.6b-q8_0.asmbin
+ 08:16:54 up 41 days,  9:48, 29 users,  load average: 8.48, 9.72, 8.38
+RUN=1
+ the value of a function f(x) = x^2 + 3x + 2. What is the value of f(2) using the function
+[asm-llm] prefill: 3 tok in 117.64 ms (25.50 tok/s)
+[asm-llm] decode : 32 tok in 1196.79 ms (25.90 tok/s, threads=2)
+RUN=2
+ the value of a function f(x) = x^2 + 3x + 2. What is the value of f(2) using the function
+[asm-llm] prefill: 3 tok in 77.77 ms (38.58 tok/s)
+[asm-llm] decode : 32 tok in 803.11 ms (38.60 tok/s, threads=2)
+RUN=3
+ the value of a function f(x) = x^2 + 3x + 2. What is the value of f(2) using the function
+[asm-llm] prefill: 3 tok in 64.02 ms (46.86 tok/s)
+[asm-llm] decode : 32 tok in 841.15 ms (36.85 tok/s, threads=2)

@@ -45,4 +45,4 @@ Record task ID, date, commit/PR, scope, commands/tests, hardware/software, resul
 
 ## Current priority
 
-Continue P0.11 — resolve the missing `.asmbin` fixtures for regression/server baselines. DOC.6–DOC.9 are complete on Codex CLI 0.149.0 and both target hosts; DOC.10–DOC.12 remain. Do not begin speculative kernel or scheduler work before source lineage, hardware, physical safety, model/adapter and test baseline gates are resolved or explicitly blocked.
+P0.11 now has a pinned Qwen3 CPU baseline on Fedora, with regression harness corrections and quality/smoke measurements recorded. The full target baseline remains blocked on a safe T5500 CPU fallback, runnable Inkling artifact, and an idle/locked RTX test window; T5500 V100 testing additionally requires verified physical integration. DOC.6–DOC.9 are complete; DOC.10–DOC.12 remain. Next atomic task after closing P0 dispositions is P1.1, a read-only safe-ISA audit; no speculative kernel rewrite, Volta stress test or hybrid scheduler work is authorized before its prerequisites and safety gates pass.

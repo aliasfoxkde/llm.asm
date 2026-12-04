@@ -11,7 +11,14 @@
 - T5500 Xeon X5675 has SSE4.2 and no AVX, NASM is absent, and the two V100 devices identify as SXM2. Physical safety, NVML, and GGUF cross-reader gates remain unresolved.
 - Exact Inkling model and Pi adapter metadata are pinned; local T5500 IQ3_XS GGUF publisher revision is unknown. No trained lookup table tensors were identified in its inventory.
 - Codex CLI 0.149.0 exposed local skills in prompt input; root AGENTS.md was explicitly read because automatic injection was not shown by that check.
-- Immediate next work is P0.11 fixture resolution. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling until the corresponding gates pass.
+- Immediate P0.11 work is now bounded to remaining target-specific gates; a Qwen3 CPU fixture baseline has been recorded below. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling until the corresponding gates pass.
+
+## P0.11 CPU baseline follow-up
+
+- A pinned Qwen3-0.6B Q8 fixture now exists in scratch on Fedora. CPU build/math, 16 server responses, four golden prompts, 27 KV snapshot checks, 470 loader-corruption cases and a one-chunk WikiText PPL check passed; three constrained decode smoke results were 25.90/38.60/36.85 tok/s and are noisy under host load. Evidence is linked from [the 2026-12-04 P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md) and [baseline knowledge](../knowledge/baselines.md).
+- P0.11 remains blocked for complete target coverage: current CPU engine is AVX2/FMA/F16C and cannot run on X5675; no Inkling-compatible runnable artifact is staged; RTX runtime remains occupied/unlocked; physical T5500 V100 integration is unverified. No weights were copied into Git.
+- The snapshot harness previously allowed missing models to become a silent 0/0 pass; it now fails on missing required fixtures, and regression requires a nonempty all-passing snapshot summary.
+- Next atomic task is P1.1 safe ISA audit after P0 dispositions are reconciled; no CPU kernel or dispatch change should precede that audit.
 
 ## Repository
 
@@ -53,7 +60,7 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 ## Immediate next actions
 
-1. P0.11 — Obtain compatible `.asmbin` fixtures and rerun regression/server tests; see [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
-2. Resolve the T5500 physical V100 integration and NVML blockers before any GPU runtime test there.
-3. Do not begin quantization, Volta ports or hybrid scheduling before P0 inventory and baseline gates.
+1. Close P0 disposition/evidence, preserving explicit blocked states for DIMM access, T5500 V100 integration/NVML, GPU runtime, full-target tests and independent GGUF cross-reading; see [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
+2. Start P1.1 with a read-only safe ISA audit before CPU dispatch/fallback implementation.
+3. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
 4. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.

@@ -18,7 +18,7 @@ Checks (each binary that exists in build/ is tested):
   fuzz     scripts/fuzz_asmbin.py (corrupted model files never crash the loader); --fuzz to enable.
 Exit status 0 only if every check that ran passed.
 """
-import argparse, json, math, os, subprocess, sys, tempfile
+import argparse, json, math, os, re, subprocess, sys, tempfile
 
 import numpy as np
 
@@ -161,9 +161,12 @@ def main():
             snap_bins = [n for n in ("asm-llm", "asm-llm-ref", "asm-llm-gpu", "asm-llm-gpu-kv8", "asm-llm-gpu-kv16")
                          if os.path.exists(os.path.join(ROOT, "build", n))]
             r = subprocess.run([PY, os.path.join(ROOT, "scripts", "test_snapshot.py"), "--bins", ",".join(snap_bins),
-                                "--gpu-model", a.model, "--no-lock"], capture_output=True, text=True)
+                                "--cpu-model", a.model, "--gpu-model", a.model, "--no-lock"], capture_output=True, text=True)
             last = [ln for ln in r.stdout.splitlines() if "snapshot checks passed" in ln]
-            record("snapshot/roundtrip", r.returncode == 0, last[0].strip() if last else (r.stderr or r.stdout)[-300:])
+            summary = last[0].strip() if last else (r.stderr or r.stdout)[-300:]
+            match = re.search(r"(\d+)/(\d+) snapshot checks passed", summary)
+            ok = r.returncode == 0 and match is not None and int(match.group(2)) > 0 and match.group(1) == match.group(2)
+            record("snapshot/roundtrip", ok, summary)
 
         # ---- loader fuzzing
         if a.fuzz and "asm-llm" in bins:

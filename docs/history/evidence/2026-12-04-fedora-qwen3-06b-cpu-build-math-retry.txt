@@ -1,0 +1,28 @@
+source_commit=97b2e542a6f38766bd078931f07d356d9c11e45f
+mkdir -p build
+rm -f build/.fast_q8_* && touch build/.fast_q8_1
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/syscalls.asm -o build/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/math.asm -o build/math.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/matmul.asm -o build/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/threads.asm -o build/threads.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/tokenizer.asm -o build/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/transformer.asm -o build/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/main.asm -o build/main.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/serve.asm -o build/serve.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/syscalls.o build/math.o build/matmul.o build/threads.o build/tokenizer.o build/transformer.o build/main.o build/serve.o -o build/asm-llm
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_math.asm -o build/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/syscalls.o build/math.o build/matmul.o build/test_math.o -o build/test_math
+Detected matmul mode: FAST_Q8=1 (Q8_0xQ8_0)
+fast_expf_avx2   max_rel_err = 1.394e-07  (target < 1e-6)
+fast_sincosf sin max_abs_err = 2.940e-08  (target < 1e-6)
+fast_sincosf cos max_abs_err = 2.928e-08  (target < 1e-6)
+init_rope_freqs  max_abs_err = 4.366e-14  (target < 1e-12)
+rmsnorm_avx2     max_abs_err = 2.056e-07  (target < 1e-6)
+silu_mul_avx2    max_rel_err = 6.774e-08  (target < 1e-6)
+matmul_q8_0 v1   max_abs_err = 9.537e-07  (target < 1e-5, vs FP32=8.268e-02)
+matmul_q8_0 v2   max_abs_err = 5.960e-07  (target < 1e-5, vs FP32=8.285e-02)
+
+ALL PURE-ASM MATH & SIMD KERNEL UNIT TESTS PASSED!
+d1481dad6cb33e397c438d8d5ccdbf6b079b63a66ae852a9c86f9cd52bb09207  build/asm-llm
+
+exit_status=0

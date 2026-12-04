@@ -1,0 +1,26 @@
+[fetch] https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/config.json
+models/qwen3-0.6b-bf16/config.json: OK
+[fetch] https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer.json
+models/qwen3-0.6b-bf16/tokenizer.json: OK
+[fetch] https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors
+models/qwen3-0.6b-bf16/model.safetensors: OK
+Tokenizer: 151387 merges in 524288 slots (load=0.289, avg_probe=1.20, max_probe=13), tok_bytes=976,309 B
+Verified embed_tokens == lm_head exact (max_diff=0.0)
+Quantizing embed_tokens (151936, 1024) -> Q8_0 (scale_dtype=fp16, v2)...
+  Exported layer 7/28 (stride=16,720,896 B)
+  Exported layer 14/28 (stride=16,720,896 B)
+  Exported layer 21/28 (stride=16,720,896 B)
+  Exported layer 28/28 (stride=16,720,896 B)
+
+Export complete: models/qwen3-0.6b-q8_0.asmbin
+  Format       : .asmbin v2 (scale_dtype=fp16, flags=0x7)
+  Total size   : 643,469,504 bytes (613.66 MiB)
+  off_tokenizer: 128
+  off_embed    : 9,973,952
+  off_layers   : 175,280,320 (stride=16,720,896 x 28)
+  off_final_nrm: 643,465,408
+  Elapsed      : 8.68 s
+-rw-rw-r-- 1 mkinney mkinney 643469504 Dec  4 14:04 models/qwen3-0.6b-q8_0.asmbin
+20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8  models/qwen3-0.6b-q8_0.asmbin
+
+exit_status=0
