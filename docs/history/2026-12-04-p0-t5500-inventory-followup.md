@@ -4,7 +4,7 @@
 - **Task IDs:** P0.6 complete; P0.8 partial progress
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `3b8ca52`
-- **End commit:** pending
+- **End commit:** `82305d4` (inventory and P0.6 status)
 - **Agent/runtime:** Codex; exact runtime build unknown
 - **Skills:** `hardware-inventory`, `task-execution`, and `docs-maintenance` repository skills applied.
 - **Tools:** SSH, `sudo -n dmidecode`, NVIDIA procfs, PCI sysfs resource files, shell and repository patch tool.
