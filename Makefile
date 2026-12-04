@@ -47,8 +47,10 @@ AFLAGS     := -f elf64 -DFAST_Q8=$(FAST_Q8) -I$(SHARED_DIR)/
 P1_DIR  := 01-qwen3-inference
 TARGET  := $(BUILD)/asm-llm
 TEST    := $(BUILD)/test_math
+CPU_FEATURES_TEST := $(BUILD)/test_cpu_features
 
 P1_SHARED_OBJS := \
+	$(BUILD)/cpu_features.o \
 	$(BUILD)/syscalls.o \
 	$(BUILD)/math.o \
 	$(BUILD)/matmul.o \
@@ -165,6 +167,9 @@ inference: $(TARGET)
 
 test-math: $(TEST)
 
+test-cpu-features: $(CPU_FEATURES_TEST) $(TARGET)
+	python3 scripts/test_cpu_features.py --bin $(TARGET) --mock-bin $(CPU_FEATURES_TEST)
+
 $(BUILD):
 	mkdir -p $(BUILD)
 
@@ -182,6 +187,12 @@ $(BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc $(FAST_Q8_STAM
 
 $(BUILD)/test_math.o: $(P1_DIR)/test_math.asm $(SHARED_DIR)/constants.inc $(FAST_Q8_STAMP) | $(BUILD)
 	$(NASM) $(AFLAGS) $< -o $@
+
+$(BUILD)/test_cpu_features.o: $(P1_DIR)/test_cpu_features.asm $(SHARED_DIR)/cpu_features.inc | $(BUILD)
+	$(NASM) $(AFLAGS) $< -o $@
+
+$(CPU_FEATURES_TEST): $(BUILD)/test_cpu_features.o $(BUILD)/cpu_features.o $(BUILD)/syscalls.o
+	$(LD) $(LDFLAGS) $^ -o $@
 
 $(TARGET): $(P1_OBJS)
 	$(LD) $(LDFLAGS) $(P1_OBJS) -o $@

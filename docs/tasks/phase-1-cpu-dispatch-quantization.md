@@ -1,15 +1,15 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1 complete; P1.2 next)
+**Phase status:** doing (P1.1–P1.2 complete; P1.3 next)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
 ## Checklist
 
-- [x] **P1.1 — Define safe baseline ISA.** The current all-in-one CPU binary has no runtime dispatch or CPUID/OSXSAVE/XGETBV check. Startup argument parsing already contains VEX instructions, and linked kernels contain AVX2, FMA3 and F16C. The supported baseline is therefore x86-64 with AVX2 + FMA3 + F16C and OS-enabled XMM/YMM state; SSE4.2 alone is insufficient. `FAST_Q8=0` is not a safe fallback because it retains AVX2/FMA and FP16 scale conversion. No X5675 execution was attempted.
+- [x] **P1.1 — Define safe baseline ISA.** The audited P0 binary had no runtime dispatch or CPUID/OSXSAVE/XGETBV check. Startup argument parsing already contained VEX instructions, and linked kernels contained AVX2, FMA3 and F16C. The current CPU floor is x86-64 with AVX2 + FMA3 + F16C and OS-enabled XMM/YMM state; SSE4.2 alone is insufficient. `FAST_Q8=0` is not a safe fallback because it retains AVX2/FMA and FP16 scale conversion. P1.2 now reports CPU features; P1.3 must still gate inference before optimized code. No X5675 execution was attempted.
   **Evidence:** [P1.1 audit report](../history/2026-12-04-p1-1-safe-isa-audit.md), [Fedora object/binary audit](../history/evidence/2026-12-04-p1-1-fedora-isa-audit.txt).
-- [ ] **P1.2 — Implement CPU feature discovery.** Detect vendor/family/model, SSE4.2, AVX2, FMA, F16C and OS-enabled vector state; report selected kernel family.  
-  **Evidence:** unit tests with mocked feature sets and actual host outputs.
+- [x] **P1.2 — Implement CPU feature discovery.** `cpu_detect` records vendor/family/model, SSE4.2, AVX, AVX2, FMA, F16C, OSXSAVE and XCR0-enabled AVX state. `--cpu-info` reports the facts and compatible kernel family. Nine deterministic mocked CPUID/XCR0 cases and live Fedora output pass. Feature discovery is not yet an inference guard; P1.3 owns safe dispatch.
+  **Evidence:** [P1.2 report](../history/2026-12-04-p1-2-cpu-feature-discovery.md), [mock/live test output](../history/evidence/2026-12-04-p1-2-final-build-info.txt), [instruction-safety audit](../history/evidence/2026-12-04-p1-2-isa-safety-audit.txt).
 - [ ] **P1.3 — Isolate optimized kernels behind dispatch.** Ensure startup, loader and fallback code cannot execute unsupported instructions before capability selection.  
   **Evidence:** disassembly audit and safe-path tests.
 - [ ] **P1.4 — Establish i5 Q8 reference baseline.** Benchmark the existing CPU path on the Fedora host across controlled P-core/E-core affinity and thread counts.  

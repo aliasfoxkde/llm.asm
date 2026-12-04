@@ -23,6 +23,8 @@ extern parse_f32
 extern write_cstr
 extern write_u64
 extern write_f64_2dp
+extern cpu_detect
+extern cpu_print_info
 
 extern argmax_f32
 extern sample_top_p
@@ -71,6 +73,7 @@ _start:
     mov     r12, [rsp]                  ; argc
     lea     r13, [rsp + 8]              ; argv
     and     rsp, -16                    ; 16-byte align stack for all calls
+    call    cpu_detect                  ; CPUID/XCR0 only; no vector instruction here
 
     ; Initialize default CLI options
     mov     qword [rel opt_model], 0
@@ -84,6 +87,7 @@ _start:
     mov     dword [rel opt_chat], 0
     mov     dword [rel opt_has_prompt], 0
     mov     dword [rel opt_print_toks], 0
+    mov     dword [rel opt_cpu_info], 0
     mov     qword [rel g_chat_pos], 0
     mov     qword [rel opt_tokens_csv], 0
     mov     qword [rel opt_dump_logits], 0
@@ -324,8 +328,17 @@ _start:
     lea     rsi, [rel flg_seqpf]
     call    str_eq
     test    eax, eax
-    jz      .chk_help
+    jz      .chk_cpuinfo
     mov     dword [rel opt_seq_prefill], 1
+    jmp     .arg_next
+
+.chk_cpuinfo:
+    mov     rdi, r14
+    lea     rsi, [rel flg_cpu_info]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_help
+    mov     dword [rel opt_cpu_info], 1
     jmp     .arg_next
 
 .chk_help:
@@ -345,6 +358,8 @@ _start:
     jmp     .arg_lp
 
 .args_done:
+    cmp     dword [rel opt_cpu_info], 0
+    jne     .print_cpu_info
     mov     rdi, [rel opt_model]
     test    rdi, rdi
     jz      .usage
@@ -354,6 +369,14 @@ _start:
     call    model_init
     test    rax, rax
     js      .err_model
+
+.print_cpu_info:
+    cmp     dword [rel opt_cpu_info], 0
+    je      .continue_model_init
+    call    cpu_print_info
+    xor     edi, edi
+    call    sys_exit_group
+.continue_model_init:
 
     ; Start thread pool
     mov     rdi, [rel opt_threads]
@@ -1245,6 +1268,7 @@ flg_chat:       db "--chat", 0
 flg_system:     db "--system", 0
 flg_serve:      db "--serve", 0
 flg_seqpf:      db "--seq-prefill", 0
+flg_cpu_info:   db "--cpu-info", 0
 flg_h:          db "-h", 0
 flg_help:       db "--help", 0
 
@@ -1283,7 +1307,7 @@ msg_err_tokid:  db "error: prompt token id >= vocab size (model / tokenizer mism
 msg_nl_err:     db 10, 0
 msg_trunc:      db "warning: prompt longer than the context (-c / model limit); truncated", 10, 0
 msg_usage:
-    db "asm-llm (pure x86-64 AVX2/FMA Qwen3-0.6B Q8_0, zero libc)", 10
+    db "asm-llm (pure x86-64 AVX2/FMA/F16C Qwen3-0.6B Q8_0, zero libc)", 10
     db "Usage: asm-llm -m <model.asmbin> [options]", 10
     db "  -m <path>            Path to .asmbin model (required)", 10
     db "  -p <prompt>          Prompt text (default: Hello!)", 10
@@ -1302,7 +1326,8 @@ msg_usage:
     db "  --seed <uint>        PRNG seed for sampling (default: 42)", 10
     db "  --dump-logits <path> Dump float32 prefill logits to file", 10
     db "  --dump-all-logits <path>  Dump float32 logits of every prompt position", 10
-    db "  --print-tokens       Print prompt & generated token IDs to stderr", 10, 0
+    db "  --print-tokens       Print prompt & generated token IDs to stderr", 10
+    db "  --cpu-info           Report CPU features and selected kernel family", 10, 0
 
 section .bss
 alignb 8
@@ -1332,6 +1357,7 @@ opt_raw:          resd 1
 opt_chat:         resd 1
 opt_has_prompt:   resd 1
 opt_print_toks:   resd 1
+opt_cpu_info:     resd 1
 tm_prefill_start: resq 1
 tm_prefill_end:   resq 1
 tm_decode_start:  resq 1

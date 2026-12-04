@@ -1,0 +1,34 @@
+binary: 3b86c96dd68ebb8ea944f37e60825c41134e0d339ab7ab5b11f6c9f3c456d501  build/asm-llm
+CPU detector opcodes:
+10:   3:	0f a2                	cpuid
+28:  5d:	0f a2                	cpuid
+35:  7b:	0f a2                	cpuid
+44:  99:	0f 01 d0             	xgetbv
+no_vex_in_cpu_features_object
+_start entry:
+
+build/main.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <_start>:
+   0:	4c 8b 24 24          	mov    (%rsp),%r12
+   4:	4c 8d 6c 24 08       	lea    0x8(%rsp),%r13
+   9:	48 83 e4 f0          	and    $0xfffffffffffffff0,%rsp
+   d:	e8 00 00 00 00       	call   12 <_start+0x12>
+  12:	48 c7 05 00 00 00 00 	movq   $0x0,0x0(%rip)        # 1d <_start+0x1d>
+  19:	00 00 00 00
+  1d:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 24 <_start+0x24>
+  24:	48 89 05 00 00 00 00 	mov    %rax,0x0(%rip)        # 2b <_start+0x2b>
+  2b:	48 c7 05 00 00 00 00 	movq   $0x80,0x0(%rip)        # 36 <_start+0x36>
+  32:	80 00 00 00
+  36:	48 c7 05 00 00 00 00 	movq   $0x0,0x0(%rip)        # 41 <_start+0x41>
+  3d:	00 00 00 00
+  41:	48 c7 05 00 00 00 00 	movq   $0x800,0x0(%rip)        # 4c <_start+0x4c>
+  48:	00 08 00 00
+  4c:	c7 05 00 00 00 00 00 	movl   $0x0,0x0(%rip)        # 56 <_start+0x56>
+  53:	00 00 00
+  56:	c7 05 00 00 00 00 00 	movl   $0x0,0x0(%rip)        # 60 <_start+0x60>
+write helper vector scan:
+no_vex_in_write_cstr_write_u64

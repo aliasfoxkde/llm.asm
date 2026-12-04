@@ -25,4 +25,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P0 source, hardware, model and baseline report, 2026-12-04](2026-12-04-p0-source-hardware-model-baseline.md)
 - [P0.11 Qwen3 CPU baseline follow-up, 2026-12-04](2026-12-04-p0-11-qwen3-cpu-baseline.md)
 - [P1.1 safe CPU ISA audit, 2026-12-04](2026-12-04-p1-1-safe-isa-audit.md)
+- [P1.2 CPU feature discovery, 2026-12-04](2026-12-04-p1-2-cpu-feature-discovery.md)
 - [Work log template](work-log-template.md)

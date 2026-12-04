@@ -145,6 +145,7 @@ There is no dynamic section in this file.
 | `--serve` | off | Persistent engine speaking the line protocol documented in `serve.asm` (for `scripts/server.py`) |
 | `--seq-prefill` | off | GPU build: prefill token by token instead of in batches (reference path) |
 | `--print-tokens` | off | Print `PROMPT_TOKENS:` and `GEN_TOKENS:` CSV lines to stderr |
+| `--cpu-info` | off | Report CPUID features, OS-enabled AVX state and the compatible CPU kernel family |
 | `-h`, `--help` | - | Print usage and exit |
 
 ---

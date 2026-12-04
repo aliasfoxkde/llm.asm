@@ -18,7 +18,7 @@
 - A pinned Qwen3-0.6B Q8 fixture now exists in scratch on Fedora. CPU build/math, 16 server responses, four golden prompts, 27 KV snapshot checks, 470 loader-corruption cases and a one-chunk WikiText PPL check passed; three constrained decode smoke results were 25.90/38.60/36.85 tok/s and are noisy under host load. Evidence is linked from [the 2026-12-04 P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md) and [baseline knowledge](../knowledge/baselines.md).
 - P0.11 remains blocked for complete target coverage: current CPU engine is AVX2/FMA/F16C and cannot run on X5675; no Inkling-compatible runnable artifact is staged; RTX runtime remains occupied/unlocked; physical T5500 V100 integration is unverified. No weights were copied into Git.
 - The snapshot harness previously allowed missing models to become a silent 0/0 pass; it now fails on missing required fixtures, and regression requires a nonempty all-passing snapshot summary.
-- P1.1 is complete: current binary requires AVX2/FMA3/F16C and has no runtime feature gate. Next atomic task is P1.2 CPU feature discovery; no optimized code may run on X5675 until safe dispatch/fallback work is implemented and tested.
+- P1.1–P1.2 are complete: current inference requires AVX2/FMA3/F16C, and `--cpu-info` reports the detected CPU and OS vector state. P1.3 must still gate model execution before optimized code. No model inference may run on X5675 until the safe dispatch/fallback path is implemented and tested.
 
 ## Repository
 
@@ -60,7 +60,7 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 ## Immediate next actions
 
-1. P1.2 — implement and test CPU feature discovery, including OS-enabled AVX state.
+1. P1.3 — gate optimized inference on detected usable features and keep startup/fallback code instruction-safe.
 2. Keep P0 blockers visible; resolve T5500 physical/NVML, GPU-idle/lock, Inkling runtime and tensor cross-reader gaps when their prerequisites become available.
 3. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
 4. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.

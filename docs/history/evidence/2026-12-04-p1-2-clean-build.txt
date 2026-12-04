@@ -1,0 +1,22 @@
+mkdir -p build-p1-2-clean
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_cpu_features.asm -o build-p1-2-clean/test_cpu_features.o
+rm -f build-p1-2-clean/.fast_q8_* && touch build-p1-2-clean/.fast_q8_1
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/cpu_features.asm -o build-p1-2-clean/cpu_features.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/syscalls.asm -o build-p1-2-clean/syscalls.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build-p1-2-clean/test_cpu_features.o build-p1-2-clean/cpu_features.o build-p1-2-clean/syscalls.o -o build-p1-2-clean/test_cpu_features
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/math.asm -o build-p1-2-clean/math.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/matmul.asm -o build-p1-2-clean/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/threads.asm -o build-p1-2-clean/threads.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/tokenizer.asm -o build-p1-2-clean/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/transformer.asm -o build-p1-2-clean/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/main.asm -o build-p1-2-clean/main.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/serve.asm -o build-p1-2-clean/serve.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build-p1-2-clean/cpu_features.o build-p1-2-clean/syscalls.o build-p1-2-clean/math.o build-p1-2-clean/matmul.o build-p1-2-clean/threads.o build-p1-2-clean/tokenizer.o build-p1-2-clean/transformer.o build-p1-2-clean/main.o build-p1-2-clean/serve.o -o build-p1-2-clean/asm-llm
+python3 scripts/test_cpu_features.py --bin build-p1-2-clean/asm-llm --mock-bin build-p1-2-clean/test_cpu_features
+PASS mocked CPUID/XCR0 decoding (9 cases)
+PASS live CPU inventory CLI
+vendor=GenuineIntel
+family=6
+model=183
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=AVX2_Q8
