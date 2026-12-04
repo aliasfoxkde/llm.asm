@@ -62,6 +62,6 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 1. Wait for an idle RTX window to begin P2.3 under the repository GPU lock; do not load kernels while P0.10 remains closed.
 2. Resolve P0.7 with verified carrier, auxiliary power, PSU/cabling, cooling and chassis documentation before any V100 load test.
-3. Complete P1.21: specify a metadata-only mapping for one Inkling F32 controller/query slice. P1.20 mapped all 15 source types across 704 tensors: 478 F32 and 57 BF16 are representable as F32 after conversion; 11 Q8_0 require repacking; 3 Q2_0 are decodable but blocked by the Qwen3-only converter; 155 tensors across 12 other quant types lack decoders. No project Inkling runtime path exists yet.
+3. Complete P1.22: define a metadata-only full Inkling loop tensor topology and stable project IDs. P1.21 maps 13 layer-6 F32 controller/query roles to source names/shapes; runtime IDs remain unassigned. P1.20 mapped all 15 source types across 704 tensors: 478 F32 and 57 BF16 are representable as F32 after conversion; 11 Q8_0 require a source decoder and repacking; 3 Q2_0 are decodable but blocked by the Qwen3-only converter; 155 tensors across 11 other quant types also lack decoders. No project Inkling runtime path exists yet.
 4. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
 5. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.
