@@ -4,7 +4,7 @@
 - **Task IDs:** P1.5d4a
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `9effb1b`
-- **End commit:** pending
+- **End commit:** `50074e8`
 - **Agent/runtime:** Codex; exact runtime build unknown
 - **Skills:** `task-execution`, `hardware-inventory`, `docs-maintenance`, and `benchmarking` repository skills read/applied; `.agents/skills/` paths.
 - **Tools:** shell (`make`, `rg`, `objdump`, `gdb`, Git); repository patch tool.
