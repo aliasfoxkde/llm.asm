@@ -4,7 +4,7 @@
 - **Task ID:** P1.12b
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `3134a72`
-- **End commit:** pending
+- **End commit:** `1e9d8a5f993cfd537f5ffc8adb67fa9aa42c17d0` (Python reference and evidence commit)
 - **Agent/runtime:** Codex; exact runtime build unknown
 - **Skills:** `task-execution`, `benchmarking`, and `docs-maintenance` repository skills applied.
 - **Tools:** Python 3, NumPy, `mmap`, Make-built Fedora x86-64 runtime for old-format regression, gzip/pinned baseline artifacts.

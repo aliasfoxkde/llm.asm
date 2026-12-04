@@ -115,7 +115,13 @@ class ExportMetadataTests(unittest.TestCase):
                     capture_output=True, timeout=60,
                 )
                 self.assertEqual(q4_rejected.returncode, 2)
-                self.assertIn(b"invalid .asmbin", q4_rejected.stderr)
+                self.assertIn(b"Q4_0 inference is unavailable", q4_rejected.stderr)
+                mixed_rejected = subprocess.run(
+                    [binary, "-m", v3_mixed_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
+                    capture_output=True, timeout=60,
+                )
+                self.assertEqual(mixed_rejected.returncode, 2)
+                self.assertIn(b"Q4_0 inference is unavailable", mixed_rejected.stderr)
                 malformed_cases = []
                 bad = bytearray(v3)
                 struct.pack_into("<I", bad, offset + 16, 99)  # unknown/noncanonical ID
@@ -180,6 +186,25 @@ class ExportMetadataTests(unittest.TestCase):
             ordered = sorted(mixed_table, key=lambda item: item.offset)
             self.assertTrue(all(a.offset + a.length <= b.offset for a, b in zip(ordered, ordered[1:])))
             self.assertTrue(all(item.offset + item.length <= mixed_offset for item in mixed_table))
+            if binary:
+                qproj_index = next(i for i, item in enumerate(mixed_table) if item.tensor_id == TENSOR_IDS["q_proj"])
+                for field_offset, value in (
+                    (mixed_offset + 16 + qproj_index * 40 + 32,
+                     mixed_table[qproj_index].length - 1),
+                    (mixed_offset + 16 + qproj_index * 40 + 24,
+                     mixed_table[qproj_index].offset + 1),
+                ):
+                    malformed = bytearray(v3_mixed)
+                    struct.pack_into("<Q", malformed, field_offset, value)
+                    malformed_path = os.path.join(td, "malformed-mixed.asmbin")
+                    with open(malformed_path, "wb") as stream:
+                        stream.write(malformed)
+                    rejected = subprocess.run(
+                        [binary, "-m", malformed_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
+                        capture_output=True, timeout=60,
+                    )
+                    self.assertEqual(rejected.returncode, 2)
+                    self.assertIn(b"tensor metadata malformed", rejected.stderr)
             mixed_model = AsmBinModel(v3_mixed_path)
             try:
                 manifest = {(item["tensor_id"], item["layer"]): item["precision"]

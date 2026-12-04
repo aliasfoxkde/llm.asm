@@ -612,6 +612,8 @@ validate_asmbin:
 .ht_done:
 
     ; --- embedding: vocab rows of (dim + dim >> shift) bytes
+    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
+    je      .head_ok                   ; descriptor validation checks exact v3 payload ranges
     mov     eax, [r12 + HDR_DIM]
     mov     r8, rax
     mov     ecx, r14d
@@ -631,6 +633,8 @@ validate_asmbin:
 .head_ok:
 
     ; --- layers: stride >= the layout transformer_forward / gpu_init expect
+    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
+    je      .layers_v3                 ; v3 descriptors validate per-tensor sizes/offsets
     mov     ecx, r14d
     mov     eax, [r12 + HDR_DIM]
     mov     r8, rax
@@ -677,6 +681,10 @@ validate_asmbin:
     mov     rax, [r12 + HDR_LAYER_STRIDE]
     cmp     rax, r8
     VFAIL_IF b, vm_layers
+.layers_v3:
+    mov     rax, [r12 + HDR_LAYER_STRIDE]
+    test    rax, 63
+    VFAIL_IF nz, vm_layers
     test    rax, 15
     VFAIL_IF nz, vm_layers
     mov     r8, [r12 + HDR_LAYER_STRIDE]
@@ -697,8 +705,7 @@ validate_asmbin:
     shl     r8, 2
     VRANGE  rbx, r8, vm_layers
 
-    ; Version 3 stores an explicit tensor descriptor table. The runtime still
-    ; executes the established Q8 layout; reject metadata that does not match it.
+    ; Validate v3 per-tensor descriptors before the explicit Q4 inference gate.
     mov     rdi, r12
     mov     rsi, r13
     mov     edx, r14d
@@ -706,6 +713,25 @@ validate_asmbin:
     test    rax, rax
     jnz     .out
 
+    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
+    jne     .valid
+    mov     rbx, [r12 + HDR_META_OFF]
+    add     rbx, r12
+    mov     ecx, [rbx + 12]
+    add     rbx, 16
+.q4_gate_loop:
+    test    ecx, ecx
+    jz      .valid
+    cmp     word [rbx + 8], 3           ; DTYPE_Q4_0
+    je      .q4_unavailable
+    add     rbx, 40
+    dec     ecx
+    jmp     .q4_gate_loop
+.q4_unavailable:
+    lea     rax, [rel vm_q4_unavailable]
+    jmp     .out
+
+.valid:
     xor     eax, eax
 .out:
     pop     r15
@@ -716,9 +742,8 @@ validate_asmbin:
     ret
 
 ; rax = validate_tensor_metadata(base=rdi, file_size=rsi, scale_shift=edx)
-; Accepts v1/v2 unchanged. For v3, validates the descriptor table and exact
-; tensor inventory/shapes for the current Q8 execution layout. Q4_0 descriptors
-; are rejected until a Q4_0 inference kernel is available.
+; Accepts v1/v2 unchanged. For v3, validates canonical tensor inventory,
+; shapes, per-tensor Q8/Q4_0/F32 layouts, lengths, offsets and ranges.
 validate_tensor_metadata:
     push    rbx
     push    rbp
@@ -910,7 +935,7 @@ validate_tensor_metadata:
     cmp     [r11 + 20], edx             ; dimension 1
     jne     .invalid
 
-    ; Q8 tensors use layout 2 (FP16 scales) or 3 (FP32 scales); norms are F32 layout 1.
+    ; Quantized tensors use per-tensor Q8 (layout 2/3) or Q4_0 (layout 4).
     cmp     edi, 1
     je      .check_q8_type
     cmp     edi, 14
@@ -921,7 +946,7 @@ validate_tensor_metadata:
     jb      .check_f32_type
 .check_q8_type:
     cmp     word [r11 + 8], 2
-    jne     .invalid
+    jne     .check_q4_type
     cmp     r14d, 4
     jne     .q8_fp32
     cmp     word [r11 + 10], 2
@@ -938,7 +963,21 @@ validate_tensor_metadata:
     imul    rax, rsi                    ; row stride * rows
     cmp     [r11 + 32], rax
     jne     .invalid
-    jmp     .check_range
+    jmp     .check_exact_offset
+.check_q4_type:
+    cmp     word [r11 + 8], 3
+    jne     .invalid
+    cmp     word [r11 + 10], 4
+    jne     .invalid
+    mov     eax, edx                    ; Q4_0 columns
+    test    eax, 31
+    jnz     .invalid
+    shr     eax, 5
+    imul    eax, 18                     ; bytes per block
+    imul    rax, rsi                    ; row count * Q4_0 row bytes
+    cmp     [r11 + 32], rax
+    jne     .invalid
+    jmp     .check_exact_offset
 .check_f32_type:
     cmp     word [r11 + 8], 1
     jne     .invalid
@@ -1685,6 +1724,7 @@ vm_tokht:  db "invalid .asmbin: tokenizer merge table out of range", 0
 vm_embed:  db "invalid .asmbin: embedding table out of range", 0
 vm_layers: db "invalid .asmbin: layer / final-norm section out of range", 0
 vm_meta:   db "invalid .asmbin: tensor metadata malformed or incompatible", 0
+vm_q4_unavailable: db "Q4_0 inference is unavailable until per-tensor dispatch is integrated", 0
 
 section .bss
 alignb 64
