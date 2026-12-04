@@ -16,6 +16,7 @@ import subprocess
 import tempfile
 import time
 import numpy as np
+from asmbin_metadata import decode_table, DTYPE_Q4_0
 
 FIB_MULT = 0x9E3779B97F4A7C15
 HT_BITS = 19
@@ -34,7 +35,7 @@ class AsmBinModel:
 
         hdr = struct.unpack_from("<4sIIIIIIIIIffIIIIQQQQQQfIQ", self.buf, 0)
         assert hdr[0] == b"ASML", f"Bad magic: {hdr[0]}"
-        assert hdr[1] in (1, 2), f"Bad version: {hdr[1]}"
+        assert hdr[1] in (1, 2, 3), f"Bad version: {hdr[1]}"
         (
             self.magic,
             self.version,
@@ -62,10 +63,25 @@ class AsmBinModel:
             self.rope_orig_ctx,
             self.off_lm_head,
         ) = hdr
+        if self.version == 3:
+            if len(self.buf) < 160 or self.file_size > len(self.buf):
+                raise ValueError("truncated v3 .asmbin header")
+            meta_offset, meta_size, meta_count, entry_size = struct.unpack_from("<QQII", self.buf, 128)
+            if meta_offset % 64 or meta_size < 16 or meta_offset > self.file_size or meta_size > self.file_size - meta_offset:
+                raise ValueError("invalid v3 tensor metadata range")
+            if entry_size != 40:
+                raise ValueError("invalid v3 tensor metadata entry size")
+            self.tensor_descriptors = decode_table(self.buf[meta_offset:meta_offset + meta_size], self.file_size)
+            if len(self.tensor_descriptors) != meta_count:
+                raise ValueError("v3 tensor metadata count mismatch")
+            if any(item.dtype == DTYPE_Q4_0 for item in self.tensor_descriptors):
+                raise ValueError("Q4_0 reference weight loading is not implemented")
+        else:
+            self.tensor_descriptors = ()
         self.tied = bool(self.flags & 1)
         self.qk_norm = bool(self.flags & 2)
 
-        self.fp16_scales = bool(self.flags & 4) or (self.version >= 2)
+        self.fp16_scales = bool(self.flags & 4) or (self.version == 2)
         self.scale_bytes = 2 if self.fp16_scales else 4
         self.q_dim = self.n_heads * self.head_dim
         self.kv_dim = self.n_kv_heads * self.head_dim
@@ -74,7 +90,7 @@ class AsmBinModel:
 
     def close(self):
         self.layers.clear()
-        for attr in ("emb_q", "emb_s", "final_norm", "byte_to_tok", "tok_offsets", "ht", "ht_keys", "ht_merged", "ht_rank"):
+        for attr in ("emb_q", "emb_s", "head_q", "head_s", "final_norm", "byte_to_tok", "tok_offsets", "ht", "ht_keys", "ht_merged", "ht_rank"):
             if hasattr(self, attr):
                 delattr(self, attr)
         self.buf.release()

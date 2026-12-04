@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1–P1.4 and P1.7–P1.8 complete; P1.5 blocked; P1.6 and P1.9 in progress)
+**Phase status:** doing (P1.1–P1.4 and P1.7–P1.9 complete; P1.5 blocked; P1.6 in progress)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -22,7 +22,8 @@
   **Evidence:** [Q4_0 format research](../research/2026-12-04-q4-0-upstream-format.md), [source commit and file hashes](../history/evidence/2026-12-04-p1-7-q4-0-source-pin.txt).
 - [x] **P1.8 — Implement independent Q4_0 reference quantizer.** Added a dependency-free Python reference quantizer/dequantizer with explicit float32 operations, block shape and finite-value checks. Five known-vector/input-validation tests cover zero (including negative-zero scale), signed constants, signed-extremum tie behavior, nibble order and truncation. A seeded 4096-value report records packed bytes and quant/dequant error. This remains a readable oracle; it is not integrated into the exporter or loader.
   **Evidence:** [P1.8 report](../history/2026-12-04-p1-8-q4-0-reference.md), [test output](../history/evidence/2026-12-04-p1-8-q4-0-reference-tests.txt).
-- [ ] **P1.9 — Add Q4_0 file/container metadata.** In progress: existing v1/v2 files have no tensor descriptors and the runtime derives Q8 row offsets from fixed architecture dimensions. A standalone versioned descriptor codec is the first implemented substep; it is not yet emitted by the exporter or read by the assembly loader. Preserve those readers while adding explicit Q4_0/Q8 type, dimensions, offsets and validation. Acceptance is not met until old-file regression, new-file metadata round trip and malformed descriptor rejection all pass.
+- [x] **P1.9 — Add Q4_0 file/container metadata.** Added opt-in v3 descriptors and selected-tensor Q4_0 export while preserving default v1/v2 export. The assembly runtime validates the complete F32/Q8 descriptor inventory, dimensions, dtype/layout, byte lengths, exact legacy-layout offsets and nonoverlapping ranges. Generated v1/v2/v3 Q8 fixtures load and run; five malformed v3 descriptor/header mutations reject with status 2. A Q4_0 fixture round-trips its metadata and is rejected by the current inference runtime until P1.10/P1.11 add kernels.
+  **Evidence:** [P1.9 implementation and validation record](../history/2026-12-04-p1-9-metadata-progress.md), [export/runtime tests](../history/evidence/2026-12-04-p1-9-metadata-export-tests.txt), [math/Q8 regression](../history/evidence/2026-12-04-p1-9-math-regression.txt).
   **Evidence:** old-file regression, new-file round trip and malformed-file rejection.
 - [ ] **P1.10 — Implement Q4_0 AVX2 CPU kernel.** Port/author the i5 fast path with shape/tail/alignment handling.  
   **Evidence:** kernel parity tests over representative and adversarial shapes.

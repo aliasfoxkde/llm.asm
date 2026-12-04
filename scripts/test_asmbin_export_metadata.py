@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Exercise legacy export and opt-in v3 metadata emission on a tiny synthetic model."""
+import contextlib
+import io
+import json
+import os
+import subprocess
+import struct
+import tempfile
+import unittest
+
+import numpy as np
+
+import export_weights as ew
+from asmbin_metadata import DTYPE_Q4_0, LAYOUT_Q4_0, TENSOR_IDS, decode_table
+from verify_ref import AsmBinModel
+
+
+def write_safetensors(path, tensors):
+    header, blobs, offset = {}, [], 0
+    for name, array in tensors.items():
+        data = np.ascontiguousarray(array, dtype="<f4").tobytes()
+        header[name] = {"dtype": "F32", "shape": list(array.shape), "data_offsets": [offset, offset + len(data)]}
+        blobs.append(data)
+        offset += len(data)
+    encoded = json.dumps(header).encode()
+    encoded += b" " * (-len(encoded) % 8)
+    with open(path, "wb") as stream:
+        stream.write(struct.pack("<Q", len(encoded)) + encoded + b"".join(blobs))
+
+
+def make_fixture(directory, qk_norm=True, tied=True):
+    model = os.path.join(directory, "model")
+    os.mkdir(model)
+    rng = np.random.default_rng(20261204)
+    tensors = {
+        "model.embed_tokens.weight": rng.normal(size=(256, 32)).astype(np.float32),
+        "model.norm.weight": np.ones(32, np.float32),
+    }
+    if not tied:
+        tensors["lm_head.weight"] = rng.normal(size=(256, 32)).astype(np.float32)
+    prefix = "model.layers.0"
+    tensors[f"{prefix}.input_layernorm.weight"] = np.ones(32, np.float32)
+    tensors[f"{prefix}.post_attention_layernorm.weight"] = np.ones(32, np.float32)
+    if qk_norm:
+        tensors[f"{prefix}.self_attn.q_norm.weight"] = np.ones(32, np.float32)
+        tensors[f"{prefix}.self_attn.k_norm.weight"] = np.ones(32, np.float32)
+    for name in ("self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+                 "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"):
+        tensors[f"{prefix}.{name}.weight"] = rng.normal(size=(32, 32)).astype(np.float32)
+    write_safetensors(os.path.join(model, "model.safetensors"), tensors)
+    cfg = {"hidden_size": 32, "intermediate_size": 32, "num_hidden_layers": 1,
+           "num_attention_heads": 1, "num_key_value_heads": 1, "head_dim": 32,
+           "vocab_size": 256, "rms_norm_eps": 1e-6, "rope_theta": 1e6,
+           "tie_word_embeddings": tied, "eos_token_id": 1}
+    with open(os.path.join(model, "config.json"), "w") as stream:
+        json.dump(cfg, stream)
+    vocab = {piece: i for i, piece in enumerate(ew.bytes_to_unicode().values())}
+    tokenizer = {"model": {"vocab": vocab, "merges": [], "unk_token": ""}, "added_tokens": []}
+    with open(os.path.join(model, "tokenizer.json"), "w") as stream:
+        json.dump(tokenizer, stream)
+    return model
+
+
+class ExportMetadataTests(unittest.TestCase):
+    def test_legacy_export_stays_v2_and_v3_round_trips_descriptors(self):
+        with tempfile.TemporaryDirectory() as td:
+            model_dir = make_fixture(td)
+            legacy_path = os.path.join(td, "legacy.asmbin")
+            legacy_v1_path = os.path.join(td, "legacy-v1.asmbin")
+            v3_path = os.path.join(td, "metadata.asmbin")
+            v3_fp32_path = os.path.join(td, "metadata-fp32.asmbin")
+            v3_q4_path = os.path.join(td, "metadata-q4.asmbin")
+            with contextlib.redirect_stdout(io.StringIO()):
+                ew.export_model(model_dir, legacy_path, 256)
+                ew.export_model(model_dir, legacy_v1_path, 256, scale_dtype="fp32")
+                ew.export_model(model_dir, v3_path, 256, tensor_metadata=True)
+                ew.export_model(model_dir, v3_fp32_path, 256, scale_dtype="fp32", tensor_metadata=True)
+                ew.export_model(model_dir, v3_q4_path, 256, tensor_metadata=True,
+                                q4_tensors={TENSOR_IDS["q_proj"]})
+            with open(legacy_path, "rb") as stream:
+                legacy = stream.read()
+            self.assertEqual(struct.unpack_from("<I", legacy, 4)[0], ew.VERSION_V2)
+            with open(legacy_v1_path, "rb") as stream:
+                legacy_v1 = stream.read()
+            self.assertEqual(struct.unpack_from("<I", legacy_v1, 4)[0], ew.VERSION_V1)
+            with open(v3_path, "rb") as stream:
+                v3 = stream.read()
+            with open(v3_fp32_path, "rb") as stream:
+                v3_fp32 = stream.read()
+            with open(v3_q4_path, "rb") as stream:
+                v3_q4 = stream.read()
+            self.assertEqual(struct.unpack_from("<I", v3, 4)[0], ew.VERSION_V3)
+            offset, size, count, entry_size = struct.unpack_from("<QQII", v3, 128)
+            binary = os.environ.get("ASM_BIN")
+            if binary:
+                for old_path in (legacy_v1_path, legacy_path, v3_path, v3_fp32_path):
+                    result = subprocess.run(
+                        [binary, "-m", old_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
+                        capture_output=True, timeout=60,
+                    )
+                    self.assertEqual(result.returncode, 0, f"{old_path}: {result.stderr[-500:].decode(errors='replace')}")
+                q4_rejected = subprocess.run(
+                    [binary, "-m", v3_q4_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
+                    capture_output=True, timeout=60,
+                )
+                self.assertEqual(q4_rejected.returncode, 2)
+                self.assertIn(b"invalid .asmbin", q4_rejected.stderr)
+                malformed_cases = []
+                bad = bytearray(v3)
+                struct.pack_into("<I", bad, offset + 16, 99)  # unknown/noncanonical ID
+                malformed_cases.append(bad)
+                bad = bytearray(v3)
+                struct.pack_into("<Q", bad, offset + 16 + 24, offset + size)  # descriptor escapes tensor area
+                malformed_cases.append(bad)
+                bad = bytearray(v3)
+                bad[offset + 16 + 12] = 1  # embedding must be rank 2
+                malformed_cases.append(bad)
+                bad = bytearray(v3)
+                struct.pack_into("<HH", bad, offset + 16 + 8, 3, 4)  # Q4_0 is not executable yet
+                malformed_cases.append(bad)
+                bad = bytearray(v3)
+                struct.pack_into("<I", bad, 144, count - 1)  # extension/table count mismatch
+                malformed_cases.append(bad)
+                bad = bytearray(v3)
+                struct.pack_into("<Q", bad, 104, offset)  # declared file size excludes metadata
+                malformed_cases.append(bad)
+                bad = bytearray(v3)
+                struct.pack_into("<Q", bad, 152, 1)  # reserved header extension bytes
+                malformed_cases.append(bad)
+                malformed_path = os.path.join(td, "malformed.asmbin")
+                for malformed in malformed_cases:
+                    with open(malformed_path, "wb") as stream:
+                        stream.write(malformed)
+                    rejected = subprocess.run(
+                        [binary, "-m", malformed_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
+                        capture_output=True, timeout=60,
+                    )
+                    self.assertEqual(rejected.returncode, 2)
+                    self.assertIn(b"invalid .asmbin", rejected.stderr)
+            self.assertEqual(entry_size, 40)
+            self.assertEqual(size, 16 + count * entry_size)
+            self.assertLess(len(v3) - offset - size, 64)
+            table = decode_table(v3[offset:offset + size], len(v3))
+            self.assertEqual(len(table), count)
+            self.assertEqual(count, 13)
+            self.assertTrue(all(item.offset + item.length <= offset for item in table))
+            self.assertEqual({item.tensor_id for item in table}, set(range(1, 14)))
+            q4_offset, q4_size, q4_count, _ = struct.unpack_from("<QQII", v3_q4, 128)
+            q4_table = decode_table(v3_q4[q4_offset:q4_offset + q4_size], len(v3_q4))
+            q4_proj = next(item for item in q4_table if item.tensor_id == TENSOR_IDS["q_proj"])
+            self.assertEqual((q4_proj.dtype, q4_proj.layout, q4_proj.dims, q4_proj.length),
+                             (DTYPE_Q4_0, LAYOUT_Q4_0, (32, 32), 32 * 18))
+            self.assertEqual(q4_count, len(q4_table))
+            model = AsmBinModel(v3_path)
+            try:
+                self.assertEqual(model.version, 3)
+                self.assertEqual(model.tensor_descriptors, table)
+                self.assertEqual(len(model.layers), 1)
+                self.assertEqual(model.emb_q.shape, (256, 32))
+            finally:
+                model.close()
+            model = AsmBinModel(v3_fp32_path)
+            try:
+                self.assertEqual(model.version, 3)
+                self.assertFalse(model.fp16_scales)
+                self.assertTrue(all(item.layout != 2 for item in model.tensor_descriptors if item.dtype == 2))
+            finally:
+                model.close()
+            untied_dir = os.path.join(td, "untied")
+            os.mkdir(untied_dir)
+            untied_model = make_fixture(untied_dir, qk_norm=False, tied=False)
+            untied_path = os.path.join(td, "metadata-untied.asmbin")
+            with contextlib.redirect_stdout(io.StringIO()):
+                ew.export_model(untied_model, untied_path, 256, tensor_metadata=True)
+            untied = AsmBinModel(untied_path)
+            try:
+                self.assertFalse(untied.tied)
+                self.assertFalse(untied.qk_norm)
+                self.assertEqual(len(untied.tensor_descriptors), 14)
+                self.assertEqual({item.tensor_id for item in untied.tensor_descriptors}, set(range(1, 15)))
+            finally:
+                untied.close()
+            if binary:
+                result = subprocess.run(
+                    [binary, "-m", untied_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
+                    capture_output=True, timeout=60,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr[-500:].decode(errors="replace"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

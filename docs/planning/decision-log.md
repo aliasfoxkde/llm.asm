@@ -87,3 +87,12 @@ This is the durable record of decisions and current proposals. Task status lives
 **Rationale:** ARM offers low-power edge capacity, but SoC accelerators, Android lifecycle, thermals and model support vary by device. Avoid coupling the portable core to one vendor runtime.  
 **Validation:** P6.1–P6.14; exact handset and SDK support must be verified before claims.  
 **References:** [ARM64/Android research](../research/2026-12-04-arm64-android-mobile.md), [P6 checklist](../tasks/phase-6-arm64-android-mobile.md).
+
+## D-011 — Add versioned per-tensor metadata without changing legacy Q8 files
+
+**Date:** 2026-12-04
+**Status:** accepted for P1 delivery
+**Decision:** preserve `.asmbin` v1/v2 bytes and default exports. Add opt-in v3 with a 32-byte header extension pointing to an appended, aligned descriptor table. Each 40-byte descriptor identifies a tensor and layer, storage dtype/layout, rank/dimensions, absolute offset and payload length. The v3 runtime validates the complete Q8/F32 inventory and exact existing payload offsets. It rejects Q4_0 payload files until inference kernels support them; the exporter can emit selected Q4_0 tensors for format tests only.
+**Rationale:** adding Q4_0 bytes without per-tensor type and stride metadata would make the existing global-Q8 pointer arithmetic unsafe. A versioned format gives later kernels enough information while keeping old model artifacts readable.
+**Validation:** P1.9 exports and loads v1/v2/v3 Q8 fixtures; Q4_0 descriptor round trip passes and the runtime rejects the Q4_0 fixture; malformed v3 descriptors are rejected.
+**References:** [P1.9 implementation record](../history/2026-12-04-p1-9-metadata-progress.md), [P1 checklist](../tasks/phase-1-cpu-dispatch-quantization.md).

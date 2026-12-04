@@ -44,6 +44,7 @@
 %define ASMBIN_MAGIC        0x4C4D5341  ; "ASML"
 %define ASMBIN_VERSION      1
 %define ASMBIN_VERSION_V2   2
+%define ASMBIN_VERSION_V3   3
 %define HDR_FLAG_TIED_EMB   1
 %define HDR_FLAG_QK_NORM    2
 %define HDR_FLAG_FP16_SCALES 4
@@ -74,6 +75,10 @@
 %define HDR_ROPE_FACTOR     112         ; f32 YaRN factor (0 = plain RoPE; older files)
 %define HDR_ROPE_ORIG_CTX   116         ; u32 YaRN original_max_position_embeddings
 %define HDR_OFF_LM_HEAD     120         ; u64 untied LM head (vocab Q8 rows), when !TIED_EMB
+%define HDR_META_OFF        128         ; u64 v3 descriptor table offset
+%define HDR_META_SIZE       136         ; u64 v3 descriptor table length
+%define HDR_META_COUNT      144         ; u32 v3 descriptor count
+%define HDR_META_ENTRY_SIZE 148         ; u32 v3 descriptor size (40)
 
 ; --- Tokenizer Section Header Offsets (relative to base + off_tokenizer) ---
 %define TOKH_OFF_B2T        0

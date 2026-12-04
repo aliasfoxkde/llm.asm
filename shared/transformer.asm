@@ -124,13 +124,15 @@ model_init:
     cmp     eax, ASMBIN_VERSION
     je      .ver_ok
     cmp     eax, ASMBIN_VERSION_V2
+    je      .ver_ok
+    cmp     eax, ASMBIN_VERSION_V3
     jne     .err_bad_hdr
 .ver_ok:
     xor     ecx, ecx
     test    dword [r15 + HDR_FLAGS], HDR_FLAG_FP16_SCALES
     setnz   cl
     cmp     eax, ASMBIN_VERSION_V2
-    jb      .store_scale_mode
+    jne     .store_scale_mode          ; v1/v3 honor the explicit scale flag
     mov     ecx, 1
 .store_scale_mode:
     mov     [rbx + CTX_FP16_SCALES], ecx
@@ -652,12 +654,325 @@ validate_asmbin:
     shl     r8, 2
     VRANGE  rbx, r8, vm_layers
 
+    ; Version 3 stores an explicit tensor descriptor table. The runtime still
+    ; executes the established Q8 layout; reject metadata that does not match it.
+    mov     rdi, r12
+    mov     rsi, r13
+    mov     edx, r14d
+    call    validate_tensor_metadata
+    test    rax, rax
+    jnz     .out
+
     xor     eax, eax
 .out:
     pop     r15
     pop     r14
     pop     r13
     pop     r12
+    pop     rbx
+    ret
+
+; rax = validate_tensor_metadata(base=rdi, file_size=rsi, scale_shift=edx)
+; Accepts v1/v2 unchanged. For v3, validates the descriptor table and exact
+; tensor inventory/shapes for the current Q8 execution layout. Q4_0 descriptors
+; are rejected until a Q4_0 inference kernel is available.
+validate_tensor_metadata:
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    mov     r12, rdi
+    mov     r13, rsi
+    mov     r14d, edx
+    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
+    jne     .valid
+    cmp     r13, 160
+    jb      .invalid
+    cmp     qword [r12 + HDR_FILE_SIZE], 160
+    jb      .invalid
+    cmp     qword [r12 + HDR_FILE_SIZE], r13
+    ja      .invalid
+    mov     r15, [r12 + HDR_META_OFF]
+    mov     rbp, [r12 + HDR_META_SIZE]
+    test    r15, 63
+    jnz     .invalid
+    cmp     r15, r13
+    ja      .invalid
+    mov     rax, r13
+    mov     rdx, [r12 + HDR_FILE_SIZE]
+    sub     rdx, r15
+    mov     rax, r13
+    sub     rax, r15
+    cmp     rbp, rdx
+    ja      .invalid
+    cmp     rbp, rax
+    ja      .invalid
+    cmp     rbp, 16
+    jb      .invalid
+    lea     rbx, [r12 + r15]
+    cmp     dword [rbx], 0x444D5441     ; "ATMD"
+    jne     .invalid
+    cmp     word [rbx + 4], 1           ; descriptor table version
+    jne     .invalid
+    cmp     word [rbx + 6], 16
+    jne     .invalid
+    cmp     dword [rbx + 8], 40
+    jne     .invalid
+    mov     eax, [rbx + 12]
+    cmp     eax, [r12 + HDR_META_COUNT]
+    jne     .invalid
+    cmp     dword [r12 + HDR_META_ENTRY_SIZE], 40
+    jne     .invalid
+    cmp     qword [r12 + 152], 0          ; reserved v3 header extension bytes
+    jne     .invalid
+    mov     r8d, eax                    ; entry count
+    mov     eax, [r12 + HDR_N_LAYERS]
+    imul    eax, eax, 11
+    add     eax, 2                      ; embedding + per-layer 11 + final norm
+    test    dword [r12 + HDR_FLAGS], HDR_FLAG_TIED_EMB
+    jnz     .count_ready
+    inc     eax                         ; untied LM head
+.count_ready:
+    cmp     r8d, eax
+    jne     .invalid
+    mov     rax, r8
+    imul    rax, 40
+    add     rax, 16
+    cmp     rax, rbp                    ; no truncation or trailing metadata bytes
+    jne     .invalid
+    add     rbx, 16                     ; first descriptor
+    xor     r9d, r9d                    ; descriptor index
+    xor     r10d, r10d                 ; previous tensor end
+.entry_loop:
+    cmp     r9, r8
+    jae     .valid
+    mov     r11, r9
+    imul    r11, 40
+    add     r11, rbx                    ; descriptor pointer
+
+    ; Enforce canonical order: embedding; 11 descriptors per layer; final norm; optional LM head.
+    test    r9d, r9d
+    jz      .expect_embedding
+    mov     eax, r9d
+    dec     eax
+    mov     ecx, [r12 + HDR_N_LAYERS]
+    imul    ecx, ecx, 11
+    cmp     eax, ecx
+    jae     .expect_global_tail
+    mov     ecx, 11
+    xor     edx, edx
+    div     ecx
+    mov     edi, edx
+    add     edi, 2                      ; IDs 2..12
+    mov     esi, eax                    ; layer index
+    jmp     .check_identity
+.expect_embedding:
+    mov     edi, 1
+    mov     esi, -1
+    jmp     .check_identity
+.expect_global_tail:
+    cmp     eax, ecx
+    jne     .expect_lm_head
+    mov     edi, 13
+    mov     esi, -1
+    jmp     .check_identity
+.expect_lm_head:
+    mov     edi, 14
+    mov     esi, -1
+.check_identity:
+    cmp     [r11], edi
+    jne     .invalid
+    cmp     [r11 + 4], esi
+    jne     .invalid
+    mov     eax, [r11 + 12]
+    shr     eax, 8
+    test    eax, eax                    ; reserved descriptor bytes
+    jnz     .invalid
+
+    ; Compute the only legal rank and dimensions for each tensor ID.
+    mov     ecx, 1                      ; expected rank
+    xor     edx, edx                    ; expected dimension 1 for rank-1 tensors
+    cmp     edi, 1
+    je      .shape_q8_vocab
+    cmp     edi, 14
+    je      .shape_q8_vocab
+    cmp     edi, 2
+    je      .shape_dim
+    cmp     edi, 5
+    je      .shape_dim
+    cmp     edi, 13
+    je      .shape_dim
+    cmp     edi, 3
+    je      .shape_head
+    cmp     edi, 4
+    je      .shape_head
+    mov     ecx, 2                      ; matrix descriptor
+    cmp     edi, 6
+    je      .shape_qdim_dim
+    cmp     edi, 7
+    je      .shape_kvdim_dim
+    cmp     edi, 8
+    je      .shape_kvdim_dim
+    cmp     edi, 9
+    je      .shape_dim_qdim
+    cmp     edi, 10
+    je      .shape_hidden_dim
+    cmp     edi, 11
+    je      .shape_hidden_dim
+    cmp     edi, 12
+    je      .shape_dim_hidden
+    jmp     .invalid
+.shape_q8_vocab:
+    mov     ecx, 2
+    mov     esi, [r12 + HDR_VOCAB_SIZE]
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_dim:
+    mov     esi, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_head:
+    mov     esi, [r12 + HDR_HEAD_DIM]
+    jmp     .shape_ready
+.shape_qdim_dim:
+    mov     eax, [r12 + HDR_N_HEADS]
+    imul    eax, [r12 + HDR_HEAD_DIM]
+    mov     esi, eax
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_kvdim_dim:
+    mov     eax, [r12 + HDR_N_KV_HEADS]
+    imul    eax, [r12 + HDR_HEAD_DIM]
+    mov     esi, eax
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_dim_qdim:
+    mov     esi, [r12 + HDR_DIM]
+    mov     edx, [r12 + HDR_N_HEADS]
+    imul    edx, [r12 + HDR_HEAD_DIM]
+    jmp     .shape_ready
+.shape_hidden_dim:
+    mov     esi, [r12 + HDR_HIDDEN_DIM]
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_dim_hidden:
+    mov     esi, [r12 + HDR_DIM]
+    mov     edx, [r12 + HDR_HIDDEN_DIM]
+.shape_ready:
+    cmp     [r11 + 12], cl              ; rank
+    jne     .invalid
+    cmp     [r11 + 16], esi             ; dimension 0
+    jne     .invalid
+    cmp     [r11 + 20], edx             ; dimension 1
+    jne     .invalid
+
+    ; Q8 tensors use layout 2 (FP16 scales) or 3 (FP32 scales); norms are F32 layout 1.
+    cmp     edi, 1
+    je      .check_q8_type
+    cmp     edi, 14
+    je      .check_q8_type
+    cmp     edi, 13
+    je      .check_f32_type
+    cmp     edi, 6
+    jb      .check_f32_type
+.check_q8_type:
+    cmp     word [r11 + 8], 2
+    jne     .invalid
+    cmp     r14d, 4
+    jne     .q8_fp32
+    cmp     word [r11 + 10], 2
+    jne     .invalid
+    jmp     .q8_length
+.q8_fp32:
+    cmp     word [r11 + 10], 3
+    jne     .invalid
+.q8_length:
+    mov     eax, edx                    ; columns
+    mov     ecx, r14d
+    shr     eax, cl                     ; scale bytes per row = cols >> shift
+    add     eax, edx
+    imul    rax, rsi                    ; row stride * rows
+    cmp     [r11 + 32], rax
+    jne     .invalid
+    jmp     .check_range
+.check_f32_type:
+    cmp     word [r11 + 8], 1
+    jne     .invalid
+    cmp     word [r11 + 10], 1
+    jne     .invalid
+    mov     eax, esi
+    shl     rax, 2
+    cmp     [r11 + 32], rax
+    jne     .invalid
+.check_exact_offset:
+    ; The current inference path still uses fixed header-derived pointers, so
+    ; metadata offsets must describe those same payload locations exactly.
+    cmp     edi, 1
+    je      .offset_embedding
+    cmp     edi, 2
+    je      .offset_layer_start
+    cmp     edi, 3
+    je      .offset_previous_end
+    cmp     edi, 4
+    je      .offset_previous_end
+    cmp     edi, 5
+    je      .offset_previous_end
+    cmp     edi, 12
+    ja      .offset_global_tail
+    mov     rax, r10
+    add     rax, 63
+    and     rax, -64
+    jmp     .offset_compare
+.offset_embedding:
+    mov     rax, [r12 + HDR_OFF_EMBED]
+    jmp     .offset_compare
+.offset_layer_start:
+    mov     eax, [r11 + 4]
+    imul    rax, [r12 + HDR_LAYER_STRIDE]
+    add     rax, [r12 + HDR_OFF_LAYERS]
+    jmp     .offset_compare
+.offset_previous_end:
+    mov     rax, r10
+    jmp     .offset_compare
+.offset_global_tail:
+    cmp     edi, 13
+    je      .offset_final_norm
+    mov     rax, [r12 + HDR_OFF_LM_HEAD]
+    jmp     .offset_compare
+.offset_final_norm:
+    mov     rax, [r12 + HDR_OFF_FINAL_NORM]
+.offset_compare:
+    cmp     [r11 + 24], rax
+    jne     .invalid
+.check_range:
+    mov     rax, [r11 + 24]
+    cmp     rax, r10
+    jb      .invalid                    ; descriptors must not overlap
+    cmp     rax, r15
+    ja      .invalid
+    mov     rcx, [r11 + 32]
+    test    rcx, rcx
+    jz      .invalid
+    mov     rdx, r15
+    sub     rdx, rax
+    cmp     rcx, rdx
+    ja      .invalid
+    add     rax, rcx
+    mov     r10, rax
+    inc     r9
+    jmp     .entry_loop
+.valid:
+    xor     eax, eax
+    jmp     .done
+.invalid:
+    lea     rax, [rel vm_meta]
+.done:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
     pop     rbx
     ret
 
@@ -1292,6 +1607,7 @@ vm_tokoffs: db "invalid .asmbin: tokenizer string table out of range or not sort
 vm_tokht:  db "invalid .asmbin: tokenizer merge table out of range", 0
 vm_embed:  db "invalid .asmbin: embedding table out of range", 0
 vm_layers: db "invalid .asmbin: layer / final-norm section out of range", 0
+vm_meta:   db "invalid .asmbin: tensor metadata malformed or incompatible", 0
 
 section .bss
 alignb 64

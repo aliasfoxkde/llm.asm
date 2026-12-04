@@ -17,11 +17,12 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
+| `.asmbin` v3 per-tensor descriptors | Experimental: Q8/F32 runtime validation; Q4_0 storage round-trip only | P1.9; Q4_0 inference remains gated on P1.10/P1.11 |
 | Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
 | FP32 / FP16 / INT8 KV variants | Supported for documented builds | GPU guide |
 | OpenAI-compatible server | Supported for documented endpoints | GPU guide |
 | KV snapshots | Supported for documented CPU/GPU configurations | GPU guide |
-| General CPU Q4_0 / Q4_K | Planned | P1; reference and quality validation required |
+| General CPU Q4_0 / Q4_K | Planned | Q4_0 reference/storage metadata exist; CPU kernel and quality validation are still required |
 | General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
 | Intel i5-13600K runtime tuning | Baseline measured; tuning pending | P1.4 recorded fixed-token P/E/mixed affinity at 1/4/8 threads; shared-host contention prevents choosing a default |
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |
