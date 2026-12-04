@@ -46,6 +46,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.27 Q8_0 compiled C oracle parity, 2026-12-04](2026-12-04-p1-27-q8-oracle-parity.md)
 - [P1.28 Q8_0 split-row repacking, 2026-12-04](2026-12-04-p1-28-q8-row-repacking.md)
 - [P1.29 repacked Q8 assembly matmul validation, 2026-12-04](2026-12-04-p1-29-q8-matmul-integration.md)
+- [P1.30 single-tensor conversion manifest, 2026-12-04](2026-12-04-p1-30-tensor-conversion-manifest.md)
+- [P1.31 actual Inkling Q8_0 tensor decode parity, 2026-12-04](2026-12-04-p1-31-real-q8-tensor.md)
 - [P0.13a official Inkling IQ3_S tensor metadata cross-check, 2026-12-04](2026-12-04-p0-13a-inkling-iq3s-metadata.md)
 - [P0.15a Pi adapter upstream CPU reference validation, 2026-12-04](2026-12-04-p0-15a-pi-adapter-reference-validation.md)
 - [Inkling2Loop runtime gap and acceptance contract, 2026-12-04](../research/2026-12-04-inkling2loop-runtime-gap.md)

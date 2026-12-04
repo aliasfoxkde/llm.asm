@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.30 — define a generic one-tensor conversion artifact contract.** Specify source shape/orientation and destination descriptor with synthetic fixtures only; no full Inkling export or runtime integration.
+**P1.32 — repack the verified actual Q8_0 tensor and validate a single-tensor manifest.** Record hashes/metadata only; do not store model bytes or construct a loadable model.
