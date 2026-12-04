@@ -26,6 +26,7 @@ extern write_u64
 extern write_f64_2dp
 extern cpu_detect
 extern cpu_startup_action
+extern cpu_reject_startup
 extern cpu_print_info
 extern cpu_selected_kernel
 
@@ -91,11 +92,7 @@ _start:
     je      .cpu_info_only
     cmp     eax, CPU_STARTUP_HELP
     je      .cpu_help_only
-    mov     edi, 2
-    lea     rsi, [rel msg_err_unsupported_cpu]
-    call    write_cstr
-    mov     edi, 2
-    call    sys_exit_group
+    call    cpu_reject_startup
 .cpu_info_only:
     call    cpu_print_info
     xor     edi, edi
@@ -1335,7 +1332,6 @@ msg_ctx_full:   db "[chat] context full, resetting KV-cache", 10, 0
 msg_think_on:   db "[mode] think=1", 10, 0
 msg_think_off:  db "[mode] think=0", 10, 0
 msg_err_model:  db "error: failed to load .asmbin model", 10, 0
-msg_err_unsupported_cpu: db "error: CPU lacks AVX2/FMA/F16C with OS-enabled AVX state; inference is unavailable", 10, 0
 msg_err_prompt: db "error: empty prompt", 10, 0
 msg_err_tokid:  db "error: prompt token id >= vocab size (model / tokenizer mismatch?)", 10, 0
 msg_nl_err:     db 10, 0

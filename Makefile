@@ -49,6 +49,7 @@ TARGET  := $(BUILD)/asm-llm
 TEST    := $(BUILD)/test_math
 CPU_FEATURES_TEST := $(BUILD)/test_cpu_features
 CPU_GATE_TEST := $(BUILD)/test_cpu_gate
+CPU_REJECT_TEST := $(BUILD)/test_cpu_reject
 
 P1_SHARED_OBJS := \
 	$(BUILD)/cpu_features.o \
@@ -103,7 +104,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -171,8 +172,11 @@ test-math: $(TEST)
 test-cpu-features: $(CPU_FEATURES_TEST) $(TARGET)
 	python3 scripts/test_cpu_features.py --bin $(TARGET) --mock-bin $(CPU_FEATURES_TEST)
 
-test-cpu-gate: $(CPU_GATE_TEST) $(TARGET)
-	python3 scripts/test_cpu_gate.py --bin $(TARGET) --mock-bin $(CPU_GATE_TEST)
+test-cpu-gate: $(CPU_GATE_TEST) $(CPU_REJECT_TEST) $(TARGET)
+	python3 scripts/test_cpu_gate.py --bin $(TARGET) --mock-bin $(CPU_GATE_TEST) --reject-bin $(CPU_REJECT_TEST)
+
+test-cpu-topology: $(TARGET)
+	python3 scripts/test_cpu_topology.py --bin $(TARGET) --p-cpu 0 --e-cpu 12
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -204,6 +208,12 @@ $(CPU_FEATURES_TEST): $(BUILD)/test_cpu_features.o $(BUILD)/cpu_features.o $(BUI
 	$(LD) $(LDFLAGS) $^ -o $@
 
 $(CPU_GATE_TEST): $(BUILD)/test_cpu_gate.o $(BUILD)/cpu_features.o $(BUILD)/syscalls.o
+	$(LD) $(LDFLAGS) $^ -o $@
+
+$(BUILD)/test_cpu_reject.o: $(P1_DIR)/test_cpu_reject.asm | $(BUILD)
+	$(NASM) $(AFLAGS) $< -o $@
+
+$(CPU_REJECT_TEST): $(BUILD)/test_cpu_reject.o $(BUILD)/cpu_features.o $(BUILD)/syscalls.o
 	$(LD) $(LDFLAGS) $^ -o $@
 
 $(TARGET): $(P1_OBJS)

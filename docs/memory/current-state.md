@@ -18,7 +18,7 @@
 - A pinned Qwen3-0.6B Q8 fixture now exists in scratch on Fedora. CPU build/math, 16 server responses, four golden prompts, 27 KV snapshot checks, 470 loader-corruption cases and a one-chunk WikiText PPL check passed; three constrained decode smoke results were 25.90/38.60/36.85 tok/s and are noisy under host load. Evidence is linked from [the 2026-12-04 P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md) and [baseline knowledge](../knowledge/baselines.md).
 - P0.11 remains blocked for complete target coverage: current CPU engine is AVX2/FMA/F16C and cannot run on X5675; no Inkling-compatible runnable artifact is staged; RTX runtime remains occupied/unlocked; physical T5500 V100 integration is unverified. No weights were copied into Git.
 - The snapshot harness previously allowed missing models to become a silent 0/0 pass; it now fails on missing required fixtures, and regression requires a nonempty all-passing snapshot summary.
-- P1.1–P1.4 are complete: current inference requires AVX2/FMA3/F16C, `--cpu-info` reports the detected CPU and OS vector state, startup rejects unsupported inference before optimized parsing/loading, and a provisional i5 Q8 affinity/thread baseline is recorded. Shared-host contention makes the measurements unsuitable for choosing defaults. No model inference may run on X5675 until a safe fallback is implemented and tested.
+- P1.1–P1.4 are complete: current inference requires AVX2/FMA3/F16C, `--cpu-info` reports the detected CPU and OS vector state, startup rejects unsupported inference before optimized parsing/loading, and a provisional i5 Q8 affinity/thread baseline is recorded. Shared-host contention makes the measurements unsuitable for choosing defaults. P1.6 has feature-combination, P/E-topology and failure-path tests in progress. P1.5 and fallback-selection coverage remain blocked until a safe X5675-compatible Q8 backend exists; do not run inference on X5675 before it passes.
 
 ## Repository
 
@@ -60,7 +60,7 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 ## Immediate next actions
 
-1. P1.5 — establish an X5675 Q8 baseline only after a safe SSE4.2/scalar CPU path passes its gate; no such fallback exists yet.
+1. Implement and validate a safe scalar/SSE4.2-compatible Q8 backend; then resume P1.5 X5675 baseline and finish P1.6 fallback-selection coverage.
 2. Keep P0 blockers visible; resolve T5500 physical/NVML, GPU-idle/lock, Inkling runtime and tensor cross-reader gaps when their prerequisites become available.
 3. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
 4. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.

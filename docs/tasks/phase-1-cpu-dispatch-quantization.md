@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1–P1.4 complete; P1.5 blocked)
+**Phase status:** doing (P1.1–P1.4 complete; P1.5 blocked; P1.6 in progress)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -16,8 +16,8 @@
   **Evidence:** [P1.4 report](../history/2026-12-04-p1-4-fedora-cpu-baseline.md), [JSON manifest with all raw runs and host per-CPU busy deltas](../history/evidence/2026-12-04-p1-4-fedora-cpu-baseline.json).
 - [ ] **P1.5 — Establish X5675 Q8 reference baseline.** **Blocked:** the current inference path still requires AVX2/FMA3/F16C and no SSE4.2/scalar-compatible Q8 fallback exists. Implement and validate that fallback before any X5675 inference; never test an AVX2-only binary on this CPU.
   **Evidence:** correctness, throughput and ISA diagnostics.
-- [ ] **P1.6 — Add ISA dispatch regression tests.** Test unsupported-feature fallback, feature combinations, hybrid-core topology and failure messages.  
-  **Evidence:** automated tests proving no invalid dispatch.
+- [ ] **P1.6 — Add ISA dispatch regression tests.** Progress: feature combinations, unsupported-request decisions, the rejection message/status, and live P/E-core selection are tested. The current dispatcher has no compatible fallback family, so fallback-selection coverage remains pending its implementation.
+  **Evidence:** [P1.6 progress report](../history/2026-12-04-p1-6-isa-dispatch-test-progress.md), [test and regression results](../history/evidence/2026-12-04-p1-6-cpu-dispatch-tests.txt), [P/E core inventory output](../history/evidence/2026-12-04-p1-6-hybrid-core-dispatch.txt).
 - [ ] **P1.7 — Pin and document upstream Q4 format rules.** Identify exact source commit, block layout, scale representation, quantization math, padding and exporter/loader expectations.  
   **Evidence:** format specification and source file/commit links.
 - [ ] **P1.8 — Implement independent Q4_0 reference quantizer.** Build a simple readable reference path before assembly optimization.  

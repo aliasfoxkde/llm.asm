@@ -28,4 +28,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.2 CPU feature discovery, 2026-12-04](2026-12-04-p1-2-cpu-feature-discovery.md)
 - [P1.3 CPU startup ISA gate, 2026-12-04](2026-12-04-p1-3-cpu-startup-gate.md)
 - [P1.4 Fedora Q8 CPU affinity baseline, 2026-12-04](2026-12-04-p1-4-fedora-cpu-baseline.md)
+- [P1.6 ISA dispatch test progress, 2026-12-04](2026-12-04-p1-6-isa-dispatch-test-progress.md)
 - [Work log template](work-log-template.md)

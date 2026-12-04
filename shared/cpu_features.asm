@@ -7,6 +7,7 @@ section .text
 global cpu_detect
 global cpu_decode
 global cpu_startup_action
+global cpu_reject_startup
 global cpu_print_info
 global cpu_vendor
 global cpu_cpuinfo
@@ -15,6 +16,7 @@ global cpu_selected_kernel
 extern write_cstr
 extern write_u64
 extern str_eq
+extern sys_exit_group
 
 ; Read CPUID and OS AVX state. This function and cpu_decode contain only
 ; baseline integer instructions; xgetbv runs only after OSXSAVE and AVX checks.
@@ -219,6 +221,17 @@ cpu_startup_action:
     pop     rbx
     ret
 
+; Emit the fail-closed startup message and exit with status 2. This path is
+; deliberately kept in the integer-only CPU support module for direct testing.
+cpu_reject_startup:
+    sub     rsp, 8
+    mov     edi, 2
+    lea     rsi, [rel msg_err_unsupported_cpu]
+    call    write_cstr
+    mov     edi, 2
+    call    sys_exit_group
+    ud2
+
 ; Optional user-facing inventory command. The formatting calls are integer-only.
 cpu_print_info:
     push    rbp                            ; align stack for nested calls
@@ -288,6 +301,7 @@ section .rodata
 flag_cpu_info:   db "--cpu-info", 0
 flag_help:       db "--help", 0
 flag_short_help: db "-h", 0
+msg_err_unsupported_cpu: db "error: CPU lacks AVX2/FMA/F16C with OS-enabled AVX state; inference is unavailable", 10, 0
 msg_vendor:       db "vendor=", 0
 msg_family:       db 10, "family=", 0
 msg_model:        db 10, "model=", 0

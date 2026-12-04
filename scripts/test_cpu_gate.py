@@ -8,12 +8,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", required=True)
     ap.add_argument("--mock-bin", required=True)
+    ap.add_argument("--reject-bin", required=True)
     a = ap.parse_args()
 
     mock = subprocess.run([a.mock_bin], capture_output=True, text=True)
     if mock.returncode:
         raise SystemExit(f"mock startup-gate cases failed: exit {mock.returncode}\n{mock.stderr}")
     print("PASS mocked startup gate (9 cases)")
+
+    rejected = subprocess.run([a.reject_bin], capture_output=True, text=True)
+    expected = "error: CPU lacks AVX2/FMA/F16C with OS-enabled AVX state; inference is unavailable"
+    if rejected.returncode != 2 or expected not in rejected.stderr:
+        raise SystemExit(f"unsupported startup failure contract failed: exit {rejected.returncode}\n{rejected.stderr}")
+    print("PASS unsupported startup failure message and exit status")
 
     info = subprocess.run([a.bin, "--cpu-info"], capture_output=True, text=True)
     if info.returncode or "selected_kernel_family=" not in info.stdout:
