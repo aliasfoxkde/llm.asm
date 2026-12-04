@@ -57,6 +57,8 @@ SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
 SAFE_TP_Q8_TEST := $(BUILD)/test_safe_tp_q8
 SAFE_Q4_TEST := $(BUILD)/test_safe_q4_0
+TP_Q4_TEST := $(BUILD)/test_tp_q4_0
+SAFE_TP_Q4_TEST := $(BUILD)/test_safe_tp_q4_0
 SAFE_CPU_GATE_TEST := $(BUILD)/test_cpu_safe_gate
 
 P1_SHARED_OBJS := \
@@ -115,7 +117,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -209,6 +211,27 @@ test-safe-q4-kernel: $(SAFE_Q4_TEST)
 	python3 scripts/audit_isa.py --no-avx $(BUILD)/math_scalar.o
 	python3 scripts/audit_isa.py --no-avx $(SAFE_Q4_TEST)
 	python3 scripts/test_q4_0_kernel.py --bin $(SAFE_Q4_TEST) --label scalar-safe
+
+$(BUILD)/threads_q4_test.o: shared/threads.asm | $(BUILD)
+	$(NASM) -f elf64 -DFAST_Q8=0 -Ishared/ $< -o $@
+
+$(BUILD)/safe/threads_q4_test.o: shared/threads.asm | $(BUILD)/safe
+	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=0 -Ishared/ $< -o $@
+
+$(TP_Q4_TEST): 01-qwen3-inference/test_tp_q4_0.c $(BUILD)/cpu_features.o $(BUILD)/syscalls.o $(BUILD)/matmul.o $(BUILD)/threads_q4_test.o $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-fma -mno-f16c $^ -o $@
+
+test-tp-q4: $(TP_Q4_TEST)
+	python3 scripts/test_q4_0_kernel.py --bin $(TP_Q4_TEST) --threads 1
+	python3 scripts/test_q4_0_kernel.py --bin $(TP_Q4_TEST) --threads 3
+
+$(SAFE_TP_Q4_TEST): 01-qwen3-inference/test_tp_q4_0.c $(BUILD)/safe/cpu_features.o $(BUILD)/syscalls.o $(BUILD)/safe/threads_q4_test.o $(BUILD)/math_scalar.o
+	$(CC) -DSAFE_TP_Q4 -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -o $@
+
+test-safe-tp-q4: $(SAFE_TP_Q4_TEST)
+	python3 scripts/audit_isa.py --no-avx $(SAFE_TP_Q4_TEST)
+	python3 scripts/test_q4_0_kernel.py --bin $(SAFE_TP_Q4_TEST) --label scalar-safe-threadpool --threads 1
+	python3 scripts/test_q4_0_kernel.py --bin $(SAFE_TP_Q4_TEST) --label scalar-safe-threadpool --threads 3
 
 $(BUILD)/math_scalar.o: shared/math_scalar.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@

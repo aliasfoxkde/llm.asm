@@ -9,10 +9,11 @@ import numpy as np
 from q4_0_ref import dequantize_q4_0, quantize_q4_0
 
 
-def run_case(binary, rows, cols, row_start, row_end, weights, x):
+def run_case(binary, rows, cols, row_start, row_end, weights, x, threads=None):
     packed = b"".join(quantize_q4_0(row) for row in weights)
     payload = struct.pack("<IIII", rows, cols, row_start, row_end) + packed + x.astype("<f4").tobytes()
-    result = subprocess.run([binary], input=payload, capture_output=True, timeout=30)
+    command = [binary] + ([str(threads)] if threads is not None else [])
+    result = subprocess.run(command, input=payload, capture_output=True, timeout=30)
     if result.returncode == 77:
         raise SystemExit(result.stderr.decode(errors="replace").strip())
     if result.returncode:
@@ -39,6 +40,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bin", default="build/test_q4_0")
     parser.add_argument("--label", default="AVX2")
+    parser.add_argument("--threads", type=int, choices=(1, 3))
     args = parser.parse_args()
     rng = np.random.default_rng(0x51404B)
     cases = [(1, 32), (5, 32), (8, 64), (9, 96), (17, 128), (7, 256)]
@@ -57,8 +59,9 @@ def main():
             x[::2] = 0.0
         ranges = [(0, rows), (rows // 3, rows)]
         for row_start, row_end in ranges:
-            max_error = max(max_error, run_case(args.bin, rows, cols, row_start, row_end, weights, x))
-    print(f"PASS Q4_0 {args.label} parity: {len(cases)} shapes, {2 * len(cases)} row ranges, max_abs_error={max_error:.8g}")
+            max_error = max(max_error, run_case(args.bin, rows, cols, row_start, row_end, weights, x, args.threads))
+    thread_label = f", threads={args.threads}" if args.threads is not None else ""
+    print(f"PASS Q4_0 {args.label} parity{thread_label}: {len(cases)} shapes, {2 * len(cases)} row ranges, max_abs_error={max_error:.8g}")
 
 
 if __name__ == "__main__":
