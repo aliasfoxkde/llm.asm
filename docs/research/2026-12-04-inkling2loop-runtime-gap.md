@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.20 — map official IQ3_S raw tensor types to implemented `.asmbin` formats.** Enumerate direct support, conversions and missing decoders using source and metadata only; no tensor payload or GPU execution.
+**P1.24 — validate the complete Inkling tensor-family inventory against pinned architecture metadata.** Require metadata-only checks and negative mutations; keep payload conversion and inference gated.
