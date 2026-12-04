@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-04
 - **Status:** source-backed design contract; no `llm.asm` model implementation started
-- **Task IDs:** P0.11b, P0.11c, P0.13a, P1.17 and P1.18 complete; source-driven tensor mapping is next
+- **Task IDs:** P0.11b, P0.11c, P0.13a, P1.17, P1.18 and P1.19 complete; quant-format compatibility is next
 - **Question:** What does the pinned Inkling2Loop reference runtime actually do, and what must be proven before this Qwen3-focused fork can claim Inkling CPU support?
 
 ## Summary
@@ -45,7 +45,7 @@ The implementation facts below are from upstream llama.cpp **commit `17152752261
 - Add an Inkling-specific model/container schema with validation for architecture, physical layer count, loop range/count/rank, attention pattern, expert routing, quant types, vocabulary, tokenizer, and maximum context. Unsupported/missing fields must be rejected before inference.
 - [x] Add deterministic CPU tests for layer-slot mapping, fixed pass count, prelude/core/suffix boundaries and pass-isolated KV/conv state ([P1.17](../history/2026-12-04-p1-17-inkling-loop-state-reference.md)).
 - [x] Add deterministic CPU tests for cross-pass bank selection and rank-gate math ([P1.18](../history/2026-12-04-p1-18-inkling-control-reference.md)).
-- [ ] Validate actual loop controller/query tensor names and shapes against the pinned source and IQ3_S metadata before binding them in a runtime.
+- [x] Validate actual loop controller/query tensor names and shapes against pinned source and IQ3_S metadata ([P1.19](../history/2026-12-04-p1-19-inkling-loop-tensor-contract.md)).
 - Keep P0.7/P0.10 gates closed; the first feature lane is CPU-only and must pass on X5675 without AVX instructions before any accelerator work.
 - Keep quality, base-vs-adapter behavior, and quantization acceptance separate. A successful load or a short generated fragment is not model-quality evidence.
 
@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.19 — validate pinned loop-controller tensor mappings.** Confirm expected query/down/gain/forget names, shapes, types and core-layer coverage from metadata only; no tensor payload or GPU execution.
+**P1.20 — map official IQ3_S raw tensor types to implemented `.asmbin` formats.** Enumerate direct support, conversions and missing decoders using source and metadata only; no tensor payload or GPU execution.

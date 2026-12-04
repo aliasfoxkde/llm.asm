@@ -1,0 +1,66 @@
+{
+  "run_id": "2026-12-04-p1-19-inkling-loop-tensor-contract",
+  "project": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "source_commit": "e5abbbd"
+  },
+  "model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+  },
+  "reference_source": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44"
+  },
+  "inventory": {
+    "file": "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json",
+    "sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+    "raw_parser": "scripts/gguf_raw_metadata_inventory.py",
+    "raw_parser_sha256": "7477e8ca3f3b1b8336c17ba86d8f71ec6fdde54326b7d6f9f1939f8b4b4e8750",
+    "tensor_count": 704,
+    "metadata_keys_retained": 37,
+    "payload_read": false
+  },
+  "loop": {
+    "architecture": "inkling2_loop",
+    "physical_layers": 24,
+    "core_start": 6,
+    "core_end_exclusive": 18,
+    "passes": 3,
+    "varying": false,
+    "hidden_size": 2304,
+    "gate_rank": 64
+  },
+  "controller_tensors": {
+    "core_layer_count": 12,
+    "controllers": ["q", "k", "v", "ffn"],
+    "descriptors_per_layer": 13,
+    "total_descriptors": 156,
+    "type_id": 0,
+    "type_name": "F32",
+    "shapes": {
+      "loop_msg_query": [2304, 4],
+      "ctrl_down": [4608, 64],
+      "ctrl_gain": [64, 2304],
+      "ctrl_forget": [64, 2304]
+    }
+  },
+  "validator": {
+    "script": "scripts/check_inkling_loop_tensors.py",
+    "script_sha256": "690fc40844901235f7486bc9ed34baba77b699e92cb6aa0504a5d40982e669de",
+    "unit_test_script": "scripts/test_check_inkling_loop_tensors.py",
+    "unit_test_sha256": "baf65bd00298c4fea50fefd16960b8fd2b2373e5dc06d23246ce854cbcaf4535",
+    "c_api_tsv_sha256": "eaa3dda6637cb54a8d5c6b9c8e4fa7f0004e3fc451432f2ff44d4e4ba375fac4",
+    "result": "passed; all expected names, shapes, raw F32 type IDs and core-layer coverage match"
+  },
+  "tests": {
+    "tensor_contract_tests": 4,
+    "raw_metadata_reader_tests": 2,
+    "crosscheck": "704/704 match against generic C API inventory",
+    "negative_cases": ["missing descriptor", "wrong descriptor type", "extra out-of-core descriptor"]
+  },
+  "scope": "metadata-only validation; no tensor payloads, model inference, GPU calls, or project runtime support claim"
+}

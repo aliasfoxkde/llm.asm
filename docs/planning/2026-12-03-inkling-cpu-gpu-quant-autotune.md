@@ -152,6 +152,7 @@ Keep the existing Linux CPU and PTX GPU backends distinct behind a small executi
 | P1.17 | Build a pure CPU Inkling2Loop layer-visit/state-slot reference | Pinned 24-layer, three-pass fixture maps 48 visits to 48 independent state slots while sharing core weights; malformed/varying loops reject |
 | P1.18 | Add a pure CPU reference for pass restarts, previous-pass messages and controller gates | Fixed synthetic vectors match source equations; malformed dimensions fail closed; no assembly/GPU execution |
 | P1.19 | Validate pinned loop-controller/query tensor mappings against source | All expected names, F32 types, shapes and core-layer coverage match official IQ3_S metadata; malformed inventories reject |
+| P1.20 | Map pinned GGUF tensor types to implemented `.asmbin` formats | Direct F32/Q8_0/Q4_0 compatibility and every unsupported raw type are enumerated before selecting a decoder/conversion task |
 
 Atomic task status and evidence live in the canonical [P1 checklist](../tasks/phase-1-cpu-dispatch-quantization.md); this table is the phase-level plan.
 

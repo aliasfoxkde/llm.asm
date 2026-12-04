@@ -81,7 +81,8 @@ class Reader:
         for _ in range(kv_count):
             key = self.string()
             (value_type,) = self.unpack("<I")
-            if key in ("general.architecture", "general.alignment"):
+            keep = key in ("general.architecture", "general.alignment") or key.startswith("inkling2_loop.")
+            if keep:
                 metadata[key] = self.metadata_value(value_type, True)
             else:
                 self.metadata_value(value_type, False)
@@ -132,7 +133,7 @@ class Reader:
         return {
             "file": self.path.name, "file_size": file_size,
             "reader": "scripts/gguf_raw_metadata_inventory.py",
-            "metadata": {"general.architecture": architecture},
+            "metadata": metadata,
             "gguf_version": version, "alignment": alignment,
             "data_offset": data_offset, "architecture": architecture,
             "tensor_count": len(tensors), "tensors": tensors,

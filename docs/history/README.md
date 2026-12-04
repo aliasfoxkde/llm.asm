@@ -35,6 +35,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P0.13a official Inkling IQ3_S tensor metadata cross-check, 2026-12-04](2026-12-04-p0-13a-inkling-iq3s-metadata.md)
 - [P1.17 CPU-only Inkling2Loop state-slot reference, 2026-12-04](2026-12-04-p1-17-inkling-loop-state-reference.md)
 - [P1.18 CPU-only Inkling cross-pass/controller reference, 2026-12-04](2026-12-04-p1-18-inkling-control-reference.md)
+- [P1.19 Inkling loop controller/query tensor contract, 2026-12-04](2026-12-04-p1-19-inkling-loop-tensor-contract.md)
 - [P0.13a official Inkling IQ3_S tensor metadata cross-check, 2026-12-04](2026-12-04-p0-13a-inkling-iq3s-metadata.md)
 - [P0.15a Pi adapter upstream CPU reference validation, 2026-12-04](2026-12-04-p0-15a-pi-adapter-reference-validation.md)
 - [Inkling2Loop runtime gap and acceptance contract, 2026-12-04](../research/2026-12-04-inkling2loop-runtime-gap.md)
