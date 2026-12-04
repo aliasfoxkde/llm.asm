@@ -716,33 +716,13 @@ validate_asmbin:
     shl     r8, 2
     VRANGE  rbx, r8, vm_layers
 
-    ; Validate v3 per-tensor descriptors before the explicit Q4 inference gate.
+    ; Validate complete v3 per-tensor descriptors before model pointer use.
     mov     rdi, r12
     mov     rsi, r13
     mov     edx, r14d
     call    validate_tensor_metadata
     test    rax, rax
     jnz     .out
-
-%ifndef ALLOW_Q4_TEST
-    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
-    jne     .valid
-    mov     rbx, [r12 + HDR_META_OFF]
-    add     rbx, r12
-    mov     ecx, [rbx + 12]
-    add     rbx, 16
-.q4_gate_loop:
-    test    ecx, ecx
-    jz      .valid
-    cmp     word [rbx + 8], 3           ; DTYPE_Q4_0
-    je      .q4_unavailable
-    add     rbx, 40
-    dec     ecx
-    jmp     .q4_gate_loop
-.q4_unavailable:
-    lea     rax, [rel vm_q4_unavailable]
-    jmp     .out
-%endif
 
 .valid:
     xor     eax, eax
@@ -1933,7 +1913,6 @@ vm_tokht:  db "invalid .asmbin: tokenizer merge table out of range", 0
 vm_embed:  db "invalid .asmbin: embedding table out of range", 0
 vm_layers: db "invalid .asmbin: layer / final-norm section out of range", 0
 vm_meta:   db "invalid .asmbin: tensor metadata malformed or incompatible", 0
-vm_q4_unavailable: db "Q4_0 inference is unavailable until per-tensor dispatch is integrated", 0
 
 section .bss
 alignb 64

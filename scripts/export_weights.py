@@ -489,13 +489,13 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Export Qwen3-0.6B safetensors to .asmbin Q8_0")
+    ap = argparse.ArgumentParser(description="Export Qwen3-0.6B safetensors to .asmbin Q8_0/Q4_0")
     ap.add_argument("--model-dir", default="models/qwen3-0.6b-bf16", help="Directory containing Qwen3-0.6B config.json, model.safetensors, tokenizer.json")
     ap.add_argument("--out", default="models/qwen3-0.6b-q8_0.asmbin", help="Output .asmbin path")
     ap.add_argument("--max-seq-len", type=int, default=0, help="header context limit (default: the model's)")
     ap.add_argument("--scale-dtype", choices=["fp16", "fp32"], default="fp16", help="Per-block Q8_0 scale dtype (fp16 -> v2 compact, fp32 -> v1 legacy)")
-    ap.add_argument("--tensor-metadata", action="store_true", help="write .asmbin v3 tensor descriptors; v3 Q8 inference is supported")
-    ap.add_argument("--q4-tensors", default="", help="comma-separated tensor IDs to store as experimental Q4_0 (requires --tensor-metadata; inference is not supported yet)")
+    ap.add_argument("--tensor-metadata", action="store_true", help="write .asmbin v3 per-tensor descriptors")
+    ap.add_argument("--q4-tensors", default="", help="comma-separated tensor IDs to store as experimental Q4_0 (requires --tensor-metadata)")
     args = ap.parse_args()
     q4_tensors = [int(value) for value in args.q4_tensors.split(",") if value]
     export_model(args.model_dir, args.out, args.max_seq_len, scale_dtype=args.scale_dtype,

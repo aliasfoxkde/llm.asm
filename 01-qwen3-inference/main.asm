@@ -29,6 +29,7 @@ extern cpu_startup_action
 extern cpu_reject_startup
 extern cpu_print_info
 extern cpu_selected_kernel
+global opt_model_info
 
 %ifndef SAFE_CPU
 %define SAFE_CPU 0
@@ -135,6 +136,7 @@ _start:
     mov     dword [rel opt_has_prompt], 0
     mov     dword [rel opt_print_toks], 0
     mov     dword [rel opt_cpu_info], 0
+    mov     dword [rel opt_model_info], 0
     mov     qword [rel g_chat_pos], 0
     mov     qword [rel opt_tokens_csv], 0
     mov     qword [rel opt_dump_logits], 0
@@ -384,8 +386,17 @@ _start:
     lea     rsi, [rel flg_cpu_info]
     call    str_eq
     test    eax, eax
-    jz      .chk_help
+    jz      .chk_model_info
     mov     dword [rel opt_cpu_info], 1
+    jmp     .arg_next
+
+.chk_model_info:
+    mov     rdi, r14
+    lea     rsi, [rel flg_model_info]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_help
+    mov     dword [rel opt_model_info], 1
     jmp     .arg_next
 
 .chk_help:
@@ -416,6 +427,12 @@ _start:
     call    model_init
     test    rax, rax
     js      .err_model
+
+    cmp     dword [rel opt_model_info], 0
+    je      .print_cpu_info
+    call    print_model_info
+    xor     edi, edi
+    call    sys_exit_group
 
 .print_cpu_info:
     cmp     dword [rel opt_cpu_info], 0
@@ -1298,6 +1315,85 @@ write_tok_csv_stderr:
     pop     rbx
     ret
 
+; Print actual on-disk precision without starting inference or worker threads.
+print_model_info:
+    push    rbx
+    push    r12
+    push    r13
+    lea     rbx, [rel g_ctx]
+    mov     edi, 1
+    lea     rsi, [rel msg_model_precision]
+    call    write_cstr
+    mov     r13, [rbx + CTX_META_TABLE_PTR]
+    test    r13, r13
+    jnz     .v3
+    mov     edi, 1
+    lea     rsi, [rel msg_global_precision]
+    call    write_cstr
+    mov     edi, 1
+    cmp     dword [rbx + CTX_FP16_SCALES], 0
+    je      .legacy_f32
+    lea     rsi, [rel msg_precision_f16]
+    call    write_cstr
+    jmp     .done
+.legacy_f32:
+    lea     rsi, [rel msg_precision_scale_f32]
+    call    write_cstr
+    jmp     .done
+.v3:
+    mov     r12d, [r13 + 12]
+    add     r13, 16
+.entry:
+    test    r12d, r12d
+    jz      .done
+    mov     edi, 1
+    lea     rsi, [rel msg_tensor_id]
+    call    write_cstr
+    mov     edi, 1
+    movzx   esi, word [r13]
+    call    write_u64
+    mov     edi, 1
+    lea     rsi, [rel msg_tensor_layer]
+    call    write_cstr
+    mov     edi, 1
+    mov     esi, [r13 + 4]
+    call    write_u64
+    mov     edi, 1
+    lea     rsi, [rel msg_tensor_precision]
+    call    write_cstr
+    cmp     word [r13 + 8], 1
+    je      .f32
+    cmp     word [r13 + 8], 2
+    je      .q8
+    cmp     word [r13 + 8], 3
+    je      .q4
+    jmp     .next
+.f32:
+    lea     rsi, [rel msg_precision_f32]
+    jmp     .print_precision
+.q4:
+    lea     rsi, [rel msg_precision_q4]
+    jmp     .print_precision
+.q8:
+    cmp     word [r13 + 10], 2
+    jne     .q8_f32
+    lea     rsi, [rel msg_precision_q8_f16]
+    jmp     .print_precision
+.q8_f32:
+    lea     rsi, [rel msg_precision_q8_f32]
+.print_precision:
+    mov     edi, 1
+    call    write_cstr
+.next:
+    add     r13, 40
+    dec     r12d
+    jmp     .entry
+.done:
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
 section .rodata
 align 8
 d_1e6:          dq 1000000.0
@@ -1322,6 +1418,7 @@ flg_system:     db "--system", 0
 flg_serve:      db "--serve", 0
 flg_seqpf:      db "--seq-prefill", 0
 flg_cpu_info:   db "--cpu-info", 0
+flg_model_info: db "--model-info", 0
 flg_h:          db "-h", 0
 flg_help:       db "--help", 0
 
@@ -1384,8 +1481,21 @@ msg_usage:
     db "  --dump-logits <path> Dump float32 prefill logits to file", 10
     db "  --dump-all-logits <path>  Dump float32 logits of every prompt position", 10
     db "  --print-tokens       Print prompt & generated token IDs to stderr", 10
-    db "  --cpu-info           Report CPU features and selected kernel family", 10, 0
+    db "  --cpu-info           Report CPU features and selected kernel family", 10
+    db "  --model-info         Report each tensor's actual stored precision and layout", 10, 0
 msg_execution_backend_safe: db "execution_backend=SCALAR_SAFE (baseline CPU fallback)", 10, 0
+msg_model_precision: db "model_tensor_precision:", 10, 0
+msg_global_precision: db "global_precision=Q8_0_", 0
+msg_precision_f16: db "F16_SCALE", 10, 0
+msg_precision_scale_f32: db "F32_SCALE", 10, 0
+msg_tensor_id: db "tensor_id=", 0
+msg_tensor_layer: db " layer=", 0
+msg_tensor_precision: db " precision=", 0
+msg_precision_q4: db "Q4_0", 10, 0
+msg_precision_q8_f16: db "Q8_0_F16_SCALE", 10, 0
+msg_precision_q8_f32: db "Q8_0_F32_SCALE", 10, 0
+msg_precision_f32: db "F32", 10, 0
+msg_model_info_newline: db 10, 0
 
 section .bss
 alignb 8
@@ -1416,6 +1526,7 @@ opt_chat:         resd 1
 opt_has_prompt:   resd 1
 opt_print_toks:   resd 1
 opt_cpu_info:     resd 1
+opt_model_info:   resd 1
 tm_prefill_start: resq 1
 tm_prefill_end:   resq 1
 tm_decode_start:  resq 1

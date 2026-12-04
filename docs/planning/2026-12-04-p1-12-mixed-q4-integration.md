@@ -25,7 +25,7 @@
 | P1.12d3 | Wire descriptor-resolved Q4/Q8 projections, embeddings and tied/untied LM-head execution | Synthetic mixed model inference matches the Python dense oracle on optimized and SAFE_CPU backends, preserving Q8 goldens; Q4 rejection remains until all paths pass. |
 | P1.12d3a | Route v3 Q8 norms and projections through descriptors, splitting fused Q/K/V and gate/up calls | v2 and v3 Q8 fixture generation matches byte-for-byte on optimized and SAFE_CPU; Q4 fixtures remain rejected. |
 | P1.12d3b | Add descriptor-aware Q4 embedding lookup and tied/untied LM-head projection | Independent row/matvec oracles pass; tied and untied Q4 fixture logits pass optimized and SAFE_CPU checks; production gate remains. |
-| P1.12e | Prove representative mixed layouts and precision reporting, then enable v3 Q4 inference | Model-load/inference matrix covers tied and untied embeddings, Q4 embedding/projection/head choices, F32 norms, mixed Q8/Q4, and malformed files; runtime reports actual per-tensor precision. |
+| P1.12e | Prove representative mixed layouts and precision reporting, then enable v3 Q4 inference | **Complete:** production AVX2 and SAFE_CPU matrix covers tied/untied, mixed/Q4-only/all-Q4 embeddings/projections/heads, F32 norms and malformed files; `--model-info` reports per-tensor precision. Real-model quality/throughput remain separate P1.13/P1.14 gates. |
 
 Do not remove the existing Q4 rejection or advertise Q4 model support before P1.12d/e pass. Never infer tensor precision from the global scale flag when v3 descriptors are available. Preserve v1/v2 readers and Q8 inference behavior. No GPU or hybrid path is in scope.
 

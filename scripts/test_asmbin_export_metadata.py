@@ -129,7 +129,7 @@ class ExportMetadataTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", v3, 4)[0], ew.VERSION_V3)
             offset, size, count, entry_size = struct.unpack_from("<QQII", v3, 128)
             binary = os.environ.get("ASM_BIN")
-            q4_test_binary = os.environ.get("ASM_Q4_TEST_BIN")
+            q4_test_binary = os.environ.get("ASM_Q4_TEST_BIN") or binary
             if binary:
                 runtime_outputs = {}
                 for old_path in (legacy_v1_path, legacy_path, v3_path, v3_fp32_path):
@@ -141,18 +141,17 @@ class ExportMetadataTests(unittest.TestCase):
                     runtime_outputs[old_path] = result.stdout
                 self.assertEqual(runtime_outputs[legacy_path], runtime_outputs[v3_path],
                                  "Q8 v3 descriptor dispatch changed generated output from v2")
-                q4_rejected = subprocess.run(
-                    [binary, "-m", v3_q4_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
-                    capture_output=True, timeout=60,
-                )
-                self.assertEqual(q4_rejected.returncode, 2)
-                self.assertIn(b"Q4_0 inference is unavailable", q4_rejected.stderr)
-                mixed_rejected = subprocess.run(
-                    [binary, "-m", v3_mixed_path, "--raw", "--tokens", "1", "-n", "1", "-t", "1"],
-                    capture_output=True, timeout=60,
-                )
-                self.assertEqual(mixed_rejected.returncode, 2)
-                self.assertIn(b"Q4_0 inference is unavailable", mixed_rejected.stderr)
+                for model_path, required in (
+                    (legacy_v1_path, ("global_precision=Q8_0_F32_SCALE",)),
+                    (legacy_path, ("global_precision=Q8_0_F16_SCALE",)),
+                    (v3_fp32_path, ("precision=Q8_0_F32_SCALE",)),
+                    (v3_mixed_path, ("precision=Q4_0", "precision=Q8_0_F16_SCALE", "precision=F32")),
+                ):
+                    info = subprocess.run([binary, "-m", model_path, "--model-info"],
+                                          capture_output=True, text=True, timeout=30)
+                    self.assertEqual(info.returncode, 0, info.stderr)
+                    for field in required:
+                        self.assertIn(field, info.stdout)
                 malformed_cases = []
                 bad = bytearray(v3)
                 struct.pack_into("<I", bad, offset + 16, 99)  # unknown/noncanonical ID
@@ -164,7 +163,7 @@ class ExportMetadataTests(unittest.TestCase):
                 bad[offset + 16 + 12] = 1  # embedding must be rank 2
                 malformed_cases.append(bad)
                 bad = bytearray(v3)
-                struct.pack_into("<HH", bad, offset + 16 + 8, 3, 4)  # Q4_0 is not executable yet
+                struct.pack_into("<HH", bad, offset + 16 + 8, 3, 4)  # valid Q4 dtype with malformed shape/length
                 malformed_cases.append(bad)
                 bad = bytearray(v3)
                 struct.pack_into("<I", bad, 144, count - 1)  # extension/table count mismatch
@@ -217,6 +216,17 @@ class ExportMetadataTests(unittest.TestCase):
             ordered = sorted(mixed_table, key=lambda item: item.offset)
             self.assertTrue(all(a.offset + a.length <= b.offset for a, b in zip(ordered, ordered[1:])))
             self.assertTrue(all(item.offset + item.length <= mixed_offset for item in mixed_table))
+            if q4_test_binary:
+                q4_model = AsmBinModel(v3_q4_path)
+                try:
+                    q4_k = np.zeros((1, 2, 2, 32), dtype=np.float32)
+                    q4_v = np.zeros_like(q4_k)
+                    q4_model.forward_token(1, 0, q4_k, q4_v, compute_logits=False)
+                    q4_logits = q4_model.forward_token(2, 1, q4_k, q4_v)
+                    assert_q4_binary_logits(q4_test_binary, v3_q4_path, q4_logits,
+                                             td, "q4-q-projection")
+                finally:
+                    q4_model.close()
             if binary:
                 qproj_index = next(i for i, item in enumerate(mixed_table) if item.tensor_id == TENSOR_IDS["q_proj"])
                 for field_offset, value in (
@@ -307,6 +317,21 @@ class ExportMetadataTests(unittest.TestCase):
                 if q4_test_binary:
                     assert_q4_binary_logits(q4_test_binary, v3_mixed_path, oracle_logits,
                                              td, "mixed-tied")
+                    all_tied_q4_path = os.path.join(td, "metadata-all-q4.asmbin")
+                    all_q4_ids = {TENSOR_IDS["embedding"], *range(6, 13)}
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        ew.export_model(model_dir, all_tied_q4_path, 256, tensor_metadata=True,
+                                        q4_tensors=all_q4_ids)
+                    all_tied = AsmBinModel(all_tied_q4_path)
+                    try:
+                        all_k = np.zeros((1, 2, 2, 32), dtype=np.float32)
+                        all_v = np.zeros_like(all_k)
+                        all_tied.forward_token(1, 0, all_k, all_v, compute_logits=False)
+                        all_logits = all_tied.forward_token(2, 1, all_k, all_v)
+                        assert_q4_binary_logits(q4_test_binary, all_tied_q4_path,
+                                                 all_logits, td, "all-q4-tied")
+                    finally:
+                        all_tied.close()
             finally:
                 if "source" in locals():
                     del source
@@ -363,8 +388,27 @@ class ExportMetadataTests(unittest.TestCase):
                     untied_logits = untied_q4.forward_token(2, 1, untied_k, untied_v)
                     assert_q4_binary_logits(q4_test_binary, untied_q4_path, untied_logits,
                                              td, "untied")
+                    info = subprocess.run([binary, "-m", untied_q4_path, "--model-info"],
+                                          capture_output=True, text=True, timeout=30)
+                    self.assertEqual(info.returncode, 0, info.stderr)
+                    self.assertIn("tensor_id=14 layer=4294967295 precision=Q4_0", info.stdout)
                 finally:
                     untied_q4.close()
+                all_untied_q4_path = os.path.join(td, "metadata-untied-all-q4.asmbin")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    ew.export_model(untied_model, all_untied_q4_path, 256, tensor_metadata=True,
+                                    q4_tensors={TENSOR_IDS["embedding"], TENSOR_IDS["lm_head"],
+                                                *range(6, 13)})
+                all_untied = AsmBinModel(all_untied_q4_path)
+                try:
+                    all_k = np.zeros((1, 2, 2, 32), dtype=np.float32)
+                    all_v = np.zeros_like(all_k)
+                    all_untied.forward_token(1, 0, all_k, all_v, compute_logits=False)
+                    all_logits = all_untied.forward_token(2, 1, all_k, all_v)
+                    assert_q4_binary_logits(q4_test_binary, all_untied_q4_path,
+                                             all_logits, td, "all-q4-untied")
+                finally:
+                    all_untied.close()
 
 
 if __name__ == "__main__":

@@ -56,5 +56,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.12d2 descriptor lookup and format grouping, 2026-12-04](2026-12-04-p1-12d2-descriptor-lookup.md)
 - [P1.12d3a v3 Q8 descriptor dispatch, 2026-12-04](2026-12-04-p1-12d3a-v3-q8-dispatch.md)
 - [P1.12d3b Q4 embedding and LM-head paths, 2026-12-04](2026-12-04-p1-12d3b-q4-embedding-head.md)
+- [P1.12e production v3 Q4 inference, 2026-12-04](2026-12-04-p1-12e-production-matrix.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)

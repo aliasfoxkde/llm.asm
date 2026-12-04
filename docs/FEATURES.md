@@ -18,14 +18,13 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
 | Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no VEX/AVX instructions | `make inference-safe` builds a separate binary; actual T5500 X5675 Qwen3-0.6B Q8 fixed-token decode and logits comparison against Fedora AVX2 are recorded; no Inkling, adapter, Q4, or task-quality claim |
-| `.asmbin` v3 per-tensor descriptors | Experimental: Q8/F32 execution; Q4_0 descriptor validation and Python reference loading, but assembly inference remains fail-closed | P1.12d/e integration remains |
-| Q4_0 AVX2 matvec kernel | Experimental standalone kernel; not used by model inference | P1.10 parity passes; loader/inference integration remains pending |
-| Baseline-safe Q4_0 matvec | Experimental standalone scalar kernel | P1.11 passes independent-oracle parity on Fedora i5-13600K and T5500 X5675 with no VEX/AVX instructions; not integrated into model inference |
+| `.asmbin` v3 per-tensor descriptors | Experimental: Q8_0, Q4_0 and F32 tensors execute through descriptor-based inference; `--model-info` reports actual per-tensor precision/layout | Synthetic tied/untied and mixed/all-Q4 fixtures pass optimized AVX2 and SAFE_CPU; model quality and real Q4 model baseline remain pending |
+| Q4_0 CPU inference | Experimental on AVX2 and SAFE_CPU | Mixed, all-Q4, tied and untied synthetic forward tests pass; AVX2 top-1/cosine gates and SAFE_CPU tight parity are recorded; real model quality/throughput validation remains |
 | Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
 | FP32 / FP16 / INT8 KV variants | Supported for documented builds | GPU guide |
 | OpenAI-compatible server | Supported for documented endpoints | GPU guide |
 | KV snapshots | Supported for documented CPU/GPU configurations | GPU guide |
-| General CPU Q4_0 / Q4_K | Planned | Q4_0 reference, metadata and standalone AVX2 kernel exist; mixed runtime integration and quality validation remain |
+| General CPU Q4_K and other formats | Planned | Q4_0 is supported experimentally through v3; additional formats require separate metadata, quality and performance gates |
 | General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
 | Intel i5-13600K runtime tuning | Baseline measured; tuning pending | P1.4 recorded fixed-token P/E/mixed affinity at 1/4/8 threads; shared-host contention prevents choosing a default |
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |

@@ -61,10 +61,6 @@ TP_Q4_TEST := $(BUILD)/test_tp_q4_0
 SAFE_TP_Q4_TEST := $(BUILD)/test_safe_tp_q4_0
 TENSOR_METADATA_TEST := $(BUILD)/test_tensor_metadata
 Q4_DEQUANT_TEST := $(BUILD)/test_q4_0_dequant
-Q4_TEST_TARGET := $(BUILD)/asm-llm-q4-test
-SAFE_Q4_TEST_TARGET := $(BUILD)/asm-llm-safe-q4-test
-Q4_TEST_OBJS = $(filter-out $(BUILD)/transformer.o,$(P1_OBJS)) $(BUILD)/transformer_q4_test.o
-SAFE_Q4_TEST_OBJS = $(filter-out $(BUILD)/safe/transformer.o,$(SAFE_CPU_OBJS)) $(BUILD)/safe/transformer_q4_test.o
 SAFE_CPU_GATE_TEST := $(BUILD)/test_cpu_safe_gate
 
 P1_SHARED_OBJS := \
@@ -253,22 +249,10 @@ test-q4-dequant: $(Q4_DEQUANT_TEST)
 	python3 scripts/audit_isa.py --no-avx $(Q4_DEQUANT_TEST)
 	python3 scripts/test_q4_0_dequant.py --bin $(Q4_DEQUANT_TEST)
 
-$(BUILD)/transformer_q4_test.o: shared/transformer.asm shared/constants.inc shared/cpu_features.inc | $(BUILD)
-	$(NASM) $(AFLAGS) -DALLOW_Q4_TEST=1 $< -o $@
-
-$(BUILD)/safe/transformer_q4_test.o: shared/transformer.asm shared/constants.inc shared/cpu_features.inc | $(BUILD)/safe
-	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=1 -DALLOW_Q4_TEST=1 -Ishared/ $< -o $@
-
-$(Q4_TEST_TARGET): $(Q4_TEST_OBJS)
-	$(LD) $(LDFLAGS) $(Q4_TEST_OBJS) -o $@
-
-$(SAFE_Q4_TEST_TARGET): $(SAFE_Q4_TEST_OBJS)
-	$(LD) $(LDFLAGS) $(SAFE_Q4_TEST_OBJS) -o $@
-
-test-inference-q4: $(TARGET) $(SAFE_TARGET) $(Q4_TEST_TARGET) $(SAFE_Q4_TEST_TARGET) $(Q4_DEQUANT_TEST)
-	python3 scripts/audit_isa.py --no-avx $(SAFE_Q4_TEST_TARGET)
-	ASM_BIN=$(TARGET) ASM_Q4_TEST_BIN=$(Q4_TEST_TARGET) python3 scripts/test_asmbin_export_metadata.py
-	ASM_BIN=$(SAFE_TARGET) ASM_Q4_TEST_BIN=$(SAFE_Q4_TEST_TARGET) python3 scripts/test_asmbin_export_metadata.py
+test-inference-q4: $(TARGET) $(SAFE_TARGET) $(Q4_DEQUANT_TEST)
+	python3 scripts/audit_isa.py --no-avx $(SAFE_TARGET)
+	ASM_BIN=$(TARGET) python3 scripts/test_asmbin_export_metadata.py
+	ASM_BIN=$(SAFE_TARGET) python3 scripts/test_asmbin_export_metadata.py
 	python3 scripts/audit_isa.py --no-avx $(Q4_DEQUANT_TEST)
 	python3 scripts/test_q4_0_dequant.py --bin $(Q4_DEQUANT_TEST)
 
