@@ -197,7 +197,7 @@ $(BUILD)/test_safe_math_shim.o: 01-qwen3-inference/test_safe_math_shim.asm | $(B
 $(SAFE_MATH_TEST): 01-qwen3-inference/test_safe_math.c $(BUILD)/math_scalar.o $(BUILD)/test_safe_math_shim.o
 	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -lm -o $@
 
-$(SAFE_SAMPLER_COMPARE): 01-qwen3-inference/test_safe_sampler_compare.c $(BUILD)/math_scalar.o $(BUILD)/math.o
+$(SAFE_SAMPLER_COMPARE): 01-qwen3-inference/test_safe_sampler_compare.c $(BUILD)/math_scalar.o $(BUILD)/math.o $(BUILD)/matmul.o
 	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -lm -o $@
 
 test-safe-math: $(SAFE_MATH_TEST) $(SAFE_SAMPLER_COMPARE)

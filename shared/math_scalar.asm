@@ -16,6 +16,8 @@ global rmsnorm_scalar_safe
 global softmax_scalar_safe
 global silu_mul_scalar_safe
 global vec_add_scalar_safe
+global dot_f32_scalar_safe
+global saxpy_f32_scalar_safe
 global argmax_f32_scalar_safe
 global sample_top_p_scalar_safe
 global fp16_to_f32_safe
@@ -470,6 +472,38 @@ vec_add_scalar_safe:
     inc     rax
     jmp     .add_loop
 .add_done:
+    ret
+
+; float dot_f32_scalar_safe(const float *a, const float *b, uint64 n).
+; Ordered scalar accumulation avoids AVX/FMA requirements; rdi=a, rsi=b, rdx=n.
+dot_f32_scalar_safe:
+    xorps   xmm0, xmm0
+    xor     eax, eax
+.dot_loop:
+    cmp     rax, rdx
+    jae     .dot_done
+    movss   xmm1, [rdi + rax*4]
+    mulss   xmm1, [rsi + rax*4]
+    addss   xmm0, xmm1
+    inc     rax
+    jmp     .dot_loop
+.dot_done:
+    ret
+
+; void saxpy_f32_scalar_safe(float *dst, const float *src, uint64 n, float alpha).
+; dst[i] += alpha * src[i]; rdi=dst, rsi=src, rdx=n, xmm0=alpha.
+saxpy_f32_scalar_safe:
+    xor     eax, eax
+.saxpy_loop:
+    cmp     rax, rdx
+    jae     .saxpy_done
+    movss   xmm1, [rsi + rax*4]
+    mulss   xmm1, xmm0
+    addss   xmm1, [rdi + rax*4]
+    movss   [rdi + rax*4], xmm1
+    inc     rax
+    jmp     .saxpy_loop
+.saxpy_done:
     ret
 
 ; uint64 argmax_f32_scalar_safe(const float *x, uint64 n).

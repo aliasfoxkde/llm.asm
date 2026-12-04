@@ -11,6 +11,9 @@ extern void rmsnorm_scalar_safe(float *out, const float *x, const float *w,
 extern void softmax_scalar_safe(float *x, uint64_t n);
 extern void silu_mul_scalar_safe(float *gate, const float *up, uint64_t n);
 extern void vec_add_scalar_safe(float *dst, const float *src, uint64_t n);
+extern float dot_f32_scalar_safe(const float *a, const float *b, uint64_t n);
+extern void saxpy_f32_scalar_safe(float *dst, const float *src, uint64_t n,
+                                  float alpha);
 extern uint64_t argmax_f32_scalar_safe(const float *x, uint64_t n);
 struct DoublePair { double sin_value, cos_value; };
 extern struct DoublePair fast_sincos_f64_safe(double angle);
@@ -56,6 +59,27 @@ static int near(float actual, double expected, double tolerance) {
 }
 
 static int test_vector_primitives(void) {
+    float dot_a[129], dot_b[129], saxpy_dst[129], saxpy_src[129];
+    float dot_expected = 0.0f;
+    for (unsigned i = 0; i < 129; ++i) {
+        dot_a[i] = (float)((int)(i % 17) - 8) * 0.125f;
+        dot_b[i] = (float)((int)(i % 13) - 6) * 0.2f;
+        saxpy_dst[i] = dot_a[i];
+        saxpy_src[i] = dot_b[i];
+        dot_expected += dot_a[i] * dot_b[i];
+    }
+    if (!near(dot_f32_scalar_safe(dot_a, dot_b, 129), dot_expected, 2e-6)) {
+        fputs("scalar attention dot mismatch\n", stderr);
+        return 1;
+    }
+    saxpy_f32_scalar_safe(saxpy_dst, saxpy_src, 129, 0.375f);
+    for (unsigned i = 0; i < 129; ++i) {
+        if (!near(saxpy_dst[i], (double)dot_a[i] + 0.375 * dot_b[i], 2e-7)) {
+            fprintf(stderr, "scalar attention saxpy mismatch at %u\n", i);
+            return 1;
+        }
+    }
+
     float rope[] = {-0.25f, 0.5f, 1.25f, 2.0f, -0.75f, 0.125f, 3.0f, -2.0f,
                     -1.0f, 0.75f, 0.5f, -3.0f, 1.5f, 2.5f, -0.25f, 0.875f};
     const float original[16] = {-0.25f, 0.5f, 1.25f, 2.0f, -0.75f, 0.125f, 3.0f, -2.0f,

@@ -11,6 +11,12 @@ extern uint64_t sample_top_p(float *logits, float *probs, uint64_t vocab,
 extern uint64_t sample_top_p_scalar_safe(float *logits, float *probs,
                                          uint64_t vocab, float temperature,
                                          float top_p, uint64_t *rng_state);
+extern float dot_f32_scalar_safe(const float *a, const float *b, uint64_t n);
+extern float dot_f32_avx2(const float *a, const float *b, uint64_t n);
+extern void saxpy_f32_scalar_safe(float *dst, const float *src, uint64_t n,
+                                  float alpha);
+extern void saxpy_f32_avx2(float *dst, const float *src, uint64_t n,
+                           float alpha);
 
 static uint32_t random_state = UINT32_C(0x5a17c9e3);
 static uint32_t next_u32(void) {
@@ -23,10 +29,40 @@ static uint32_t next_u32(void) {
 }
 
 int main(void) {
+    __builtin_cpu_init();
+    if (!__builtin_cpu_supports("avx2") || !__builtin_cpu_supports("fma")) {
+        puts("SKIP AVX2/FMA reference comparison: host lacks required ISA");
+        return 0;
+    }
     static const unsigned vocab_sizes[] = {1, 2, 7, 8, 31, 64, 127, 512};
     static const float temperatures[] = {0.35f, 0.7f, 1.0f, 1.5f};
     static const float top_ps[] = {0.2f, 0.5f, 0.9f, 0.99999f, 1.0f};
     float logits[512], safe_probs[512], avx_probs[512];
+
+    float a[128], b[128], safe_dst[128], avx_dst[128];
+    for (unsigned trial = 0; trial < 128; ++trial) {
+        for (unsigned i = 0; i < 128; ++i) {
+            a[i] = ((int)(next_u32() % 20001) - 10000) * 0.0003f;
+            b[i] = ((int)(next_u32() % 20001) - 10000) * 0.0002f;
+            safe_dst[i] = avx_dst[i] = a[i];
+        }
+        const float safe_dot = dot_f32_scalar_safe(a, b, 128);
+        const float avx_dot = dot_f32_avx2(a, b, 128);
+        if (fabsf(safe_dot - avx_dot) > 2e-4f) {
+            fprintf(stderr, "attention dot mismatch trial=%u safe=%g avx=%g\n",
+                    trial, safe_dot, avx_dot);
+            return 1;
+        }
+        saxpy_f32_scalar_safe(safe_dst, b, 128, 0.375f);
+        saxpy_f32_avx2(avx_dst, b, 128, 0.375f);
+        for (unsigned i = 0; i < 128; ++i) {
+            if (fabsf(safe_dst[i] - avx_dst[i]) > 2e-6f) {
+                fprintf(stderr, "attention saxpy mismatch trial=%u index=%u\n",
+                        trial, i);
+                return 1;
+            }
+        }
+    }
 
     for (unsigned trial = 0; trial < 128; ++trial) {
         const unsigned n = vocab_sizes[trial % (sizeof(vocab_sizes) / sizeof(vocab_sizes[0]))];
@@ -64,6 +100,6 @@ int main(void) {
             }
         }
     }
-    puts("scalar argmax/sampling matched AVX2 reference across 128 trials");
+    puts("scalar attention dot/saxpy and argmax/sampling matched AVX2 across 128 trials");
     return 0;
 }
