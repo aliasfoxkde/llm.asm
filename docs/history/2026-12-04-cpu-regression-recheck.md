@@ -4,7 +4,7 @@
 - **Task IDs:** P1 regression recheck; no task status changed. P2.3 remains next and hardware-blocked.
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `ec93494`
-- **End commit:** `4747b9f`
+- **End commit:** `deb17fb`
 - **Agent/runtime:** Codex; exact runtime build unknown.
 - **Skills:** `.agents/skills/task-execution/SKILL.md`, `.agents/skills/docs-maintenance/SKILL.md`; read and applied.
 - **Tools:** Make, NASM, GNU ld, GCC, Python 3, project ISA-audit scripts.
