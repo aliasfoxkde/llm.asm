@@ -4,7 +4,7 @@
 - **Task ID:** DOC.12
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `8e0b0a4`
-- **End commit:** pending
+- **End commit:** `96b34e7` (DOC.12 audit and status refresh)
 - **Agent/runtime:** Codex; exact runtime build unknown
 - **Skills:** `docs-maintenance` and `task-execution` repository skills applied; `.agents/skills/` paths.
 - **Tools:** shell (`rg`, `make`, `python3`, Git); repository patch tool.
