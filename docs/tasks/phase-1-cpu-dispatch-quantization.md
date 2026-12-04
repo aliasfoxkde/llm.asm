@@ -1,13 +1,13 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** todo  
-**Prerequisites:** P0 accepted; exact source and model formats pinned.  
+**Phase status:** doing (P1.1 complete; P1.2 next)
+**Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
 ## Checklist
 
-- [ ] **P1.1 — Define safe baseline ISA.** Inspect compiler flags, NASM source and generated objects; identify every instruction used before runtime dispatch.  
-  **Evidence:** ISA audit and baseline build configuration.
+- [x] **P1.1 — Define safe baseline ISA.** The current all-in-one CPU binary has no runtime dispatch or CPUID/OSXSAVE/XGETBV check. Startup argument parsing already contains VEX instructions, and linked kernels contain AVX2, FMA3 and F16C. The supported baseline is therefore x86-64 with AVX2 + FMA3 + F16C and OS-enabled XMM/YMM state; SSE4.2 alone is insufficient. `FAST_Q8=0` is not a safe fallback because it retains AVX2/FMA and FP16 scale conversion. No X5675 execution was attempted.
+  **Evidence:** [P1.1 audit report](../history/2026-12-04-p1-1-safe-isa-audit.md), [Fedora object/binary audit](../history/evidence/2026-12-04-p1-1-fedora-isa-audit.txt).
 - [ ] **P1.2 — Implement CPU feature discovery.** Detect vendor/family/model, SSE4.2, AVX2, FMA, F16C and OS-enabled vector state; report selected kernel family.  
   **Evidence:** unit tests with mocked feature sets and actual host outputs.
 - [ ] **P1.3 — Isolate optimized kernels behind dispatch.** Ensure startup, loader and fallback code cannot execute unsupported instructions before capability selection.  

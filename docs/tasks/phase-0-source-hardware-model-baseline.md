@@ -1,6 +1,6 @@
 # P0 — Source, hardware, model and baseline inventory
 
-**Phase status:** doing (baseline report published; safety, GPU-runtime and independent-parser gates remain blocked)
+**Phase status:** accepted with explicit blockers (P0.18 decision report complete; target-safety, GPU-runtime and independent-parser gates remain blocked)
 **Purpose:** establish what code, hardware, model artifacts and test baselines actually exist before implementation begins.  
 **Depends on:** none.  
 **Primary output:** a reproducible P0 inventory report under `docs/history/` or a dated `docs/knowledge/` record, linked below.
