@@ -30,4 +30,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.4 Fedora Q8 CPU affinity baseline, 2026-12-04](2026-12-04-p1-4-fedora-cpu-baseline.md)
 - [P1.6 ISA dispatch test progress, 2026-12-04](2026-12-04-p1-6-isa-dispatch-test-progress.md)
 - [P1.7 pinned Q4_0 format research, 2026-12-04](2026-12-04-p1-7-q4-0-format-research.md)
+- [P1.8 independent Q4_0 reference quantizer, 2026-12-04](2026-12-04-p1-8-q4-0-reference.md)
 - [Work log template](work-log-template.md)

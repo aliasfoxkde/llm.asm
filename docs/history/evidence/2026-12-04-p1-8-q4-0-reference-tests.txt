@@ -1,0 +1,26 @@
+Command: python3 scripts/test_q4_0_ref.py
+Host: Fedora x86_64 repository workspace; CPU model not sampled for this software-only check.
+Python: see local interpreter metadata from Python 3 standard library.
+test_constant_positive_and_negative_blocks (__main__.Q4_0ReferenceTests.test_constant_positive_and_negative_blocks) ... ok
+test_half_block_nibble_order_and_truncation (__main__.Q4_0ReferenceTests.test_half_block_nibble_order_and_truncation) ... ok
+test_shapes_and_nonfinite_values_are_rejected (__main__.Q4_0ReferenceTests.test_shapes_and_nonfinite_values_are_rejected) ... ok
+test_signed_extremum_tie_keeps_first_value (__main__.Q4_0ReferenceTests.test_signed_extremum_tie_keeps_first_value) ... ok
+test_zero_block_encoding_and_decode (__main__.Q4_0ReferenceTests.test_zero_block_encoding_and_decode) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+Q4_0 deterministic error report:
+{
+  "seed": "0x514030",
+  "values": 4096,
+  "blocks": 128,
+  "source_sha256_f32_le": "49f79ce651d74bfcbb9bb0b6bb64473b2c6d3c4adddce13c66235051a4629c33",
+  "packed_bytes": 2304,
+  "packed_sha256": "ab7743f632738b6725b9d852d0c6c9b5b4c3315c3efcbaf57e34fd51b34ffcdc",
+  "mae": 0.05431252963848278,
+  "rmse": 0.0654450112658265,
+  "max_abs_error": 0.268568085610172,
+  "cosine_similarity": 0.9961312531859905
+}
