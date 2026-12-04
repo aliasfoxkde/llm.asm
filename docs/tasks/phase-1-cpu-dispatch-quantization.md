@@ -136,6 +136,9 @@
 - [x] **P1.31 — Verify one actual Inkling Q8_0 tensor against the decoder oracle.** The current T5500 model file was freshly hashed and matches the pinned 11,425,259,648-byte artifact. One 2,506,752-byte `blk.2.attn_v.weight` payload was read to `/tmp`; all 2,359,296 decoded values matched the compiled C transcription bit-for-bit. No payload entered the repository and no inference/GPU work ran.
   **Evidence:** [P1.31 report](../history/2026-12-04-p1-31-real-q8-tensor.md), [decode result](../history/evidence/2026-12-04-p1-31-real-q8-decode.json), [verification script](../../scripts/verify_gguf_q8_tensor.py), [pinned artifact digest](../history/evidence/2026-12-04-t5500-inkling-iq3s-sha256.txt).
   **Next atomic work:** P1.32 — repack the same actual tensor and validate destination bytes/scales through the single-tensor conversion manifest; store only output hashes and metadata.
+- [x] **P1.32 — Repack one real Q8_0 tensor and validate its conversion manifest.** The same verified `blk.2.attn_v.weight` payload was repacked to split-row layout; all 2,359,296 source/target decoded F32 values matched bitwise. Result evidence contains only hashes/metadata and keeps runtime identity unassigned and `runtime_loadable=false`.
+  **Evidence:** [P1.32 report](../history/2026-12-04-p1-32-real-q8-repack.md), [repack result](../history/evidence/2026-12-04-p1-32-real-q8-repack.json), [verifier](../../scripts/verify_gguf_q8_repack.py), [manifest contract](../../scripts/tensor_conversion_manifest.py).
+  **Next atomic work:** P1.33 — independently verify target row organization through production Q8 matmul using one bounded real tensor row and deterministic activation; do not load a full model or run GPU work.
 
 ## References
 

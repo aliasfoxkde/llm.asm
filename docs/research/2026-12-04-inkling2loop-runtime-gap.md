@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.32 — repack the verified actual Q8_0 tensor and validate a single-tensor manifest.** Record hashes/metadata only; do not store model bytes or construct a loadable model.
+**P1.33 — verify one actual repacked row through production Q8 matmul with deterministic activation.** Keep the run CPU-only, bounded, and separate from model loading.

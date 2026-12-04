@@ -1,0 +1,48 @@
+{
+  "tensor": "blk.2.attn_v.weight",
+  "shape_rows_columns": [
+    2304,
+    1024
+  ],
+  "source_payload_bytes": 2506752,
+  "source_payload_sha256": "acea22f934b9d7f624ec23426cc1e98d79778af633a66c069ea7fc1578d4e1d7",
+  "target_payload_bytes": 2506752,
+  "target_payload_sha256": "b9a9dba16c610069548ee2a87684cf02dd7fafc4d92afefd976142673b7b9eaa",
+  "source_decoded_f32_sha256": "99ca8a6872828e165e30e2beace834fa7793d8de40cc2decfe619aec1a32470b",
+  "target_decoded_f32_sha256": "99ca8a6872828e165e30e2beace834fa7793d8de40cc2decfe619aec1a32470b",
+  "decoded_values_bitwise_equal": true,
+  "conversion_manifest": {
+    "schema": "llm.asm.tensor-conversion",
+    "schema_version": 1,
+    "source": {
+      "name": "blk.2.attn_v.weight",
+      "format": "GGUF/GGML",
+      "type_id": 8,
+      "type": "Q8_0",
+      "shape_rows_columns": [
+        2304,
+        1024
+      ],
+      "payload_bytes": 2506752,
+      "payload_sha256": "acea22f934b9d7f624ec23426cc1e98d79778af633a66c069ea7fc1578d4e1d7",
+      "layout": "per-block [fp16 scale][32 signed int8 values]"
+    },
+    "conversion": "repack_q8_0_interleaved_to_split_row",
+    "target": {
+      "format": ".asmbin-v3",
+      "dtype_id": 2,
+      "layout_id": 2,
+      "shape_rows_columns": [
+        2304,
+        1024
+      ],
+      "payload_bytes": 2506752,
+      "payload_sha256": "b9a9dba16c610069548ee2a87684cf02dd7fafc4d92afefd976142673b7b9eaa",
+      "layout": "per-row [all signed int8 values][fp16 scales]",
+      "tensor_id": null,
+      "layer": null
+    },
+    "runtime_identity_assigned": false,
+    "runtime_loadable": false
+  }
+}
