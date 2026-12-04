@@ -142,6 +142,9 @@
 - [x] **P1.33 — Run one actual repacked Q8_0 row through production matmul.** Row 0 of real `blk.2.attn_v.weight` passed the AVX2 assembly Q8 kernel against deterministic Q8xQ8 reference math: max absolute error `2.9802322387695312e-08` (<`1e-5`). The harness uses only a bounded row and records hashes/metadata.
   **Evidence:** [P1.33 report](../history/2026-12-04-p1-33-real-q8-matmul.md), [row result](../history/evidence/2026-12-04-p1-33-real-q8-matmul.json), [verifier](../../scripts/verify_actual_q8_row_matmul.py), [C harness](../../scripts/reference/q8_matmul_row_harness.c).
   **Next atomic work:** P1.34 — compare all 11 actual Q8_0 tensor payloads against the compiled C decoder oracle; metadata/hashes only, no inference/GPU.
+- [x] **P1.34 — Verify all actual Inkling Q8_0 tensors against the decoder oracle.** Eleven payloads (42,614,784 bytes total) were extracted sequentially to `/tmp`. Python decoding matched the compiled upstream-formula C transcription bit-for-bit for all 40,108,032 values. A machine-readable report stores only hashes/metadata; 2 synthetic bundle failure/parity tests pass.
+  **Evidence:** [P1.34 report](../history/2026-12-04-p1-34-all-q8-oracle-parity.md), [all-tensor result](../history/evidence/2026-12-04-p1-34-all-q8-c-parity.json), [verifier](../../scripts/verify_gguf_q8_inventory.py), [tests](../../scripts/test_verify_gguf_q8_inventory.py).
+  **Next atomic work:** P1.35 — consolidate source-type conversion readiness using the actual Q8 evidence and current supported decoders; explicitly list all remaining decoder and runtime gaps before selecting new work. No speculative IQ3_S kernels.
 
 ## References
 

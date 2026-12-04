@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.34 — compare all 11 actual Q8_0 tensors against the compiled decoder oracle.** Record hashes/counts only; no inference/GPU.
+**P1.35 — consolidate decoder readiness, actual Q8 evidence and remaining Inkling runtime gaps.** Select no new decoder/kernel until the evidence identifies a bounded, justified slice; keep GPU/hybrid gates closed.
