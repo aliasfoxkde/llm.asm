@@ -280,8 +280,8 @@ parse_u64:
 ; Parses simple decimal float like "0.0", "0.6", "0.95", "1.25".
 ; ----------------------------------------------------------------------------
 parse_f32:
-    vxorps  xmm0, xmm0, xmm0    ; integer + frac accumulator (in double)
-    vmovsd  xmm1, [rel d_ten]
+    xorps   xmm0, xmm0    ; integer + frac accumulator (in double)
+    movsd   xmm1, [rel d_ten]
     xor     ecx, ecx            ; sign flag
     cmp     byte [rdi], '-'
     jne     .int_lp
@@ -292,33 +292,33 @@ parse_f32:
     sub     eax, '0'
     cmp     eax, 9
     ja      .check_dot
-    vmulsd  xmm0, xmm0, xmm1
-    vcvtsi2sd xmm2, xmm2, eax
-    vaddsd  xmm0, xmm0, xmm2
+    mulsd   xmm0, xmm1
+    cvtsi2sd xmm2, eax
+    addsd   xmm0, xmm2
     inc     rdi
     jmp     .int_lp
 .check_dot:
     cmp     byte [rdi], '.'
     jne     .finish
     inc     rdi
-    vmovsd  xmm3, [rel d_tenth] ; weight = 0.1
+    movsd   xmm3, [rel d_tenth] ; weight = 0.1
 .frac_lp:
     movzx   eax, byte [rdi]
     sub     eax, '0'
     cmp     eax, 9
     ja      .finish
-    vcvtsi2sd xmm2, xmm2, eax
-    vmulsd  xmm2, xmm2, xmm3
-    vaddsd  xmm0, xmm0, xmm2
-    vmulsd  xmm3, xmm3, [rel d_tenth]
+    cvtsi2sd xmm2, eax
+    mulsd   xmm2, xmm3
+    addsd   xmm0, xmm2
+    mulsd   xmm3, [rel d_tenth]
     inc     rdi
     jmp     .frac_lp
 .finish:
     test    ecx, ecx
     jz      .to_f32
-    vxorpd  xmm0, xmm0, [rel d_signbit]
+    xorpd   xmm0, [rel d_signbit]
 .to_f32:
-    vcvtsd2ss xmm0, xmm0, xmm0
+    cvtsd2ss xmm0, xmm0
     ret
 
 ; ----------------------------------------------------------------------------
@@ -382,9 +382,9 @@ write_f64_2dp:
     push    r12
     sub     rsp, 24
     mov     ebx, edi
-    vmulsd  xmm0, xmm0, [rel d_100]
-    vaddsd  xmm0, xmm0, [rel d_half]
-    vcvttsd2si rax, xmm0        ; scaled integer (val * 100)
+    mulsd   xmm0, [rel d_100]
+    addsd   xmm0, [rel d_half]
+    cvttsd2si rax, xmm0        ; scaled integer (val * 100)
     test    rax, rax
     jns     .pos
     xor     eax, eax

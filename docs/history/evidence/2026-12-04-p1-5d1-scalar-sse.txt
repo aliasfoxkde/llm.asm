@@ -1,0 +1,15 @@
+P1.5d1 startup/serving/syscall scalar VEX conversion
+Host: SWARMONE (not either target system)
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and outcomes:
+- make -B inference: PASS; assembled and linked build/asm-llm.
+- rg -n '\\bv[a-z][a-z0-9]*\\s+(xmm|ymm|\\[)' 01-qwen3-inference/main.asm 01-qwen3-inference/serve.asm shared/syscalls.asm: no matching VEX/vector mnemonics.
+- objdump -d -Mintel build/main.o build/serve.o build/syscalls.o | rg -n '\\bv[a-z][a-z0-9]*\\s' | head -20: no matching VEX mnemonics in these objects.
+- make test-math && python3 scripts/test_math.py build/test_math: PASS; all pure-ASM math and SIMD kernel unit tests passed, including displayed numerical tolerances.
+- make test-cpu-gate: PASS; 9 mocked startup cases, unsupported request rejection, supported public info/help routes.
+- make docs-check: PASS; documentation checks and 6 checker tests passed.
+- git diff --check: PASS.
+
+Limitations: these source files still include integer code and may call optimized code in broader execution paths. This is only scalar VEX removal for startup/serving/syscall sources, not a whole-binary ISA-safety proof and not X5675 inference validation. Host is not Fedora target or T5500. Existing inference backend remains AVX2/FMA/F16C dependent.
+- make -B test-safe-math test-safe-q8: PASS; no-AVX object/executable audits passed, safe math numerical suite passed, 128 sampler trials matched, and Q8 FP16/full/partial-row checks passed.

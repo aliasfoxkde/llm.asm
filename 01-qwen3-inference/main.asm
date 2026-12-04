@@ -252,7 +252,7 @@ _start:
     jae     .usage
     mov     rdi, [r13 + rbx*8]
     call    parse_f32
-    vmovss  [rel opt_temp], xmm0
+    movss   [rel opt_temp], xmm0
     jmp     .arg_next
 
 .chk_topp:
@@ -266,7 +266,7 @@ _start:
     jae     .usage
     mov     rdi, [r13 + rbx*8]
     call    parse_f32
-    vmovss  [rel opt_topp], xmm0
+    movss   [rel opt_topp], xmm0
     jmp     .arg_next
 
 .chk_seed:
@@ -755,8 +755,8 @@ run_tokens:
     ; GPU sampling for this generation (bit-exact with sample_top_p): off for greedy,
     ; host sampling (penalty / logprobs) and per-position logits (--dump-all-logits,
     ; whose extra logits passes would advance the device RNG where the CPU does not)
-    vmovss  xmm0, [rel opt_temp]
-    vmovss  xmm1, [rel opt_topp]
+    movss   xmm0, [rel opt_temp]
+    movss   xmm1, [rel opt_topp]
     mov     rdi, [rel opt_rng]
     mov     esi, [rel g_host_sample]
     cmp     qword [rel g_dump_all_fd], 0
@@ -899,9 +899,9 @@ run_tokens:
 
 %ifdef GPU
     ; Greedy: device-chained pipeline (GPU feeds argmax back to itself)
-    vmovss  xmm0, [rel opt_temp]
-    vxorps  xmm1, xmm1, xmm1
-    vucomiss xmm0, xmm1
+    movss   xmm0, [rel opt_temp]
+    xorps   xmm1, xmm1
+    ucomiss xmm0, xmm1
     jbe     .chain_ok
     cmp     dword [rel g_dev_sample], 0 ; sampling: chained only when it runs on the GPU
     je      .forward_host
@@ -1027,18 +1027,19 @@ run_tokens:
     jnz     .pf_nz
     mov     rax, 1
 .pf_nz:
-    vcvtsi2sd xmm0, xmm0, rax           ; dt_ns
-    vdivsd  xmm1, xmm0, [rel d_1e6]     ; ms
-    vmovsd  [rel tm_tmp], xmm0
+    cvtsi2sd xmm0, rax           ; dt_ns
+    movapd  xmm1, xmm0
+    divsd   xmm1, [rel d_1e6]     ; ms
+    movsd   [rel tm_tmp], xmm0
     mov     edi, 2
-    vmovapd xmm0, xmm1
+    movapd  xmm0, xmm1
     call    write_f64_2dp
     mov     edi, 2
     lea     rsi, [rel msg_ms_open]
     call    write_cstr
-    vcvtsi2sd xmm0, xmm0, r12
-    vmulsd  xmm0, xmm0, [rel d_1e9]
-    vdivsd  xmm0, xmm0, [rel tm_tmp]    ; tok/s
+    cvtsi2sd xmm0, r12
+    mulsd   xmm0, [rel d_1e9]
+    divsd   xmm0, [rel tm_tmp]    ; tok/s
     mov     edi, 2
     call    write_f64_2dp
     mov     edi, 2
@@ -1062,9 +1063,9 @@ run_tokens:
     jnz     .dec_nz
     mov     rax, 1
 .dec_nz:
-    vcvtsi2sd xmm0, xmm0, rax           ; dt_ns
-    vmovsd  [rel tm_tmp], xmm0
-    vdivsd  xmm0, xmm0, [rel d_1e6]     ; ms
+    cvtsi2sd xmm0, rax           ; dt_ns
+    movsd   [rel tm_tmp], xmm0
+    divsd   xmm0, [rel d_1e6]     ; ms
     mov     edi, 2
     call    write_f64_2dp
     mov     edi, 2
@@ -1075,9 +1076,9 @@ run_tokens:
     jbe     .dec_cnt_ok
     dec     rax                         ; exact number of decode forward passes
 .dec_cnt_ok:
-    vcvtsi2sd xmm0, xmm0, rax
-    vmulsd  xmm0, xmm0, [rel d_1e9]
-    vdivsd  xmm0, xmm0, [rel tm_tmp]
+    cvtsi2sd xmm0, rax
+    mulsd   xmm0, [rel d_1e9]
+    divsd   xmm0, [rel tm_tmp]
     mov     edi, 2
     call    write_f64_2dp
     mov     edi, 2
@@ -1177,9 +1178,9 @@ pick_next_token:
     cmp     dword [rel g_host_sample], 0
     jne     serve_pick                  ; repetition penalty / logprobs (serve.asm)
     lea     rax, [rel g_ctx]
-    vmovss  xmm0, [rel opt_temp]
-    vxorps  xmm1, xmm1, xmm1
-    vucomiss xmm0, xmm1
+    movss   xmm0, [rel opt_temp]
+    xorps   xmm1, xmm1
+    ucomiss xmm0, xmm1
     ja      .sample
 %ifdef GPU
     jmp     gpu_argmax_result           ; greedy token already computed on the GPU
@@ -1199,12 +1200,12 @@ pick_next_token:
     call    gpu_fetch_logits
     add     rsp, 8
     lea     rax, [rel g_ctx]
-    vmovss  xmm0, [rel opt_temp]        ; clobbered by the call
+    movss   xmm0, [rel opt_temp]        ; clobbered by the call
 %endif
     mov     rdi, [rax + CTX_BUF_LOGITS]
     mov     rsi, [rax + CTX_BUF_PROBS]
     mov     rdx, [rax + CTX_VOCAB_SIZE]
-    vmovss  xmm1, [rel opt_topp]
+    movss   xmm1, [rel opt_topp]
     lea     rcx, [rel opt_rng]
     jmp     sample_top_p
 
