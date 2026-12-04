@@ -6,6 +6,7 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 
 - [Inkling CPU/GPU, memory and autotuning plan](2026-12-03-inkling-cpu-gpu-quant-autotune.md) — main implementation strategy and design rationale.
 - [Decision log](decision-log.md) — durable decisions, rejected alternatives, rationale and evidence.
+- [P1.12 mixed Q4_0/Q8_0 integration](2026-12-04-p1-12-mixed-q4-integration.md) — staged metadata, reference-reader, runtime and dispatch gates.
 
 ## Rules
 

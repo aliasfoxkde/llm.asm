@@ -12,7 +12,10 @@ import unittest
 import numpy as np
 
 import export_weights as ew
-from asmbin_metadata import DTYPE_Q4_0, LAYOUT_Q4_0, TENSOR_IDS, decode_table
+from asmbin_metadata import (
+    DTYPE_F32, DTYPE_Q4_0, DTYPE_Q8, LAYOUT_F32, LAYOUT_Q4_0,
+    LAYOUT_Q8_SPLIT_F16, LAYOUT_Q8_SPLIT_F32, TENSOR_IDS, decode_table,
+)
 from verify_ref import AsmBinModel
 
 
@@ -71,6 +74,7 @@ class ExportMetadataTests(unittest.TestCase):
             v3_path = os.path.join(td, "metadata.asmbin")
             v3_fp32_path = os.path.join(td, "metadata-fp32.asmbin")
             v3_q4_path = os.path.join(td, "metadata-q4.asmbin")
+            v3_mixed_path = os.path.join(td, "metadata-mixed.asmbin")
             with contextlib.redirect_stdout(io.StringIO()):
                 ew.export_model(model_dir, legacy_path, 256)
                 ew.export_model(model_dir, legacy_v1_path, 256, scale_dtype="fp32")
@@ -78,6 +82,9 @@ class ExportMetadataTests(unittest.TestCase):
                 ew.export_model(model_dir, v3_fp32_path, 256, scale_dtype="fp32", tensor_metadata=True)
                 ew.export_model(model_dir, v3_q4_path, 256, tensor_metadata=True,
                                 q4_tensors={TENSOR_IDS["q_proj"]})
+                ew.export_model(model_dir, v3_mixed_path, 256, tensor_metadata=True,
+                                q4_tensors={TENSOR_IDS["embedding"], TENSOR_IDS["q_proj"],
+                                            TENSOR_IDS["up_proj"], TENSOR_IDS["down_proj"]})
             with open(legacy_path, "rb") as stream:
                 legacy = stream.read()
             self.assertEqual(struct.unpack_from("<I", legacy, 4)[0], ew.VERSION_V2)
@@ -90,6 +97,8 @@ class ExportMetadataTests(unittest.TestCase):
                 v3_fp32 = stream.read()
             with open(v3_q4_path, "rb") as stream:
                 v3_q4 = stream.read()
+            with open(v3_mixed_path, "rb") as stream:
+                v3_mixed = stream.read()
             self.assertEqual(struct.unpack_from("<I", v3, 4)[0], ew.VERSION_V3)
             offset, size, count, entry_size = struct.unpack_from("<QQII", v3, 128)
             binary = os.environ.get("ASM_BIN")
@@ -152,6 +161,24 @@ class ExportMetadataTests(unittest.TestCase):
             self.assertEqual((q4_proj.dtype, q4_proj.layout, q4_proj.dims, q4_proj.length),
                              (DTYPE_Q4_0, LAYOUT_Q4_0, (32, 32), 32 * 18))
             self.assertEqual(q4_count, len(q4_table))
+            mixed_offset, mixed_size, mixed_count, _ = struct.unpack_from("<QQII", v3_mixed, 128)
+            mixed_table = decode_table(v3_mixed[mixed_offset:mixed_offset + mixed_size], len(v3_mixed))
+            expected_q4_ids = {TENSOR_IDS["embedding"], TENSOR_IDS["q_proj"],
+                               TENSOR_IDS["up_proj"], TENSOR_IDS["down_proj"]}
+            self.assertEqual(mixed_count, len(mixed_table))
+            self.assertEqual({item.tensor_id for item in mixed_table if item.dtype == DTYPE_Q4_0},
+                             expected_q4_ids)
+            self.assertTrue(all(item.layout == LAYOUT_Q4_0 for item in mixed_table
+                                if item.dtype == DTYPE_Q4_0))
+            self.assertTrue(all(item.dtype == DTYPE_Q8 and item.layout in
+                                (LAYOUT_Q8_SPLIT_F16, LAYOUT_Q8_SPLIT_F32) for item in mixed_table
+                                if item.tensor_id in {6, 7, 8, 9, 10, 11, 12}
+                                and item.tensor_id not in expected_q4_ids))
+            self.assertTrue(all(item.dtype == DTYPE_F32 and item.layout == LAYOUT_F32 for item in mixed_table
+                                if item.tensor_id in {2, 3, 4, 5, 13}))
+            ordered = sorted(mixed_table, key=lambda item: item.offset)
+            self.assertTrue(all(a.offset + a.length <= b.offset for a, b in zip(ordered, ordered[1:])))
+            self.assertTrue(all(item.offset + item.length <= mixed_offset for item in mixed_table))
             model = AsmBinModel(v3_path)
             try:
                 self.assertEqual(model.version, 3)

@@ -1,0 +1,29 @@
+# P1.12 — Mixed Q4_0/Q8_0 inference integration plan
+
+**Status:** implementation in progress; Q4_0 model inference remains fail-closed.
+**Parent task:** [P1.12](../tasks/phase-1-cpu-dispatch-quantization.md#checklist).
+**Prior validated work:** P1.7–P1.11 establish the pinned Q4_0 block format, Python oracle, v3 descriptors/export, AVX2 matvec, and baseline-safe scalar matvec.
+
+## Source audit findings
+
+- The v3 exporter already emits an explicit descriptor for each tensor: tensor ID/layer, dtype/layout, dimensions, absolute payload offset and byte length. `--q4-tensors` selects eligible matrices independently; norms remain F32.
+- Canonical descriptor ordering is fixed: embedding; 11 entries per layer (four F32 norms, then seven projections); final norm; optional untied LM head. This permits direct index computation from `(tensor_id, layer)` after table validation.
+- The assembly metadata validator currently accepts only Q8/F32, requires the legacy Q8 byte length, and verifies offsets against an all-Q8 layout. Model initialization then computes projection addresses with Q8 row strides. Fused Q/K/V assumes one common layout.
+- SAFE_CPU currently dispatches scalar Q8; optimized CPU dispatches the AVX2 Q8 family. The scalar and AVX2 Q4_0 matvecs are standalone. Embedding dequantization and LM-head precision selection are also Q8-only.
+- `scripts/verify_ref.py` decodes v3 descriptors but rejects any Q4_0 tensor before reference weight loading. Existing runtime tests deliberately require Q4_0 files to reject until integration is complete.
+
+## Delivery slices and gates
+
+| ID | Scope | Acceptance evidence |
+|---|---|---|
+| P1.12a | Prove mixed exporter metadata for several independently selected tensors while retaining F32 norms and Q8 projections | Synthetic exporter test asserts every tensor's precision/layout, exact Q4 row lengths, non-overlap, v1/v2 compatibility, and current runtime's fail-closed behavior. |
+| P1.12b | Teach the independent Python model reader to load Q4_0 and mixed Q4/Q8 tensors through descriptor offsets | Tiny deterministic mixed model loads; all tensors map to the declared precision; Python forward logits match the independent source-tensor reference within declared tolerance. |
+| P1.12c | Make assembly metadata validation accept exact Q4_0 lengths/offsets without changing v1/v2 or enabling incomplete dispatch | Malformed descriptor/layout/offset cases reject; Q8 regressions pass; Q4 runtime remains explicitly gated until all execution paths are wired. |
+| P1.12d | Resolve model weight pointers and formats from descriptors; add per-call Q8/Q4 dispatch to SAFE_CPU and AVX2 threadpool paths; split fused Q/K/V when formats differ; support Q4 embedding lookup and untied/tied LM-head use | Synthetic mixed model inference passes on optimized Fedora and SAFE_CPU; no-AVX binary audit passes; output and logits compare with the reference; old Q8 goldens remain unchanged. |
+| P1.12e | Prove representative mixed layouts and precision reporting, then enable v3 Q4 inference | Model-load/inference matrix covers tied and untied embeddings, Q4 embedding/projection/head choices, F32 norms, mixed Q8/Q4, and malformed files; runtime reports actual per-tensor precision. |
+
+Do not remove the existing Q4 rejection or advertise Q4 model support before P1.12d/e pass. Never infer tensor precision from the global scale flag when v3 descriptors are available. Preserve v1/v2 readers and Q8 inference behavior. No GPU or hybrid path is in scope.
+
+## Current verified result
+
+P1.12a passes in the synthetic exporter suite: a mixed v3 model carries Q4_0 embedding, q projection, up projection and down projection; remaining projection tensors are Q8; norms remain F32; descriptor ranges do not overlap. The ordinary runtime still rejects Q4_0, as required by the fail-closed gate.

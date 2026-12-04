@@ -49,5 +49,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.5e2 T5500 scalar Q8 baseline, 2026-12-04](2026-12-04-p1-5e2-t5500-baseline.md)
 - [P1.6 final ISA dispatch coverage, 2026-12-04](2026-12-04-p1-6-final-dispatch.md)
 - [P1.11 baseline-safe scalar Q4_0 fallback, 2026-12-04](2026-12-04-p1-11-q4-0-scalar-fallback.md)
+- [P1.12a mixed Q4_0/Q8_0 export metadata, 2026-12-04](2026-12-04-p1-12a-mixed-export.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)

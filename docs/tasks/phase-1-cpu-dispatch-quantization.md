@@ -65,8 +65,13 @@
 - [x] **P1.11 — Implement Q4_0 safe CPU fallback.** Added isolated scalar Q4_0 × FP32 row-range matvec using baseline-safe instructions and software FP16 scale conversion. It is not wired into model inference; P1.12 owns per-tensor integration.
   **Evidence:** [P1.11 work record](../history/2026-12-04-p1-11-q4-0-scalar-fallback.md), [no-AVX audit and cross-host parity](../history/evidence/2026-12-04-p1-11-q4-0-scalar-parity.txt).
 **Next atomic work:** P1.12 — Add mixed per-tensor Q4/Q8 policy, preserving v1/v2/Q8 behavior and SAFE_CPU support.
-- [ ] **P1.12 — Add mixed per-tensor Q4/Q8 policy.** Store and expose actual precision for every tensor; ensure sensitive tensors can remain high precision.
-  **Evidence:** manifest inspection and mixed-layout correctness tests.
+- [ ] **P1.12 — Add mixed per-tensor Q4/Q8 policy.** Store and expose actual precision for every tensor; ensure sensitive tensors can remain high precision. See the [staged integration plan](../planning/2026-12-04-p1-12-mixed-q4-integration.md).
+  - [x] **P1.12a — Verify mixed v3 exporter metadata.** Synthetic export records independently selected Q4_0 embedding/projections, remaining Q8 projections and F32 norms with valid non-overlapping descriptor ranges. Legacy Q8 export and the runtime Q4 fail-closed gate remain intact.
+    **Evidence:** [export metadata test](../history/evidence/2026-12-04-p1-12a-mixed-export-tests.txt).
+  - [ ] **P1.12b — Load mixed tensors in the independent Python reference reader.** Acceptance: mixed tiny-model forward logits match the source-tensor oracle.
+  - [ ] **P1.12c — Validate Q4_0 descriptors in the assembly loader while preserving fail-closed inference.** Acceptance: malformed metadata rejects; legacy/Q8 regressions pass.
+  - [ ] **P1.12d — Integrate descriptor-based weight lookup and per-tensor SAFE_CPU/AVX2 dispatch, including Q4 embeddings and heads.** Acceptance: synthetic mixed inference parity on Fedora and X5675-class SAFE_CPU, no-AVX audit, unchanged Q8 goldens.
+  - [ ] **P1.12e — Enable and report mixed v3 Q4_0 inference.** Acceptance: tied/untied and mixed tensor matrix passes; actual per-tensor precision is exposed; support docs updated.
 - [ ] **P1.13 — Add quantization quality gate.** Compare BF16/F16 reference where available using logit error, cosine/KL, perplexity and task-level checks.
   **Evidence:** repeatable quality report with thresholds declared before runs.
 - [ ] **P1.14 — Benchmark CPU quantization.** Compare Q8, Q4_0 and justified Q5/Q6 candidates across single/multi-thread, affinity and context.
