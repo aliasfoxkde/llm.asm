@@ -4,7 +4,7 @@
 - **Task IDs:** P1.19 complete; controller tensor payloads and project inference remain unimplemented
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `e5abbbd`
-- **End commit:** pending
+- **End commit:** `c3ed4e1` (raw metadata fields, loop tensor validator, evidence and tests)
 - **Skills:** repository `task-execution` and `docs-maintenance`
 - **Tools:** Python 3.13, standard-library GGUF parser, pinned llama.cpp metadata TSV, `unittest`, `py_compile`, Git
 - **Scope:** verify the pinned IQ3_S header tensor descriptors for Inkling loop query/controller weights; no tensor payload or inference execution.
