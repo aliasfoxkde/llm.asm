@@ -105,7 +105,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -184,6 +184,10 @@ $(Q4_KERNEL_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/matmul.o
 
 test-q4-kernel: $(Q4_KERNEL_TEST)
 	python3 scripts/test_q4_0_kernel.py --bin $(Q4_KERNEL_TEST)
+
+docs-check:
+	python3 scripts/check_docs.py
+	python3 scripts/test_check_docs.py
 
 $(BUILD):
 	mkdir -p $(BUILD)

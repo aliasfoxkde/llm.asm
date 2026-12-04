@@ -1,6 +1,6 @@
 # DOC — Documentation and AI-agent governance
 
-**Track status:** doing (client, skills and host tool discovery validated; automated docs checks and post-P0 audit remain).
+**Track status:** doing (client, skills and host tool discovery validated; DOC.10 checks are in place; DOC.11–DOC.12 remain).
 **Purpose:** verify the documentation, skill and tool infrastructure is actually consumed by the selected coding-agent clients and target machines.  
 **Relationship:** this is a cross-cutting maintenance track; it does not replace P0–P5 implementation tasks.
 
@@ -24,8 +24,8 @@
   **Evidence:** [Fedora tool/hardware manifest](../history/evidence/2026-12-04-fedora-manifest.json), [raw discovery](../history/evidence/2026-12-04-fedora-p0-discovery.txt).
 - [x] **DOC.9 — Inventory tools on T5500.** Compiler/build tools, missing NASM, driver/NVML mismatch, CUDA Driver API, GGUF reader and model parsing capability were checked without GPU load.
   **Evidence:** [T5500 manifest](../history/evidence/2026-12-04-t5500-manifest.json), [raw discovery](../history/evidence/2026-12-04-t5500-p0-discovery.txt), [parser check](../history/evidence/2026-12-04-t5500-llama-cpu-parser-check.txt).
-- [ ] **DOC.10 — Add automated documentation validation.** Implement a lightweight checker for relative links, required folder README files, task ID uniqueness and task index coverage. Integrate into a docs-only CI path that does not trigger expensive GPU/model workflows.  
-  **Acceptance:** fixtures for valid/broken links and duplicate IDs; CI run is demonstrably lightweight.
+- [x] **DOC.10 — Add automated documentation validation.** `make docs-check` checks relative Markdown targets, direct `docs/` folder README files, unique IDs across phase checklists, and phase-list coverage in `docs/TASKS.md`. Five stdlib-only fixtures cover valid and broken links, duplicate task IDs, unindexed checklists, and a missing folder index. A paths-filtered CI workflow runs only this checker for docs changes; no model, GPU or native build dependencies are installed. The first repository-wide run exposed a stale landscape link, which was corrected.
+  **Evidence:** [DOC.10 work record](../history/2026-12-04-doc-10-automated-validation.md), [check output](../history/evidence/2026-12-04-doc-10-doc-checks.txt).
 - [ ] **DOC.11 — Exercise AI work ledger.** Use the work-log template for the first substantive implementation agent run and verify that tools, skills, tests, artifacts and commit IDs are reported accurately.  
   **Acceptance:** one complete, evidence-backed agent run record; no chain-of-thought or secrets.
 - [ ] **DOC.12 — Review documentation quality after P0.** Remove stale duplicative guidance, refresh memory/feature status, and verify every task's reference links remain valid.  
