@@ -85,9 +85,10 @@
         **Evidence:** [Q4 embedding and tied/untied head parity](../history/evidence/2026-12-04-p1-12d3b-q4-embedding-head.txt).
   - [x] **P1.12e — Enable and report mixed v3 Q4_0 inference.** Production binaries run tied/untied, mixed, Q4-only and all-Q4 fixtures on AVX2 and SAFE_CPU; the same SAFE_CPU binary passes the tied/untied all-Q4 fixtures on actual T5500 X5675; malformed descriptors reject; legacy v1/v2 and Q8 v3 outputs remain stable. `--model-info` reports per-tensor precision and support documentation describes scope/limits.
     **Evidence:** [P1.12e production matrix and precision reporting](../history/evidence/2026-12-04-p1-12e-production-matrix.txt).
-- [ ] **P1.13 — Add quantization quality gate.** Compare BF16/F16 reference where available using logit error, cosine/KL, perplexity and task-level checks.
-  **Evidence:** repeatable quality report with thresholds declared before runs.
-- [ ] **P1.14 — Benchmark CPU quantization.** Compare Q8, Q4_0 and justified Q5/Q6 candidates across single/multi-thread, affinity and context.
+- [ ] **P1.13 — Add quantization quality gate. Status: blocked.** The pinned Inkling base and Pi adapter weights are not staged; the only local real-model artifact is a Qwen3-0.6B Q8 export, with no BF16/F16 reference tensors. Synthetic fixtures establish implementation parity only. Do not substitute a Q4 re-quantization of Q8 as a source-weight quality result. **Unblock:** provide or authorize staging a revision-pinned BF16/F16 source checkpoint and tokenizer for a supported architecture, then freeze acceptance thresholds before comparing logits, KL/perplexity and task outcomes.
+  **Evidence:** [P1.13 source availability and current Q8 smoke](../history/2026-12-04-p1-13-quality-gate-blocker.md), [P0 model inventory](../history/2026-12-04-p0-source-hardware-model-baseline.md).
+  **Next atomic work:** P1.13a — stage and verify a revision-pinned BF16/F16 source checkpoint and tokenizer; only then define thresholds and run the quality matrix.
+- [ ] **P1.14 — Benchmark CPU quantization. Status: blocked by P1.13.** Compare Q8 and Q4_0 only after P1.13's quality gate passes; then cover single/multi-thread, affinity and context.
   **Evidence:** raw + summarized results for both systems, no extrapolated speedup claims.
 - [ ] **P1.15 — Evaluate further formats.** Only prototype Q4_K/Q5_K/Q6_K after Q4_0 is correct and measurable.
   **Evidence:** decision to proceed or defer based on Pareto value.
