@@ -57,6 +57,12 @@ Official llama.cpp v1.1.0 at pinned source commit `171527522610996f5f0acf12334e1
 
 Evidence: [P0.11a report](../history/2026-12-04-p0-11-inkling-reference-baseline.md), [machine-readable manifest](../history/evidence/2026-12-04-t5500-inkling-reference-baseline.json), [raw rows](../history/evidence/2026-12-04-t5500-inkling-bench-runs.jsonl), [build flags and binary hashes](../history/evidence/2026-12-04-t5500-inkling-build-runtime.txt).
 
+## 2026-12-04 — T5500 Inkling base/Pi-LoRA deterministic top-k fixture
+
+The same pinned llama.cpp CPU-only reference on the T5500 captured top-16 logits for the pinned IQ3_S model and the Pi-LoRA adapter using the exact prompt `What is 1 + 1?`. Both variants tokenized to `[1775, 149884, 220, 16, 196986, 220, 16, 30]` and greedily selected `[220, 17, 196976]` for the three recorded decode positions. Base and adapter outputs were each byte-identical across an independent repeat. The adapter was applied to the quantized IQ3_S conversion, not the original full-precision checkpoint. This is a small deterministic correctness oracle, not an Inkling quality evaluation or `llm.asm` support result.
+
+Evidence: [P0.11c report](../history/2026-12-04-p0-11c-inkling-reference-fixtures.md), [machine-readable manifest](../history/evidence/2026-12-04-t5500-inkling-logits-fixtures.json), [base fixture](../history/evidence/2026-12-04-t5500-inkling-base-topk.tsv), [adapter fixture](../history/evidence/2026-12-04-t5500-inkling-pi-adapter-topk.tsv), [fixture source](../../scripts/reference/inkling_logits_fixture.cpp).
+
 
 ## 2026-12-04 — T5500 X5675 SAFE_CPU Qwen3 Q8 baseline
 

@@ -1,0 +1,76 @@
+{
+  "run_id": "2026-12-04-t5500-inkling-reference-topk-fixtures",
+  "observation_window_utc": "2026-12-04T22:36:04Z/2026-12-04T22:42:27Z",
+  "project": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "source_commit": "bdfb8a3",
+    "scope": "external pinned llama.cpp reference only; no llm.asm Inkling support claim"
+  },
+  "runtime": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "version": "1.1.0-dev (build 1, commit 1715275)",
+    "libllama_sha256": "99d749519966b2c943412dabe2225925d8ea42c3e4b898433a4d69c043573d0b",
+    "libggml_cpu_sha256": "af3dc531c705caf7e3e97e338e1c7020d0f8f0e10e434102e078f5e3389a78a7",
+    "fixture_source": "scripts/reference/inkling_logits_fixture.cpp",
+    "fixture_source_sha256": "245e6295917dafbc6c334e5e15c7748d9562a8ee358b48a47bf1e9175cb0aa5c",
+    "fixture_binary_sha256": "2d8e4cda28c21c76860313c43d378d2e86e2cd4ea5015f6b6024271443625d64",
+    "backend": "CPU only; n_gpu_layers=0",
+    "threads": 1,
+    "context": 128,
+    "batch": 16,
+    "sampling": "greedy argmax; ties select lower token ID",
+    "fixture": "top 16 logits and greedy token for prompt and each of up to 3 decode positions"
+  },
+  "host": {
+    "name": "Dell Precision T5500",
+    "cpu": "Intel Xeon X5675, 1 socket, 6 cores / 12 threads",
+    "memory_available_before": "89 GiB",
+    "memory_available_after": "89 GiB",
+    "v100_before_after": "0% utilization; 14893 MiB and 14855 MiB allocated; no GPU calls by fixture",
+    "cpu_only_runs": [
+      {"variant": "base", "wall_seconds": 48.32, "max_rss_kib": 11323344, "swap_out_kib": 0, "exit_code": 0},
+      {"variant": "base_plus_pi_lora", "wall_seconds": 49.02, "max_rss_kib": 11371220, "swap_out_kib": 0, "exit_code": 0}
+    ]
+  },
+  "model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+  },
+  "adapter": {
+    "repository": "harness-hub/Inkling-2-Mini-pi-adapted-GGUF",
+    "revision": "610e917bb610be98cbfd0873ad1f28c56775cea5",
+    "file": "Inkling-2-Mini-pi-adapted-lora-F16.gguf",
+    "sha256": "cb4e8974357f1014b161a57533e6aca626fcc55a0f4300ef61c08d671bbb78dc",
+    "scale": 1.0,
+    "base_note": "adapter is applied to the quantized IQ3_S conversion, not the original full-precision checkpoint"
+  },
+  "input": {
+    "prompt_utf8": "What is 1 + 1?",
+    "add_special": true,
+    "parse_special": false,
+    "token_ids": [1775, 149884, 220, 16, 196986, 220, 16, 30],
+    "generated_token_ids_base": [220, 17, 196976],
+    "generated_token_ids_adapter": [220, 17, 196976]
+  },
+  "outputs": {
+    "base_topk_file": "2026-12-04-t5500-inkling-base-topk.tsv",
+    "base_topk_sha256": "26ac59299981d10ed2ee316b5421a512d0c18334f4a5d2ccadf88b2b74686af1",
+    "adapter_topk_file": "2026-12-04-t5500-inkling-pi-adapter-topk.tsv",
+    "adapter_topk_sha256": "6344bb2beb73538387e27790ab849ddf80edd0d9f1a83bfd6c27bca44dd1cd05",
+    "repeat_validation": "base and adapter files each byte-identical on a second independent invocation"
+  },
+  "validation": {
+    "base_load_and_decode": "passed",
+    "adapter_load_apply_and_decode": "passed",
+    "same_tokenization": "passed; both variants emit the same 8 prompt token IDs",
+    "repeat_determinism": "passed; cmp exit 0 for each pair",
+    "quality": "not evaluated; fixed short prompt/top-k fixture is a correctness oracle only",
+    "llm_asm_runtime": "not tested; no Inkling2Loop implementation exists",
+    "gpu_execution": "not enabled; no GPU API or device operation was performed",
+    "volta_safety_gate": "unchanged and blocked"
+  }
+}

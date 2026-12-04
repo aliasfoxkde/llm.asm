@@ -62,6 +62,6 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 1. Wait for an idle RTX window to begin P2.3 under the repository GPU lock; do not load kernels while P0.10 remains closed.
 2. Resolve P0.7 with verified carrier, auxiliary power, PSU/cabling, cooling and chassis documentation before any V100 load test.
-3. Specify and implement a validated `llm.asm` Inkling2Loop CPU runtime path before claiming Inkling model support or closing P0.11; upstream reference runtime evidence is captured in P0.11a.
+3. Complete P0.13a by cross-checking the official IQ3_S tensor metadata. P0.11c now supplies deterministic upstream base/adapter token and top-k logit fixtures for a future `llm.asm` Inkling2Loop CPU path; no project runtime path exists yet.
 4. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
 5. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.
