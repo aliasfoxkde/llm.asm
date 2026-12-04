@@ -115,6 +115,9 @@
 - [x] **P1.24 — Validate all pinned Inkling tensor-family metadata.** The header-only checker validates artifact identity, architecture/loop metadata, and all 704 tensor names, shapes, raw types, offsets and byte sizes against the P1.19 inventory, which was independently cross-checked against pinned llama.cpp C API metadata. Four negative tests cover missing/extra names, shape/type/offset changes and architecture/loop mutations. No tensor payload was read.
   **Evidence:** [P1.24 report](../history/2026-12-04-p1-24-inkling-full-inventory.md), [family summary](../history/evidence/2026-12-04-p1-24-inkling-full-inventory-summary.json), [checker](../../scripts/check_inkling_full_inventory.py), [tests](../../scripts/test_check_inkling_full_inventory.py).
   **Next atomic work:** P1.25 — define a synthetic, byte-level F32/BF16 source-to-F32 conversion slice with exact endian/rounding tests and preserve existing Qwen3 exporter behavior. Do not convert the Inkling model or add inference.
+- [x] **P1.25 — Test synthetic GGUF F32/BF16/F16 conversion semantics.** The existing reader passes exact little-endian F32 identity (including signed zero), exact BF16 high-word widening (including a subnormal), and known F16 conversion vectors. No production conversion path changed and no model tensor payload was used.
+  **Evidence:** [P1.25 report](../history/2026-12-04-p1-25-gguf-float-conversion-tests.md), [byte-level tests](../../scripts/test_gguf_float_read.py).
+  **Next atomic work:** P1.26 — pin the exact upstream Q8_0 block definition and implement/test only a synthetic Q8_0-to-F32 decoder; no model conversion or inference.
 
 ## References
 
