@@ -4,7 +4,7 @@
 - **Task IDs:** P2.2 complete; P2.3 next but blocked by RTX occupancy; P2.6–P2.13 remain hardware/architecture gated.
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `9b59c0e`
-- **End commit:** `1d10ab7`
+- **End commit:** `c320b2e`
 - **Agent/runtime:** Codex; exact runtime build unknown.
 - **Skills:** `.agents/skills/hardware-inventory/SKILL.md`, `.agents/skills/task-execution/SKILL.md`, `.agents/skills/docs-maintenance/SKILL.md`; read and applied.
 - **Tools:** Python 3, `nvidia-smi`, `lspci`, PCI sysfs, SSH, Git; no CUDA API or kernel execution.
