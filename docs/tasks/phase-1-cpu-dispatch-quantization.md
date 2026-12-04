@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** doing (P1.1–P1.4 and P1.7–P1.10 complete; P1.5 fallback implementation complete pending runtime dispatch/target validation; P1.6 in progress)
+**Phase status:** doing (P1.1–P1.4 and P1.7–P1.10 complete; SAFE_CPU fallback and mocked dispatch are implemented; actual X5675 validation and P1.6 target coverage remain open)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -31,7 +31,7 @@
     **Next atomic work:** P1.5c — baseline-safe Q8 matmul and FP16 scale decoding.
   - [x] **P1.5c — Implement baseline-safe Q8 matmul and FP16 scale decoding.** Added software binary16 conversion, row dequantization, and scalar Q8×FP32 row-range matmul. Tests cover FP16 edge classes, K=32/64/256, v1 FP32 scale payloads, the shared v2/v3 FP16 payload mode, full and partial rows, and independent reference values. Both safe object and test binary pass the VEX/AVX audit.
     **Evidence:** [P1.5c work record](../history/2026-12-04-p1-5c-scalar-q8.md), [forced-rebuild test output](../history/evidence/2026-12-04-p1-5c-scalar-q8.txt).
-  - [x] **P1.5d — Make transformer, attention, serving and startup safe.** Added a compile-time SAFE_CPU build that routes transformer math, attention, Q8 projections, token selection and serving through baseline-safe code. The separate executable excludes AVX objects, passes a whole-binary no-AVX audit, and matches a deterministic synthetic Qwen3 reference forward pass. CPU dispatch still rejects the X5675; no target inference is authorized until P1.5e.
+  - [x] **P1.5d — Make transformer, attention, serving and startup safe.** Added a compile-time SAFE_CPU build that routes transformer math, attention, Q8 projections, token selection and serving through baseline-safe code. The separate executable excludes AVX objects, passes a whole-binary no-AVX audit, and matches a deterministic synthetic Qwen3 reference forward pass. At this subtask's completion the normal optimized dispatcher still rejected X5675; SAFE_CPU dispatch was added in P1.5e1. Actual target inference remains pending P1.5e2.
     - [x] **P1.5d1 — Convert startup, serving and syscall scalar floating-point instructions.** Replaced scalar VEX instructions in `main.asm`, `serve.asm` and `syscalls.asm` with legacy SSE equivalents; retained optimized AVX2/GPU paths outside this bounded slice. The three sources assemble and no VEX vector mnemonics remain in these files.
       **Evidence:** [P1.5d1 record](../history/2026-12-04-p1-5d1-scalar-sse.md), [build and regression output](../history/evidence/2026-12-04-p1-5d1-scalar-sse.txt).
     - [x] **P1.5d2 — Convert transformer scalar floating-point setup operations.** Replaced scalar XMM VEX instructions used for RoPE/RMS parameters and attention scaling with legacy SSE; direct AVX2 vector kernels remain separately gated.
