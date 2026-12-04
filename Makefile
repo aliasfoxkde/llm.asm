@@ -54,6 +54,7 @@ Q4_KERNEL_TEST := $(BUILD)/test_q4_0
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
 SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
+SAFE_TP_Q8_TEST := $(BUILD)/test_safe_tp_q8
 
 P1_SHARED_OBJS := \
 	$(BUILD)/cpu_features.o \
@@ -64,7 +65,7 @@ P1_SHARED_OBJS := \
 	$(BUILD)/tokenizer.o \
 	$(BUILD)/transformer.o
 
-P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o $(BUILD)/serve.o
+P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o $(BUILD)/serve.o $(BUILD)/math_scalar.o
 
 TEST_OBJS := \
 	$(BUILD)/syscalls.o \
@@ -108,7 +109,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -213,6 +214,12 @@ test-safe-q8: $(SAFE_Q8_TEST)
 	python3 scripts/audit_isa.py --no-avx $(BUILD)/math_scalar.o
 	python3 scripts/audit_isa.py --no-avx $(SAFE_Q8_TEST)
 	$(SAFE_Q8_TEST)
+
+$(SAFE_TP_Q8_TEST): 01-qwen3-inference/test_safe_tp_q8.c $(P1_SHARED_OBJS) $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $< $(P1_SHARED_OBJS) $(BUILD)/math_scalar.o -lm -o $@
+
+test-safe-tp-q8: $(SAFE_TP_Q8_TEST)
+	$(SAFE_TP_Q8_TEST)
 
 docs-check:
 	python3 scripts/check_docs.py

@@ -41,5 +41,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.5d1 startup, serving and syscall scalar SSE conversion, 2026-12-04](2026-12-04-p1-5d1-scalar-sse.md)
 - [P1.5d2 transformer scalar SSE conversion, 2026-12-04](2026-12-04-p1-5d2-transformer-scalar.md)
 - [P1.5d3 scalar attention primitives, 2026-12-04](2026-12-04-p1-5d3-scalar-attention.md)
+- [P1.5d4a scalar Q8 threadpool integration, 2026-12-04](2026-12-04-p1-5d4a-scalar-threadpool.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)

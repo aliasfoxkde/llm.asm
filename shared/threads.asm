@@ -33,6 +33,7 @@ default rel
 extern sys_mmap_anon
 extern sys_detect_cpus
 extern matmul_q8_0_range
+extern matmul_q8_0_range_scalar_safe
 %if FAST_Q8
 extern quantize_x_q8_0
 extern gqa_attn_range
@@ -43,6 +44,7 @@ section .text
 global tp_init
 global tp_shutdown
 global tp_matmul_q8_0
+global tp_matmul_q8_0_scalar_safe
 %if FAST_Q8
 global tp_gqa_attn
 %endif
@@ -261,7 +263,12 @@ tp_init:
 %endif
     mov     r8,  r14                    ; r0
     mov     r9,  r15                    ; r1
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .run_scalar
     call    matmul_q8_0_range
+    jmp     .job_done
+.run_scalar:
+    call    matmul_q8_0_range_scalar_safe
     jmp     .job_done
 %if FAST_Q8
 .run_attn:
@@ -310,6 +317,8 @@ tp_shutdown:
 tp_matmul_q8_0:
 %if FAST_Q8
     ; Quantize input vector x[0..K-1] to Q8_0 ONCE for all worker threads
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .skip_quantize
     push    rdi
     push    rsi
     push    rdx
@@ -323,6 +332,7 @@ tp_matmul_q8_0:
     pop     rdx
     pop     rsi
     pop     rdi
+.skip_quantize:
 %endif
     mov     rax, [rel tp_n_threads]
     cmp     rax, 1
@@ -380,7 +390,12 @@ tp_matmul_q8_0:
 %endif
     xor     r8d, r8d                    ; r0 = 0
     mov     r9,  rax                    ; r1
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .main_scalar
     call    matmul_q8_0_range
+    jmp     .wait_workers
+.main_scalar:
+    call    matmul_q8_0_range_scalar_safe
     jmp     .wait_workers
 %if FAST_Q8
 .main_attn:
@@ -435,7 +450,21 @@ tp_matmul_q8_0:
     mov     r9,  rcx                    ; r1 = M
     mov     rcx, r8                     ; K
     xor     r8d, r8d                    ; r0 = 0
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .single_scalar
     jmp     matmul_q8_0_range
+.single_scalar:
+    jmp     matmul_q8_0_range_scalar_safe
+
+; Explicit scalar Q8×FP32 entry point for safe-backend integration tests.
+; Runtime dispatch must not expose this path as inference until P1.5e passes.
+tp_matmul_q8_0_scalar_safe:
+    sub     rsp, 8
+    mov     dword [rel tp_scalar_job], 1
+    call    tp_matmul_q8_0
+    mov     dword [rel tp_scalar_job], 0
+    add     rsp, 8
+    ret
 
 %if FAST_Q8
 ; ----------------------------------------------------------------------------
@@ -482,6 +511,8 @@ tp_gqa_attn:
 %endif
 
 section .bss
+alignb 64
+tp_scalar_job:  resd 1
 alignb 64
 tp_gen:         resd 1
 tp_stop:        resd 1

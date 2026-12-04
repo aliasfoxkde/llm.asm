@@ -1,0 +1,12 @@
+P1.5d4a scalar Q8 threadpool integration
+Host: SWARMONE (not either target system)
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and outcomes:
+- make -B test-safe-tp-q8: PASS; FP16-scale Q8×FP32 output matched independent scalar oracle at 1 and 3 threads over 7 rows and K=32.
+- make -B inference: PASS; CPU inference binary links the standalone safe math object.
+- make -B test-safe-math test-safe-q8: PASS; scalar math/Q8 tests and no-AVX audits pass; 128 sampler/attention parity trials pass.
+- make test-cpu-gate: PASS; 9 mocked startup cases, unsupported request rejection, supported public info/help routes.
+- git diff --check: PASS.
+
+Limitations: the scalar threadpool API is explicit and opt-in; existing model inference still calls AVX2 operations and the CPU dispatcher still selects only AVX2-Q8 or unsupported. No model inference was run. Host is not either target.
