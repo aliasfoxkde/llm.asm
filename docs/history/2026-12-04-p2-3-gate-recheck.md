@@ -4,7 +4,7 @@
 - **Task IDs:** P2.3 not started; blocked by RTX occupancy. P0.10 remains blocked for the same device-availability reason.
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `4aede3f`
-- **End commit:** pending
+- **End commit:** `bb055c0`
 - **Agent/runtime:** Codex; exact runtime build unknown.
 - **Skills:** `.agents/skills/hardware-inventory/SKILL.md`, `.agents/skills/task-execution/SKILL.md`, `.agents/skills/docs-maintenance/SKILL.md`; read and applied.
 - **Tools:** SSH, `flock`, `nvidia-smi`, Git; passive query only.
