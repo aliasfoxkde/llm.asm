@@ -17,7 +17,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
-| Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no AVX instructions | `make inference-safe` builds a separate binary; SAFE_CPU dispatch selects the scalar family, mocked X5675-class startup and synthetic one-layer Qwen3 forward parity pass; actual target baseline validation is pending |
+| Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no VEX/AVX instructions | `make inference-safe` builds a separate binary; actual T5500 X5675 Qwen3-0.6B Q8 fixed-token decode and logits comparison against Fedora AVX2 are recorded; no Inkling, adapter, Q4, or task-quality claim |
 | `.asmbin` v3 per-tensor descriptors | Experimental: Q8/F32 runtime validation; Q4_0 storage round-trip only | P1.9; Q4_0 inference integration remains gated on P1.12 |
 | Q4_0 AVX2 matvec kernel | Experimental standalone kernel; not used by model inference | P1.10 parity passes; loader/inference integration remains pending |
 | Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
@@ -28,7 +28,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
 | Intel i5-13600K runtime tuning | Baseline measured; tuning pending | P1.4 recorded fixed-token P/E/mixed affinity at 1/4/8 threads; shared-host contention prevents choosing a default |
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |
-| Xeon X5675 CPU inference | Experimental fallback ready for target validation | The standard optimized binary rejects X5675. The separate SAFE_CPU binary selects `SCALAR_Q8_SAFE`, passes a full no-AVX audit and synthetic forward parity, and has mocked X5675-class startup coverage. No actual T5500 inference or baseline has been run. |
+| Xeon X5675 CPU inference | Experimental, measured for Qwen3-0.6B Q8 | The standard optimized binary rejects X5675 before model load. SAFE_CPU selects `SCALAR_Q8_SAFE`; actual T5500 decode and logits parity are recorded. This does not establish Inkling, adapter, Q4, general CPU, or GPU support. |
 | RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
 | Tesla V100 16GB | Blocked pending Volta backend | CC7.0, below documented CC8.0 minimum |
 | Dual-V100 execution | Planned / physically gated | T5500 power, cooling, SKU, PCIe and peer checks |

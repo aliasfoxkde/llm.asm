@@ -58,7 +58,7 @@ The inspected local GGUF contains no tensor names indicating trained Engram/PLE 
 |---|---|---|
 | Fedora CPU build and SIMD baseline | Supported for current Qwen3 Q8 path | Build/math, 16 server tests, four goldens, 27 snapshots and loader robustness pass; see the [P0.11 follow-up](2026-12-04-p0-11-qwen3-cpu-baseline.md) |
 | Fedora RTX binary build | Built, runtime unverified | GPU occupied and shared lock absent; retry only when idle under lock |
-| T5500 CPU inference on this code | Unsupported by current binary | X5675 lacks AVX/AVX2 while current engine is AVX2/FMA; no NASM available |
+| T5500 optimized CPU inference | Unsupported by optimized binary | X5675 lacks AVX/AVX2; optimized startup rejects before model load. Separate SAFE_CPU Qwen3 Q8 execution is validated; see P1.5e2 report |
 | T5500 V100 execution/stress | Blocked | SXM2 physical integration and 300 W power/cooling mismatch unresolved; NVML also broken |
 | Local IQ3_XS GGUF load in llama.cpp build | Unsupported in installed build | `inkling2_loop` unknown architecture; this says nothing about other runtime versions |
 | Exact local GGUF provenance | Unknown | Local IQ3_XS is absent from pinned publishing revision |
@@ -67,7 +67,7 @@ The inspected local GGUF contains no tensor names indicating trained Engram/PLE 
 
 ## 7. P0 disposition and next task
 
-P0.1–P0.6, P0.9, P0.12, P0.14–P0.17 are evidence-complete. P0.7, P0.8, P0.10, P0.11 and P0.13 are blocked or partial for the explicit reasons recorded in the checklist; see each acceptance condition before changing status. P0.18 is complete as a decision report because every unresolved prerequisite is called out and given an unblock condition. **Follow-up correction, 2026-12-04:** P0.11 fixture resolution established a pinned Fedora Qwen3 CPU baseline and fixed silent zero-check snapshot reporting. T5500 fallback validation is now in progress; Inkling has no runnable artifact and GPU execution remains gated. See the [follow-up report](2026-12-04-p0-11-qwen3-cpu-baseline.md) and [T5500 inventory follow-up](evidence/2026-12-04-t5500-p0-followup-inventory.txt). No GPU kernel rewrite or hybrid scheduling task is unblocked by this report.
+P0.1–P0.6, P0.9, P0.12, P0.14–P0.17 are evidence-complete. P0.7, P0.8, P0.10, P0.11 and P0.13 are blocked or partial for the explicit reasons recorded in the checklist; see each acceptance condition before changing status. P0.18 is complete as a decision report because every unresolved prerequisite is called out and given an unblock condition. **Follow-up correction, 2026-12-04:** P0.11 fixture resolution established a pinned Fedora Qwen3 CPU baseline and fixed silent zero-check snapshot reporting; P1.5e2 later added actual T5500 SAFE_CPU Qwen3 evidence. Inkling has no runnable artifact and GPU execution remains gated. See the [P0.11 follow-up](2026-12-04-p0-11-qwen3-cpu-baseline.md), [T5500 inventory follow-up](evidence/2026-12-04-t5500-p0-followup-inventory.txt), and [P1.5e2 baseline](2026-12-04-p1-5e2-t5500-baseline.md). No GPU kernel rewrite or hybrid scheduling task is unblocked by this report.
 
 ## Client and skill validation
 
@@ -91,4 +91,4 @@ The active client was Codex CLI `0.149.0`. `codex debug prompt-input 'Minimal DO
 - **Decisions:** physical T5500 gate remains blocked; no GPU runtime tests, kernel rewrites or hybrid scheduling before prerequisite gates
 - **Evidence class:** hardware/build/test facts runtime-observed; model and adapter metadata source-verified; missing local artifacts and permissions runtime-observed; unknown local GGUF publisher explicitly unknown
 - **Limitations/blockers:** as listed in P0.6–P0.13 and capability matrix
-- **Next task:** P0.11 — finish CPU architecture test and resolve required test fixtures
+- **Next task:** P1.11 — safe Q4_0 fallback; Inkling, GPU, physical-safety and parser blockers remain gated

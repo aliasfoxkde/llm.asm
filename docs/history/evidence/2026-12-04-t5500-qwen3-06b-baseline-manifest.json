@@ -1,0 +1,757 @@
+{
+  "run_id": "t5500-qwen3-06b-scalar-q8-baseline",
+  "host": "t5500",
+  "os": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "kernel": "6.8.0-151-generic",
+  "allowed_cpus": [
+    "cpu0",
+    "cpu1",
+    "cpu10",
+    "cpu11",
+    "cpu2",
+    "cpu3",
+    "cpu4",
+    "cpu5",
+    "cpu6",
+    "cpu7",
+    "cpu8",
+    "cpu9"
+  ],
+  "binary": "/var/tmp/llm.asm-p1-5e2-d2c4b2d/build/asm-llm-safe",
+  "binary_sha256": "5e8a3d13a42beca800b112bb0856bed1d9330f07444ab9ca6990e3c1888b2743",
+  "model": "/var/tmp/llm.asm-p1-5e2-d2c4b2d/models/qwen3-0.6b-q8_0.asmbin",
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "source_commit": "3b8ca52",
+  "backend": "SCALAR_Q8_SAFE",
+  "build_flags": "NASM SAFE_CPU=1 FAST_Q8=1; assembled from branch source on Fedora NASM 3.02",
+  "workload": {
+    "prompt_token_ids": "100-227",
+    "prompt_tokens": 128,
+    "generation_tokens": 32,
+    "repetitions_per_profile": 3,
+    "warmup_runs": 1,
+    "temperature": 0,
+    "schedule_seed": 1404
+  },
+  "measurement": {
+    "nice": 19,
+    "per_cpu_busy_percent_scope": "whole host /proc/stat delta; includes unrelated activity",
+    "order": "seeded randomized schedule",
+    "clock": "binary-reported decode timing",
+    "limitations": [
+      "Shared-host load affects timings and per-CPU busy percentages.",
+      "CPU-only Q8 baseline; not an Inkling or quantization comparison."
+    ]
+  },
+  "policies": {
+    "all-logical": "0-11"
+  },
+  "threads": [
+    1,
+    4,
+    6,
+    12
+  ],
+  "summary": {
+    "all-logical/threads=1": {
+      "runs": 3,
+      "median_tok_s": 0.77,
+      "min_tok_s": 0.77,
+      "max_tok_s": 0.78,
+      "range_tok_s": 0.01
+    },
+    "all-logical/threads=4": {
+      "runs": 3,
+      "median_tok_s": 2.73,
+      "min_tok_s": 2.71,
+      "max_tok_s": 2.76,
+      "range_tok_s": 0.05
+    },
+    "all-logical/threads=6": {
+      "runs": 3,
+      "median_tok_s": 3.72,
+      "min_tok_s": 3.7,
+      "max_tok_s": 3.72,
+      "range_tok_s": 0.02
+    },
+    "all-logical/threads=12": {
+      "runs": 3,
+      "median_tok_s": 5.96,
+      "min_tok_s": 5.86,
+      "max_tok_s": 5.97,
+      "range_tok_s": 0.11
+    }
+  },
+  "warmups": [
+    {
+      "policy": "warmup",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": true,
+      "decode_tokens": 32,
+      "decode_ms": 39953.51,
+      "decode_tok_s": 0.78,
+      "prefill": "128 tok in 122137.37 ms (1.05 tok/s)",
+      "wall_s": 162.123,
+      "process_time": {
+        "elapsed_s": 162.11,
+        "user_s": 161.96,
+        "system_s": 0.08,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665728,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        0.01,
+        0.22,
+        0.2
+      ],
+      "host_loadavg_after": [
+        0.99,
+        0.57,
+        0.34
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.32,
+        "cpu1": 52.24,
+        "cpu2": 0.45,
+        "cpu3": 0.4,
+        "cpu4": 0.51,
+        "cpu5": 0.36,
+        "cpu6": 0.12,
+        "cpu7": 47.69,
+        "cpu8": 0.19,
+        "cpu9": 0.22,
+        "cpu10": 0.35,
+        "cpu11": 0.28
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    }
+  ],
+  "runs": [
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 12,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 5190.74,
+      "decode_tok_s": 5.97,
+      "prefill": "128 tok in 15721.07 ms (8.14 tok/s)",
+      "wall_s": 20.957,
+      "process_time": {
+        "elapsed_s": 20.95,
+        "user_s": 226.42,
+        "system_s": 1.72,
+        "cpu_percent": "1088%",
+        "max_rss_kb": 664704,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        0.99,
+        0.57,
+        0.34
+      ],
+      "host_loadavg_after": [
+        3.5,
+        1.18,
+        0.55
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 91.51,
+        "cpu1": 92.67,
+        "cpu2": 92.24,
+        "cpu3": 90.5,
+        "cpu4": 91.81,
+        "cpu5": 91.78,
+        "cpu6": 91.03,
+        "cpu7": 92.34,
+        "cpu8": 91.67,
+        "cpu9": 90.83,
+        "cpu10": 90.26,
+        "cpu11": 90.99
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 4,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 11241.48,
+      "decode_tok_s": 2.76,
+      "prefill": "128 tok in 35178.61 ms (3.64 tok/s)",
+      "wall_s": 46.45,
+      "process_time": {
+        "elapsed_s": 46.44,
+        "user_s": 178.85,
+        "system_s": 1.33,
+        "cpu_percent": "387%",
+        "max_rss_kb": 665344,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.5,
+        1.18,
+        0.55
+      ],
+      "host_loadavg_after": [
+        3.43,
+        1.53,
+        0.7
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 39.47,
+        "cpu1": 57.67,
+        "cpu2": 65.07,
+        "cpu3": 38.85,
+        "cpu4": 36.55,
+        "cpu5": 31.63,
+        "cpu6": 12.17,
+        "cpu7": 17.55,
+        "cpu8": 18.71,
+        "cpu9": 17.51,
+        "cpu10": 22.49,
+        "cpu11": 34.94
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 40413.8,
+      "decode_tok_s": 0.77,
+      "prefill": "128 tok in 122529.52 ms (1.04 tok/s)",
+      "wall_s": 162.975,
+      "process_time": {
+        "elapsed_s": 162.97,
+        "user_s": 162.81,
+        "system_s": 0.08,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665728,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.43,
+        1.53,
+        0.7
+      ],
+      "host_loadavg_after": [
+        1.19,
+        1.32,
+        0.76
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.47,
+        "cpu1": 61.8,
+        "cpu2": 0.24,
+        "cpu3": 0.55,
+        "cpu4": 0.16,
+        "cpu5": 0.23,
+        "cpu6": 0.45,
+        "cpu7": 38.11,
+        "cpu8": 0.34,
+        "cpu9": 0.33,
+        "cpu10": 0.26,
+        "cpu11": 0.05
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 6,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 8330.48,
+      "decode_tok_s": 3.72,
+      "prefill": "128 tok in 25931.89 ms (4.94 tok/s)",
+      "wall_s": 34.296,
+      "process_time": {
+        "elapsed_s": 34.29,
+        "user_s": 187.43,
+        "system_s": 2.51,
+        "cpu_percent": "553%",
+        "max_rss_kb": 664704,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        1.19,
+        1.32,
+        0.76
+      ],
+      "host_loadavg_after": [
+        3.32,
+        1.84,
+        0.95
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 37.45,
+        "cpu1": 44.88,
+        "cpu2": 59.4,
+        "cpu3": 49.75,
+        "cpu4": 57.9,
+        "cpu5": 74.55,
+        "cpu6": 52.43,
+        "cpu7": 49.84,
+        "cpu8": 35.09,
+        "cpu9": 41.45,
+        "cpu10": 35.78,
+        "cpu11": 19.53
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 4,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 11420.52,
+      "decode_tok_s": 2.71,
+      "prefill": "128 tok in 34629.97 ms (3.70 tok/s)",
+      "wall_s": 46.083,
+      "process_time": {
+        "elapsed_s": 46.07,
+        "user_s": 177.73,
+        "system_s": 1.13,
+        "cpu_percent": "388%",
+        "max_rss_kb": 665344,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.32,
+        1.84,
+        0.95
+      ],
+      "host_loadavg_after": [
+        3.73,
+        2.16,
+        1.11
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 37.53,
+        "cpu1": 50.62,
+        "cpu2": 35.4,
+        "cpu3": 38.9,
+        "cpu4": 30.03,
+        "cpu5": 61.5,
+        "cpu6": 15.71,
+        "cpu7": 22.47,
+        "cpu8": 29.53,
+        "cpu9": 24.9,
+        "cpu10": 22.53,
+        "cpu11": 23.55
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 12,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 5294.21,
+      "decode_tok_s": 5.86,
+      "prefill": "128 tok in 15604.64 ms (8.20 tok/s)",
+      "wall_s": 20.932,
+      "process_time": {
+        "elapsed_s": 20.92,
+        "user_s": 226.71,
+        "system_s": 1.7,
+        "cpu_percent": "1091%",
+        "max_rss_kb": 664576,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.73,
+        2.16,
+        1.11
+      ],
+      "host_loadavg_after": [
+        6.55,
+        2.95,
+        1.4
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 91.77,
+        "cpu1": 91.11,
+        "cpu2": 91.07,
+        "cpu3": 92.92,
+        "cpu4": 91.65,
+        "cpu5": 92.86,
+        "cpu6": 90.87,
+        "cpu7": 91.12,
+        "cpu8": 91.92,
+        "cpu9": 91.89,
+        "cpu10": 92.0,
+        "cpu11": 91.64
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 6,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 8332.31,
+      "decode_tok_s": 3.72,
+      "prefill": "128 tok in 25885.95 ms (4.94 tok/s)",
+      "wall_s": 34.249,
+      "process_time": {
+        "elapsed_s": 34.24,
+        "user_s": 187.56,
+        "system_s": 2.35,
+        "cpu_percent": "554%",
+        "max_rss_kb": 664704,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        6.55,
+        2.95,
+        1.4
+      ],
+      "host_loadavg_after": [
+        6.33,
+        3.24,
+        1.54
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 29.78,
+        "cpu1": 46.34,
+        "cpu2": 48.96,
+        "cpu3": 53.68,
+        "cpu4": 56.7,
+        "cpu5": 72.64,
+        "cpu6": 59.19,
+        "cpu7": 50.92,
+        "cpu8": 42.58,
+        "cpu9": 41.58,
+        "cpu10": 35.74,
+        "cpu11": 21.41
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 6,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 8387.48,
+      "decode_tok_s": 3.7,
+      "prefill": "128 tok in 26049.84 ms (4.91 tok/s)",
+      "wall_s": 34.467,
+      "process_time": {
+        "elapsed_s": 34.46,
+        "user_s": 188.24,
+        "system_s": 2.44,
+        "cpu_percent": "553%",
+        "max_rss_kb": 664576,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        6.33,
+        3.24,
+        1.54
+      ],
+      "host_loadavg_after": [
+        5.83,
+        3.45,
+        1.68
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 36.92,
+        "cpu1": 42.89,
+        "cpu2": 57.41,
+        "cpu3": 50.86,
+        "cpu4": 72.66,
+        "cpu5": 58.67,
+        "cpu6": 54.06,
+        "cpu7": 48.55,
+        "cpu8": 37.95,
+        "cpu9": 41.39,
+        "cpu10": 22.84,
+        "cpu11": 33.26
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 4,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 11365.47,
+      "decode_tok_s": 2.73,
+      "prefill": "128 tok in 35365.89 ms (3.62 tok/s)",
+      "wall_s": 46.764,
+      "process_time": {
+        "elapsed_s": 46.75,
+        "user_s": 179.91,
+        "system_s": 1.4,
+        "cpu_percent": "387%",
+        "max_rss_kb": 665088,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        5.83,
+        3.45,
+        1.68
+      ],
+      "host_loadavg_after": [
+        4.62,
+        3.49,
+        1.79
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 35.76,
+        "cpu1": 65.35,
+        "cpu2": 42.32,
+        "cpu3": 60.56,
+        "cpu4": 34.02,
+        "cpu5": 42.03,
+        "cpu6": 16.44,
+        "cpu7": 19.29,
+        "cpu8": 17.79,
+        "cpu9": 9.01,
+        "cpu10": 25.94,
+        "cpu11": 21.73
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 12,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 5204.58,
+      "decode_tok_s": 5.96,
+      "prefill": "128 tok in 15864.14 ms (8.07 tok/s)",
+      "wall_s": 21.102,
+      "process_time": {
+        "elapsed_s": 21.09,
+        "user_s": 225.82,
+        "system_s": 1.8,
+        "cpu_percent": "1078%",
+        "max_rss_kb": 664576,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        4.62,
+        3.49,
+        1.79
+      ],
+      "host_loadavg_after": [
+        6.79,
+        4.06,
+        2.01
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 90.33,
+        "cpu1": 91.06,
+        "cpu2": 90.75,
+        "cpu3": 90.54,
+        "cpu4": 91.21,
+        "cpu5": 91.25,
+        "cpu6": 89.89,
+        "cpu7": 91.63,
+        "cpu8": 90.78,
+        "cpu9": 90.11,
+        "cpu10": 89.9,
+        "cpu11": 93.22
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 39732.55,
+      "decode_tok_s": 0.78,
+      "prefill": "128 tok in 122169.85 ms (1.05 tok/s)",
+      "wall_s": 161.936,
+      "process_time": {
+        "elapsed_s": 161.93,
+        "user_s": 161.77,
+        "system_s": 0.08,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665472,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        6.79,
+        4.06,
+        2.01
+      ],
+      "host_loadavg_after": [
+        1.4,
+        2.78,
+        1.84
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.26,
+        "cpu1": 0.31,
+        "cpu2": 60.76,
+        "cpu3": 0.3,
+        "cpu4": 0.19,
+        "cpu5": 0.51,
+        "cpu6": 0.06,
+        "cpu7": 22.98,
+        "cpu8": 16.36,
+        "cpu9": 0.1,
+        "cpu10": 0.09,
+        "cpu11": 0.49
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "all-logical",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 40397.42,
+      "decode_tok_s": 0.77,
+      "prefill": "128 tok in 122865.45 ms (1.04 tok/s)",
+      "wall_s": 163.293,
+      "process_time": {
+        "elapsed_s": 163.28,
+        "user_s": 163.13,
+        "system_s": 0.07,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665728,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        1.4,
+        2.78,
+        1.84
+      ],
+      "host_loadavg_after": [
+        1.11,
+        2.07,
+        1.72
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.65,
+        "cpu1": 0.42,
+        "cpu2": 75.63,
+        "cpu3": 0.31,
+        "cpu4": 0.4,
+        "cpu5": 0.37,
+        "cpu6": 0.26,
+        "cpu7": 0.14,
+        "cpu8": 24.29,
+        "cpu9": 0.12,
+        "cpu10": 0.13,
+        "cpu11": 0.27
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    }
+  ],
+  "observed_window_utc": {
+    "start": "2026-12-04T17:55:22+00:00",
+    "end": "2026-12-04T18:11:14+00:00"
+  },
+  "source_tree_dirty": false,
+  "host_hardware": {
+    "cpu_model": "Intel Xeon X5675",
+    "family": 6,
+    "model_id": 44,
+    "stepping": 2,
+    "physical_cores": 6,
+    "logical_threads": 12,
+    "allowed_cpu_list": "0-11",
+    "numa_nodes": 1,
+    "isa": [
+      "SSE4.2"
+    ],
+    "avx": false,
+    "memory_bytes": 101246812160,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic"
+  },
+  "model_metadata": {
+    "name": "Qwen3-0.6B Q8_0",
+    "upstream": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "asmbin_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+    "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "adapter": "none (base Qwen3 benchmark)"
+  },
+  "build": {
+    "safe_binary_sha256": "5e8a3d13a42beca800b112bb0856bed1d9330f07444ab9ca6990e3c1888b2743",
+    "optimized_fedora_binary_sha256": "b614f9bf4554232714db5e34d014b68720b9773fcff2b5bf22427450f89654db",
+    "safe_build_flags": "NASM SAFE_CPU=1 FAST_Q8=1; assembled from branch source on Fedora NASM 3.02",
+    "safe_binary_built_on": "Fedora; NASM 3.02",
+    "safe_binary_reaudited_after_target_run": true,
+    "target_no_vex_avx_audit": "passed"
+  },
+  "thermal_trace": {
+    "artifact": "2026-12-04-t5500-qwen3-06b-thermal-samples.txt",
+    "sampling_interval_seconds": 10,
+    "core_temperature_samples": 576,
+    "minimum_c": 23.0,
+    "maximum_c": 58.0,
+    "reported_high_threshold_c": 80,
+    "reported_critical_threshold_c": 96
+  },
+  "quality_check": {
+    "comparison": "T5500 SAFE_CPU scalar Q8 vs Fedora optimized AVX2 Q8, same commit/model/prompt",
+    "prompt_token_ids": "100-227",
+    "prompt_tokens": 128,
+    "vocabulary_size": 151936,
+    "generation_tokens": 32,
+    "greedy_output_token_id": 8835,
+    "all_generated_tokens_equal": true,
+    "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9",
+    "matches_previous_p1_4_fedora_output_hash": true,
+    "logits": {
+      "t5500_raw_sha256": "a23b306c79b9b6a2bc67d1c4fc22f07a2afbcbee8b30043c463e614650f4bfa8",
+      "fedora_raw_sha256": "f6845a8386d6151c76f17953a235ce3c8b40becd878cf07bc49b82cd9e01358e",
+      "t5500_compressed_artifact": "2026-12-04-t5500-qwen3-06b-prefill-logits.f32le.gz",
+      "fedora_compressed_artifact": "2026-12-04-fedora-qwen3-06b-prefill-logits.f32le.gz",
+      "dtype": "little-endian float32",
+      "top1_t5500": 8835,
+      "top1_fedora": 8835,
+      "top1_match": true,
+      "cosine_similarity": 0.9992345667934165,
+      "max_absolute_difference": 0.8094577789306641,
+      "rmse": 0.1619990737628433,
+      "kl_t5500_to_fedora": 0.010290849784877326,
+      "kl_fedora_to_t5500": 0.010340784834223408
+    },
+    "interpretation": "Cross-backend parity evidence on one fixed prompt; no BF16/F16 quality baseline or task-level language evaluation is implied."
+  },
+  "gpu_runtime_tested": false,
+  "limitations": [
+    "Shared-host load affects timings and per-CPU busy percentages.",
+    "CPU-only Q8 baseline; not an Inkling or quantization comparison.",
+    "Fixed token IDs are not a natural-language task-quality benchmark; the repeated token 8835 matches the established P1.4 baseline output hash.",
+    "Logit comparison is between two Q8 CPU backends, not against an F16/BF16 reference.",
+    "Inkling-2-Mini, Pi adapter and the V100 GPUs were not executed.",
+    "The scalar binary was assembled on Fedora because NASM is absent on T5500; source commit and binary hash are recorded."
+  ]
+}

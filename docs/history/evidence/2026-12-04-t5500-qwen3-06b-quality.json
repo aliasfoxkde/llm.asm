@@ -1,0 +1,27 @@
+{
+  "comparison": "T5500 SAFE_CPU scalar Q8 vs Fedora optimized AVX2 Q8, same commit/model/prompt",
+  "prompt_token_ids": "100-227",
+  "prompt_tokens": 128,
+  "vocabulary_size": 151936,
+  "generation_tokens": 32,
+  "greedy_output_token_id": 8835,
+  "all_generated_tokens_equal": true,
+  "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9",
+  "matches_previous_p1_4_fedora_output_hash": true,
+  "logits": {
+    "t5500_raw_sha256": "a23b306c79b9b6a2bc67d1c4fc22f07a2afbcbee8b30043c463e614650f4bfa8",
+    "fedora_raw_sha256": "f6845a8386d6151c76f17953a235ce3c8b40becd878cf07bc49b82cd9e01358e",
+    "t5500_compressed_artifact": "2026-12-04-t5500-qwen3-06b-prefill-logits.f32le.gz",
+    "fedora_compressed_artifact": "2026-12-04-fedora-qwen3-06b-prefill-logits.f32le.gz",
+    "dtype": "little-endian float32",
+    "top1_t5500": 8835,
+    "top1_fedora": 8835,
+    "top1_match": true,
+    "cosine_similarity": 0.9992345667934165,
+    "max_absolute_difference": 0.8094577789306641,
+    "rmse": 0.1619990737628433,
+    "kl_t5500_to_fedora": 0.010290849784877326,
+    "kl_fedora_to_t5500": 0.010340784834223408
+  },
+  "interpretation": "Cross-backend parity evidence on one fixed prompt; no BF16/F16 quality baseline or task-level language evaluation is implied."
+}
