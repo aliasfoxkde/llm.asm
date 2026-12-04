@@ -1,6 +1,6 @@
 # P2 — GPU architecture compatibility and multi-GPU
 
-**Phase status:** in progress (P2.1 source inventory complete; runtime tests remain behind target-specific safety and idle gates)
+**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; runtime tests remain behind target-specific safety and idle gates)
 **Prerequisites:** P0 source/hardware inventory accepted; T5500 physical safety gate passed before load testing.
 **Primary output:** explicit per-architecture capability matrix and measured single-/multi-GPU execution.
 
