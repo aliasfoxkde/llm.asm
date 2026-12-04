@@ -30,8 +30,20 @@ extern cpu_reject_startup
 extern cpu_print_info
 extern cpu_selected_kernel
 
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
+%if SAFE_CPU
+extern argmax_f32_scalar_safe
+extern sample_top_p_scalar_safe
+%define FN_ARGMAX argmax_f32_scalar_safe
+%define FN_SAMPLE sample_top_p_scalar_safe
+%else
 extern argmax_f32
 extern sample_top_p
+%define FN_ARGMAX argmax_f32
+%define FN_SAMPLE sample_top_p
+%endif
 extern tp_init
 extern tp_shutdown
 extern tok_build_chat_prompt
@@ -95,6 +107,11 @@ _start:
     call    cpu_reject_startup
 .cpu_info_only:
     call    cpu_print_info
+%if SAFE_CPU
+    mov     edi, 1
+    lea     rsi, [rel msg_execution_backend_safe]
+    call    write_cstr
+%endif
     xor     edi, edi
     call    sys_exit_group
 .cpu_help_only:
@@ -404,6 +421,11 @@ _start:
     cmp     dword [rel opt_cpu_info], 0
     je      .continue_model_init
     call    cpu_print_info
+%if SAFE_CPU
+    mov     edi, 1
+    lea     rsi, [rel msg_execution_backend_safe]
+    call    write_cstr
+%endif
     xor     edi, edi
     call    sys_exit_group
 .continue_model_init:
@@ -1187,7 +1209,7 @@ pick_next_token:
 %else
     mov     rdi, [rax + CTX_BUF_LOGITS]
     mov     rsi, [rax + CTX_VOCAB_SIZE]
-    jmp     argmax_f32
+    jmp     FN_ARGMAX
 %endif
 .sample:
 %ifdef GPU
@@ -1207,7 +1229,7 @@ pick_next_token:
     mov     rdx, [rax + CTX_VOCAB_SIZE]
     movss   xmm1, [rel opt_topp]
     lea     rcx, [rel opt_rng]
-    jmp     sample_top_p
+    jmp     FN_SAMPLE
 
 ; ----------------------------------------------------------------------------
 ; rng_step: advance opt_rng by one xorshift64* step (the state update of
@@ -1338,7 +1360,11 @@ msg_err_tokid:  db "error: prompt token id >= vocab size (model / tokenizer mism
 msg_nl_err:     db 10, 0
 msg_trunc:      db "warning: prompt longer than the context (-c / model limit); truncated", 10, 0
 msg_usage:
+%if SAFE_CPU
+    db "asm-llm (baseline-safe scalar Q8 Qwen3, zero libc)", 10
+%else
     db "asm-llm (pure x86-64 AVX2/FMA/F16C Qwen3-0.6B Q8_0, zero libc)", 10
+%endif
     db "Usage: asm-llm -m <model.asmbin> [options]", 10
     db "  -m <path>            Path to .asmbin model (required)", 10
     db "  -p <prompt>          Prompt text (default: Hello!)", 10
@@ -1359,6 +1385,7 @@ msg_usage:
     db "  --dump-all-logits <path>  Dump float32 logits of every prompt position", 10
     db "  --print-tokens       Print prompt & generated token IDs to stderr", 10
     db "  --cpu-info           Report CPU features and selected kernel family", 10, 0
+msg_execution_backend_safe: db "execution_backend=SCALAR_SAFE (inference dispatch remains CPU-gated)", 10, 0
 
 section .bss
 alignb 8

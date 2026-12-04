@@ -17,6 +17,9 @@ default rel
 %ifndef FAST_Q8
 %define FAST_Q8 1
 %endif
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
 
 %ifndef BARE_METAL
 extern sys_openat_ro
@@ -27,6 +30,34 @@ extern sys_mmap_file
 extern sys_mmap_anon
 extern sys_munmap
 
+%if SAFE_CPU
+extern init_rope_freqs_safe
+extern compute_rope_cs_safe
+extern yarn_adjust_safe
+extern rope_apply_scalar_safe
+extern rmsnorm_scalar_safe
+extern softmax_scalar_safe
+extern silu_mul_scalar_safe
+extern vec_add_scalar_safe
+extern matmul_set_fp16_safe
+extern dequant_row_q8_0_scalar_safe
+extern dot_f32_scalar_safe
+extern saxpy_f32_scalar_safe
+extern tp_matmul_q8_0_scalar_safe
+%define FN_INIT_ROPE init_rope_freqs_safe
+%define FN_COMPUTE_ROPE compute_rope_cs_safe
+%define FN_YARN yarn_adjust_safe
+%define FN_ROPE_APPLY rope_apply_scalar_safe
+%define FN_RMSNORM rmsnorm_scalar_safe
+%define FN_SOFTMAX softmax_scalar_safe
+%define FN_SILU silu_mul_scalar_safe
+%define FN_VEC_ADD vec_add_scalar_safe
+%define FN_SET_FP16 matmul_set_fp16_safe
+%define FN_DEQUANT dequant_row_q8_0_scalar_safe
+%define FN_DOT dot_f32_scalar_safe
+%define FN_SAXPY saxpy_f32_scalar_safe
+%define FN_TP_MATMUL tp_matmul_q8_0_scalar_safe
+%else
 extern init_rope_freqs
 extern compute_rope_cs
 extern yarn_adjust
@@ -35,13 +66,25 @@ extern rmsnorm_avx2
 extern softmax_avx2
 extern silu_mul_avx2
 extern vec_add_avx2
-
 extern matmul_set_fp16
 extern dequant_row_q8_0
 extern dot_f32_avx2
 extern saxpy_f32_avx2
-
 extern tp_matmul_q8_0
+%define FN_INIT_ROPE init_rope_freqs
+%define FN_COMPUTE_ROPE compute_rope_cs
+%define FN_YARN yarn_adjust
+%define FN_ROPE_APPLY rope_apply_avx2
+%define FN_RMSNORM rmsnorm_avx2
+%define FN_SOFTMAX softmax_avx2
+%define FN_SILU silu_mul_avx2
+%define FN_VEC_ADD vec_add_avx2
+%define FN_SET_FP16 matmul_set_fp16
+%define FN_DEQUANT dequant_row_q8_0
+%define FN_DOT dot_f32_avx2
+%define FN_SAXPY saxpy_f32_avx2
+%define FN_TP_MATMUL tp_matmul_q8_0
+%endif
 %ifdef GPU
 extern gpu_init
 extern gpu_forward
@@ -140,7 +183,7 @@ model_init:
     add     edx, ecx                    ; 3 for fp32 (K>>3), 4 for fp16 (K>>4)
     mov     [rbx + CTX_SCALE_SHIFT], edx
     mov     edi, ecx
-    call    matmul_set_fp16
+    call    FN_SET_FP16
 
     ; Validate every header field / section against the file size
     mov     rdi, r15
@@ -343,7 +386,7 @@ model_init:
     mov     rdi, [rbx + CTX_BUF_INV_FREQ]
     mov     rsi, [rbx + CTX_HEAD_DIM]
     movss   xmm0, [rbx + CTX_ROPE_THETA]
-    call    init_rope_freqs
+    call    FN_INIT_ROPE
     ; YaRN (header factor > 1.0): adjust inv_freq and the cos/sin scale
     cmp     dword [rel g_rope_factor], 0x3F800000
     jle     .no_yarn
@@ -354,7 +397,7 @@ model_init:
     movss   xmm0, [rbx + CTX_ROPE_THETA]
     movss   xmm1, [rel g_rope_factor]
     mov     edx, [rel g_rope_orig]
-    call    yarn_adjust
+    call    FN_YARN
 .no_yarn:
 %ifdef GPU
     call    gpu_init                    ; exits with a message on CUDA errors
@@ -1038,7 +1081,7 @@ transformer_forward:
     add     rdi, [rbx + CTX_EMB_PTR]
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, rax                    ; dim
-    call    dequant_row_q8_0
+    call    FN_DEQUANT
 
     ; 2. Compute RoPE cos/sin tables ONCE for this position (reused by all 28 layers!)
     mov     rdi, [rbx + CTX_BUF_COS]
@@ -1047,7 +1090,7 @@ transformer_forward:
     mov     rcx, [rbx + CTX_HEAD_DIM]
     shr     rcx, 1                      ; half_dim
     mov     r8,  [rsp + 0]              ; pos
-    call    compute_rope_cs
+    call    FN_COMPUTE_ROPE
 
     ; 3. Transformer Layer Loop (l = 0 .. n_layers - 1)
     mov     qword [rsp + 16], 0
@@ -1128,7 +1171,7 @@ transformer_forward:
     mov     rdx, [rsp + 24]
     mov     rcx, [rbx + CTX_DIM]
     movss   xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    call    FN_RMSNORM
 
     ; --- 3b. Fused Q + K + V projection in ONE parallel matmul (zero padding between q/k/v!) ---
     mov     rdi, [rsp + 56]             ; q_proj (contiguous with k_proj, v_proj)
@@ -1138,7 +1181,7 @@ transformer_forward:
     add     rcx, [rbx + CTX_KV_DIM]
     add     rcx, [rbx + CTX_KV_DIM]     ; M = q_dim + 2*kv_dim (4096)
     mov     r8,  [rbx + CTX_DIM]        ; K = dim (1024)
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
 
     ; --- 3c. Qwen3 QK-Norm (RMSNorm per head over head_dim, in-place) ---
     cmp     dword [rbx + CTX_QK_NORM], 0
@@ -1153,7 +1196,7 @@ transformer_forward:
     mov     rdx, [rsp + 32]             ; q_norm
     mov     rcx, [rbx + CTX_HEAD_DIM]
     movss   xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    call    FN_RMSNORM
     add     r12, r14
     dec     r13
     jnz     .qnorm_lp
@@ -1166,7 +1209,7 @@ transformer_forward:
     mov     rdx, [rsp + 40]             ; k_norm
     mov     rcx, [rbx + CTX_HEAD_DIM]
     movss   xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    call    FN_RMSNORM
     add     r12, r14
     dec     r13
     jnz     .knorm_lp
@@ -1178,14 +1221,14 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_SIN]
     mov     rcx, [rbx + CTX_N_HEADS]
     mov     r8,  [rbx + CTX_HEAD_DIM]
-    call    rope_apply_avx2
+    call    FN_ROPE_APPLY
 
     mov     rdi, [rbx + CTX_BUF_K]
     mov     rsi, [rbx + CTX_BUF_COS]
     mov     rdx, [rbx + CTX_BUF_SIN]
     mov     rcx, [rbx + CTX_N_KV_HEADS]
     mov     r8,  [rbx + CTX_HEAD_DIM]
-    call    rope_apply_avx2
+    call    FN_ROPE_APPLY
 
     ; --- 3e. Store K, V at contiguous cache[l, kv_h, pos, head_dim] ---
     ; layer_kv_base_bytes = l * max_seq * kv_dim * 4
@@ -1218,11 +1261,19 @@ transformer_forward:
 .kv_copy_lp:
     cmp     r9, r14
     jae     .kv_head_next
+%if SAFE_CPU
+    mov     rax, [rsi + r9]
+    mov     [rdi + r9], rax
+    mov     rax, [r8 + r9]
+    mov     [rdx + r9], rax
+    add     r9, 8
+%else
     vmovups ymm0, [rsi + r9]
     vmovups ymm1, [r8 + r9]
     vmovups [rdi + r9], ymm0
     vmovups [rdx + r9], ymm1
     add     r9, 32
+%endif
     jmp     .kv_copy_lp
 .kv_head_next:
     add     rsi, r14
@@ -1260,11 +1311,19 @@ transformer_forward:
 .kv_copy_lp:
     cmp     r9, rcx
     jae     .kv_copy_done
+%if SAFE_CPU
+    mov     rax, [rsi + r9]
+    mov     [rdi + r9], rax
+    mov     rax, [r8 + r9]
+    mov     [rdx + r9], rax
+    add     r9, 8
+%else
     vmovups ymm0, [rsi + r9]
     vmovups ymm1, [r8 + r9]
     vmovups [rdi + r9], ymm0
     vmovups [rdx + r9], ymm1
     add     r9, 32
+%endif
     jmp     .kv_copy_lp
 .kv_copy_done:
 
@@ -1306,7 +1365,7 @@ transformer_forward:
     mov     rdi, r14                    ; q_head
     mov     rsi, r15                    ; k_vec
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    dot_f32_avx2                ; xmm0 = dot
+    call    FN_DOT                ; xmm0 = dot
     pop     r11
     pop     rcx
     mulss   xmm0, [rsp + 112]     ; * att_scale
@@ -1320,7 +1379,7 @@ transformer_forward:
     mov     rdi, [rbx + CTX_BUF_ATT_SCR]
     mov     rsi, [rsp + 0]
     inc     rsi
-    call    softmax_avx2
+    call    FN_SOFTMAX
 
     ; Zero att_head = buf_att_out + h * head_dim * 4
     mov     rax, r12
@@ -1331,13 +1390,22 @@ transformer_forward:
 
     mov     rcx, [rbx + CTX_HEAD_DIM]
     shl     rcx, 2
+%if SAFE_CPU
+    xor     eax, eax
+%else
     vxorps  ymm0, ymm0, ymm0
     xor     eax, eax
+%endif
 .zero_att:
     cmp     rax, rcx
     jae     .val_accum
+%if SAFE_CPU
+    mov     qword [r14 + rax], 0
+    add     rax, 8
+%else
     vmovups [r14 + rax], ymm0
     add     rax, 32
+%endif
     jmp     .zero_att
 
 .val_accum:
@@ -1356,7 +1424,7 @@ transformer_forward:
     mov     rdi, r14                    ; att_head
     mov     rsi, r15                    ; v_vec
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    saxpy_f32_avx2
+    call    FN_SAXPY
     pop     r11
     pop     rcx
     add     r15, rbp
@@ -1375,12 +1443,12 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_XB]
     mov     rcx, [rbx + CTX_DIM]
     mov     r8,  [rbx + CTX_Q_DIM]
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
 
     mov     rdi, [rbx + CTX_BUF_X]
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_DIM]
-    call    vec_add_avx2
+    call    FN_VEC_ADD
 
     ; --- 3h. Post-attention RMSNorm + SwiGLU MLP + residual ---
     mov     rdi, [rbx + CTX_BUF_XB]
@@ -1388,7 +1456,7 @@ transformer_forward:
     mov     rdx, [rsp + 48]             ; post_norm
     mov     rcx, [rbx + CTX_DIM]
     movss   xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    call    FN_RMSNORM
 
     ; Fused gate_proj + up_proj in ONE parallel matmul (contiguous in weights & arena!)
     mov     rdi, [rsp + 88]             ; gate_proj (contiguous with up_proj)
@@ -1397,13 +1465,13 @@ transformer_forward:
     mov     rcx, [rbx + CTX_HIDDEN_DIM]
     add     rcx, rcx                    ; M = 2 * hidden_dim (6144)
     mov     r8,  [rbx + CTX_DIM]        ; K = dim (1024)
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
 
     ; SwiGLU: buf_gate = silu(buf_gate) * buf_up
     mov     rdi, [rbx + CTX_BUF_GATE]
     mov     rsi, [rbx + CTX_BUF_UP]
     mov     rdx, [rbx + CTX_HIDDEN_DIM]
-    call    silu_mul_avx2
+    call    FN_SILU
 
     ; down_proj + residual
     mov     rdi, [rsp + 104]            ; down_proj
@@ -1411,12 +1479,12 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_XB]
     mov     rcx, [rbx + CTX_DIM]
     mov     r8,  [rbx + CTX_HIDDEN_DIM]
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
 
     mov     rdi, [rbx + CTX_BUF_X]
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_DIM]
-    call    vec_add_avx2
+    call    FN_VEC_ADD
 
     inc     qword [rsp + 16]
     jmp     .layer_lp
@@ -1431,14 +1499,14 @@ transformer_forward:
     mov     rdx, [rbx + CTX_FINAL_NORM_PTR]
     mov     rcx, [rbx + CTX_DIM]
     movss   xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    call    FN_RMSNORM
 
     mov     rdi, [rbx + CTX_LM_HEAD_PTR] ; = embeddings when tied
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rbx + CTX_BUF_LOGITS]
     mov     rcx, [rbx + CTX_VOCAB_SIZE]
     mov     r8,  [rbx + CTX_DIM]
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
 
 .done:
     add     rsp, 136
@@ -1524,7 +1592,7 @@ gqa_attn_range:
     mov     rdi, r14
     mov     rsi, r15
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    dot_f32_avx2
+    call    FN_DOT
     pop     r11
     pop     rcx
     mulss   xmm0, [rsp + 16]
@@ -1539,7 +1607,7 @@ gqa_attn_range:
     mov     rdi, r11
     mov     rsi, [rsp + 24]             ; pos (rsp+8 + 16 = rsp+24)
     inc     rsi
-    call    softmax_avx2
+    call    FN_SOFTMAX
     add     rsp, 8
     pop     r11
 
@@ -1548,13 +1616,22 @@ gqa_attn_range:
     imul    rax, rbp
     mov     r14, [rbx + CTX_BUF_ATT_OUT]
     add     r14, rax
+%if SAFE_CPU
+    xor     eax, eax
+%else
     vxorps  ymm0, ymm0, ymm0
     xor     eax, eax
+%endif
 .z_lp:
     cmp     rax, rbp
     jae     .v_acc
+%if SAFE_CPU
+    mov     qword [r14 + rax], 0
+    add     rax, 8
+%else
     vmovups [r14 + rax], ymm0
     add     rax, 32
+%endif
     jmp     .z_lp
 
 .v_acc:
@@ -1570,7 +1647,7 @@ gqa_attn_range:
     mov     rdi, r14
     mov     rsi, r15
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    saxpy_f32_avx2
+    call    FN_SAXPY
     pop     r11
     pop     rcx
     add     r15, rbp                    ; contiguous +512B!

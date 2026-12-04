@@ -46,6 +46,7 @@ AFLAGS     := -f elf64 -DFAST_Q8=$(FAST_Q8) -I$(SHARED_DIR)/
 # --- Phase 1: Qwen3-0.6B Linux Inference Engine (12 KB static ELF) ---
 P1_DIR  := 01-qwen3-inference
 TARGET  := $(BUILD)/asm-llm
+SAFE_TARGET := $(BUILD)/asm-llm-safe
 TEST    := $(BUILD)/test_math
 CPU_FEATURES_TEST := $(BUILD)/test_cpu_features
 CPU_GATE_TEST := $(BUILD)/test_cpu_gate
@@ -66,6 +67,9 @@ P1_SHARED_OBJS := \
 	$(BUILD)/transformer.o
 
 P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o $(BUILD)/serve.o $(BUILD)/math_scalar.o
+SAFE_CPU_OBJS := $(BUILD)/cpu_features.o $(BUILD)/syscalls.o $(BUILD)/math_scalar.o \
+	$(BUILD)/tokenizer.o $(BUILD)/safe/threads.o $(BUILD)/safe/transformer.o \
+	$(BUILD)/safe/main.o $(BUILD)/safe/serve.o
 
 TEST_OBJS := \
 	$(BUILD)/syscalls.o \
@@ -109,7 +113,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 test-safe-tp-q8 test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -172,6 +176,12 @@ gpu-test:
 # --- Phase 1 Targets ---
 inference: $(TARGET)
 
+inference-safe: $(SAFE_TARGET)
+
+test-inference-safe: $(SAFE_TARGET)
+	python3 scripts/audit_isa.py --no-avx $(SAFE_TARGET)
+	python3 scripts/test_safe_inference.py --bin $(SAFE_TARGET)
+
 test-math: $(TEST)
 
 test-cpu-features: $(CPU_FEATURES_TEST) $(TARGET)
@@ -220,6 +230,24 @@ $(SAFE_TP_Q8_TEST): 01-qwen3-inference/test_safe_tp_q8.c $(P1_SHARED_OBJS) $(BUI
 
 test-safe-tp-q8: $(SAFE_TP_Q8_TEST)
 	$(SAFE_TP_Q8_TEST)
+
+$(BUILD)/safe:
+	mkdir -p $@
+
+$(BUILD)/safe/threads.o: shared/threads.asm | $(BUILD)/safe
+	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=1 -Ishared/ $< -o $@
+
+$(BUILD)/safe/transformer.o: shared/transformer.asm | $(BUILD)/safe
+	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=1 -Ishared/ $< -o $@
+
+$(BUILD)/safe/main.o: 01-qwen3-inference/main.asm | $(BUILD)/safe
+	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=1 -Ishared/ $< -o $@
+
+$(BUILD)/safe/serve.o: 01-qwen3-inference/serve.asm | $(BUILD)/safe
+	$(NASM) -f elf64 -DSAFE_CPU=1 -DFAST_Q8=1 -Ishared/ $< -o $@
+
+$(SAFE_TARGET): $(SAFE_CPU_OBJS)
+	$(LD) --gc-sections -s -z noexecstack -z noseparate-code $(SAFE_CPU_OBJS) -o $@
 
 docs-check:
 	python3 scripts/check_docs.py

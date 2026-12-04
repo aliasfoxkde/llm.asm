@@ -58,10 +58,28 @@ extern tm_decode_end
 extern sys_write_all
 extern sys_mmap_anon
 extern sys_exit_group
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
+%if SAFE_CPU
+extern argmax_f32_scalar_safe
+extern sample_top_p_scalar_safe
+extern softmax_scalar_safe
+extern log_f64_safe
+%define FN_ARGMAX argmax_f32_scalar_safe
+%define FN_SAMPLE sample_top_p_scalar_safe
+%define FN_SOFTMAX softmax_scalar_safe
+%define FN_LOG_F64 log_f64_safe
+%else
 extern argmax_f32
 extern sample_top_p
 extern softmax_avx2
 extern log_f64
+%define FN_ARGMAX argmax_f32
+%define FN_SAMPLE sample_top_p
+%define FN_SOFTMAX softmax_avx2
+%define FN_LOG_F64 log_f64
+%endif
 extern sys_openat_ro
 extern sys_openat_wr
 extern sys_close
@@ -579,7 +597,7 @@ serve_pick:
     ja      .sample
     mov     rdi, r12
     mov     rsi, r13
-    call    argmax_f32
+    call    FN_ARGMAX
     jmp     .picked
 .sample:
     mov     rdi, r12
@@ -587,7 +605,7 @@ serve_pick:
     mov     rdx, r13
     movss  xmm1, [rel opt_topp]
     lea     rcx, [rel opt_rng]
-    call    sample_top_p
+    call    FN_SAMPLE
 .picked:
     mov     r14, rax                    ; chosen token
     cmp     qword [rel s_lp_mode], 0
@@ -600,7 +618,7 @@ serve_pick:
     rep     movsd
     mov     rdi, [rbp + CTX_BUF_PROBS]
     mov     rsi, r13
-    call    softmax_avx2
+    call    FN_SOFTMAX
     mov     r15, [rbp + CTX_BUF_PROBS]
     movss  xmm0, [r15 + r14*4]
     call    lp_micro
@@ -613,7 +631,7 @@ serve_pick:
     jae     .ret
     mov     rdi, r15
     mov     rsi, r13
-    call    argmax_f32
+    call    FN_ARGMAX
     lea     rcx, [rel s_lp_ids]
     mov     [rcx + rbx*4], eax
     mov     r12, rax
@@ -738,7 +756,7 @@ lp_micro:
     sub     rsp, 8
     cvtss2sd xmm0, xmm0
     maxsd   xmm0, [rel d_tiny]
-    call    log_f64
+    call    FN_LOG_F64
     mulsd   xmm0, [rel d_1e6s]
     cvtsd2si rax, xmm0
     add     rsp, 8

@@ -17,6 +17,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
+| Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no AVX instructions | `make inference-safe` builds a separate binary; synthetic one-layer Qwen3 forward parity passes, but runtime dispatch still rejects X5675 and target baseline validation is pending |
 | `.asmbin` v3 per-tensor descriptors | Experimental: Q8/F32 runtime validation; Q4_0 storage round-trip only | P1.9; Q4_0 inference integration remains gated on P1.12 |
 | Q4_0 AVX2 matvec kernel | Experimental standalone kernel; not used by model inference | P1.10 parity passes; loader/inference integration remains pending |
 | Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
@@ -27,7 +28,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
 | Intel i5-13600K runtime tuning | Baseline measured; tuning pending | P1.4 recorded fixed-token P/E/mixed affinity at 1/4/8 threads; shared-host contention prevents choosing a default |
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |
-| Xeon X5675 CPU inference | Blocked; current engine unsupported | X5675 has SSE4.2 but no AVX; current engine requires AVX2 + FMA3 + F16C. A safe fallback is not implemented. |
+| Xeon X5675 CPU inference | Blocked pending dispatch and target validation | X5675 has SSE4.2 but no AVX. The compile-time scalar Q8 backend now passes no-AVX binary audit and synthetic forward parity, but the startup dispatcher still rejects X5675 and no target baseline was run. |
 | RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
 | Tesla V100 16GB | Blocked pending Volta backend | CC7.0, below documented CC8.0 minimum |
 | Dual-V100 execution | Planned / physically gated | T5500 power, cooling, SKU, PCIe and peer checks |
