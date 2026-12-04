@@ -36,6 +36,44 @@ def loadavg():
     return list(map(float, open("/proc/loadavg", encoding="ascii").read().split()[:3]))
 
 
+def cpu_inventory():
+    result = {"processor": platform.processor(), "architecture": platform.machine(),
+              "python": platform.python_version()}
+    try:
+        proc = subprocess.run(["lscpu", "--json"], capture_output=True, text=True, check=True)
+        result["lscpu"] = {
+            item["field"].rstrip(":"): item["data"]
+            for item in json.loads(proc.stdout).get("lscpu", [])
+            if "field" in item and "data" in item
+        }
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        result["lscpu"] = {}
+    with open("/proc/cpuinfo", encoding="ascii", errors="replace") as stream:
+        for line in stream:
+            if line.lower().startswith(("model name", "flags")):
+                key, value = line.split(":", 1)
+                result.setdefault(key.strip().lower().replace(" ", "_"), value.strip())
+            if "flags" in result:
+                break
+    with open("/proc/meminfo", encoding="ascii") as stream:
+        for line in stream:
+            if line.startswith("MemTotal:"):
+                result["memory_total_kib"] = int(line.split()[1])
+                break
+    return result
+
+
+def git_state():
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
+                                text=True, check=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain"], capture_output=True,
+                                    text=True, check=True).stdout.strip())
+        return {"commit": commit, "dirty": dirty}
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": "unknown", "dirty": None}
+
+
 def parse_policy(value):
     if "=" not in value:
         raise argparse.ArgumentTypeError("policy must be NAME=CPUSET")
@@ -162,6 +200,7 @@ def main():
     manifest = {
         "run_id": a.run_id or f"{platform.node()}-cpu-inference-baseline", "host": platform.node(),
         "os": platform.platform(), "kernel": platform.release(),
+        "cpu": cpu_inventory(), "git": git_state(),
         "allowed_cpus": sorted(host_cpu_stats().keys()), "binary": str(binary),
         "binary_sha256": sha256(binary), "model": str(model), "model_sha256": sha256(model),
         "source_commit": a.source_commit, "backend": a.backend,
@@ -174,7 +213,8 @@ def main():
             "nice": a.nice, "per_cpu_busy_percent_scope": "whole host /proc/stat delta; includes unrelated activity",
             "order": "seeded randomized schedule", "clock": "binary-reported decode timing",
             "limitations": ["Shared-host load affects timings and per-CPU busy percentages.",
-                            "Fixed-token throughput does not establish model quality or application suitability."],
+                            "Fixed-token throughput does not establish model quality or application suitability.",
+                            "CPU-only run; no GPU execution or model adapter evaluation."],
         },
         "policies": {name: cpus for name, cpus in a.policy}, "threads": threads,
         "summary": summary, "warmups": warmups, "runs": runs,
