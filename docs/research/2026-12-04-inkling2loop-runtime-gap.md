@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.29 — validate repacked Q8 rows through the existing project math path.** Keep the test synthetic and do not connect conversion to model export.
+**P1.30 — define a generic one-tensor conversion artifact contract.** Specify source shape/orientation and destination descriptor with synthetic fixtures only; no full Inkling export or runtime integration.

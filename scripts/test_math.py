@@ -5,6 +5,7 @@ import math
 import subprocess
 import sys
 import numpy as np
+from repack_gguf_q8_0 import repack_q8_0_split_rows
 
 
 def main():
@@ -45,7 +46,14 @@ def main():
     ws16 = ws.astype(np.float16)
     ws16_f32 = ws16.astype(np.float32)
     wq16 = np.clip(np.rint(wb / ws16_f32[:, :, None]), -127, 127).astype(np.int8)
-    in_mm_w16 = np.concatenate([wq16.reshape(8, 64).view(np.uint8), ws16.astype("<f2").view(np.uint8).reshape(8, 4)], axis=1).tobytes()
+    # Exercise the GGUF interleaved-block -> project split-row repacker through
+    # the actual assembly matmul, while retaining this test's fixed Q8 values.
+    source_q8 = bytearray()
+    for row in range(8):
+        for block in range(2):
+            source_q8.extend(np.asarray(ws16[row, block], dtype="<f2").tobytes())
+            source_q8.extend(wq16[row, block].view(np.uint8).tobytes())
+    in_mm_w16 = repack_q8_0_split_rows(bytes(source_q8), rows=8, columns=64)
 
     payload = (
         in_exp.tobytes()

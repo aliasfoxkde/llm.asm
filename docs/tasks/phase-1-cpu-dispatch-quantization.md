@@ -127,6 +127,9 @@
 - [x] **P1.28 — Repack synthetic GGML Q8_0 blocks to project split rows.** Added a standalone row transformer that preserves code bytes and scale bits exactly while changing block interleaving to project `[all row codes][all row scales]`. Three tests cover multi-block, multi-row, dequantized-value parity and invalid input. It is not called by the exporter.
   **Evidence:** [P1.28 report](../history/2026-12-04-p1-28-q8-row-repacking.md), [repacker](../../scripts/repack_gguf_q8_0.py), [tests](../../scripts/test_repack_gguf_q8_0.py), [project row format](../../scripts/export_weights.py).
   **Next atomic work:** P1.29 — validate repacked rows through the existing project Q8 decoder/matmul fixture before any exporter wiring.
+- [x] **P1.29 — Validate repacked Q8 rows through project assembly math.** The pure-assembly Q8 matmul fixture now consumes rows produced by the GGUF repacker and compares output against the existing independent NumPy reference. Also fixed `make test-math`, which previously built but did not execute the test runner. The AVX2 Q8 matmul max absolute error was `5.960e-07` (<`1e-5`).
+  **Evidence:** [P1.29 report](../history/2026-12-04-p1-29-q8-matmul-integration.md), [assembly math test](../../scripts/test_math.py), [Make target](../../Makefile), [repacker](../../scripts/repack_gguf_q8_0.py).
+  **Next atomic work:** P1.30 — define a generic one-tensor conversion artifact contract with explicit source shape/orientation and destination descriptor; do not add full Inkling export or runtime integration.
 
 ## References
 

@@ -191,6 +191,7 @@ test-inference-safe: $(SAFE_TARGET) $(SAFE_CPU_GATE_TEST)
 	python3 scripts/test_safe_inference.py --bin $(SAFE_TARGET)
 
 test-math: $(TEST)
+	python3 scripts/test_math.py $(TEST)
 
 test-cpu-features: $(CPU_FEATURES_TEST) $(TARGET)
 	python3 scripts/test_cpu_features.py --bin $(TARGET) --mock-bin $(CPU_FEATURES_TEST)
