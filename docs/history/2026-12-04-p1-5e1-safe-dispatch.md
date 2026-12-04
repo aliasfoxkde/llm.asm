@@ -4,7 +4,7 @@
 - **Task IDs:** P1.5e1; P1.6 dispatch test progress
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `58c94fa`
-- **End commit:** pending
+- **End commit:** `986f013` (P1.5e1 implementation)
 - **Agent/runtime:** Codex; exact runtime build unknown
 - **Skills:** `task-execution`, `hardware-inventory`, `docs-maintenance`, and `benchmarking` repository skills applied; `.agents/skills/` paths.
 - **Tools:** shell (`make`, `python3`, Git); repository patch tool.
