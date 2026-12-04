@@ -81,6 +81,10 @@ build/asm-llm -m models/qwen3-0.6b-mixed-q4.asmbin --model-info
 
 `--model-info` loads and validates the container, prints each tensor ID/layer and stored precision, then exits without starting inference. V1/v2 remain global Q8 formats. V3 supports per-tensor Q8 scale layouts, Q4_0 blocks and F32 norms. Q4 quality and throughput are not implied by format support.
 
+#### Q4_0 validation scope
+
+The quality-tested candidate is Q4_0 embeddings with Q8_0 projections and F32 norms from the pinned Qwen3-0.6B BF16 source. It passed a ten-prompt BF16 logit screen and a four-chunk WikiText perplexity screen; the all-Q4 model failed the logit screen. The mixed candidate is 12.1% smaller than same-source Q8, but paired runs on the i5-13600K and X5675 do not show a reliable general throughput gain. The standard optimized build requires AVX2/FMA/F16C; the separate `SAFE_CPU=1` build passed X5675 checks without AVX instructions. These measurements do not validate Inkling, Pi adapters or other model families. See [P1.13 quality evidence](../docs/history/2026-12-04-p1-13-qwen3-quality-report.md) and [P1.14 CPU results](../docs/history/2026-12-04-p1-14-qwen3-cpu-benchmark.md).
+
 ### 3. Build the 15 KB Pure x86-64 Binary
 
 From the repository root, choose the compile-time `FAST_Q8` mode (`FAST_Q8=1` is the default):

@@ -1,6 +1,6 @@
 # P1.12 — Mixed Q4_0/Q8_0 inference integration plan
 
-**Status:** implementation in progress; Q4_0 model inference remains fail-closed.
+**Status:** complete. P1.12e enabled production v3 Q4_0 after the descriptor, threadpool, embedding and tied/untied head gates passed. This document's source audit below is the original pre-integration snapshot; for the final production matrix see [P1.12e evidence](../history/2026-12-04-p1-12e-production-matrix.md). Real-model quality/performance are recorded separately under [P1.13](../history/2026-12-04-p1-13-qwen3-quality-report.md) and [P1.14](../history/2026-12-04-p1-14-qwen3-cpu-benchmark.md).
 **Parent task:** [P1.12](../tasks/phase-1-cpu-dispatch-quantization.md#checklist).
 **Prior validated work:** P1.7–P1.11 establish the pinned Q4_0 block format, Python oracle, v3 descriptors/export, AVX2 matvec, and baseline-safe scalar matvec.
 

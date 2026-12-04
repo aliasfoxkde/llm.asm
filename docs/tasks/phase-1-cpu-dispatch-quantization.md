@@ -88,13 +88,12 @@
 - [x] **P1.13 — Add quantization quality gate.** Complete for supported Qwen3-0.6B: source BF16, Q8 baseline and WikiText are pinned and hashed; the embedding-only Q4/Q8 mixed model passes the declared logits/PPL screen, while all-Q4 fails. Inkling base and Pi adapter weights remain absent; Qwen3 results do not establish Inkling behavior.
   **Predeclared Q4 screen:** mean logit cosine >=0.99 and top-1 agreement >=95% over ten fixed 32-token WikiText prompts; WikiText-2 raw test perplexity must not rise more than 5% against a Q8 export from the same BF16 source on at least four 512-token chunks. Record full greedy continuation checks separately. This is a project screening threshold, not a universal quality standard.
   **Evidence:** [P1.13 Qwen3 BF16/Q8/Q4 report](../history/2026-12-04-p1-13-qwen3-quality-report.md), [initial source inventory](../history/2026-12-04-p1-13-quality-gate-blocker.md), [P0 model inventory](../history/2026-12-04-p0-source-hardware-model-baseline.md).
-  **Next atomic work:** P1.14 — benchmark the passing Q4 embedding/Q8 projection candidate against same-source Q8 on both CPU systems; keep all-Q4 outside the performance matrix because it failed quality.
-- [ ] **P1.14 — Benchmark CPU quantization. Status: doing.** Compare the P1.13-passing mixed Q4/Q8 candidate against same-source Q8 across both systems. Start with a fixed prompt/output length and single-thread plus four-thread affinities; expand only where repeatability and host conditions support it.
-  **Evidence:** raw + summarized results for both systems, no extrapolated speedup claims.
-- [ ] **P1.15 — Evaluate further formats.** Only prototype Q4_K/Q5_K/Q6_K after Q4_0 is correct and measurable.
-  **Evidence:** decision to proceed or defer based on Pareto value.
-- [ ] **P1.16 — Document CPU support boundaries.** Update feature matrix and usage docs with exact ISA/build/model scope.
-  **Acceptance:** both CPU tiers have explicit tested support or honest limitations; existing Q8 regression preserved.
+- [x] **P1.14 — Benchmark CPU quantization.** Randomized paired Q8 vs quality-screen-passing Q4-embedding/Q8-projection runs completed on actual Fedora i5-13600K and T5500 X5675 at 1/4 threads, with P/E or physical-core pinning and 16/115-token contexts. All 23 paired output sequences match exactly. Q4 storage is 12.1% smaller; T5500 short-context throughput is effectively unchanged. Fedora spread is too wide for a general speed claim. All-Q4 was excluded after failing P1.13.
+  **Evidence:** [P1.14 paired CPU report](../history/2026-12-04-p1-14-qwen3-cpu-benchmark.md) and raw manifests.
+- [x] **P1.15 — Evaluate further formats.** Defer Q4_K/Q5_K/Q6_K prototypes. All-Q4 fails quality; the passing embedding-only candidate saves 12.1% storage but shows no reliable general speed improvement. Additional kernel work has no demonstrated Pareto value yet.
+  **Evidence:** P1.13 Qwen3 quality screen and P1.14 paired CPU benchmark.
+- [x] **P1.16 — Document CPU support boundaries.** User-facing support matrix and Qwen inference guide state optimized AVX2/FMA/F16C requirements, experimental no-AVX SAFE_CPU scope, exact Qwen3 Q4 candidate evidence, all-Q4 quality failure, mixed-candidate throughput uncertainty and the unvalidated Inkling/adapter gap. Existing v1/v2 Q8 regression remains covered.
+  **Evidence:** [feature matrix](../FEATURES.md), [Qwen inference guide](../../01-qwen3-inference/README.md), P1.12e/P1.13/P1.14 records.
 
 ## References
 

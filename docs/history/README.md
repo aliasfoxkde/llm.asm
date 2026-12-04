@@ -59,5 +59,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.12e production v3 Q4 inference, 2026-12-04](2026-12-04-p1-12e-production-matrix.md)
 - [P1.13 Q4 quality gate blocker, 2026-12-04](2026-12-04-p1-13-quality-gate-blocker.md)
 - [P1.13 Qwen3 BF16/Q8/Q4 quality screen, 2026-12-04](2026-12-04-p1-13-qwen3-quality-report.md)
+- [P1.14 matched Qwen3 CPU quantization benchmark, 2026-12-04](2026-12-04-p1-14-qwen3-cpu-benchmark.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)

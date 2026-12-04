@@ -18,8 +18,8 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
 | Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no VEX/AVX instructions | `make inference-safe` builds a separate binary; actual T5500 X5675 Qwen3-0.6B Q8 fixed-token decode and logits comparison against Fedora AVX2 are recorded; no Inkling, adapter, Q4, or task-quality claim |
-| `.asmbin` v3 per-tensor descriptors | Experimental: Q8_0, Q4_0 and F32 tensors execute through descriptor-based inference; `--model-info` reports actual per-tensor precision/layout | Synthetic tied/untied and mixed/all-Q4 fixtures pass optimized AVX2 and SAFE_CPU; Qwen3 BF16 quality screen passes for Q4 embedding + Q8 projections, while all-Q4 fails |
-| Q4_0 CPU inference | Experimental on AVX2 and SAFE_CPU | Synthetic mixed/all-Q4 fixtures pass; on pinned Qwen3, Q4 embedding + Q8 projections passes the limited logit/PPL screen, all-Q4 does not; CPU speed comparison remains P1.14 and Inkling is unvalidated |
+| `.asmbin` v3 per-tensor descriptors | Experimental: Q8_0, Q4_0 and F32 tensors execute through descriptor-based inference; `--model-info` reports actual per-tensor precision/layout | Synthetic tied/untied and mixed/all-Q4 fixtures pass optimized AVX2 and SAFE_CPU; on pinned Qwen3, Q4 embedding + Q8 projections passes the limited BF16 screen, while all-Q4 fails |
+| Q4_0 CPU inference | Experimental on AVX2 and SAFE_CPU | Pinned Qwen3 embedding-only Q4/Q8 mix is 12.1% smaller and passed the declared logit/PPL screen; all-Q4 failed. Paired CPU runs show no reliable general speed gain. Inkling remains unvalidated. |
 | Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
 | FP32 / FP16 / INT8 KV variants | Supported for documented builds | GPU guide |
 | OpenAI-compatible server | Supported for documented endpoints | GPU guide |
@@ -28,7 +28,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | General GPU Q4 weights | Planned / unverified | P2; current guide does not document general Q4 GPU weights |
 | Intel i5-13600K runtime tuning | Baseline measured; tuning pending | P1.4 recorded fixed-token P/E/mixed affinity at 1/4/8 threads; shared-host contention prevents choosing a default |
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |
-| Xeon X5675 CPU inference | Experimental, measured for Qwen3-0.6B Q8 | The standard optimized binary rejects X5675 before model load. SAFE_CPU selects `SCALAR_Q8_SAFE`; actual T5500 decode and logits parity are recorded. This does not establish Inkling, adapter, Q4, general CPU, or GPU support. |
+| Xeon X5675 CPU inference | Experimental, measured for Qwen3-0.6B Q8 and one mixed Q4/Q8 model | The standard optimized binary rejects X5675 before model load. SAFE_CPU passed no-AVX audits, Q8 parity, synthetic Q4 matrices and actual mixed-Qwen3 fixed-token runs. This does not establish Inkling, adapter, general CPU or GPU support. |
 | RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
 | Tesla V100 16GB | Blocked pending Volta backend | CC7.0, below documented CC8.0 minimum |
 | Dual-V100 execution | Planned / physically gated | T5500 power, cooling, SKU, PCIe and peer checks |
