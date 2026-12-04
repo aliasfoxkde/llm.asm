@@ -33,7 +33,7 @@
   - [ ] **P1.5d — Make transformer, attention, serving and startup safe.** Remove remaining unsupported instructions from the selected fallback path and preserve existing inference behavior.
     - [x] **P1.5d1 — Convert startup, serving and syscall scalar floating-point instructions.** Replaced scalar VEX instructions in `main.asm`, `serve.asm` and `syscalls.asm` with legacy SSE equivalents; retained optimized AVX2/GPU paths outside this bounded slice. The three sources assemble and no VEX vector mnemonics remain in these files.
       **Evidence:** [P1.5d1 record](../history/2026-12-04-p1-5d1-scalar-sse.md), [build and regression output](../history/evidence/2026-12-04-p1-5d1-scalar-sse.txt).
-    - [ ] **P1.5d2 — Convert transformer dispatch and direct SIMD operations.** Keep optimized operations behind runtime dispatch and route fallback calls to safe primitives.
+    - [ ] **P1.5d2 — Convert transformer scalar floating-point setup operations.** Use legacy SSE forms for scalar parameter setup and attention scaling; leave direct AVX2 vector kernels for a separately gated integration task.
     - [ ] **P1.5d3 — Implement and validate baseline-safe attention operations.** Match existing attention outputs on supported host fixtures.
     - [ ] **P1.5d4 — Integrate safe scalar math, selection and Q8 kernels through transformer/threadpool inference.** Preserve outputs and verify threading behavior.
   - [ ] **P1.5e — Add fallback dispatch and full-binary ISA proof.** Test mocked feature selection, baseline-host execution and final executable instruction audit before allowing any X5675 run.

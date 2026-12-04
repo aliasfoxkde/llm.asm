@@ -1,0 +1,12 @@
+P1.5d2 transformer scalar SSE conversion
+Host: SWARMONE (not either target system)
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and outcomes:
+- make -B inference: PASS; assembled and linked build/asm-llm.
+- rg -n '\\bv[a-z0-9]+\\s+xmm' shared/transformer.asm: no matching scalar VEX instructions.
+- make test-math && python3 scripts/test_math.py build/test_math: PASS; all pure-ASM math and SIMD kernel unit tests passed.
+- make test-cpu-gate: PASS; 9 mocked startup cases, unsupported request rejection, supported public info/help routes.
+- git diff --check: PASS.
+
+Limitations: transformer still directly calls AVX2/FMA/F16C math and matmul functions and includes YMM vector operations. This did not create a safe fallback or authorize X5675 inference. No model inference was run; host is not either target.

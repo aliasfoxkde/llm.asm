@@ -342,7 +342,7 @@ model_init:
     ; Precompute exact FP64 RoPE inverse frequencies
     mov     rdi, [rbx + CTX_BUF_INV_FREQ]
     mov     rsi, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_ROPE_THETA]
+    movss   xmm0, [rbx + CTX_ROPE_THETA]
     call    init_rope_freqs
     ; YaRN (header factor > 1.0): adjust inv_freq and the cos/sin scale
     cmp     dword [rel g_rope_factor], 0x3F800000
@@ -351,8 +351,8 @@ model_init:
     je      .no_yarn
     mov     rdi, [rbx + CTX_BUF_INV_FREQ]
     mov     rsi, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_ROPE_THETA]
-    vmovss  xmm1, [rel g_rope_factor]
+    movss   xmm0, [rbx + CTX_ROPE_THETA]
+    movss   xmm1, [rel g_rope_factor]
     mov     edx, [rel g_rope_orig]
     call    yarn_adjust
 .no_yarn:
@@ -1017,11 +1017,11 @@ transformer_forward:
 
     ; Precompute att_scale = 1.0f / sqrt(head_dim) and gqa_ratio = n_heads / n_kv_heads
     mov     rax, [rbx + CTX_HEAD_DIM]
-    vcvtsi2ss xmm0, xmm0, rax
-    vsqrtss xmm0, xmm0, xmm0
-    vmovss  xmm1, [rel t_one]
-    vdivss  xmm1, xmm1, xmm0
-    vmovss  [rsp + 112], xmm1
+    cvtsi2ss xmm0, rax
+    sqrtss  xmm0, xmm0
+    movss   xmm1, [rel t_one]
+    divss   xmm1, xmm0
+    movss   [rsp + 112], xmm1
 
     mov     rax, [rbx + CTX_N_HEADS]
     xor     edx, edx
@@ -1127,7 +1127,7 @@ transformer_forward:
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rsp + 24]
     mov     rcx, [rbx + CTX_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
+    movss   xmm0, [rbx + CTX_RMS_EPS]
     call    rmsnorm_avx2
 
     ; --- 3b. Fused Q + K + V projection in ONE parallel matmul (zero padding between q/k/v!) ---
@@ -1152,7 +1152,7 @@ transformer_forward:
     mov     rsi, r12
     mov     rdx, [rsp + 32]             ; q_norm
     mov     rcx, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
+    movss   xmm0, [rbx + CTX_RMS_EPS]
     call    rmsnorm_avx2
     add     r12, r14
     dec     r13
@@ -1165,7 +1165,7 @@ transformer_forward:
     mov     rsi, r12
     mov     rdx, [rsp + 40]             ; k_norm
     mov     rcx, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
+    movss   xmm0, [rbx + CTX_RMS_EPS]
     call    rmsnorm_avx2
     add     r12, r14
     dec     r13
@@ -1309,8 +1309,8 @@ transformer_forward:
     call    dot_f32_avx2                ; xmm0 = dot
     pop     r11
     pop     rcx
-    vmulss  xmm0, xmm0, [rsp + 112]     ; * att_scale
-    vmovss  [r11 + rcx*4], xmm0
+    mulss   xmm0, [rsp + 112]     ; * att_scale
+    movss   [r11 + rcx*4], xmm0
     add     r15, rbp
     inc     rcx
     jmp     .score_lp
@@ -1350,7 +1350,7 @@ transformer_forward:
 .val_lp:
     cmp     rcx, [rsp + 0]
     ja      .head_next
-    vmovss  xmm0, [r11 + rcx*4]         ; prob[t]
+    movss   xmm0, [r11 + rcx*4]         ; prob[t]
     push    rcx
     push    r11
     mov     rdi, r14                    ; att_head
@@ -1387,7 +1387,7 @@ transformer_forward:
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rsp + 48]             ; post_norm
     mov     rcx, [rbx + CTX_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
+    movss   xmm0, [rbx + CTX_RMS_EPS]
     call    rmsnorm_avx2
 
     ; Fused gate_proj + up_proj in ONE parallel matmul (contiguous in weights & arena!)
@@ -1430,7 +1430,7 @@ transformer_forward:
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rbx + CTX_FINAL_NORM_PTR]
     mov     rcx, [rbx + CTX_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
+    movss   xmm0, [rbx + CTX_RMS_EPS]
     call    rmsnorm_avx2
 
     mov     rdi, [rbx + CTX_LM_HEAD_PTR] ; = embeddings when tied
@@ -1527,8 +1527,8 @@ gqa_attn_range:
     call    dot_f32_avx2
     pop     r11
     pop     rcx
-    vmulss  xmm0, xmm0, [rsp + 16]
-    vmovss  [r11 + rcx*4], xmm0
+    mulss   xmm0, [rsp + 16]
+    movss   [r11 + rcx*4], xmm0
     add     r15, rbp                    ; contiguous +512B!
     inc     rcx
     jmp     .sc_lp
@@ -1564,7 +1564,7 @@ gqa_attn_range:
 .v_lp:
     cmp     rcx, [rsp + 8]
     ja      .h_next
-    vmovss  xmm0, [r11 + rcx*4]
+    movss   xmm0, [r11 + rcx*4]
     push    rcx
     push    r11
     mov     rdi, r14
