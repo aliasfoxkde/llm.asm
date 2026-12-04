@@ -83,6 +83,7 @@ The initial handset is a feasibility target, not a support claim. Virtual RAM is
 ## Progress log
 
 Newest first; one line per meaningful step, with commit.
+- 2026-12-04 — P0 follow-up: T5500 telemetry recovered (NVML/module versions match), P0.8 topology is complete, and P0.13 cross-checked all 724 GGUF tensors through Python and ggml C API readers. P0.7 physical V100 safety and P0.10 RTX idle/lock gates remain closed; no GPU workload was started. See the [P0 follow-up record](history/2026-12-04-p0-followup.md).
 - 2026-12-04 — P6 planning: added ARM64/Linux, Android and phone-as-local-server stretch scope; created 14 atomic tasks, device feasibility research, backend caveats and energy/thermal/security acceptance gates. Documentation only.
 - 2026-12-03 — DOC: established layered documentation and AI workflow system, atomic P0–P5 checklists, governance tasks, agent instructions, work records, skills, tool inventory, memory/knowledge/history and templates. Client skill discovery and host tool availability remain unverified.
 - 2026-12-03 — Planning: documented Fedora i5/RTX 5060 Ti and T5500/X5675/dual-V100 targets, Volta/SSE4.2 constraints, physical safety gates, source lineage, shared host-table access and expert residency. Documentation only.

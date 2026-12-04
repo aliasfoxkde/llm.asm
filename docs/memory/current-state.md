@@ -8,10 +8,10 @@
 
 - The active target branch is `planning/inkling-cpu-quant-hybrid-autotune`, based on PTX ancestry. See [P0 lineage and evidence](../history/2026-12-04-p0-source-hardware-model-baseline.md).
 - Fedora i5-13600K supports the existing AVX2/FMA CPU path; RTX 5060 Ti builds but its runtime test is blocked while the GPU is busy and no project GPU lock is present.
-- T5500 Xeon X5675 has SSE4.2 and no AVX, NASM is absent, and the two V100 devices identify as SXM2. Physical safety, NVML, and GGUF cross-reader gates remain unresolved.
+- T5500 Xeon X5675 has SSE4.2 and no AVX, NASM is absent, and the two V100 devices identify as SXM2. P0.8 topology telemetry now works and P0.13's 724-tensor cross-reader comparison passes. Physical V100 integration safety remains unresolved.
 - Exact Inkling model and Pi adapter metadata are pinned; local T5500 IQ3_XS GGUF publisher revision is unknown. No trained lookup table tensors were identified in its inventory.
 - Codex CLI 0.149.0 exposed local skills in prompt input; root AGENTS.md was explicitly read because automatic injection was not shown by that check.
-- P0.18 accepted the inventory with explicit target-specific blockers. Fedora AVX2 and T5500 SAFE_CPU Qwen3 baselines are recorded; Inkling-runtime and GPU gaps remain open.
+- P0.18 accepted the inventory with explicit target-specific blockers. Fedora AVX2 and T5500 SAFE_CPU Qwen3 baselines are recorded; Inkling runtime, idle/locked RTX execution and V100 physical safety remain open.
 
 ## P0.11 CPU baseline follow-up
 
@@ -56,11 +56,12 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - [Task index](../TASKS.md), [feature matrix](../FEATURES.md), [agent instructions](../instructions/AGENT.md), [handoff template](../instructions/handoff-template.md) and [AI workflow](../instructions/AI-WORKFLOW.md) are canonical.
 - Four repository skills are authored under [.agents/skills](../../.agents/skills/README.md); Codex CLI 0.149.0 exposed them and three applicable skills were read and used. Root `AGENTS.md` was explicitly read because auto-injection was not shown in the client diagnostic; see DOC.6–DOC.7 and the [P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md).
 - Actual target tool availability is recorded in the [tools inventory](../tools/inventory.md) and P0 host manifests (DOC.8–DOC.9).
-- DOC.1–DOC.12 and P1.1–P1.16 are complete or explicitly deferred. P0 is accepted with explicit hardware safety, model runtime, tensor cross-reader and target-coverage blockers; Inkling source/runtime remains blocked. P2–P5 remain gated; P6 is future/stretch.
+- DOC.1–DOC.12 and P1.1–P1.16 are complete or explicitly deferred. P0.8 and P0.13 are now complete; P0 remains accepted with physical V100 safety, RTX runtime, Inkling runtime and target-coverage blockers. P2 source-only inventory can proceed; hardware load tests remain gated. P3–P5 remain gated; P6 is future/stretch.
 
 ## Immediate next actions
 
-1. Implement and validate a safe scalar/SSE4.2-compatible Q8 backend; then resume P1.5 X5675 baseline and finish P1.6 fallback-selection coverage.
-2. Keep P0 blockers visible; resolve T5500 physical/NVML, GPU-idle/lock, Inkling runtime and tensor cross-reader gaps when their prerequisites become available.
-3. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
-4. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.
+1. Complete P2.1 source inventory of current GPU kernel architecture/driver requirements; do not load kernels while P0.7/P0.10 gates are closed.
+2. Resolve P0.7 with verified carrier, auxiliary power, PSU/cabling, cooling and chassis documentation; resolve P0.10 only during an idle RTX window under the repository GPU lock.
+3. Obtain a runnable Inkling-compatible base/adapter artifact and runtime path before claiming Inkling model support or closing P0.11.
+4. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling before their prerequisites and safety gates pass.
+5. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.
