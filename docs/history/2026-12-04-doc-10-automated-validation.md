@@ -4,7 +4,7 @@
 - **Task IDs:** DOC.10
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `66185e24edbd66ce37a26ef04adc4e511eecf3e0`
-- **End commit:** pending commit at record creation
+- **End commit:** `45c947338fe07c8877aca8bf41fabaee9603d486`
 - **Agent/runtime:** Codex; shell host `SWARMONE`, Debian 13 x86_64
 - **Skills:** `task-execution`, `docs-maintenance`; repository skill files were read from `.agents/skills/` during this run.
 - **Tools:** `make docs-check`; Python standard library `unittest`; `git diff --check`; `rg` for documentation links and CI discovery.
