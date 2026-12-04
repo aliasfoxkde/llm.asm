@@ -1,0 +1,318 @@
+{
+  "ptx_version": "8.0",
+  "target": "sm_80",
+  "entry_count": 30,
+  "host_dispatch_count": 27,
+  "unresolved_entries": [
+    "attn_prefill_tc",
+    "attn_prefill_tc8",
+    "matmul_t2q"
+  ],
+  "entries": [
+    {
+      "name": "embed",
+      "source": "shared/kernels.ptx",
+      "line": 28,
+      "features": [
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "rmsnorm",
+      "source": "shared/kernels.ptx",
+      "line": 78,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "matvec_q8",
+      "source": "shared/kernels.ptx",
+      "line": 178,
+      "features": [
+        "shfl.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "qk_rope",
+      "source": "shared/kernels.ptx",
+      "line": 308,
+      "features": [
+        "shfl.sync",
+        "bar.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_combine",
+      "source": "shared/kernels.ptx",
+      "line": 496,
+      "features": [],
+      "host_dispatched": true
+    },
+    {
+      "name": "silu_mul",
+      "source": "shared/kernels.ptx",
+      "line": 561,
+      "features": [],
+      "host_dispatched": true
+    },
+    {
+      "name": "argmax",
+      "source": "shared/kernels.ptx",
+      "line": 595,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "advance",
+      "source": "shared/kernels.ptx",
+      "line": 693,
+      "features": [],
+      "host_dispatched": true
+    },
+    {
+      "name": "sample_tp",
+      "source": "shared/kernels.ptx",
+      "line": 733,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "q8_to_t2",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 11,
+      "features": [
+        "atom",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "embed_t2",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 146,
+      "features": [
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "rmsnorm_q",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 206,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "silu_q",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 345,
+      "features": [
+        "shfl.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_combine_q",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 424,
+      "features": [
+        "shfl.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_part_g",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 549,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_part_g16",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 2229,
+      "features": [
+        "shfl.sync",
+        "bar.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "matvec_t2q",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 3984,
+      "features": [
+        "dp4a",
+        "shfl.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "matmul_t2q",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 4418,
+      "features": [
+        "dp4a",
+        "shfl.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": false
+    },
+    {
+      "name": "matmul_t2q_mma",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 7280,
+      "features": [
+        "mma.sync",
+        "bar.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_prefill",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 8864,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_prefill8",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 9777,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "kv_quant8",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 10985,
+      "features": [
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_dec8",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 11078,
+      "features": [
+        "dp4a",
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "quant_q",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 12172,
+      "features": [
+        "shfl.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "matmul_t2q_mma3",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 12245,
+      "features": [
+        "mma.sync",
+        "ldmatrix",
+        "bar.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "matmul_t2q_glu",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 13829,
+      "features": [
+        "mma.sync",
+        "ldmatrix",
+        "shfl.sync",
+        "bar.sync",
+        "fp16-convert"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_prefill_tc",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 15359,
+      "features": [
+        "mma.sync",
+        "ldmatrix",
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": false
+    },
+    {
+      "name": "attn_prefill_tc8",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 17224,
+      "features": [
+        "mma.sync",
+        "ldmatrix",
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": false
+    },
+    {
+      "name": "attn_prefill_tcq",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 19117,
+      "features": [
+        "mma.sync",
+        "ldmatrix",
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    },
+    {
+      "name": "attn_prefill_tcq8",
+      "source": "shared/kernels_t2.ptx.inc",
+      "line": 22275,
+      "features": [
+        "mma.sync",
+        "ldmatrix",
+        "shfl.sync",
+        "bar.sync"
+      ],
+      "host_dispatched": true
+    }
+  ]
+}

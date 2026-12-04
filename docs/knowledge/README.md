@@ -6,6 +6,7 @@ This folder holds stable, validated concepts and reference material that applies
 
 - [Glossary](glossary.md) — definitions for ISA, compute capability, expert residency, PLE/Engram and related terms.
 - [Current baselines](baselines.md) — measured project results that are useful as comparison points, with their exact scope and provenance.
+- [GPU kernel capability matrix](gpu-kernel-capability.md) — source-mapped PTX entry, instruction, architecture and driver requirements for the current branch.
 - [References](references.md) — primary specifications and upstream references.
 
 ## Rules

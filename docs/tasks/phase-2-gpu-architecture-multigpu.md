@@ -1,38 +1,38 @@
 # P2 — GPU architecture compatibility and multi-GPU
 
-**Phase status:** todo  
-**Prerequisites:** P0 source/hardware inventory accepted; T5500 physical safety gate passed before load testing.  
+**Phase status:** in progress (P2.1 source inventory complete; runtime tests remain behind target-specific safety and idle gates)
+**Prerequisites:** P0 source/hardware inventory accepted; T5500 physical safety gate passed before load testing.
 **Primary output:** explicit per-architecture capability matrix and measured single-/multi-GPU execution.
 
 ## Checklist
 
-- [ ] **P2.1 — Inventory current GPU kernel requirements.** Map each PTX kernel, instruction and launch path to its minimum compute capability and driver requirement.  
-  **Evidence:** kernel capability matrix with source locations.
-- [ ] **P2.2 — Improve GPU discovery diagnostics.** Report device identity, CC, PCI IDs, VRAM, driver, PCIe link, BAR1 and selected backend.  
+- [x] **P2.1 — Inventory current GPU kernel requirements.** The normal module has 30 PTX entries, 27 host-dispatched, with `.version 8.0` / `.target sm_80`; the PDL module switches to `.target sm_90` and uses `griddepcontrol`. The T5500 V100 (CC 7.0) cannot run the normal module, independent of its unresolved physical gate.
+  **Evidence:** [kernel capability matrix](../knowledge/gpu-kernel-capability.md), [deterministic PTX scan](../history/evidence/2026-12-04-p2-1-ptx-capability-scan.json), [scanner](../../scripts/scan_ptx_capabilities.py).
+- [ ] **P2.2 — Improve GPU discovery diagnostics.** Report device identity, CC, PCI IDs, VRAM, driver, PCIe link, BAR1 and selected backend.
   **Evidence:** machine-readable device report on Fedora and T5500.
-- [ ] **P2.3 — Reproduce RTX Q8/ternary baselines.** Run existing paths on RTX 5060 Ti and compare to known project baseline with matched artifacts.  
-  **Evidence:** benchmark manifest and correctness results.
-- [ ] **P2.4 — Profile RTX kernel bottlenecks.** Measure compute, occupancy, register pressure, memory traffic, launch overhead and PCIe transfers.  
-  **Evidence:** profiler report identifying highest-value candidates.
-- [ ] **P2.5 — Prototype GPU Q4 kernel independently.** Add a reference-tested unpack/dot microkernel without changing production model loading.  
-  **Evidence:** numerical parity, shape/tail tests and standalone timings on CC12.0.
-- [ ] **P2.6 — Determine V100 physical and driver readiness.** Reconfirm the P0 safety gate and driver visibility before any load.  
-  **Evidence:** explicit pass/block decision; no stress run on unresolved power/cooling setup.
-- [ ] **P2.7 — Build Volta kernel smoke tests.** Start with minimal kernels that exercise required operations on CC7.0; identify unsupported instructions/features.  
-  **Evidence:** CC7.0 test log or precise blocker.
-- [ ] **P2.8 — Implement a Volta kernel subset.** Add a separate CC7.0 path; do not lower the global minimum requirement for newer kernels.  
-  **Evidence:** tests on actual V100 hardware plus CPU/reference comparison.
-- [ ] **P2.9 — Establish single-V100 model execution.** Integrate model loading only after the required kernel set passes; validate supported model shapes and quality.  
-  **Evidence:** end-to-end single-V100 report.
-- [ ] **P2.10 — Discover multi-GPU topology.** Test peer capability in both directions, PCIe path, NVLink presence, peer bandwidth/latency and driver limitations.  
-  **Evidence:** topology matrix; do not assume peer access.
-- [ ] **P2.11 — Implement independent per-GPU worker support.** Use explicit device ownership, queues, memory accounting and failure handling before model parallelism.  
-  **Evidence:** two independent workloads on separate cards with no cross-device corruption.
-- [ ] **P2.12 — Evaluate multi-GPU model partitioning.** Only if model architecture and interconnect justify it; benchmark transfer/synchronization overhead.  
-  **Evidence:** measured win over one V100 or documented no-go.
-- [ ] **P2.13 — Run regression and reliability tests per architecture.** Cover memory pressure, device loss, unsupported device selection and clean fallback.  
-  **Evidence:** test report for CC12 and CC7 targets independently.
-- [ ] **P2.14 — Publish per-device support claims.** Update feature matrix, GPU guide and release notes without implying architecture portability from one device.  
+- [ ] **P2.3 — Reproduce RTX Q8/ternary baselines — blocked.** The RTX was at 100% utilization with 15,265/16,311 MiB in use, and `~/LLM/.gpu.lock` was absent.
+  **Unblock:** wait for an idle RTX and use the repository GPU lock. **Evidence:** [passive status](../history/evidence/2026-12-04-fedora-p0-gpu-status.txt).
+- [ ] **P2.4 — Profile RTX kernel bottlenecks — blocked.** Profiling requires a valid P2.3 baseline and an idle, locked RTX window.
+  **Unblock:** complete P2.3 first.
+- [ ] **P2.5 — Prototype GPU Q4 kernel independently — blocked.** The standalone microkernel requires actual CC12.0 parity and timing validation; no safe RTX window is available.
+  **Unblock:** complete P2.3 and acquire an idle, locked RTX window before adding kernels.
+- [ ] **P2.6 — Determine V100 physical and driver readiness — blocked.** Driver 580.196.07 is visible, but P0.7 physical carrier/power/cooling integration is unresolved. The existing module is also statically CC8.0+, so it is not a Volta smoke-test candidate.
+  **Unblock:** verify the physical integration and design a separate CC7.0 test path before any V100 load.
+- [ ] **P2.7 — Build Volta kernel smoke tests — blocked.** The current PTX module is `.target sm_80`, above V100 CC7.0, and the physical safety gate is closed.
+  **Unblock:** clear P0.7 and prepare a separate minimal CC7.0-compatible test module; do not JIT the current module on V100.
+- [ ] **P2.8 — Implement a Volta kernel subset — blocked.** P2.7 cannot start before physical safety is established. Preserve the existing CC8.0 path unchanged.
+  **Unblock:** pass P0.7 and define the separate CC7.0 microkernel/test scope.
+- [ ] **P2.9 — Establish single-V100 model execution — blocked.** The current module requires CC8.0 and P2.7/P2.8 have not passed.
+  **Unblock:** pass P0.7, build and validate a distinct Volta kernel set, then test supported model shapes and quality.
+- [ ] **P2.10 — Discover multi-GPU topology — partially blocked.** Passive P0 inventory records peer capability in both directions, PHB path and inactive NVLinks; peer bandwidth/latency and transfer failure behavior are unmeasured and require load tests behind P0.7.
+  **Unblock:** pass P0.7 before transfer or bandwidth measurements. **Evidence:** [T5500 topology refresh](../history/evidence/2026-12-04-t5500-p0-topology-refresh.txt).
+- [ ] **P2.11 — Implement independent per-GPU worker support — blocked.** Requires validated per-device execution and queue/error behavior; neither card is cleared for these tests.
+  **Unblock:** pass P0.7 and validate P2.9 single-V100 execution.
+- [ ] **P2.12 — Evaluate multi-GPU model partitioning — blocked.** No independent per-GPU execution or measured interconnect benefit is established.
+  **Unblock:** complete P2.10 and P2.11.
+- [ ] **P2.13 — Run regression and reliability tests per architecture — blocked.** CC12 runtime is blocked by P0.10; CC7 runtime is blocked by P0.7 and the need for a separate kernel path.
+  **Unblock:** establish safe runtimes for both architectures, then run the prescribed reliability matrix.
+- [ ] **P2.14 — Publish per-device support claims.** Update feature matrix, GPU guide and release notes without implying architecture portability from one device.
   **Acceptance:** RTX behavior remains stable; V100 is either tested or explicitly unsupported.
 
 ## References
