@@ -16,6 +16,7 @@ from asmbin_metadata import (
     DTYPE_F32, DTYPE_Q4_0, DTYPE_Q8, LAYOUT_F32, LAYOUT_Q4_0,
     LAYOUT_Q8_SPLIT_F16, LAYOUT_Q8_SPLIT_F32, TENSOR_IDS, decode_table,
 )
+from q4_0_ref import dequantize_q4_0
 from verify_ref import AsmBinModel
 
 
@@ -179,6 +180,80 @@ class ExportMetadataTests(unittest.TestCase):
             ordered = sorted(mixed_table, key=lambda item: item.offset)
             self.assertTrue(all(a.offset + a.length <= b.offset for a, b in zip(ordered, ordered[1:])))
             self.assertTrue(all(item.offset + item.length <= mixed_offset for item in mixed_table))
+            mixed_model = AsmBinModel(v3_mixed_path)
+            try:
+                manifest = {(item["tensor_id"], item["layer"]): item["precision"]
+                            for item in mixed_model.precision_manifest}
+                self.assertEqual(len(manifest), len(mixed_table))
+                self.assertEqual(set(manifest), {(item.tensor_id, item.layer) for item in mixed_table})
+                for item in mixed_table:
+                    self.assertEqual(manifest[(item.tensor_id, item.layer)],
+                                     mixed_model._precision_name(item.dtype, item.layout))
+                self.assertEqual(manifest[(TENSOR_IDS["embedding"], 0xFFFFFFFF)], "Q4_0")
+                self.assertEqual(manifest[(TENSOR_IDS["q_proj"], 0)], "Q4_0")
+                self.assertEqual(manifest[(TENSOR_IDS["k_proj"], 0)], "Q8_0_F16_SCALE")
+                self.assertEqual(manifest[(TENSOR_IDS["input_norm"], 0)], "F32")
+                rng = np.random.default_rng(0x11204)
+                vectors = {
+                    TENSOR_IDS["embedding"]: mixed_model.emb_weight,
+                    TENSOR_IDS["q_proj"]: mixed_model.layers[0]["q_proj"],
+                    TENSOR_IDS["up_proj"]: mixed_model.layers[0]["up_proj"],
+                    TENSOR_IDS["down_proj"]: mixed_model.layers[0]["down_proj"],
+                }
+                for tensor_id, weight in vectors.items():
+                    desc = next(item for item in mixed_table
+                                if item.tensor_id == tensor_id and item.dtype == DTYPE_Q4_0)
+                    activation = rng.normal(size=desc.dims[1]).astype(np.float32)
+                    blocks_per_row = desc.dims[1] // 32
+                    row_bytes = blocks_per_row * 18
+                    source = mixed_model.buf[desc.offset:desc.offset + desc.length]
+                    decoded = np.stack([
+                        np.asarray(dequantize_q4_0(source[row * row_bytes:(row + 1) * row_bytes]),
+                                   dtype=np.float32)
+                        for row in range(desc.dims[0])
+                    ])
+                    expected = decoded @ activation
+                    actual = mixed_model.matvec_weight(weight, activation)
+                    np.testing.assert_allclose(actual, expected, rtol=2e-5, atol=2e-5)
+                decoded_q4 = {}
+                for weight in vectors.values():
+                    tensor_id = next(tid for tid, candidate in vectors.items() if candidate is weight)
+                    desc = next(item for item in mixed_table if item.tensor_id == tensor_id)
+                    row_bytes = (desc.dims[1] // 32) * 18
+                    source = mixed_model.buf[desc.offset:desc.offset + desc.length]
+                    decoded_q4[id(weight)] = np.stack([
+                        np.asarray(dequantize_q4_0(source[row * row_bytes:(row + 1) * row_bytes]),
+                                   dtype=np.float32)
+                        for row in range(desc.dims[0])
+                    ])
+                actual_k = np.zeros((1, 2, 1, 32), dtype=np.float32)
+                actual_v = np.zeros_like(actual_k)
+                logits = mixed_model.forward_token(1, 0, actual_k, actual_v)
+                self.assertEqual(logits.shape, (256,))
+                self.assertTrue(np.isfinite(logits).all())
+
+                base_matvec = AsmBinModel.matvec_weight
+                mixed_model.matvec_weight = lambda weight, x: (
+                    decoded_q4[id(weight)] @ x if weight["dtype"] == DTYPE_Q4_0
+                    else base_matvec(weight, x)
+                )
+                base_dequant = AsmBinModel.dequant_weight_row
+                mixed_model.dequant_weight_row = lambda weight, row: (
+                    decoded_q4[id(weight)][row] if weight["dtype"] == DTYPE_Q4_0
+                    else base_dequant(weight, row)
+                )
+                oracle_k = np.zeros_like(actual_k)
+                oracle_v = np.zeros_like(actual_v)
+                oracle_logits = mixed_model.forward_token(1, 0, oracle_k, oracle_v)
+                np.testing.assert_allclose(logits, oracle_logits, rtol=2e-4, atol=2e-4)
+            finally:
+                if "source" in locals():
+                    del source
+                if "vectors" in locals():
+                    del vectors
+                if "weight" in locals():
+                    del weight
+                mixed_model.close()
             model = AsmBinModel(v3_path)
             try:
                 self.assertEqual(model.version, 3)

@@ -4,7 +4,7 @@
 - **Task ID:** P1.12a
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `142223d`
-- **End commit:** pending
+- **End commit:** `3134a72d31c2030767a02439db0bb39a566b4a20` (metadata and task record commit)
 - **Agent/runtime:** Codex; exact runtime build unknown
 - **Skills:** `task-execution` and `docs-maintenance` repository skills applied.
 - **Tools:** Python 3, NumPy, NASM, GNU ld, Make, synthetic safetensors fixtures, assembly runtime test harness.

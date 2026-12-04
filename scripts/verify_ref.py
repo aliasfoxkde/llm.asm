@@ -16,7 +16,10 @@ import subprocess
 import tempfile
 import time
 import numpy as np
-from asmbin_metadata import decode_table, DTYPE_Q4_0
+from asmbin_metadata import (
+    decode_table, GLOBAL_LAYER, DTYPE_F32, DTYPE_Q4_0, DTYPE_Q8, LAYOUT_F32, LAYOUT_Q4_0,
+    LAYOUT_Q8_SPLIT_F16, LAYOUT_Q8_SPLIT_F32,
+)
 
 FIB_MULT = 0x9E3779B97F4A7C15
 HT_BITS = 19
@@ -74,10 +77,13 @@ class AsmBinModel:
             self.tensor_descriptors = decode_table(self.buf[meta_offset:meta_offset + meta_size], self.file_size)
             if len(self.tensor_descriptors) != meta_count:
                 raise ValueError("v3 tensor metadata count mismatch")
-            if any(item.dtype == DTYPE_Q4_0 for item in self.tensor_descriptors):
-                raise ValueError("Q4_0 reference weight loading is not implemented")
+            self.metadata_offset = meta_offset
+            self.tensor_descriptor_map = {
+                (item.tensor_id, item.layer): item for item in self.tensor_descriptors
+            }
         else:
             self.tensor_descriptors = ()
+            self.tensor_descriptor_map = {}
         self.tied = bool(self.flags & 1)
         self.qk_norm = bool(self.flags & 2)
 
@@ -85,12 +91,14 @@ class AsmBinModel:
         self.scale_bytes = 2 if self.fp16_scales else 4
         self.q_dim = self.n_heads * self.head_dim
         self.kv_dim = self.n_kv_heads * self.head_dim
+        if self.version == 3:
+            self._validate_tensor_descriptors()
         self._load_tokenizer()
         self._load_weights()
 
     def close(self):
         self.layers.clear()
-        for attr in ("emb_q", "emb_s", "head_q", "head_s", "final_norm", "byte_to_tok", "tok_offsets", "ht", "ht_keys", "ht_merged", "ht_rank"):
+        for attr in ("emb_q", "emb_s", "head_q", "head_s", "emb_weight", "head_weight", "precision_manifest", "final_norm", "byte_to_tok", "tok_offsets", "ht", "ht_keys", "ht_merged", "ht_rank"):
             if hasattr(self, attr):
                 delattr(self, attr)
         self.buf.release()
@@ -112,43 +120,132 @@ class AsmBinModel:
         self.ht_merged = self.ht["merged_id"]
         self.ht_rank = self.ht["rank"]
 
-    def _view_q8_0(self, offset: int, rows: int, cols: int):
+    def _validate_tensor_descriptors(self):
+        expected = [(1, GLOBAL_LAYER, (self.vocab_size, self.dim))]
+        for layer in range(self.n_layers):
+            expected.extend((tensor_id, layer, dims) for tensor_id, dims in (
+                (2, (self.dim,)), (3, (self.head_dim,)), (4, (self.head_dim,)),
+                (5, (self.dim,)), (6, (self.q_dim, self.dim)),
+                (7, (self.kv_dim, self.dim)), (8, (self.kv_dim, self.dim)),
+                (9, (self.dim, self.q_dim)), (10, (self.hidden_dim, self.dim)),
+                (11, (self.hidden_dim, self.dim)), (12, (self.dim, self.hidden_dim)),
+            ))
+        expected.append((13, GLOBAL_LAYER, (self.dim,)))
+        if not self.tied:
+            expected.append((14, GLOBAL_LAYER, (self.vocab_size, self.dim)))
+        if len(self.tensor_descriptors) != len(expected):
+            raise ValueError("v3 tensor descriptor inventory is incomplete")
+        for descriptor, (tensor_id, layer, dims) in zip(self.tensor_descriptors, expected):
+            if (descriptor.tensor_id, descriptor.layer, descriptor.dims) != (tensor_id, layer, dims):
+                raise ValueError("v3 tensor descriptor identity/order/shape mismatch")
+            if descriptor.offset < 160 or descriptor.offset + descriptor.length > self.metadata_offset:
+                raise ValueError("v3 tensor payload overlaps header or metadata")
+            if tensor_id in (2, 3, 4, 5, 13):
+                if descriptor.dtype != DTYPE_F32 or descriptor.layout != LAYOUT_F32:
+                    raise ValueError("v3 normalization tensor must use F32 layout")
+            elif descriptor.dtype == DTYPE_Q8:
+                if descriptor.layout not in (LAYOUT_Q8_SPLIT_F16, LAYOUT_Q8_SPLIT_F32):
+                    raise ValueError("unsupported v3 Q8 layout")
+            elif descriptor.dtype == DTYPE_Q4_0:
+                if descriptor.layout != LAYOUT_Q4_0:
+                    raise ValueError("unsupported v3 Q4_0 layout")
+            else:
+                raise ValueError("unsupported v3 weight dtype")
+
+    def _view_q8_0(self, offset: int, rows: int, cols: int, scale_bytes: int | None = None):
         nb = cols // 32
-        row_stride = cols + nb * self.scale_bytes
+        scale_bytes = self.scale_bytes if scale_bytes is None else scale_bytes
+        row_stride = cols + nb * scale_bytes
         raw = np.frombuffer(self.buf, dtype=np.uint8, count=rows * row_stride, offset=offset).reshape(
             rows, row_stride
         )
         q = raw[:, :cols].view(np.int8)
-        if self.fp16_scales:
+        if scale_bytes == 2:
             s = np.ascontiguousarray(raw[:, cols:]).view("<f2").reshape(rows, nb).astype(np.float32)
         else:
             s = np.ascontiguousarray(raw[:, cols:]).view("<f4").reshape(rows, nb)
-        return q, s
+        return {"dtype": DTYPE_Q8, "q": q, "scales": s, "rows": rows, "cols": cols}
+
+    def _view_q4_0(self, offset: int, rows: int, cols: int):
+        if cols % 32:
+            raise ValueError("Q4_0 row width must be divisible by 32")
+        blocks = cols // 32
+        raw = np.frombuffer(self.buf, dtype=np.uint8, count=rows * blocks * 18, offset=offset)
+        raw = raw.reshape(rows, blocks, 18)
+        scales = np.ascontiguousarray(raw[:, :, :2]).view("<f2").reshape(rows, blocks).astype(np.float32)
+        return {"dtype": DTYPE_Q4_0, "packed": raw[:, :, 2:], "scales": scales,
+                "rows": rows, "cols": cols}
+
+    def _view_weight(self, tensor_id: int, layer: int, offset: int, rows: int, cols: int):
+        descriptor = self.tensor_descriptor_map.get((tensor_id, layer))
+        if descriptor is None:
+            return self._view_q8_0(offset, rows, cols)
+        if descriptor.dims != (rows, cols):
+            raise ValueError(f"tensor descriptor shape mismatch for id={tensor_id} layer={layer}")
+        if descriptor.dtype == DTYPE_Q8:
+            if descriptor.layout == LAYOUT_Q8_SPLIT_F16:
+                return self._view_q8_0(descriptor.offset, rows, cols, 2)
+            if descriptor.layout == LAYOUT_Q8_SPLIT_F32:
+                return self._view_q8_0(descriptor.offset, rows, cols, 4)
+        if descriptor.dtype == DTYPE_Q4_0 and descriptor.layout == LAYOUT_Q4_0:
+            return self._view_q4_0(descriptor.offset, rows, cols)
+        raise ValueError(f"unsupported weight descriptor for id={tensor_id} layer={layer}")
+
+    def _view_norm(self, tensor_id: int, layer: int, offset: int, size: int):
+        descriptor = self.tensor_descriptor_map.get((tensor_id, layer))
+        if descriptor is None:
+            return np.frombuffer(self.buf, dtype="<f4", count=size, offset=offset)
+        if descriptor.dtype != DTYPE_F32 or descriptor.dims != (size,):
+            raise ValueError(f"invalid F32 norm descriptor for id={tensor_id} layer={layer}")
+        return np.frombuffer(self.buf, dtype="<f4", count=size, offset=descriptor.offset)
+
+    def _precision_name(self, dtype: int, layout: int) -> str:
+        if dtype == DTYPE_F32:
+            return "F32"
+        if dtype == DTYPE_Q4_0:
+            return "Q4_0"
+        if dtype == DTYPE_Q8:
+            return "Q8_0_F16_SCALE" if layout == LAYOUT_Q8_SPLIT_F16 else "Q8_0_F32_SCALE"
+        return f"UNKNOWN({dtype},{layout})"
 
     def _load_weights(self):
-        self.emb_q, self.emb_s = self._view_q8_0(self.off_embed, self.vocab_size, self.dim)
-        if self.tied:
-            self.head_q, self.head_s = self.emb_q, self.emb_s
-        else:
-            self.head_q, self.head_s = self._view_q8_0(self.off_lm_head, self.vocab_size, self.dim)
-        self.final_norm = np.frombuffer(self.buf, dtype="<f4", count=self.dim, offset=self.off_final_norm)
+        self.emb_weight = self._view_weight(1, 0xFFFFFFFF, self.off_embed, self.vocab_size, self.dim)
+        self.head_weight = self.emb_weight if self.tied else self._view_weight(
+            14, 0xFFFFFFFF, self.off_lm_head, self.vocab_size, self.dim
+        )
+        if self.emb_weight["dtype"] == DTYPE_Q8:
+            self.emb_q, self.emb_s = self.emb_weight["q"], self.emb_weight["scales"]
+        if self.head_weight["dtype"] == DTYPE_Q8:
+            self.head_q, self.head_s = self.head_weight["q"], self.head_weight["scales"]
+        self.final_norm = self._view_norm(13, 0xFFFFFFFF, self.off_final_norm, self.dim)
+        self.precision_manifest = [
+            {"tensor_id": item.tensor_id, "layer": item.layer,
+             "precision": self._precision_name(item.dtype, item.layout),
+             "dims": list(item.dims), "offset": item.offset, "length": item.length}
+            for item in self.tensor_descriptors
+        ]
         self.layers = []
         for l in range(self.n_layers):
             pos = self.off_layers + l * self.layer_stride
-            in_norm = np.frombuffer(self.buf, dtype="<f4", count=self.dim, offset=pos)
+            in_norm = self._view_norm(2, l, pos, self.dim)
             pos += self.dim * 4
-            q_norm = np.frombuffer(self.buf, dtype="<f4", count=self.head_dim, offset=pos)
+            q_norm = self._view_norm(3, l, pos, self.head_dim)
             pos += self.head_dim * 4
-            k_norm = np.frombuffer(self.buf, dtype="<f4", count=self.head_dim, offset=pos)
+            k_norm = self._view_norm(4, l, pos, self.head_dim)
             pos += self.head_dim * 4
-            post_norm = np.frombuffer(self.buf, dtype="<f4", count=self.dim, offset=pos)
+            post_norm = self._view_norm(5, l, pos, self.dim)
             pos += self.dim * 4
 
-            def next_mat(rows, cols):
+            def next_mat(tensor_id, rows, cols):
                 nonlocal pos
                 pos = align64(pos)
-                mat = self._view_q8_0(pos, rows, cols)
-                pos += rows * (cols + (cols // 32) * self.scale_bytes)
+                descriptor = self.tensor_descriptor_map.get((tensor_id, l))
+                mat_offset = descriptor.offset if descriptor else pos
+                mat = self._view_weight(tensor_id, l, mat_offset, rows, cols)
+                if descriptor:
+                    pos = descriptor.offset + descriptor.length
+                else:
+                    pos += rows * (cols + (cols // 32) * self.scale_bytes)
                 return mat
 
             self.layers.append(
@@ -157,13 +254,13 @@ class AsmBinModel:
                     "q_norm": q_norm,
                     "k_norm": k_norm,
                     "post_norm": post_norm,
-                    "q_proj": next_mat(self.q_dim, self.dim),
-                    "k_proj": next_mat(self.kv_dim, self.dim),
-                    "v_proj": next_mat(self.kv_dim, self.dim),
-                    "o_proj": next_mat(self.dim, self.q_dim),
-                    "gate_proj": next_mat(self.hidden_dim, self.dim),
-                    "up_proj": next_mat(self.hidden_dim, self.dim),
-                    "down_proj": next_mat(self.dim, self.hidden_dim),
+                    "q_proj": next_mat(6, self.q_dim, self.dim),
+                    "k_proj": next_mat(7, self.kv_dim, self.dim),
+                    "v_proj": next_mat(8, self.kv_dim, self.dim),
+                    "o_proj": next_mat(9, self.dim, self.q_dim),
+                    "gate_proj": next_mat(10, self.hidden_dim, self.dim),
+                    "up_proj": next_mat(11, self.hidden_dim, self.dim),
+                    "down_proj": next_mat(12, self.dim, self.hidden_dim),
                 }
             )
 
@@ -225,6 +322,42 @@ class AsmBinModel:
         return np.sum(dots * ws, axis=1, dtype=np.float32)
 
     @staticmethod
+    def matvec_q4_0_f32(weight, x: np.ndarray) -> np.ndarray:
+        packed = weight["packed"]
+        scales = weight["scales"]
+        rows, blocks, _ = packed.shape
+        xb = x.reshape(blocks, 32).astype(np.float32, copy=False)
+        low = ((packed & 0x0F).astype(np.int8) - 8).astype(np.float32)
+        high = ((packed >> 4).astype(np.int8) - 8).astype(np.float32)
+        low_dot = np.einsum("mbj,bj->mb", low, xb[:, :16], optimize=True).astype(np.float32)
+        high_dot = np.einsum("mbj,bj->mb", high, xb[:, 16:], optimize=True).astype(np.float32)
+        block_dot = (low_dot + high_dot).astype(np.float32)
+        return np.sum(block_dot * scales, axis=1, dtype=np.float32)
+
+    @classmethod
+    def matvec_weight(cls, weight, x: np.ndarray) -> np.ndarray:
+        if weight["dtype"] == DTYPE_Q8:
+            return cls.matvec_q8_f32(weight["q"], weight["scales"], x)
+        if weight["dtype"] == DTYPE_Q4_0:
+            return cls.matvec_q4_0_f32(weight, x)
+        raise ValueError(f"unsupported weight dtype {weight['dtype']}")
+
+    @staticmethod
+    def dequant_weight_row(weight, row: int) -> np.ndarray:
+        if weight["dtype"] == DTYPE_Q8:
+            q = weight["q"][row].reshape(-1, 32).astype(np.float32)
+            return (q * weight["scales"][row][:, None]).reshape(-1)
+        if weight["dtype"] == DTYPE_Q4_0:
+            packed = weight["packed"][row]
+            low = (packed & 0x0F).astype(np.int8) - 8
+            high = (packed >> 4).astype(np.int8) - 8
+            decoded = np.empty((packed.shape[0], 32), dtype=np.float32)
+            decoded[:, :16] = low
+            decoded[:, 16:] = high
+            return (decoded * weight["scales"][row][:, None]).reshape(-1)
+        raise ValueError(f"unsupported weight dtype {weight['dtype']}")
+
+    @staticmethod
     def rmsnorm(x: np.ndarray, w: np.ndarray, eps: float) -> np.ndarray:
         ss = np.mean(x * x, axis=-1, keepdims=True, dtype=np.float32)
         inv = np.float32(1.0) / np.sqrt(ss + np.float32(eps))
@@ -241,10 +374,7 @@ class AsmBinModel:
 
     def forward_token(self, token_id: int, pos: int, k_cache: np.ndarray, v_cache: np.ndarray, compute_logits: bool = True):
         # Embedding dequantization
-        x = (
-            self.emb_q[token_id].reshape(-1, 32).astype(np.float32)
-            * self.emb_s[token_id][:, None]
-        ).reshape(-1)
+        x = self.dequant_weight_row(self.emb_weight, token_id)
 
         half = self.head_dim // 2
         freqs, mscale = self.rope_freqs()
@@ -257,9 +387,9 @@ class AsmBinModel:
         for l in range(self.n_layers):
             L = self.layers[l]
             h = self.rmsnorm(x, L["in_norm"], self.rms_norm_eps)
-            q = self.matvec_q8_f32(*L["q_proj"], h).reshape(self.n_heads, self.head_dim)
-            k = self.matvec_q8_f32(*L["k_proj"], h).reshape(self.n_kv_heads, self.head_dim)
-            v = self.matvec_q8_f32(*L["v_proj"], h).reshape(self.n_kv_heads, self.head_dim)
+            q = self.matvec_weight(L["q_proj"], h).reshape(self.n_heads, self.head_dim)
+            k = self.matvec_weight(L["k_proj"], h).reshape(self.n_kv_heads, self.head_dim)
+            v = self.matvec_weight(L["v_proj"], h).reshape(self.n_kv_heads, self.head_dim)
 
             # QK-Norm per head (Qwen3; absent in Llama-style models)
             if self.qk_norm:
@@ -285,19 +415,19 @@ class AsmBinModel:
                 probs = probs / np.sum(probs, dtype=np.float32)
                 att_out[head] = probs @ v_cache[l, : pos + 1, kv_h]
 
-            x = x + self.matvec_q8_f32(*L["o_proj"], att_out.reshape(-1))
+            x = x + self.matvec_weight(L["o_proj"], att_out.reshape(-1))
 
             # SwiGLU MLP
             h2 = self.rmsnorm(x, L["post_norm"], self.rms_norm_eps)
-            gate = self.matvec_q8_f32(*L["gate_proj"], h2)
-            up = self.matvec_q8_f32(*L["up_proj"], h2)
+            gate = self.matvec_weight(L["gate_proj"], h2)
+            up = self.matvec_weight(L["up_proj"], h2)
             act = self.silu_mul(gate, up)
-            x = x + self.matvec_q8_f32(*L["down_proj"], act)
+            x = x + self.matvec_weight(L["down_proj"], act)
 
         if not compute_logits:
             return None
         x = self.rmsnorm(x, self.final_norm, self.rms_norm_eps)
-        return self.matvec_q8_f32(self.head_q, self.head_s, x)
+        return self.matvec_weight(self.head_weight, x)
 
     def rope_freqs(self):
         """inv_freq and cos/sin scale; YaRN as in HF transformers (beta_fast 32, beta_slow 1)."""

@@ -68,8 +68,10 @@
 - [ ] **P1.12 — Add mixed per-tensor Q4/Q8 policy.** Store and expose actual precision for every tensor; ensure sensitive tensors can remain high precision. See the [staged integration plan](../planning/2026-12-04-p1-12-mixed-q4-integration.md).
   - [x] **P1.12a — Verify mixed v3 exporter metadata.** Synthetic export records independently selected Q4_0 embedding/projections, remaining Q8 projections and F32 norms with valid non-overlapping descriptor ranges. Legacy Q8 export and the runtime Q4 fail-closed gate remain intact.
     **Evidence:** [export metadata test](../history/evidence/2026-12-04-p1-12a-mixed-export-tests.txt).
-  - [ ] **P1.12b — Load mixed tensors in the independent Python reference reader.** Acceptance: mixed tiny-model forward logits match the source-tensor oracle.
+  - [x] **P1.12b — Load mixed tensors in the independent Python reference reader.** The reader validates canonical descriptor identities/shapes/precision and loads Q4/Q8/F32 by explicit descriptor offsets. Q4 matvecs and one-token mixed-model logits match an independent dense matrix oracle built from Q4 block dequantization; a real Qwen3 Q8 logit regression also passes.
+    **Evidence:** [P1.12b mixed-model test](../history/evidence/2026-12-04-p1-12b-python-mixed-load.txt), [real Q8 logit regression](../history/evidence/2026-12-04-p1-12b-reference-q8-regression.txt).
   - [ ] **P1.12c — Validate Q4_0 descriptors in the assembly loader while preserving fail-closed inference.** Acceptance: malformed metadata rejects; legacy/Q8 regressions pass.
+  **Next atomic work:** P1.12c — validate Q4_0 descriptors in the assembly loader while keeping runtime inference fail-closed until per-tensor dispatch is complete.
   - [ ] **P1.12d — Integrate descriptor-based weight lookup and per-tensor SAFE_CPU/AVX2 dispatch, including Q4 embeddings and heads.** Acceptance: synthetic mixed inference parity on Fedora and X5675-class SAFE_CPU, no-AVX audit, unchanged Q8 goldens.
   - [ ] **P1.12e — Enable and report mixed v3 Q4_0 inference.** Acceptance: tied/untied and mixed tensor matrix passes; actual per-tensor precision is exposed; support docs updated.
 - [ ] **P1.13 — Add quantization quality gate.** Compare BF16/F16 reference where available using logit error, cosine/KL, perplexity and task-level checks.
