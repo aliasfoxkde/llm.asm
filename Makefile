@@ -189,7 +189,10 @@ test-q4-kernel: $(Q4_KERNEL_TEST)
 $(BUILD)/math_scalar.o: shared/math_scalar.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@
 
-$(SAFE_MATH_TEST): 01-qwen3-inference/test_safe_math.c $(BUILD)/math_scalar.o
+$(BUILD)/test_safe_math_shim.o: 01-qwen3-inference/test_safe_math_shim.asm | $(BUILD)
+	$(NASM) -f elf64 $< -o $@
+
+$(SAFE_MATH_TEST): 01-qwen3-inference/test_safe_math.c $(BUILD)/math_scalar.o $(BUILD)/test_safe_math_shim.o
 	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -lm -o $@
 
 test-safe-math: $(SAFE_MATH_TEST)
