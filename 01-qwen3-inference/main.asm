@@ -9,6 +9,7 @@ bits 64
 default rel
 
 %include "constants.inc"
+%include "cpu_features.inc"
 
 extern g_ctx
 extern sys_openat_wr
@@ -24,7 +25,9 @@ extern write_cstr
 extern write_u64
 extern write_f64_2dp
 extern cpu_detect
+extern cpu_startup_action
 extern cpu_print_info
+extern cpu_selected_kernel
 
 extern argmax_f32
 extern sample_top_p
@@ -74,6 +77,36 @@ _start:
     lea     r13, [rsp + 8]              ; argv
     and     rsp, -16                    ; 16-byte align stack for all calls
     call    cpu_detect                  ; CPUID/XCR0 only; no vector instruction here
+    mov     edi, [rel cpu_selected_kernel]
+    mov     esi, r12d
+    xor     edx, edx
+    cmp     r12, 2
+    jb      .cpu_gate_call
+    mov     rdx, [r13 + 8]              ; argv[1], if argc permits it
+.cpu_gate_call:
+    call    cpu_startup_action
+    cmp     eax, CPU_STARTUP_RUN
+    je      .cpu_gate_passed
+    cmp     eax, CPU_STARTUP_INFO
+    je      .cpu_info_only
+    cmp     eax, CPU_STARTUP_HELP
+    je      .cpu_help_only
+    mov     edi, 2
+    lea     rsi, [rel msg_err_unsupported_cpu]
+    call    write_cstr
+    mov     edi, 2
+    call    sys_exit_group
+.cpu_info_only:
+    call    cpu_print_info
+    xor     edi, edi
+    call    sys_exit_group
+.cpu_help_only:
+    mov     edi, 2
+    lea     rsi, [rel msg_usage]
+    call    write_cstr
+    xor     edi, edi
+    call    sys_exit_group
+.cpu_gate_passed:
 
     ; Initialize default CLI options
     mov     qword [rel opt_model], 0
@@ -1302,6 +1335,7 @@ msg_ctx_full:   db "[chat] context full, resetting KV-cache", 10, 0
 msg_think_on:   db "[mode] think=1", 10, 0
 msg_think_off:  db "[mode] think=0", 10, 0
 msg_err_model:  db "error: failed to load .asmbin model", 10, 0
+msg_err_unsupported_cpu: db "error: CPU lacks AVX2/FMA/F16C with OS-enabled AVX state; inference is unavailable", 10, 0
 msg_err_prompt: db "error: empty prompt", 10, 0
 msg_err_tokid:  db "error: prompt token id >= vocab size (model / tokenizer mismatch?)", 10, 0
 msg_nl_err:     db 10, 0

@@ -6,12 +6,15 @@ default rel
 section .text
 global cpu_detect
 global cpu_decode
+global cpu_startup_action
 global cpu_print_info
 global cpu_vendor
 global cpu_cpuinfo
+global cpu_selected_kernel
 
 extern write_cstr
 extern write_u64
+extern str_eq
 
 ; Read CPUID and OS AVX state. This function and cpu_decode contain only
 ; baseline integer instructions; xgetbv runs only after OSXSAVE and AVX checks.
@@ -171,6 +174,51 @@ cpu_decode:
 .return:
     ret
 
+; cpu_startup_action(kernel_id, argc, argv1) -> RUN / INFO / HELP / REJECT.
+; Unsupported CPUs are limited to standalone diagnostics before any AVX code.
+cpu_startup_action:
+    push    rbx                            ; align nested str_eq calls
+    cmp     edi, CPU_KERNEL_AVX2_Q8
+    je      .run
+    cmp     edi, CPU_KERNEL_UNSUPPORTED
+    jne     .reject
+    cmp     esi, 2
+    jne     .reject
+    test    rdx, rdx
+    jz      .reject
+    mov     rbx, rdx
+    mov     rdi, rbx
+    lea     rsi, [rel flag_cpu_info]
+    call    str_eq
+    test    eax, eax
+    jnz     .info
+    mov     rdi, rbx
+    lea     rsi, [rel flag_help]
+    call    str_eq
+    test    eax, eax
+    jnz     .help
+    mov     rdi, rbx
+    lea     rsi, [rel flag_short_help]
+    call    str_eq
+    test    eax, eax
+    jnz     .help
+.reject:
+    mov     eax, CPU_STARTUP_REJECT
+    pop     rbx
+    ret
+.run:
+    xor     eax, eax
+    pop     rbx
+    ret
+.info:
+    mov     eax, CPU_STARTUP_INFO
+    pop     rbx
+    ret
+.help:
+    mov     eax, CPU_STARTUP_HELP
+    pop     rbx
+    ret
+
 ; Optional user-facing inventory command. The formatting calls are integer-only.
 cpu_print_info:
     push    rbp                            ; align stack for nested calls
@@ -237,6 +285,9 @@ cpu_print_info:
     ret
 
 section .rodata
+flag_cpu_info:   db "--cpu-info", 0
+flag_help:       db "--help", 0
+flag_short_help: db "-h", 0
 msg_vendor:       db "vendor=", 0
 msg_family:       db 10, "family=", 0
 msg_model:        db 10, "model=", 0

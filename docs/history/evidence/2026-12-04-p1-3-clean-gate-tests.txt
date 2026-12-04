@@ -1,0 +1,12 @@
+Command: Fedora scratch checkout `/var/tmp/llm.asm-p0.11-97b2e54`
+`nice -n 19 taskset -c 0-3 make BUILD=build-p1-3-final FAST_Q8=1 test-cpu-gate test-cpu-features`
+
+Result: clean NASM/link build passed.
+- PASS mocked startup gate (9 cases)
+- PASS supported public info/help routes
+- PASS mocked CPUID/XCR0 decoding (9 cases)
+- PASS live CPU inventory CLI
+- Live host: GenuineIntel family 6 model 183; SSE4.2, AVX, AVX2, FMA, F16C, OSXSAVE, AVX_STATE, AVX2_USABLE all present; selected_kernel_family=AVX2_Q8
+- Binary SHA-256: a6433bd6c97c3123babe8f34c9424bbba8bdc742a7216be6dbd2a19c82bfec88
+
+The nine startup cases cover supported execution, unsupported standalone `--cpu-info`, `--help`, `-h`, and rejection of model, missing, extra, unsupported-kernel, and unknown-kernel requests. Tests invoke the production `cpu_startup_action` routine with deterministic kernel IDs; no unsupported CPU hardware was emulated and no inference ran on X5675.

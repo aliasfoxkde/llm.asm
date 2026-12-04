@@ -48,6 +48,7 @@ P1_DIR  := 01-qwen3-inference
 TARGET  := $(BUILD)/asm-llm
 TEST    := $(BUILD)/test_math
 CPU_FEATURES_TEST := $(BUILD)/test_cpu_features
+CPU_GATE_TEST := $(BUILD)/test_cpu_gate
 
 P1_SHARED_OBJS := \
 	$(BUILD)/cpu_features.o \
@@ -102,7 +103,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference test-math check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -170,6 +171,9 @@ test-math: $(TEST)
 test-cpu-features: $(CPU_FEATURES_TEST) $(TARGET)
 	python3 scripts/test_cpu_features.py --bin $(TARGET) --mock-bin $(CPU_FEATURES_TEST)
 
+test-cpu-gate: $(CPU_GATE_TEST) $(TARGET)
+	python3 scripts/test_cpu_gate.py --bin $(TARGET) --mock-bin $(CPU_GATE_TEST)
+
 $(BUILD):
 	mkdir -p $(BUILD)
 
@@ -179,8 +183,10 @@ $(FAST_Q8_STAMP): | $(BUILD)
 $(BUILD)/%.o: $(SHARED_DIR)/%.asm $(SHARED_DIR)/constants.inc $(FAST_Q8_STAMP) | $(BUILD)
 	$(NASM) $(AFLAGS) $< -o $@
 
-$(BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc | $(BUILD)
+$(BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc $(SHARED_DIR)/cpu_features.inc | $(BUILD)
 	$(NASM) $(AFLAGS) $< -o $@
+
+$(BUILD)/cpu_features.o: $(SHARED_DIR)/cpu_features.inc
 
 $(BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc $(FAST_Q8_STAMP) | $(BUILD)
 	$(NASM) $(AFLAGS) $< -o $@
@@ -191,7 +197,13 @@ $(BUILD)/test_math.o: $(P1_DIR)/test_math.asm $(SHARED_DIR)/constants.inc $(FAST
 $(BUILD)/test_cpu_features.o: $(P1_DIR)/test_cpu_features.asm $(SHARED_DIR)/cpu_features.inc | $(BUILD)
 	$(NASM) $(AFLAGS) $< -o $@
 
+$(BUILD)/test_cpu_gate.o: $(P1_DIR)/test_cpu_gate.asm $(SHARED_DIR)/cpu_features.inc | $(BUILD)
+	$(NASM) $(AFLAGS) $< -o $@
+
 $(CPU_FEATURES_TEST): $(BUILD)/test_cpu_features.o $(BUILD)/cpu_features.o $(BUILD)/syscalls.o
+	$(LD) $(LDFLAGS) $^ -o $@
+
+$(CPU_GATE_TEST): $(BUILD)/test_cpu_gate.o $(BUILD)/cpu_features.o $(BUILD)/syscalls.o
 	$(LD) $(LDFLAGS) $^ -o $@
 
 $(TARGET): $(P1_OBJS)

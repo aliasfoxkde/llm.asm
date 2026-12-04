@@ -25,3 +25,8 @@
 
 %define CPU_KERNEL_UNSUPPORTED 0
 %define CPU_KERNEL_AVX2_Q8     1
+
+%define CPU_STARTUP_RUN        0
+%define CPU_STARTUP_INFO       1
+%define CPU_STARTUP_HELP       2
+%define CPU_STARTUP_REJECT     3
