@@ -8,6 +8,7 @@ import pathlib
 import platform
 import random
 import re
+import resource
 import subprocess
 import time
 
@@ -50,6 +51,12 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--output", required=True)
     ap.add_argument("--source-commit", default="unknown")
+    ap.add_argument("--run-id", default=None,
+                    help="manifest run ID (default: <host>-cpu-q8-baseline)")
+    ap.add_argument("--backend", default="cpu",
+                    help="backend label, e.g. AVX2_Q8 or SCALAR_Q8_SAFE")
+    ap.add_argument("--build-flags", default="",
+                    help="build flags recorded verbatim in the manifest")
     ap.add_argument("--policy", action="append", type=parse_policy, required=True,
                     help="repeatable NAME=taskset-cpuset; run each policy at every thread count")
     ap.add_argument("--threads", default="1,4,8")
@@ -80,12 +87,15 @@ def main():
     random.Random(a.seed).shuffle(schedule)
 
     def run_one(name, cpus, nthreads, repetition, warmup=False):
-        cmd = ["taskset", "-c", cpus, "nice", "-n", str(a.nice),
-               "/usr/bin/time", "-f", "TIME,%e,%U,%S,%P,%M", str(binary),
-               "-m", str(model), "--raw", "--tokens", token_csv,
-               "-n", str(a.generation_tokens), "-t", str(nthreads), "--print-tokens"]
+        cmd = ["taskset", "-c", cpus, "nice", "-n", str(a.nice)]
+        use_external_time = pathlib.Path("/usr/bin/time").is_file()
+        if use_external_time:
+            cmd.extend(["/usr/bin/time", "-f", "TIME,%e,%U,%S,%P,%M"])
+        cmd.extend([str(binary), "-m", str(model), "--raw", "--tokens", token_csv,
+                    "-n", str(a.generation_tokens), "-t", str(nthreads), "--print-tokens"])
         before = host_cpu_stats()
         la_before = loadavg()
+        usage_before = resource.getrusage(resource.RUSAGE_CHILDREN)
         start = time.perf_counter()
         proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=900)
         wall = time.perf_counter() - start
@@ -97,7 +107,7 @@ def main():
         generated = re.search(r"GEN_TOKENS:([^\r\n]*)", proc.stderr)
         prefill = re.search(r"prefill: ([^\r\n]+)", proc.stderr)
         timing = re.search(r"TIME,([^\r\n]+)", proc.stderr)
-        if not all((decode, generated, prefill, timing)):
+        if not all((decode, generated, prefill)) or (use_external_time and not timing):
             raise RuntimeError(f"missing expected timing/token output for {name}/{nthreads}/{repetition}: {proc.stderr[-1000:]}")
         generated_ids = [x for x in generated.group(1).split(",") if x]
         if len(generated_ids) != a.generation_tokens or int(decode.group(1)) != a.generation_tokens:
@@ -109,16 +119,27 @@ def main():
                 di = after[cpu][1] - idle
                 if dt > 0:
                     per_cpu[cpu] = round(100 * (1 - di / dt), 2)
-        timing_values = timing.group(1).split(",")
+        usage_after = resource.getrusage(resource.RUSAGE_CHILDREN)
+        if timing:
+            timing_values = timing.group(1).split(",")
+            process_time = {"elapsed_s": float(timing_values[0]), "user_s": float(timing_values[1]),
+                            "system_s": float(timing_values[2]), "cpu_percent": timing_values[3],
+                            "max_rss_kb": int(timing_values[4]), "source": "usr-bin-time"}
+        else:
+            user_s = usage_after.ru_utime - usage_before.ru_utime
+            system_s = usage_after.ru_stime - usage_before.ru_stime
+            process_time = {"elapsed_s": round(wall, 3), "user_s": round(user_s, 3),
+                            "system_s": round(system_s, 3),
+                            "cpu_percent": round(100 * (user_s + system_s) / wall, 1),
+                            "max_rss_kb": int(usage_after.ru_maxrss),
+                            "source": "python-resource; max_rss is child high-water mark"}
         row = {
             "policy": name, "affinity": cpus, "threads": nthreads,
             "repetition": repetition, "warmup": warmup,
             "decode_tokens": int(decode.group(1)), "decode_ms": float(decode.group(2)),
             "decode_tok_s": float(decode.group(3)), "prefill": prefill.group(1),
             "wall_s": round(wall, 3),
-            "process_time": {"elapsed_s": float(timing_values[0]), "user_s": float(timing_values[1]),
-                             "system_s": float(timing_values[2]), "cpu_percent": timing_values[3],
-                             "max_rss_kb": int(timing_values[4])},
+            "process_time": process_time,
             "host_loadavg_before": la_before, "host_loadavg_after": la_after,
             "host_per_cpu_busy_percent": per_cpu,
             "generated_token_ids_sha256": hashlib.sha256(generated.group(1).encode()).hexdigest(),
@@ -139,11 +160,12 @@ def main():
             "max_tok_s": vals[-1], "range_tok_s": round(vals[-1] - vals[0], 2),
         }
     manifest = {
-        "run_id": "fedora-cpu-q8-affinity-baseline", "host": platform.node(),
+        "run_id": a.run_id or f"{platform.node()}-cpu-q8-baseline", "host": platform.node(),
         "os": platform.platform(), "kernel": platform.release(),
         "allowed_cpus": sorted(host_cpu_stats().keys()), "binary": str(binary),
         "binary_sha256": sha256(binary), "model": str(model), "model_sha256": sha256(model),
-        "source_commit": a.source_commit, "workload": {
+        "source_commit": a.source_commit, "backend": a.backend,
+        "build_flags": a.build_flags, "workload": {
             "prompt_token_ids": f"100-{99 + a.prompt_tokens}", "prompt_tokens": a.prompt_tokens,
             "generation_tokens": a.generation_tokens, "repetitions_per_profile": a.repetitions,
             "warmup_runs": a.warmups, "temperature": 0, "schedule_seed": a.seed,
