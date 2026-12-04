@@ -101,6 +101,8 @@ def main():
     ap.add_argument("--repetitions", type=int, default=3)
     ap.add_argument("--warmups", type=int, default=1)
     ap.add_argument("--prompt-tokens", type=int, default=128)
+    ap.add_argument("--prompt-token-ids", default="",
+                    help="optional explicit comma-separated token IDs; overrides --prompt-tokens")
     ap.add_argument("--generation-tokens", type=int, default=32)
     ap.add_argument("--nice", type=int, default=19)
     ap.add_argument("--seed", type=int, default=1404)
@@ -117,7 +119,10 @@ def main():
     if len(policies) != len(a.policy):
         ap.error("policy names must be unique")
 
-    input_ids = list(range(100, 100 + a.prompt_tokens))
+    input_ids = ([int(value) for value in a.prompt_token_ids.split(",") if value]
+                 if a.prompt_token_ids else list(range(100, 100 + a.prompt_tokens)))
+    if not input_ids or any(value < 0 for value in input_ids):
+        ap.error("prompt token IDs must be a non-empty comma-separated list of non-negative integers")
     token_csv = ",".join(map(str, input_ids))
     profiles = [(name, cpus, n) for name, cpus in a.policy for n in threads]
     schedule = [(name, cpus, n, rep) for name, cpus, n in profiles
@@ -205,7 +210,9 @@ def main():
         "binary_sha256": sha256(binary), "model": str(model), "model_sha256": sha256(model),
         "source_commit": a.source_commit, "backend": a.backend,
         "build_flags": a.build_flags, "workload": {
-            "prompt_token_ids": f"100-{99 + a.prompt_tokens}", "prompt_tokens": a.prompt_tokens,
+            "prompt_token_ids": token_csv,
+            "prompt_token_ids_sha256": hashlib.sha256(token_csv.encode()).hexdigest(),
+            "prompt_tokens": len(input_ids),
             "generation_tokens": a.generation_tokens, "repetitions_per_profile": a.repetitions,
             "warmup_runs": a.warmups, "temperature": 0, "schedule_seed": a.seed,
         },
