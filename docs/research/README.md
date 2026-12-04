@@ -8,6 +8,7 @@ This folder contains source-backed investigations, technical analysis, compatibi
 - [Heterogeneous memory, expert residency and two-system hardware](2026-12-03-heterogeneous-memory-residency.md)
 - [ARM64, Android and low-power mobile inference](2026-12-04-arm64-android-mobile.md)
 - [Pinned upstream Q4_0 format rules](2026-12-04-q4-0-upstream-format.md)
+- [T5500 and V100 SXM2 physical safety evidence](2026-12-04-t5500-v100-sxm2-safety.md)
 
 ## Research record standard
 

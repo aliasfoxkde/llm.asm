@@ -16,7 +16,7 @@
   **Unblock:** complete P2.3 first.
 - [ ] **P2.5 — Prototype GPU Q4 kernel independently — blocked.** The standalone microkernel requires actual CC12.0 parity and timing validation; no safe RTX window is available.
   **Unblock:** complete P2.3 and acquire an idle, locked RTX window before adding kernels.
-- [ ] **P2.6 — Determine V100 physical and driver readiness — blocked.** Driver 580.196.07 is visible, but P0.7 physical carrier/power/cooling integration is unresolved. The existing module is also statically CC8.0+, so it is not a Volta smoke-test candidate.
+- [ ] **P2.6 — Determine V100 physical and driver readiness — blocked.** Driver 580.196.07 is visible, but P0.7 physical carrier/power/cooling integration is unresolved; see [vendor-backed safety assessment](../research/2026-12-04-t5500-v100-sxm2-safety.md). The existing module is also statically CC8.0+, so it is not a Volta smoke-test candidate.
   **Unblock:** verify the physical integration and design a separate CC7.0 test path before any V100 load.
 - [ ] **P2.7 — Build Volta kernel smoke tests — blocked.** The current PTX module is `.target sm_80`, above V100 CC7.0, and the physical safety gate is closed.
   **Unblock:** clear P0.7 and prepare a separate minimal CC7.0-compatible test module; do not JIT the current module on V100.
