@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.27 — compare the synthetic Q8_0 reader against a compiled fixture from pinned upstream C.** Preserve the no-model-payload/no-inference boundary; do not expose conversion through the exporter yet.
+**P1.28 — prove synthetic Q8_0 interleaved-to-split-row repacking is byte/value preserving.** Keep it independent of the exporter and model payloads.

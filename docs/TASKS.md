@@ -8,7 +8,7 @@
 |---|---|---|---|
 | DOC | Documentation and AI-agent governance validation | [DOC track](tasks/documentation-ai-governance.md) | Validate authored structure in actual clients/hosts |
 | P0 | Source, hardware, model and baseline inventory | [Phase 0](tasks/phase-0-source-hardware-model-baseline.md) | Start here |
-| P1 | CPU portability, runtime dispatch and quantization | [Phase 1](tasks/phase-1-cpu-dispatch-quantization.md) | P1.1–P1.26 CPU dispatch/Q4 and bounded Inkling metadata/reference work are complete or explicitly deferred. P1.27 independently compares Q8_0 decoder output with pinned upstream C. Runtime and hardware safety blockers remain open. |
+| P1 | CPU portability, runtime dispatch and quantization | [Phase 1](tasks/phase-1-cpu-dispatch-quantization.md) | P1.1–P1.27 CPU dispatch/Q4 and bounded Inkling metadata/reference work are complete or explicitly deferred. P1.28 tests Q8_0 to split-row repacking independently of model export. Runtime and hardware safety blockers remain open. |
 | P2 | GPU architecture compatibility and multi-GPU | [Phase 2](tasks/phase-2-gpu-architecture-multigpu.md) | P0 accepted; T5500 safety gate before load tests |
 | P3 | Shared host tables, expert residency and hybrid execution | [Phase 3](tasks/phase-3-shared-memory-expert-residency.md) | CPU/GPU paths independently validated |
 | P4 | Discovery, autotuning and profile persistence | [Phase 4](tasks/phase-4-autotuning-profiles.md) | Stable backend measurements |

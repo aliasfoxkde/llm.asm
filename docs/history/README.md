@@ -43,6 +43,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.24 full Inkling tensor-family metadata validation, 2026-12-04](2026-12-04-p1-24-inkling-full-inventory.md)
 - [P1.25 GGUF float conversion tests, 2026-12-04](2026-12-04-p1-25-gguf-float-conversion-tests.md)
 - [P1.26 GGML Q8_0 synthetic decoder, 2026-12-04](2026-12-04-p1-26-gguf-q8-decoder.md)
+- [P1.27 Q8_0 compiled C oracle parity, 2026-12-04](2026-12-04-p1-27-q8-oracle-parity.md)
 - [P0.13a official Inkling IQ3_S tensor metadata cross-check, 2026-12-04](2026-12-04-p0-13a-inkling-iq3s-metadata.md)
 - [P0.15a Pi adapter upstream CPU reference validation, 2026-12-04](2026-12-04-p0-15a-pi-adapter-reference-validation.md)
 - [Inkling2Loop runtime gap and acceptance contract, 2026-12-04](../research/2026-12-04-inkling2loop-runtime-gap.md)
