@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.36 — review whether a complete CPU-only model data path is specified by current evidence.** Assess pinned source semantics, complete tensor inventory, format readiness, reference logits and runtime schema; do not convert or infer during review.
+**P1.37 — specify the complete source-backed execution contract for every Inkling layer family and stateful operator.** Validate exact graph/tensor/state mapping; leave implementation gated until the contract is complete.

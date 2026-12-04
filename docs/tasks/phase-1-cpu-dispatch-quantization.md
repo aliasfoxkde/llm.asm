@@ -148,6 +148,9 @@
 - [x] **P1.35 — Consolidate Inkling source-type conversion readiness.** All 15 types / 704 tensors are reconciled. F32/BF16 are readable or convertible to F32 (535 tensors); Q8_0 is decoder/oracle/repack verified (11); Q2_0 has a decoder but is blocked by the Qwen3-only architecture guard (3); 155 tensors across 11 other quant formats have no decoder. No source Q4_0 occurs. The full Inkling runtime remains unsupported.
   **Evidence:** [P1.35 report](../history/2026-12-04-p1-35-inkling-format-readiness.md), [readiness matrix](../history/evidence/2026-12-04-p1-35-inkling-format-readiness.json), [P1.34 actual Q8 parity](../history/2026-12-04-p1-34-all-q8-oracle-parity.md), [P1.23 non-executable runtime schema](../history/2026-12-04-p1-23-inkling-runtime-schema.md).
   **Next atomic work:** P1.36 — review whether a complete CPU-only model data path can be specified from the pinned schema, complete tensor inventory and reference logits without unsupported assumptions; no full-model conversion/inference during review.
+- [x] **P1.36 — Review CPU data-path readiness.** Determined the complete path is not specified: graph/state coverage is partial; the schema is non-executable; most tensor roles lack runtime IDs; 155 tensors have unsupported quant decoders; tokenizer/template/LoRA paths and end-to-end CPU parity/quality/performance are absent. No full-model conversion or inference was attempted.
+  **Evidence:** [P1.36 readiness review](../history/2026-12-04-p1-36-cpu-path-readiness-review.md), [P1.35 format matrix](../history/2026-12-04-p1-35-inkling-format-readiness.md), [P1.23 schema proposal](../history/2026-12-04-p1-23-inkling-runtime-schema.md), [runtime gap research](../research/2026-12-04-inkling2loop-runtime-gap.md).
+  **Next atomic work:** P1.37 — document and validate an exact source-backed execution contract for every layer family and stateful operator; no full conversion/inference.
 
 ## References
 
