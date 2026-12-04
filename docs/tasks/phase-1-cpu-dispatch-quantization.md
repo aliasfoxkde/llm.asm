@@ -124,6 +124,9 @@
 - [x] **P1.27 — Compare Q8_0 decoding with a compiled C oracle.** A GCC-built minimal fixture transcribed from pinned upstream `block_q8_0` and `dequantize_row_q8_0` matched all 96 float32 outputs from three synthetic blocks exactly. The local upstream checkout was unavailable, so the full upstream translation unit was not compiled; this limit is recorded. No model payload or exporter was used.
   **Evidence:** [P1.27 report](../history/2026-12-04-p1-27-q8-oracle-parity.md), [C oracle](../../scripts/reference/q8_0_upstream_oracle.c), [parity test](../../scripts/test_q8_0_upstream_oracle.py), [pinned upstream source](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-quants.c#L2951-L2969).
   **Next atomic work:** P1.28 — prove byte-exact repacking of synthetic GGML interleaved Q8_0 blocks into the existing split-row project format, without connecting it to model export.
+- [x] **P1.28 — Repack synthetic GGML Q8_0 blocks to project split rows.** Added a standalone row transformer that preserves code bytes and scale bits exactly while changing block interleaving to project `[all row codes][all row scales]`. Three tests cover multi-block, multi-row, dequantized-value parity and invalid input. It is not called by the exporter.
+  **Evidence:** [P1.28 report](../history/2026-12-04-p1-28-q8-row-repacking.md), [repacker](../../scripts/repack_gguf_q8_0.py), [tests](../../scripts/test_repack_gguf_q8_0.py), [project row format](../../scripts/export_weights.py).
+  **Next atomic work:** P1.29 — validate repacked rows through the existing project Q8 decoder/matmul fixture before any exporter wiring.
 
 ## References
 

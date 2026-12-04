@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.28 — prove synthetic Q8_0 interleaved-to-split-row repacking is byte/value preserving.** Keep it independent of the exporter and model payloads.
+**P1.29 — validate repacked Q8 rows through the existing project math path.** Keep the test synthetic and do not connect conversion to model export.
