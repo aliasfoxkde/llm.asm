@@ -145,6 +145,9 @@
 - [x] **P1.34 — Verify all actual Inkling Q8_0 tensors against the decoder oracle.** Eleven payloads (42,614,784 bytes total) were extracted sequentially to `/tmp`. Python decoding matched the compiled upstream-formula C transcription bit-for-bit for all 40,108,032 values. A machine-readable report stores only hashes/metadata; 2 synthetic bundle failure/parity tests pass.
   **Evidence:** [P1.34 report](../history/2026-12-04-p1-34-all-q8-oracle-parity.md), [all-tensor result](../history/evidence/2026-12-04-p1-34-all-q8-c-parity.json), [verifier](../../scripts/verify_gguf_q8_inventory.py), [tests](../../scripts/test_verify_gguf_q8_inventory.py).
   **Next atomic work:** P1.35 — consolidate source-type conversion readiness using the actual Q8 evidence and current supported decoders; explicitly list all remaining decoder and runtime gaps before selecting new work. No speculative IQ3_S kernels.
+- [x] **P1.35 — Consolidate Inkling source-type conversion readiness.** All 15 types / 704 tensors are reconciled. F32/BF16 are readable or convertible to F32 (535 tensors); Q8_0 is decoder/oracle/repack verified (11); Q2_0 has a decoder but is blocked by the Qwen3-only architecture guard (3); 155 tensors across 11 other quant formats have no decoder. No source Q4_0 occurs. The full Inkling runtime remains unsupported.
+  **Evidence:** [P1.35 report](../history/2026-12-04-p1-35-inkling-format-readiness.md), [readiness matrix](../history/evidence/2026-12-04-p1-35-inkling-format-readiness.json), [P1.34 actual Q8 parity](../history/2026-12-04-p1-34-all-q8-oracle-parity.md), [P1.23 non-executable runtime schema](../history/2026-12-04-p1-23-inkling-runtime-schema.md).
+  **Next atomic work:** P1.36 — review whether a complete CPU-only model data path can be specified from the pinned schema, complete tensor inventory and reference logits without unsupported assumptions; no full-model conversion/inference during review.
 
 ## References
 
