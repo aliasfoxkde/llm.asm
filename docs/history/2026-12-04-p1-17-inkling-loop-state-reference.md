@@ -4,7 +4,7 @@
 - **Task IDs:** P1.17 complete; production Inkling inference remains unimplemented
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `ba78b72`
-- **End commit:** pending
+- **End commit:** `87ba509` (CPU loop state-slot reference, tests and P1.17 task state)
 - **Skills:** repository `task-execution` and `docs-maintenance`
 - **Tools:** Python 3.13 `unittest`, `py_compile`, shell, Git
 - **Scope:** encode and validate only the pinned loop's physical-layer visit order and state-slot mapping. No model payload, assembly kernel or GPU work.
