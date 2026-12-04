@@ -4,7 +4,7 @@
 - **Task IDs:** P0.13a complete; P0.13 remains scoped to its earlier IQ3_XS candidate plus this official IQ3_S follow-up
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `f6cea48`
-- **End commit:** pending
+- **End commit:** `ba78b72` (raw parser, tests, cross-check evidence and P0.13a status)
 - **Skills:** repository `hardware-inventory`, `task-execution`, and `docs-maintenance`
 - **Tools:** SSH/SCP to T5500, pinned llama.cpp/ggml C API, Python standard library, `sha256sum`, metadata comparator
 - **Scope:** cross-check only the header/tensor metadata of the exact IQ3_S fixture artifact; do not load tensor contents or run inference.
