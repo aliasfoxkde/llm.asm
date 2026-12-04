@@ -95,3 +95,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.14 matched Qwen3 CPU quantization benchmark, 2026-12-04](2026-12-04-p1-14-qwen3-cpu-benchmark.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)
+- [P1.37 Inkling source-backed execution contract, 2026-12-04](2026-12-04-p1-37-inkling-execution-contract.md)
+- [AI-assisted P1.37 work record, 2026-12-04](2026-12-04-ai-work-p1-37.md)

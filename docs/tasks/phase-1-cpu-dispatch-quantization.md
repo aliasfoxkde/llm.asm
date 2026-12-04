@@ -151,6 +151,10 @@
 - [x] **P1.36 — Review CPU data-path readiness.** Determined the complete path is not specified: graph/state coverage is partial; the schema is non-executable; most tensor roles lack runtime IDs; 155 tensors have unsupported quant decoders; tokenizer/template/LoRA paths and end-to-end CPU parity/quality/performance are absent. No full-model conversion or inference was attempted.
   **Evidence:** [P1.36 readiness review](../history/2026-12-04-p1-36-cpu-path-readiness-review.md), [P1.35 format matrix](../history/2026-12-04-p1-35-inkling-format-readiness.md), [P1.23 schema proposal](../history/2026-12-04-p1-23-inkling-runtime-schema.md), [runtime gap research](../research/2026-12-04-inkling2loop-runtime-gap.md).
   **Next atomic work:** P1.37 — document and validate an exact source-backed execution contract for every layer family and stateful operator; no full conversion/inference.
+- [x] **P1.37 — Specify and validate Inkling layer-family execution contract.** Pinned source and the metadata inventory map all 40 layer families (699 tensors) and recurrent/loop graph semantics; five global records are explicitly reserved for P1.38. Contract and checker reject incomplete family coverage and runtime support claims. No conversion or inference.
+  **Evidence:** [P1.37 report](../history/2026-12-04-p1-37-inkling-execution-contract.md), [contract JSON](../history/evidence/2026-12-04-p1-37-layer-family-contract.json), [checker/tests](../../scripts/check_inkling_execution_contract.py).
+  **Next atomic work:** P1.38 — reconcile the five global tensor records omitted from the family summary; metadata-only.
+- [ ] **P1.38 — Expand and validate the five global tensor records.** Bind exact source names, dimensions, types, offsets/byte sizes, and loader roles to the pinned inventory. Metadata-only; no conversion or inference.
 
 ## References
 

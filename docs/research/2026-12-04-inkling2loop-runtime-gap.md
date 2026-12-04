@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.37 — specify the complete source-backed execution contract for every Inkling layer family and stateful operator.** Validate exact graph/tensor/state mapping; leave implementation gated until the contract is complete.
+**P1.38 — expand the five global tensor records into exact source names, dimensions, types, and source loader roles, then validate against the pinned metadata inventory.** Keep metadata-only; leave implementation gated.
