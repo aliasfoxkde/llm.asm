@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.26 — pin and test the exact upstream GGML Q8_0 source block decoder.** Use synthetic byte vectors and malformed lengths only; do not convert Inkling tensors or add inference.
+**P1.27 — compare the synthetic Q8_0 reader against a compiled fixture from pinned upstream C.** Preserve the no-model-payload/no-inference boundary; do not expose conversion through the exporter yet.

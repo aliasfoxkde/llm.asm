@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import export_weights as ew  # noqa: E402
 
 GGML_F32, GGML_F16, GGML_BF16 = 0, 1, 30
+GGML_Q8_0 = 8
 GGML_Q2_0, GGML_PQ2_0 = 42, 142  # Q2_0: group 64 upstream (128 in legacy files); PQ2_0: group 128
 
 # GGUF metadata value types
@@ -88,6 +89,21 @@ class GGUF:
         if ttype == GGML_BF16:
             u16 = np.frombuffer(self.f.read(n * 2), dtype="<u2")
             return (u16.astype(np.uint32) << 16).view(np.float32).reshape(shape)
+        if ttype == GGML_Q8_0:
+            if n % 32:
+                raise ValueError(f"{name}: Q8_0 element count must be divisible by 32")
+            nblocks = n // 32
+            expected = nblocks * 34  # fp16 scale followed by 32 signed int8 values
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q8_0 byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated Q8_0 payload")
+            blocks = np.frombuffer(raw_bytes, dtype=np.uint8).reshape(nblocks, 34)
+            scales = blocks[:, :2].copy().view("<f2").astype(np.float32)
+            values = blocks[:, 2:].view(np.int8).astype(np.float32)
+            values *= scales
+            return values.reshape(shape)
         if ttype in (GGML_Q2_0, GGML_PQ2_0):
             group = None
             for g in (128, 64):  # block = fp16 scale + g/4 bytes of 2-bit codes

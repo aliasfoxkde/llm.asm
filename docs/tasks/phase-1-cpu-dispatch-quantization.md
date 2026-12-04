@@ -118,6 +118,9 @@
 - [x] **P1.25 — Test synthetic GGUF F32/BF16/F16 conversion semantics.** The existing reader passes exact little-endian F32 identity (including signed zero), exact BF16 high-word widening (including a subnormal), and known F16 conversion vectors. No production conversion path changed and no model tensor payload was used.
   **Evidence:** [P1.25 report](../history/2026-12-04-p1-25-gguf-float-conversion-tests.md), [byte-level tests](../../scripts/test_gguf_float_read.py).
   **Next atomic work:** P1.26 — pin the exact upstream Q8_0 block definition and implement/test only a synthetic Q8_0-to-F32 decoder; no model conversion or inference.
+- [x] **P1.26 — Add synthetic GGML Q8_0-to-F32 decoding.** Pinned upstream Q8_0 as 32 signed int8 values plus a half scale (34 bytes/block), implemented a shape/length-checked reader, and tested signed values, multiple blocks/order, bad dimensions, bad lengths and truncation. All 11 Q8_0 model descriptors have metadata-consistent block lengths. The main converter remains Qwen3-only; no source model payload was read.
+  **Evidence:** [P1.26 report](../history/2026-12-04-p1-26-gguf-q8-decoder.md), [layout summary](../history/evidence/2026-12-04-p1-26-inkling-q8-layout.json), [decoder](../../scripts/gguf_q2_to_asmbin.py), [synthetic tests](../../scripts/test_gguf_float_read.py), [pinned upstream block layout](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-common.h#L2524-L2534), [pinned upstream dequantization](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-quants.c#L2951-L2969).
+  **Next atomic work:** P1.27 — independently compare synthetic Q8_0 block decoding to a tiny compiled fixture from the pinned C implementation before exposing conversion to an exporter.
 
 ## References
 
