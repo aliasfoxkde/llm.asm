@@ -174,4 +174,5 @@
 %define CTX_SCALE_SHIFT     372         ; uint32: 3 = fp32 (K>>3), 4 = fp16 (K>>4)
 %define CTX_QK_NORM         376         ; uint32: 1 = per-head RMSNorm of q and k (Qwen3)
 %define CTX_LM_HEAD_PTR     384         ; LM head rows (= CTX_EMB_PTR when tied)
-%define CTX_SIZE            392
+%define CTX_META_TABLE_PTR  392         ; v3 ATMD table, zero for v1/v2
+%define CTX_SIZE            400

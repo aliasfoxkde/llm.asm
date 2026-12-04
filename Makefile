@@ -59,6 +59,7 @@ SAFE_TP_Q8_TEST := $(BUILD)/test_safe_tp_q8
 SAFE_Q4_TEST := $(BUILD)/test_safe_q4_0
 TP_Q4_TEST := $(BUILD)/test_tp_q4_0
 SAFE_TP_Q4_TEST := $(BUILD)/test_safe_tp_q4_0
+TENSOR_METADATA_TEST := $(BUILD)/test_tensor_metadata
 SAFE_CPU_GATE_TEST := $(BUILD)/test_cpu_safe_gate
 
 P1_SHARED_OBJS := \
@@ -67,12 +68,13 @@ P1_SHARED_OBJS := \
 	$(BUILD)/math.o \
 	$(BUILD)/matmul.o \
 	$(BUILD)/threads.o \
+	$(BUILD)/tensor_metadata.o \
 	$(BUILD)/tokenizer.o \
 	$(BUILD)/transformer.o
 
 P1_OBJS := $(P1_SHARED_OBJS) $(BUILD)/main.o $(BUILD)/serve.o $(BUILD)/math_scalar.o
 SAFE_CPU_OBJS := $(BUILD)/safe/cpu_features.o $(BUILD)/syscalls.o $(BUILD)/math_scalar.o \
-	$(BUILD)/tokenizer.o $(BUILD)/safe/threads.o $(BUILD)/safe/transformer.o \
+	$(BUILD)/tokenizer.o $(BUILD)/safe/threads.o $(BUILD)/tensor_metadata.o $(BUILD)/safe/transformer.o \
 	$(BUILD)/safe/main.o $(BUILD)/safe/serve.o
 
 TEST_OBJS := \
@@ -117,7 +119,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -232,6 +234,12 @@ test-safe-tp-q4: $(SAFE_TP_Q4_TEST)
 	python3 scripts/audit_isa.py --no-avx $(SAFE_TP_Q4_TEST)
 	python3 scripts/test_q4_0_kernel.py --bin $(SAFE_TP_Q4_TEST) --label scalar-safe-threadpool --threads 1
 	python3 scripts/test_q4_0_kernel.py --bin $(SAFE_TP_Q4_TEST) --label scalar-safe-threadpool --threads 3
+
+$(TENSOR_METADATA_TEST): 01-qwen3-inference/test_tensor_metadata.c $(BUILD)/tensor_metadata.o
+	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-fma -mno-f16c $^ -o $@
+
+test-tensor-metadata: $(TENSOR_METADATA_TEST)
+	$(TENSOR_METADATA_TEST)
 
 $(BUILD)/math_scalar.o: shared/math_scalar.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@

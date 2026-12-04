@@ -283,6 +283,13 @@ model_init:
     mov     rax, [r15 + HDR_OFF_FINAL_NORM]
     add     rax, r15
     mov     [rbx + CTX_FINAL_NORM_PTR], rax
+    xor     eax, eax
+    cmp     dword [r15 + HDR_VERSION], ASMBIN_VERSION_V3
+    jne     .store_meta_table
+    mov     rax, [r15 + HDR_META_OFF]
+    add     rax, r15
+.store_meta_table:
+    mov     [rbx + CTX_META_TABLE_PTR], rax
 
     ; Compute single anonymous mmap arena size for all activation buffers + KV cache
     ; First pass: compute exact aligned offsets (stored temporarily as relative offsets!)

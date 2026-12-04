@@ -53,5 +53,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.12b mixed Python reference loading, 2026-12-04](2026-12-04-p1-12b-python-reference.md)
 - [P1.12c assembly Q4 metadata validation, 2026-12-04](2026-12-04-p1-12c-assembly-metadata.md)
 - [P1.12d1 Q4_0 threadpool dispatch, 2026-12-04](2026-12-04-p1-12d1-q4-threadpool.md)
+- [P1.12d2 descriptor lookup and format grouping, 2026-12-04](2026-12-04-p1-12d2-descriptor-lookup.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)
