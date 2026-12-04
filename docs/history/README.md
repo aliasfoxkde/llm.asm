@@ -36,5 +36,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.5a safe-backend boundary audit, 2026-12-04](2026-12-04-p1-5-safe-backend-audit.md)
 - [P1.5b1 baseline-safe scalar math slice, 2026-12-04](2026-12-04-p1-5b1-scalar-math.md)
 - [P1.5b2 scalar transcendental and RoPE helpers, 2026-12-04](2026-12-04-p1-5b2-transcendentals-rope.md)
+- [P1.5b3 scalar argmax and sampling, 2026-12-04](2026-12-04-p1-5b3-scalar-selection.md)
+- [P1.5c scalar Q8 matmul and scale decoding, 2026-12-04](2026-12-04-p1-5c-scalar-q8.md)
 - [DOC.10 automated documentation validation, 2026-12-04](2026-12-04-doc-10-automated-validation.md)
 - [Work log template](work-log-template.md)

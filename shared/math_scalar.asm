@@ -16,6 +16,12 @@ global rmsnorm_scalar_safe
 global softmax_scalar_safe
 global silu_mul_scalar_safe
 global vec_add_scalar_safe
+global argmax_f32_scalar_safe
+global sample_top_p_scalar_safe
+global fp16_to_f32_safe
+global matmul_set_fp16_safe
+global dequant_row_q8_0_scalar_safe
+global matmul_q8_0_range_scalar_safe
 global rope_mscale_safe
 
 ; float fast_expf_scalar_safe(float x), x in/out in xmm0.
@@ -466,19 +472,375 @@ vec_add_scalar_safe:
 .add_done:
     ret
 
+; uint64 argmax_f32_scalar_safe(const float *x, uint64 n).
+; Strict comparison preserves the earliest index for equal values.
+argmax_f32_scalar_safe:
+    xor     eax, eax
+    movss   xmm0, [rdi]
+    mov     rcx, 1
+.argmax_loop:
+    cmp     rcx, rsi
+    jae     .argmax_done
+    movss   xmm1, [rdi + rcx*4]
+    ucomiss xmm1, xmm0
+    jbe     .argmax_next
+    movaps  xmm0, xmm1
+    mov     rax, rcx
+.argmax_next:
+    inc     rcx
+    jmp     .argmax_loop
+.argmax_done:
+    ret
+
+; uint64 sample_top_p_scalar_safe(logits, probs, vocab, temp, topp, rng_state).
+; Keeps the same xorshift64* and max-probability threshold as sample_top_p.
+sample_top_p_scalar_safe:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    sub     rsp, 24                     ; preserve 16-byte call alignment
+    mov     r12, rdi                    ; logits
+    mov     r13, rsi                    ; probabilities
+    mov     r14, rdx                    ; vocab
+    mov     rbx, rcx                    ; RNG state
+    movss   [rsp], xmm1                 ; top-p
+    movss   xmm2, [rel scalar_one]
+    divss   xmm2, xmm0                  ; inverse temperature
+    movss   [rsp + 4], xmm2
+    xor     eax, eax
+.sample_scale:
+    cmp     rax, r14
+    jae     .sample_softmax
+    movss   xmm0, [r12 + rax*4]
+    mulss   xmm0, [rsp + 4]
+    movss   [r13 + rax*4], xmm0
+    inc     rax
+    jmp     .sample_scale
+.sample_softmax:
+    mov     rdi, r13
+    mov     rsi, r14
+    call    softmax_scalar_safe
+
+    ; xorshift64*: top 24 product bits produce u in [0,1).
+    mov     rax, [rbx]
+    mov     rdx, rax
+    shr     rdx, 12
+    xor     rax, rdx
+    mov     rdx, rax
+    shl     rdx, 25
+    xor     rax, rdx
+    mov     rdx, rax
+    shr     rdx, 27
+    xor     rax, rdx
+    mov     [rbx], rax
+    mov     rdx, 0x2545F4914F6CDD1D
+    imul    rax, rdx
+    shr     rax, 40
+    cvtsi2ss xmm0, eax
+    mulss   xmm0, [rel scalar_inv_2p24]
+    movss   [rsp + 12], xmm0            ; u/target
+
+    movss   xmm5, [rel scalar_one]
+    subss   xmm5, [rsp]                 ; 1 - topp
+    ucomiss xmm5, [rel scalar_tiny]
+    jbe     .sample_full_cdf
+
+    movss   xmm3, [r13]
+    mov     rcx, 1
+.sample_max:
+    cmp     rcx, r14
+    jae     .sample_threshold
+    movss   xmm4, [r13 + rcx*4]
+    ucomiss xmm4, xmm3
+    jbe     .sample_max_next
+    movaps  xmm3, xmm4
+.sample_max_next:
+    inc     rcx
+    jmp     .sample_max
+.sample_threshold:
+    mulss   xmm3, xmm5                 ; threshold=max_prob*(1-top_p)
+    movss   [rsp + 8], xmm3
+    xorps   xmm6, xmm6
+    xor     ecx, ecx
+.sample_kept_sum:
+    cmp     rcx, r14
+    jae     .sample_kept_target
+    movss   xmm7, [r13 + rcx*4]
+    ucomiss xmm7, xmm3
+    jb      .sample_kept_next
+    addss   xmm6, xmm7
+.sample_kept_next:
+    inc     rcx
+    jmp     .sample_kept_sum
+.sample_kept_target:
+    mulss   xmm0, xmm6
+    movss   [rsp + 12], xmm0
+    xorps   xmm6, xmm6
+    xor     eax, eax
+    xor     edx, edx                    ; last kept index
+.sample_filtered_cdf:
+    cmp     rax, r14
+    jae     .sample_return_last
+    movss   xmm7, [r13 + rax*4]
+    ucomiss xmm7, [rsp + 8]
+    jb      .sample_filtered_next
+    mov     rdx, rax
+    addss   xmm6, xmm7
+    ucomiss xmm6, [rsp + 12]
+    jae     .sample_return_current
+.sample_filtered_next:
+    inc     rax
+    jmp     .sample_filtered_cdf
+.sample_return_last:
+    mov     rax, rdx
+    jmp     .sample_return
+.sample_return_current:
+    jmp     .sample_return
+
+.sample_full_cdf:
+    xorps   xmm6, xmm6
+    xor     eax, eax
+.sample_full_loop:
+    cmp     rax, r14
+    jae     .sample_full_last
+    addss   xmm6, [r13 + rax*4]
+    ucomiss xmm6, [rsp + 12]
+    jae     .sample_return
+    inc     rax
+    jmp     .sample_full_loop
+.sample_full_last:
+    lea     rax, [r14 - 1]
+.sample_return:
+    add     rsp, 24
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
+; float fp16_to_f32_safe(uint16_t half_bits), return bits in xmm0.
+fp16_to_f32_safe:
+    movzx   eax, di
+    mov     edx, eax
+    and     edx, 0x8000
+    shl     edx, 16                     ; sign bit
+    and     eax, 0x7fff
+    mov     ecx, eax
+    shr     ecx, 10                     ; exponent
+    and     ecx, 31
+    and     eax, 0x3ff                  ; fraction
+    test    ecx, ecx
+    jz      .half_subnormal
+    cmp     ecx, 31
+    je      .half_special
+    add     ecx, 112                     ; rebias 15 -> 127
+    shl     ecx, 23
+    shl     eax, 13
+    or      eax, ecx
+    or      eax, edx
+    jmp     .half_return
+.half_subnormal:
+    test    eax, eax
+    jz      .half_zero
+    mov     ecx, -14
+.half_normalize:
+    test    eax, 0x400
+    jnz     .half_subnormal_ready
+    shl     eax, 1
+    dec     ecx
+    jmp     .half_normalize
+.half_subnormal_ready:
+    and     eax, 0x3ff
+    add     ecx, 127
+    shl     ecx, 23
+    shl     eax, 13
+    or      eax, ecx
+    or      eax, edx
+    jmp     .half_return
+.half_special:
+    mov     ecx, 255
+    shl     ecx, 23
+    shl     eax, 13
+    or      eax, ecx
+    or      eax, edx
+    jmp     .half_return
+.half_zero:
+    mov     eax, edx
+.half_return:
+    movd    xmm0, eax
+    ret
+
+; matmul_set_fp16_safe(uint64 is_fp16).
+matmul_set_fp16_safe:
+    xor     eax, eax
+    test    rdi, rdi
+    setnz   al
+    mov     [rel scalar_q8_fp16], eax
+    ret
+
+; dequant_row_q8_0_scalar_safe(row_ptr, out, K), K a multiple of 32.
+dequant_row_q8_0_scalar_safe:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    mov     r12, rdi                    ; row
+    mov     r13, rsi                    ; output
+    mov     r14, rdx                    ; K
+    lea     r15, [r12 + r14]            ; scales
+    mov     rbx, r14
+    shr     rbx, 5                      ; number of blocks
+    xor     r10d, r10d                  ; block index
+.dequant_block:
+    cmp     r10, rbx
+    jae     .dequant_done
+    cmp     dword [rel scalar_q8_fp16], 0
+    je      .dequant_scale_f32
+    movzx   edi, word [r15 + r10*2]
+    call    fp16_to_f32_safe
+    movaps  xmm3, xmm0
+    jmp     .dequant_scale_ready
+.dequant_scale_f32:
+    movss   xmm3, [r15 + r10*4]
+.dequant_scale_ready:
+    mov     rax, r10
+    shl     rax, 5                      ; block offset
+    lea     r8, [r12 + rax]
+    lea     r9, [r13 + rax*4]
+    xor     ecx, ecx
+.dequant_value:
+    cmp     ecx, 32
+    jae     .dequant_next
+    movsx   edx, byte [r8 + rcx]
+    cvtsi2ss xmm1, edx
+    mulss   xmm1, xmm3
+    movss   [r9 + rcx*4], xmm1
+    inc     ecx
+    jmp     .dequant_value
+.dequant_next:
+    inc     r10
+    jmp     .dequant_block
+.dequant_done:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
+; matmul_q8_0_range_scalar_safe(W, x, out, K, row0, row1).
+; Accumulates Q8 weights against FP32 activations for the scalar fallback.
+matmul_q8_0_range_scalar_safe:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 48                     ; row ptr, block, count, stride, row end
+    mov     r12, rdi                    ; W
+    mov     r13, rsi                    ; x
+    mov     r14, rdx                    ; output
+    mov     r15, rcx                    ; K
+    mov     rbx, r8                     ; row index
+    mov     [rsp + 32], r9              ; row end
+    mov     rax, r15
+    shr     rax, 5
+    mov     [rsp + 16], rax             ; block count
+    mov     rax, r15                    ; row stride begins with K bytes
+    cmp     dword [rel scalar_q8_fp16], 0
+    je      .matmul_stride_f32
+    mov     rdx, r15
+    shr     rdx, 4
+    add     rax, rdx
+    jmp     .matmul_stride_ready
+.matmul_stride_f32:
+    mov     rdx, r15
+    shr     rdx, 3
+    add     rax, rdx
+.matmul_stride_ready:
+    mov     [rsp + 24], rax
+.matmul_row:
+    cmp     rbx, [rsp + 32]
+    jae     .matmul_done
+    mov     rax, rbx
+    imul    rax, [rsp + 24]
+    lea     rax, [r12 + rax]
+    mov     [rsp], rax                 ; row pointer
+    mov     qword [rsp + 8], 0         ; block index
+    xorps   xmm5, xmm5                 ; row accumulator
+.matmul_block:
+    mov     rax, [rsp + 8]
+    cmp     rax, [rsp + 16]
+    jae     .matmul_store
+    cmp     dword [rel scalar_q8_fp16], 0
+    je      .matmul_scale_f32
+    mov     rdi, [rsp]
+    add     rdi, r15
+    mov     rax, [rsp + 8]
+    movzx   edi, word [rdi + rax*2]
+    call    fp16_to_f32_safe
+    movaps  xmm3, xmm0
+    jmp     .matmul_scale_ready
+.matmul_scale_f32:
+    mov     rdi, [rsp]
+    add     rdi, r15
+    mov     rax, [rsp + 8]
+    movss   xmm3, [rdi + rax*4]
+.matmul_scale_ready:
+    mov     rax, [rsp + 8]
+    shl     rax, 5
+    mov     rdi, [rsp]
+    add     rdi, rax                    ; quantized-weight block
+    mov     rdx, [rsp + 8]
+    shl     rdx, 7
+    lea     rsi, [r13 + rdx]            ; activation block
+    xor     ecx, ecx
+    xorps   xmm4, xmm4
+.matmul_dot:
+    cmp     ecx, 32
+    jae     .matmul_dot_done
+    movsx   eax, byte [rdi + rcx]
+    cvtsi2ss xmm0, eax
+    mulss   xmm0, [rsi + rcx*4]
+    addss   xmm4, xmm0
+    inc     ecx
+    jmp     .matmul_dot
+.matmul_dot_done:
+    mulss   xmm4, xmm3
+    addss   xmm5, xmm4
+    inc     qword [rsp + 8]
+    jmp     .matmul_block
+.matmul_store:
+    movss   [r14 + rbx*4], xmm5
+    inc     rbx
+    jmp     .matmul_row
+.matmul_done:
+    add     rsp, 48
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
 section .rodata
 align 4
 expf_lo: dd -87.33654
 expf_hi: dd 88.37626
 scalar_one: dd 1.0
 scalar_zero: dd 0.0
+scalar_inv_2p24: dd 5.960464477539063e-8
+scalar_tiny: dd 1.0e-5
 
 section .data
 align 8
 rope_mscale_safe: dq 1.0
+scalar_q8_fp16: dd 0
 
 section .rodata
-align 8
+align 16
 safe_sign_mask: dq 0x8000000000000000
 safe_one: dq 1.0
 safe_yarn_2pi32: dq 201.06192982974676

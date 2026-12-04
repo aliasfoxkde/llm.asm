@@ -52,6 +52,8 @@ CPU_GATE_TEST := $(BUILD)/test_cpu_gate
 CPU_REJECT_TEST := $(BUILD)/test_cpu_reject
 Q4_KERNEL_TEST := $(BUILD)/test_q4_0
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
+SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
+SAFE_Q8_TEST := $(BUILD)/test_safe_q8
 
 P1_SHARED_OBJS := \
 	$(BUILD)/cpu_features.o \
@@ -106,7 +108,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-math test-safe-q8 docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -195,10 +197,22 @@ $(BUILD)/test_safe_math_shim.o: 01-qwen3-inference/test_safe_math_shim.asm | $(B
 $(SAFE_MATH_TEST): 01-qwen3-inference/test_safe_math.c $(BUILD)/math_scalar.o $(BUILD)/test_safe_math_shim.o
 	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -lm -o $@
 
-test-safe-math: $(SAFE_MATH_TEST)
+$(SAFE_SAMPLER_COMPARE): 01-qwen3-inference/test_safe_sampler_compare.c $(BUILD)/math_scalar.o $(BUILD)/math.o
+	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -lm -o $@
+
+test-safe-math: $(SAFE_MATH_TEST) $(SAFE_SAMPLER_COMPARE)
 	python3 scripts/audit_isa.py --no-avx $(BUILD)/math_scalar.o
 	python3 scripts/audit_isa.py --no-avx $(SAFE_MATH_TEST)
 	$(SAFE_MATH_TEST)
+	$(SAFE_SAMPLER_COMPARE)
+
+$(SAFE_Q8_TEST): 01-qwen3-inference/test_safe_q8.c $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -lm -o $@
+
+test-safe-q8: $(SAFE_Q8_TEST)
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/math_scalar.o
+	python3 scripts/audit_isa.py --no-avx $(SAFE_Q8_TEST)
+	$(SAFE_Q8_TEST)
 
 docs-check:
 	python3 scripts/check_docs.py

@@ -11,6 +11,7 @@ extern void rmsnorm_scalar_safe(float *out, const float *x, const float *w,
 extern void softmax_scalar_safe(float *x, uint64_t n);
 extern void silu_mul_scalar_safe(float *gate, const float *up, uint64_t n);
 extern void vec_add_scalar_safe(float *dst, const float *src, uint64_t n);
+extern uint64_t argmax_f32_scalar_safe(const float *x, uint64_t n);
 struct DoublePair { double sin_value, cos_value; };
 extern struct DoublePair fast_sincos_f64_safe(double angle);
 extern void test_fast_sincosf(float angle, float *sin_out, float *cos_out);
@@ -138,6 +139,11 @@ static int test_vector_primitives(void) {
             fprintf(stderr, "scalar vector-add mismatch at %u\n", i);
             return 1;
         }
+    }
+    const float tied[] = {-2.0f, 4.0f, 9.0f, 9.0f, 0.0f};
+    if (argmax_f32_scalar_safe(tied, 5) != 2) {
+        fputs("scalar argmax did not preserve first-index ties\n", stderr);
+        return 1;
     }
     return 0;
 }
