@@ -1,0 +1,19 @@
+source_commit=ca4d36452746ece93020df7256be7eedf002584a
+build_command=make BUILD=build/p0-20261204 inference
+mkdir -p build/p0-20261204
+rm -f build/p0-20261204/.fast_q8_* && touch build/p0-20261204/.fast_q8_1
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/syscalls.asm -o build/p0-20261204/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/math.asm -o build/p0-20261204/math.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/matmul.asm -o build/p0-20261204/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/threads.asm -o build/p0-20261204/threads.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/tokenizer.asm -o build/p0-20261204/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/transformer.asm -o build/p0-20261204/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/main.asm -o build/p0-20261204/main.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/serve.asm -o build/p0-20261204/serve.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/p0-20261204/syscalls.o build/p0-20261204/math.o build/p0-20261204/matmul.o build/p0-20261204/threads.o build/p0-20261204/tokenizer.o build/p0-20261204/transformer.o build/p0-20261204/main.o build/p0-20261204/serve.o -o build/p0-20261204/asm-llm
+sha256=d1481dad6cb33e397c438d8d5ccdbf6b079b63a66ae852a9c86f9cd52bb09207  build/p0-20261204/asm-llm
+file=build/p0-20261204/asm-llm: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped
+compiler_flags=28:LDFLAGS := --gc-sections -s -z noexecstack -z noseparate-code
+32:FAST_Q8 ?= 1
+40:FAST_Q8_STAMP := $(BUILD)/.fast_q8_$(FAST_Q8)
+44:AFLAGS     := -f elf64 -DFAST_Q8=$(FAST_Q8) -I$(SHARED_DIR)/

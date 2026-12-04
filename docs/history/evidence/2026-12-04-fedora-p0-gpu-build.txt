@@ -1,0 +1,16 @@
+source_commit=ca4d36452746ece93020df7256be7eedf002584a
+build_command=make BUILD=build/p0-20261204-gpu CUDA_LIBDIR=/lib64 gpu
+mkdir -p build/p0-20261204-gpu/gpu
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU shared/syscalls.asm -o build/p0-20261204-gpu/gpu/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU shared/math.asm -o build/p0-20261204-gpu/gpu/math.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU shared/matmul.asm -o build/p0-20261204-gpu/gpu/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU shared/threads.asm -o build/p0-20261204-gpu/gpu/threads.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU shared/tokenizer.asm -o build/p0-20261204-gpu/gpu/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU shared/transformer.asm -o build/p0-20261204-gpu/gpu/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU shared/gpu.asm -o build/p0-20261204-gpu/gpu/gpu.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU 01-qwen3-inference/main.asm -o build/p0-20261204-gpu/gpu/main.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ -DGPU 01-qwen3-inference/serve.asm -o build/p0-20261204-gpu/gpu/serve.o
+ld build/p0-20261204-gpu/gpu/syscalls.o build/p0-20261204-gpu/gpu/math.o build/p0-20261204-gpu/gpu/matmul.o build/p0-20261204-gpu/gpu/threads.o build/p0-20261204-gpu/gpu/tokenizer.o build/p0-20261204-gpu/gpu/transformer.o build/p0-20261204-gpu/gpu/gpu.o build/p0-20261204-gpu/gpu/main.o build/p0-20261204-gpu/gpu/serve.o --gc-sections -s -z noexecstack -dynamic-linker /lib64/ld-linux-x86-64.so.2 -L/lib64 -l:libcuda.so.1 -o build/p0-20261204-gpu/asm-llm-gpu
+-rwxr-xr-x. 1 mkinney mkinney 1185032 Dec  4 02:04 build/p0-20261204-gpu/asm-llm-gpu
+sha256=b76a766264b3b5824c048a39eae05e311023eb770e246f1aba09d7f8755e34c6  build/p0-20261204-gpu/asm-llm-gpu
+file=build/p0-20261204-gpu/asm-llm-gpu: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, stripped

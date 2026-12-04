@@ -45,4 +45,4 @@ Record task ID, date, commit/PR, scope, commands/tests, hardware/software, resul
 
 ## Current priority
 
-Start P0.1 — Confirm repository state — and perform DOC.6–DOC.7 in the intended coding-agent client when available. Do not begin speculative kernel or scheduler work before source lineage, hardware, physical safety, model/adapter and test baselines are recorded.
+Continue P0.11 — resolve the missing `.asmbin` fixtures for regression/server baselines. DOC.6–DOC.9 are complete on Codex CLI 0.149.0 and both target hosts; DOC.10–DOC.12 remain. Do not begin speculative kernel or scheduler work before source lineage, hardware, physical safety, model/adapter and test baseline gates are resolved or explicitly blocked.

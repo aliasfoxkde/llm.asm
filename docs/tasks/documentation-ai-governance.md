@@ -1,6 +1,6 @@
 # DOC — Documentation and AI-agent governance
 
-**Track status:** doing (documentation structure authored; runtime/client integration not yet validated).  
+**Track status:** doing (client, skills and host tool discovery validated; automated docs checks and post-P0 audit remain).
 **Purpose:** verify the documentation, skill and tool infrastructure is actually consumed by the selected coding-agent clients and target machines.  
 **Relationship:** this is a cross-cutting maintenance track; it does not replace P0–P5 implementation tasks.
 
@@ -9,21 +9,21 @@
 - [x] **DOC.1 — Establish documentation ownership and navigation.** Added root README navigation, docs index, FEATURES, TASKS and per-folder indexes.  
   **Evidence:** branch files in README.md and docs/.
 - [x] **DOC.2 — Add canonical long-form agent instructions.** Added root AGENTS.md bootstrap and docs/instructions/AGENT.md.  
-  **Evidence:** both instruction files; runtime compatibility remains DOC.6.
+  **Evidence:** both instruction files; Codex CLI discovery behavior is recorded in DOC.6.
 - [x] **DOC.3 — Add AI work/evidence record policy.** Added docs/instructions/AI-WORKFLOW.md and docs/history/work-log-template.md.  
   **Evidence:** workflow and history template.
 - [x] **DOC.4 — Add initial reusable skills.** Added four SKILL.md procedures and a registry.  
-  **Evidence:** .agents/skills/* and docs/skills/registry.md. The skills have not yet been validated in a target agent client.
+  **Evidence:** .agents/skills/*, docs/skills/registry.md and the DOC.7 client validation below.
 - [x] **DOC.5 — Add tool discovery/inventory policy.** Added docs/tools/inventory.md as a candidate catalogue.  
-  **Evidence:** inventory file; actual tool availability on target hosts remains unverified.
-- [ ] **DOC.6 — Validate agent-client instruction discovery.** In each intended coding-agent client, verify root AGENTS.md is automatically or explicitly loaded; document actual support and any adapter path.  
-  **Acceptance:** verified client/version and a minimal readback check, not an assumption.
-- [ ] **DOC.7 — Validate repository skill discovery.** Confirm each intended client can discover/read .agents/skills/*/SKILL.md; test one skill invocation and record the actual client behavior.  
-  **Acceptance:** exact client/version, skill path, invocation result and limitations recorded; registry status updated.
-- [ ] **DOC.8 — Inventory tools on Fedora.** Run the hardware-inventory procedure; record actual command/library versions, availability and permissions.  
-  **Acceptance:** dated host tool manifest; candidate entries updated from unknown to observed states.
-- [ ] **DOC.9 — Inventory tools on T5500.** Discover available compilers, assembly/link tools, drivers, monitoring and benchmark capabilities without stress-testing unverified hardware.  
-  **Acceptance:** dated host tool manifest and missing/incompatible capabilities.
+  **Evidence:** inventory file and DOC.8–DOC.9 runtime observations below.
+- [x] **DOC.6 — Validate agent-client instruction discovery.** Codex CLI `0.149.0` was checked with `codex debug prompt-input`; repository skill paths appeared in the client skill list. Root `AGENTS.md` was not shown as automatically injected by that diagnostic, so it was explicitly read from disk in this run as requested. No claim of automatic root instruction loading is made.
+  **Evidence:** [P0 work record](../history/2026-12-04-p0-source-hardware-model-baseline.md#client-and-skill-validation).
+- [x] **DOC.7 — Validate repository skill discovery.** Codex surfaced all four repository skills. `hardware-inventory` was read and applied to both target systems; `task-execution` and `docs-maintenance` were also read and used. Exact client/version and limits are recorded; the registry is updated.
+  **Evidence:** [skill registry](../skills/registry.md), [P0 work record](../history/2026-12-04-p0-source-hardware-model-baseline.md#client-and-skill-validation).
+- [x] **DOC.8 — Inventory tools on Fedora.** Hardware-inventory workflow recorded installed versions, missing commands, permissions and GPU telemetry limitations.
+  **Evidence:** [Fedora tool/hardware manifest](../history/evidence/2026-12-04-fedora-manifest.json), [raw discovery](../history/evidence/2026-12-04-fedora-p0-discovery.txt).
+- [x] **DOC.9 — Inventory tools on T5500.** Compiler/build tools, missing NASM, driver/NVML mismatch, CUDA Driver API, GGUF reader and model parsing capability were checked without GPU load.
+  **Evidence:** [T5500 manifest](../history/evidence/2026-12-04-t5500-manifest.json), [raw discovery](../history/evidence/2026-12-04-t5500-p0-discovery.txt), [parser check](../history/evidence/2026-12-04-t5500-llama-cpu-parser-check.txt).
 - [ ] **DOC.10 — Add automated documentation validation.** Implement a lightweight checker for relative links, required folder README files, task ID uniqueness and task index coverage. Integrate into a docs-only CI path that does not trigger expensive GPU/model workflows.  
   **Acceptance:** fixtures for valid/broken links and duplicate IDs; CI run is demonstrably lightweight.
 - [ ] **DOC.11 — Exercise AI work ledger.** Use the work-log template for the first substantive implementation agent run and verify that tools, skills, tests, artifacts and commit IDs are reported accurately.  

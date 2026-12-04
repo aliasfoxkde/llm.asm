@@ -1,0 +1,12 @@
+source_commit=520a531b57537cefbc41c352c49edc10a0329147
+fixture=Qwen/Qwen3-8B tokenizer.json @ b968826d9c46dd6066d109eabc6255188de91218
+command=python3 scripts/test_arch.py --tokenizer /tmp/llm-asm-p0-20261204/qwen3-tokenizer.json --bins asm-llm
+tied_qk               (tied=True, qk_norm=True) | asm-llm: cos=0.999894 top1=ok
+untied_qk             (tied=False, qk_norm=True) | asm-llm: cos=0.999882 top1=ok
+tied_noqk             (tied=True, qk_norm=False) | asm-llm: cos=0.999855 top1=ok
+untied_noqk           (tied=False, qk_norm=False) | asm-llm: cos=0.999868 top1=ok
+ternary_untied_noqk   (tied=False, qk_norm=False) | asm-llm: cos=0.999911 top1=ok
+ternary_q8head        (tied=False, qk_norm=True) | asm-llm: cos=0.999912 top1=ok
+yarn_tied_qk          (tied=True, qk_norm=True) | asm-llm: cos=0.999874 top1=ok
+PASS
+exit=0

@@ -1,0 +1,44 @@
+{
+  "host": "t5500",
+  "observed_at": "2026-12-04",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "6.8.0-151-generic",
+  "architecture": "x86_64",
+  "cpu": {
+    "model": "Intel Xeon X5675",
+    "family": 6,
+    "model_id": 44,
+    "stepping": 2,
+    "sockets": 1,
+    "cores": 6,
+    "threads": 12,
+    "allowed_cpus": "0-11",
+    "numa_nodes": 1,
+    "isa": ["SSE4.2"],
+    "avx": false
+  },
+  "memory": {
+    "os_reported_bytes": 101246812160,
+    "numactl_node0_mib": 96556,
+    "dimm_inventory": "blocked: dmidecode access denied; physical DIMM sizes not independently observed"
+  },
+  "storage": {"root": "951.9G LVM/ext4, 122G free", "data": "14.6T XFS"},
+  "toolchain": {
+    "gcc": "13.3.0",
+    "binutils_ld": "2.42",
+    "make": "4.3",
+    "python": "3.12.3",
+    "numactl": "2.0.18",
+    "nasm": "missing",
+    "gguf_python": "0.19.0",
+    "nvidia_smi": "incompatible: NVML 580.196.07 vs loaded module 580.178.04"
+  },
+  "gpus": [
+    {"pci_bdf": "0000:03:00.0", "pci_id": "10de:1db1", "name": "Tesla V100-SXM2-16GB", "compute_capability": "7.0", "pcie_link_current": "Gen2 x16", "pcie_link_max": "Gen3 x16"},
+    {"pci_bdf": "0000:04:00.0", "pci_id": "10de:1db1", "name": "Tesla V100-SXM2-16GB", "compute_capability": "7.0", "pcie_link_current": "Gen2 x16", "pcie_link_max": "Gen3 x16"}
+  ],
+  "cuda_driver_api": "cuInit=0; two devices; peer capability true both directions",
+  "gpu_topology_gaps": ["BAR1 unavailable through broken NVML", "NVLink status unknown", "per-GPU UUID query unavailable"],
+  "safety_gate": "blocked: SXM2 module and 300W platform requirement are incompatible/unverified against T5500 slot, cooling, PSU, cabling and chassis; no GPU stress permitted",
+  "evidence": ["2026-12-04-t5500-p0-discovery.txt", "2026-12-04-t5500-p0-gpu-query.txt", "2026-12-04-t5500-inkling-files.txt"]
+}

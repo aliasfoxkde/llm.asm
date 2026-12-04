@@ -1,0 +1,68 @@
+{
+  "observation_date": "2026-12-04",
+  "base_model": {
+    "repository": "thinkingmachines/Inkling-2-Mini",
+    "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+    "license": "Apache-2.0",
+    "architecture": "Inkling2LoopForConditionalGeneration / inkling2_loop",
+    "config": {
+      "layers": 24,
+      "loop_start_layer": 6,
+      "loop_end_layer": 18,
+      "loop_passes": 3,
+      "hidden_size": 2304,
+      "intermediate_size": 1152,
+      "attention_heads": 24,
+      "kv_heads": 8,
+      "head_dimension": 128,
+      "attention_pattern": "five local layers followed by one full attention layer, repeated four times",
+      "local_attention_window": 1024,
+      "experts": 128,
+      "experts_per_token": 8,
+      "routing": "sigmoid top-8; routing scale 8",
+      "shared_experts": 0,
+      "loop_state_contract": "layers 0-5 run once; each of three passes over shared layers 6-17 restarts from the state entering layer 6 and consumes previous-pass messages; layers 18-23 run once after the loop; each pass has distinct KV and convolution-state cache",
+      "output_logit_soft_cap": 30,
+      "vocab_size": 201024,
+      "unpadded_vocab_size": 200058,
+      "max_context": 1048576,
+      "multimodal_vision_layers": 23
+    },
+    "tokenizer": {"repository": "thinkingmachines/Inkling-2-Mini", "repository_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9", "file": "tokenizer.json", "bytes": 26178678, "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"},
+    "chat_template": {"repository": "thinkingmachines/Inkling-2-Mini", "repository_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9", "file": "chat_template.jinja", "bytes": 6868, "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc5"},
+    "local_asset_status": "base checkpoint and tokenizer/template are not installed on Fedora; a different Qwen3 tokenizer was downloaded only as a deterministic test fixture"
+  },
+  "pi_adapter": {
+    "repository": "harness-hub/Inkling-2-Mini-pi-adapted",
+    "revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c",
+    "license": "Apache-2.0",
+    "base_model": "thinkingmachines/Inkling-2-Mini",
+    "adapter_config": {"method": "LoRA", "rank": 32, "alpha": 64, "scaling": 2.0, "bias": "none", "target_module_families": ["q", "k", "v", "o"], "task_type": "CAUSAL_LM", "dora": false},
+    "vllm_tensor_inventory": "2026-12-04-inkling-pi-vllm-adapter-tensors.json",
+    "vllm_tensor_count": 192,
+    "vllm_weight_file": {"path": "vllm/adapter_model.safetensors", "bytes": 53504520, "sha256": "5bc115a58d2129fa91fa7a89856191cd0dabc1066ef07ebfedf8f496a392b4d1"},
+    "source_weight_file": {"path": "adapter_model.safetensors", "bytes": 53507400, "sha256": "fbe6a110c14435d6ccaede0f9d3e0ecb8040f5c16029a6d5e38bbd77858b0b12"},
+    "loadability": "metadata/config compatibility is source-verified; local runtime loading not tested because neither base checkpoint nor adapter is present"
+  },
+  "gguf_candidates": [
+    {"repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", "revision": "f0da1097633dd7c2f5733e4077cff861be122245", "file": "Inkling-2-Mini-GSQ-RCO-IQ2_S.gguf", "bytes": 8975863424, "sha256": "3a94bfe6e8f2741a438c0356fdc6a96ced55d453c3215e7b10a7bedcc470bd26"},
+    {"repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", "revision": "f0da1097633dd7c2f5733e4077cff861be122245", "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf", "bytes": 11425259648, "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"},
+    {"repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", "revision": "f0da1097633dd7c2f5733e4077cff861be122245", "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf", "bytes": 10608205952, "sha256": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea"},
+    {"repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF", "revision": "f0da1097633dd7c2f5733e4077cff861be122245", "file": "Inkling-2-Mini-GSQ-RCO-Q2_K_XL.gguf", "bytes": 9792516224, "sha256": "df264db473adf61660f1968726646a73599e295e882d6a120f675363bd8179e0"}
+  ],
+  "locally_observed_gguf": {
+    "host": "t5500",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XS.gguf",
+    "bytes": 11644899392,
+    "sha256": "009d1173f575b06d6d30d73c25c2021cc1388fef9500fb3f0bc690b1e2902986",
+    "source_revision": "unknown; IQ3_XS is not listed in the pinned ISTA repository revision",
+    "tensor_inventory": "2026-12-04-t5500-inkling-iq3xs-tensors.json"
+  },
+  "pi_gguf": {
+    "repository": "harness-hub/Inkling-2-Mini-pi-adapted-GGUF",
+    "revision": "610e917bb610be98cbfd0873ad1f28c56775cea5",
+    "lora_file": {"name": "Inkling-2-Mini-pi-adapted-lora-F16.gguf", "bytes": 26752000, "sha256": "cb4e8974357f1014b161a57533e6aca626fcc55a0f4300ef61c08d671bbb78dc"},
+    "merged_q8_file": {"name": "Inkling-2-Mini-pi-adapted-Q8_0.gguf", "bytes": 27820099264, "sha256": "1a51644605e6c930123e96c114765f73d6a7c41fc0772e05e8b5a58f5635a430"},
+    "local_status": "neither file is installed on Fedora or T5500"
+  }
+}

@@ -4,6 +4,15 @@
 **Working branch:** planning/inkling-cpu-quant-hybrid-autotune  
 **Purpose:** compact resume context. See linked source documents for detail.
 
+## 2026-12-04 P0 inventory update
+
+- The active target branch is `planning/inkling-cpu-quant-hybrid-autotune`, based on PTX ancestry. See [P0 lineage and evidence](../history/2026-12-04-p0-source-hardware-model-baseline.md).
+- Fedora i5-13600K supports the existing AVX2/FMA CPU path; RTX 5060 Ti builds but its runtime test is blocked while the GPU is busy and no project GPU lock is present.
+- T5500 Xeon X5675 has SSE4.2 and no AVX, NASM is absent, and the two V100 devices identify as SXM2. Physical safety, NVML, and GGUF cross-reader gates remain unresolved.
+- Exact Inkling model and Pi adapter metadata are pinned; local T5500 IQ3_XS GGUF publisher revision is unknown. No trained lookup table tensors were identified in its inventory.
+- Codex CLI 0.149.0 exposed local skills in prompt input; root AGENTS.md was explicitly read because automatic injection was not shown by that check.
+- Immediate next work is P0.11 fixture resolution. Do not begin kernel rewrites, Volta stress tests or hybrid scheduling until the corresponding gates pass.
+
 ## Repository
 
 - Working repository: [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm).
@@ -38,13 +47,13 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 - Root README is the concise entrypoint; [docs map](../README.md) is the full documentation map.
 - [Task index](../TASKS.md), [feature matrix](../FEATURES.md), [agent instructions](../instructions/AGENT.md), [handoff template](../instructions/handoff-template.md) and [AI workflow](../instructions/AI-WORKFLOW.md) are canonical.
-- Four repository skills are authored under [.agents/skills](../../.agents/skills/README.md); client discovery/invocation remains unverified (DOC.6–DOC.7).
-- Tool candidates are in [tools inventory](../tools/inventory.md); actual availability/versions on target hosts remain unverified (DOC.8–DOC.9).
-- DOC.1–DOC.5 done; DOC.6–DOC.12 pending; P0–P5 implementation checklists todo; P6 future/stretch and all tasks todo.
+- Four repository skills are authored under [.agents/skills](../../.agents/skills/README.md); Codex CLI 0.149.0 exposed them and three applicable skills were read and used. Root `AGENTS.md` was explicitly read because auto-injection was not shown in the client diagnostic; see DOC.6–DOC.7 and the [P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md).
+- Actual target tool availability is recorded in the [tools inventory](../tools/inventory.md) and P0 host manifests (DOC.8–DOC.9).
+- DOC.1–DOC.9 are done; DOC.10–DOC.12 remain. P0 is doing with the hardware safety, model load, tensor cross-reader and some test baselines blocked. P1–P5 remain gated; P6 is future/stretch.
 
 ## Immediate next actions
 
-1. P0.1 — Confirm repository state; proceed through [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
-2. In parallel, complete DOC.6–DOC.7 by checking root instructions and skill discovery in the intended agent client.
+1. P0.11 — Obtain compatible `.asmbin` fixtures and rerun regression/server tests; see [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
+2. Resolve the T5500 physical V100 integration and NVML blockers before any GPU runtime test there.
 3. Do not begin quantization, Volta ports or hybrid scheduling before P0 inventory and baseline gates.
 4. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.

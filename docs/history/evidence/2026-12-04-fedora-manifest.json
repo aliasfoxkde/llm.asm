@@ -1,0 +1,60 @@
+{
+  "host": "fedora",
+  "observed_at": "2026-12-04",
+  "os": "Fedora Linux 44 Workstation",
+  "kernel": "7.2.9-200.fc44.x86_64",
+  "architecture": "x86_64",
+  "cpu": {
+    "model": "Intel Core i5-13600K",
+    "family": 6,
+    "model_id": 183,
+    "stepping": 1,
+    "sockets": 1,
+    "cores": 14,
+    "threads": 20,
+    "topology": "6 P cores with SMT (CPUs 0-11), 8 E cores without SMT (CPUs 12-19)",
+    "numa_nodes": 1,
+    "allowed_cpus": "0-19",
+    "runtime_isa": ["SSE4.2", "AVX", "FMA", "BMI1", "AVX2", "AVX-VNNI", "BMI2"]
+  },
+  "memory_bytes": 33384955904,
+  "toolchain": {
+    "gcc": "16.2.1",
+    "nasm": "3.02",
+    "binutils_ld": "2.46.1",
+    "make": "4.4.1",
+    "python": "3.14.8",
+    "numpy": "2.4.6",
+    "tokenizers": "0.23.2",
+    "numactl": "missing",
+    "dmidecode": "present, DMI access denied to unprivileged user"
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "pci_id": "10de:2d04",
+    "subsystem_id": "196e:1440",
+    "compute_capability": "12.0",
+    "vram_mib": 16311,
+    "driver": "615.71.09",
+    "cuda_driver_api": "cuInit=0; API 13040",
+    "pcie_link_current": "Gen4 x8 (16.0 GT/s x8)",
+    "pcie_link_max_sysfs": "Gen5 x16 (32.0 GT/s x16)",
+    "pcie_link_max_nvidia_smi": "Gen4 x16",
+    "bar1_mib": {"total": 16384, "used": 38, "free": 16346},
+    "observed_utilization_percent": 100,
+    "observed_temperature_c_samples": [57, 63],
+    "observed_power_w_sample": 66.39,
+    "power_limit_w": 180,
+    "later_clock_sample_mhz": {"graphics": 2857, "memory": 13801},
+    "later_temperature_c": 57,
+    "later_memory_used_mib": 15269,
+    "observed_memory_used_mib": 15011,
+    "runtime_test": "not run; GPU busy and project GPU lock absent"
+  },
+  "evidence": [
+    "2026-12-04-fedora-p0-discovery.txt",
+    "2026-12-04-fedora-p0-pcie-memory.txt",
+    "2026-12-04-fedora-p0-cpu-build.txt",
+    "2026-12-04-fedora-p0-gpu-build.txt"
+  ]
+}

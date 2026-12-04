@@ -1,48 +1,48 @@
 # P0 — Source, hardware, model and baseline inventory
 
-**Phase status:** todo  
+**Phase status:** doing (baseline report published; safety, GPU-runtime and independent-parser gates remain blocked)
 **Purpose:** establish what code, hardware, model artifacts and test baselines actually exist before implementation begins.  
 **Depends on:** none.  
 **Primary output:** a reproducible P0 inventory report under `docs/history/` or a dated `docs/knowledge/` record, linked below.
 
 ## Checklist
 
-- [ ] **P0.1 — Confirm repository state.** Record `git status`, current branch, HEAD SHA, origin URL, tracked/untracked work and local modifications. Do not reset or clean unknown work.  
-  **Evidence:** initial repository snapshot in the P0 report.
-- [ ] **P0.2 — Pin source remotes.** Keep origin on `aliasfoxkde/llm.asm`; add/fix `upstream` = `alesha-pro/llm.asm` and `ptx` = `ryasrk/llm.asm`; fetch tags and record HEAD SHAs without merging.  
-  **Evidence:** `git remote -v`, remote HEAD SHAs, tags and branch list.
-- [ ] **P0.3 — Map source ancestry and divergence.** Compare current fork with pinned upstream and PTX source; classify files/components as upstream-derived, PTX-specific, locally modified or conflicting.  
-  **Evidence:** source lineage table with commit links and proposed selective-port list.
-- [ ] **P0.4 — Capture Fedora CPU inventory.** Record CPU model/stepping, P/E core topology, runtime ISA flags, online/allowed CPUs, NUMA, kernel, compiler, NASM/binutils and memory.  
-  **Evidence:** machine-readable hardware manifest and raw discovery output.
-- [ ] **P0.5 — Capture Fedora GPU/platform inventory.** Record RTX PCI IDs, CC, VRAM, driver, PCIe link, BAR1, clocks/thermals, power limit and CUDA Driver API availability.  
-  **Evidence:** machine-readable GPU/platform manifest.
-- [ ] **P0.6 — Capture T5500 CPU/RAM/OS inventory.** Record X5675 stepping/ISA, socket/core topology, BIOS/OS RAM and DIMMs, NUMA, storage, kernel and toolchain.  
-  **Evidence:** hardware manifest; explicitly reconcile the reported 96GB with observed values.
-- [ ] **P0.7 — Validate T5500 physical GPU safety.** Identify exact V100 SKU/form factor, board power, slot/link width, auxiliary power, PSU, cables, cooling, airflow and chassis fit. Do not stress the cards until this passes.  
-  **Evidence:** photographs/part identifiers or vendor documentation where available, measured inventory, pass/block decision and user-facing blocker where unresolved.
-- [ ] **P0.8 — Capture T5500 GPU topology without load testing.** Record both GPU IDs, PCIe negotiated speed/width, BAR1, driver visibility, CC, peer capability and NVLink status.  
-  **Evidence:** per-device manifest and topology output; do not infer P2P/NVLink from V100 branding.
-- [ ] **P0.9 — Build current CPU baseline on Fedora.** Build the unchanged CPU target and record compiler/build flags and binary hash.  
-  **Evidence:** clean build log and artifact hash.
-- [ ] **P0.10 — Build and smoke-test current RTX path.** Run existing supported build/tests on the 5060 Ti under the project's GPU lock and thermal rules.  
-  **Evidence:** test summary, model identity, driver, command and benchmark baseline.
-- [ ] **P0.11 — Establish existing regression baseline.** Run current PTX, architecture, regression and server tests before edits; record failures without silently fixing unrelated issues.  
-  **Evidence:** dated test report with raw logs and known failures.
-- [ ] **P0.12 — Pin model artifacts.** Select exact Inkling model, Pi adapter, tokenizer/template and candidate GGUFs; record repository revisions, release IDs, file hashes and licenses.  
-  **Evidence:** immutable model manifest; do not commit model weights.
-- [ ] **P0.13 — Inventory model tensors.** Extract tensor names, shapes, dimensions, offsets, byte sizes, alignments and GGUF type IDs; cross-check with an independent reader.  
-  **Evidence:** machine-readable tensor inventory and mismatch report.
-- [ ] **P0.14 — Verify architecture and routing.** Confirm parameter counts, expert counts/top-k, shared experts, routing semantics, recurrent/loop passes, activation/state contracts and context limits from exact config/source.  
-  **Evidence:** model architecture note with citations to exact metadata/source revisions.
-- [ ] **P0.15 — Inventory Pi adapter.** Record tensor names/shapes, target modules, rank/scaling, precision requirements and compatibility with the base model.  
-  **Evidence:** adapter manifest and loadability conclusion.
-- [ ] **P0.16 — Inventory n-gram/PLE/Engram assets.** Determine whether the selected checkpoint has trained lookup tables, runtime prompt-lookup only, or both; record shape, dtype, row count, hash/index function, access distribution and file size.  
-  **Evidence:** table inventory or explicit not-present finding; distinguish from DFlash2 state.
-- [ ] **P0.17 — Verify normal Linux execution separately.** Document the standard Linux user-process build/run flow; verify that bare-metal boot is not a prerequisite for CPU/GPU development.  
-  **Evidence:** reproducible commands and platform dependencies.
-- [ ] **P0.18 — Publish P0 decision report.** Summarize confirmed facts, assumptions, unsupported paths, physical blockers, test baselines and implementation sequence. Link all evidence from the task index and history.  
-  **Acceptance:** all preceding items are done or explicitly blocked with reason and unblock condition; no unknown is silently represented as supported.
+- [x] **P0.1 — Confirm repository state.** Captured initial clean `main` state, requested branch, fast-forwarded remote advancement and resulting tracked/untracked state without cleaning unknown work.
+  **Evidence:** [repository snapshot](../history/evidence/2026-12-04-p0-repository-state.txt), [P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md).
+- [x] **P0.2 — Pin source remotes.** Corrected remote mapping, fetched tags and recorded exact heads; no source merge was made.
+  **Evidence:** [repository snapshot](../history/evidence/2026-12-04-p0-repository-state.txt).
+- [x] **P0.3 — Map source ancestry and divergence.** Recorded merge base, file delta, overlapping paths and PTX-specific components.
+  **Evidence:** [P0 lineage section](../history/2026-12-04-p0-source-hardware-model-baseline.md#1-repository-lineage).
+- [x] **P0.4 — Capture Fedora CPU inventory.** Recorded CPU model/stepping, hybrid topology, runtime ISA flags, allowed CPUs, NUMA, kernel, toolchain and memory.
+  **Evidence:** [Fedora manifest](../history/evidence/2026-12-04-fedora-manifest.json), [raw discovery](../history/evidence/2026-12-04-fedora-p0-discovery.txt), [CPU topology](../history/evidence/2026-12-04-fedora-p0-cpu-topology.txt).
+- [x] **P0.5 — Capture Fedora GPU/platform inventory.** Recorded device IDs, CC, VRAM, driver, PCIe link, BAR1, observed clocks/thermals/power/utilization, CUDA Driver API, and busy-state blocker.
+  **Evidence:** [Fedora manifest](../history/evidence/2026-12-04-fedora-manifest.json), [PCIe/BAR1 output](../history/evidence/2026-12-04-fedora-p0-pcie-memory.txt).
+- [ ] **P0.6 — Capture T5500 CPU/RAM/OS inventory — blocked for DIMM detail.** CPU, OS RAM, NUMA, storage and tools are recorded. Firmware DIMM inventory is denied to the unprivileged account; exact DIMM sizes therefore remain unknown.
+  **Unblock:** provide non-invasive DIMM/BIOS inventory or authorized read-only firmware access. **Evidence:** [T5500 manifest](../history/evidence/2026-12-04-t5500-manifest.json), [raw discovery](../history/evidence/2026-12-04-t5500-p0-discovery.txt).
+- [ ] **P0.7 — Validate T5500 physical GPU safety — blocked.** Exact V100 SXM2 modules are identified, but carrier, auxiliary power, PSU, cabling, slot wiring, chassis fit and cooling are not. T5500 slot power documentation (up to 150 W) does not establish safe 300 W SXM2 integration. No stress test was run.
+  **Unblock:** establish exact physical platform integration and electrical/thermal ratings. **Evidence:** [P0 safety section](../history/2026-12-04-p0-source-hardware-model-baseline.md#3-t5500-manifest-and-safety-gate).
+- [ ] **P0.8 — Capture T5500 GPU topology — partially blocked.** Both PCI IDs, CC, negotiated/max link and CUDA peer capability are captured; broken NVML prevents BAR1, UUID and NVLink confirmation.
+  **Unblock:** repair driver/library compatibility or use a validated read-only alternative for the missing per-device fields. **Evidence:** [T5500 discovery](../history/evidence/2026-12-04-t5500-p0-discovery.txt), [NVML query](../history/evidence/2026-12-04-t5500-p0-gpu-query.txt).
+- [x] **P0.9 — Build current CPU baseline on Fedora.** Unchanged CPU target built and binary SHA recorded.
+  **Evidence:** [CPU build log](../history/evidence/2026-12-04-fedora-p0-cpu-build.txt).
+- [ ] **P0.10 — Build and smoke-test current RTX path — blocked for runtime.** GPU executable linked successfully, but at observation time the GPU was at 100% utilization and near full memory, and the project GPU lock was absent.
+  **Unblock:** retry after GPU is idle and under the repository GPU lock. **Evidence:** [GPU build](../history/evidence/2026-12-04-fedora-p0-gpu-build.txt), [busy telemetry](../history/evidence/2026-12-04-fedora-p0-pcie-memory.txt).
+- [ ] **P0.11 — Establish existing regression baseline — partial/blocked.** Math/SIMD and all seven CPU architecture variants pass. Regression/server tests lack required model fixtures. PTX tests were not launched because they execute GPU kernels and current safety/occupancy conditions fail.
+  **Unblock:** provide required `.asmbin` fixtures; run PTX tests only under the GPU gate. **Evidence:** [baseline log](../history/evidence/2026-12-04-fedora-p0-cpu-tests.txt), [math suite](../history/evidence/2026-12-04-fedora-p0-cpu-test-math.txt), [architecture run](../history/evidence/2026-12-04-fedora-p0-cpu-arch-test-retry.txt).
+- [x] **P0.12 — Pin model artifacts.** Exact source model, adapter, tokenizer/template and quantized candidates are pinned by immutable revisions/hashes/licensing; local unknown IQ3_XS provenance is explicitly separated. No weights were committed.
+  **Evidence:** [model manifest](../history/evidence/2026-12-04-inkling-model-manifest.json).
+- [ ] **P0.13 — Inventory model tensors — blocked on independent cross-check.** A complete machine-readable inventory of the local IQ3_XS GGUF was extracted with Python `gguf` 0.19.0. Installed llama.cpp independently rejected the model architecture before tensor enumeration, so its inventory could not be cross-checked.
+  **Unblock:** obtain an independent reader supporting `inkling2_loop` and compare names, dimensions, offsets, byte counts, alignment and type IDs. **Evidence:** [tensor inventory](../history/evidence/2026-12-04-t5500-inkling-iq3xs-tensors.json), [llama.cpp parser result](../history/evidence/2026-12-04-t5500-llama-cpu-parser-check.txt).
+- [x] **P0.14 — Verify architecture and routing.** Exact config metadata records dimensions, experts/top-k, no shared experts, loop boundaries/pass count and context; primary model card confirms parameter summary. Runtime load remains unverified.
+  **Evidence:** [model manifest](../history/evidence/2026-12-04-inkling-model-manifest.json), [architecture section](../history/2026-12-04-p0-source-hardware-model-baseline.md#5-model-adapter-and-lookup-inventory).
+- [x] **P0.15 — Inventory Pi adapter.** Pinned config, target families, rank/scaling, F32 precision and all 192 tensor names/shapes recorded. Compatibility is source-metadata verified; runtime loading is explicitly untested.
+  **Evidence:** [model manifest](../history/evidence/2026-12-04-inkling-model-manifest.json), [adapter tensor inventory](../history/evidence/2026-12-04-inkling-pi-vllm-adapter-tensors.json).
+- [x] **P0.16 — Inventory n-gram/PLE/Engram assets.** No trained lookup-table tensors were found in the selected local GGUF. The current repository has no prompt-lookup runtime cache implementation; the separate DFlash/DsparK GGUF is not a trained lookup table or Pi adapter.
+  **Evidence:** [GGUF tensor inventory](../history/evidence/2026-12-04-t5500-inkling-iq3xs-tensors.json), [P0 model section](../history/2026-12-04-p0-source-hardware-model-baseline.md#5-model-adapter-and-lookup-inventory).
+- [x] **P0.17 — Verify normal Linux execution separately.** Confirmed a standard Linux user-process CLI and documented invocation; bare-metal OS is a separate Make target.
+  **Evidence:** [runtime usage output](../history/evidence/2026-12-04-fedora-p0-linux-run-flow.txt), [inference README](../../01-qwen3-inference/README.md).
+- [x] **P0.18 — Publish P0 decision report.** Facts, unsupported paths, explicit blockers, evidence and next task are summarized above.
+  **Acceptance:** all preceding items are done or explicitly blocked with reason and unblock condition; no unknown is silently represented as supported. **Met.**
 
 ## Required report structure
 

@@ -1,0 +1,2123 @@
+{
+  "header_bytes": 27136,
+  "metadata": {
+    "format": "pt"
+  },
+  "revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c",
+  "source_url": "https://huggingface.co/harness-hub/Inkling-2-Mini-pi-adapted/resolve/4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c/vllm/adapter_model.safetensors",
+  "tensor_count": 192,
+  "tensors": {
+    "base_model.model.model.llm.layers.0.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        0,
+        294912
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.0.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        294912,
+        425984
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.0.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        425984,
+        819200
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.0.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        819200,
+        1114112
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.0.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        1114112,
+        1409024
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.0.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        1409024,
+        1802240
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.0.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        1802240,
+        2097152
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.0.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        2097152,
+        2228224
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        2228224,
+        2523136
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        2523136,
+        2654208
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        2654208,
+        3047424
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        3047424,
+        3342336
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        3342336,
+        3637248
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        3637248,
+        4030464
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        4030464,
+        4325376
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.1.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        4325376,
+        4456448
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        4456448,
+        4751360
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        4751360,
+        4882432
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        4882432,
+        5275648
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        5275648,
+        5570560
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        5570560,
+        5865472
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        5865472,
+        6258688
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        6258688,
+        6553600
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.10.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        6553600,
+        6684672
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        6684672,
+        6979584
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        6979584,
+        7110656
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        7110656,
+        7503872
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        7503872,
+        7798784
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        7798784,
+        8093696
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        8093696,
+        8486912
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        8486912,
+        8781824
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.11.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        8781824,
+        8912896
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        8912896,
+        9207808
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        9207808,
+        9338880
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        9338880,
+        9732096
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        9732096,
+        10027008
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        10027008,
+        10321920
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        10321920,
+        10715136
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        10715136,
+        11010048
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.12.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        11010048,
+        11141120
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        11141120,
+        11436032
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        11436032,
+        11567104
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        11567104,
+        11960320
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        11960320,
+        12255232
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        12255232,
+        12550144
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        12550144,
+        12943360
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        12943360,
+        13238272
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.13.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        13238272,
+        13369344
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        13369344,
+        13664256
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        13664256,
+        13795328
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        13795328,
+        14188544
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        14188544,
+        14483456
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        14483456,
+        14778368
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        14778368,
+        15171584
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        15171584,
+        15466496
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.14.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        15466496,
+        15597568
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        15597568,
+        15892480
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        15892480,
+        16023552
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        16023552,
+        16416768
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        16416768,
+        16711680
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        16711680,
+        17006592
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        17006592,
+        17399808
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        17399808,
+        17694720
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.15.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        17694720,
+        17825792
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        17825792,
+        18120704
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        18120704,
+        18251776
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        18251776,
+        18644992
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        18644992,
+        18939904
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        18939904,
+        19234816
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        19234816,
+        19628032
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        19628032,
+        19922944
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.16.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        19922944,
+        20054016
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        20054016,
+        20348928
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        20348928,
+        20480000
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        20480000,
+        20873216
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        20873216,
+        21168128
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        21168128,
+        21463040
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        21463040,
+        21856256
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        21856256,
+        22151168
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.17.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        22151168,
+        22282240
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        22282240,
+        22577152
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        22577152,
+        22708224
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        22708224,
+        23101440
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        23101440,
+        23396352
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        23396352,
+        23691264
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        23691264,
+        24084480
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        24084480,
+        24379392
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.18.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        24379392,
+        24510464
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        24510464,
+        24805376
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        24805376,
+        24936448
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        24936448,
+        25329664
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        25329664,
+        25624576
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        25624576,
+        25919488
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        25919488,
+        26312704
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        26312704,
+        26607616
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.19.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        26607616,
+        26738688
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        26738688,
+        27033600
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        27033600,
+        27164672
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        27164672,
+        27557888
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        27557888,
+        27852800
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        27852800,
+        28147712
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        28147712,
+        28540928
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        28540928,
+        28835840
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.2.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        28835840,
+        28966912
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        28966912,
+        29261824
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        29261824,
+        29392896
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        29392896,
+        29786112
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        29786112,
+        30081024
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        30081024,
+        30375936
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        30375936,
+        30769152
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        30769152,
+        31064064
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.20.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        31064064,
+        31195136
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        31195136,
+        31490048
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        31490048,
+        31621120
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        31621120,
+        32014336
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        32014336,
+        32309248
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        32309248,
+        32604160
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        32604160,
+        32997376
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        32997376,
+        33292288
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.21.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        33292288,
+        33423360
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        33423360,
+        33718272
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        33718272,
+        33849344
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        33849344,
+        34242560
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        34242560,
+        34537472
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        34537472,
+        34832384
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        34832384,
+        35225600
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        35225600,
+        35520512
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.22.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        35520512,
+        35651584
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        35651584,
+        35946496
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        35946496,
+        36077568
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        36077568,
+        36470784
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        36470784,
+        36765696
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        36765696,
+        37060608
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        37060608,
+        37453824
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        37453824,
+        37748736
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.23.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        37748736,
+        37879808
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        37879808,
+        38174720
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        38174720,
+        38305792
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        38305792,
+        38699008
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        38699008,
+        38993920
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        38993920,
+        39288832
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        39288832,
+        39682048
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        39682048,
+        39976960
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.3.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        39976960,
+        40108032
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        40108032,
+        40402944
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        40402944,
+        40534016
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        40534016,
+        40927232
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        40927232,
+        41222144
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        41222144,
+        41517056
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        41517056,
+        41910272
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        41910272,
+        42205184
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.4.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        42205184,
+        42336256
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        42336256,
+        42631168
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        42631168,
+        42762240
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        42762240,
+        43155456
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        43155456,
+        43450368
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        43450368,
+        43745280
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        43745280,
+        44138496
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        44138496,
+        44433408
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.5.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        44433408,
+        44564480
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        44564480,
+        44859392
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        44859392,
+        44990464
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        44990464,
+        45383680
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        45383680,
+        45678592
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        45678592,
+        45973504
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        45973504,
+        46366720
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        46366720,
+        46661632
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.6.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        46661632,
+        46792704
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        46792704,
+        47087616
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        47087616,
+        47218688
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        47218688,
+        47611904
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        47611904,
+        47906816
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        47906816,
+        48201728
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        48201728,
+        48594944
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        48594944,
+        48889856
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.7.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        48889856,
+        49020928
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        49020928,
+        49315840
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        49315840,
+        49446912
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        49446912,
+        49840128
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        49840128,
+        50135040
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        50135040,
+        50429952
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        50429952,
+        50823168
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        50823168,
+        51118080
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.8.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        51118080,
+        51249152
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wk_dv.lora_A.weight": {
+      "data_offsets": [
+        51249152,
+        51544064
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wk_dv.lora_B.weight": {
+      "data_offsets": [
+        51544064,
+        51675136
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wo_ud.lora_A.weight": {
+      "data_offsets": [
+        51675136,
+        52068352
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        3072
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wo_ud.lora_B.weight": {
+      "data_offsets": [
+        52068352,
+        52363264
+      ],
+      "dtype": "F32",
+      "shape": [
+        2304,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wq_du.lora_A.weight": {
+      "data_offsets": [
+        52363264,
+        52658176
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wq_du.lora_B.weight": {
+      "data_offsets": [
+        52658176,
+        53051392
+      ],
+      "dtype": "F32",
+      "shape": [
+        3072,
+        32
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wv_dv.lora_A.weight": {
+      "data_offsets": [
+        53051392,
+        53346304
+      ],
+      "dtype": "F32",
+      "shape": [
+        32,
+        2304
+      ]
+    },
+    "base_model.model.model.llm.layers.9.attn.wv_dv.lora_B.weight": {
+      "data_offsets": [
+        53346304,
+        53477376
+      ],
+      "dtype": "F32",
+      "shape": [
+        1024,
+        32
+      ]
+    }
+  }
+}

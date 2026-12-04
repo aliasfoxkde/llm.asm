@@ -36,3 +36,9 @@ The root README historically recorded Qwen3-0.6B Q8_0 decode on AMD EPYC 7642, w
 The above values were transcribed from repository README/roadmap/commit records during the documentation restructuring on 2026-12-03. The original task's raw run manifests may not all be present in this repository.
 
 Do not use these values as current baselines for Phase P0. Each target system must produce a fresh manifest containing model/file hashes, commit, binary hash, driver/toolchain, inputs, output tokens, warm-up, repetitions, quality results, thermals and raw logs. Update this file only with dated results whose evidence is linked.
+
+## 2026-12-04 — P0 target build and correctness baseline
+
+On Fedora 44 / Core i5-13600K at repository baseline `520a531b57537cefbc41c352c49edc10a0329147`, the unchanged CPU inference executable built with GCC 16.2.1/NASM 3.02/ld 2.46.1; SHA-256 `d1481dad6cb33e397c438d8d5ccdbf6b079b63a66ae852a9c86f9cd52bb09207`. The pure-assembly math/SIMD checks passed. A CPU-only architecture suite against a pinned Qwen3 tokenizer fixture is recorded separately; this is a correctness check, not a performance measurement. GPU binary linking succeeded, but runtime testing was blocked by existing GPU occupancy. T5500 runtime/build and model fixture limitations are listed in the [P0 report](../history/2026-12-04-p0-source-hardware-model-baseline.md).
+
+Evidence: [CPU build](../history/evidence/2026-12-04-fedora-p0-cpu-build.txt), [math suite](../history/evidence/2026-12-04-fedora-p0-cpu-test-math.txt), [architecture suite](../history/evidence/2026-12-04-fedora-p0-cpu-arch-test-retry.txt), [GPU build](../history/evidence/2026-12-04-fedora-p0-gpu-build.txt). No throughput or quality benchmark on Inkling was run, and these results must not be described as such.
