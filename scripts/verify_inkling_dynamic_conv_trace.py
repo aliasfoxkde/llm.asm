@@ -13,7 +13,7 @@ from pathlib import Path
 
 from inkling_graph_plan import build_visit_plan
 from inkling_loop_reference import InklingLoopConfig
-from inkling_state_layout import build_state_layout
+from inkling_state_layout import build_conv_state_slices, build_state_layout
 from inkling_tensor_views import VerifiedTensorPayloads
 from verify_inkling_q5_k_full_projection import load_catalog
 
@@ -82,19 +82,23 @@ def validate_binding(record: dict[str, str], catalog=None, variant: str = "K"):
         raise ValueError("captured full-attention visit/state-slot binding is invalid")
     if static.name not in visit.tensor_names or dynamic.name not in visit.tensor_names:
         raise ValueError("captured convolution tensors are not bound to the same physical visit")
+    state_slice = next((item for item in build_conv_state_slices(metadata, catalog)
+                        if item.tensor_name == static.name), None)
+    if state_slice is None or state_slice.dynamic_tensor_name != dynamic.name:
+        raise ValueError("static and dynamic tensors do not share a validated state slice")
     heads_values = metadata["inkling2_loop.attention.head_count_kv"]
     heads = heads_values[5] if isinstance(heads_values, list) else heads_values
     key_length_values = metadata["inkling2_loop.attention.key_length"]
     key_length = key_length_values[5] if isinstance(key_length_values, list) else key_length_values
-    if int(record["heads"]) != heads or int(record["channels"]) != heads * 128:
+    if int(record["heads"]) != heads or int(record["channels"]) != heads * key_length:
         raise ValueError("dynamic head count or channels differ from the full-attention model metadata")
     layout = build_state_layout(metadata, visits)
-    expected_offset = 0 if variant == "K" else heads * key_length
+    expected_offset = state_slice.channel_offset
     if (int(record["channel_offset"]) != expected_offset or int(record["history_len"]) != static.shape[0] - 1 or
             int(record["token_count"]) != int(record["prompt_token_count"]) or
             int(record["channels"]) > layout.max_shortconv_channels):
         raise ValueError("dynamic convolution dimensions/offset differ from recurrent state layout")
-    return catalog, static, dynamic, visit, layout
+    return catalog, static, dynamic, visit, layout, state_slice
 
 
 def f32(value: float) -> float:
@@ -124,7 +128,7 @@ def source_equation(current: list[float], history: list[float], upstream_conv: l
 
 def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K") -> dict:
     record = parse_trace(trace_path)
-    catalog, static_view, dynamic_view, visit, layout = validate_binding(record, variant=variant)
+    catalog, static_view, dynamic_view, visit, layout, state_slice = validate_binding(record, variant=variant)
     channels, history_len = int(record["channels"]), int(record["history_len"])
     heads, tokens = int(record["heads"]), int(record["token_count"])
     history, current = floats(record, "history_hex"), floats(record, "current_hex")
@@ -204,7 +208,8 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
             "dynamic_projection_type": dynamic_view.ggml_type_name,
             "dynamic_projection_payload_sha256": hashlib.sha256(raw_dynamic).hexdigest(),
             "visit": {"physical_layer": visit.physical_layer, "pass_index": visit.pass_index,
-                      "state_slot": visit.state_slot, "channel_offset": offset},
+                      "state_slot": visit.state_slot, "channel_offset": offset,
+                      "planner_role": state_slice.operation},
             "variant": variant,
             "channels": channels, "heads": heads, "tokens": tokens, "history_len": history_len,
             "upstream_static_conv_capture": True, "upstream_dynamic_projection_capture": True,

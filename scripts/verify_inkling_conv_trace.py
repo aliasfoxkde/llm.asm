@@ -13,7 +13,7 @@ from pathlib import Path
 
 from inkling_graph_plan import build_visit_plan
 from inkling_loop_reference import InklingLoopConfig
-from inkling_state_layout import build_state_layout
+from inkling_state_layout import build_conv_state_slices, build_state_layout
 from inkling_tensor_views import VerifiedTensorPayloads
 from verify_inkling_q5_k_full_projection import load_catalog
 
@@ -71,12 +71,9 @@ def validate_binding(record: dict[str, str], catalog=None):
                   and item.pass_index == int(record["pass_index"])), None)
     if visit is None or visit.state_slot != int(record["state_slot"]):
         raise ValueError("captured physical-layer visit/state-slot binding is invalid")
-    heads_values = metadata["inkling2_loop.attention.head_count_kv"]
-    key_values = metadata["inkling2_loop.attention.key_length"]
-    heads_kv = heads_values[0] if isinstance(heads_values, list) else heads_values
-    key_length = key_values[0] if isinstance(key_values, list) else key_values
-    expected_offset = 2 * heads_kv * key_length + metadata["inkling2_loop.embedding_length"]
-    if int(record["channel_offset"]) != expected_offset:
+    state_slice = next((item for item in build_conv_state_slices(metadata, catalog)
+                        if item.tensor_name == view.name), None)
+    if state_slice is None or int(record["channel_offset"]) != state_slice.channel_offset:
         raise ValueError("captured recurrent channel offset differs from the FFN post-convolution layout")
     if view.name not in visit.tensor_names:
         raise ValueError("selected convolution tensor is not bound to the captured physical layer")
@@ -86,7 +83,7 @@ def validate_binding(record: dict[str, str], catalog=None):
             int(record["token_count"]) != int(record["prompt_token_count"]) or
             int(record["channel_offset"]) + int(record["channels"]) > layout.max_shortconv_channels):
         raise ValueError("captured convolution dimensions exceed validated state layout")
-    return catalog, view, visit, layout
+    return catalog, view, visit, layout, state_slice
 
 
 def f32(value: float) -> float:
@@ -95,7 +92,7 @@ def f32(value: float) -> float:
 
 def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
     record = parse_trace(trace_path)
-    catalog, view, visit, layout = validate_binding(record)
+    catalog, view, visit, layout, state_slice = validate_binding(record)
     channels = int(record["channels"])
     history_len = int(record["history_len"])
     token_count = int(record["token_count"])
@@ -170,7 +167,8 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
                        "shape_gguf_order": list(view.shape), "byte_size": view.byte_size,
                        "payload_sha256": hashlib.sha256(source_kernel).hexdigest()},
             "visit": {"physical_layer": visit.physical_layer, "pass_index": visit.pass_index,
-                      "state_slot": visit.state_slot, "channel_offset": offset},
+                      "state_slot": visit.state_slot, "channel_offset": offset,
+                      "planner_role": state_slice.operation},
             "prompt": record["prompt"], "prompt_token_count": int(record["prompt_token_count"]),
             "tokens_captured": token_count, "channels": channels, "history_len": history_len,
             "source_kernel_bytes_match": True,

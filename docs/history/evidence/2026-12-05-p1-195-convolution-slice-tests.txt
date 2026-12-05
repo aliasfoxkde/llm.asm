@@ -1,0 +1,10 @@
+test_convolution_slices_cover_every_physical_layer_without_overlap (test_inkling_state_layout.InklingStateLayoutTests.test_convolution_slices_cover_every_physical_layer_without_overlap) ... ok
+test_convolution_slices_reject_missing_dynamic_tensors_and_descriptor_drift (test_inkling_state_layout.InklingStateLayoutTests.test_convolution_slices_reject_missing_dynamic_tensors_and_descriptor_drift) ... ok
+test_kv_capacity_uses_upstream_swa_padding_rule (test_inkling_state_layout.InklingStateLayoutTests.test_kv_capacity_uses_upstream_swa_padding_rule) ... ok
+test_malformed_model_dimensions_and_capacity_overflow_reject (test_inkling_state_layout.InklingStateLayoutTests.test_malformed_model_dimensions_and_capacity_overflow_reject) ... ok
+test_pinned_layer_slot_state_geometry (test_inkling_state_layout.InklingStateLayoutTests.test_pinned_layer_slot_state_geometry) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.070s
+
+OK

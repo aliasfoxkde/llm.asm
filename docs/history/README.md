@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.195 recurrent convolution slice planner, 2026-12-05](2026-12-05-p1-195-convolution-slice-planner.md)
+- [AI-assisted P1.195 work record, 2026-12-05](2026-12-05-ai-work-p1-195.md)
 - [P1.194 model-backed dynamic V convolution, 2026-12-05](2026-12-05-p1-194-dynamic-v-convolution.md)
 - [AI-assisted P1.194 work record, 2026-12-05](2026-12-05-ai-work-p1-194.md)
 - [P1.193 model-backed dynamic K convolution, 2026-12-05](2026-12-05-p1-193-dynamic-convolution.md)

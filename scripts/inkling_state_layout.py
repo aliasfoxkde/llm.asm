@@ -18,6 +18,18 @@ class StateSlot:
 
 
 @dataclass(frozen=True)
+class ConvStateSlice:
+    physical_layer: int
+    operation: str
+    tensor_name: str
+    dynamic_tensor_name: str | None
+    channel_offset: int
+    channel_count: int
+    channel_end: int
+    history_len: int
+
+
+@dataclass(frozen=True)
 class InklingStateLayout:
     physical_layers: int
     cache_slots: int
@@ -128,6 +140,87 @@ def build_state_layout(metadata: dict, visits) -> InklingStateLayout:
         swa_kv_elements_per_cell=swa_kv,
         slots=tuple(slots),
     )
+
+
+def build_conv_state_slices(metadata: dict, catalog) -> tuple[ConvStateSlice, ...]:
+    """Derive checked recurrent channel slices from pinned layer tensors and GGUF hparams."""
+    layers = _positive_int(metadata, "inkling2_loop.block_count")
+    embedding = _positive_int(metadata, "inkling2_loop.embedding_length")
+    cache_length = _positive_int(metadata, "inkling2_loop.shortconv.l_cache")
+    heads_kv = _layer_values(metadata, "inkling2_loop.attention.head_count_kv", layers)
+    pattern = metadata.get("inkling2_loop.attention.sliding_window_pattern")
+    if (not isinstance(pattern, list) or len(pattern) != layers or
+            any(type(value) is not bool for value in pattern)):
+        raise ValueError("sliding-window pattern must contain one boolean per physical layer")
+
+    def layer_dims(key: str) -> list[int]:
+        values = metadata.get(f"inkling2_loop.attention.{key}")
+        if type(values) is int:
+            values = [values] * layers
+        if (not isinstance(values, list) or len(values) != layers or
+                any(type(value) is not int or value <= 0 for value in values)):
+            raise ValueError(f"{key} must be a positive value for every physical layer")
+        return values
+
+    key_lengths = layer_dims("key_length")
+    value_lengths = layer_dims("value_length")
+    if key_lengths != value_lengths:
+        raise ValueError("K/V short-convolution channel geometry requires matching head widths")
+    tensor_names = {view.name for view in catalog}
+    slices: list[ConvStateSlice] = []
+    maximum = 0
+    history_len = cache_length - 1
+    if history_len <= 0:
+        raise ValueError("short-convolution cache length must leave positive history")
+
+    for layer in range(layers):
+        kv_channels = heads_kv[layer] * key_lengths[layer]
+        layer_roles = (
+            ("attn_k", "attn_k_conv.weight", "attn_k_conv_proj.weight", 0, kv_channels),
+            ("attn_v", "attn_v_conv.weight", "attn_v_conv_proj.weight", kv_channels, kv_channels),
+            ("attn_post", "attn_post_conv.weight", None, 2 * kv_channels, embedding),
+            ("ffn_post", "ffn_post_conv.weight", None, 2 * kv_channels + embedding, embedding),
+        )
+        layer_slices = []
+        for operation, suffix, dynamic_suffix, offset, channels in layer_roles:
+            name = f"blk.{layer}.{suffix}"
+            view = catalog.get(name)
+            if view.rank != 2 or view.shape != (cache_length, channels) or view.ggml_type_name != "F32":
+                raise ValueError(f"{name} type/shape differs from its source convolution role")
+            dynamic_name = None
+            if dynamic_suffix:
+                candidate = f"blk.{layer}.{dynamic_suffix}"
+                expected_present = not pattern[layer]
+                if expected_present != (candidate in tensor_names):
+                    raise ValueError(f"{candidate} presence differs from full-attention metadata")
+                if expected_present:
+                    dynamic = catalog.get(candidate)
+                    if (dynamic.rank != 2 or dynamic.shape != (embedding, cache_length * heads_kv[layer])
+                            or dynamic.ggml_type_name != "BF16"):
+                        raise ValueError(f"{candidate} type/shape differs from dynamic tap metadata")
+                    dynamic_name = candidate
+            end = offset + channels
+            if end > UINT32_MAX:
+                raise ValueError(f"{name} recurrent channel slice exceeds uint32")
+            item = ConvStateSlice(layer, operation, name, dynamic_name,
+                                  offset, channels, end, history_len)
+            layer_slices.append(item)
+        ordered = sorted(layer_slices, key=lambda item: item.channel_offset)
+        cursor = 0
+        for item in ordered:
+            if item.channel_offset != cursor:
+                raise ValueError(f"layer {layer} convolution slices overlap or leave a channel gap")
+            cursor = item.channel_end
+        maximum = max(maximum, cursor)
+        slices.extend(layer_slices)
+
+    expected_max = max(
+        2 * heads_kv[layer] * key_lengths[layer] + 2 * embedding
+        for layer in range(layers)
+    )
+    if maximum != expected_max or maximum * history_len > UINT32_MAX:
+        raise ValueError("convolution slices disagree with derived recurrent state capacity")
+    return tuple(slices)
 
 
 def resolve_kv_cache_cells(layout: InklingStateLayout, *, kv_size: int,

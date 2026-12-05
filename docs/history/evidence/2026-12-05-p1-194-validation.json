@@ -11,7 +11,8 @@
     "physical_layer": 5,
     "pass_index": 0,
     "state_slot": 5,
-    "channel_offset": 1024
+    "channel_offset": 1024,
+    "planner_role": "attn_v"
   },
   "variant": "V",
   "channels": 1024,
