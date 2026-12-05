@@ -1,0 +1,10 @@
+test_base_and_adapter_exact_goldens_pass (__main__.TopKComparisonTests.test_base_and_adapter_exact_goldens_pass) ... ok
+test_logit_outside_tolerance_rejected (__main__.TopKComparisonTests.test_logit_outside_tolerance_rejected) ... ok
+test_nonfinite_or_negative_tolerance_rejected (__main__.TopKComparisonTests.test_nonfinite_or_negative_tolerance_rejected) ... ok
+test_wrong_adapter_mode_rejected (__main__.TopKComparisonTests.test_wrong_adapter_mode_rejected) ... ok
+test_wrong_model_identity_rejected (__main__.TopKComparisonTests.test_wrong_model_identity_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK

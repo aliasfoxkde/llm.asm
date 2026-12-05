@@ -72,6 +72,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.141 Inkling model-contract validation, 2026-12-05](2026-12-05-p1-141-inkling-model-contract-validation.md)
 - [P1.142 Inkling upstream reference fixture validation, 2026-12-05](2026-12-05-p1-142-reference-fixture-validation.md)
 - [AI-assisted P1.141–P1.142 work record, 2026-12-05](2026-12-05-ai-work-p1-141-142.md)
+- [P1.143 Inkling reference top-k comparator, 2026-12-05](2026-12-05-p1-143-topk-comparator.md)
+- [AI-assisted P1.143 work record, 2026-12-05](2026-12-05-ai-work-p1-143.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)

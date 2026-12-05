@@ -460,6 +460,9 @@
 - [x] **P1.142 — Validate pinned upstream Inkling base and adapter reference fixtures.** The CPU-only reference manifest matches the pinned IQ3_S model and Pi-LoRA artifacts, the eight prompt token IDs match the pinned tokenizer contract, and both TSVs match their hashes and contain three positions with 16 ranked logits and deterministic greedy tokens. This validates the oracle files only.
   **Evidence:** [P1.142 report](../history/2026-12-05-p1-142-reference-fixture-validation.md), [machine result](../history/evidence/2026-12-05-p1-142-reference-fixture-validation.json), [validator](../../scripts/reference/verify_inkling_logits_fixture.py), [tests](../../scripts/reference/test_verify_inkling_logits_fixture.py).
   **Next atomic work:** P1.143 — implement a deterministic top-logit comparison utility for a future `llm.asm` output against this fixture format. Keep it disconnected from unsupported Inkling execution and require explicit artifact identity and numerical tolerance.
+- [x] **P1.143 — Add a deterministic top-k comparison utility for future Inkling runtime output.** The comparator requires explicit model/adapter identity, prompt token IDs, positions, ranked token IDs/logits, greedy tokens, and finite nonnegative absolute/relative tolerances. Base and adapter golden-derived candidates compare with zero tolerance; mutations reject. No model is loaded or executed.
+  **Evidence:** [P1.143 report](../history/2026-12-05-p1-143-topk-comparator.md), [test log](../history/evidence/2026-12-05-p1-143-comparator-tests.txt), [comparator](../../scripts/reference/compare_inkling_topk.py), [tests](../../scripts/reference/test_compare_inkling_topk.py).
+  **Next atomic work:** P1.144 — implement an isolated, read-only GGUF model descriptor/tensor-view API for Inkling that fails closed on malformed metadata, preserves raw GGML types, and remains non-executable. Do not enable the Qwen3 converter/runtime or claim model support.
 
 ## References
 
