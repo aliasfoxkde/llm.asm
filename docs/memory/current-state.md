@@ -141,3 +141,5 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.93 validates both IQ2_XS tensors in the IQ3_S artifact variant with Python/C bitwise parity across 392,822,784 bytes; P1.94 will verify generic-reader hash parity.
 
 - P1.94 validates both IQ2_XS tensors in the IQ3_S variant through `GGUF.read_f32`; hashes match P1.93 across 392,822,784 bytes. IQ2_XS has actual decoder and reader parity across both variants (8 tensors total). P1.95 proceeds to IQ1_S in IQ3_S.
+
+- P1.95 validates all three IQ1_S tensors in the IQ3_S artifact variant through standalone Python/C bitwise parity across 398,131,200 bytes; P1.96 will validate them through the generic reader.

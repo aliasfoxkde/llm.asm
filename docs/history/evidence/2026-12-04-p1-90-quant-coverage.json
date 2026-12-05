@@ -126,9 +126,9 @@
           "format": "IQ1_S",
           "inventory_tensors": 3,
           "decoder_reader_status": "standalone decoder + reader",
-          "actual_parity_tensors": 0,
-          "actual_parity_task": null,
-          "complete_actual_parity": false,
+          "actual_parity_tensors": 3,
+          "actual_parity_task": "P1.95",
+          "complete_actual_parity": true,
           "reader_actual_parity_tensors": 0,
           "reader_actual_parity_task": null,
           "complete_reader_actual_parity": false
