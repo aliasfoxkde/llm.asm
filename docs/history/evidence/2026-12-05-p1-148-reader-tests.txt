@@ -1,0 +1,9 @@
+test_all_704_expected_oracle_hashes_resolve (__main__.FullReaderSweepTests.test_all_704_expected_oracle_hashes_resolve) ... ok
+test_all_matching_hashes_pass (__main__.FullReaderSweepTests.test_all_matching_hashes_pass) ... ok
+test_decoded_hash_mismatch_rejected (__main__.FullReaderSweepTests.test_decoded_hash_mismatch_rejected) ... ok
+test_missing_tensor_hash_rejected (__main__.FullReaderSweepTests.test_missing_tensor_hash_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.073s
+
+OK
