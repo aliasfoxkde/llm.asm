@@ -1,8 +1,12 @@
 # Current project state
 
+## 2026-12-05 P1.182 update
+
+- P1.182 validated the indexed route contract across token positions 0 and 7 from the pinned 8-token prompt capture: 45 `MUL_MAT_ID` nodes, 21 tensors, and 720 active routes. Stable grouping and scatter restored 1,658,880 captured upstream output values exactly; the bounded trace and source/model lineage are recorded. It does not recompute token 0 IQ4_NL projections or provide a runtime/performance claim. Next P1.183 composes grouping with the validated row operator on synthetic expert data. See the [P1.182 report](../history/2026-12-05-p1-182-multitoken-indexed-dispatch.md).
+
 ## 2026-12-05 P1.181 update
 
-- P1.181 added and tested a standalone indexed-expert route grouping/scatter contract. It preserves source expert IDs and within-expert source order, retains original output slots, and zero-fills inactive routes. The contract matches the pinned llama.cpp `MUL_MAT_ID` source loop; tests and no-AVX audit pass. This does not add a model scheduler or runtime. Next P1.182 is a multi-token captured-route validation. See the [P1.181 report](../history/2026-12-05-p1-181-indexed-expert-dispatch.md).
+- P1.181 added and tested a standalone indexed-expert route grouping/scatter contract. It preserves source expert IDs and within-expert source order, retains original output slots, and zero-fills inactive routes. The contract matches the pinned llama.cpp `MUL_MAT_ID` source loop; tests and no-AVX audit pass. This does not add a model scheduler or runtime. See the [P1.181 report](../history/2026-12-05-p1-181-indexed-expert-dispatch.md).
 
 ## 2026-12-05 P1.180 update
 

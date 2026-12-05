@@ -17,4 +17,4 @@ Test fixture and implementation: [test](../../01-qwen3-inference/test_inkling_mo
 
 ## Boundary and next task
 
-This is a standalone dispatch contract, not a connected scheduler. It does not load the Inkling model or adapters, run the Inkling loop, generate tokens, establish semantic quality, or measure performance. Next: P1.182, multi-token indexed graph capture and end-to-end route grouping/scatter oracle validation.
+This is a standalone dispatch contract, not a connected scheduler. It does not load the Inkling model or adapters, run the Inkling loop, generate tokens, establish semantic quality, or measure performance. P1.182 validated two captured token positions through group/scatter. Next: P1.183 composes this contract with IQ4_NL×Q8_0 projection using a synthetic expert fixture.

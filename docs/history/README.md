@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.182 multi-token indexed dispatch validation, 2026-12-05](2026-12-05-p1-182-multitoken-indexed-dispatch.md)
+- [AI-assisted P1.182 work record, 2026-12-05](2026-12-05-ai-work-p1-182.md)
 - [P1.181 indexed expert dispatch contract, 2026-12-05](2026-12-05-p1-181-indexed-expert-dispatch.md)
 - [AI-assisted P1.181 work record, 2026-12-05](2026-12-05-ai-work-p1-181.md)
 
