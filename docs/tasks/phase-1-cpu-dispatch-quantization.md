@@ -309,6 +309,9 @@
 - [x] **P1.91 — Validate IQ4_XS tensors in the IQ3_S artifact variant.** All ten type-23 tensors passed the standalone Python/C oracle over 30,081,024 bytes / 221,184 blocks. Only hashes/metadata were retained.
   **Evidence:** [P1.91 report](../history/2026-12-04-p1-91-iq4-xs-iq3s-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-91-iq4-xs-iq3s-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-91-iq4-xs-iq3s-inventory.json), [91-test output](../history/evidence/2026-12-04-p1-91-iq4-xs-iq3s-regression.txt), [verifier](../../scripts/verify_actual_iq4_xs_iq3s_inventory.py).
   **Next atomic work:** P1.92 — validate these ten IQ3_S-variant IQ4_XS tensors through `GGUF.read_f32` and match P1.91 hashes.
+- [x] **P1.92 — Validate IQ3_S-variant IQ4_XS tensors through the generic reader.** All ten type-23 tensors passed through `GGUF.read_f32`; payload and decoded-F32 hashes match P1.91 across 30,081,024 bytes / 221,184 blocks.
+  **Evidence:** [P1.92 report](../history/2026-12-04-p1-92-iq4-xs-iq3s-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-92-iq4-xs-iq3s-reader-actual-tensors.json), [90-test output](../history/evidence/2026-12-04-p1-92-iq4-xs-iq3s-reader-regression.txt), [verifier](../../scripts/verify_iq4_xs_iq3s_reader_inventory.py).
+  **Next atomic work:** P1.93 — validate the two IQ2_XS tensors in the IQ3_S artifact variant with the pinned decoder; retain hashes only.
 
 ## References
 
