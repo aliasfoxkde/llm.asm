@@ -1,0 +1,39 @@
+{
+  "schema": "llm.asm.inkling.scalar-operator-oracles",
+  "schema_version": 1,
+  "source_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "absolute_tolerance": 1e-12,
+  "scope": "synthetic single-token controller and one-query residual-mixing equations; not upstream intermediate tensors or full graph evidence",
+  "controller": {
+    "source": "src/models/inkling2.cpp graph::control",
+    "epsilon": 1e-6,
+    "cur": [1.0, -1.0],
+    "message": [0.5, 2.0],
+    "down": [[0.2, -0.1, 0.3, 0.4]],
+    "gain_projection": [[0.5], [-0.25]],
+    "forget_projection": [[0.1], [0.2]],
+    "expected": {
+      "normalized_cur": [0.999999500000375, -0.999999500000375],
+      "normalized_message": [0.34299708957982966, 1.3719883583193186],
+      "gate_input": [0.999999500000375, -0.999999500000375, 0.34299708957982966, 1.3719883583193186],
+      "hidden": [0.9516943202017889],
+      "gain_pre_tanh": [0.47584716010089445, -0.23792358005044723],
+      "forget_pre_tanh": [0.0951694320201789, 0.1903388640403578],
+      "gain": [0.44291158362647576, -0.233533527518454],
+      "forget": [0.09488314563959195, 0.188073104602862],
+      "output": [1.1265726461736458, -1.278993950434046]
+    }
+  },
+  "residual_mix": {
+    "source": "src/models/inkling2.cpp graph::mix_stack and graph::mix",
+    "epsilon": 1e-6,
+    "states": [[1.0, 0.0], [0.0, 1.0]],
+    "query": [1.0, 0.0],
+    "expected": {
+      "normalized_states": [[1.4142121481616539, 0.0], [0.0, 1.4142121481616539]],
+      "scores": [0.9999990000014999, 0.0],
+      "weights": [0.7310583820183211, 0.26894161798167887],
+      "output": [1.0338716448657128, 0.38034050329594093]
+    }
+  }
+}
