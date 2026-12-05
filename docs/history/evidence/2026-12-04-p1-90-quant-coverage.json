@@ -237,12 +237,12 @@
           "format": "F32",
           "inventory_tensors": 478,
           "decoder_reader_status": "float reader",
-          "actual_parity_tensors": 0,
-          "actual_parity_task": null,
-          "complete_actual_parity": false,
-          "reader_actual_parity_tensors": 0,
-          "reader_actual_parity_task": null,
-          "complete_reader_actual_parity": false
+          "actual_parity_tensors": 478,
+          "actual_parity_task": "P1.113",
+          "complete_actual_parity": true,
+          "reader_actual_parity_tensors": 478,
+          "reader_actual_parity_task": "P1.113",
+          "complete_reader_actual_parity": true
         },
         {
           "type_id": 8,
