@@ -10,4 +10,4 @@
 
 ## Next
 
-P1.132 — specify a versioned Inkling-only container extension that preserves GGML type/layout and source tensor identity without converting weights or changing the Qwen3 `.asmbin` format.
+P1.132 — specify and emit a versioned Inkling-only metadata sidecar preserving GGML type/layout and source identity without converting weights or changing the Qwen3 `.asmbin` format.
