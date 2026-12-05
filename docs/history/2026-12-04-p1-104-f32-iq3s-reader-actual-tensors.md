@@ -11,4 +11,4 @@
 
 ## Next atomic task
 
-**P1.105 — validate the five Q8_0 tensors in the IQ3_XXS artifact variant against the standalone oracle.**
+**P1.105 — capture exact tensor metadata for the IQ3_XXS artifact variant before streaming additional type payloads.**

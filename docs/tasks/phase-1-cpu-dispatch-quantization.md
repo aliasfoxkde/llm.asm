@@ -347,10 +347,11 @@
   **Next atomic work:** P1.104 — validate all 478 F32 tensors in the IQ3_S artifact through `GGUF.read_f32` against direct little-endian F32 interpretation; hashes only.
 - [x] **P1.104 — Validate actual F32 tensors in the IQ3_S artifact through the generic reader.** All 478 pinned type-0 tensors (147,523,584 bytes) passed bounded reads; `GGUF.read_f32` output bits match direct little-endian F32 interpretation.
   **Evidence:** [P1.104 report](../history/2026-12-04-p1-104-f32-iq3s-reader-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-104-f32-iq3s-reader-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-104-f32-iq3s-inventory.json), [progress output](../history/evidence/2026-12-04-p1-104-f32-iq3s-progress.txt), [tests](../history/evidence/2026-12-04-p1-104-f32-iq3s-regression.txt), [verifier](../../scripts/verify_f32_iq3s_reader_inventory.py).
-  **Next atomic work:** P1.105 — validate the five IQ3_XXS-variant Q8_0 tensors against the compiled source-formula oracle; retain hashes only.
-- [ ] **P1.105 — Validate Q8_0 tensors in the IQ3_XXS artifact variant against the standalone oracle.** Stream all five type-8 payloads from the immutable artifact revision and compare Python/C block outputs bitwise; retain hashes and metadata only.
-  **Evidence:** the P1.90 per-variant coverage matrix identifies five type-8 tensors in this artifact with no actual parity records.
-  **Acceptance:** all five actual tensors pass the independent source-formula oracle with exact HTTP 206 ranges and expected tensor sizes; no payload bytes retained.
+  **Next atomic work:** P1.105 — capture and validate exact header metadata for the IQ3_XXS artifact variant before streaming additional type payloads.
+- [ ] **P1.105 — Capture exact tensor metadata for the IQ3_XXS artifact variant.** Retrieve the pinned immutable header range, parse all 704 GGUF tensor records, and verify its range/hash and per-type counts against existing P1.83/P1.90 evidence.
+  **Evidence:** P1.90 has exact per-type counts, while the retained P1.83 inventory is filtered to IQ2_S; exact names/offsets for other types are not retained.
+  **Acceptance:** all 704 names, dimensions, type IDs, relative/absolute offsets and byte sizes parse from the pinned header; range and whole artifact identities match pinned metadata; no tensor payloads are read.
+  **Next atomic work:** P1.106 — validate the five IQ3_XXS-variant Q8_0 tensors against the compiled source-formula oracle; retain hashes only.
 
 ## References
 
