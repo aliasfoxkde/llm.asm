@@ -383,8 +383,12 @@
   **Evidence:** [P1.114 report](../history/2026-12-04-p1-114-q4-k-iq3xxs-reader-actual-tensors.md), [per-tensor hashes](../history/evidence/2026-12-04-p1-114-q4-k-iq3xxs-reader-actual-tensors.json), [range output](../history/evidence/2026-12-04-p1-114-q4-k-iq3xxs-reader-progress.txt), [regression](../history/evidence/2026-12-04-p1-114-q4-k-iq3xxs-reader-regression.txt), [verifier/tests](../../scripts/verify_q4_k_iq3xxs_reader_inventory.py).
   **Acceptance:** all 21 reader output hashes matched P1.107 per-tensor hashes; exact HTTP ranges, bounded memory, no persisted payloads. Coverage audit records both variants.
   **Next atomic work:** P1.115 — validate the 29 Q5_K tensors in the IQ3_XXS artifact through `GGUF.read_f32` against P1.108 standalone-oracle decoded hashes.
-- [ ] **P1.115 — Validate Q5_K tensors in the IQ3_XXS artifact variant through the generic reader.** Stream all 29 pinned type-13 payloads in bounded chunks and compare reader output and payload hashes with P1.108; retain hashes and metadata only.
-  **Acceptance:** all 29 reader output hashes match P1.108 per-tensor hashes; exact HTTP ranges, bounded memory, no persisted payloads.
+- [x] **P1.115 — Validate Q5_K tensors in the IQ3_XXS artifact variant through the generic reader.** All 29 pinned type-13 payloads passed `GGUF.read_f32`; payload and decoded F32 hashes match P1.108 standalone Python/C evidence across 406,010,880 bytes.
+  **Evidence:** [P1.115 report](../history/2026-12-04-p1-115-q5-k-iq3xxs-reader-actual-tensors.md), [per-tensor hashes](../history/evidence/2026-12-04-p1-115-q5-k-iq3xxs-reader-actual-tensors.json), [range output](../history/evidence/2026-12-04-p1-115-q5-k-iq3xxs-reader-progress.txt), [regression](../history/evidence/2026-12-04-p1-115-q5-k-iq3xxs-reader-regression.txt), [verifier/tests](../../scripts/verify_q5_k_iq3xxs_reader_inventory.py).
+  **Acceptance:** all 29 reader output hashes matched P1.108 per-tensor hashes; exact HTTP ranges, bounded memory, no persisted payloads. Coverage audit records both variants.
+  **Next atomic work:** P1.116 — validate the 29 Q6_K tensors in the IQ3_XXS artifact through `GGUF.read_f32` against P1.109 standalone-oracle decoded hashes.
+- [ ] **P1.116 — Validate Q6_K tensors in the IQ3_XXS artifact variant through the generic reader.** Stream all 29 pinned type-14 payloads in bounded chunks and compare reader output and payload hashes with P1.109; retain hashes and metadata only.
+  **Acceptance:** all 29 reader output hashes match P1.109 per-tensor hashes; exact HTTP ranges, bounded memory, no persisted payloads.
 
 ## References
 

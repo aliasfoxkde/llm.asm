@@ -281,3 +281,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.114 Q4_K reader parity for the IQ3_XXS variant, 2026-12-04](2026-12-04-p1-114-q4-k-iq3xxs-reader-actual-tensors.md)
 - [AI-assisted P1.114 work record, 2026-12-04](2026-12-04-ai-work-p1-114.md)
+
+- [P1.115 Q5_K reader parity for the IQ3_XXS variant, 2026-12-04](2026-12-04-p1-115-q5-k-iq3xxs-reader-actual-tensors.md)
+- [AI-assisted P1.115 work record, 2026-12-04](2026-12-04-ai-work-p1-115.md)
