@@ -10,6 +10,7 @@ bits 64
 default rel
 
 global q5_k_dot_q8_k_scalar_safe
+global q5_k_matvec_q8_k_scalar_safe
 extern fp16_to_f32_safe
 
 section .text
@@ -153,6 +154,92 @@ q5_k_dot_q8_k_scalar_safe:
 .invalid:
     mov     eax, 1
 .return:
+    add     rsp, 40
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    pop     rbp
+    ret
+
+; int q5_k_matvec_q8_k_scalar_safe(const void *q5_matrix, const void *q8_blocks,
+;                                  uint64_t nblocks, uint64_t total_rows,
+;                                  uint64_t first_row, uint64_t row_count,
+;                                  float *output)
+; Writes row_count FP32 results starting at output[0], reading rows
+; [first_row, first_row + row_count) from a row-major Q5_K matrix.
+q5_k_matvec_q8_k_scalar_safe:
+    push    rbp
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 40                     ; aligned calls and local slots
+
+    test    rdi, rdi
+    jz      .matvec_invalid
+    test    rsi, rsi
+    jz      .matvec_invalid
+    test    rdx, rdx
+    jz      .matvec_invalid
+    mov     eax, 0xffffffff
+    cmp     rdx, rax
+    ja      .matvec_invalid
+    test    rcx, rcx
+    jz      .matvec_invalid
+    cmp     rcx, rax
+    ja      .matvec_invalid
+    cmp     r8, rcx
+    jae     .matvec_invalid
+    test    r9, r9
+    jz      .matvec_invalid
+    mov     rax, rcx
+    sub     rax, r8                    ; remaining rows from first_row
+    cmp     r9, rax
+    ja      .matvec_invalid
+    mov     rax, [rsp + 96]            ; seventh SysV argument: output
+    test    rax, rax
+    jz      .matvec_invalid
+
+    mov     r12, rdi                   ; matrix base
+    mov     r13, rsi                   ; shared Q8_K activation
+    mov     r14, rdx                   ; Q5_K/Q8_K blocks per row
+    mov     rbp, r8                    ; first row
+    mov     [rsp + 16], r9             ; rows remaining
+    mov     r15, rax                   ; output base
+
+    mov     r10, rdx
+    imul    r10, 176                   ; bytes per Q5_K row
+    mov     rax, rcx
+    mul     r10                        ; reject total-matrix byte-size overflow
+    test    rdx, rdx
+    jnz     .matvec_invalid
+    mov     [rsp + 24], r10            ; row stride survives row-dot calls
+    mov     rax, rbp
+    imul    rax, r10                   ; validated by total_rows * row_stride
+    add     r12, rax
+
+.matvec_row_loop:
+    mov     rdi, r12
+    mov     rsi, r13
+    mov     rdx, r14
+    mov     rcx, r15
+    call    q5_k_dot_q8_k_scalar_safe
+    test    eax, eax
+    jnz     .matvec_invalid
+    add     r12, [rsp + 24]
+    add     r15, 4
+    dec     qword [rsp + 16]
+    jnz     .matvec_row_loop
+
+    xor     eax, eax
+    jmp     .matvec_return
+
+.matvec_invalid:
+    mov     eax, 1
+.matvec_return:
     add     rsp, 40
     pop     r15
     pop     r14

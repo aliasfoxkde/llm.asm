@@ -121,7 +121,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q5-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q5-kernel test-q5-matvec test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -216,6 +216,11 @@ test-q5-kernel: $(Q5K_KERNEL_TEST)
 	python3 scripts/audit_isa.py --no-avx $(BUILD)/q5_k_matmul.o
 	python3 scripts/audit_isa.py --no-avx $(Q5K_KERNEL_TEST)
 	python3 scripts/test_q5_k_q8_k_assembly.py --bin $(Q5K_KERNEL_TEST)
+
+test-q5-matvec: $(Q5K_KERNEL_TEST)
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/q5_k_matmul.o
+	python3 scripts/audit_isa.py --no-avx $(Q5K_KERNEL_TEST)
+	python3 scripts/test_q5_k_q8_k_matvec.py --bin $(Q5K_KERNEL_TEST)
 
 $(SAFE_Q4_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/math_scalar.o
 	$(CC) -DSAFE_Q4 -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -o $@
