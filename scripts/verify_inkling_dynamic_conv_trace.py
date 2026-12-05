@@ -20,8 +20,6 @@ from verify_inkling_q5_k_full_projection import load_catalog
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
-STATIC_NAME = "blk.5.attn_k_conv.weight"
-DYNAMIC_NAME = "blk.5.attn_k_conv_proj.weight"
 FIELDS = {
     "format", "prompt", "prompt_token_count", "static_name", "static_type", "static_ne",
     "dynamic_name", "dynamic_type", "dynamic_ne", "physical_layer", "pass_index", "state_slot",
@@ -59,12 +57,14 @@ def floats(record: dict[str, str], key: str) -> list[float]:
         raise ValueError(f"{key} contains invalid hexadecimal floats") from exc
 
 
-def validate_binding(record: dict[str, str], catalog=None):
+def validate_binding(record: dict[str, str], catalog=None, variant: str = "K"):
     catalog = catalog or load_catalog()
+    expected_static = f"blk.5.attn_{variant.lower()}_conv.weight"
+    expected_dynamic = f"blk.5.attn_{variant.lower()}_conv_proj.weight"
     static = catalog.get(record["static_name"])
     dynamic = catalog.get(record["dynamic_name"])
-    if (static.name != STATIC_NAME or static.shape != (4, 1024) or static.ggml_type_name != "F32" or
-            dynamic.name != DYNAMIC_NAME or dynamic.shape != (2304, 32) or dynamic.ggml_type_name != "BF16"):
+    if (static.name != expected_static or static.shape != (4, 1024) or static.ggml_type_name != "F32" or
+            dynamic.name != expected_dynamic or dynamic.shape != (2304, 32) or dynamic.ggml_type_name != "BF16"):
         raise ValueError("static/dynamic convolution descriptors differ from the pinned catalog")
     if (int(record["static_type"]) != static.ggml_type_id or
             tuple(map(int, record["static_ne"].split(","))) != static.shape or
@@ -84,10 +84,13 @@ def validate_binding(record: dict[str, str], catalog=None):
         raise ValueError("captured convolution tensors are not bound to the same physical visit")
     heads_values = metadata["inkling2_loop.attention.head_count_kv"]
     heads = heads_values[5] if isinstance(heads_values, list) else heads_values
+    key_length_values = metadata["inkling2_loop.attention.key_length"]
+    key_length = key_length_values[5] if isinstance(key_length_values, list) else key_length_values
     if int(record["heads"]) != heads or int(record["channels"]) != heads * 128:
         raise ValueError("dynamic head count or channels differ from the full-attention model metadata")
     layout = build_state_layout(metadata, visits)
-    if (int(record["channel_offset"]) != 0 or int(record["history_len"]) != static.shape[0] - 1 or
+    expected_offset = 0 if variant == "K" else heads * key_length
+    if (int(record["channel_offset"]) != expected_offset or int(record["history_len"]) != static.shape[0] - 1 or
             int(record["token_count"]) != int(record["prompt_token_count"]) or
             int(record["channels"]) > layout.max_shortconv_channels):
         raise ValueError("dynamic convolution dimensions/offset differ from recurrent state layout")
@@ -119,9 +122,9 @@ def source_equation(current: list[float], history: list[float], upstream_conv: l
     return result
 
 
-def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
+def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K") -> dict:
     record = parse_trace(trace_path)
-    catalog, static_view, dynamic_view, visit, layout = validate_binding(record)
+    catalog, static_view, dynamic_view, visit, layout = validate_binding(record, variant=variant)
     channels, history_len = int(record["channels"]), int(record["history_len"])
     heads, tokens = int(record["heads"]), int(record["token_count"])
     history, current = floats(record, "history_hex"), floats(record, "current_hex")
@@ -161,13 +164,17 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
         row_offset = visit.state_slot * layout.recurrent_elements_per_slot * ctypes.sizeof(ctypes.c_float)
         row = ctypes.cast(ctypes.addressof(state.data.contents) + row_offset,
                           ctypes.POINTER(ctypes.c_float))
+        if variant == "V":
+            for index in range(1024 * history_len):
+                row[index] = 123.25
         for index, value in enumerate(history):
-            row[index] = value
+            row[int(record["channel_offset"]) * history_len + index] = value
         current_buf = (ctypes.c_float * len(current))(*current)
         kernel_buf = (ctypes.c_float * len(kernel))(*kernel)
         taps_buf = (ctypes.c_float * len(taps))(*taps)
         output_buf = (ctypes.c_float * len(current))()
-        code = lib.inkling_conv_apply(ctypes.byref(state), visit.state_slot, 0, 0,
+        offset = int(record["channel_offset"])
+        code = lib.inkling_conv_apply(ctypes.byref(state), visit.state_slot, 0, offset,
             channels, history_len, tokens, heads, current_buf, kernel_buf, taps_buf, output_buf)
         if code != 0:
             raise ValueError(f"scalar dynamic convolution rejected capture ({code})")
@@ -181,9 +188,14 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
         expected_tail = [current[token * channels + channel]
                          for channel in range(channels)
                          for token in range(tokens - history_len, tokens)]
-        actual_tail = [row[index] for index in range(channels * history_len)]
+        actual_tail = [row[offset * history_len + index] for index in range(channels * history_len)]
         if actual_tail != expected_tail:
             raise ValueError("updated recurrent state differs from the captured token tail")
+        k_slice_unchanged = True
+        if variant == "V":
+            k_slice_unchanged = all(row[index] == 123.25 for index in range(1024 * history_len))
+            if not k_slice_unchanged:
+                raise ValueError("V state update modified the adjacent K recurrent slice")
         return {
             "schema": "llm.asm.inkling-dynamic-convolution-validation", "schema_version": 1,
             "model_sha256": catalog.source["sha256"], "static_tensor": static_view.name,
@@ -192,12 +204,14 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
             "dynamic_projection_type": dynamic_view.ggml_type_name,
             "dynamic_projection_payload_sha256": hashlib.sha256(raw_dynamic).hexdigest(),
             "visit": {"physical_layer": visit.physical_layer, "pass_index": visit.pass_index,
-                      "state_slot": visit.state_slot, "channel_offset": 0},
+                      "state_slot": visit.state_slot, "channel_offset": offset},
+            "variant": variant,
             "channels": channels, "heads": heads, "tokens": tokens, "history_len": history_len,
             "upstream_static_conv_capture": True, "upstream_dynamic_projection_capture": True,
             "captured_projection_input_elements": len(dynamic_input),
             "scalar_vs_pinned_source_equation_max_abs_error": maximum_error,
             "tolerance": tolerance, "updated_history_matches_source_tail": True,
+            "adjacent_k_state_slice_unchanged": k_slice_unchanged,
             "whole_model_inference_or_performance_claim": False,
         }
     finally:
@@ -209,9 +223,10 @@ def main() -> int:
     parser.add_argument("trace", type=Path)
     parser.add_argument("model", type=Path)
     parser.add_argument("library", type=Path)
+    parser.add_argument("--variant", choices=("K", "V"), default="K")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = verify(args.trace, args.model, args.library)
+    result = verify(args.trace, args.model, args.library, args.variant)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(f"PASS: {result['static_tensor']} dynamic heads={result['heads']} tokens={result['tokens']}, "
           f"max error {result['scalar_vs_pinned_source_equation_max_abs_error']:.7g}")

@@ -11,14 +11,15 @@ from verify_inkling_dynamic_conv_trace import FIELDS, parse_trace, source_equati
 
 
 class InklingDynamicConvTraceTests(unittest.TestCase):
-    def record(self) -> dict[str, str]:
+    def record(self, variant: str = "K") -> dict[str, str]:
+        offset = "0" if variant == "K" else "1024"
         values = {
             "format": "inkling-dynamic-conv-trace-v1", "prompt": "What is 1 + 1?",
-            "prompt_token_count": "8", "static_name": "blk.5.attn_k_conv.weight",
+            "prompt_token_count": "8", "static_name": f"blk.5.attn_{variant.lower()}_conv.weight",
             "static_type": "0", "static_ne": "4,1024",
-            "dynamic_name": "blk.5.attn_k_conv_proj.weight", "dynamic_type": "30",
+            "dynamic_name": f"blk.5.attn_{variant.lower()}_conv_proj.weight", "dynamic_type": "30",
             "dynamic_ne": "2304,32", "physical_layer": "5", "pass_index": "0",
-            "state_slot": "5", "channel_offset": "0", "heads": "8", "channels": "1024",
+            "state_slot": "5", "channel_offset": offset, "heads": "8", "channels": "1024",
             "history_len": "3", "token_count": "8", "dynamic_weight_bytes_hex": "00",
             "history_hex": "0", "current_hex": "0", "kernel_hex": "0",
             "convolution_hex": "0", "dynamic_input_hex": "0", "dynamic_hex": "0",
@@ -31,6 +32,12 @@ class InklingDynamicConvTraceTests(unittest.TestCase):
         record["state_slot"] = "6"
         with self.assertRaisesRegex(ValueError, "visit/state-slot"):
             validate_binding(record)
+
+    def test_v_binding_uses_disjoint_offset_1024(self) -> None:
+        binding = validate_binding(self.record("V"), variant="V")
+        self.assertEqual(binding[1].name, "blk.5.attn_v_conv.weight")
+        self.assertEqual(binding[2].name, "blk.5.attn_v_conv_proj.weight")
+        self.assertEqual(int(self.record("V")["channel_offset"]), 1024)
 
     def test_rejects_dynamic_tensor_shape_drift(self) -> None:
         record = self.record()

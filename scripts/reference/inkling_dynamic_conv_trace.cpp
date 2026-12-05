@@ -11,13 +11,14 @@
 #include <vector>
 
 struct Capture {
-    const std::string static_name = "blk.5.attn_k_conv.weight";
-    const std::string dynamic_name = "blk.5.attn_k_conv_proj.weight";
+    std::string static_name;
+    std::string dynamic_name;
     std::string error;
     std::vector<float> history, current, kernel, convolution, dynamic_input, dynamic;
     std::vector<uint8_t> dynamic_weight_bytes;
     bool saw_static = false, saw_dynamic = false;
     int64_t channels = 0, history_len = 0, tokens = 0, heads = 0;
+    int64_t channel_offset = 0;
     uint32_t dynamic_weight_type = 0;
     int64_t dynamic_weight_ne[2] = {};
 };
@@ -124,13 +125,20 @@ static void fail(const std::string &message) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) fail("usage: inkling_dynamic_conv_trace MODEL.gguf OUTPUT.tsv");
+    if (argc != 3 && argc != 4) fail("usage: inkling_dynamic_conv_trace [K|V] MODEL.gguf OUTPUT.tsv");
+    const bool value_path = argc == 4 && std::string(argv[1]) == "V";
+    if (argc == 4 && !value_path && std::string(argv[1]) != "K") fail("mode must be K or V");
+    const char *model_path = argc == 4 ? argv[2] : argv[1];
+    const char *output_path = argc == 4 ? argv[3] : argv[2];
     const std::string prompt = "What is 1 + 1?";
     Capture capture;
+    capture.static_name = value_path ? "blk.5.attn_v_conv.weight" : "blk.5.attn_k_conv.weight";
+    capture.dynamic_name = value_path ? "blk.5.attn_v_conv_proj.weight" : "blk.5.attn_k_conv_proj.weight";
+    capture.channel_offset = value_path ? 1024 : 0;
     llama_backend_init();
     auto model_params = llama_model_default_params();
     model_params.n_gpu_layers = 0;
-    struct llama_model *model = llama_model_load_from_file(argv[1], model_params);
+    struct llama_model *model = llama_model_load_from_file(model_path, model_params);
     if (!model) fail("model load failed");
     auto ctx_params = llama_context_default_params();
     ctx_params.n_ctx = 128;
@@ -158,14 +166,15 @@ int main(int argc, char **argv) {
         fail("one or more target dynamic convolution nodes were not captured");
     }
 
-    std::ofstream out(argv[2], std::ios::out | std::ios::trunc);
+    std::ofstream out(output_path, std::ios::out | std::ios::trunc);
     if (!out) fail("cannot open capture output");
     out << "format\tinkling-dynamic-conv-trace-v1\n"
         << "prompt\t" << prompt << "\nprompt_token_count\t" << token_count << '\n'
         << "static_name\t" << capture.static_name << "\nstatic_type\t0\nstatic_ne\t4,1024\n"
         << "dynamic_name\t" << capture.dynamic_name << "\ndynamic_type\t" << capture.dynamic_weight_type
         << "\ndynamic_ne\t" << capture.dynamic_weight_ne[0] << ',' << capture.dynamic_weight_ne[1] << '\n'
-        << "physical_layer\t5\npass_index\t0\nstate_slot\t5\nchannel_offset\t0\nheads\t8\n"
+        << "physical_layer\t5\npass_index\t0\nstate_slot\t5\nchannel_offset\t"
+        << capture.channel_offset << "\nheads\t8\n"
         << "channels\t" << capture.channels << "\nhistory_len\t" << capture.history_len
         << "\ntoken_count\t" << capture.tokens << '\n';
     write_bytes(out, "dynamic_weight_bytes_hex", capture.dynamic_weight_bytes);
