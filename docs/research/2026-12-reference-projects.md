@@ -19,6 +19,10 @@
 | [tinygrad](https://github.com/tinygrad/tinygrad) | PTX backend, tensor scheduling, grouped GEMM and op prototypes | Isolated alternative kernel research | Keep as a benchmark harness unless end-to-end wins |
 | [Marlin](https://github.com/IST-DASLab/marlin) | 4-bit weight-only GEMM, memory movement and scheduling | Quantized dense/MoE projection ideas | Compare kernel layouts and bandwidth strategy |
 | [AWQ](https://github.com/mit-han-lab/llm-awq) | Activation-aware weight quantization, INT3/INT4, edge GPU kernels | Quantization and calibration | Study per-channel/group scaling and calibration |
+| [ISTA-DASLab/GSQ](https://github.com/ISTA-DASLab/GSQ) | Gumbel-Softmax learned scalar quantization and GGUF K-quant refinement | Low-bit weight quantization | Reproduce published checkpoints and inspect quantizer/dequantizer contracts |
+| [ISTA-DASLab/RCO](https://github.com/ISTA-DASLab/RCO) | Exact-budget per-tensor bit allocation and expert pruning | Mixed precision and pruning | Study allocation objective, calibration, allocation manifests and constraints |
+| [z-lab/DFlash](https://github.com/z-lab/dflash) | DFlash/DFlash2 model family, block diffusion drafts | Speculative decoding | Inspect draft architecture and target compatibility; distinguish DFlash2 from DSpark |
+| [llama.cpp speculative docs](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md) | DFlash2, DSpark, MTP, EAGLE and n-gram implementations | Reference algorithms and CLI | Pin commit and use as behavior oracle; implementations evolve quickly |
 | [SmoothQuant](https://github.com/mit-han-lab/smoothquant) | Activation outlier migration and W8A8 | Mixed precision/activation quantization | Study only for compatible operators and models |
 | [MLC LLM](https://github.com/mlc-ai/mlc-llm) | Model compilation and Android Adreno/Mali, Vulkan, Metal, WebGPU backends | Mobile and cross-platform deployment | Primary ARM/mobile architecture reference |
 | [ExecuTorch](https://github.com/pytorch/executorch) | Android runtime, XNNPACK, Qualcomm AI Engine/QNN, Vulkan, MediaTek | Mobile CPU/NPU/GPU deployment | Validate Qualcomm/NPU feasibility and AOT flow |
@@ -65,10 +69,11 @@
 - [FlashAttention-2](https://tridao.me/publications/flash2/flash2.pdf): work partitioning and parallelism.
 - [PagedAttention](https://arxiv.org/abs/2309.06180): KV block management.
 - [AWQ](https://arxiv.org/abs/2306.00978): activation-aware weight quantization.
+- [GSQ](https://arxiv.org/abs/2604.18556) and [RCO](https://arxiv.org/abs/2605.00649): learned low-bit scalar quantization and exact-budget allocation.
 - [SmoothQuant](https://arxiv.org/abs/2211.10438): W8A8 quantization.
 - [TurboQuant](https://arxiv.org/abs/2504.19874): rotated low-bit KV representation.
-- [DFlash](https://arxiv.org/abs/2602.06036): block diffusion speculative decoding; confirm exact paper/revision and DFlash2 implementation before porting.
-- [GSQ-RCO model/research artifact](https://huggingface.co/): find exact publisher repository, paper and revision during Q2 quantization phase; do not rely on acronym-only references.
+- [DFlash](https://arxiv.org/abs/2602.06036): block diffusion speculative decoding; see [z-lab/dflash](https://github.com/z-lab/dflash) and [llama.cpp speculative docs](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md) for DFlash2/DSpark distinctions.
+- GSQ/RCO implementation references: [ISTA-DASLab/GSQ](https://github.com/ISTA-DASLab/GSQ), [ISTA-DASLab/RCO](https://github.com/ISTA-DASLab/RCO), and [ISTA-DASLab Qwen3.8-27B GSQ-RCO GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF). The exact Qwen4/Inkling target inventory still must be verified per file.
 
 ## License and provenance checklist
 

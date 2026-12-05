@@ -100,6 +100,12 @@ Test:
 
 Do not assume Qwen's Engram, Gated DeltaNet, QSA, MTP, DFlash2 or prompt template applies to LFM2.5.
 
+## Smaller LFM2.5 models and mobile candidate
+
+Liquid AI's [LFM2.5-2.6B model card](https://huggingface.co/LiquidAI/LFM2.5-2.6B) describes a 2.69B-parameter on-device model with 30 layers (22 double-gated short-convolution blocks and 8 GQA blocks), 128K vocabulary and 131,072 context. Liquid AI reports under 2.5 GB memory on an Apple M5 Max; this is a vendor result and not a prediction for Android/SM6475.
+
+This is a much more credible first mobile model candidate than LFM2.5-24B-A2B. Include it in the first ARM/Android reference matrix alongside smaller available family members. Validate actual GGUF/format availability, model license, tokenizer/template, operator coverage and sustained device behavior before naming it the default.
+
 ## Inkling-2-Mini retained track
 
 The existing research note and R16–R22 plan remain authoritative for Inkling. It is a looped MoE with prelude / repeated loop core / coda, pass-indexed state and gated inter-pass communication. The exact checkpoint and adaptation lineage must be verified. Its native DSpark and DFlash2 are distinct speculative methods.

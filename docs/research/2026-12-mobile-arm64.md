@@ -13,6 +13,10 @@ Investigate whether llm.asm can run efficiently on ARM64 CPUs and mobile acceler
 - [ARM Compute Library](https://github.com/ARM-software/ComputeLibrary): low-level CPU/GPU operator reference.
 - [KleidiAI](https://github.com/ARM-software/kleidiai): optimized ARM CPU kernels and dispatch reference.
 
+## Initial mobile model selection
+
+Start with [LFM2.5-2.6B](https://huggingface.co/LiquidAI/LFM2.5-2.6B) as the first serious candidate: 2.69B total parameters, 30 layers (22 short-convolution + 8 GQA), 131K advertised context. Liquid AI reports under 2.5 GB memory on an Apple M5 Max, but this does not establish memory use or speed on the Snapdragon 6 Gen 3. Compare it against smaller LFM2.5 family models and a small conventional dense model. The 24B-A2B model remains an experimental stretch target, not the initial phone default.
+
 ## Staged plan
 
 1. Build ARM64 CPU reference and feature dispatch (NEON; optional dot-product/i8mm/SVE where supported).
