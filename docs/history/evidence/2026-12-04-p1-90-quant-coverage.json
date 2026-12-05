@@ -249,12 +249,12 @@
           "format": "Q8_0",
           "inventory_tensors": 5,
           "decoder_reader_status": "Q8 decoder/repacker",
-          "actual_parity_tensors": 0,
-          "actual_parity_task": null,
-          "complete_actual_parity": false,
-          "reader_actual_parity_tensors": 0,
-          "reader_actual_parity_task": null,
-          "complete_reader_actual_parity": false
+          "actual_parity_tensors": 5,
+          "actual_parity_task": "P1.106",
+          "complete_actual_parity": true,
+          "reader_actual_parity_tensors": 5,
+          "reader_actual_parity_task": "P1.106",
+          "complete_reader_actual_parity": true
         },
         {
           "type_id": 12,

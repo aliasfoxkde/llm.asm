@@ -254,3 +254,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.105 IQ3_XXS exact header inventory, 2026-12-04](2026-12-04-p1-105-iq3-xxs-full-header-inventory.md)
 - [AI-assisted P1.105 work record, 2026-12-04](2026-12-04-ai-work-p1-105.md)
+
+- [P1.106 Q8_0 parity for the IQ3_XXS variant, 2026-12-04](2026-12-04-p1-106-q8-iq3xxs-actual-tensors.md)
+- [AI-assisted P1.106 work record, 2026-12-04](2026-12-04-ai-work-p1-106.md)

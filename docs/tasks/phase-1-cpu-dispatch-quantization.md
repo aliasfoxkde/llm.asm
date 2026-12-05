@@ -353,9 +353,12 @@
   **Evidence:** P1.90 has exact per-type counts, while the retained P1.83 inventory is filtered to IQ2_S; exact names/offsets for other types are not retained.
   **Acceptance:** all 704 names, dimensions, type IDs, relative/absolute offsets and byte sizes parse from the pinned header; header range/hash and artifact size/revision match pinned metadata; no tensor payloads are read.
   **Next atomic work:** P1.106 — validate the five IQ3_XXS-variant Q8_0 tensors against the compiled source-formula oracle; retain hashes only.
-- [ ] **P1.106 — Validate Q8_0 tensors in the IQ3_XXS artifact variant against the standalone oracle.** Stream all five type-8 payloads from the immutable artifact revision and compare Python/C block outputs bitwise; retain hashes and metadata only.
-  **Evidence:** P1.105 exact header inventory identifies five type-8 tensors with no actual parity records.
-  **Acceptance:** all five actual tensors pass the independent source-formula oracle using exact HTTP 206 ranges and expected tensor sizes; no payload bytes retained.
+- [x] **P1.106 — Validate Q8_0 tensors in the IQ3_XXS artifact variant against the standalone oracle.** All five actual type-8 tensors passed generic-reader / compiled-C bitwise parity across 12,533,760 bytes.
+  **Evidence:** [P1.106 report](../history/2026-12-04-p1-106-q8-iq3xxs-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-inventory.json), [range output](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-progress.txt), [tests](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-regression.txt), [verifier](../../scripts/verify_q8_0_iq3xxs_inventory.py).
+  **Next atomic work:** P1.107 — validate all 21 IQ3_XXS-variant Q4_K tensors against the standalone source-formula oracle; retain hashes only.
+- [ ] **P1.107 — Validate Q4_K tensors in the IQ3_XXS artifact variant against the standalone oracle.** Stream all 21 type-12 payloads from the immutable artifact revision and compare Python/C block outputs bitwise; retain hashes and metadata only.
+  **Evidence:** P1.105 exact header inventory identifies 21 type-12 tensors without actual parity records.
+  **Acceptance:** all 21 tensors pass an independent source-formula oracle using exact HTTP 206 ranges and expected tensor sizes; no payload bytes retained.
 
 ## References
 

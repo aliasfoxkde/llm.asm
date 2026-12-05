@@ -1,0 +1,84 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "data_offset": 11977856,
+  "metadata_source": "P1.105 exact header-only inventory",
+  "tensor_count": 5,
+  "q8_0_tensor_count": 5,
+  "total_q8_0_payload_bytes": 12533760,
+  "tensors": [
+    {
+      "name": "blk.8.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 8,
+      "type_name": "Q8_0",
+      "offset": 3698222720,
+      "data_offset_relative": 3686244864,
+      "byte_size": 2506752,
+      "alignment": 0
+    },
+    {
+      "name": "blk.9.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 8,
+      "type_name": "Q8_0",
+      "offset": 4102729856,
+      "data_offset_relative": 4090752000,
+      "byte_size": 2506752,
+      "alignment": 0
+    },
+    {
+      "name": "blk.11.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 8,
+      "type_name": "Q8_0",
+      "offset": 5068343936,
+      "data_offset_relative": 5056366080,
+      "byte_size": 2506752,
+      "alignment": 0
+    },
+    {
+      "name": "blk.15.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 8,
+      "type_name": "Q8_0",
+      "offset": 6804858496,
+      "data_offset_relative": 6792880640,
+      "byte_size": 2506752,
+      "alignment": 0
+    },
+    {
+      "name": "blk.16.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 8,
+      "type_name": "Q8_0",
+      "offset": 7246177920,
+      "data_offset_relative": 7234200064,
+      "byte_size": 2506752,
+      "alignment": 0
+    }
+  ]
+}
