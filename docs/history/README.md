@@ -485,3 +485,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.217 post-attention residual/FFN-input audit, 2026-12-05](2026-12-05-p1-217-post-attention-residual-audit.md)
 - [AI-assisted P1.217 work record, 2026-12-05](2026-12-05-ai-work-p1-217.md)
+
+- [P1.218 post-attention residual validation, 2026-12-05](2026-12-05-p1-218-residual-validation.md)
+- [AI-assisted P1.218 work record, 2026-12-05](2026-12-05-ai-work-p1-218.md)

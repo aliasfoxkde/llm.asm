@@ -1,0 +1,31 @@
+{
+  "task": "P1.218",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "F64 addition of captured F32 operands, rounded to F32",
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "elements": 18432,
+      "bitwise_equal_to_independent_f64_sum_rounded_to_f32": true,
+      "maximum_absolute_error": 0.0
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "elements": 18432,
+      "bitwise_equal_to_independent_f64_sum_rounded_to_f32": true,
+      "maximum_absolute_error": 0.0
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "elements": 18432,
+      "bitwise_equal_to_independent_f64_sum_rounded_to_f32": true,
+      "maximum_absolute_error": 0.0
+    }
+  ],
+  "all_three_residuals_validated": true,
+  "full_runtime_claim": false
+}

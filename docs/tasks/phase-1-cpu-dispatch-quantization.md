@@ -807,6 +807,11 @@
   **Evidence:** [P1.217 report](../history/2026-12-05-p1-217-post-attention-residual-audit.md), [callback trace](../history/evidence/2026-12-05-p1-217-ffn-audit.tsv.gz), [validation JSON](../history/evidence/2026-12-05-p1-217-validation.json), source/build evidence, and `scripts/verify_inkling_ffn_input_audit.py`.
   **Boundary:** source and callback wiring only; residual arithmetic and subsequent mix remain unvalidated.
   **Next atomic work:** P1.218 — capture values for the three ADD operands/results and validate the F32 residual operation independently.
+- [x] **P1.218 — Validate the layer-11 post-attention residual ADD.** Captured prior `l_out`, `attn_out`, and `ffn_inp` in one pinned CPU context at slots 11/29/41. All 18,432 F32 outputs per visit match an independent F64 sum rounded to F32 bitwise; maximum error is zero.
+  **Prerequisites:** P1.217 source/callback mapping, P1.214 gate, P1.215 output projection, P1.216 convolution bridge. **Acceptance:** exact model/source pins; operands/result and pointer wiring captured; all three output tensors pass exact independent F32 addition. **Met.**
+  **Evidence:** [P1.218 report](../history/2026-12-05-p1-218-residual-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-218-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-218-residual.tsv.gz), build record, and `scripts/verify_inkling_ffn_residual.py`.
+  **Boundary:** residual addition only; subsequent cross-layer mix and FFN path remain unvalidated.
+  **Next atomic work:** P1.219 — audit the FFN cross-layer mix source path and capture feasibility.
 
 ## References
 
