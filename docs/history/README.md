@@ -26,6 +26,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P0 topology and tensor cross-check follow-up, 2026-12-04](2026-12-04-p0-followup.md)
 - [P2.1 PTX capability inventory, 2026-12-04](2026-12-04-p2-1-ptx-capability-inventory.md)
 - [P2.2 GPU discovery diagnostics, 2026-12-04](2026-12-04-p2-2-gpu-discovery.md)
+- [P2.3 RTX baseline gate refresh, 2026-12-05](2026-12-05-p2-3-gate-refresh.md)
+- [AI-assisted P2.3 gate refresh record, 2026-12-05](2026-12-05-ai-work-p2-3.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)
 - [P0.7 physical safety recheck, 2026-12-04](2026-12-04-p0-7-safety-recheck.md)
