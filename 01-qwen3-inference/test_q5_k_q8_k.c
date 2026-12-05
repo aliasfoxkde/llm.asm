@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,8 @@ extern int q5_k_matvec_q8_k_scalar_safe(const void *q5_matrix, const void *q8_bl
                                          uint64_t nblocks, uint64_t total_rows,
                                          uint64_t first_row, uint64_t row_count,
                                          float *output);
+extern int quantize_q8_k_scalar_safe(const float *activation, uint64_t nblocks,
+                                     void *q8_blocks);
 extern int q5_k_row_projection(const uint8_t *blocks, int64_t nblocks,
                                const float *activation, float *projection);
 
@@ -48,6 +51,74 @@ static int invalid_matvec_cases(void) {
            q5_k_matvec_q8_k_scalar_safe(&byte, &byte, 1, 1, 0, 2, &output) == 1 &&
            q5_k_matvec_q8_k_scalar_safe(&byte, &byte, 1, 1, 0, 1, NULL) == 1 &&
            q5_k_matvec_q8_k_scalar_safe(&byte, &byte, 1, UINT64_C(0x100000000), 0, 1, &output) == 1;
+}
+
+static int invalid_quantize_cases(void) {
+    float value = 0.0f;
+    uint8_t block[Q8_K_BLOCK_BYTES] = {0};
+    return quantize_q8_k_scalar_safe(NULL, 1, block) == 1 &&
+           quantize_q8_k_scalar_safe(&value, 0, block) == 1 &&
+           quantize_q8_k_scalar_safe(&value, UINT64_C(0x100000000), block) == 1 &&
+           quantize_q8_k_scalar_safe(&value, 1, NULL) == 1;
+}
+
+static void q8_k_quantize_reference(const float *activation, uint32_t nblocks, uint8_t *output) {
+    for (uint32_t block = 0; block < nblocks; ++block) {
+        const float *x = activation + (size_t)block * QK_K;
+        uint8_t *out = output + (size_t)block * Q8_K_BLOCK_BYTES;
+        float signed_max = 0.0f;
+        float absolute_max = 0.0f;
+        for (uint32_t i = 0; i < QK_K; ++i) {
+            const float absolute = fabsf(x[i]);
+            if (absolute > absolute_max) {
+                absolute_max = absolute;
+                signed_max = x[i];
+            }
+        }
+        if (absolute_max == 0.0f) {
+            memset(out, 0, Q8_K_BLOCK_BYTES);
+            continue;
+        }
+
+        const float inverse_scale = -127.0f / signed_max;
+        const float scale = 1.0f / inverse_scale;
+        __builtin_memcpy(out, &scale, sizeof(scale));
+        int32_t group_sum = 0;
+        for (uint32_t i = 0; i < QK_K; ++i) {
+            const float shifted = inverse_scale * x[i] + 12582912.0f;
+            int32_t bits;
+            __builtin_memcpy(&bits, &shifted, sizeof(bits));
+            int32_t code = (bits & 0x007fffff) - 0x00400000;
+            if (code > 127) code = 127;
+            out[4 + i] = (uint8_t)(int8_t)code;
+            group_sum += code;
+            if ((i & 15) == 15) {
+                const int16_t sum = (int16_t)group_sum;
+                __builtin_memcpy(out + 260 + (i >> 4) * 2, &sum, sizeof(sum));
+                group_sum = 0;
+            }
+        }
+    }
+}
+
+static int run_quantize(void) {
+    uint32_t nblocks;
+    if (!read_exact(&nblocks, sizeof(nblocks)) || !nblocks || nblocks > MAX_BLOCKS) return 2;
+    const size_t width = (size_t)nblocks * QK_K;
+    const size_t packed_bytes = (size_t)nblocks * Q8_K_BLOCK_BYTES;
+    float *activation = malloc(width * sizeof(*activation));
+    uint8_t *assembly = malloc(packed_bytes);
+    uint8_t *reference = malloc(packed_bytes);
+    if (!activation || !assembly || !reference) return 3;
+    if (!read_exact(activation, width * sizeof(*activation))) return 2;
+    if (quantize_q8_k_scalar_safe(activation, nblocks, assembly) != 0) return 4;
+    q8_k_quantize_reference(activation, nblocks, reference);
+    if (fwrite(assembly, 1, packed_bytes, stdout) != packed_bytes ||
+        fwrite(reference, 1, packed_bytes, stdout) != packed_bytes) return 5;
+    free(reference);
+    free(assembly);
+    free(activation);
+    return 0;
 }
 
 static int run_matvec(void) {
@@ -103,6 +174,9 @@ int main(int argc, char **argv) {
         return invalid_row_cases() ? 0 : 6;
     if (argc == 2 && strcmp(argv[1], "--invalid-matvec") == 0)
         return invalid_matvec_cases() ? 0 : 7;
+    if (argc == 2 && strcmp(argv[1], "--invalid-quantize") == 0)
+        return invalid_quantize_cases() ? 0 : 8;
+    if (argc == 2 && strcmp(argv[1], "--quantize") == 0) return run_quantize();
     if (argc == 2 && strcmp(argv[1], "--matvec") == 0) return run_matvec();
     if (argc != 1) return 2;
     uint32_t nblocks;

@@ -11,6 +11,7 @@ default rel
 
 global q5_k_dot_q8_k_scalar_safe
 global q5_k_matvec_q8_k_scalar_safe
+global quantize_q8_k_scalar_safe
 extern fp16_to_f32_safe
 
 section .text
@@ -241,6 +242,139 @@ q5_k_matvec_q8_k_scalar_safe:
     mov     eax, 1
 .matvec_return:
     add     rsp, 40
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    pop     rbp
+    ret
+
+; int quantize_q8_k_scalar_safe(const float *activation, uint64_t nblocks,
+;                               void *q8_blocks)
+; Packs nblocks of 256 FP32 inputs into GGML's 292-byte Q8_K blocks.
+quantize_q8_k_scalar_safe:
+    push    rbp
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 56                     ; aligned MXCSR and local slots
+
+    test    rdi, rdi
+    jz      .quant_invalid
+    test    rsi, rsi
+    jz      .quant_invalid
+    test    rdx, rdx
+    jz      .quant_invalid
+    mov     eax, 0xffffffff
+    cmp     rsi, rax
+    ja      .quant_invalid
+
+    mov     r12, rdi                    ; FP32 input
+    mov     r14, rsi                    ; blocks remaining
+    mov     r13, rdx                    ; packed Q8_K output
+    stmxcsr [rsp + 32]
+    mov     eax, [rsp + 32]
+    and     eax, 0xffff9fff             ; use nearest-even for code conversion
+    mov     [rsp + 36], eax
+    ldmxcsr [rsp + 36]
+
+.quant_block_loop:
+    mov     dword [rsp], 0              ; absolute maximum
+    mov     dword [rsp + 4], 0          ; signed value at that maximum
+    xor     ebx, ebx
+
+.quant_find_max:
+    movss   xmm0, [r12 + rbx*4]
+    movd    eax, xmm0
+    mov     edx, eax
+    and     edx, 0x7f800000
+    cmp     edx, 0x7f800000             ; reject NaN/Inf before quantizing this block
+    je      .quant_invalid_restore
+    and     eax, 0x7fffffff
+    movd    xmm1, eax
+    ucomiss xmm1, [rsp]
+    jbe     .quant_next_max
+    movss   [rsp], xmm1
+    movss   [rsp + 4], xmm0
+.quant_next_max:
+    inc     ebx
+    cmp     ebx, 256
+    jb      .quant_find_max
+
+    movss   xmm0, [rsp]
+    xorps   xmm1, xmm1
+    ucomiss xmm0, xmm1
+    jne     .quant_nonzero
+
+    ; All-zero block: canonical zero scale, codes, and bsums.
+    mov     rdi, r13
+    xor     eax, eax
+    mov     ecx, 73                     ; 292 / 4
+    cld
+    rep stosd
+    jmp     .quant_next_block
+
+.quant_nonzero:
+    mov     eax, 0xc2fe0000             ; -127.0f
+    movd    xmm0, eax
+    divss   xmm0, [rsp + 4]             ; inverse scale
+    movss   [rsp + 8], xmm0
+    mov     eax, 0x3f800000             ; 1.0f
+    movd    xmm1, eax
+    divss   xmm1, xmm0                  ; stored scale
+    movss   [rsp + 12], xmm1
+    movss   [r13], xmm1
+
+    mov     dword [rsp + 16], 0         ; element index
+    xor     r10d, r10d                  ; sum for current 16-code group
+.quant_code_loop:
+    mov     ebx, [rsp + 16]
+    movss   xmm0, [r12 + rbx*4]
+    mulss   xmm0, [rsp + 8]
+    cvtss2si eax, xmm0                  ; nearest-even under controlled MXCSR
+    cmp     eax, 127
+    jle     .quant_clamp_low
+    mov     eax, 127
+.quant_clamp_low:
+    cmp     eax, -127
+    jge     .quant_store_code
+    mov     eax, -127
+.quant_store_code:
+    mov     [r13 + rbx + 4], al
+    movsx   edx, al
+    add     r10d, edx
+    mov     ecx, ebx
+    and     ecx, 15
+    cmp     ecx, 15
+    jne     .quant_next_code
+    mov     ecx, ebx
+    shr     ecx, 4
+    mov     [r13 + rcx*2 + 260], r10w
+    xor     r10d, r10d
+.quant_next_code:
+    inc     dword [rsp + 16]
+    cmp     dword [rsp + 16], 256
+    jb      .quant_code_loop
+
+.quant_next_block:
+    add     r12, 1024
+    add     r13, 292
+    dec     r14
+    jnz     .quant_block_loop
+
+    ldmxcsr [rsp + 32]
+    xor     eax, eax
+    jmp     .quant_return
+
+.quant_invalid_restore:
+    ldmxcsr [rsp + 32]
+.quant_invalid:
+    mov     eax, 1
+.quant_return:
+    add     rsp, 56
     pop     r15
     pop     r14
     pop     r13
