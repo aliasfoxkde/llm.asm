@@ -222,6 +222,11 @@
 - [x] **P1.62 — Implement a standalone source-backed IQ3_S decoder and compiled oracle.** The pinned 110-byte, 256-value block layout and 512-entry codebook are implemented. Six deterministic Python/C tests pass bitwise, including the ninth index bit, sign mask, both scale nibbles, negative scale, zero block and malformed inputs. This is not reader or model support.
   **Evidence:** [P1.62 report](../history/2026-12-04-p1-62-iq3-s-decoder.md), [machine-readable source/hash evidence](../history/evidence/2026-12-04-p1-62-iq3-s-decoder.json), [test output](../history/evidence/2026-12-04-p1-62-iq3-s-decoder-tests.txt), [decoder/tests](../../scripts/gguf_iq3_s.py).
   **Next atomic work:** P1.63 — validate all four actual IQ3_S tensors from the pinned Inkling artifact in bounded ranges against the compiled oracle; retain hashes/metadata only.
+- [x] **P1.63 — Validate all four actual pinned IQ3_S tensors against the compiled decoder oracle.** All four tensors (1,167,851,520 bytes total; 10,616,832 blocks) were streamed sequentially from the immutable artifact revision in bounded chunks. Python/C outputs matched bitwise; only per-tensor payload/decoded hashes and metadata were retained.
+  **Evidence:** [P1.63 report](../history/2026-12-04-p1-63-actual-iq3-s-tensors.md), [result JSON](../history/evidence/2026-12-04-p1-63-actual-iq3-s-tensors.json), [progress log](../history/evidence/2026-12-04-p1-63-actual-iq3-s-tensors.txt), [verifier/tests](../../scripts/verify_actual_iq3_s_inventory.py).
+  **Next atomic work:** P1.64 — integrate IQ3_S into generic GGUF tensor reads with focused shape/alignment/truncation compatibility tests; preserve converter architecture guards.
+- [ ] **P1.64 — Integrate IQ3_S into the generic GGUF tensor reader.** Route GGML type 21 through the verified decoder; retain converter architecture selection and existing GGUF alignment-gap/truncation rules.
+  **Acceptance:** focused synthetic reader tests prove IQ3_S dispatch, output shape/values, valid alignment gaps, and rejection of malformed shapes, declared lengths and short reads; existing format-reader regressions pass; no architecture/runtime support claim.
 
 ## References
 

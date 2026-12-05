@@ -17,7 +17,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
-| GGUF IQ3_S block decoding | Experimental, standalone decoder only | Pinned 110-byte block decoder has synthetic compiled-oracle parity; not generic reader, conversion or runtime support |
+| GGUF IQ3_S block decoding | Experimental, standalone decoder only | Standalone decoder and all four actual pinned IQ3_S tensors pass compiled-oracle parity; generic reader integration is next; no conversion or runtime support |
 | GGUF IQ4_NL tensor decoding | Experimental, reader-only | All 21 IQ4_NL tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
 | GGUF Q4_K tensor decoding | Experimental, reader-only | All 22 Q4_K tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
 | GGUF Q5_K tensor decoding | Experimental, reader-only | All 29 Q5_K tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
