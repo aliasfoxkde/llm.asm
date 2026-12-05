@@ -161,8 +161,10 @@
   **Evidence:** [P1.39 report](../history/2026-12-04-p1-39-full-tensor-contract.md), [complete contract](../history/evidence/2026-12-04-p1-39-full-tensor-contract.json), [checker/tests](../../scripts/check_inkling_execution_contract.py).
 - [x] **P1.40 — Add a standalone IQ4_NL decoder.** Source-pinned 18-byte block layout and lookup are implemented; deterministic Python/C oracle tests pass for nibble order, scales and malformed inputs. No converter integration or runtime support.
   **Evidence:** [P1.40 report](../history/2026-12-04-p1-40-iq4-nl-decoder.md), [machine-readable evidence](../history/evidence/2026-12-04-p1-40-iq4-nl-decoder.json), [decoder/tests](../../scripts/gguf_iq4_nl.py).
-  **Next atomic work:** P1.41 — validate one real pinned IQ4_NL tensor against the compiled oracle in bounded chunks; metadata and hashes only.
-- [ ] **P1.41 — Validate one actual IQ4_NL tensor with the pinned decoder oracle.** Stream one tensor in bounded chunks, compare Python and compiled C decoded values exactly, and retain hashes/summary only. No payload in the repository, conversion or inference.
+  **Follow-up:** P1.41 completed actual parity for one tensor; see the P1.41 report.
+- [x] **P1.41 — Validate one actual IQ4_NL tensor with the pinned decoder oracle.** The full 191,102,976-byte payload was streamed from the immutable artifact range and all 10,616,832 blocks matched the compiled C transcription bitwise. Only hashes/metadata are retained.
+  **Evidence:** [P1.41 report](../history/2026-12-04-p1-41-actual-iq4-nl-tensor.md), [result JSON](../history/evidence/2026-12-04-p1-41-actual-iq4-nl-tensor.json), [stream verifier/tests](../../scripts/verify_actual_iq4_nl_tensor.py).
+  **Next atomic work:** P1.42 — validate the remaining 20 actual IQ4_NL tensors in bounded chunks; hashes/metadata only.
 
 ## References
 

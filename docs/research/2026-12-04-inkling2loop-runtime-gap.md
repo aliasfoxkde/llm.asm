@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.41 — compare one actual pinned IQ4_NL tensor against the compiled decoder oracle in bounded chunks.** Keep only hashes and summary metadata; do not run conversion or inference.
+**P1.42 — validate the remaining 20 actual IQ4_NL tensors against the compiled decoder oracle in bounded chunks.** Keep only hashes and summary metadata; do not run conversion or inference.

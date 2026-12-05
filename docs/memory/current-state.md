@@ -73,3 +73,5 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.39 expands and checks exact metadata for every Inkling tensor: all 699 layer records plus five global records match the pinned inventory one-to-one. The graph contract remains non-executable; 155 quantized tensors in 11 formats still lack decoders.
 
 - P1.40 adds an isolated IQ4_NL decoder with deterministic synthetic Python/C parity. The 21 actual Inkling IQ4_NL tensors are not yet decoded; converter/runtime support remains off.
+
+- P1.41 decoded one actual IQ4_NL tensor from the immutable model artifact in bounded chunks; 10,616,832 blocks matched the compiled C transcription bitwise. The slice was stored only in `/tmp`; T5500 SSH DNS failed in this session. Twenty same-format tensors remain unverified.

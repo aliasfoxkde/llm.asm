@@ -1,0 +1,44 @@
+{
+  "task_id": "P1.41",
+  "model_artifact": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "bytes": 11425259648,
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "repository_revision_is_immutable": true,
+    "previous_full_file_hash_recheck": "P1.31 T5500 SHA-256 matched this pinned hash"
+  },
+  "retrieval": {
+    "method": "HTTP range request from immutable Hugging Face revision",
+    "status": 206,
+    "content_range": "bytes 1779843200-1970946175/11425259648",
+    "local_payload_path": "/tmp/p1-41-blk2-ffn-down-exps.iq4_nl.payload",
+    "payload_retained_in_repository": false,
+    "t5500_ssh": "not reachable in this session: configured alias failed DNS resolution; immutable artifact range used instead"
+  },
+  "verification": {
+    "name": "blk.2.ffn_down_exps.weight",
+    "shape": [
+      1152,
+      2304,
+      128
+    ],
+    "type_id": 20,
+    "type_name": "IQ4_NL",
+    "offset": 1779843200,
+    "payload_bytes": 191102976,
+    "blocks": 10616832,
+    "payload_sha256": "7efdb733c3f90dc781b5b122e4257d6052f2bce02833ffc6a30a8e527078b772",
+    "decoded_f32_sha256": "63f2169a433c166aedbe37ef075410ff7fe50e5eb4f7c50c57b30f134cbd1d16",
+    "python_c_bitwise_equal": true,
+    "chunk_blocks": 233016,
+    "oracle": "compiled transcription of pinned ggml IQ4_NL block decoder"
+  },
+  "result": "PASS; Python decoder and compiled C transcription produced bitwise-identical decoded F32 values for every block in one actual model tensor",
+  "limits": [
+    "Only one IQ4_NL tensor validated; 20 other IQ4_NL tensors remain untested.",
+    "C oracle is a minimal transcription, not a build of the complete upstream translation unit.",
+    "No model inference, conversion, benchmark, GPU operation, or runtime support claim."
+  ]
+}
