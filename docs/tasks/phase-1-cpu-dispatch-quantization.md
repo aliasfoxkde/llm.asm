@@ -288,6 +288,9 @@
 - [x] **P1.84 — Integrate IQ2_S into the generic GGUF tensor reader.** Type 22 dispatch now decodes through the standalone implementation and validates block shape, expected byte length, short reads, and up to 63 bytes of alignment padding. The converter architecture gate is unchanged.
   **Evidence:** [P1.84 report](../history/2026-12-04-p1-84-iq2-s-reader-integration.md), [86-test output](../history/evidence/2026-12-04-p1-84-iq2-s-reader-tests.txt), [reader tests](../../scripts/test_gguf_iq2_s_reader.py).
   **Next atomic work:** P1.85 — stream all six actual IQ2_S tensors through `GGUF.read_f32` and compare payload/output hashes with P1.83.
+- [x] **P1.85 — Validate actual IQ2_S tensors through the generic reader.** All six pinned tensors passed through `GGUF.read_f32` in 16,384-block chunks; payload and decoded-F32 hashes match P1.83 across 1,305,870,336 bytes. Payloads were not persisted.
+  **Evidence:** [P1.85 report](../history/2026-12-04-p1-85-iq2-s-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-85-iq2-s-reader-actual-tensors.json), [82-test output](../history/evidence/2026-12-04-p1-85-iq2-s-reader-regression.txt), [stream verifier](../../scripts/verify_iq2_s_reader_inventory.py).
+  **Next atomic work:** resume the next unresolved Phase 1 checklist item after P1.85; no Inkling converter/runtime inference claim follows from reader parity.
 
 ## References
 
