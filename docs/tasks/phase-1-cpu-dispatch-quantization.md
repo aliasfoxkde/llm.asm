@@ -657,6 +657,9 @@
   **Acceptance:** all 24 physical layers bind at least one catalog tensor; each shared core layer reuses exactly the same tensor-name tuple for its three visits while each visit receives its own state slot; architecture drift and missing layer tensors reject. Catalog remains payload-unread and non-executable. **Met.**
   **Evidence:** [P1.188 report](../history/2026-12-05-p1-188-graph-visit-tensor-binding.md), [test log](../history/evidence/2026-12-05-p1-188-graph-plan-tests.txt), [planner and tests](../../scripts/inkling_graph_plan.py).
   **Boundary:** binding plan only; no recurrent state allocation, operator execution, adapters, token generation or performance claim.
+- [x] **P1.189 — Derive the pinned Inkling KV and recurrent state layout.** Added a checked model-derived layout planner for each planned graph visit. It records full-attention vs sliding-window slots, per-token K/V elements, the maximum short-convolution channels, recurrent history elements and F32 R-state bytes. A context-capacity helper implements upstream's separate base/SWA capacity rule, including 256-cell SWA padding and overflow rejection.
+  **Acceptance:** pinned metadata yields 8 full-attention visits, 40 SWA visits, 6656 maximum convolution channels, 19968 R elements/slot, and 3833856 F32 R bytes for 48 slots at one sequence/no rollback snapshots; context capacity tests match source formulas. Malformed dimensions and overflow reject. K/V byte totals remain parameterized by runtime capacity and requested cache dtypes. No state is allocated or graph executed. **Met.**
+  **Evidence:** [P1.189 report](../history/2026-12-05-p1-189-state-layout.md), [test log](../history/evidence/2026-12-05-p1-189-state-layout-tests.txt), [pinned upstream source references](../research/2026-12-05-inkling-state-layout.md).
 
 ## References
 
