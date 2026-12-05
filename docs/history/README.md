@@ -143,3 +143,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.59 work record, 2026-12-04](2026-12-04-ai-work-p1-59.md)
 - [P1.60 Fedora CPU-only Qwen3 baseline refresh, 2026-12-04](2026-12-04-p1-60-fedora-baseline-gate.md)
 - [AI-assisted P1.60 work record, 2026-12-04](2026-12-04-ai-work-p1-60.md)
+- [P1.61 T5500 SAFE_CPU baseline connectivity blocker, 2026-12-04](2026-12-04-p1-61-t5500-connectivity-blocker.md)
+- [AI-assisted P1.61 work record, 2026-12-04](2026-12-04-ai-work-p1-61.md)
