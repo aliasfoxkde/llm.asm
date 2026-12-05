@@ -154,3 +154,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.64 work record, 2026-12-04](2026-12-04-ai-work-p1-64.md)
 - [P1.65 actual IQ3_S tensor parity through generic reader, 2026-12-04](2026-12-04-p1-65-iq3-s-reader-actual-tensors.md)
 - [AI-assisted P1.65 work record, 2026-12-04](2026-12-04-ai-work-p1-65.md)
+- [P1.66 standalone IQ3_XXS decoder, 2026-12-04](2026-12-04-p1-66-iq3-xxs-decoder.md)
+- [AI-assisted P1.66 work record, 2026-12-04](2026-12-04-ai-work-p1-66.md)

@@ -231,6 +231,9 @@
 - [x] **P1.65 — Validate all actual IQ3_S tensors through the generic GGUF reader.** All four pinned tensors (1,167,851,520 bytes) passed through `GGUF.read_f32` in 16,384-block chunks. For every tensor, payload and decoded-F32 hashes match P1.63; only hashes and metadata were retained.
   **Evidence:** [P1.65 report](../history/2026-12-04-p1-65-iq3-s-reader-actual-tensors.md), [all-tensor result](../history/evidence/2026-12-04-p1-65-iq3-s-reader-actual-tensors.json), [test output](../history/evidence/2026-12-04-p1-65-iq3-s-reader-regression.txt), [verifier/tests](../../scripts/verify_iq3_s_reader_inventory.py).
   **Next atomic work:** P1.66 — implement and source-verify a standalone IQ3_XXS block decoder with a compiled upstream oracle; no reader/converter/runtime claim.
+- [x] **P1.66 — Implement a standalone source-backed IQ3_XXS decoder and compiled oracle.** The pinned GGML type 18 98-byte / 256-value layout, 256-entry codebook and 128-entry sign table are implemented in independent Python and C fixture paths.
+  **Evidence:** [P1.66 report](../history/2026-12-04-p1-66-iq3-xxs-decoder.md), [source/layout/table hashes](../history/evidence/2026-12-04-p1-66-iq3-xxs-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-66-iq3-xxs-tests.txt), [decoder/tests](../../scripts/gguf_iq3_xxs.py).
+  **Next atomic work:** P1.67 — validate all six actual IQ3_XXS tensors in the pinned Inkling IQ3_XXS artifact against the standalone compiled oracle, streaming ranges and retaining hashes/metadata only.
 
 ## References
 
