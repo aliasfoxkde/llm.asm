@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.187 update
+
+- P1.187 derives the fixed Inkling visit/state-slot plan from validated source GGUF metadata. The pinned inventory reproduces all 48 visits and 48 independent slots; missing, mistyped and varying-loop metadata fails closed. The plan does not allocate model state or execute the graph. See the [P1.187 report](../history/2026-12-05-p1-187-loop-metadata-binding.md).
+
 ## 2026-12-05 P1.186 update
 
 - P1.186 closes the fail-closed read-only Inkling loading boundary by combining the existing 704-record catalog with full-file identity verification and bounded raw range reads. Added adversarial missing/extra record, rank/shape drift and oversized-range tests; all 13 tensor-view tests pass. This does not implement Inkling loop/state execution, adapters, generation, semantic quality or performance measurement. See the [P1.186 report](../history/2026-12-05-p1-186-inkling-cpu-loading-boundary.md).

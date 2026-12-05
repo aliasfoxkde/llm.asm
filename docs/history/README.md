@@ -20,6 +20,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.187 loop plan metadata binding, 2026-12-05](2026-12-05-p1-187-loop-metadata-binding.md)
 - [P1.186 Inkling CPU loading boundary, 2026-12-05](2026-12-05-p1-186-inkling-cpu-loading-boundary.md)
 - [P1.185 all-token IQ4_NL projections, 2026-12-05](2026-12-05-p1-185-alltoken-iq4-nl-projection.md)
 - [P1.184 model-backed multi-token IQ4_NL projections, 2026-12-05](2026-12-05-p1-184-model-backed-multitoken-projections.md)

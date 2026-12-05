@@ -648,6 +648,11 @@
   **Prerequisites:** P1.123/P1.132 metadata and sidecar validators; exact IQ3_S source artifact; P1.172/P1.180 typed range APIs.
   **Evidence:** [P1.186 report](../history/2026-12-05-p1-186-inkling-cpu-loading-boundary.md), [test log](../history/evidence/2026-12-05-p1-186-tensor-view-tests.txt), [catalog](../history/evidence/2026-12-05-p1-144-tensor-view-catalog.json), and [actual bounded-read/hash evidence](../history/evidence/2026-12-05-p1-145-actual-raw-payload-range.json).
   **Boundary:** this is a validated read-only loading boundary, not Inkling graph inference, adapter application, token generation or a performance benchmark. Those prerequisites remain separate.
+- [x] **P1.187 — Bind the Inkling loop visit/state plan to validated GGUF metadata.** Added a fail-closed P1.17 configuration constructor from source metadata for physical layer count, loop bounds, pass count, gate rank and fixed/varying mode. The pinned inventory reproduces the 48 ordered visits and 48 isolated slots; malformed and unsupported metadata is rejected.
+  **Acceptance:** the pinned IQ3_S inventory yields the same 48 ordered visits and 48 isolated cache slots as P1.17; malformed metadata and varying-loop declarations fail closed. No graph operators, state payload allocation or inference are included.
+  **Prerequisites:** P1.17 reference, P1.123/P1.144/P1.186 metadata validation and pinned IQ3_S inventory.
+  **Evidence:** [P1.187 report](../history/2026-12-05-p1-187-loop-metadata-binding.md), [test log](../history/evidence/2026-12-05-p1-187-loop-metadata-tests.txt), [source inventory](../history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json).
+  **Boundary:** metadata-derived visit/state-slot plan only; no graph operators, state payload allocation or inference.
 
 ## References
 

@@ -14,6 +14,30 @@ class InklingLoopConfig:
     gate_rank: int
     varying: bool = False
 
+    @classmethod
+    def from_gguf_metadata(cls, metadata: dict[str, object]) -> "InklingLoopConfig":
+        """Build a fail-closed visit plan from validated source GGUF metadata."""
+        keys = {
+            "physical_layers": "inkling2_loop.block_count",
+            "loop_start": "inkling2_loop.loop.start",
+            "loop_end": "inkling2_loop.loop.end",
+            "passes": "inkling2_loop.loop.count",
+            "gate_rank": "inkling2_loop.loop.gate_rank",
+            "varying": "inkling2_loop.loop.varying",
+        }
+        missing = [key for key in keys.values() if key not in metadata]
+        if missing:
+            raise ValueError(f"missing required Inkling loop metadata: {', '.join(missing)}")
+        values = {field: metadata[key] for field, key in keys.items()}
+        for field in ("physical_layers", "loop_start", "loop_end", "passes", "gate_rank"):
+            if type(values[field]) is not int:
+                raise ValueError(f"{keys[field]} must be an integer")
+        if type(values["varying"]) is not bool:
+            raise ValueError("inkling2_loop.loop.varying must be boolean")
+        config = cls(**values)
+        config.validate()
+        return config
+
     def validate(self) -> None:
         if self.physical_layers <= 0:
             raise ValueError("physical_layers must be positive")

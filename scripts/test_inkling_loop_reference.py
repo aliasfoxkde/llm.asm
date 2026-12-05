@@ -4,11 +4,40 @@
 from __future__ import annotations
 
 import unittest
+import json
+from pathlib import Path
 
 from inkling_loop_reference import InklingLoopConfig, pinned_inkling_mini_config
 
 
 class InklingLoopReferenceTest(unittest.TestCase):
+    def test_pinned_gguf_metadata_builds_the_reference_plan(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        inventory = json.loads((root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+        config = InklingLoopConfig.from_gguf_metadata(inventory["metadata"])
+        self.assertEqual(config, pinned_inkling_mini_config())
+        self.assertEqual(len(config.layer_visits()), 48)
+        self.assertEqual(config.cache_slot_count, 48)
+
+    def test_metadata_plan_rejects_missing_types_and_unsupported_variation(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        inventory = json.loads((root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+        metadata = inventory["metadata"]
+        for key, value, error in (
+            ("inkling2_loop.loop.count", True, "must be an integer"),
+            ("inkling2_loop.loop.varying", 0, "must be boolean"),
+            ("inkling2_loop.loop.varying", True, "varying loop counts are unsupported"),
+        ):
+            with self.subTest(key=key, value=value):
+                altered = dict(metadata)
+                altered[key] = value
+                with self.assertRaisesRegex(ValueError, error):
+                    InklingLoopConfig.from_gguf_metadata(altered)
+        missing = dict(metadata)
+        del missing["inkling2_loop.loop.start"]
+        with self.assertRaisesRegex(ValueError, "missing required"):
+            InklingLoopConfig.from_gguf_metadata(missing)
+
     def test_pinned_model_visits_and_pass_isolated_state(self) -> None:
         config = pinned_inkling_mini_config()
         visits = config.layer_visits()
