@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.56 — exercise generic-reader Q6_K decoding on one pinned actual tensor and compare its decoded hash with P1.53 oracle evidence.** Keep converter architecture gates, runtime support and model inference disabled.
+**P1.57 — run all 49 actual Q6_K tensors through the generic reader in bounded per-tensor memory and compare decoded hashes to the compiled-oracle evidence.** Keep converter architecture gates, runtime support and model inference disabled.

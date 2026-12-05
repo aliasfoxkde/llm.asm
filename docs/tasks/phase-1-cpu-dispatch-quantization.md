@@ -204,7 +204,9 @@
   **Next atomic work:** P1.55 — integrate verified Q6_K decoding into the reusable GGUF tensor reader; preserve converter architecture gates and reader-only experimental status.
 - [x] **P1.55 — Integrate Q6_K in generic GGUF tensor reads.** `GGUF.read_f32` dispatches type ID 14 through the verified decoder with element-count, byte-size, truncation and alignment-gap checks. Converter architecture behavior remains unchanged.
   **Evidence:** [P1.55 report](../history/2026-12-04-p1-55-q6-k-reader-integration.md), [reader tests](../../scripts/test_gguf_q6_k_reader.py), [feature matrix](../FEATURES.md).
-  **Next atomic work:** P1.56 — exercise the generic reader against one pinned actual Q6_K tensor and compare its decoded hash to P1.53 evidence.
+- [x] **P1.56 — Verify generic-reader parity on one actual pinned Q6_K tensor.** `blk.1.attn_k.weight` passed through `GGUF.read_f32`; payload and decoded F32 hashes match the P1.53 actual-payload and compiled-oracle evidence.
+  **Evidence:** [P1.56 report](../history/2026-12-04-p1-56-q6-k-reader-actual-tensor.md), [hash result](../history/evidence/2026-12-04-p1-56-q6-k-reader-actual-tensor.json), [verifier/tests](../../scripts/verify_q6_k_reader_actual_tensor.py).
+  **Next atomic work:** P1.57 — run all 49 actual Q6_K tensors through the generic reader in bounded per-tensor memory and compare decoded hashes to the compiled-oracle evidence.
 
 ## References
 
