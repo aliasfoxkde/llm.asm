@@ -200,6 +200,18 @@
     "2026-12-04-p1-60-fedora-live-gate.txt",
     "2026-12-04-p1-60-fedora-qwen3-regression.txt",
     "2026-12-04-p1-60-fedora-architecture-regression-summary.txt",
-    "2026-12-04-p1-60-prior-qwen3-goldens.json"
-  ]
+    "2026-12-04-p1-60-prior-qwen3-goldens.json",
+    "2026-12-04-p1-60-fedora-cpu-feature-suite.txt"
+  ],
+  "additional_cpu_validation": {
+    "observed_at": "2026-12-04 19:43 CDT",
+    "source_commit": "6c5f289 (same native source tree used by the baseline; later commits are documentation-only)",
+    "target": "Fedora 44; Intel Core i5-13600K; GCC 16.2.1; NASM 3.02",
+    "command": "make test-inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch",
+    "exit_status": 0,
+    "coverage": "SAFE_CPU synthetic forward inference and no-AVX audit; math/SIMD; mocked/live ISA discovery and startup gates; P/E topology dispatch; AVX2 and scalar Q4 parity; threaded Q4; tensor descriptor lookup; scalar Q4 dequant; safe math/sampler parity; scalar and threadpool Q8.",
+    "raw_log": "2026-12-04-p1-60-fedora-cpu-feature-suite.txt",
+    "raw_log_sha256": "b0fc80b5644a0c0d7c69b31cd13023bc52be627dad2aabd1775b299ace42db46",
+    "gpu_work": "none"
+  }
 }
