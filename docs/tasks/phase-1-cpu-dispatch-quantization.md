@@ -472,6 +472,9 @@
 - [x] **P1.146 — Validate actual IQ3_S Q5_K output tensor and generic-reader parity.** The complete 318,422,016-byte `output.weight` payload matched the compiled upstream C oracle across 1,809,216 blocks; the generic GGUF reader's 463,159,296 decoded F32 values have the same SHA256. No graph or inference is claimed.
   **Evidence:** [P1.146 report](../history/2026-12-05-p1-146-iq3s-q5-k-reader-parity.md), [Python/C oracle record](../history/evidence/2026-12-05-p1-146-iq3s-output-q5-k-oracle.json), [generic reader parity](../history/evidence/2026-12-05-p1-146-iq3s-output-reader-parity.json).
   **Next atomic work:** P1.147 — run a full local IQ3_S generic-reader inventory sweep, compare all 704 source metadata/ranges and summarize decoder/oracle coverage; no inference.
+- [x] **P1.147 — Cross-check the local pinned GGUF header against all 704 source records.** The generic reader's local tensor names, source-order shapes, raw type IDs, offsets and byte sizes match the pinned inventory. The per-type audit confirms complete actual decoder and generic-reader oracle coverage for all 704 tensors across 15 formats. The sweep reads no tensor payloads.
+  **Evidence:** [P1.147 report](../history/2026-12-05-p1-147-local-gguf-inventory.md), [local inventory result](../history/evidence/2026-12-05-p1-147-local-gguf-inventory-sweep.json), [P1.90 coverage audit](../history/evidence/2026-12-05-p1-90-quant-coverage-refresh.json), [validator/tests](../../scripts/verify_inkling_gguf_inventory.py).
+  **Next atomic work:** P1.148 — run the complete local generic GGUF reader across all 704 tensors and compare decoded hashes against existing per-tensor oracle results; keep memory bounded to one tensor at a time and retain hashes only.
 
 ## References
 
