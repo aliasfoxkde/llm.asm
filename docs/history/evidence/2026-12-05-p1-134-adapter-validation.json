@@ -1,0 +1,98 @@
+{
+  "schema": "llm.asm.inkling-adapter-metadata-validation",
+  "schema_version": 1,
+  "adapter_repository": "harness-hub/Inkling-2-Mini-pi-adapted",
+  "adapter_revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c",
+  "adapter_config_sha256": "a84f0f3ebda595e925c5a2542ccdac1c4e2a274db5a62fcc60b492446e4ced91",
+  "tensor_inventory_sha256": "8eb009cf78c42f73953c0214510995b58f483ffa1f9e596c9dfdd007fd635994",
+  "base_model_repository": "thinkingmachines/Inkling-2-Mini",
+  "base_model_revision_in_adapter_config": null,
+  "rank": 32,
+  "alpha": 64,
+  "canonical_target_modules": [
+    "k_proj",
+    "o_proj",
+    "q_proj",
+    "v_proj"
+  ],
+  "vllm_module_families_observed": [
+    "wk_dv",
+    "wo_ud",
+    "wq_du",
+    "wv_dv"
+  ],
+  "observed_factor_shapes_by_family": {
+    "wk_dv": {
+      "A": [
+        [
+          32,
+          2304
+        ]
+      ],
+      "B": [
+        [
+          1024,
+          32
+        ]
+      ]
+    },
+    "wo_ud": {
+      "A": [
+        [
+          32,
+          3072
+        ]
+      ],
+      "B": [
+        [
+          2304,
+          32
+        ]
+      ]
+    },
+    "wq_du": {
+      "A": [
+        [
+          32,
+          2304
+        ]
+      ],
+      "B": [
+        [
+          3072,
+          32
+        ]
+      ]
+    },
+    "wv_dv": {
+      "A": [
+        [
+          32,
+          2304
+        ]
+      ],
+      "B": [
+        [
+          1024,
+          32
+        ]
+      ]
+    }
+  },
+  "tensor_count": 192,
+  "layers_covered": 24,
+  "factors_per_layer_module": [
+    "A",
+    "B"
+  ],
+  "tensor_dtype": "F32",
+  "vllm_file_size_matches_payload_and_header": true,
+  "vllm_name_to_canonical_target_crosswalk_verified": false,
+  "runtime_executable": false,
+  "adapter_application_verified": false,
+  "limitations": [
+    "PEFT adapter config has no pinned base-model revision (revision is null)",
+    "vLLM tensor-family names and fused dimensions are not proven to map one-to-one to canonical PEFT target matrices",
+    "adapter and base checkpoint weights are not locally installed; file hashes remain manifest pins"
+  ]
+}

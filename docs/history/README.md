@@ -55,6 +55,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.132 work record, 2026-12-05](2026-12-05-ai-work-p1-132.md)
 - [P1.133 independent sidecar validation, 2026-12-05](2026-12-05-p1-133-sidecar-validation.md)
 - [AI-assisted P1.133 work record, 2026-12-05](2026-12-05-ai-work-p1-133.md)
+- [P1.134 Pi LoRA adapter metadata, 2026-12-05](2026-12-05-p1-134-adapter-metadata.md)
+- [AI-assisted P1.134 work record, 2026-12-05](2026-12-05-ai-work-p1-134.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)
