@@ -487,9 +487,12 @@
 - [x] **P1.151 — Add scalar causal convolution and recurrent-state fixtures.** Fixed single-channel cases cover history concatenation, static convolution, optional current-to-oldest dynamic taps, residual scaling and stored history tail. An independent compiled C transcription matches all literal fixture values.
   **Evidence:** [P1.151 report](../history/2026-12-05-p1-151-convolution-state-oracles.md), [machine-readable fixtures](../../scripts/reference/inkling_conv_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_conv_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_conv_reference.py) and [test log](../history/evidence/2026-12-05-p1-151-convolution-tests.txt).
   **Acceptance:** source ordering, state tail, dynamic/static paths, residual scaling, repeat/reset and mutation checks pass; no model/graph execution.
-  **Next atomic work:** P1.152 — add a source-backed one-head attention score/softmax fixture with relative-position bias and attention sink behavior.
-- [ ] **P1.152 — Add a scalar attention score and normalization fixture.** Pin one head and small deterministic vectors covering Q/K score, clipping/scaling, relative-position bias, sink score and probability normalization.
-  **Acceptance:** literal intermediates match the pinned source equations and an independent implementation; mutations reject; no full model execution.
+- [x] **P1.152 — Add a scalar relative-bias attention and sink fixture.** A fixed one-head/three-key fixture records scaled QK scores, projected relative bias, learned sink subtraction, key and sink weights, and weighted values. An independent compiled C transcription matches all values.
+  **Evidence:** [P1.152 report](../history/2026-12-05-p1-152-attention-scalar-oracles.md), [machine-readable fixture](../../scripts/reference/inkling_attention_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_attention_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_attention_reference.py) and [test log](../history/evidence/2026-12-05-p1-152-attention-tests.txt).
+  **Acceptance:** pinned score/bias/sink/softmax equations and literal intermediates agree with independent C values; key plus sink weights sum to 1; shape and mutation rejection pass; no full model execution.
+  **Next atomic work:** P1.153 — add source-backed scalar sigmoid top-k routing and expert-weight normalization fixtures.
+- [ ] **P1.153 — Add scalar sigmoid top-k routing fixtures.** Pin expert logits, sigmoid weights, stable top-k selection, selected-weight normalization and expert output combination for a small deterministic case.
+  **Acceptance:** tie-breaking, selected indices, normalized weights and weighted output match an independent implementation and pinned source equations; mutations reject; no full model execution.
 
 ## References
 

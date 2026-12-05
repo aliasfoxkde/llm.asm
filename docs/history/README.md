@@ -89,6 +89,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.150 work record, 2026-12-05](2026-12-05-ai-work-p1-150.md)
 - [P1.151 scalar convolution and recurrent-state oracles, 2026-12-05](2026-12-05-p1-151-convolution-state-oracles.md)
 - [AI-assisted P1.151 work record, 2026-12-05](2026-12-05-ai-work-p1-151.md)
+- [P1.152 scalar relative-bias attention and sink oracles, 2026-12-05](2026-12-05-p1-152-attention-scalar-oracles.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)

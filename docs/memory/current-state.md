@@ -11,6 +11,7 @@
 - P1.149 inspected the exact upstream llama.cpp Inkling source revision: equations and order are available, while the checked fixture records only token IDs/final top-k logits and no intermediate tensors. Stage D stays gated. P1.150 is next: create deterministic scalar controller and residual-mixing fixtures from pinned equations.
 - P1.150 adds deterministic synthetic controller and one-query residual-mix traces checked against literal values and an independent compiled C transcription. This covers scalar primitives only; stage D remains incomplete. P1.151 is next for causal convolution and recurrent-state fixtures.
 - P1.151 adds synthetic single-channel static/dynamic causal convolution and history-tail state fixtures, cross-checked by an independent compiled C transcription. No model/graph execution occurred. P1.152 is next for one-head attention score and softmax fixtures including relative bias and sink behavior.
+- P1.152 adds synthetic one-head relative-bias and sink-aware attention score/softmax/value fixtures checked by an independent compiled C transcription. Full graph attention remains unvalidated. P1.153 is next for sigmoid top-k routing and expert-weight normalization.
 
 **Snapshot date:** 2026-12-04  
 **Working branch:** planning/inkling-cpu-quant-hybrid-autotune  

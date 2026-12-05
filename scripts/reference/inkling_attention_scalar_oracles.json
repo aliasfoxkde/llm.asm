@@ -1,0 +1,30 @@
+{
+  "schema": "llm.asm.inkling.attention-scalar-oracles",
+  "schema_version": 1,
+  "source_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "absolute_tolerance": 1e-12,
+  "scope": "synthetic one-head, three-key attention with relative bias and one sink; not upstream intermediate tensors or full graph evidence",
+  "source_files": {
+    "model_bias_and_sink": "src/models/inkling2.cpp graph::build_layer",
+    "attention_bias_and_sink": "src/llama-graph.cpp llm_graph_context::build_attn_mha",
+    "softmax_sink_denominator": "ggml/src/ggml-cpu/ops.cpp ggml_compute_forward_soft_max_f32"
+  },
+  "inputs": {
+    "query": [1.0, 2.0],
+    "keys": [[2.0, 0.0], [0.0, 1.0], [1.0, -1.0]],
+    "values": [[1.0, 0.0], [0.0, 2.0], [-1.0, 1.0]],
+    "relative_query": [0.5, -0.25],
+    "relative_bias_by_key": [[0.2, 0.4], [-0.1, 0.3], [0.5, -0.2]],
+    "sink_logit": 0.2
+  },
+  "expected": {
+    "raw_qk": [2.0, 2.0, -1.0],
+    "scaled_qk": [1.4142135623730949, 1.4142135623730949, -0.70710678118654746],
+    "relative_scores": [0.0, -0.125, 0.3],
+    "relative_scores_after_sink": [-0.2, -0.325, 0.09999999999999998],
+    "logits": [1.214213562373095, 1.089213562373095, -0.6071067811865475],
+    "key_weights": [0.41545554211802771, 0.36663822908076338, 0.067225676578904103],
+    "sink_weight": 0.150680552222305,
+    "output": [0.34822986553912361, 0.80050213474043086]
+  }
+}
