@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.60 — establish a fresh CPU-only Qwen3 baseline on reachable Fedora hardware using the recorded benchmark protocol.** Retain T5500's pinned CPU baseline as historical unless that host becomes reachable; keep all GPU gates closed.
+**P1.60 remains blocked** until the exact Qwen3 Q8 `.asmbin`, tokenizer, and `llm.asm` binary/build are restored on Fedora. Then run the CPU-only benchmark protocol; do not use the busy RTX. The existing P0.11a T5500 Inkling result is an upstream reference, not an `llm.asm` baseline. P0.7 remains a physical prerequisite for V100 load tests.

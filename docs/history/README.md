@@ -141,3 +141,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.58 work record, 2026-12-04](2026-12-04-ai-work-p1-58.md)
 - [P1.59 actual quant generic-reader parity, 2026-12-04](2026-12-04-p1-59-quant-reader-actual-tensors.md)
 - [AI-assisted P1.59 work record, 2026-12-04](2026-12-04-ai-work-p1-59.md)
+- [P1.60 Fedora CPU baseline availability gate, 2026-12-04](2026-12-04-p1-60-fedora-baseline-gate.md)
+- [AI-assisted P1.60 work record, 2026-12-04](2026-12-04-ai-work-p1-60.md)

@@ -1,0 +1,21 @@
+observed_at=2026-12-04T19:03:01-06:00
+load=3.09 5.39 5.02 2/2613 731608
+Linux 7.2.9-200.fc44.x86_64 x86_64 GNU/Linux
+CPU(s):                                  20
+Model name:                              13th Gen Intel(R) Core(TM) i5-13600K
+Thread(s) per core:                      2
+Core(s) per socket:                      14
+Socket(s):                               1
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-19
+               total        used        free      shared  buff/cache   available
+Mem:     33384955904 18507546624  4318015488 10300129280 21341274112 14877409280
+NVIDIA GeForce RTX 5060 Ti, 100 %, 15015 MiB, 16311 MiB, 70, 2820 MHz, 137.09 W, 180.00 W
+/home/mkinney/Repos/llama.cpp/build-cuda-new/bin/llama-server, 128 MiB
+/home/mkinney/.local/share/basalt/0.6.0/bin/basalt, 14820 MiB
+bash            bash -c printf "observed_at="; date -Is; printf "load="; cat /proc/loadavg; uname -srmo; lscpu | rg "Model name|CPU\(s\):|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|NUMA node\(s\)"; free -b | head -2; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,clocks.gr,power.draw,power.limit --format=csv,noheader; nvidia-smi --query-compute-apps=process_name,used_memory --format=csv,noheader; ps -eo comm,args | rg "llama-server|asm-llm" | head -6; test -e /home/mkinney/Repos/llm.asm && echo project_repo_present || echo project_repo_absent; test -x /home/mkinney/Repos/llm.asm/build/asm-llm && echo project_binary_present || echo project_binary_absent; test -f /home/mkinney/Repos/llm.asm/models/qwen3-0.6b-q8_0.asmbin && echo pinned_q8_model_present || echo pinned_q8_model_absent
+rg              rg llama-server|asm-llm
+llama-server    /home/mkinney/Repos/llama.cpp/build-cuda-new/bin/llama-server -m /home/mkinney/models/Qwen3-Embedding-0.6B-Q8_0.gguf --device none --embedding --host 127.0.0.1 --port 8105 --alias qwen3-embedding-0.6b -c 4096 -t 4
+project_repo_absent
+project_binary_absent
+pinned_q8_model_absent
