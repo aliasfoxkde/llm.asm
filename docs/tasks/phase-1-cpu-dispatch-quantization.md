@@ -529,8 +529,10 @@
   **Evidence:** [runtime boundary stage map](../planning/2026-12-05-inkling-cpu-runtime-boundary.md#evidence-status-update--2026-12-05), [P1.163 audit report](../history/2026-12-05-p1-163-stage-d-reconciliation.md).
   **Acceptance:** each Stage-D operator is mapped to source, oracle and tests; unproven graph/model behavior remains explicitly gated; the next implementation task is atomic and supported by current tensor/model metadata.
   **Next atomic work:** P1.164 — calculate one deterministic activation dot product against a bounded actual Q5_K row from the pinned Inkling `output.weight` tensor; compare Python reader and compiled C results.
-- [ ] **P1.164 — Validate a real Inkling Q5_K projection row.** Read one bounded row from the pinned `output.weight` payload, decode its Q5_K blocks and compute a deterministic scalar projection against a fixed activation vector.
+- [x] **P1.164 — Validate a real Inkling Q5_K projection row.** Revalidated the complete pinned IQ3_S file SHA, read only row 0 (1,584 bytes) from `output.weight`, decoded nine Q5_K blocks and computed an ordered FP32 dot with a deterministic synthetic activation vector. Python and an independent compiled C decoder/dot matched bitwise (`0x3f24fc1e`).
+  **Evidence:** [P1.164 report](../history/2026-12-05-p1-164-q5-k-row-projection.md), [machine-readable row result](../history/evidence/2026-12-05-p1-164-output-row-projection.json), [bounded verifier](../../scripts/verify_inkling_q5_k_projection_row.py), [independent C oracle](../../scripts/reference/q5_k_projection_oracle.c).
   **Acceptance:** model file/tensor identity and row range are revalidated; Python decoder/projection matches an independent compiled C source transcription; no full tensor materialization, graph/model inference or performance claim.
+  **Boundary:** this validates stored Q5_K row decoding and a synthetic-input dot only. It does not provide model-derived activations, a multidimensional matmul, graph integration, or Stage-D completion.
 
 ## References
 
