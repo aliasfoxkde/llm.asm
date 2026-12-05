@@ -15,6 +15,8 @@ P1.191's state row is channel-major with time-fast history (`channel * history_l
 
 The operator is baseline-safe scalar C. Its bounded test checks two channels and heads, two tokens, both static-only and dynamic paths, state advancement, channel-offset isolation, slot isolation, and invalid bounds/head geometry. The test does not establish production graph parity, model outputs, or performance.
 
+P1.192 subsequently validated the static FFN post-convolution path using a pinned upstream callback on the exact IQ3_S model. Its source weight bytes matched a full-hash-verified GGUF tensor range; see the [model-backed validation report](../history/2026-12-05-p1-192-model-backed-static-convolution.md). Dynamic model-backed taps remain unvalidated.
+
 ## Follow-up
 
 Next, bind the convolution's physical-layer tensor metadata and per-visit recurrent-state slices to this operator, then compare captured intermediate outputs against the pinned upstream model. Keep model inference and performance claims deferred until the complete loop graph and all preceding operators are executable.

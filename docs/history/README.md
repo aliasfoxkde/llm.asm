@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.192 model-backed static convolution, 2026-12-05](2026-12-05-p1-192-model-backed-static-convolution.md)
+- [AI-assisted P1.192 work record, 2026-12-05](2026-12-05-ai-work-p1-192.md)
 - [P1.191 scalar Inkling convolution/state transition, 2026-12-05](2026-12-05-p1-191-scalar-convolution-transition.md)
 - [AI-assisted P1.191 work record, 2026-12-05](2026-12-05-ai-work-p1-191.md)
 - [P1.190 recurrent state buffer owner, 2026-12-05](2026-12-05-p1-190-recurrent-state-buffer.md)

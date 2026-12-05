@@ -234,6 +234,9 @@ test-inkling-conv: $(INKLING_CONV_TEST)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_CONV_TEST)
 	$(INKLING_CONV_TEST)
 
+test-inkling-conv-trace:
+	python3 scripts/test_verify_inkling_conv_trace.py -v
+
 $(IQ4NL_DISPATCH_TEST): 01-qwen3-inference/test_inkling_iq4_nl_dispatch.c shared/inkling_iq4_nl_dispatch.c shared/inkling_iq4_nl_dispatch.h shared/inkling_moe_dispatch.c shared/inkling_moe_dispatch.h shared/inkling_iq4_nl_runtime.c shared/inkling_iq4_nl_runtime.h $(BUILD)/iq4_nl_matmul.o $(BUILD)/math_scalar.o scripts/reference/iq4_nl_q8_0_oracle.c
 	$(CC) -std=gnu11 -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c 01-qwen3-inference/test_inkling_iq4_nl_dispatch.c shared/inkling_iq4_nl_dispatch.c shared/inkling_moe_dispatch.c shared/inkling_iq4_nl_runtime.c $(BUILD)/iq4_nl_matmul.o $(BUILD)/math_scalar.o scripts/reference/iq4_nl_q8_0_oracle.c -lm -o $@
 
