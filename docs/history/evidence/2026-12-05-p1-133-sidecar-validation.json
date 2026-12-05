@@ -1,0 +1,14 @@
+{
+  "schema": "llm.asm.inkling-sidecar-validation",
+  "schema_version": 1,
+  "sidecar_format": "llm.asm.inkling-sidecar",
+  "sidecar_version": 1,
+  "sidecar_sha256": "d91fd0124f587d4b7bbac40d5b787d1fba31ecf84c0edf1af7943c8d2f526e40",
+  "source_inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+  "tensor_count": 704,
+  "source_identity_match": true,
+  "all_tensor_records_match": true,
+  "ranges_valid_and_non_overlapping": true,
+  "runtime_executable": false,
+  "payload_transformed": false
+}
