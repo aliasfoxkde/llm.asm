@@ -125,3 +125,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.50 work record, 2026-12-04](2026-12-04-ai-work-p1-50.md)
 - [P1.51 Q5_K reader integration, 2026-12-04](2026-12-04-p1-51-q5-k-reader-integration.md)
 - [AI-assisted P1.51 work record, 2026-12-04](2026-12-04-ai-work-p1-51.md)
+- [P1.52 standalone Q6_K decoder, 2026-12-04](2026-12-04-p1-52-q6-k-decoder.md)
+- [AI-assisted P1.52 work record, 2026-12-04](2026-12-04-ai-work-p1-52.md)
