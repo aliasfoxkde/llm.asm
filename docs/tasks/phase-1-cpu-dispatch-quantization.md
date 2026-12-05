@@ -164,7 +164,11 @@
   **Follow-up:** P1.41 completed actual parity for one tensor; see the P1.41 report.
 - [x] **P1.41 — Validate one actual IQ4_NL tensor with the pinned decoder oracle.** The full 191,102,976-byte payload was streamed from the immutable artifact range and all 10,616,832 blocks matched the compiled C transcription bitwise. Only hashes/metadata are retained.
   **Evidence:** [P1.41 report](../history/2026-12-04-p1-41-actual-iq4-nl-tensor.md), [result JSON](../history/evidence/2026-12-04-p1-41-actual-iq4-nl-tensor.json), [stream verifier/tests](../../scripts/verify_actual_iq4_nl_tensor.py).
-  **Next atomic work:** P1.42 — validate the remaining 20 actual IQ4_NL tensors in bounded chunks; hashes/metadata only.
+  **Follow-up:** P1.42 completed parity for all 21 IQ4_NL tensors; see the P1.42 report.
+- [x] **P1.42 — Validate every actual IQ4_NL tensor against the decoder oracle.** The remaining 20 tensors passed in sequential bounded HTTP ranges; with P1.41, 21/21 tensors and 4,013,162,496 bytes have bitwise Python/C parity. Only per-tensor hashes/metadata are retained.
+  **Evidence:** [P1.42 report](../history/2026-12-04-p1-42-all-iq4-nl-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-42-all-iq4-nl-tensors.json), [stream verifier/tests](../../scripts/verify_actual_iq4_nl_inventory.py).
+  **Next atomic work:** P1.43 — integrate IQ4_NL into the reusable GGUF reader while retaining the architecture/runtime gate; test compatibility.
+- [ ] **P1.43 — Integrate verified IQ4_NL decoding into the reusable GGUF reader.** Keep model architecture selection and full Inkling conversion gated. Re-run existing F32/BF16/Q8/Q2 regressions and malformed-input tests.
 
 ## References
 
