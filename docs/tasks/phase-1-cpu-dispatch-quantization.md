@@ -285,6 +285,9 @@
 - [x] **P1.83 — Validate all actual IQ2_S tensors with the standalone decoder.** The exact GGUF metadata header ended at the data offset and identified six type-22 tensors. Sequential immutable HTTP ranges passed Python/C bitwise parity across 1,305,870,336 payload bytes / 15,925,248 blocks in 16,384-block chunks; only hashes and metadata were retained.
   **Evidence:** [P1.83 report](../history/2026-12-04-p1-83-iq2-s-actual-tensors.md), [exact-header inventory](../history/evidence/2026-12-04-p1-83-iq2-s-inventory.json), [per-tensor hashes](../history/evidence/2026-12-04-p1-83-iq2-s-actual-tensors.json), [80-test output](../history/evidence/2026-12-04-p1-83-iq2-s-regression.txt), [verifier/tests](../../scripts/verify_actual_iq2_s_inventory.py).
   **Next atomic work:** P1.84 — integrate IQ2_S type 22 in `GGUF.read_f32` with synthetic shape/alignment/truncation tests; preserve converter architecture gates.
+- [x] **P1.84 — Integrate IQ2_S into the generic GGUF tensor reader.** Type 22 dispatch now decodes through the standalone implementation and validates block shape, expected byte length, short reads, and up to 63 bytes of alignment padding. The converter architecture gate is unchanged.
+  **Evidence:** [P1.84 report](../history/2026-12-04-p1-84-iq2-s-reader-integration.md), [86-test output](../history/evidence/2026-12-04-p1-84-iq2-s-reader-tests.txt), [reader tests](../../scripts/test_gguf_iq2_s_reader.py).
+  **Next atomic work:** P1.85 — stream all six actual IQ2_S tensors through `GGUF.read_f32` and compare payload/output hashes with P1.83.
 
 ## References
 

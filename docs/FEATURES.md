@@ -22,7 +22,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | GGUF IQ2_XXS tensor decoding | Experimental, reader-only | All six actual IQ2_XXS tensors pass bitwise Python/C and generic-reader hash parity; converter and runtime support remain absent |
 | GGUF IQ2_XS tensor decoding | Experimental, reader-only | All six actual IQ2_XS tensors pass bitwise Python/C and generic-reader hash parity; converter and runtime support remain absent |
 | GGUF IQ1_S tensor decoding | Experimental, reader-only | All three actual IQ1_S tensors pass bitwise Python/C and generic-reader hash parity; converter and runtime support remain absent |
-| GGUF IQ2_S tensor decoding | Experimental, standalone decoder | All six actual pinned tensors pass bitwise Python/C parity; generic reader, converter and runtime remain unvalidated |
+| GGUF IQ2_S tensor decoding | Experimental, reader-only | Standalone decoder and all six actual tensors pass bitwise Python/C parity; synthetic generic-reader dispatch passes; converter and runtime remain unvalidated |
 | GGUF IQ4_NL tensor decoding | Experimental, reader-only | All 21 IQ4_NL tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
 | GGUF Q4_K tensor decoding | Experimental, reader-only | All 22 Q4_K tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
 | GGUF Q5_K tensor decoding | Experimental, reader-only | All 29 Q5_K tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
