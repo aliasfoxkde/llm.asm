@@ -588,6 +588,11 @@
   **Acceptance:** all captured matrix op kinds and graph order recorded; named sources map to exact pinned type IDs and dimensions; generated nodes distinguished from source tensors; per-type runtime coverage is explicit; parser rejects malformed/out-of-order records; model SHA verified. **Met.**
   **Boundary:** source-use metadata only; no matrix numeric outputs or runtime support.
   **Next atomic work:** P1.176 — audit the existing Q6_K decoder and oracle, then implement a baseline-safe Q6_K×Q8_K row operator if block/range contracts and independent references establish a testable ABI.
+- [x] **P1.176 — Implement a baseline-safe Q6_K×Q8_K scalar row operator.** Added `q6_k_dot_q8_k_scalar_safe` using the verified 210-byte Q6_K block layout and existing packed Q8_K activation layout. One-, two-, and nine-block cases matched an ordered C projection oracle bitwise; Python decoder/FP64-dot checks passed; invalid ABI cases rejected; no AVX instructions were present.
+  **Evidence:** [P1.176 report](../history/2026-12-05-p1-176-q6-k-assembly-row.md), [kernel regression](../history/evidence/2026-12-05-p1-176-q6-k-kernel-regression.txt), [decoder/reader regressions](../history/evidence/2026-12-05-p1-176-q6-k-reader-regression.txt), [assembly operator](../../shared/q6_k_matmul.asm), and [C oracle](../../scripts/reference/q6_k_projection_oracle.c).
+  **Acceptance:** block mapping is source-backed; synthetic 1/2/9-block rows match independent ordered C and Python references; null/zero/over-limit arguments reject; object and harness contain no AVX instructions. No throughput claim. **Met.**
+  **Boundary:** standalone one-row math API only; no actual model input parity or runtime registration.
+  **Next atomic work:** P1.177 — capture actual Q6_K graph projection inputs/outputs, add a checked Q6_K typed range API, and validate all observed Q6_K matrix uses against the C oracle and pinned upstream output.
 
 ## References
 

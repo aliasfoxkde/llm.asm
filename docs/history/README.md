@@ -396,3 +396,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.119 Q2_0 architecture-gate assessment, 2026-12-04](2026-12-04-p1-119-q2-0-architecture-gate.md)
 - [AI-assisted P1.119 work record, 2026-12-04](2026-12-04-ai-work-p1-119.md)
+
+- [P1.176 baseline-safe Q6_K×Q8_K row operator, 2026-12-05](2026-12-05-p1-176-q6-k-assembly-row.md)
+- [AI-assisted P1.176 work record, 2026-12-05](2026-12-05-ai-work-p1-176.md)
