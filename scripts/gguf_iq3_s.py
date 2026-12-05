@@ -92,39 +92,31 @@ def decode_iq3_s(raw: bytes, shape: Sequence[int]) -> np.ndarray:
         raise ValueError(f"IQ3_S payload must be exactly {expected} bytes, got {len(raw)}")
 
     packed = np.frombuffer(raw, dtype=np.uint8).reshape(nblocks, BLOCK_BYTES)
+    d = packed[:, :2].copy().view("<f2").reshape(nblocks).astype(np.float32)
+    qs = packed[:, 2:66]
+    qh = packed[:, 66:74]
+    signs = packed[:, 74:106]
     scales = packed[:, 106:110]
-    scales_f16 = packed[:, :2].copy().view("<f2").reshape(nblocks).astype(np.float32)
+    grid_bytes = np.asarray(IQ3S_GRID, dtype="<u4").view(np.uint8).reshape(512, 4)
+    lanes = np.arange(4, dtype=np.uint16)
+    sign_masks = 1 << np.arange(4, dtype=np.uint8)
     values = np.empty((nblocks, QK_K), dtype=np.float32)
-    masks = (1, 2, 4, 8, 16, 32, 64, 128)
-    for ib in range(nblocks):
-        d = scales_f16[ib]
-        qs = packed[ib, 2:66]
-        qh = packed[ib, 66:74]
-        signs = packed[ib, 74:106]
-        out = values[ib]
-        for group in range(4):
-            scale_byte = int(scales[ib, group])
-            for half in range(2):
-                scale = (scale_byte >> (4 * half)) & 0x0F
-                db = np.float32(d * np.float32(1 + 2 * scale))
-                qh_byte = int(qh[2 * group + half])
-                qs_offset = 16 * group + 8 * half
-                sign_offset = 8 * group + 4 * half
-                out_offset = 64 * group + 32 * half
-                for lane in range(4):
-                    grid1_index = int(qs[qs_offset + 2 * lane]) | ((qh_byte << (8 - 2 * lane)) & 256)
-                    grid2_index = int(qs[qs_offset + 2 * lane + 1]) | ((qh_byte << (7 - 2 * lane)) & 256)
-                    sign = int(signs[sign_offset + lane])
-                    lane_offset = out_offset + 8 * lane
-                    for j in range(4):
-                        byte1 = (IQ3S_GRID[grid1_index] >> (8 * j)) & 0xFF
-                        byte2 = (IQ3S_GRID[grid2_index] >> (8 * j)) & 0xFF
-                        v1 = np.float32(db * np.float32(byte1))
-                        v2 = np.float32(db * np.float32(byte2))
-                        if sign & masks[j]:
-                            v1 = np.float32(-v1)
-                        if sign & masks[j + 4]:
-                            v2 = np.float32(-v2)
-                        out[lane_offset + j] = v1
-                        out[lane_offset + j + 4] = v2
+    for group in range(4):
+        for half in range(2):
+            q = qs[:, 16 * group + 8 * half:16 * group + 8 * half + 8].reshape(nblocks, 4, 2).astype(np.uint16)
+            high = qh[:, 2 * group + half].astype(np.uint16)
+            index1 = q[:, :, 0] | ((high[:, None] << (8 - 2 * lanes)) & 256)
+            index2 = q[:, :, 1] | ((high[:, None] << (7 - 2 * lanes)) & 256)
+            grid1 = grid_bytes[index1]
+            grid2 = grid_bytes[index2]
+            scale = ((scales[:, group] >> (4 * half)) & 0x0F).astype(np.float32)
+            db = (d * (np.float32(1.0) + np.float32(2.0) * scale)).astype(np.float32)
+            v1 = (db[:, None, None] * grid1.astype(np.float32)).astype(np.float32)
+            v2 = (db[:, None, None] * grid2.astype(np.float32)).astype(np.float32)
+            sign = signs[:, 8 * group + 4 * half:8 * group + 4 * half + 4]
+            v1 = np.where((sign[:, :, None] & sign_masks) != 0, -v1, v1).astype(np.float32)
+            v2 = np.where((sign[:, :, None] & (sign_masks << 4)) != 0, -v2, v2).astype(np.float32)
+            output = np.concatenate((v1, v2), axis=2).reshape(nblocks, 32)
+            offset = 64 * group + 32 * half
+            values[:, offset:offset + 32] = output
     return values.reshape(dims)

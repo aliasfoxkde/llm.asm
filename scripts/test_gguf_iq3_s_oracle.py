@@ -66,6 +66,15 @@ class IQ3SDecoderTests(unittest.TestCase):
             raw[ib * BLOCK_BYTES:ib * BLOCK_BYTES + 2] = bytes.fromhex(half)
         self.assert_matches_oracle(bytes(raw), 5)
 
+    def test_vectorized_unaligned_batch_matches_compiled_oracle_bitwise(self):
+        rng = np.random.default_rng(20261205)
+        nblocks = 257
+        raw = bytearray(rng.integers(0, 256, nblocks * BLOCK_BYTES, dtype=np.uint8).tobytes())
+        scales = ("003c", "00b8", "0034", "00bc", "0040")
+        for ib in range(nblocks):
+            raw[ib * BLOCK_BYTES:ib * BLOCK_BYTES + 2] = bytes.fromhex(scales[ib % len(scales)])
+        self.assert_matches_oracle(bytes(raw), nblocks)
+
     def test_zero_block_and_negative_scale(self):
         raw = bytearray(2 * BLOCK_BYTES)
         raw[BLOCK_BYTES:BLOCK_BYTES + 2] = bytes.fromhex("00b8")

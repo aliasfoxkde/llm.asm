@@ -29,15 +29,15 @@
   },
   "implementation": {
     "decoder": "scripts/gguf_iq3_s.py",
-    "decoder_sha256": "9ee3de24589ed918e00fe3f59089b11557067cc0f57e86bcc4a7da15d033d1ee",
+    "decoder_sha256": "3615b2d59a968b266c70c3c336a7f36c69560f2640b3e038c8975c065ea6efc6",
     "compiled_c_oracle": "scripts/reference/iq3_s_upstream_oracle.c",
     "oracle_sha256": "d946433d27dc555420bc8902ba644a71bea15413489dbf04e26581aa7bfe8c1a",
     "tests": "scripts/test_gguf_iq3_s_oracle.py",
-    "tests_sha256": "f01d65d13b035cc023dfcd3612311f2430354689b554de976458adfa7a45e59b"
+    "tests_sha256": "704226a42ea179a07bfa07b9202d38974967265a5268c35d65b5d823fc476380"
   },
   "validation": {
     "command": "python3 scripts/test_gguf_iq3_s_oracle.py",
-    "result": "5 tests passed; Python and compiled C outputs bitwise equal on deterministic fixtures",
+    "result": "6 tests passed; Python and compiled C outputs bitwise equal on deterministic fixtures",
     "coverage": [
       "codebook hash and size",
       "ninth grid-index bit",
@@ -46,7 +46,8 @@
       "seeded five-block parity",
       "negative FP16 scale",
       "zero block",
-      "invalid shapes and exact lengths"
+      "invalid shapes and exact lengths",
+      "vectorized 257-block batch with non-multiple-of-chunk size"
     ],
     "py_compile": "passed"
   },
