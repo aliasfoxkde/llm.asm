@@ -1,0 +1,12 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is 1 + 1?"
+    }
+  ],
+  "add_generation_prompt": true,
+  "template_kwargs": {
+    "reasoning_effort": "high"
+  }
+}

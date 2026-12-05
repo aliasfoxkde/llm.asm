@@ -10,4 +10,4 @@
 
 ## Next
 
-P1.129 — render the pinned Inkling chat template against an explicitly source-backed minimal context and capture the rendered prompt and token IDs; compare to upstream behavior before graph/runtime integration.
+P1.129 — render the pinned Inkling chat template with the official Transformers API and verify the resulting IDs against direct encoding, without inference.
