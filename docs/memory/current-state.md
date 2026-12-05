@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.183 update
+
+- P1.183 composes stable route grouping, Q8_0 activation packing, typed IQ4_NL expert-row projection, and output scatter. Synthetic multi-token routes matched an independent C oracle exactly, including repeated experts, inactive slots and malformed-input checks; no AVX instructions were present. Model execution and performance remain unvalidated. Next P1.184 requires bounded IQ3_S weight ranges matching the pinned model digest. See the [P1.183 report](../history/2026-12-05-p1-183-indexed-iq4-nl-projection.md).
+
 ## 2026-12-05 P1.182 update
 
 - P1.182 validated the indexed route contract across token positions 0 and 7 from the pinned 8-token prompt capture: 45 `MUL_MAT_ID` nodes, 21 tensors, and 720 active routes. Stable grouping and scatter restored 1,658,880 captured upstream output values exactly; the bounded trace and source/model lineage are recorded. It does not recompute token 0 IQ4_NL projections or provide a runtime/performance claim. Next P1.183 composes grouping with the validated row operator on synthetic expert data. See the [P1.182 report](../history/2026-12-05-p1-182-multitoken-indexed-dispatch.md).

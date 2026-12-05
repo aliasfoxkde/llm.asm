@@ -626,8 +626,15 @@
   **Next atomic work:** P1.183 — compose route grouping with the baseline-safe IQ4_NL×Q8_0 row API using deterministic synthetic expert tensors, including repeated experts and inactive slots; compare grouped projection/scatter with an independent C oracle.
 
 - [ ] **P1.183 — Compose indexed routing with the IQ4_NL×Q8_0 row operator.** Add a standalone CPU reference path that groups routes, computes each active expert projection using the P1.180 typed row API, and scatters results to original token/selection slots.
-  **Acceptance:** synthetic multi-token/multi-selection fixtures cover repeated expert IDs, expert boundaries, inactive `-1` routes and dimension/capacity failures; each active result and final output tensor match an independent ordered C oracle; no AVX instructions; no model-runtime or performance claim.
+  **Acceptance:** synthetic multi-token/multi-selection fixtures cover repeated expert IDs, expert boundaries, inactive `-1` routes and dimension/overflow failures; each active result and final output tensor match an independent ordered C oracle exactly; no AVX instructions; no model-runtime or performance claim. **Met.**
   **Prerequisites:** P1.180 and P1.181.
+  **Evidence:** [P1.183 report](../history/2026-12-05-p1-183-indexed-iq4-nl-projection.md), [composition test log](../history/evidence/2026-12-05-p1-183-iq4-nl-dispatch-tests.txt), [test](../../01-qwen3-inference/test_inkling_iq4_nl_dispatch.c), [API](../../shared/inkling_iq4_nl_dispatch.h), and [implementation](../../shared/inkling_iq4_nl_dispatch.c).
+  **Boundary:** synthetic expert payload only; no Inkling model, adapter, generation, quality or performance claim.
+  **Next atomic work:** P1.184 — apply the composed path to the captured multi-token model routes and compare quantized outputs to upstream for positions 0 and 7, using only bounded source tensor ranges and the pinned model digest.
+
+- [ ] **P1.184 — Validate composed IQ4_NL dispatch on captured model routes.** Run the P1.183 path on the P1.182 route/activation capture using bounded expert tensor ranges from the pinned IQ3_S artifact.
+  **Acceptance:** verify exact model digest and all tensor metadata; execute every active captured route at positions 0 and 7; compare output rows to pinned upstream within the fixed `0.005` bound; retain max payload chunk and complete route counts; no full model materialization, runtime integration or performance claim.
+  **Prerequisites:** P1.179–P1.183 and access to the exact model payload matching SHA-256 `8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb`.
   **Evidence:** pending.
 
 ## References
