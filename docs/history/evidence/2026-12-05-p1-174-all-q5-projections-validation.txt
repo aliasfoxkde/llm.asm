@@ -1,0 +1,1 @@
+PASS Q5_K graph projections: 45 uses / 29 tensors; assembly/C max error 0; upstream max error 5.340576e-05
