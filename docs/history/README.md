@@ -473,3 +473,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P0.7a T5500 GPU occupancy and safety refresh, 2026-12-05](2026-12-05-p0-7-gpu-gate-refresh.md)
 - [AI-assisted P0.7a work record, 2026-12-05](2026-12-05-ai-work-p0-7a.md)
+
+- [P1.214 layer-11 attention gate validation, 2026-12-05](2026-12-05-p1-214-attention-gate-validation.md)
+- [AI-assisted P1.214 work record, 2026-12-05](2026-12-05-ai-work-p1-214.md)

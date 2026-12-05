@@ -28,4 +28,4 @@ This is a source/metadata feasibility audit only; it adds no runtime or arithmet
 
 ## Next task
 
-P1.214 — capture the attention gate preactivation, sigmoid output, gated attention tensor, output projection, and `attn_out` convolution at slots 11/29/41. Validate the gate and output projection against independent references, and validate the convolution using the existing state-slot/slice harness. Preserve the exact same upstream context and fixed prompt across captures.
+P1.214 — capture and validate the attention gate/sigmoid/gated-attention composition (complete). P1.215 — validate the Q8_0 output projection at slots 11/29/41. P1.216 — validate the recurrent attention-output convolution using the existing state-slot/slice harness.

@@ -787,6 +787,11 @@
   **Evidence:** [P1.213 report](../history/2026-12-05-p1-213-post-attention-audit.md), [source excerpt](../history/evidence/2026-12-05-p1-213-source.txt), and [contract JSON](../history/evidence/2026-12-05-p1-213-contract.json).
   **Boundary:** source/metadata audit only; gate/projection/convolution arithmetic composition remains unvalidated.
   **Next atomic work:** P1.214 — capture gate, output projection, and attention-output convolution at slots 11/29/41; compare each to an independent or previously validated stateful reference.
+- [x] **P1.214 — Validate layer-11 attention gate and gated-attention composition.** Captured fused attention, Q6_K gate projection, sigmoid and elementwise product in one CPU context at slots 11/29/41. Gate preactivations match prior P1.177 captures exactly; sigmoid max error is `5.96e-8`; same-run attention matches P1.212's dense reference within `1.91e-6`; gated product matches independent dense attention × sigmoid within `2.09e-7`.
+  **Prerequisites:** P1.177 Q6_K projection validation, P1.188 visit map, P1.211/212 fused attention validation, P1.213 source audit. **Acceptance:** exact model/source pins; all three uniquely mapped chains captured; gate/sigmoid/attention/product values independently checked at `2e-5`. **Met.**
+  **Evidence:** [P1.214 report](../history/2026-12-05-p1-214-attention-gate-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-214-validation.json), [compressed raw capture](../history/evidence/2026-12-05-p1-214-attn-gate.tsv.gz), build/run record and `scripts/verify_inkling_attn_gate.py`.
+  **Boundary:** no output projection, attention-output convolution, complete runtime, model quality, target performance, GPU or hybrid claim.
+  **Next atomic work:** P1.215 — capture and independently validate `blk.11.attn_output.weight` Q8_0 projection at slots 11/29/41; P1.216 will then validate the recurrent convolution.
 
 ## References
 
