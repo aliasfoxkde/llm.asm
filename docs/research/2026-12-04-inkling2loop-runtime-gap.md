@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.59 — compare actual IQ4_NL, Q4_K and Q5_K tensor output hashes through the generic reader against their compiled-oracle evidence, streaming one tensor at a time.** Keep converter architecture gates, runtime support and model inference disabled.
+**P1.60 — establish a fresh CPU-only Qwen3 baseline on reachable Fedora hardware using the recorded benchmark protocol.** Retain T5500's pinned CPU baseline as historical unless that host becomes reachable; keep all GPU gates closed.

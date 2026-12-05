@@ -139,3 +139,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.57 work record, 2026-12-04](2026-12-04-ai-work-p1-57.md)
 - [P1.58 generic GGUF reader regression, 2026-12-04](2026-12-04-p1-58-reader-regression.md)
 - [AI-assisted P1.58 work record, 2026-12-04](2026-12-04-ai-work-p1-58.md)
+- [P1.59 actual quant generic-reader parity, 2026-12-04](2026-12-04-p1-59-quant-reader-actual-tensors.md)
+- [AI-assisted P1.59 work record, 2026-12-04](2026-12-04-ai-work-p1-59.md)

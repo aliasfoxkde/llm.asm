@@ -211,7 +211,9 @@
   **Evidence:** [P1.57 report](../history/2026-12-04-p1-57-q6-k-reader-all-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-57-q6-k-reader-all-tensors.json), [verifier/tests](../../scripts/verify_q6_k_reader_actual_inventory.py).
 - [x] **P1.58 — Run focused GGUF conversion/reader compatibility regressions.** 27 tests passed across F32/F16/BF16 and Q8_0 reads, IQ4_NL/Q4_K/Q5_K/Q6_K reader paths, Q8_0 repack, tensor-conversion manifest, and asmbin export metadata. This preserves test-covered existing behavior; no model inference/performance claim.
   **Evidence:** [P1.58 report](../history/2026-12-04-p1-58-reader-regression.md), [test output](../history/evidence/2026-12-04-p1-58-focused-reader-regression.txt), [AI work record](../history/2026-12-04-ai-work-p1-58.md).
-  **Next atomic work:** P1.59 — compare the pinned actual IQ4_NL, Q4_K and Q5_K tensor output hashes through the generic reader against their compiled-oracle evidence; stream one tensor at a time.
+- [x] **P1.59 — Validate actual IQ4_NL/Q4_K/Q5_K tensors through the generic reader.** All 72 tensors (21 IQ4_NL, 22 Q4_K, 29 Q5_K; 4,503,223,296 bytes) were streamed one at a time. Payload and generic-reader output hashes match the pinned compiled-oracle evidence.
+  **Evidence:** [P1.59 report](../history/2026-12-04-p1-59-quant-reader-actual-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-59-quant-reader-actual-tensors.json), [verifier/tests](../../scripts/verify_quant_readers_actual_inventory.py).
+  **Next atomic work:** P1.60 — establish a fresh CPU-only Qwen3 baseline on reachable Fedora hardware using the recorded benchmark protocol; retain the T5500 baseline as historical unless the host becomes reachable, and keep all GPU gates closed.
 
 ## References
 
