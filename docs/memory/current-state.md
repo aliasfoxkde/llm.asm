@@ -4,6 +4,13 @@
 **Working branch:** planning/inkling-cpu-quant-hybrid-autotune  
 **Purpose:** compact resume context. See linked source documents for detail.
 
+## 2026-12-05 continuation
+
+- P1.120/P1.121 completed Python/C actual-reader parity for every tensor in pinned Inkling IQ3_S and IQ3_XXS artifacts (704/704 each); the Q2_0 reader now fails closed when legacy 64/128 group inference is ambiguous. This does not enable conversion or inference.
+- P1.122 added an exact non-executable role map for all 704 IQ3_S tensor records against the pinned source contract. P1.123 is metadata validation; P1.61 remains blocked on T5500 route reachability. P0.7/P0.10 GPU gates remain closed.
+- Latest validation follow-up: 262 deterministic Python tests pass; PTX tests need `libcuda.so.1`, server response tests need a tokenizer asset. See [validation report](../history/2026-12-05-validation-followup.md).
+- Recent pushed commits: P1.120 `c1b1a23`; P1.121 `a63cd39`; work-log correction `d1d2bc9`.
+
 ## 2026-12-04 P0 inventory update
 
 - The active target branch is `planning/inkling-cpu-quant-hybrid-autotune`, based on PTX ancestry. See [P0 lineage and evidence](../history/2026-12-04-p0-source-hardware-model-baseline.md).
