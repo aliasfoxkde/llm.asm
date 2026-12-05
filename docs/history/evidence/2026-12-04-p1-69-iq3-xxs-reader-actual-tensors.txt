@@ -1,0 +1,7 @@
+P1.69 actual IQ3_XXS tensor validation through generic GGUF reader
+Command: python3 scripts/verify_iq3_xxs_reader_inventory.py <inventory> <P1.67 manifest> --out <result>
+Artifact: Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf revision f0da1097633dd7c2f5733e4077cff861be122245
+Tensors: 2; total bytes: 520224768; chunk blocks: 16384
+PASS blk.12.ffn_gate_up_exps.weight bytes=260112384 blocks=2654208 payload_sha256=2dea4606ea55215802bc658a5070663276d8291e86ad8f82844526478684337a reader_f32_sha256=a34a69a4b5198dfaf52dad0905c12bb196b0f722477e1b77028695d57b597d38 matches_payload=True matches_oracle=True
+PASS blk.16.ffn_gate_up_exps.weight bytes=260112384 blocks=2654208 payload_sha256=36f05e530f93d7c1b87b12600472854d0526ee202eb2d94fa3e65a0da89fc3b4 reader_f32_sha256=fc8facf51b6e3758c9c5189df0482ef27d6487ede63678a403b23e01d959bc76 matches_payload=True matches_oracle=True
+Result: all actual generic-reader hashes equal P1.67; tensor payloads not persisted.

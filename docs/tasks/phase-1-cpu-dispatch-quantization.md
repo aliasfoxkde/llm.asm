@@ -240,6 +240,11 @@
 - [x] **P1.68 — Integrate IQ3_XXS into the generic GGUF tensor reader.** `GGUF.read_f32` dispatches type 18 to the standalone decoder and validates 256-value block shape, expected byte count, alignment padding, and truncation. The converter architecture gate remains unchanged.
   **Evidence:** [P1.68 report](../history/2026-12-04-p1-68-iq3-xxs-reader-integration.md), [52-test regression output](../history/evidence/2026-12-04-p1-68-iq3-xxs-reader-regression.txt), [focused reader tests](../../scripts/test_gguf_iq3_xxs_reader.py).
   **Next atomic work:** P1.69 — stream both actual pinned IQ3_XXS tensors through `GGUF.read_f32` in bounded chunks and compare payload/decoded hashes with P1.67; retain hashes/metadata only.
+- [x] **P1.69 — Validate actual IQ3_XXS tensors through the generic reader.** Both pinned type-18 tensors (520,224,768 bytes total) passed through `GGUF.read_f32` in 16,384-block chunks. For each tensor, payload and decoded-F32 hashes match P1.67; only hashes/metadata were retained.
+  **Evidence:** [P1.69 report](../history/2026-12-04-p1-69-iq3-xxs-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-69-iq3-xxs-reader-actual-tensors.json), [53-test regression output](../history/evidence/2026-12-04-p1-69-iq3-xxs-reader-regression.txt), [stream verifier/tests](../../scripts/verify_iq3_xxs_reader_inventory.py).
+  **Next atomic work:** P1.70 — implement a standalone source-backed IQ2_XXS block decoder and compiled upstream oracle; no reader/converter/runtime claim.
+- [ ] **P1.70 — Implement a standalone source-backed IQ2_XXS decoder and compiled oracle.** Implement GGML type 16 using pinned upstream source with independent Python and C fixture paths.
+  **Acceptance:** record pinned source commit/file hashes, exact block layout and lookup table hashes; deterministic fixtures cover index decoding, sign/scales, zero/negative FP16 and malformed lengths; Python/C float32 outputs match bitwise. Keep this task isolated from GGUF reader/converter/runtime dispatch.
 
 ## References
 
