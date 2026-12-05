@@ -479,3 +479,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.215 layer-11 attention output projection, 2026-12-05](2026-12-05-p1-215-output-projection-validation.md)
 - [AI-assisted P1.215 work record, 2026-12-05](2026-12-05-ai-work-p1-215.md)
+
+- [P1.216 attention projection/convolution bridge, 2026-12-05](2026-12-05-p1-216-attention-convolution-bridge.md)
+- [AI-assisted P1.216 work record, 2026-12-05](2026-12-05-ai-work-p1-216.md)

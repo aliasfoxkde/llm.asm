@@ -1,0 +1,1 @@
+PASS Q8_0 attention projection to recurrent convolution bridge; slots 11/29/41

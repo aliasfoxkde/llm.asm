@@ -797,6 +797,11 @@
   **Evidence:** [P1.215 report](../history/2026-12-05-p1-215-output-projection-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-215-validation.json), [compressed captures](../history/evidence/2026-12-05-p1-215-output-projection.tsv.gz), build record, and `scripts/verify_inkling_attn_output_projection.py`.
   **Boundary:** output projection only; recurrent convolution and full inference remain unvalidated.
   **Next atomic work:** P1.216 — compare the captured output projection with P1.202's three `attn_post_conv` inputs and verify the P1.202/P1.203 recurrent state transition evidence.
+- [x] **P1.216 — Bind the attention projection to recurrent convolution and cross-pass state.** All 18,432 values at each slot 11/29/41 match P1.202's `attn_post_conv` input bitwise. Prior checked C transitions have max error ≤`4.7684e-7`, preserve slice isolation, and P1.203 confirms cross-pass state continuity.
+  **Prerequisites:** P1.202 shared convolution roles, P1.203 cross-pass owner, P1.215 Q8_0 attention output projection. **Acceptance:** all three visit identities match; projection inputs equal convolution inputs bitwise; existing source-equation/state validation passes and no other slices are modified. **Met.**
+  **Evidence:** [P1.216 report](../history/2026-12-05-p1-216-attention-convolution-bridge.md), [bridge JSON](../history/evidence/2026-12-05-p1-216-validation.json), and `scripts/verify_inkling_attn_conv_bridge.py`.
+  **Boundary:** connects already validated captures/state transitions; no full runtime or generation claim.
+  **Next atomic work:** P1.217 — audit `attn_out` residual handling and the source/callback path to `ffn_inp`.
 
 ## References
 
