@@ -503,8 +503,10 @@
   **Evidence:** [P1.156 report](../history/2026-12-05-p1-156-clip-gate-oracles.md), [machine-readable fixture](../../scripts/reference/inkling_clip_gate_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_clip_gate_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_clip_gate_reference.py) and [combined regression log](../history/evidence/2026-12-05-p1-156-operator-tests.txt).
   **Acceptance:** rowwise scaled/unscaled clipping and sigmoid gate agree with source and independent C; malformed input and mutation checks pass; no model execution.
   **Next atomic work:** P1.157 — compose the attention output gate, output projection placeholder, post-convolution state and block residual handling in a synthetic source-order fixture.
-- [ ] **P1.157 — Add an attention-output/post-convolution residual slice.** Connect the QKV gate output to a fixed output projection, causal post-convolution state update, then exercise both block-start residual-stream push and non-boundary residual addition.
+- [x] **P1.157 — Add an attention-output/post-convolution residual slice.** Connect the QKV gate output to a fixed output projection, causal post-convolution state update, then exercise both block-start residual-stream push and non-boundary residual addition.
+  **Evidence:** [P1.157 report](../history/2026-12-05-p1-157-attention-output.md), [machine-readable fixture](../../scripts/reference/inkling_attention_output_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_attention_output_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_attention_output_reference.py) and [test log](../history/evidence/2026-12-05-p1-157-attention-output-tests.txt).
   **Acceptance:** both residual branches and state updates match pinned source order and independent C values; branch/state mutations reject; no model execution.
+  **Next atomic work:** P1.158 — source-based audit of NVIDIA, Intel and Tinygrad implementation strategies, recorded with primary references and transferability limits before any optimization work.
 
 ## References
 
