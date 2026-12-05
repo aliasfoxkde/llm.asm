@@ -1,0 +1,10 @@
+test_bad_top_k_shapes_and_fixture_mutations_fail_closed (__main__.InklingMoeReferenceTest.test_bad_top_k_shapes_and_fixture_mutations_fail_closed) ... ok
+test_configured_scale_zero_or_one_means_no_extra_scale (__main__.InklingMoeReferenceTest.test_configured_scale_zero_or_one_means_no_extra_scale) ... ok
+test_equal_probability_tie_rejected_without_claiming_order (__main__.InklingMoeReferenceTest.test_equal_probability_tie_rejected_without_claiming_order) ... ok
+test_fixture_matches_independent_compiled_c_transcription (__main__.InklingMoeReferenceTest.test_fixture_matches_independent_compiled_c_transcription) ... ok
+test_sigmoid_topk_weights_and_expert_output_match_fixture (__main__.InklingMoeReferenceTest.test_sigmoid_topk_weights_and_expert_output_match_fixture) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.171s
+
+OK

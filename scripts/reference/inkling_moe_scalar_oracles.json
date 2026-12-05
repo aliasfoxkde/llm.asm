@@ -1,0 +1,30 @@
+{
+  "schema": "llm.asm.inkling.moe-scalar-oracles",
+  "schema_version": 1,
+  "source_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "absolute_tolerance": 1e-12,
+  "scope": "synthetic sigmoid top-k selection with expert-selection bias, normalized/scaled weights and expert output combination; not upstream intermediate tensors or full graph evidence",
+  "source_files": {
+    "routing_and_weight_norm": "src/llama-graph.cpp llm_graph_context::build_moe_ffn",
+    "inkling_routing_mode": "src/models/inkling2.cpp graph::build_layer"
+  },
+  "inputs": {
+    "logits": [-1.0, 0.0, 1.5, 0.5],
+    "selection_bias": [0.0, 0.5, 0.0, 0.0],
+    "expert_outputs": [[1.0, 0.0], [0.0, 1.0], [2.0, -1.0], [-1.0, 3.0]],
+    "top_k": 2,
+    "weight_scale": 2.0,
+    "weight_epsilon": 1e-20
+  },
+  "expected": {
+    "probabilities": [0.2689414213699951, 0.5, 0.81757447619364365, 0.62245933120185459],
+    "selection_scores": [0.2689414213699951, 1.0, 0.81757447619364365, 0.62245933120185459],
+    "selected_experts": [1, 2],
+    "selected_weights": [0.5, 0.81757447619364365],
+    "denominator": 1.3175744761936437,
+    "normalized_weights": [0.37948518966795397, 0.62051481033204603],
+    "scaled_weights": [0.75897037933590794, 1.2410296206640921],
+    "output": [2.4820592413281841, -0.48205924132818412]
+  },
+  "tie_policy": "equal selection scores are rejected by the scalar oracle because the pinned upstream std::sort comparator does not define stable tie order"
+}

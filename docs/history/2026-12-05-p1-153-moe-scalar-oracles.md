@@ -1,0 +1,10 @@
+# P1.153 Scalar sigmoid top-k routing oracles
+
+- **Date:** 2026-12-05
+- **Result:** deterministic synthetic case validates sigmoid expert probabilities, selection-only bias, unique-score top-k indices, unbiased selected weights, normalization, configured scale and weighted expert output sum.
+- **Sources:** llama.cpp commit `171527522610996f5f0acf12334e185156ca8f44`: [`inkling2.cpp` selects sigmoid SITU routing](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/models/inkling2.cpp#L404-L420), [`llama-graph.cpp` top-k/weight normalization and aggregation](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/llama-graph.cpp#L2360-L2528), [`ops.cpp` argsort comparator](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-cpu/ops.cpp#L8834-L8886).
+- **Implementation:** scalar Python trace, JSON fixture and independent compiled C transcription. The fixture includes a selection bias that changes the selected set; selected weights are read from unbiased sigmoid probabilities, normalized with the pinned epsilon, scaled and applied to synthetic expert outputs.
+- **Tie behavior:** the pinned upstream comparator orders only by score and uses `std::sort`; no stable tie order is specified. The reference rejects equal selection scores and the fixture uses distinct scores rather than inventing an ordering.
+- **Validation:** five tests pass, including C parity, scale-zero/one handling, tie rejection, invalid inputs and fixture mutation. Python compilation, `make docs-check` and `git diff --check` pass. See [tests](evidence/2026-12-05-p1-153-moe-tests.txt) and [docs check](evidence/2026-12-05-p1-153-docs-check.txt).
+- **Boundary:** synthetic router and aggregation scalars only; no expert MLP/SITU activation, quantized weights, graph or model execution. Stage D remains incomplete.
+- **Next:** P1.154 — scalar SITU gated expert activation fixture using pinned beta and linear-beta equations.

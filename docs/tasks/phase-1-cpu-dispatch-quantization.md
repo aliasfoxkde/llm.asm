@@ -490,9 +490,12 @@
 - [x] **P1.152 — Add a scalar relative-bias attention and sink fixture.** A fixed one-head/three-key fixture records scaled QK scores, projected relative bias, learned sink subtraction, key and sink weights, and weighted values. An independent compiled C transcription matches all values.
   **Evidence:** [P1.152 report](../history/2026-12-05-p1-152-attention-scalar-oracles.md), [machine-readable fixture](../../scripts/reference/inkling_attention_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_attention_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_attention_reference.py) and [test log](../history/evidence/2026-12-05-p1-152-attention-tests.txt).
   **Acceptance:** pinned score/bias/sink/softmax equations and literal intermediates agree with independent C values; key plus sink weights sum to 1; shape and mutation rejection pass; no full model execution.
-  **Next atomic work:** P1.153 — add source-backed scalar sigmoid top-k routing and expert-weight normalization fixtures.
-- [ ] **P1.153 — Add scalar sigmoid top-k routing fixtures.** Pin expert logits, sigmoid weights, stable top-k selection, selected-weight normalization and expert output combination for a small deterministic case.
-  **Acceptance:** tie-breaking, selected indices, normalized weights and weighted output match an independent implementation and pinned source equations; mutations reject; no full model execution.
+- [x] **P1.153 — Add scalar sigmoid top-k routing fixtures.** A deterministic case covers sigmoid probabilities, selection-only bias, distinct-score top-k selection, unbiased selected weights, sum-plus-epsilon normalization, configured weight scaling and weighted expert output aggregation. A compiled C transcription matches every literal value. The pinned upstream `std::sort` comparator does not define stable tie order; equal selection scores are rejected by this reference.
+  **Evidence:** [P1.153 report](../history/2026-12-05-p1-153-moe-scalar-oracles.md), [machine-readable fixture](../../scripts/reference/inkling_moe_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_moe_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_moe_reference.py) and [test log](../history/evidence/2026-12-05-p1-153-moe-tests.txt).
+  **Acceptance:** distinct-score routing and weight/output equations match pinned source and independent C; scale sentinel values and mutation checks pass; no model execution.
+  **Next atomic work:** P1.154 — add a scalar SITU gated expert activation fixture using the pinned beta and linear-beta equations.
+- [ ] **P1.154 — Add scalar SITU gated activation fixtures.** Pin deterministic gate/up vectors and positive beta/linear-beta parameters; validate `beta*tanh(gate/beta)*sigmoid(gate) * linear_beta*tanh(up/linear_beta)` and its intermediate values.
+  **Acceptance:** literal values match the source equation and an independent implementation; malformed parameters and mutated fixtures reject; no full model execution.
 
 ## References
 
