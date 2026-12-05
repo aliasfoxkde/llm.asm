@@ -245,7 +245,12 @@
   **Next atomic work:** P1.70 — implement a standalone source-backed IQ2_XXS block decoder and compiled upstream oracle; no reader/converter/runtime claim.
 - [x] **P1.70 — Implement a standalone source-backed IQ2_XXS decoder and compiled oracle.** The pinned GGML type 16 66-byte / 256-value layout, 256-entry codebook and 128-entry sign table are implemented in independent Python and C fixture paths.
   **Evidence:** [P1.70 report](../history/2026-12-04-p1-70-iq2-xxs-decoder.md), [source/layout/table hashes](../history/evidence/2026-12-04-p1-70-iq2-xxs-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-70-iq2-xxs-tests.txt), [decoder/tests](../../scripts/gguf_iq2_xxs.py).
-  **Next atomic work:** P1.71 — inventory all six actual type-16 tensors in the pinned IQ3_XXS artifact using a GGUF-header-only range, then stream them through Python and compiled C decoder oracles; retain hashes/metadata only.
+  **Next atomic work:** P1.71 — inventory and validate all six actual type-16 tensors in the pinned IQ3_XXS artifact; use a GGUF-header-only range, then stream tensor ranges through Python and compiled C decoder oracles.
+- [x] **P1.71 — Inventory and validate all actual IQ2_XXS tensors in the pinned artifact.** Parsed the 704-tensor GGUF v3 table from an exact header-only range; six type-16 tensors passed sequential 16,384-block range decoding. Python/C output parity is bitwise across 1,051,066,368 payload bytes; only hashes and metadata were retained.
+  **Evidence:** [P1.71 report](../history/2026-12-04-p1-71-iq2-xxs-actual-tensors.md), [header/tensor inventory](../history/evidence/2026-12-04-p1-71-iq2-xxs-inventory.json), [per-tensor hashes](../history/evidence/2026-12-04-p1-71-iq2-xxs-actual-tensors.json), [60-test regression](../history/evidence/2026-12-04-p1-71-iq2-xxs-regression.txt), [stream verifier/tests](../../scripts/verify_actual_iq2_xxs_inventory.py).
+  **Next atomic work:** P1.72 — integrate IQ2_XXS in `GGUF.read_f32` with synthetic shape/alignment/truncation tests; preserve the Qwen3-only converter architecture gate.
+- [ ] **P1.72 — Integrate IQ2_XXS into the generic GGUF tensor reader.** Add type 16 dispatch to the source-verified standalone decoder with block-shape, expected byte length, alignment-gap and short-read checks.
+  **Acceptance:** synthetic reader tests pass for decoded values/shape, permitted alignment gap, invalid shape/length and truncation; converter architecture gate remains unchanged. This does not claim conversion/runtime support or actual reader parity.
 
 ## References
 

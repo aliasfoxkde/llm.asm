@@ -1,0 +1,23 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "metadata_reader": "Python gguf 0.19.0, tensor-instantiation bypassed because this installed enum rejects unrelated GGML type ID 42",
+  "header_range": "bytes=0-11977855; exact range ends at GGUF data start, no tensor payload included",
+  "header_range_sha256": "7f05c23c2604e70ab30dc7ee9d86e1da0d8820454608043a72a07a4f8d1c008b",
+  "tensor_count": 704,
+  "ggml_type_counts": {"0":478,"8":5,"12":21,"13":29,"14":29,"16":6,"17":6,"18":2,"19":3,"20":18,"21":1,"22":6,"23":37,"30":57,"42":6},
+  "data_offset": 11977856,
+  "iq2_xxs_tensor_count": 6,
+  "total_iq2_xxs_payload_bytes": 1051066368,
+  "tensors": [
+    {"name":"blk.13.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":16,"type_name":"IQ2_XXS","data_offset_relative":6151552000,"offset":6163529856,"byte_size":175177728,"blocks":2654208},
+    {"name":"blk.18.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":16,"type_name":"IQ2_XXS","data_offset_relative":8347403264,"offset":8359381120,"byte_size":175177728,"blocks":2654208},
+    {"name":"blk.3.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":16,"type_name":"IQ2_XXS","data_offset_relative":2098666496,"offset":2110644352,"byte_size":175177728,"blocks":2654208},
+    {"name":"blk.4.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":16,"type_name":"IQ2_XXS","data_offset_relative":2389414912,"offset":2401392768,"byte_size":175177728,"blocks":2654208},
+    {"name":"blk.5.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":16,"type_name":"IQ2_XXS","data_offset_relative":2678817792,"offset":2690795648,"byte_size":175177728,"blocks":2654208},
+    {"name":"blk.6.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":16,"type_name":"IQ2_XXS","data_offset_relative":3067532288,"offset":3079510144,"byte_size":175177728,"blocks":2654208}
+  ]
+}
