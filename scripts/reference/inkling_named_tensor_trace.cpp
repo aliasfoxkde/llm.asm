@@ -25,7 +25,7 @@ struct Capture {
 };
 
 static std::vector<float> read_f32(const ggml_tensor *tensor) {
-    if (!tensor || tensor->type != GGML_TYPE_F32 || !ggml_is_contiguous(tensor))
+    if (!tensor || tensor->type != GGML_TYPE_F32)
         return {};
     std::vector<float> result(static_cast<size_t>(ggml_nelements(tensor)));
     for (size_t index = 0; index < result.size(); ++index)
@@ -43,11 +43,9 @@ static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
         return true;
     }
     if (node != capture.selected_node) return false;
-    if (node->type != GGML_TYPE_F32 || !ggml_is_contiguous(node) || !node->src[0] ||
-        !node->src[1] || node->src[0]->type != GGML_TYPE_F32 ||
-        node->src[1]->type != GGML_TYPE_F32 || !ggml_is_contiguous(node->src[0]) ||
-        !ggml_is_contiguous(node->src[1])) {
-        capture.error = "selected named tensor or its immediate inputs are not contiguous F32";
+    if (node->type != GGML_TYPE_F32 || !node->src[0] || !node->src[1] ||
+        node->src[0]->type != GGML_TYPE_F32 || node->src[1]->type != GGML_TYPE_F32) {
+        capture.error = "selected named tensor or its immediate inputs are not F32";
         return true;
     }
     capture.name = node->name;

@@ -751,6 +751,12 @@
   **Evidence:** [P1.207 report](../history/2026-12-05-p1-207-rcur-projection.md), [three-visit validation](../history/evidence/2026-12-05-p1-207-rcur-validation.json), three compressed [raw projection captures](../history/evidence/2026-12-05-p1-207-rproj-pass0.tsv.gz), capture build/logs, and `scripts/test_verify_inkling_rcur_projection.py`.
   **Boundary:** R projection/clipping only. Relative-bias table, sink, softmax, attention, runtime, quality, performance, GPU, and hybrid work remain unvalidated.
   **Next atomic work:** P1.208 — audit capture feasibility for the layer-11 relative-bias table and attention sink path, including exact model tensors, source equations, graph nodes, and prerequisites for a bounded model-backed comparison.
+- [x] **P1.208 — Audit relative-bias table and attention-sink capture feasibility.** Identified three layer-11 padded relative-table operands/output nodes and captured them with matching Rcur inputs; captured all three BF16 sink projection uses; verified model payload identities, exact relative-bias padding, and visit mapping.
+  **Prerequisites:** P1.175 graph matrix metadata, P1.188 visit plan, P1.195 state-slot mapping, P1.206 Rcur callback capture, P1.207 R projection validation.
+  **Acceptance:** exact model tensor types/shapes and source operation order are pinned; three relative-table and three sink projection nodes are uniquely mapped and captured; padded bias equals the F32 model tensor plus a zero row; table activation equals its visit's Rcur output; arithmetic claims remain closed. **Met.**
+  **Evidence:** [P1.208 report](../history/2026-12-05-p1-208-relative-sink-feasibility.md), [audit JSON](../history/evidence/2026-12-05-p1-208-relative-sink-audit.json), three compressed [relative-table captures](../history/evidence/2026-12-05-p1-208-relative-table-pass0.tsv.gz), three compressed [sink captures](../history/evidence/2026-12-05-p1-208-sink-pass0.tsv.gz), callback build/log evidence, and `scripts/test_audit_inkling_relative_sink_capture.py`.
+  **Boundary:** capture feasibility and input/payload mapping only. Table/sink arithmetic, subtraction, softmax, attention, runtime, quality, performance, GPU, and hybrid work remain unvalidated.
+  **Next atomic work:** P1.209 — validate F32 relative-table multiplication and BF16 sink projection against independent source-compatible references for all three visits; keep their broadcast subtraction as P1.210.
 
 ## References
 
