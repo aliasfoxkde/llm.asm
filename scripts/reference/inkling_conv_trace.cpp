@@ -11,6 +11,9 @@
 
 struct Capture {
     std::string target = "blk.0.ffn_post_conv.weight";
+    size_t target_occurrence = 0;
+    size_t seen_occurrences = 0;
+    ggml_tensor *selected_node = nullptr;
     std::string error;
     std::string weight_name;
     std::vector<float> history;
@@ -27,7 +30,12 @@ static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
     auto &capture = *static_cast<Capture *>(user_data);
     if (node->op != GGML_OP_SSM_CONV || !node->src[0] || !node->src[1] ||
         capture.target != node->src[1]->name) return false;
-    if (ask) return true;
+    if (ask) {
+        if (capture.seen_occurrences++ != capture.target_occurrence) return false;
+        capture.selected_node = node;
+        return true;
+    }
+    if (node != capture.selected_node) return false;
 
     const ggml_tensor *x = node->src[0];
     const ggml_tensor *weight = node->src[1];
@@ -90,10 +98,18 @@ static void fail(const std::string &message) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 8) fail("usage: inkling_conv_trace MODEL.gguf TENSOR LAYER PASS SLOT OFFSET OUTPUT.tsv");
+    if (argc != 8 && argc != 9)
+        fail("usage: inkling_conv_trace MODEL.gguf TENSOR LAYER PASS SLOT OFFSET OUTPUT.tsv [OCCURRENCE]");
     const std::string prompt = "What is 1 + 1?";
     Capture capture;
     capture.target = argv[2];
+    if (argc == 9) {
+        char *end = nullptr;
+        const unsigned long long occurrence = std::strtoull(argv[8], &end, 10);
+        if (!end || *end || occurrence > static_cast<unsigned long long>(SIZE_MAX))
+            fail("OCCURRENCE must be a valid size_t");
+        capture.target_occurrence = static_cast<size_t>(occurrence);
+    }
     const int64_t physical_layer = std::strtoll(argv[3], nullptr, 10);
     const int64_t pass_index = std::strtoll(argv[4], nullptr, 10);
     const int64_t state_slot = std::strtoll(argv[5], nullptr, 10);

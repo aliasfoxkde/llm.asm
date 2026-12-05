@@ -73,26 +73,36 @@ def floats(record: dict[str, str], key: str) -> list[float]:
 
 def validate_binding(record: dict[str, str], catalog=None, variant: str = "K"):
     catalog = catalog or load_catalog()
-    expected_static = f"blk.5.attn_{variant.lower()}_conv.weight"
-    expected_dynamic = f"blk.5.attn_{variant.lower()}_conv_proj.weight"
+    layer = int(record["physical_layer"])
+    if not 0 <= layer < 24:
+        raise ValueError("captured physical layer is outside the pinned model")
+    expected_static = f"blk.{layer}.attn_{variant.lower()}_conv.weight"
+    expected_dynamic = f"blk.{layer}.attn_{variant.lower()}_conv_proj.weight"
     static = catalog.get(record["static_name"])
     dynamic = catalog.get(record["dynamic_name"])
-    if (static.name != expected_static or static.shape != (4, 1024) or static.ggml_type_name != "F32" or
-            dynamic.name != expected_dynamic or dynamic.shape != (2304, 32) or dynamic.ggml_type_name != "BF16"):
-        raise ValueError("static/dynamic convolution descriptors differ from the pinned catalog")
+    metadata = json.loads(INVENTORY.read_text())["metadata"]
+    heads_values = metadata["inkling2_loop.attention.head_count_kv"]
+    heads = heads_values[layer] if isinstance(heads_values, list) else heads_values
+    key_length_values = metadata["inkling2_loop.attention.key_length"]
+    key_length = key_length_values[layer] if isinstance(key_length_values, list) else key_length_values
+    cache_length = metadata["inkling2_loop.shortconv.l_cache"]
+    embedding = metadata["inkling2_loop.embedding_length"]
+    if (static.name != expected_static or static.shape != (cache_length, heads * key_length) or
+            static.ggml_type_name != "F32" or dynamic.name != expected_dynamic or
+            dynamic.shape != (embedding, cache_length * heads) or dynamic.ggml_type_name != "BF16"):
+        raise ValueError("static/dynamic convolution descriptors differ from the layer metadata")
     if (int(record["static_type"]) != static.ggml_type_id or
             tuple(map(int, record["static_ne"].split(","))) != static.shape or
             int(record["dynamic_type"]) != dynamic.ggml_type_id or
             tuple(map(int, record["dynamic_ne"].split(","))) != dynamic.shape):
         raise ValueError("captured GGML types/shapes differ from the validated tensor views")
-    metadata = json.loads(INVENTORY.read_text())["metadata"]
-    if metadata["inkling2_loop.attention.sliding_window_pattern"][5]:
+    if metadata["inkling2_loop.attention.sliding_window_pattern"][layer]:
         raise ValueError("selected physical layer is not full attention")
     config = InklingLoopConfig.from_gguf_metadata(metadata)
     visits = build_visit_plan(catalog, config)
     visit = next((item for item in visits if item.physical_layer == int(record["physical_layer"])
                   and item.pass_index == int(record["pass_index"])), None)
-    if visit is None or visit.state_slot != int(record["state_slot"]) or visit.state_slot != 5:
+    if visit is None or visit.state_slot != int(record["state_slot"]):
         raise ValueError("captured full-attention visit/state-slot binding is invalid")
     if static.name not in visit.tensor_names or dynamic.name not in visit.tensor_names:
         raise ValueError("captured convolution tensors are not bound to the same physical visit")
@@ -100,10 +110,6 @@ def validate_binding(record: dict[str, str], catalog=None, variant: str = "K"):
                         if item.tensor_name == static.name), None)
     if state_slice is None or state_slice.dynamic_tensor_name != dynamic.name:
         raise ValueError("static and dynamic tensors do not share a validated state slice")
-    heads_values = metadata["inkling2_loop.attention.head_count_kv"]
-    heads = heads_values[5] if isinstance(heads_values, list) else heads_values
-    key_length_values = metadata["inkling2_loop.attention.key_length"]
-    key_length = key_length_values[5] if isinstance(key_length_values, list) else key_length_values
     if int(record["heads"]) != heads or int(record["channels"]) != heads * key_length:
         raise ValueError("dynamic head count or channels differ from the full-attention model metadata")
     layout = build_state_layout(metadata, visits)

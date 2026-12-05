@@ -14,10 +14,13 @@ struct Capture {
     std::string static_name;
     std::string dynamic_name;
     std::string error;
+    size_t target_occurrence = 0, static_occurrences = 0, dynamic_occurrences = 0;
+    ggml_tensor *selected_static_node = nullptr, *selected_dynamic_node = nullptr;
     std::vector<float> history, current, kernel, convolution, dynamic_input, dynamic;
     std::vector<uint8_t> dynamic_weight_bytes;
     bool saw_static = false, saw_dynamic = false;
     int64_t channels = 0, history_len = 0, tokens = 0, heads = 0;
+    int64_t physical_layer = 5, pass_index = 0, state_slot = 5;
     int64_t channel_offset = 0;
     uint32_t dynamic_weight_type = 0;
     int64_t dynamic_weight_ne[2] = {};
@@ -30,15 +33,25 @@ static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
     const bool dynamic_projection = node->op == GGML_OP_MUL_MAT && node->src[0] &&
         node->src[0]->name == capture.dynamic_name;
     if (!static_conv && !dynamic_projection) return false;
-    if (ask) return true;
+    if (ask) {
+        if (static_conv) {
+            if (capture.static_occurrences++ != capture.target_occurrence) return false;
+            capture.selected_static_node = node;
+        } else {
+            if (capture.dynamic_occurrences++ != capture.target_occurrence) return false;
+            capture.selected_dynamic_node = node;
+        }
+        return true;
+    }
 
     if (static_conv) {
+        if (node != capture.selected_static_node) return false;
         const ggml_tensor *x = node->src[0];
         const ggml_tensor *weight = node->src[1];
         const int64_t width = weight->ne[0], channels = weight->ne[1];
         const int64_t history_len = width - 1, tokens = node->ne[1], x_time = x->ne[0];
         if (weight->type != GGML_TYPE_F32 || x->type != GGML_TYPE_F32 || node->type != GGML_TYPE_F32 ||
-            width != 4 || channels != 1024 || tokens <= 0 || x->ne[1] != channels ||
+            width < 2 || channels <= 0 || tokens <= 0 || x->ne[1] != channels ||
             x->ne[2] != 1 || node->ne[0] != channels || node->ne[2] != 1 ||
             x_time != history_len + tokens || !capture.kernel.empty()) {
             capture.error = "selected dynamic K SSM_CONV has unexpected type, shape, or multiplicity";
@@ -70,32 +83,37 @@ static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
     }
 
     if (dynamic_projection) {
+        if (node != capture.selected_dynamic_node) return false;
         const ggml_tensor *weight = node->src[0];
         const ggml_tensor *input = node->src[1];
+        const int64_t projection_tokens = node->ne[1];
         if (weight->type != GGML_TYPE_BF16 || node->type != GGML_TYPE_F32 ||
-            input->type != GGML_TYPE_F32 || weight->ne[0] != 2304 || weight->ne[1] != 32 ||
-            node->ne[0] != 32 || node->ne[1] != 8 || node->ne[2] != 1 ||
-            input->ne[0] != 2304 || input->ne[1] != 8 || input->ne[2] != 1 ||
+            input->type != GGML_TYPE_F32 || weight->ne[0] != input->ne[0] ||
+            weight->ne[1] <= 0 || weight->ne[1] % (capture.history_len + 1) != 0 ||
+            node->ne[0] != weight->ne[1] || projection_tokens <= 0 ||
+            (capture.tokens && projection_tokens != capture.tokens) ||
+            node->ne[2] != 1 || input->ne[1] != projection_tokens || input->ne[2] != 1 ||
             !capture.dynamic.empty()) {
             capture.error = "dynamic K projection has unexpected type, shape, or multiplicity";
             return true;
         }
         capture.dynamic_weight_type = static_cast<uint32_t>(weight->type);
         capture.saw_dynamic = true;
+        capture.heads = weight->ne[1] / (capture.history_len + 1);
         capture.dynamic_weight_ne[0] = weight->ne[0];
         capture.dynamic_weight_ne[1] = weight->ne[1];
         const size_t bytes = ggml_nbytes(weight);
         capture.dynamic_weight_bytes.resize(bytes);
         std::memcpy(capture.dynamic_weight_bytes.data(), weight->data, bytes);
-        capture.dynamic_input.resize(2304 * 8);
-        capture.dynamic.resize(32 * 8);
-        for (int64_t token = 0; token < 8; ++token) {
-            for (int64_t i = 0; i < 2304; ++i)
-                capture.dynamic_input[static_cast<size_t>(token * 2304 + i)] =
-                    ggml_get_f32_1d(input, token * 2304 + i);
-            for (int64_t i = 0; i < 32; ++i)
-                capture.dynamic[static_cast<size_t>(token * 32 + i)] =
-                    ggml_get_f32_1d(node, token * 32 + i);
+        capture.dynamic_input.resize(static_cast<size_t>(input->ne[0] * projection_tokens));
+        capture.dynamic.resize(static_cast<size_t>(node->ne[0] * projection_tokens));
+        for (int64_t token = 0; token < projection_tokens; ++token) {
+            for (int64_t i = 0; i < input->ne[0]; ++i)
+                capture.dynamic_input[static_cast<size_t>(token * input->ne[0] + i)] =
+                    ggml_get_f32_1d(input, token * input->ne[0] + i);
+            for (int64_t i = 0; i < node->ne[0]; ++i)
+                capture.dynamic[static_cast<size_t>(token * node->ne[0] + i)] =
+                    ggml_get_f32_1d(node, token * node->ne[0] + i);
         }
         return true;
     }
@@ -125,16 +143,35 @@ static void fail(const std::string &message) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3 && argc != 4) fail("usage: inkling_dynamic_conv_trace [K|V] MODEL.gguf OUTPUT.tsv");
-    const bool value_path = argc == 4 && std::string(argv[1]) == "V";
-    if (argc == 4 && !value_path && std::string(argv[1]) != "K") fail("mode must be K or V");
-    const char *model_path = argc == 4 ? argv[2] : argv[1];
-    const char *output_path = argc == 4 ? argv[3] : argv[2];
+    if (argc != 4 && argc != 9)
+        fail("usage: inkling_dynamic_conv_trace K|V MODEL.gguf [LAYER PASS SLOT OFFSET OCCURRENCE] OUTPUT.tsv");
+    const bool value_path = std::string(argv[1]) == "V";
+    if (!value_path && std::string(argv[1]) != "K") fail("mode must be K or V");
+    const bool extended = argc == 9;
+    const char *model_path = argv[2];
+    const char *output_path = argv[extended ? 8 : 3];
     const std::string prompt = "What is 1 + 1?";
     Capture capture;
-    capture.static_name = value_path ? "blk.5.attn_v_conv.weight" : "blk.5.attn_k_conv.weight";
-    capture.dynamic_name = value_path ? "blk.5.attn_v_conv_proj.weight" : "blk.5.attn_k_conv_proj.weight";
-    capture.channel_offset = value_path ? 1024 : 0;
+    if (extended) {
+        char *end = nullptr;
+        capture.physical_layer = std::strtoll(argv[3], &end, 10);
+        if (!end || *end) fail("LAYER must be an integer");
+        capture.pass_index = std::strtoll(argv[4], &end, 10);
+        if (!end || *end) fail("PASS must be an integer");
+        capture.state_slot = std::strtoll(argv[5], &end, 10);
+        if (!end || *end) fail("SLOT must be an integer");
+        capture.channel_offset = std::strtoll(argv[6], &end, 10);
+        if (!end || *end) fail("OFFSET must be an integer");
+        const unsigned long long occurrence = std::strtoull(argv[7], &end, 10);
+        if (!end || *end || occurrence > static_cast<unsigned long long>(SIZE_MAX))
+            fail("OCCURRENCE must be a valid size_t");
+        capture.target_occurrence = static_cast<size_t>(occurrence);
+    } else {
+        capture.channel_offset = value_path ? 1024 : 0;
+    }
+    const std::string layer = std::to_string(capture.physical_layer);
+    capture.static_name = "blk." + layer + (value_path ? ".attn_v_conv.weight" : ".attn_k_conv.weight");
+    capture.dynamic_name = "blk." + layer + (value_path ? ".attn_v_conv_proj.weight" : ".attn_k_conv_proj.weight");
     llama_backend_init();
     auto model_params = llama_model_default_params();
     model_params.n_gpu_layers = 0;
@@ -173,8 +210,9 @@ int main(int argc, char **argv) {
         << "static_name\t" << capture.static_name << "\nstatic_type\t0\nstatic_ne\t4,1024\n"
         << "dynamic_name\t" << capture.dynamic_name << "\ndynamic_type\t" << capture.dynamic_weight_type
         << "\ndynamic_ne\t" << capture.dynamic_weight_ne[0] << ',' << capture.dynamic_weight_ne[1] << '\n'
-        << "physical_layer\t5\npass_index\t0\nstate_slot\t5\nchannel_offset\t"
-        << capture.channel_offset << "\nheads\t8\n"
+        << "physical_layer\t" << capture.physical_layer << "\npass_index\t" << capture.pass_index
+        << "\nstate_slot\t" << capture.state_slot << "\nchannel_offset\t"
+        << capture.channel_offset << "\nheads\t" << capture.heads << '\n'
         << "channels\t" << capture.channels << "\nhistory_len\t" << capture.history_len
         << "\ntoken_count\t" << capture.tokens << '\n';
     write_bytes(out, "dynamic_weight_bytes_hex", capture.dynamic_weight_bytes);
