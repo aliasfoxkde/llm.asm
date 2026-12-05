@@ -28,9 +28,11 @@ def one_head_attention_trace(query: Sequence[float], keys: Sequence[Sequence[flo
     ]
     relative_with_sink = [score - sink_logit for score in relative_scores]
     logits = [score + bias for score, bias in zip(scaled_qk, relative_with_sink)]
-    peak = max([sink_logit, *logits])
+    # Inkling subtracts the learned sink projection from each key bias, then
+    # adds one zero-valued sink to the softmax denominator.
+    peak = max([0.0, *logits])
     key_exp = [math.exp(logit - peak) for logit in logits]
-    sink_exp = math.exp(sink_logit - peak)
+    sink_exp = math.exp(-peak)
     denominator = sum(key_exp) + sink_exp
     key_weights = [weight / denominator for weight in key_exp]
     sink_weight = sink_exp / denominator

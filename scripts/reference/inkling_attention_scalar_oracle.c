@@ -16,7 +16,7 @@ int main(void) {
     const double relative_bias[3][2] = {{0.2, 0.4}, {-0.1, 0.3}, {0.5, -0.2}};
     const double sink = 0.2;
     double logits[3];
-    double peak = sink;
+    double peak = 0.0; /* Inkling adds a zero sink after subtracting sink from key biases. */
 
     for (int i = 0; i < n_keys; ++i) {
         const double raw = query[0]*keys[i][0] + query[1]*keys[i][1];
@@ -33,14 +33,14 @@ int main(void) {
         snprintf(name, sizeof(name), "logits.%d", i); emit(name, logits[i]);
     }
 
-    double denominator = exp(sink - peak);
+    double denominator = exp(-peak);
     for (int i = 0; i < n_keys; ++i) denominator += exp(logits[i] - peak);
     double weights[3];
     for (int i = 0; i < n_keys; ++i) {
         weights[i] = exp(logits[i] - peak)/denominator;
         char name[80]; snprintf(name, sizeof(name), "key_weights.%d", i); emit(name, weights[i]);
     }
-    const double sink_weight = exp(sink - peak)/denominator;
+    const double sink_weight = exp(-peak)/denominator;
     emit("sink_weight", sink_weight);
     emit("output.0", weights[0]*values[0][0] + weights[1]*values[1][0] + weights[2]*values[2][0]);
     emit("output.1", weights[0]*values[0][1] + weights[1]*values[1][1] + weights[2]*values[2][1]);

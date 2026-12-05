@@ -6,13 +6,12 @@ import math
 from collections.abc import Sequence
 
 
-def sigmoid_topk_trace(logits: Sequence[float], expert_outputs: Sequence[Sequence[float]],
-                       top_k: int, weight_scale: float,
-                       selection_bias: Sequence[float] | None = None,
-                       weight_epsilon: float = 1e-20) -> dict[str, list | float]:
-    """Trace unique-logit sigmoid selection, normalized weights, scaling and output mix."""
-    if not logits or len(logits) != len(expert_outputs):
-        raise ValueError("logits and expert outputs must be nonempty and aligned")
+def sigmoid_route_trace(logits: Sequence[float], top_k: int, weight_scale: float,
+                        selection_bias: Sequence[float] | None = None,
+                        weight_epsilon: float = 1e-20) -> dict[str, list | float]:
+    """Trace sigmoid selection and weights before selected expert computation."""
+    if not logits:
+        raise ValueError("router logits must be nonempty")
     if selection_bias is None:
         selection_bias = [0.0] * len(logits)
     if len(selection_bias) != len(logits) or any(not math.isfinite(value) for value in selection_bias):
@@ -23,9 +22,6 @@ def sigmoid_topk_trace(logits: Sequence[float], expert_outputs: Sequence[Sequenc
         raise ValueError("router logits and weight scale must be finite")
     if not math.isfinite(weight_epsilon) or weight_epsilon <= 0:
         raise ValueError("weight epsilon must be finite and positive")
-    width = len(expert_outputs[0])
-    if not width or any(len(output) != width for output in expert_outputs):
-        raise ValueError("expert outputs must have a matching nonzero width")
     if len(set(logits)) != len(logits):
         raise ValueError("equal router logits have no pinned upstream tie order")
 
@@ -39,10 +35,6 @@ def sigmoid_topk_trace(logits: Sequence[float], expert_outputs: Sequence[Sequenc
     normalized = [weight / denominator for weight in selected_weights]
     applied_scale = weight_scale if weight_scale not in (0.0, 1.0) else 1.0
     scaled = [weight * applied_scale for weight in normalized]
-    output = [
-        sum(weight * expert_outputs[expert][channel] for expert, weight in zip(selected, scaled))
-        for channel in range(width)
-    ]
     return {
         "probabilities": probabilities,
         "selection_scores": selection_scores,
@@ -51,5 +43,34 @@ def sigmoid_topk_trace(logits: Sequence[float], expert_outputs: Sequence[Sequenc
         "denominator": denominator,
         "normalized_weights": normalized,
         "scaled_weights": scaled,
-        "output": output,
     }
+
+
+def aggregate_expert_outputs(expert_outputs: Sequence[Sequence[float]], selected_experts: Sequence[int],
+                             scaled_weights: Sequence[float]) -> list[float]:
+    """Apply routed weights to already computed expert outputs and sum by channel."""
+    if not selected_experts or len(selected_experts) != len(scaled_weights):
+        raise ValueError("selected experts and weights must have matching nonzero length")
+    if any(index < 0 or index >= len(expert_outputs) for index in selected_experts):
+        raise ValueError("selected expert index is out of range")
+    width = len(expert_outputs[selected_experts[0]])
+    if not width or any(len(expert_outputs[index]) != width for index in selected_experts):
+        raise ValueError("selected expert outputs must have a matching nonzero width")
+    return [
+        sum(weight * expert_outputs[expert][channel] for expert, weight in zip(selected_experts, scaled_weights))
+        for channel in range(width)
+    ]
+
+
+def sigmoid_topk_trace(logits: Sequence[float], expert_outputs: Sequence[Sequence[float]],
+                       top_k: int, weight_scale: float,
+                       selection_bias: Sequence[float] | None = None,
+                       weight_epsilon: float = 1e-20) -> dict[str, list | float]:
+    """Trace selection/weights and aggregate the supplied expert outputs."""
+    if not logits or len(logits) != len(expert_outputs):
+        raise ValueError("logits and expert outputs must be nonempty and aligned")
+    route = sigmoid_route_trace(logits, top_k, weight_scale, selection_bias, weight_epsilon)
+    route["output"] = aggregate_expert_outputs(
+        expert_outputs, route["selected_experts"], route["scaled_weights"]
+    )
+    return route

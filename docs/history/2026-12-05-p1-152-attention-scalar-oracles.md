@@ -7,3 +7,7 @@
 - **Validation:** five tests pass, covering fixture parity, key-plus-sink normalization, invalid shapes, mutation rejection and independent compiled-C agreement. Python compilation, `make docs-check` and `git diff --check` pass. See [test output](evidence/2026-12-05-p1-152-attention-tests.txt) and [docs check](evidence/2026-12-05-p1-152-docs-check.txt).
 - **Boundary:** synthetic post-projection vectors only. This is not an upstream intermediate capture or full attention-graph check; it excludes Q/K clipping, rotary/position construction, KV-cache behavior, multiple heads and full model execution. Stage D remains incomplete.
 - **Next:** P1.153 — source-backed scalar sigmoid top-k routing and expert-weight normalization fixture.
+
+## Correction recorded during P1.155
+
+The first version subtracted the learned sink from each key bias and also used that learned value as the extra softmax sink logit. Pinned `inkling2.cpp` subtracts the learned sink from the relative-bias table and then passes a zero-valued sink tensor to softmax. P1.155's composition exposed the mismatch. The implementation, C transcription and expected weights/output were corrected accordingly; the extra sink is now zero after learned-sink subtraction. The corrected fixture passes the independent C test.
