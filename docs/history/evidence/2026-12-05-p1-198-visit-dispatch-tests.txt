@@ -3,7 +3,6 @@ python3 scripts/audit_isa.py --no-avx build/test_inkling_conv
 build/test_inkling_conv: no VEX/AVX instructions found
 build/test_inkling_conv
 P1.191/P1.197/P1.198 Inkling convolution slice/visit tests passed
-make: 'build/libinkling_conv.so' is up to date.
 test_invalid_or_varying_loop_fails_closed (__main__.InklingLoopReferenceTest.test_invalid_or_varying_loop_fails_closed) ... ok
 test_loop_passes_alias_physical_weights_but_not_state (__main__.InklingLoopReferenceTest.test_loop_passes_alias_physical_weights_but_not_state) ... ok
 test_metadata_plan_rejects_missing_types_and_unsupported_variation (__main__.InklingLoopReferenceTest.test_metadata_plan_rejects_missing_types_and_unsupported_variation) ... ok
@@ -18,6 +17,6 @@ test_all_visits_bind_validated_layer_tensors_and_unique_state_slots (__main__.In
 test_plan_rejects_configuration_drift_and_missing_layer_tensors (__main__.InklingGraphPlanTests.test_plan_rejects_configuration_drift_and_missing_layer_tensors) ... ok
 
 ----------------------------------------------------------------------
-Ran 2 tests in 0.025s
+Ran 2 tests in 0.039s
 
 OK

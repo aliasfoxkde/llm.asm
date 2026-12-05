@@ -107,6 +107,8 @@ int main(void) {
             INKLING_CONV_ATTN_K, 2, 2, 2) != 0 ||
         inkling_conv_apply_visit(&state, &visit, 0, 2, 1,
             current, kernel, NULL, output) != 0) failed = 1;
+    if (inkling_conv_apply_visit(&state, &visit, 0, 2, 2,
+            current, kernel, dynamic, output) == 0) failed = 1;
     visit.state_slot = 0;
     if (inkling_conv_apply_visit(&state, &visit, 0, 2, 1,
             current, kernel, NULL, output) == 0) failed = 1;
