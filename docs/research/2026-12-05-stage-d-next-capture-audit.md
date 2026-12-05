@@ -30,14 +30,18 @@ The independent BF16×F32 reference rounds captured F32 activations to BF16 usin
 
 P1.208 found the relative-table source operands `node_2010`, `node_4598`, and `node_7703` and the captured matrix outputs `node_2017`, `node_4605`, and `node_7710`. Each padded F32 weight is `[16,1025]`; each table result is `[1025,24,8]`. Captured operands prove the `[16,1024]` model bias is padded by one zero row and that each matmul input equals its Rcur callback output. The BF16 sink projection is also captured for all three occurrences with `[2304,8]` input and `[24,8]` output.
 
-## Current next atomic slice: independent relative-table and sink arithmetic (P1.209)
+## Completed bounded arithmetic: relative table and sink projection (P1.209)
 
-Validate the relative-table F32 matrix multiplication and BF16 sink projection against independent source-compatible references for the final token in each core visit. The BF16 sink activation must follow the pinned BF16 dot input rounding contract. Do not yet claim the `table - sink` broadcast subtraction, softmax, QK attention, or full graph composition; those are separate follow-up tasks.
+P1.209 validates all final-token table outputs (24 heads × 1,025 positions) and sink projection outputs for visit slots 11/29/41. Maximum errors are `9.54e-7` for the table and `9.54e-7` for sink. The independent sink reference uses pinned BF16 activation rounding; the table reference uses exact padded F32 model bytes and captured Rcur inputs.
+
+## Current next atomic slice: table-minus-sink broadcast (P1.210)
+
+Capture the `ggml_sub` output that subtracts each head/token sink logit from every relative-table position, then compare its final-token `[24,1025]` values to the P1.209 table/sink inputs with the exact broadcast dimensions and F32 operation order. Keep softmax, QK attention, and full graph composition outside this task.
 
 ## Gates and limits
 
 - Keep Q validation separate from K: layer 11 K uses IQ4_XS, whose model-backed decoder/operator path has not been established by P1.174.
 - P1.205 maps `Qcur-11`, `Qcur-29`, and `Qcur-41` to the matching P1.174 Q projection occurrences and validates clipping/tau against each callback output.
-- P1.206 confirms three BF16 R projection nodes and captures post-clip callbacks; P1.207 validates projection, clipping, and identity tau; P1.208 maps and captures relative-table and sink matrix nodes but does not validate their arithmetic.
+- P1.206 confirms three BF16 R projection nodes and captures post-clip callbacks; P1.207 validates projection, clipping, and identity tau; P1.208 maps/captures relative-table and sink nodes; P1.209 validates their matrix arithmetic. P1.210 remains for the broadcast subtraction.
 - Verify exact source/model identities, clip tensor bytes, channel/head/token layout and pass slots before comparison.
 - These operator slices do not pass Stage D, enable whole-model inference, or authorize optimized kernels, GPU/Volta workloads, hybrid scheduling, adapters or performance claims. K clipping still depends on an IQ4_XS path not validated here.

@@ -757,6 +757,12 @@
   **Evidence:** [P1.208 report](../history/2026-12-05-p1-208-relative-sink-feasibility.md), [audit JSON](../history/evidence/2026-12-05-p1-208-relative-sink-audit.json), three compressed [relative-table captures](../history/evidence/2026-12-05-p1-208-relative-table-pass0.tsv.gz), three compressed [sink captures](../history/evidence/2026-12-05-p1-208-sink-pass0.tsv.gz), callback build/log evidence, and `scripts/test_audit_inkling_relative_sink_capture.py`.
   **Boundary:** capture feasibility and input/payload mapping only. Table/sink arithmetic, subtraction, softmax, attention, runtime, quality, performance, GPU, and hybrid work remain unvalidated.
   **Next atomic work:** P1.209 — validate F32 relative-table multiplication and BF16 sink projection against independent source-compatible references for all three visits; keep their broadcast subtraction as P1.210.
+- [x] **P1.209 — Validate relative-table matmul and sink projection arithmetic.** Compared the final-token relative-table output for 24 heads × 1,025 positions and all 24 sink outputs against independent F32/BF16 references at slots 11/29/41.
+  **Prerequisites:** P1.206 Rcur captures, P1.207 BF16 rounding/source contract, P1.208 table/sink captures and payload mapping.
+  **Acceptance:** model hash and full table/sink payloads verified; table operands match padded source and Rcur; all table and sink final-token outputs match source-compatible independent references within `1e-4` and `2e-4`; subtraction is not claimed. **Met.**
+  **Evidence:** [P1.209 report](../history/2026-12-05-p1-209-relative-sink-math.md), [validation JSON](../history/evidence/2026-12-05-p1-209-relative-sink-validation.json), P1.208 raw captures, and `scripts/test_verify_inkling_relative_sink_math.py`.
+  **Boundary:** table and sink matrix operations only. Broadcast subtraction, attention, runtime, quality, performance, GPU, and hybrid work remain unvalidated.
+  **Next atomic work:** P1.210 — capture the layer-11 broadcast subtraction node for visits 11/29/41 and verify final-token values against the P1.209 table and sink outputs.
 
 ## References
 

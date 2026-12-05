@@ -1,0 +1,55 @@
+{
+  "task": "P1.209",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "relative_bias_payload_sha256": "83726c49c4654d0b92b3798437f1793be54897d22f71f136bf8f2bebe3e19ef1",
+  "sink_weight_payload_sha256": "b3553ced0e8ced5f9c80335d960c733ce126b4bb30db294d961b0eae92ae8a4a",
+  "bf16_activation_rounding": "round-to-nearest-even, pinned GGML conversion",
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "relative_table_output_node": "node_2017",
+      "relative_table_trace_sha256": "002e0d20576eb325d938afcf5bdfc8918018bb96131e86214d4f43f1f4c27b4e",
+      "relative_table_final_token_values": 24600,
+      "relative_table_max_absolute_error": 4.76837158203125e-07,
+      "relative_table_tolerance": 0.0001,
+      "sink_projection_output_node": "node_2018",
+      "sink_trace_sha256": "4e73615d0c33baa7ba2bfde1a50725d5e8c614473bb39e16bdf53caeaf6656ef",
+      "sink_final_token_values": 24,
+      "sink_projection_max_absolute_error": 9.5367431640625e-07,
+      "sink_tolerance": 0.0002
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "relative_table_output_node": "node_4605",
+      "relative_table_trace_sha256": "ee119b4b7ca5a73b1622640a7582a473a4b34502995326565f09c97d7110ffe6",
+      "relative_table_final_token_values": 24600,
+      "relative_table_max_absolute_error": 9.5367431640625e-07,
+      "relative_table_tolerance": 0.0001,
+      "sink_projection_output_node": "node_4606",
+      "sink_trace_sha256": "b03282b0703231db99bdf4d5da647fc2a96353c0bf0902a954b63bd0a9a7423b",
+      "sink_final_token_values": 24,
+      "sink_projection_max_absolute_error": 9.5367431640625e-07,
+      "sink_tolerance": 0.0002
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "relative_table_output_node": "node_7710",
+      "relative_table_trace_sha256": "2c687e2f0031cb875a4e871ae310339cb4c41dd0ed179c759219d6a7ade32047",
+      "relative_table_final_token_values": 24600,
+      "relative_table_max_absolute_error": 4.76837158203125e-07,
+      "relative_table_tolerance": 0.0001,
+      "sink_projection_output_node": "node_7711",
+      "sink_trace_sha256": "8a735501d5d980be36a34f9883328748162fa22c01943afd18e56e8eebcedbf3",
+      "sink_final_token_values": 24,
+      "sink_projection_max_absolute_error": 9.5367431640625e-07,
+      "sink_tolerance": 0.0002
+    }
+  ],
+  "all_three_visits_validated": true,
+  "table_minus_sink_validated": false,
+  "attention_or_runtime_claim": false
+}
