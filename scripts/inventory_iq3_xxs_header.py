@@ -32,6 +32,7 @@ def build_inventory(raw,source_inventory):
         with Reader(path) as reader:parsed=reader.inventory()
     parsed_counts={str(k):int(v) for k,v in sorted(Counter(t['type_id'] for t in parsed['tensors']).items())}
     if parsed['file_size']!=SIZE or parsed['tensor_count']!=704:raise ValueError('parsed GGUF identity/count mismatch')
+    if parsed['architecture']!='inkling2_loop':raise ValueError(f'expected Inkling2Loop architecture, got {parsed["architecture"]!r}')
     if parsed['data_offset']!=HEADER_END+1:raise ValueError('data offset disagrees with exact header end')
     if parsed_counts!=counts:raise ValueError('per-type counts disagree with pinned P1.83 inventory')
     if len({t['name'] for t in parsed['tensors']})!=704:raise ValueError('tensor names are not unique')
@@ -39,7 +40,7 @@ def build_inventory(raw,source_inventory):
             'artifact_sha256_pinned_not_recomputed':source_inventory['artifact_sha256_pinned_not_recomputed'],
             'header_range':f'bytes=0-{HEADER_END}','header_range_sha256':HEADER_SHA,'header_bytes':len(raw),
             'header_matches_p1_83':True,'metadata_only_no_tensor_payloads_read':True,
-            'parser':'scripts/gguf_raw_metadata_inventory.py','data_offset':parsed['data_offset'],
+            'parser':'scripts/gguf_raw_metadata_inventory.py','architecture':parsed['architecture'],'metadata':parsed['metadata'],'data_offset':parsed['data_offset'],
             'tensor_count':parsed['tensor_count'],'ggml_type_counts':parsed_counts,'tensors':parsed['tensors']}
 
 def fetch(url=URL,session=None,progress=print):

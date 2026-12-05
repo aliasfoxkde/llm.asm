@@ -1,5 +1,5 @@
 {
-  "method": "Compare exact metadata record counts; actual parity references are checked-in phase reports. Whole-file IQ3_S hash is tied to manifest; IQ3_XXS whole-file hash remains pinned, not recomputed.",
+  "method": "Compare exact metadata record counts; actual parity references are checked-in phase reports. Whole-file hashes remain pinned, not recomputed.",
   "formats_with_decoder_or_reader_code": 15,
   "artifacts": [
     {
@@ -417,10 +417,19 @@
       "all_reader_actual_parity_complete": false
     }
   ],
+  "architecture_gate": {
+    "iq3_s": "inkling2_loop (P0.13a metadata/C API cross-check)",
+    "iq3_xxs": "inkling2_loop",
+    "converter_guard": "scripts/gguf_q2_to_asmbin.py asserts general.architecture == qwen3 before Qwen3-specific metadata and tensor mapping",
+    "q2_0_inventory_tensors": {
+      "iq3_s": 3,
+      "iq3_xxs": 6
+    },
+    "unblock_requirement": "Implement and test an Inkling2Loop-specific converter/model mapping with source-pinned metadata and tensor-shape coverage; do not remove the Qwen3 guard or route Inkling tensors through Qwen3 assumptions."
+  },
   "remaining_gates": [
     "No full Inkling2Loop model converter or runtime; architecture mapping, recurrent execution, tokenizer/template and adapter application remain absent.",
-    "Q2_0 decoder exists, but the converter retains its Qwen3-only architecture guard.",
-    "Actual payload parity is incomplete per artifact variant; see per-type counts.",
+    "Q2_0 generic decoding exists, but neither artifact has payload parity because the current converter is Qwen3-only.",
     "P0.7 V100 physical integration, P0.10 idle RTX, and P1.61 T5500 network blockers remain."
   ]
 }
