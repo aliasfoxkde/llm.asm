@@ -1,5 +1,10 @@
 # Current project state
 
+## 2026-12-05 P1.177 update
+
+- P1.176 adds a baseline-safe Q6_K×Q8_K row operator. P1.177 extends the pinned llama.cpp graph callback to Q6_K, adds a checked typed Q6_K row-range API, and validates 119 fixed-prompt graph uses across all 49 rank-2 Q6_K tensors. Assembly/C results match exactly; maximum upstream error is `1.3113021850585938e-5`, with payloads streamed in chunks up to 2,580,480 bytes. This remains a local CPU oracle, not an Inkling runtime or performance result. See the [P1.177 report](../history/2026-12-05-p1-177-q6-k-graph-projections.md).
+- Next P1.178: use the captured matrix type/use map to select the next unsupported source format with actual graph uses and establish its pinned block and numeric oracle before operator work. T5500 reachability and GPU safety/occupancy gates remain unchanged; target benchmark and end-to-end Inkling runtime gaps remain open.
+
 ## 2026-12-05 P1.140 update
 
 - P1.140 defines an isolated Inkling CPU runtime boundary and staged oracle gates while preserving Qwen3 `.asmbin`; no execution support is claimed. See [design](../planning/2026-12-05-inkling-cpu-runtime-boundary.md) and [D-012](../planning/decision-log.md#d-012--isolate-inkling-cpu-execution-from-the-qwen3-runtime).
