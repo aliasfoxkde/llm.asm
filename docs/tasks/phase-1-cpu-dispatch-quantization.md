@@ -583,6 +583,11 @@
   **Acceptance:** every Q5_K rank-2 tensor in the pinned catalog is observed at expected graph-use count; repeated loop order is preserved; tensor identity/range and activation/projection shapes validate; assembly Q8_K matches Python; all outputs match C exactly and upstream within `0.005`; payload reads are bounded. **Met.**
   **Boundary:** one prompt's Q5_K matrix operations only; graph scheduling, recurrent state, other quant formats, adapter, generation, quality and performance remain unsupported/unproven.
   **Next atomic work:** P1.175 — instrument all pinned upstream graph matrix operations, map their source tensor types/shapes and uses against `llm.asm` runtime implementations, and define the next evidence-backed decoder/operator task.
+- [x] **P1.175 — Map actual graph matrix operations to model tensors and runtime formats.** Pinned upstream metadata capture found 1,073 operations (977 `MUL_MAT`, 96 `MUL_MAT_ID`), with 785 named GGUF tensor uses spanning 15 type IDs and 288 generated FP32 intermediate uses. All named source uses match pinned type/shape metadata. Q6_K is the largest non-F32 category at 119 uses across 49 tensors; Qwen3 `.asmbin` F32/Q4_0/Q8_0 formats do not imply an Inkling loader/graph.
+  **Evidence:** [P1.175 report](../history/2026-12-05-p1-175-matmul-runtime-map.md), [raw trace](../history/evidence/2026-12-05-p1-175-upstream-matmul-metadata.tsv), [machine-readable map](../history/evidence/2026-12-05-p1-175-matmul-runtime-map.json), [runtime log](../history/evidence/2026-12-05-p1-175-matmul-metadata-runtime.txt), and [capture fixture](../../scripts/reference/inkling_q5_projection_trace.cpp).
+  **Acceptance:** all captured matrix op kinds and graph order recorded; named sources map to exact pinned type IDs and dimensions; generated nodes distinguished from source tensors; per-type runtime coverage is explicit; parser rejects malformed/out-of-order records; model SHA verified. **Met.**
+  **Boundary:** source-use metadata only; no matrix numeric outputs or runtime support.
+  **Next atomic work:** P1.176 — audit the existing Q6_K decoder and oracle, then implement a baseline-safe Q6_K×Q8_K row operator if block/range contracts and independent references establish a testable ABI.
 
 ## References
 
