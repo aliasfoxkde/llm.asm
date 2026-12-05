@@ -228,6 +228,9 @@
 - [x] **P1.64 — Integrate IQ3_S into the generic GGUF tensor reader.** `GGUF.read_f32` routes GGML type 21 through the verified decoder with shape/length checks, alignment-gap allowance and short-read rejection; the converter remains Qwen3-only.
   **Evidence:** [P1.64 report](../history/2026-12-04-p1-64-iq3-s-reader-integration.md), [39-test compatibility output](../history/evidence/2026-12-04-p1-64-iq3-s-reader-regression.txt), [reader tests](../../scripts/test_gguf_iq3_s_reader.py).
   **Next atomic work:** P1.65 — stream all four actual IQ3_S tensors through the generic reader in bounded chunks and compare decoded hashes with P1.63; retain hashes/metadata only.
+- [x] **P1.65 — Validate all actual IQ3_S tensors through the generic GGUF reader.** All four pinned tensors (1,167,851,520 bytes) passed through `GGUF.read_f32` in 16,384-block chunks. For every tensor, payload and decoded-F32 hashes match P1.63; only hashes and metadata were retained.
+  **Evidence:** [P1.65 report](../history/2026-12-04-p1-65-iq3-s-reader-actual-tensors.md), [all-tensor result](../history/evidence/2026-12-04-p1-65-iq3-s-reader-actual-tensors.json), [test output](../history/evidence/2026-12-04-p1-65-iq3-s-reader-regression.txt), [verifier/tests](../../scripts/verify_iq3_s_reader_inventory.py).
+  **Next atomic work:** P1.66 — implement and source-verify a standalone IQ3_XXS block decoder with a compiled upstream oracle; no reader/converter/runtime claim.
 
 ## References
 

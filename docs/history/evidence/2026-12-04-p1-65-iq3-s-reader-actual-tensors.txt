@@ -1,0 +1,5 @@
+1/4 blk.10.ffn_gate_up_exps.weight PASS (291962880 bytes)
+2/4 blk.15.ffn_gate_up_exps.weight PASS (291962880 bytes)
+3/4 blk.21.ffn_gate_up_exps.weight PASS (291962880 bytes)
+4/4 blk.9.ffn_gate_up_exps.weight PASS (291962880 bytes)
+PASS: 4 IQ3_S tensors / 1167851520 bytes; reader hashes match P1.63
