@@ -1,0 +1,11 @@
+Pinned source: ggml-org/llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+File: ggml/src/ggml-cpu/ggml-cpu.c
+Retrieved from the immutable raw GitHub path on 2026-12-05.
+
+Lines 1514-1519 define MMID_MATRIX_ROW and { i1, i2 } mappings. Lines 1692-1705 iterate iid1 (token dimension) outside id (selection dimension), assert expert IDs are -1 or in range, zero the output for -1, and append {id, iid1} to that expert's row list. This establishes stable token-major then selection-major order inside each expert bucket.
+
+Output placement is the original selected route slot: lines 1699-1700 address dst at id*nb1 + iid1*nb2 for inactive routes. The destination tensor shape is described in the P1.179 graph contract. Our row-major slot formula is token_index*selection_count + selection_index.
+
+Source link: https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-cpu/ggml-cpu.c#L1514-L1519
+Source link: https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-cpu/ggml-cpu.c#L1692-L1705
+Evidence class: source-verified.

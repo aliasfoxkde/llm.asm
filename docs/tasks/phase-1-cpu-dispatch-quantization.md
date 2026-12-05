@@ -612,7 +612,16 @@
   **Evidence:** [P1.180 report](../history/2026-12-05-p1-180-iq4-nl-q8-0-projection.md), [machine-readable projection result](../history/evidence/2026-12-05-p1-180-iq4-nl-moe-projection.json), [model validation output](../history/evidence/2026-12-05-p1-180-model-validation-runtime.txt), [operator tests](../history/evidence/2026-12-05-p1-180-iq4-nl-operator-tests.txt), [typed API](../../shared/inkling_iq4_nl_runtime.h), and [assembly operator](../../shared/iq4_nl_matmul.asm).
   **Acceptance:** source-backed Q8_0 packing and IQ4_NL block lookup; quantizer bytes match C/Python; synthetic block-count and ABI tests pass; all captured actual selected expert rows match C exactly and upstream within tolerance through verified bounded tensor ranges; no AVX instructions; no performance claim. **Met.**
   **Boundary:** selected expert projection oracle for one prompt's final token only. No GGUF loader, `MUL_MAT_ID` scheduler, Inkling loop state, adapter, generation, semantic quality, target performance or GPU support.
-  **Next atomic work:** P1.181 — define and test the indexed expert dispatch contract, preserving source expert IDs, selected-route order, per-route output placement and inactive-route behavior against pinned upstream.
+- [x] **P1.181 — Define and test indexed expert dispatch semantics.** Added a baseline-safe C contract that groups active routes by expert ID while preserving token-major/selection-major order within each group, retains original output slots, and scatters results while zero-filling inactive routes. The pinned llama.cpp source loop and deterministic mixed-route fixture agree; invalid IDs, capacities, duplicate output slots and no-AVX code generation are checked.
+  **Evidence:** [P1.181 report](../history/2026-12-05-p1-181-indexed-expert-dispatch.md), [pinned upstream source excerpt](../history/evidence/2026-12-05-p1-181-mmid-source-contract.txt), [test and ISA audit](../history/evidence/2026-12-05-p1-181-dispatch-tests.txt), and [dispatch API](../../shared/inkling_moe_dispatch.h).
+  **Acceptance:** stable grouping and source expert IDs; output placement preserved; inactive routes zeroed; malformed IDs/capacity rejected; deterministic no-AVX test passes. **Met.**
+  **Boundary:** dispatch data contract only. It is not integrated with a model loader, Inkling loop, adapter, generation runtime or scheduler and has no performance claim.
+  **Next atomic work:** P1.182 — connect the tested route contract to a source-backed multi-token `MUL_MAT_ID` capture and validate route-group projections and output scatter end to end, still outside the production Inkling runtime.
+
+- [ ] **P1.182 — Validate indexed dispatch across multiple captured token positions.** Extend the pinned llama.cpp capture so it records the complete selection-by-token IDs and per-route projection values for a fixed multi-token prompt. Feed those records through the P1.181 grouping/scatter contract and compare each expert-group route plus the final output tensor against upstream.
+  **Acceptance:** capture metadata, dimensions, IDs, inactive routes, per-route values and source/model hashes are validated; stable grouping preserves token/selection order; active outputs match upstream within the declared numeric tolerance; inactive slots are zero; evidence is reproducible and bounded. No model-runtime integration or performance claim.
+  **Prerequisites:** P1.179 source-backed indexed route audit, P1.180 selected expert row projection, and P1.181 dispatch contract.
+  **Evidence:** pending.
 
 ## References
 

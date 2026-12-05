@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.181 indexed expert dispatch contract, 2026-12-05](2026-12-05-p1-181-indexed-expert-dispatch.md)
+- [AI-assisted P1.181 work record, 2026-12-05](2026-12-05-ai-work-p1-181.md)
+
 - [Documentation system restructuring, 2026-12-03](2026-12-03-documentation-system-restructure.md)
 - [ARM64 and Android mobile scope planning, 2026-12-04](2026-12-04-arm64-android-mobile-scope.md)
 - [P0 source, hardware, model and baseline report, 2026-12-04](2026-12-04-p0-source-hardware-model-baseline.md)
