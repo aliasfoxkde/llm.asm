@@ -209,7 +209,9 @@
   **Next atomic work:** P1.57 — run all 49 actual Q6_K tensors through the generic reader in bounded per-tensor memory and compare decoded hashes to the compiled-oracle evidence.
 - [x] **P1.57 — Validate all actual Q6_K tensors through the generic reader.** All 49 payloads (207,083,520 bytes) were streamed sequentially, and each payload plus reader-decoded F32 hash matched the pinned compiled-oracle evidence.
   **Evidence:** [P1.57 report](../history/2026-12-04-p1-57-q6-k-reader-all-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-57-q6-k-reader-all-tensors.json), [verifier/tests](../../scripts/verify_q6_k_reader_actual_inventory.py).
-  **Next atomic work:** P1.58 — run the focused GGUF conversion/reader regression set and confirm Q6_K reader support leaves existing Qwen3 conversion and supported GGUF behavior unchanged.
+- [x] **P1.58 — Run focused GGUF conversion/reader compatibility regressions.** 27 tests passed across F32/F16/BF16 and Q8_0 reads, IQ4_NL/Q4_K/Q5_K/Q6_K reader paths, Q8_0 repack, tensor-conversion manifest, and asmbin export metadata. This preserves test-covered existing behavior; no model inference/performance claim.
+  **Evidence:** [P1.58 report](../history/2026-12-04-p1-58-reader-regression.md), [test output](../history/evidence/2026-12-04-p1-58-focused-reader-regression.txt), [AI work record](../history/2026-12-04-ai-work-p1-58.md).
+  **Next atomic work:** P1.59 — compare the pinned actual IQ4_NL, Q4_K and Q5_K tensor output hashes through the generic reader against their compiled-oracle evidence; stream one tensor at a time.
 
 ## References
 
