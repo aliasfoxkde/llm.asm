@@ -20,8 +20,11 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.220 FFN cross-layer mix graph ancestry, 2026-12-05](2026-12-05-p1-220-ffn-cross-layer-mix-graph.md)
+- [AI-assisted P1.220 work record, 2026-12-05](2026-12-05-ai-work-p1-220.md)
 - [P1.219 FFN cross-layer mix callback audit, 2026-12-05](2026-12-05-p1-219-ffn-cross-layer-mix-audit.md)
 - [AI-assisted P1.219 work record, 2026-12-05](2026-12-05-ai-work-p1-219.md)
+
 
 - [P1.204 Stage D coverage audit, 2026-12-05](2026-12-05-p1-204-stage-d-coverage-audit.md)
 - [AI-assisted P1.204 work record, 2026-12-05](2026-12-05-ai-work-p1-204.md)

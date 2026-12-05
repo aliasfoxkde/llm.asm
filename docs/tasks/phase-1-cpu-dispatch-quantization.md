@@ -817,6 +817,11 @@
   **Evidence:** [P1.219 report](../history/2026-12-05-p1-219-ffn-cross-layer-mix-audit.md), [validation JSON](../history/evidence/2026-12-05-p1-219-validation.json), [compressed callback trace](../history/evidence/2026-12-05-p1-219-mix-audit.tsv.gz), capture/build evidence, and `scripts/verify_inkling_ffn_mix_audit.py`.
   **Boundary:** callback mapping only; mix arithmetic, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
   **Next atomic work:** P1.220 — map graph ancestry and capture feasibility for the internal cross-layer mix operations; do not validate arithmetic in the audit.
+- [x] **P1.220 — Map FFN cross-layer mix ancestry and tensor contracts.** The graph capture follows score `MUL_MAT` → `SOFT_MAX` → weighted-state `MUL_MAT` at slots 11/29/41; all use the captured `blk.11.ffn_res_query.weight`. Later visits have the loop control wrapper around the mix result.
+  **Prerequisites:** P1.219 unique post-mix norm input callback mapping. **Acceptance:** complete graph node/edge closure; exact operator ancestry, F32 shapes, query source, current `ffn_inp` state ancestry, source pins, and control wrapper documented for all three slots; no value or arithmetic claim. **Met.**
+  **Evidence:** [P1.220 report](../history/2026-12-05-p1-220-ffn-cross-layer-mix-graph.md), [validation JSON](../history/evidence/2026-12-05-p1-220-validation.json), [compressed graph trace](../history/evidence/2026-12-05-p1-220-graph.tsv.gz), capture/build evidence, and `scripts/verify_inkling_ffn_mix_graph_audit.py`.
+  **Boundary:** graph mapping only; normalization, mix/control math, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
+  **Next atomic work:** P1.221 — capture and independently validate layer-11 score, softmax, and weighted-mix arithmetic from normalized state/query values.
 
 ## References
 
