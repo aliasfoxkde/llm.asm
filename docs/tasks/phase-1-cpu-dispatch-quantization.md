@@ -243,8 +243,9 @@
 - [x] **P1.69 — Validate actual IQ3_XXS tensors through the generic reader.** Both pinned type-18 tensors (520,224,768 bytes total) passed through `GGUF.read_f32` in 16,384-block chunks. For each tensor, payload and decoded-F32 hashes match P1.67; only hashes/metadata were retained.
   **Evidence:** [P1.69 report](../history/2026-12-04-p1-69-iq3-xxs-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-69-iq3-xxs-reader-actual-tensors.json), [53-test regression output](../history/evidence/2026-12-04-p1-69-iq3-xxs-reader-regression.txt), [stream verifier/tests](../../scripts/verify_iq3_xxs_reader_inventory.py).
   **Next atomic work:** P1.70 — implement a standalone source-backed IQ2_XXS block decoder and compiled upstream oracle; no reader/converter/runtime claim.
-- [ ] **P1.70 — Implement a standalone source-backed IQ2_XXS decoder and compiled oracle.** Implement GGML type 16 using pinned upstream source with independent Python and C fixture paths.
-  **Acceptance:** record pinned source commit/file hashes, exact block layout and lookup table hashes; deterministic fixtures cover index decoding, sign/scales, zero/negative FP16 and malformed lengths; Python/C float32 outputs match bitwise. Keep this task isolated from GGUF reader/converter/runtime dispatch.
+- [x] **P1.70 — Implement a standalone source-backed IQ2_XXS decoder and compiled oracle.** The pinned GGML type 16 66-byte / 256-value layout, 256-entry codebook and 128-entry sign table are implemented in independent Python and C fixture paths.
+  **Evidence:** [P1.70 report](../history/2026-12-04-p1-70-iq2-xxs-decoder.md), [source/layout/table hashes](../history/evidence/2026-12-04-p1-70-iq2-xxs-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-70-iq2-xxs-tests.txt), [decoder/tests](../../scripts/gguf_iq2_xxs.py).
+  **Next atomic work:** P1.71 — inventory all six actual type-16 tensors in the pinned IQ3_XXS artifact using a GGUF-header-only range, then stream them through Python and compiled C decoder oracles; retain hashes/metadata only.
 
 ## References
 
