@@ -1,0 +1,96 @@
+meta:
+  title: "Inkling 2 Mini harness adapters"
+  project: harness-adapters
+  trainer: AsyncGRPOTrainer
+  model_id: thinkingmachines/Inkling-2-Mini
+  description: "LoRA adapters for agent harnesses on Inkling 2 Mini, trained with async GRPO. Released: Inkling-2-Mini-pi-adapted, for pi at reasoning effort high (coding + cyber tasks, a tool-efficiency bonus and a length penalty; PRESET=pi-adapted), and the effort-none adapters (pi, hermes, opencode, DeepSeek Harness on scale800 + TermGrade, one job per harness). The Qwen3.8-27B recipe's settings, with what Inkling needs."
+  tags: [lora, agentic-rl, harbor, safeagents, multi-harness, live]
+  harnesses: [pi, hermes, opencode, deepseek-harness]
+  date_added: 2026-11-25
+  dashboard: https://huggingface.co/spaces/harness-hub/inkling-livestream
+
+hardware:
+  slurm: "B300 GPUs, 2 per harness"   # vLLM on GPU 0 (the quantized checkpoint), the trainer on GPU 1 (BF16)
+  hf_jobs: "h200x2 per harness, 32768-token window; b200x4 for PRESET=pi-adapted (65536-token window)"   # 40960 and 49152 ran out of memory on the H200 trainer
+
+datasets:
+  train:
+    - harness-hub/scale800-harbor@56c7f75d01f70859ec1354e97866e32a175c1a40   # 750 tasks (effort none)
+    - harness-hub/termgrade-train-harbor                                      # 300 tasks, interleaved (effort none)
+    - harness-hub/UltraTerminals@24e4ce50aeb68d33563f219613028c06c38591d2   # pi-adapted: the 1,431 tasks of pi_adapted_tasks.txt, 531 coding and 900 cyber, interleaved
+  eval:
+    tbfull: "harborframework/terminal-bench-2.1@3e235dff6880252a587fa479c09bcb1e16edf2eb, all 89 tasks, 3600 s and 100 steps"
+    sbp: "harness-hub/swebench-pro-v2-hard51-harbor, 7200 s and 100 steps"
+
+hyperparameters:
+  lora_r: 32
+  lora_target_modules: '.*language_model.*self_attn\.(q_proj|k_proj|v_proj|o_proj)\.linear'   # attention only, experts frozen
+  learning_rate: 2.0e-5
+  num_generations: 8
+  gradient_accumulation_steps: 32
+  max_staleness: 16
+  temperature: 0.8
+  max_completion_length: 8192
+  max_model_len: 32768
+  token_budget: 32768          # 65536 on B300 (hermes from step 60, DeepSeek Harness)
+  agent_step_limit: 50
+  agent_timeout_s: 1800
+  max_inflight: 64
+  tool_efficiency_weight: 0.1
+  max_steps: 1000
+  save_steps: 10
+  thinking: false              # reasoning_effort "none": Inkling's chat template has no enable_thinking
+  pi_adapted: "PRESET=pi-adapted: reasoning effort high, temperature 1.0, 16 gradient-accumulation steps, 96 rollouts in flight, 65536-token window, 32768 output tokens a call, tool-efficiency bonus 0.1 x clip(1 - tool calls / 30, 0, 1), length penalty 0.2 x min(1, tokens / 65536) on correct rollouts, released at step 100"
+
+vllm:
+  commit: b976fff86af82c559b19aa676f52ea193eb0c188   # a nightly: inkling2_loop with runtime LoRA, its parsers
+  tool_call_parser: inkling
+  reasoning_parser: inkling
+  extra_args: [--enable-prefix-caching, "--default-chat-template-kwargs '{\"reasoning_effort\": \"none\"}'"]
+
+transformers: "5.24.0"   # the first with Inkling 2 Loop
+
+trl:
+  fork: "younesbelkada/trl@e498acc637084cffff14deb09ccdc423a766adb2 (async-grpo-shared-vllm) plus the Inkling changes"
+  upstream_base: d115286bc5aef8d346e8510bfe312803c7881c4a
+  patch: trl.patch            # the changes to trl/, relative to upstream_base: Inkling 2 Loop tree packing, the adapter rename for vLLM
+
+provenance:
+  released:
+    pi-adapted: {repo: harness-hub/Inkling-2-Mini-pi-adapted, step: 100}
+    pi-adapted-preview: {repo: harness-hub/Inkling-2-Mini-pi-adapted-preview, step: 200}
+  slurm_jobs: {pi: 474235, hermes: 489796, opencode: 474417, pi-thinking: 475041, deepseek-harness: 500242, pi-adapted: 513252}
+  hf_jobs: {deepseek-harness: 6b058b7faba0b0fd660accae}
+  notes: "hermes 489796 resumes 474237 from checkpoint 60 with a 65536-token window; deepseek-harness moved from HF Jobs (32768) to the cluster (65536), where 25% of its rollouts no longer hit the window"
+  status: training
+
+scripts:
+  train: {hf_jobs: train_hf_jobs.sh, slurm: train_slurm.sh}
+  eval: {hf_jobs: eval_hf_jobs.sh, slurm: eval_slurm.sh}
+  dashboard: ../scripts/sync_live.sh  # live.json and checkpoints -> the bucket the Space reads
+
+# What the command builder on the recipes site offers. Each option is an environment variable of the script it runs.
+builder:
+  verified: {hf_jobs: true, slurm: true}   # train_hf_jobs.sh ran (DeepSeek Harness), with TRL from the worktree trl.patch reproduces
+  train:
+    - env: HARNESS
+      label: Harness
+      choices: [pi, hermes, opencode, deepseek-harness]
+    - env: PRESET
+      label: Recipe
+      choices: [effort-none, pi-adapted]
+      when: {HARNESS: pi}
+      platforms: [hf_jobs]
+  eval:
+    - env: BENCH
+      label: Benchmark
+      choices: [tbfull, sbp]
+    - env: EFFORT
+      label: Reasoning effort
+      choices: [none, default, max]
+      platforms: [hf_jobs]
+    - env: EVALS
+      label: Policies
+      input: true
+      default: "pi@pi:base"
+      platforms: [hf_jobs]
