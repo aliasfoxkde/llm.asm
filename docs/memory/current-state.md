@@ -164,6 +164,7 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.111 validates the single IQ3_S tensor in the IQ3_XXS artifact (291,962,880 bytes) against the Python/C oracle.
 - P1.112 validates all 57 BF16 tensors in the IQ3_XXS artifact (972,619,776 bytes) through `GGUF.read_f32` against direct expansion. Across both pinned variants all 114 actual BF16 tensors now pass generic-reader parity.
 - P1.113 validates all 478 F32 tensors in the IQ3_XXS artifact (147,523,584 bytes) through `GGUF.read_f32` against direct identity. Across both variants all 956 actual F32 tensors pass generic-reader parity. P1.114 begins Q4_K generic-reader parity for the IQ3_XXS artifact.
+- P1.114 validates all 21 Q4_K tensors in the IQ3_XXS artifact (75,644,928 bytes) through `GGUF.read_f32`, matching P1.107 payload and standalone decoded hashes. Q4_K generic-reader parity now covers all 43 tensors across both variants. P1.115 is next: Q5_K reader parity on IQ3_XXS.
 1. P0.1 — Confirm repository state; proceed through [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
 2. In parallel, complete DOC.6–DOC.7 by checking root instructions and skill discovery in the intended agent client.
 3. Do not begin quantization, Volta ports or hybrid scheduling before P0 inventory and baseline gates.
