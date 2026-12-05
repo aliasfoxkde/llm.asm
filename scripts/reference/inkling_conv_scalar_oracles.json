@@ -1,0 +1,38 @@
+{
+  "schema": "llm.asm.inkling.conv-scalar-oracles",
+  "schema_version": 1,
+  "source_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "absolute_tolerance": 1e-12,
+  "scope": "synthetic single-channel causal convolution, residual scaling and recurrent-history tail store; not upstream intermediate tensors or full graph evidence",
+  "source_files": {
+    "model_convolution": "src/models/inkling2.cpp graph::convolve",
+    "ssm_conv_order": "ggml/src/ggml-cpu/ops.cpp ggml_compute_forward_ssm_conv_f32",
+    "state_tail_store": "src/llama-graph.cpp llm_graph_context::build_conv_state_store"
+  },
+  "static_case": {
+    "history": [1.0, 2.0],
+    "current": [3.0, 4.0],
+    "static_kernel": [0.5, -1.0, 2.0],
+    "dynamic_taps": null,
+    "expected": {
+      "joined_history_and_current": [1.0, 2.0, 3.0, 4.0],
+      "static_convolution": [4.5, 6.0],
+      "dynamic_convolution": [0.0, 0.0],
+      "output": [3.75, 5.0],
+      "next_history": [3.0, 4.0]
+    }
+  },
+  "dynamic_case": {
+    "history": [1.0, 2.0],
+    "current": [3.0, 4.0],
+    "static_kernel": [0.5, -1.0, 2.0],
+    "dynamic_taps": [0.1, 0.2, -0.3],
+    "expected": {
+      "joined_history_and_current": [1.0, 2.0, 3.0, 4.0],
+      "static_convolution": [4.5, 6.0],
+      "dynamic_convolution": [0.4, 0.4],
+      "output": [2.9859193367728949, 3.9308305192959629],
+      "next_history": [3.0, 4.0]
+    }
+  }
+}
