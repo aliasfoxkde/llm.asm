@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Reconcile per-artifact GGML type counts with reader and actual-parity evidence."""
+from __future__ import annotations
+import argparse,json
+from collections import Counter
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+BASE=ROOT/'docs/history/evidence'
+FORMATS={
+ 0:('F32','float reader'),8:('Q8_0','Q8 decoder/repacker'),12:('Q4_K','standalone decoder + reader'),
+ 13:('Q5_K','standalone decoder + reader'),14:('Q6_K','standalone decoder + reader'),
+ 16:('IQ2_XXS','standalone decoder + reader'),17:('IQ2_XS','standalone decoder + reader'),
+ 18:('IQ3_XXS','standalone decoder + reader'),19:('IQ1_S','standalone decoder + reader'),
+ 20:('IQ4_NL','standalone decoder + reader'),21:('IQ3_S','standalone decoder + reader'),
+ 22:('IQ2_S','standalone decoder + reader'),23:('IQ4_XS','standalone decoder + reader'),
+ 30:('BF16','BF16-to-F32 reader'),42:('Q2_0','decoder exists; Inkling converter architecture gate')}
+ACTUAL={
+ 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf':{8:(11,'P1.34'),12:(22,'P1.46'),13:(29,'P1.50'),14:(49,'P1.54'),20:(21,'P1.42'),21:(4,'P1.63')},
+ 'Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf':{16:(6,'P1.71'),17:(6,'P1.75'),18:(2,'P1.67'),19:(3,'P1.79'),22:(6,'P1.83'),23:(37,'P1.87')},
+}
+def audit(iq3s_path=BASE/'2026-12-04-t5500-inkling-iq3s-runtime-tensors.json',iq3xxs_path=BASE/'2026-12-04-p1-83-iq2-s-inventory.json'):
+ a=json.loads(Path(iq3s_path).read_text());b=json.loads(Path(iq3xxs_path).read_text())
+ counts_a=Counter(int(t['type_id']) for t in a['tensors']);counts_b={int(k):int(v) for k,v in b['ggml_type_counts'].items()}
+ if len(a['tensors'])!=704 or sum(counts_b.values())!=704:raise ValueError('both pinned variants must have 704 tensor records')
+ if set(counts_a)!=set(FORMATS) or set(counts_b)!=set(FORMATS):raise ValueError('pinned artifact type set changed; update the format map only after source review')
+ artifacts=[]
+ for name,revision,counts in ((a['file'],'manifest revision f0da1097633dd7c2f5733e4077cff861be122245',counts_a),(b['file'],b['revision'],counts_b)):
+  actual=ACTUAL[name];rows=[]
+  for tid in sorted(counts):
+   fmt,reader=FORMATS[tid];verified=actual.get(tid);n,task=verified if verified else (0,None)
+   if n>counts[tid]:raise ValueError(f'{name} type {tid}: validated count exceeds inventory')
+   rows.append({'type_id':tid,'format':fmt,'inventory_tensors':counts[tid],'decoder_reader_status':reader,'actual_parity_tensors':n,'actual_parity_task':task,'complete_actual_parity':n==counts[tid]})
+  artifacts.append({'file':name,'revision':revision,'file_size':a['file_size'] if name==a['file'] else b['file_size'],'tensor_count':sum(counts.values()),'type_counts':{str(k):counts[k] for k in sorted(counts)},'types':rows,'all_actual_tensor_parity_complete':all(r['complete_actual_parity'] for r in rows)})
+ return {'method':'Compare exact metadata record counts; actual parity references are checked-in phase reports. Whole-file IQ3_S hash is tied to manifest; IQ3_XXS whole-file hash remains pinned, not recomputed.','formats_with_decoder_or_reader_code':len(FORMATS),'artifacts':artifacts,'remaining_gates':['No full Inkling2Loop model converter or runtime; architecture mapping, recurrent execution, tokenizer/template and adapter application remain absent.','Q2_0 decoder exists, but the converter retains its Qwen3-only architecture guard.','Actual payload parity is incomplete per artifact variant; see per-type counts.','P0.7 V100 physical integration, P0.10 idle RTX, and P1.61 T5500 network blockers remain.']}
+def main():
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True);a=p.parse_args();result=audit();a.out.write_text(json.dumps(result,indent=2)+'\n');print('PASS:',len(result['artifacts']),'artifact variants;',result['formats_with_decoder_or_reader_code'],'types mapped')
+if __name__=='__main__':main()

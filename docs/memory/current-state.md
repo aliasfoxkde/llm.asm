@@ -131,3 +131,5 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.88 adds IQ4_XS type-23 generic-reader dispatch with synthetic shape/alignment/truncation checks; 89 GGUF plus 5 runtime schema tests pass. Actual reader parity follows in P1.89.
 
 - P1.89 validates all 37 actual IQ4_XS tensors through `GGUF.read_f32`; input/output hashes match P1.87 across 116,563,968 bytes; 89 GGUF tests plus one range verifier test pass. P1.90 will reconcile decoder coverage and remaining converter/runtime gates.
+
+- P1.90 reconciles the IQ3_S and IQ3_XXS 704-tensor artifacts separately: both contain the same 15 GGML type IDs but counts differ by variant. Decoder/reader code exists for all 15; actual tensor parity is complete for only selected types within each variant. Full Inkling conversion/runtime and hardware gates remain blocked. See [P1.90 report](../history/2026-12-04-p1-90-quant-coverage.md).

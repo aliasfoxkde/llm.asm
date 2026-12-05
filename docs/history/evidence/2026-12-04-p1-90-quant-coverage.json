@@ -1,0 +1,334 @@
+{
+  "method": "Compare exact metadata record counts; actual parity references are checked-in phase reports. Whole-file IQ3_S hash is tied to manifest; IQ3_XXS whole-file hash remains pinned, not recomputed.",
+  "formats_with_decoder_or_reader_code": 15,
+  "artifacts": [
+    {
+      "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "revision": "manifest revision f0da1097633dd7c2f5733e4077cff861be122245",
+      "file_size": 11425259648,
+      "tensor_count": 704,
+      "type_counts": {
+        "0": 478,
+        "8": 11,
+        "12": 22,
+        "13": 29,
+        "14": 49,
+        "16": 6,
+        "17": 2,
+        "18": 6,
+        "19": 3,
+        "20": 21,
+        "21": 4,
+        "22": 3,
+        "23": 10,
+        "30": 57,
+        "42": 3
+      },
+      "types": [
+        {
+          "type_id": 0,
+          "format": "F32",
+          "inventory_tensors": 478,
+          "decoder_reader_status": "float reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 8,
+          "format": "Q8_0",
+          "inventory_tensors": 11,
+          "decoder_reader_status": "Q8 decoder/repacker",
+          "actual_parity_tensors": 11,
+          "actual_parity_task": "P1.34",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 12,
+          "format": "Q4_K",
+          "inventory_tensors": 22,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 22,
+          "actual_parity_task": "P1.46",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 13,
+          "format": "Q5_K",
+          "inventory_tensors": 29,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 29,
+          "actual_parity_task": "P1.50",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 14,
+          "format": "Q6_K",
+          "inventory_tensors": 49,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 49,
+          "actual_parity_task": "P1.54",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 16,
+          "format": "IQ2_XXS",
+          "inventory_tensors": 6,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 17,
+          "format": "IQ2_XS",
+          "inventory_tensors": 2,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 18,
+          "format": "IQ3_XXS",
+          "inventory_tensors": 6,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 19,
+          "format": "IQ1_S",
+          "inventory_tensors": 3,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 20,
+          "format": "IQ4_NL",
+          "inventory_tensors": 21,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 21,
+          "actual_parity_task": "P1.42",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 21,
+          "format": "IQ3_S",
+          "inventory_tensors": 4,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 4,
+          "actual_parity_task": "P1.63",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 22,
+          "format": "IQ2_S",
+          "inventory_tensors": 3,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 23,
+          "format": "IQ4_XS",
+          "inventory_tensors": 10,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 30,
+          "format": "BF16",
+          "inventory_tensors": 57,
+          "decoder_reader_status": "BF16-to-F32 reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 42,
+          "format": "Q2_0",
+          "inventory_tensors": 3,
+          "decoder_reader_status": "decoder exists; Inkling converter architecture gate",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        }
+      ],
+      "all_actual_tensor_parity_complete": false
+    },
+    {
+      "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+      "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+      "file_size": 10608205952,
+      "tensor_count": 704,
+      "type_counts": {
+        "0": 478,
+        "8": 5,
+        "12": 21,
+        "13": 29,
+        "14": 29,
+        "16": 6,
+        "17": 6,
+        "18": 2,
+        "19": 3,
+        "20": 18,
+        "21": 1,
+        "22": 6,
+        "23": 37,
+        "30": 57,
+        "42": 6
+      },
+      "types": [
+        {
+          "type_id": 0,
+          "format": "F32",
+          "inventory_tensors": 478,
+          "decoder_reader_status": "float reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 8,
+          "format": "Q8_0",
+          "inventory_tensors": 5,
+          "decoder_reader_status": "Q8 decoder/repacker",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 12,
+          "format": "Q4_K",
+          "inventory_tensors": 21,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 13,
+          "format": "Q5_K",
+          "inventory_tensors": 29,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 14,
+          "format": "Q6_K",
+          "inventory_tensors": 29,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 16,
+          "format": "IQ2_XXS",
+          "inventory_tensors": 6,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 6,
+          "actual_parity_task": "P1.71",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 17,
+          "format": "IQ2_XS",
+          "inventory_tensors": 6,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 6,
+          "actual_parity_task": "P1.75",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 18,
+          "format": "IQ3_XXS",
+          "inventory_tensors": 2,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 2,
+          "actual_parity_task": "P1.67",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 19,
+          "format": "IQ1_S",
+          "inventory_tensors": 3,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 3,
+          "actual_parity_task": "P1.79",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 20,
+          "format": "IQ4_NL",
+          "inventory_tensors": 18,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 21,
+          "format": "IQ3_S",
+          "inventory_tensors": 1,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 22,
+          "format": "IQ2_S",
+          "inventory_tensors": 6,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 6,
+          "actual_parity_task": "P1.83",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 23,
+          "format": "IQ4_XS",
+          "inventory_tensors": 37,
+          "decoder_reader_status": "standalone decoder + reader",
+          "actual_parity_tensors": 37,
+          "actual_parity_task": "P1.87",
+          "complete_actual_parity": true
+        },
+        {
+          "type_id": 30,
+          "format": "BF16",
+          "inventory_tensors": 57,
+          "decoder_reader_status": "BF16-to-F32 reader",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        },
+        {
+          "type_id": 42,
+          "format": "Q2_0",
+          "inventory_tensors": 6,
+          "decoder_reader_status": "decoder exists; Inkling converter architecture gate",
+          "actual_parity_tensors": 0,
+          "actual_parity_task": null,
+          "complete_actual_parity": false
+        }
+      ],
+      "all_actual_tensor_parity_complete": false
+    }
+  ],
+  "remaining_gates": [
+    "No full Inkling2Loop model converter or runtime; architecture mapping, recurrent execution, tokenizer/template and adapter application remain absent.",
+    "Q2_0 decoder exists, but the converter retains its Qwen3-only architecture guard.",
+    "Actual payload parity is incomplete per artifact variant; see per-type counts.",
+    "P0.7 V100 physical integration, P0.10 idle RTX, and P1.61 T5500 network blockers remain."
+  ]
+}
