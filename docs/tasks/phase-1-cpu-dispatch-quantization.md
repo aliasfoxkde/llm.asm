@@ -290,7 +290,10 @@
   **Next atomic work:** P1.85 — stream all six actual IQ2_S tensors through `GGUF.read_f32` and compare payload/output hashes with P1.83.
 - [x] **P1.85 — Validate actual IQ2_S tensors through the generic reader.** All six pinned tensors passed through `GGUF.read_f32` in 16,384-block chunks; payload and decoded-F32 hashes match P1.83 across 1,305,870,336 bytes. Payloads were not persisted.
   **Evidence:** [P1.85 report](../history/2026-12-04-p1-85-iq2-s-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-85-iq2-s-reader-actual-tensors.json), [82-test output](../history/evidence/2026-12-04-p1-85-iq2-s-reader-regression.txt), [stream verifier](../../scripts/verify_iq2_s_reader_inventory.py).
-  **Next atomic work:** resume the next unresolved Phase 1 checklist item after P1.85; no Inkling converter/runtime inference claim follows from reader parity.
+  **Next atomic work:** P1.86 — implement the next inventory-listed source format, IQ4_XS (GGML type 23), as a standalone decoder and compiled oracle; no reader/converter/runtime claim.
+- [x] **P1.86 — Implement a source-backed standalone IQ4_XS decoder and compiled oracle.** The pinned type-23 136-byte / 256-value layout and IQ4_NL codebook are implemented with Python and independent C fixture paths.
+  **Evidence:** [P1.86 report](../history/2026-12-04-p1-86-iq4-xs-decoder.md), [source/layout/codebook hashes](../history/evidence/2026-12-04-p1-86-iq4-xs-decoder.json), [86-test output](../history/evidence/2026-12-04-p1-86-iq4-xs-tests.txt), [decoder/tests](../../scripts/gguf_iq4_xs.py).
+  **Next atomic work:** P1.87 — inventory exact type-23 tensor records from the pinned artifact header and validate all actual IQ4_XS tensors using bounded immutable ranges; retain hashes/metadata only.
 
 ## References
 
