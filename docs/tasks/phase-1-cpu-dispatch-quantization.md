@@ -812,6 +812,11 @@
   **Evidence:** [P1.218 report](../history/2026-12-05-p1-218-residual-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-218-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-218-residual.tsv.gz), build record, and `scripts/verify_inkling_ffn_residual.py`.
   **Boundary:** residual addition only; subsequent cross-layer mix and FFN path remain unvalidated.
   **Next atomic work:** P1.219 — audit the FFN cross-layer mix source path and capture feasibility.
+- [x] **P1.219 — Audit the FFN cross-layer mix callback boundary.** At slots 11/29/41, pointer ancestry uniquely maps occurrence 4 of four same-named RMS_NORM callbacks to the FFN mix input; its `src[0]` is the post-mix tensor entering FFN normalization. Pinned source records the normalized state stack, learned query, score softmax, and weighted state operations.
+  **Prerequisites:** P1.217 residual mapping and P1.218 bitwise residual validation. **Acceptance:** exact model/source pins; all three visits have four expected candidates, exactly one dependency on matching `ffn_inp`, expected F32 shape, and pinned source path documented; no arithmetic claim. **Met.**
+  **Evidence:** [P1.219 report](../history/2026-12-05-p1-219-ffn-cross-layer-mix-audit.md), [validation JSON](../history/evidence/2026-12-05-p1-219-validation.json), [compressed callback trace](../history/evidence/2026-12-05-p1-219-mix-audit.tsv.gz), capture/build evidence, and `scripts/verify_inkling_ffn_mix_audit.py`.
+  **Boundary:** callback mapping only; mix arithmetic, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
+  **Next atomic work:** P1.220 — map graph ancestry and capture feasibility for the internal cross-layer mix operations; do not validate arithmetic in the audit.
 
 ## References
 

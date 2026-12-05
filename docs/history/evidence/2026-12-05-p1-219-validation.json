@@ -1,0 +1,42 @@
+{
+  "task": "P1.219",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "attention_residual_block_size": 6,
+  "reference": "pinned source and same-context callback dependency audit",
+  "visits": [
+    {
+      "visit_index": 0,
+      "graph_index": 11,
+      "state_slot": 11,
+      "accumulated_block_states": 2,
+      "norm_callback_occurrences": 4,
+      "ffn_mix_norm_occurrence": 4,
+      "unique_dependency_on_ffn_inp": true,
+      "raw_mix_callback_exposed": false
+    },
+    {
+      "visit_index": 1,
+      "graph_index": 29,
+      "state_slot": 29,
+      "accumulated_block_states": 5,
+      "norm_callback_occurrences": 4,
+      "ffn_mix_norm_occurrence": 4,
+      "unique_dependency_on_ffn_inp": true,
+      "raw_mix_callback_exposed": false
+    },
+    {
+      "visit_index": 2,
+      "graph_index": 41,
+      "state_slot": 41,
+      "accumulated_block_states": 7,
+      "norm_callback_occurrences": 4,
+      "ffn_mix_norm_occurrence": 4,
+      "unique_dependency_on_ffn_inp": true,
+      "raw_mix_callback_exposed": false
+    }
+  ],
+  "capture_point_identified": "src0 of fourth norm callback, uniquely dependent on ffn_inp",
+  "mix_arithmetic_validated": false,
+  "full_runtime_claim": false
+}
