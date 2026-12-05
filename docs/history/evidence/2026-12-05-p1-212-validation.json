@@ -1,0 +1,38 @@
+{
+  "task": "P1.212",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "reference": "independent dense F64 attention with indexed relative bias and explicit zero sink",
+  "absolute_tolerance": 0.0005,
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "flash_node": "node_2021",
+      "output_elements": 24576,
+      "maximum_absolute_error": 3.814697265625e-06,
+      "mean_absolute_error": 5.0866649559111465e-08,
+      "within_absolute_tolerance": true
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "flash_node": "node_4609",
+      "output_elements": 24576,
+      "maximum_absolute_error": 2.1457672119140625e-06,
+      "mean_absolute_error": 3.633269329839095e-08,
+      "within_absolute_tolerance": true
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "flash_node": "node_7714",
+      "output_elements": 24576,
+      "maximum_absolute_error": 2.384185791015625e-06,
+      "mean_absolute_error": 3.2396759053199276e-08,
+      "within_absolute_tolerance": true
+    }
+  ],
+  "all_three_visits_validated": true,
+  "full_runtime_claim": false
+}

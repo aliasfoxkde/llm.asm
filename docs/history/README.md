@@ -464,3 +464,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.211 work record, 2026-12-05](2026-12-05-ai-work-p1-211.md)
 - [P1.210 relative-table minus sink broadcast, 2026-12-05](2026-12-05-p1-210-table-sink-sub.md)
 - [AI-assisted P1.210 work record, 2026-12-05](2026-12-05-ai-work-p1-210.md)
+
+- [P1.212 fused indexed attention validation, 2026-12-05](2026-12-05-p1-212-flash-attention-validation.md)
+- [AI-assisted P1.212 work record, 2026-12-05](2026-12-05-ai-work-p1-212.md)

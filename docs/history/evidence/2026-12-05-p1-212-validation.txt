@@ -1,0 +1,1 @@
+PASS fused flash attention vs dense reference; slots 11/29/41; worst max abs error 3.8147e-06

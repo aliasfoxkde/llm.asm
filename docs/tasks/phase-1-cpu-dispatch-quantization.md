@@ -777,6 +777,11 @@
   **Evidence:** [P1.211 report](../history/2026-12-05-p1-211-attention-path-audit.md), [validation JSON](../history/evidence/2026-12-05-p1-211-attention-path-validation.json), [graph/callback TSV](../history/evidence/2026-12-05-p1-211-attention-path.tsv), capture/build evidence, and `scripts/verify_inkling_attention_path_audit.py`.
   **Boundary:** capture mapping only; no attention math, full runtime, quality, performance, GPU or hybrid claim.
   **Next atomic work:** P1.212 — capture Q/K/V, mask, relative bias/table indices, sink and output for the three fused attention nodes, then validate their outputs against a deterministic independent dense CPU reference.
+- [x] **P1.212 — Validate fused indexed attention arithmetic at three visits.** Captured the selected fused operator tensors for state slots 11/29/41 and compared all 24,576 F32 outputs per visit against an independent dense F64 reference with indexed relative bias and explicit sink denominator contribution.
+  **Prerequisites:** P1.205 Q clipping, P1.207 relative-position projection, P1.209 table/sink projection, P1.210 subtraction, P1.211 fused-path mapping. **Acceptance:** pinned model/source verified; all three uniquely mapped nodes captured; flash parameters and tensor types/shapes checked; all outputs pass `5e-4` absolute tolerance. **Met** (worst max error `3.8147e-6`).
+  **Evidence:** [P1.212 report](../history/2026-12-05-p1-212-flash-attention-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-212-validation.json), [compressed raw capture](../history/evidence/2026-12-05-p1-212-attn-all.tsv.gz), capture/build records, and `scripts/verify_inkling_flash_attn.py`.
+  **Boundary:** three fused operator visits on pinned upstream CPU only. No end-to-end `llm.asm` Inkling runtime, quality, target benchmark, GPU, or hybrid claim.
+  **Next atomic work:** P1.213 — audit the post-attention layer-11 source/callback path and select one bounded model-backed arithmetic validation.
 
 ## References
 
