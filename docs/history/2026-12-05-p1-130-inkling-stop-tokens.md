@@ -10,4 +10,4 @@
 
 ## Next
 
-P1.131 — build an offline, converter-only Inkling model-input validator that consumes the pinned GGUF metadata and role map and rejects unsupported tensor/runtime families before any weight conversion.
+P1.131 — build an offline Inkling converter-input preflight that joins pinned metadata/role/tokenizer evidence while keeping conversion disabled.
