@@ -20,6 +20,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.188 graph visit/tensor binding, 2026-12-05](2026-12-05-p1-188-graph-visit-tensor-binding.md)
 - [Local CPU regression baseline, 2026-12-05](2026-12-05-local-cpu-regression-baseline.md)
 - [P1.187 loop plan metadata binding, 2026-12-05](2026-12-05-p1-187-loop-metadata-binding.md)
 - [P1.186 Inkling CPU loading boundary, 2026-12-05](2026-12-05-p1-186-inkling-cpu-loading-boundary.md)

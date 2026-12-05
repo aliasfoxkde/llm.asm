@@ -1,0 +1,7 @@
+test_all_visits_bind_validated_layer_tensors_and_unique_state_slots (test_inkling_graph_plan.InklingGraphPlanTests.test_all_visits_bind_validated_layer_tensors_and_unique_state_slots) ... ok
+test_plan_rejects_configuration_drift_and_missing_layer_tensors (test_inkling_graph_plan.InklingGraphPlanTests.test_plan_rejects_configuration_drift_and_missing_layer_tensors) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+OK

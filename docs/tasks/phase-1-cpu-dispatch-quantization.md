@@ -653,6 +653,10 @@
   **Prerequisites:** P1.17 reference, P1.123/P1.144/P1.186 metadata validation and pinned IQ3_S inventory.
   **Evidence:** [P1.187 report](../history/2026-12-05-p1-187-loop-metadata-binding.md), [test log](../history/evidence/2026-12-05-p1-187-loop-metadata-tests.txt), [source inventory](../history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json).
   **Boundary:** metadata-derived visit/state-slot plan only; no graph operators, state payload allocation or inference.
+- [x] **P1.188 — Bind each planned graph visit to validated physical-layer tensor descriptors.** Added a pure metadata planner that cross-checks loop topology against the catalog architecture, maps all 48 visits to the source tensor names for their physical layers, preserves shared weight aliases across passes and assigns unique state-slot IDs.
+  **Acceptance:** all 24 physical layers bind at least one catalog tensor; each shared core layer reuses exactly the same tensor-name tuple for its three visits while each visit receives its own state slot; architecture drift and missing layer tensors reject. Catalog remains payload-unread and non-executable. **Met.**
+  **Evidence:** [P1.188 report](../history/2026-12-05-p1-188-graph-visit-tensor-binding.md), [test log](../history/evidence/2026-12-05-p1-188-graph-plan-tests.txt), [planner and tests](../../scripts/inkling_graph_plan.py).
+  **Boundary:** binding plan only; no recurrent state allocation, operator execution, adapters, token generation or performance claim.
 
 ## References
 
