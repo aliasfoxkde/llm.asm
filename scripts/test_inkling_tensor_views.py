@@ -1,9 +1,12 @@
 import copy
+import hashlib
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
-from inkling_tensor_views import InklingTensorCatalog
+from inkling_tensor_views import InklingTensorCatalog, TensorView, VerifiedTensorPayloads
+from verify_inkling_payload_range import sample_tensor
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +68,75 @@ class InklingTensorViewTests(unittest.TestCase):
         bad["mappings"][0]["runtime_supported"] = True
         with self.assertRaisesRegex(ValueError, "executable tensor view"):
             self.catalog(role_map=bad)
+
+    def payload_catalog(self, payload):
+        source_bytes = bytes(32) + payload
+        view = TensorView("test.weight", (8,), 1, 999, "FUTURE_RAW_TYPE", 32, 0,
+                          len(payload), 32, "synthetic source tensor")
+        return InklingTensorCatalog({"file": "fixture.gguf", "sha256": hashlib.sha256(source_bytes).hexdigest(),
+                                     "file_size": len(source_bytes)}, {"name": "inkling2_loop"},
+                                    [view], "inventory", "sidecar")
+
+    def test_verified_raw_range_read_and_chunking(self):
+        payload = bytes(range(37))
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            with VerifiedTensorPayloads(catalog, file.name, hash_block_bytes=7) as reader:
+                self.assertEqual(reader.read_range("test.weight", 3, 11), payload[3:14])
+                self.assertEqual(b"".join(reader.iter_chunks("test.weight", 8)), payload)
+        self.assertTrue(catalog.payloads_read)
+
+    def test_hash_mismatch_and_truncated_ranges_rejected(self):
+        payload = b"payload"
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(b"x" * (32 + len(payload)))
+            file.flush()
+            with self.assertRaisesRegex(ValueError, "SHA256"):
+                VerifiedTensorPayloads(catalog, file.name)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            with VerifiedTensorPayloads(catalog, file.name) as reader:
+                with self.assertRaisesRegex(ValueError, "outside"):
+                    reader.read_range("test.weight", 6, 2)
+                with self.assertRaisesRegex(ValueError, "chunk size"):
+                    list(reader.iter_chunks("test.weight", 0))
+
+    def test_wrong_file_size_rejected(self):
+        catalog = self.payload_catalog(b"payload")
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(b"small")
+            file.flush()
+            with self.assertRaisesRegex(ValueError, "byte size"):
+                VerifiedTensorPayloads(catalog, file.name)
+
+    def test_source_mutation_after_hash_rejected(self):
+        payload = b"stable"
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            with VerifiedTensorPayloads(catalog, file.name) as reader:
+                file.write(b"x")
+                file.flush()
+                with self.assertRaisesRegex(ValueError, "changed after identity"):
+                    reader.read_range("test.weight", 0, 1)
+
+    def test_sample_report_records_raw_bounded_bytes_only(self):
+        payload = bytes(range(37))
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            result = sample_tensor(catalog, Path(file.name), "test.weight", 19, 6)
+        self.assertEqual(result["sample_bytes_read"], 19)
+        self.assertEqual(result["max_chunk_bytes"], 6)
+        self.assertTrue(result["bytes_returned_unchanged"])
+        self.assertFalse(result["payload_decoded"])
+        self.assertFalse(result["inference_performed"])
 
 
 if __name__ == "__main__":

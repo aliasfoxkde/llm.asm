@@ -1,0 +1,19 @@
+{
+  "schema": "llm.asm.inkling-raw-payload-range-check",
+  "schema_version": 1,
+  "source_file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "source_bytes": 11425259648,
+  "source_sha256_verified": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensor_name": "output.weight",
+  "ggml_type_id": 13,
+  "tensor_absolute_offset": 11977856,
+  "tensor_payload_bytes": 318422016,
+  "sample_relative_offset": 0,
+  "sample_bytes_read": 4194304,
+  "max_chunk_bytes": 262144,
+  "sample_sha256": "6deb32cce891217fe7894be4b6092a9d9072dd414be6e0e48b6ddad3e2d20e52",
+  "bytes_returned_unchanged": true,
+  "payload_decoded": false,
+  "conversion_performed": false,
+  "inference_performed": false
+}

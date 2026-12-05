@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator
@@ -169,6 +170,71 @@ class InklingTensorCatalog:
             "runtime_executable": self.runtime_executable,
             "payloads_read": self.payloads_read,
         }
+
+
+class VerifiedTensorPayloads:
+    """Read bounded raw byte ranges after verifying the complete pinned source file."""
+
+    def __init__(self, catalog: InklingTensorCatalog, path: str | Path, hash_block_bytes: int = 8 << 20):
+        if hash_block_bytes <= 0:
+            raise ValueError("hash block size must be positive")
+        self.catalog = catalog
+        self.path = Path(path)
+        self._file = self.path.open("rb")
+        stat = os.fstat(self._file.fileno())
+        if stat.st_size != catalog.source["file_size"]:
+            self._file.close()
+            raise ValueError("source file byte size differs from pinned GGUF")
+        hasher = hashlib.sha256()
+        while chunk := self._file.read(hash_block_bytes):
+            hasher.update(chunk)
+        actual_hash = hasher.hexdigest()
+        after_hash = os.fstat(self._file.fileno())
+        if (after_hash.st_dev, after_hash.st_ino, after_hash.st_size, after_hash.st_mtime_ns) != (
+                stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns):
+            self._file.close()
+            raise ValueError("source GGUF changed while its pinned identity was being verified")
+        if actual_hash != catalog.source["sha256"]:
+            self._file.close()
+            raise ValueError("source file SHA256 differs from pinned GGUF")
+        self._file.seek(0)
+        self.source_sha256 = actual_hash
+        self._stat_identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+
+    def read_range(self, name: str, relative_offset: int, length: int) -> bytes:
+        view = self.catalog.get(name)
+        if (not isinstance(relative_offset, int) or not isinstance(length, int)
+                or relative_offset < 0 or length <= 0
+                or relative_offset > view.byte_size or length > view.byte_size - relative_offset):
+            raise ValueError("requested byte range is outside the validated tensor view")
+        stat = os.fstat(self._file.fileno())
+        if (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns) != self._stat_identity:
+            raise ValueError("verified GGUF source changed after identity check")
+        self._file.seek(view.offset + relative_offset)
+        data = self._file.read(length)
+        if len(data) != length:
+            raise ValueError("source tensor range is truncated")
+        self.catalog.payloads_read = True
+        return data
+
+    def iter_chunks(self, name: str, chunk_bytes: int = 1 << 20) -> Iterator[bytes]:
+        view = self.catalog.get(name)
+        if not isinstance(chunk_bytes, int) or chunk_bytes <= 0:
+            raise ValueError("chunk size must be a positive integer")
+        offset = 0
+        while offset < view.byte_size:
+            length = min(chunk_bytes, view.byte_size - offset)
+            yield self.read_range(name, offset, length)
+            offset += length
+
+    def close(self) -> None:
+        self._file.close()
+
+    def __enter__(self) -> "VerifiedTensorPayloads":
+        return self
+
+    def __exit__(self, exc_type, exc, traceback) -> None:
+        self.close()
 
 
 def main() -> int:

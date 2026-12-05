@@ -466,6 +466,12 @@
 - [x] **P1.144 — Add an isolated read-only Inkling GGUF tensor-view catalog.** The catalog joins all 704 sidecar records to the pinned IQ3_S inventory and source-role map, preserving source shape/rank, raw GGML type IDs, byte ranges, alignment and roles. It fails closed on identity, metadata, duplicate, range and runtime-claim mismatches; no payload is read or decoded.
   **Evidence:** [P1.144 report](../history/2026-12-05-p1-144-inkling-tensor-views.md), [catalog result](../history/evidence/2026-12-05-p1-144-tensor-view-catalog.json), [module](../../scripts/inkling_tensor_views.py), [tests](../../scripts/test_inkling_tensor_views.py).
   **Next atomic work:** P1.145 — add bounded raw payload reads through validated tensor views, requiring exact GGUF source identity and range checks. Return source bytes unchanged; no decoding, conversion, or model execution.
+- [x] **P1.145 — Add and exercise verified bounded raw tensor reads.** The reader verifies the full local IQ3_S GGUF against its pinned size/SHA before reading. A 4 MiB `output.weight` sample in 256 KiB chunks matches an independent `dd` hash. The full model is retained outside Git; no conversion or inference was performed.
+  **Evidence:** [P1.145 report](../history/2026-12-05-p1-145-verified-raw-payload-read.md), [machine record](../history/evidence/2026-12-05-p1-145-actual-raw-payload-range.json), [independent hash](../history/evidence/2026-12-05-p1-145-independent-sample-hash.txt), [reader/tests](../../scripts/inkling_tensor_views.py).
+  **Next atomic work:** P1.146 — decode the full IQ3_S `output.weight` Q5_K payload through the independent Python decoder and compiled upstream C oracle; retain only hashes and metadata.
+- [x] **P1.146 — Validate actual IQ3_S Q5_K output tensor and generic-reader parity.** The complete 318,422,016-byte `output.weight` payload matched the compiled upstream C oracle across 1,809,216 blocks; the generic GGUF reader's 463,159,296 decoded F32 values have the same SHA256. No graph or inference is claimed.
+  **Evidence:** [P1.146 report](../history/2026-12-05-p1-146-iq3s-q5-k-reader-parity.md), [Python/C oracle record](../history/evidence/2026-12-05-p1-146-iq3s-output-q5-k-oracle.json), [generic reader parity](../history/evidence/2026-12-05-p1-146-iq3s-output-reader-parity.json).
+  **Next atomic work:** P1.147 — run a full local IQ3_S generic-reader inventory sweep, compare all 704 source metadata/ranges and summarize decoder/oracle coverage; no inference.
 
 ## References
 
