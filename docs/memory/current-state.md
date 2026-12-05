@@ -14,6 +14,7 @@
 - P1.152 adds synthetic one-head relative-bias and sink-aware attention score/softmax/value fixtures checked by an independent compiled C transcription. P1.155 caught that the first version double-counted the learned sink; it now subtracts learned sink from key biases and adds a zero sink to the denominator. Full graph attention remains unvalidated.
 - P1.153 adds a synthetic sigmoid top-k fixture with selection bias, unbiased selected weights, normalization, scaling and weighted output aggregation. Ties are explicitly rejected because the pinned `std::sort` comparator defines no stable tie order. Expert activation/MLP and graph execution remain absent. P1.154 is next for SITU activation.
 - P1.154 adds synthetic SITU activation fixtures for bounded gate/up and passthrough-up branches, with independent C agreement. P1.155 composes the residual-mix, controller, conv/state, attention, router and selected SITU primitives using explicit projected inputs; its full trace matches a separate C implementation. It is not a physical layer or model graph. P1.156 is next for Q/K clipping and QKV gating.
+- P1.156 adds scalar rowwise Q/K L2 clipping with optional query scale and post-attention sigmoid QKV gating; four focused tests and a 37-test scalar regression pass. Post-convolution/residual wiring remains open. P1.157 is next for that attention-output slice.
 
 **Snapshot date:** 2026-12-04  
 **Working branch:** planning/inkling-cpu-quant-hybrid-autotune  

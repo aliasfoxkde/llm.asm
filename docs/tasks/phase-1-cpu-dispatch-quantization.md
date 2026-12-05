@@ -499,9 +499,12 @@
 - [x] **P1.155 — Compose a source-ordered synthetic operator slice.** Connect residual mixing, controller, convolution/state, relative-bias attention, routing, selected SITU activations and weighted aggregation. Intermediate matrix projections are supplied explicitly by the fixture; graph-omitted operations remain visible. The independent C composition exposed and corrected P1.152's sink denominator error.
   **Evidence:** [P1.155 report](../history/2026-12-05-p1-155-synthetic-operator-slice.md), [machine-readable slice](../../scripts/reference/inkling_operator_slice.json), [independent C composition](../../scripts/reference/inkling_operator_slice_oracle.c), [orchestrator/tests](../../scripts/inkling_operator_slice.py) and [combined regression log](../history/evidence/2026-12-05-p1-155-operator-tests.txt).
   **Acceptance:** all stages match the separate compiled C trace to 1e-12; source ordering, route-before-selected-SITU, state repeat, stage-order mutation and changed-state behavior are checked; no model execution.
-  **Next atomic work:** P1.156 — implement and validate scalar query/key clipping and QKV attention gating from the pinned Inkling graph before any graph integration.
-- [ ] **P1.156 — Add scalar Q/K clipping and QKV gating fixtures.** Pin the exact rowwise L2 clipping and sigmoid QKV gate equations with deterministic small vectors, per-channel scales and thresholds.
-  **Acceptance:** clipping and gate intermediates match an independent implementation and pinned source; mutation and malformed-threshold tests reject; no full model execution.
+- [x] **P1.156 — Add scalar Q/K clipping and QKV gating fixtures.** Fixed vectors cover optional per-channel Q scale, row L2 threshold clipping, unscaled K clipping and the post-attention sigmoid QKV gate. A compiled C transcription matches all literal values.
+  **Evidence:** [P1.156 report](../history/2026-12-05-p1-156-clip-gate-oracles.md), [machine-readable fixture](../../scripts/reference/inkling_clip_gate_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_clip_gate_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_clip_gate_reference.py) and [combined regression log](../history/evidence/2026-12-05-p1-156-operator-tests.txt).
+  **Acceptance:** rowwise scaled/unscaled clipping and sigmoid gate agree with source and independent C; malformed input and mutation checks pass; no model execution.
+  **Next atomic work:** P1.157 — compose the attention output gate, output projection placeholder, post-convolution state and block residual handling in a synthetic source-order fixture.
+- [ ] **P1.157 — Add an attention-output/post-convolution residual slice.** Connect the QKV gate output to a fixed output projection, causal post-convolution state update, then exercise both block-start residual-stream push and non-boundary residual addition.
+  **Acceptance:** both residual branches and state updates match pinned source order and independent C values; branch/state mutations reject; no model execution.
 
 ## References
 

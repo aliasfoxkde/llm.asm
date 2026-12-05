@@ -96,6 +96,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.154 scalar SITU activation oracles, 2026-12-05](2026-12-05-p1-154-situ-scalar-oracles.md)
 - [P1.155 synthetic operator slice, 2026-12-05](2026-12-05-p1-155-synthetic-operator-slice.md)
 - [AI-assisted P1.155 work record, 2026-12-05](2026-12-05-ai-work-p1-155.md)
+- [P1.156 scalar Q/K clipping and QKV gate oracles, 2026-12-05](2026-12-05-p1-156-clip-gate-oracles.md)
 - [AI-assisted P1.154 work record, 2026-12-05](2026-12-05-ai-work-p1-154.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
