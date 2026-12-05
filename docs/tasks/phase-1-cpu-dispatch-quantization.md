@@ -181,7 +181,10 @@
 - [x] **P1.47 — Integrate verified Q4_K decoding into the reusable GGUF reader.** GGUF.read_f32 dispatches Q4_K with shape, declared-length, truncation, and GGUF alignment-gap checks; converter model architecture behavior is unchanged.
   **Evidence:** [P1.47 report](../history/2026-12-04-p1-47-q4-k-reader-integration.md), [reader tests](../../scripts/test_gguf_q4_k_reader.py), [feature matrix](../FEATURES.md).
   **Next atomic work:** P1.48 — implement standalone source-backed Q5_K decoder with compiled C oracle and malformed-input tests.
-- [ ] **P1.48 — Implement standalone Q5_K decoder and source-formula oracle.** Do not enable full-model conversion or inference.
+- [x] **P1.48 — Implement standalone Q5_K decoder and source-formula oracle.** A 256-value block decoder matches a compiled transcription bitwise on deterministic fixtures; high-bit plane and malformed input cases pass. No converter integration or runtime support.
+  **Evidence:** [P1.48 report](../history/2026-12-04-p1-48-q5-k-decoder.md), [source evidence](../history/evidence/2026-12-04-p1-48-q5-k-decoder.json), [decoder/tests](../../scripts/gguf_q5_k.py).
+  **Next atomic work:** P1.49 — validate one actual pinned Q5_K tensor against the oracle in bounded chunks; hashes/metadata only.
+- [ ] **P1.49 — Validate one actual Q5_K tensor against the pinned decoder oracle.** Use the immutable artifact range, compare all blocks bitwise, and retain hashes/metadata only; no conversion or inference.
 
 ## References
 

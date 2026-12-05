@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.48 — implement a standalone source-backed Q5_K decoder with a compiled C transcription oracle and malformed-input tests.** Do not enable full-model conversion or inference.
+**P1.49 — validate one actual pinned Q5_K tensor against the compiled decoder oracle in bounded chunks.** Keep only hashes and metadata; do not run conversion or inference.
