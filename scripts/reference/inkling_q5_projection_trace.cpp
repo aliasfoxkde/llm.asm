@@ -9,46 +9,66 @@
 #include <string>
 #include <vector>
 
-struct ProjectionCapture {
-    std::string target;
-    std::string error;
+struct ProjectionRecord {
+    std::string weight_name;
     std::vector<float> input;
     std::vector<float> output;
     uint64_t input_width = 0;
     uint64_t output_width = 0;
     uint64_t token_count = 0;
     uint32_t weight_type = 0;
-    bool captured = false;
+};
+
+struct ProjectionCapture {
+    std::string target;
+    std::string error;
+    std::vector<ProjectionRecord> records;
+    bool all_q5 = false;
 };
 
 static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
     auto &capture = *static_cast<ProjectionCapture *>(user_data);
-    if (node->op != GGML_OP_MUL_MAT || !node->src[0] || !node->src[1] ||
-        capture.target != node->src[0]->name) return false;
+    if (node->op != GGML_OP_MUL_MAT || !node->src[0] || !node->src[1]) return false;
+    const ggml_tensor *weight = node->src[0];
+    if (capture.all_q5) {
+        if (weight->type != GGML_TYPE_Q5_K) return false;
+    } else if (capture.target != weight->name) {
+        return false;
+    }
     if (ask) return true;
 
-    const ggml_tensor *weight = node->src[0];
     const ggml_tensor *input = node->src[1];
     if (weight->type != GGML_TYPE_Q5_K || input->type != GGML_TYPE_F32 ||
         node->type != GGML_TYPE_F32 || !ggml_is_contiguous(input) ||
         !ggml_is_contiguous(node) || input->ne[0] != weight->ne[0] ||
-        input->ne[1] <= 0 || node->ne[0] <= 0 || node->ne[1] != input->ne[1]) {
+        input->ne[1] <= 0 || input->ne[2] != 1 || input->ne[3] != 1 ||
+        node->ne[0] <= 0 || node->ne[1] != input->ne[1] ||
+        node->ne[2] != 1 || node->ne[3] != 1) {
         capture.error = "selected projection has unexpected type, shape, or strides";
         return true;
     }
-    capture.input_width = static_cast<uint64_t>(input->ne[0]);
-    capture.output_width = static_cast<uint64_t>(node->ne[0]);
-    capture.token_count = static_cast<uint64_t>(input->ne[1]);
-    capture.weight_type = static_cast<uint32_t>(weight->type);
-    capture.input.resize(capture.input_width);
-    capture.output.resize(capture.output_width);
-    const uint64_t last_token = capture.token_count - 1;
-    for (uint64_t i = 0; i < capture.input_width; ++i)
-        capture.input[i] = ggml_get_f32_1d(input, static_cast<int64_t>(last_token * capture.input_width + i));
-    for (uint64_t i = 0; i < capture.output_width; ++i)
-        capture.output[i] = ggml_get_f32_1d(node, static_cast<int64_t>(last_token * capture.output_width + i));
-    capture.captured = true;
+    ProjectionRecord record;
+    record.weight_name = weight->name;
+    record.input_width = static_cast<uint64_t>(input->ne[0]);
+    record.output_width = static_cast<uint64_t>(node->ne[0]);
+    record.token_count = static_cast<uint64_t>(input->ne[1]);
+    record.weight_type = static_cast<uint32_t>(weight->type);
+    record.input.resize(record.input_width);
+    record.output.resize(record.output_width);
+    const uint64_t last_token = record.token_count - 1;
+    for (uint64_t i = 0; i < record.input_width; ++i)
+        record.input[i] = ggml_get_f32_1d(input, static_cast<int64_t>(last_token * record.input_width + i));
+    for (uint64_t i = 0; i < record.output_width; ++i)
+        record.output[i] = ggml_get_f32_1d(node, static_cast<int64_t>(last_token * record.output_width + i));
+    capture.records.push_back(std::move(record));
     return true;
+}
+
+static void write_values(std::ofstream &out, const std::vector<float> &values) {
+    for (size_t i = 0; i < values.size(); ++i) {
+        if (i) out << ',';
+        out << std::hexfloat << values[i];
+    }
 }
 
 static void fail(const std::string &message) {
@@ -57,12 +77,13 @@ static void fail(const std::string &message) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 5) fail("usage: inkling_q5_projection_trace MODEL.gguf WEIGHT PROMPT OUTPUT.tsv");
+    if (argc != 5) fail("usage: inkling_q5_projection_trace MODEL.gguf WEIGHT|--all-q5 PROMPT OUTPUT.tsv");
     const std::string model_path = argv[1];
     const std::string prompt = argv[3];
     const std::string output_path = argv[4];
     ProjectionCapture capture;
-    capture.target = argv[2];
+    capture.all_q5 = std::string(argv[2]) == "--all-q5";
+    if (!capture.all_q5) capture.target = argv[2];
 
     llama_backend_init();
     auto model_params = llama_model_default_params();
@@ -90,30 +111,29 @@ int main(int argc, char **argv) {
     auto batch = llama_batch_get_one(tokens.data(), token_count);
     if (llama_decode(ctx, batch) != 0) fail("prompt decode failed");
     if (!capture.error.empty()) fail(capture.error);
-    if (!capture.captured) fail("target Q5_K projection was not observed by callback");
+    if (capture.records.empty()) fail("no target Q5_K projections were observed by callback");
 
     std::ofstream out(output_path, std::ios::out | std::ios::trunc);
     if (!out) fail("cannot open capture output");
-    out << "format\tinkling-q5-projection-trace-v1\n"
+    out << "format\t" << (capture.all_q5 ? "inkling-q5-projection-traces-v1" : "inkling-q5-projection-trace-v1") << '\n'
         << "prompt\t" << prompt << '\n'
         << "prompt_token_count\t" << token_count << '\n'
-        << "last_prompt_token_id\t" << tokens.back() << '\n'
-        << "weight_name\t" << capture.target << '\n'
-        << "weight_ggml_type_id\t" << capture.weight_type << '\n'
-        << "input_width\t" << capture.input_width << '\n'
-        << "output_width\t" << capture.output_width << '\n'
-        << "captured_token_count\t" << capture.token_count << '\n'
-        << "activation_hex\t";
-    for (size_t i = 0; i < capture.input.size(); ++i) {
-        if (i) out << ',';
-        out << std::hexfloat << capture.input[i];
+        << "last_prompt_token_id\t" << tokens.back() << '\n';
+    if (capture.all_q5) out << "capture_count\t" << capture.records.size() << '\n';
+    for (size_t index = 0; index < capture.records.size(); ++index) {
+        const auto &record = capture.records[index];
+        if (capture.all_q5) out << "record_start\t" << index << '\n';
+        out << "weight_name\t" << record.weight_name << '\n'
+            << "weight_ggml_type_id\t" << record.weight_type << '\n'
+            << "input_width\t" << record.input_width << '\n'
+            << "output_width\t" << record.output_width << '\n'
+            << "captured_token_count\t" << record.token_count << '\n'
+            << "activation_hex\t";
+        write_values(out, record.input);
+        out << "\nprojection_hex\t";
+        write_values(out, record.output);
+        out << '\n';
     }
-    out << "\nprojection_hex\t";
-    for (size_t i = 0; i < capture.output.size(); ++i) {
-        if (i) out << ',';
-        out << std::hexfloat << capture.output[i];
-    }
-    out << '\n';
     if (!out) fail("failed to write projection capture");
     llama_free(ctx);
     llama_model_free(model);
