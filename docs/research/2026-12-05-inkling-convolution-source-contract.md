@@ -15,7 +15,9 @@ P1.191's state row is channel-major with time-fast history (`channel * history_l
 
 The operator is baseline-safe scalar C. Its bounded test checks two channels and heads, two tokens, both static-only and dynamic paths, state advancement, channel-offset isolation, slot isolation, and invalid bounds/head geometry. The test does not establish production graph parity, model outputs, or performance.
 
-P1.192 subsequently validated the static FFN post-convolution path using a pinned upstream callback on the exact IQ3_S model. Its source weight bytes matched a full-hash-verified GGUF tensor range; see the [model-backed validation report](../history/2026-12-05-p1-192-model-backed-static-convolution.md). Dynamic model-backed taps remain unvalidated.
+P1.192 subsequently validated the static FFN post-convolution path using a pinned upstream callback on the exact IQ3_S model. Its source weight bytes matched a full-hash-verified GGUF tensor range; see the [model-backed validation report](../history/2026-12-05-p1-192-model-backed-static-convolution.md). At that point dynamic model-backed taps remained unvalidated.
+
+P1.193 validated a model-backed full-attention K path with eight heads. The BF16 projection bytes and F32 static filter matched hash-checked GGUF ranges; captured activations matched the independently transcribed dynamic graph equations across eight prompt tokens. The paired V channel slice remains the next task; see the [P1.193 report](../history/2026-12-05-p1-193-dynamic-convolution.md).
 
 ## Follow-up
 

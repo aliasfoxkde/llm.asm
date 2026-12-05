@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Verify a captured full-attention dynamic Inkling convolution."""
+from __future__ import annotations
+
+import argparse
+import ctypes
+import gzip
+import hashlib
+import json
+import math
+import struct
+from pathlib import Path
+
+from inkling_graph_plan import build_visit_plan
+from inkling_loop_reference import InklingLoopConfig
+from inkling_state_layout import build_state_layout
+from inkling_tensor_views import VerifiedTensorPayloads
+from verify_inkling_q5_k_full_projection import load_catalog
+
+ROOT = Path(__file__).resolve().parents[1]
+INVENTORY = ROOT / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
+MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+STATIC_NAME = "blk.5.attn_k_conv.weight"
+DYNAMIC_NAME = "blk.5.attn_k_conv_proj.weight"
+FIELDS = {
+    "format", "prompt", "prompt_token_count", "static_name", "static_type", "static_ne",
+    "dynamic_name", "dynamic_type", "dynamic_ne", "physical_layer", "pass_index", "state_slot",
+    "channel_offset", "heads", "channels", "history_len", "token_count",
+    "dynamic_weight_bytes_hex", "history_hex", "current_hex", "kernel_hex",
+    "convolution_hex", "dynamic_input_hex", "dynamic_hex",
+}
+
+
+class RState(ctypes.Structure):
+    _fields_ = [("data", ctypes.POINTER(ctypes.c_float)), ("slots", ctypes.c_size_t),
+                ("elements_per_slot", ctypes.c_size_t), ("rows_per_slot", ctypes.c_size_t),
+                ("total_elements", ctypes.c_size_t)]
+
+
+def parse_trace(path: Path) -> dict[str, str]:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as stream:
+        lines = stream.read().splitlines()
+    record: dict[str, str] = {}
+    for line in lines:
+        key, separator, value = line.partition("\t")
+        if not separator or key in record:
+            raise ValueError("dynamic trace contains malformed or duplicate fields")
+        record[key] = value
+    if set(record) != FIELDS or record["format"] != "inkling-dynamic-conv-trace-v1":
+        raise ValueError("dynamic trace fields or format differ from the pinned schema")
+    return record
+
+
+def floats(record: dict[str, str], key: str) -> list[float]:
+    try:
+        return [float.fromhex(part) for part in record[key].split(",")]
+    except (ValueError, OverflowError) as exc:
+        raise ValueError(f"{key} contains invalid hexadecimal floats") from exc
+
+
+def validate_binding(record: dict[str, str], catalog=None):
+    catalog = catalog or load_catalog()
+    static = catalog.get(record["static_name"])
+    dynamic = catalog.get(record["dynamic_name"])
+    if (static.name != STATIC_NAME or static.shape != (4, 1024) or static.ggml_type_name != "F32" or
+            dynamic.name != DYNAMIC_NAME or dynamic.shape != (2304, 32) or dynamic.ggml_type_name != "BF16"):
+        raise ValueError("static/dynamic convolution descriptors differ from the pinned catalog")
+    if (int(record["static_type"]) != static.ggml_type_id or
+            tuple(map(int, record["static_ne"].split(","))) != static.shape or
+            int(record["dynamic_type"]) != dynamic.ggml_type_id or
+            tuple(map(int, record["dynamic_ne"].split(","))) != dynamic.shape):
+        raise ValueError("captured GGML types/shapes differ from the validated tensor views")
+    metadata = json.loads(INVENTORY.read_text())["metadata"]
+    if metadata["inkling2_loop.attention.sliding_window_pattern"][5]:
+        raise ValueError("selected physical layer is not full attention")
+    config = InklingLoopConfig.from_gguf_metadata(metadata)
+    visits = build_visit_plan(catalog, config)
+    visit = next((item for item in visits if item.physical_layer == int(record["physical_layer"])
+                  and item.pass_index == int(record["pass_index"])), None)
+    if visit is None or visit.state_slot != int(record["state_slot"]) or visit.state_slot != 5:
+        raise ValueError("captured full-attention visit/state-slot binding is invalid")
+    if static.name not in visit.tensor_names or dynamic.name not in visit.tensor_names:
+        raise ValueError("captured convolution tensors are not bound to the same physical visit")
+    heads_values = metadata["inkling2_loop.attention.head_count_kv"]
+    heads = heads_values[5] if isinstance(heads_values, list) else heads_values
+    if int(record["heads"]) != heads or int(record["channels"]) != heads * 128:
+        raise ValueError("dynamic head count or channels differ from the full-attention model metadata")
+    layout = build_state_layout(metadata, visits)
+    if (int(record["channel_offset"]) != 0 or int(record["history_len"]) != static.shape[0] - 1 or
+            int(record["token_count"]) != int(record["prompt_token_count"]) or
+            int(record["channels"]) > layout.max_shortconv_channels):
+        raise ValueError("dynamic convolution dimensions/offset differ from recurrent state layout")
+    return catalog, static, dynamic, visit, layout
+
+
+def f32(value: float) -> float:
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def source_equation(current: list[float], history: list[float], upstream_conv: list[float],
+                    taps: list[float], channels: int, history_len: int, heads: int,
+                    tokens: int) -> list[float]:
+    width = history_len + 1
+    channels_per_head = channels // heads
+    inverse_scale = f32(1.0 / math.sqrt(2 * width + 1))
+    result = []
+    for token in range(tokens):
+        for channel in range(channels):
+            value = upstream_conv[token * channels + channel]
+            head = channel // channels_per_head
+            for lag in range(width):
+                source = token + history_len - lag
+                sample = (history[channel * history_len + source] if source < history_len else
+                          current[(source - history_len) * channels + channel])
+                tap = taps[(token * heads + head) * width + lag]
+                value = f32(value + f32(sample * tap))
+            result.append(f32(f32(current[token * channels + channel] + value) * inverse_scale))
+    return result
+
+
+def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
+    record = parse_trace(trace_path)
+    catalog, static_view, dynamic_view, visit, layout = validate_binding(record)
+    channels, history_len = int(record["channels"]), int(record["history_len"])
+    heads, tokens = int(record["heads"]), int(record["token_count"])
+    history, current = floats(record, "history_hex"), floats(record, "current_hex")
+    kernel, upstream_conv = floats(record, "kernel_hex"), floats(record, "convolution_hex")
+    dynamic_input, taps = floats(record, "dynamic_input_hex"), floats(record, "dynamic_hex")
+    dynamic_weight = bytes.fromhex(record["dynamic_weight_bytes_hex"])
+    width = history_len + 1
+    if (len(history) != channels * history_len or len(current) != tokens * channels or
+            len(kernel) != channels * width or len(upstream_conv) != tokens * channels or
+            len(dynamic_input) != tokens * dynamic_view.shape[0] or
+            len(taps) != tokens * heads * width or len(dynamic_weight) != dynamic_view.byte_size):
+        raise ValueError("captured tensor payload lengths differ from validated descriptors")
+    with VerifiedTensorPayloads(catalog, model) as reader:
+        if reader.source_sha256 != MODEL_SHA256:
+            raise ValueError("GGUF source hash differs from pinned IQ3_S model")
+        raw_static = reader.read_range(static_view.name, 0, static_view.byte_size)
+        raw_dynamic = reader.read_range(dynamic_view.name, 0, dynamic_view.byte_size)
+        if raw_static != struct.pack(f"<{len(kernel)}f", *kernel):
+            raise ValueError("captured static filter differs from its pinned GGUF range")
+        if raw_dynamic != dynamic_weight:
+            raise ValueError("captured BF16 dynamic projection weight differs from its pinned GGUF range")
+
+    lib = ctypes.CDLL(str(library_path))
+    lib.inkling_r_state_init.argtypes = [ctypes.POINTER(RState), ctypes.c_size_t,
+                                         ctypes.c_size_t, ctypes.c_size_t]
+    lib.inkling_r_state_init.restype = ctypes.c_int
+    lib.inkling_r_state_destroy.argtypes = [ctypes.POINTER(RState)]
+    lib.inkling_conv_apply.argtypes = [ctypes.POINTER(RState)] + [ctypes.c_size_t] * 7 + [
+        ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float),
+        ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float)]
+    lib.inkling_conv_apply.restype = ctypes.c_int
+    state = RState()
+    if lib.inkling_r_state_init(ctypes.byref(state), layout.cache_slots,
+                                layout.recurrent_elements_per_slot, 1) != 0:
+        raise ValueError("checked recurrent state allocation failed")
+    try:
+        row_offset = visit.state_slot * layout.recurrent_elements_per_slot * ctypes.sizeof(ctypes.c_float)
+        row = ctypes.cast(ctypes.addressof(state.data.contents) + row_offset,
+                          ctypes.POINTER(ctypes.c_float))
+        for index, value in enumerate(history):
+            row[index] = value
+        current_buf = (ctypes.c_float * len(current))(*current)
+        kernel_buf = (ctypes.c_float * len(kernel))(*kernel)
+        taps_buf = (ctypes.c_float * len(taps))(*taps)
+        output_buf = (ctypes.c_float * len(current))()
+        code = lib.inkling_conv_apply(ctypes.byref(state), visit.state_slot, 0, 0,
+            channels, history_len, tokens, heads, current_buf, kernel_buf, taps_buf, output_buf)
+        if code != 0:
+            raise ValueError(f"scalar dynamic convolution rejected capture ({code})")
+        expected = source_equation(current, history, upstream_conv, taps,
+                                   channels, history_len, heads, tokens)
+        errors = [abs(float(actual) - reference) for actual, reference in zip(output_buf, expected)]
+        maximum_error = max(errors, default=0.0)
+        tolerance = 2e-5
+        if maximum_error > tolerance:
+            raise ValueError(f"dynamic scalar/source equation error {maximum_error:.8g} > {tolerance}")
+        expected_tail = [current[token * channels + channel]
+                         for channel in range(channels)
+                         for token in range(tokens - history_len, tokens)]
+        actual_tail = [row[index] for index in range(channels * history_len)]
+        if actual_tail != expected_tail:
+            raise ValueError("updated recurrent state differs from the captured token tail")
+        return {
+            "schema": "llm.asm.inkling-dynamic-convolution-validation", "schema_version": 1,
+            "model_sha256": catalog.source["sha256"], "static_tensor": static_view.name,
+            "static_tensor_payload_sha256": hashlib.sha256(raw_static).hexdigest(),
+            "dynamic_projection_tensor": dynamic_view.name,
+            "dynamic_projection_type": dynamic_view.ggml_type_name,
+            "dynamic_projection_payload_sha256": hashlib.sha256(raw_dynamic).hexdigest(),
+            "visit": {"physical_layer": visit.physical_layer, "pass_index": visit.pass_index,
+                      "state_slot": visit.state_slot, "channel_offset": 0},
+            "channels": channels, "heads": heads, "tokens": tokens, "history_len": history_len,
+            "upstream_static_conv_capture": True, "upstream_dynamic_projection_capture": True,
+            "captured_projection_input_elements": len(dynamic_input),
+            "scalar_vs_pinned_source_equation_max_abs_error": maximum_error,
+            "tolerance": tolerance, "updated_history_matches_source_tail": True,
+            "whole_model_inference_or_performance_claim": False,
+        }
+    finally:
+        lib.inkling_r_state_destroy(ctypes.byref(state))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trace", type=Path)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("library", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    result = verify(args.trace, args.model, args.library)
+    args.out.write_text(json.dumps(result, indent=2) + "\n")
+    print(f"PASS: {result['static_tensor']} dynamic heads={result['heads']} tokens={result['tokens']}, "
+          f"max error {result['scalar_vs_pinned_source_equation_max_abs_error']:.7g}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

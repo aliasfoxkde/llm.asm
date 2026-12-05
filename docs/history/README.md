@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.193 model-backed dynamic K convolution, 2026-12-05](2026-12-05-p1-193-dynamic-convolution.md)
+- [AI-assisted P1.193 work record, 2026-12-05](2026-12-05-ai-work-p1-193.md)
 - [P1.192 model-backed static convolution, 2026-12-05](2026-12-05-p1-192-model-backed-static-convolution.md)
 - [AI-assisted P1.192 work record, 2026-12-05](2026-12-05-ai-work-p1-192.md)
 - [P1.191 scalar Inkling convolution/state transition, 2026-12-05](2026-12-05-p1-191-scalar-convolution-transition.md)
