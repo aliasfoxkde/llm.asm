@@ -704,7 +704,12 @@
   **Prerequisites:** P1.188 graph visit plan, P1.195 metadata slice planner, P1.197 role-bound C dispatch.
   **Evidence:** [P1.198 report](../history/2026-12-05-p1-198-visit-bound-convolution-dispatch.md), [visit/slot C tests](../history/evidence/2026-12-05-p1-198-visit-dispatch-tests.txt), [model-backed validations](../history/evidence/2026-12-05-p1-198-model-dispatch-validation.txt), [verifier tests](../history/evidence/2026-12-05-p1-198-verifier-tests.txt), and refreshed P1.192–P1.196 validation JSON.
   **Boundary:** checked visit-to-state association covers convolution only; all other Stage D operator groups and complete Stage E base inference remain unimplemented.
-  **Next atomic work:** P1.199 — define a single model-backed convolution transition sequence across repeated graph visits, proving reset, pass-specific state ownership and token-to-token history continuity before integrating the remaining operator groups.
+- [x] **P1.199 — Validate model-backed multi-call convolution continuity and reset.** Extended all five model-backed convolution verifiers to compare one eight-token batch with two consecutive four-token calls from identical captured history; then clear and replay the state slot. The transitions also assert that every other graph state slot remains untouched.
+  **Acceptance:** K, V, attention-output and FFN-output model captures produce bitwise-identical outputs for bulk, two-chunk, and reset/replay execution; final history equals the upstream token tail; nonselected visit slots remain unchanged; existing upstream equation tolerances continue to pass. **Met.**
+  **Prerequisites:** P1.191 scalar transition, P1.192–P1.198 model-backed operator/slice/visit binding.
+  **Evidence:** [P1.199 report](../history/2026-12-05-p1-199-convolution-continuity.md), [five model-backed sequence results](../history/evidence/2026-12-05-p1-199-model-sequence-validation.txt), [static verifier tests](../history/evidence/2026-12-05-p1-199-static-tests.txt), and [dynamic verifier tests](../history/evidence/2026-12-05-p1-199-dynamic-tests.txt).
+  **Boundary:** repeated dispatch uses captured prompt tensors in the standalone scalar harness; this does not execute or reset the full upstream model graph, add token generation, apply adapters, or establish performance.
+  **Next atomic work:** P1.200 — bind the full-attention convolution transitions to actual distinct core-pass captures, verifying pass-specific state-slot histories for repeated physical-layer visits; keep full graph inference gated until remaining Stage D operators are covered.
 
 ## References
 

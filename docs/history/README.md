@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.199 model-backed convolution continuity, 2026-12-05](2026-12-05-p1-199-convolution-continuity.md)
+- [AI-assisted P1.199 work record, 2026-12-05](2026-12-05-ai-work-p1-199.md)
+
 - [P1.198 visit-bound convolution dispatch, 2026-12-05](2026-12-05-p1-198-visit-bound-convolution-dispatch.md)
 - [AI-assisted P1.198 work record, 2026-12-05](2026-12-05-ai-work-p1-198.md)
 

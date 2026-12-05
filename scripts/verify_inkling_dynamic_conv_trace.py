@@ -170,6 +170,8 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
                                          ctypes.c_size_t, ctypes.c_size_t]
     lib.inkling_r_state_init.restype = ctypes.c_int
     lib.inkling_r_state_destroy.argtypes = [ctypes.POINTER(RState)]
+    lib.inkling_r_state_clear_slot.argtypes = [ctypes.POINTER(RState), ctypes.c_size_t]
+    lib.inkling_r_state_clear_slot.restype = ctypes.c_int
     lib.inkling_conv_visit_init.argtypes = [ctypes.POINTER(ConvVisit)] + [ctypes.c_size_t] * 7 + [
         ctypes.c_int, ctypes.c_int, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t]
     lib.inkling_conv_visit_init.restype = ctypes.c_int
@@ -238,6 +240,52 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
             if not selected_start <= index < selected_end)
         if not outside_selected_slice_unchanged:
             raise ValueError("dynamic convolution modified recurrent state outside its planned slice")
+        split = tokens // 2
+        if split == 0 or split == tokens:
+            raise ValueError("captured token batch cannot be divided into two transitions")
+
+        def seed_initial_state() -> None:
+            if lib.inkling_r_state_clear_slot(ctypes.byref(state), visit.state_slot) != 0:
+                raise ValueError("failed to reset the selected dynamic visit state slot")
+            for index in range(layout.recurrent_elements_per_slot):
+                row[index] = 123.25
+            for history_index, value in enumerate(history):
+                row[offset * history_len + history_index] = value
+
+        def apply_chunk(start: int, end: int) -> list[float]:
+            current_chunk_values = current[start * channels:end * channels]
+            taps_chunk_values = taps[start * heads * width:end * heads * width]
+            current_chunk = (ctypes.c_float * len(current_chunk_values))(*current_chunk_values)
+            taps_chunk = (ctypes.c_float * len(taps_chunk_values))(*taps_chunk_values)
+            output_chunk = (ctypes.c_float * len(current_chunk_values))()
+            code = lib.inkling_conv_apply_visit(ctypes.byref(state),
+                ctypes.byref(visit_descriptor), 0, end - start, heads,
+                current_chunk, kernel_buf, taps_chunk, output_chunk)
+            if code != 0:
+                raise ValueError(f"role-bound dynamic convolution rejected token chunk ({code})")
+            return list(output_chunk)
+
+        seed_initial_state()
+        chunked_output = apply_chunk(0, split) + apply_chunk(split, tokens)
+        if chunked_output != list(output_buf):
+            raise ValueError("two consecutive dynamic token chunks differ from one batch")
+        chunked_tail = [row[offset * history_len + index]
+                        for index in range(channels * history_len)]
+        if chunked_tail != expected_tail:
+            raise ValueError("dynamic chunked transitions do not preserve sequence history")
+        seed_initial_state()
+        replay_output = apply_chunk(0, tokens)
+        if replay_output != list(output_buf):
+            raise ValueError("dynamic reset and replay changed convolution outputs")
+        other_slots_unchanged = all(
+            state.data[slot * layout.recurrent_elements_per_slot + index] == 0.0
+            for slot in range(layout.cache_slots) if slot != visit.state_slot
+            for index in range(layout.recurrent_elements_per_slot))
+        if not other_slots_unchanged:
+            raise ValueError("dynamic convolution visit modified a different graph state slot")
+        if not all(row[index] == 123.25 for index in range(layout.recurrent_elements_per_slot)
+                   if not selected_start <= index < selected_end):
+            raise ValueError("dynamic reset/replay modified state outside the planned slice")
         return {
             "schema": "llm.asm.inkling-dynamic-convolution-validation", "schema_version": 1,
             "model_sha256": catalog.source["sha256"], "static_tensor": static_view.name,
@@ -255,6 +303,10 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
             "scalar_vs_pinned_source_equation_max_abs_error": maximum_error,
             "tolerance": tolerance, "updated_history_matches_source_tail": True,
             "outside_selected_slice_unchanged": outside_selected_slice_unchanged,
+            "bulk_and_two_chunk_outputs_exact": True,
+            "chunked_history_matches_source_tail": True,
+            "reset_replay_outputs_exact": True,
+            "nonselected_graph_state_slots_unchanged": other_slots_unchanged,
             "role_bound_c_dispatch": True,
             "graph_visit_bound_c_dispatch": True,
             "whole_model_inference_or_performance_claim": False,

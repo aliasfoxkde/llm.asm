@@ -8,4 +8,4 @@
 - **Tests:** C slice/visit suite passes with no AVX instructions; loop-reference and graph-plan tests pass; static verifier 4/4 and dynamic verifier 5/5 pass.
 - **Evidence:** [C/visit and graph-plan tests](evidence/2026-12-05-p1-198-visit-dispatch-tests.txt), [model-backed validations](evidence/2026-12-05-p1-198-model-dispatch-validation.txt), [verifier tests](evidence/2026-12-05-p1-198-verifier-tests.txt), [documentation checks](evidence/2026-12-05-p1-198-docs-check.txt), and refreshed P1.192–P1.196 JSON with `graph_visit_bound_c_dispatch: true`.
 - **Boundary:** this binds convolution only. Controller, attention, residual mixing, MoE and other graph operations are not integrated; no full inference or performance claim.
-- **Next:** P1.199, validate repeated model-backed convolution transitions with pass-specific state and reset/continuity checks.
+- **Next:** P1.199, validate repeated model-backed convolution transitions with reset/continuity checks (complete).
