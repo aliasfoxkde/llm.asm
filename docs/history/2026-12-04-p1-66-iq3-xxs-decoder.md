@@ -10,4 +10,4 @@
 
 ## Next atomic task
 
-**P1.67 — stream all six actual IQ3_XXS tensors from the pinned Inkling artifact through the standalone decoder and compiled oracle; compare outputs bitwise and retain hashes/metadata only.**
+**P1.67 — establish the tensor inventory from the pinned IQ3_XXS artifact's GGUF metadata, then stream each actual type-18 tensor through the standalone decoder and compiled oracle; compare outputs bitwise and retain hashes/metadata only.**

@@ -18,7 +18,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
 | GGUF IQ3_S tensor decoding | Experimental, reader-only | Standalone decoder and all four actual pinned tensors pass compiled-oracle parity; all four also pass generic-reader hash parity; no converter or runtime support |
-| GGUF IQ3_XXS block decoding | Experimental, standalone | Pinned-source Python decoder and compiled C oracle pass five bitwise synthetic tests; no actual tensor, reader, converter or runtime support |
+| GGUF IQ3_XXS tensor decoding | Experimental, reader-only | Standalone decoder and both actual IQ3_XXS tensors pass bitwise Python/C parity; generic-reader dispatch passes synthetic compatibility tests; actual reader-path parity, converter and runtime support remain absent |
 | GGUF IQ4_NL tensor decoding | Experimental, reader-only | All 21 IQ4_NL tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
 | GGUF Q4_K tensor decoding | Experimental, reader-only | All 22 Q4_K tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |
 | GGUF Q5_K tensor decoding | Experimental, reader-only | All 29 Q5_K tensors in the pinned Inkling artifact pass source-formula oracle parity; converter architecture gate remains, with no full-model support claim |

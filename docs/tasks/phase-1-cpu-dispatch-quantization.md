@@ -233,7 +233,13 @@
   **Next atomic work:** P1.66 — implement and source-verify a standalone IQ3_XXS block decoder with a compiled upstream oracle; no reader/converter/runtime claim.
 - [x] **P1.66 — Implement a standalone source-backed IQ3_XXS decoder and compiled oracle.** The pinned GGML type 18 98-byte / 256-value layout, 256-entry codebook and 128-entry sign table are implemented in independent Python and C fixture paths.
   **Evidence:** [P1.66 report](../history/2026-12-04-p1-66-iq3-xxs-decoder.md), [source/layout/table hashes](../history/evidence/2026-12-04-p1-66-iq3-xxs-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-66-iq3-xxs-tests.txt), [decoder/tests](../../scripts/gguf_iq3_xxs.py).
-  **Next atomic work:** P1.67 — validate all six actual IQ3_XXS tensors in the pinned Inkling IQ3_XXS artifact against the standalone compiled oracle, streaming ranges and retaining hashes/metadata only.
+  **Next atomic work:** P1.67 — validate every actual IQ3_XXS tensor in the separately pinned artifact against the standalone compiled oracle; establish the exact tensor set from that artifact's GGUF metadata, stream bounded ranges, and retain hashes/metadata only.
+- [x] **P1.67 — Validate all actual IQ3_XXS tensors in the pinned artifact.** The artifact's GGUF tensor table contains two type-18 tensors (not six); both passed sequential bounded-range decoding in 16,384-block chunks. All 520,224,768 payload bytes matched bitwise between Python and compiled C output paths; only hashes/metadata were retained.
+  **Evidence:** [P1.67 report](../history/2026-12-04-p1-67-iq3-xxs-actual-tensors.md), [artifact metadata inventory](../history/evidence/2026-12-04-p1-67-iq3-xxs-inventory.json), [tensor hashes](../history/evidence/2026-12-04-p1-67-iq3-xxs-actual-tensors.json), [49-test regression output](../history/evidence/2026-12-04-p1-67-iq3-xxs-regression.txt), [stream verifier/tests](../../scripts/verify_actual_iq3_xxs_inventory.py).
+  **Next atomic work:** P1.68 — integrate IQ3_XXS in `GGUF.read_f32` with synthetic shape/alignment/truncation compatibility tests; retain the Qwen3-only converter architecture gate.
+- [x] **P1.68 — Integrate IQ3_XXS into the generic GGUF tensor reader.** `GGUF.read_f32` dispatches type 18 to the standalone decoder and validates 256-value block shape, expected byte count, alignment padding, and truncation. The converter architecture gate remains unchanged.
+  **Evidence:** [P1.68 report](../history/2026-12-04-p1-68-iq3-xxs-reader-integration.md), [52-test regression output](../history/evidence/2026-12-04-p1-68-iq3-xxs-reader-regression.txt), [focused reader tests](../../scripts/test_gguf_iq3_xxs_reader.py).
+  **Next atomic work:** P1.69 — stream both actual pinned IQ3_XXS tensors through `GGUF.read_f32` in bounded chunks and compare payload/decoded hashes with P1.67; retain hashes/metadata only.
 
 ## References
 
