@@ -1,0 +1,1 @@
+PASS blk.0.attn_gate.weight: 2304 input values, 3072 rows; assembly/C max error 0, upstream max error 1.430511e-05

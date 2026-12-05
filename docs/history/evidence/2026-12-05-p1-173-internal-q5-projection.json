@@ -1,0 +1,25 @@
+{
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "trace_sha256": "3f2781af29b32cd7cd1500924430f365cb80a2f2f0ca120106e3b9a9e5fd0253",
+  "tensor_payload_sha256": "d291726af250fb96aa6d65e84c637b4601a0524f4fea80c458ee782c4260a917",
+  "tensor": "blk.0.attn_gate.weight",
+  "ggml_type_id": 13,
+  "shape_gguf_order": [
+    2304,
+    3072
+  ],
+  "activation_values": 2304,
+  "activation_sha256": "d4ea6aa9348b27dc47aa11a276e2f3bdcdebf2a70c18dac5921c15f9563ef924",
+  "q8_k_activation_sha256": "2bff003495f91698b9236a23f0bd857a33f7b3002c1b00a85e2d4893ed748d4f",
+  "q8_k_quantizer": "baseline-safe assembly, byte-equal to Python Q8_K reference",
+  "activation_origin": "pinned llama.cpp ggml backend evaluation callback at selected MUL_MAT input",
+  "upstream_projection_values": 3072,
+  "upstream_projection_sha256": "b333f3e7d37c94a0691376b2070eec1c4a9a8f5808c34133627906459a0e9ec8",
+  "assembly_c_max_absolute_error": 0.0,
+  "assembly_upstream_max_absolute_error": 1.430511474609375e-05,
+  "upstream_tolerance": 0.005,
+  "tensor_payload_bytes": 4866048,
+  "full_model_runtime_claim": false,
+  "performance_claim": false
+}
