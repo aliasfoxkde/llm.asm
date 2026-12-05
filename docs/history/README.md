@@ -122,6 +122,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.167 work record, 2026-12-05](2026-12-05-ai-work-p1-167.md)
 - [P1.168 baseline Q5_K×Q8_K assembly row operator, 2026-12-05](2026-12-05-p1-168-q5-k-assembly-operator.md)
 - [AI-assisted P1.168 work record, 2026-12-05](2026-12-05-ai-work-p1-168.md)
+- [P1.169 full streamed Q5_K×Q8_K assembly matvec, 2026-12-05](2026-12-05-p1-169-full-q5-k-matvec.md)
+- [AI-assisted P1.169 work record, 2026-12-05](2026-12-05-ai-work-p1-169.md)
 - [AI-assisted P1.154 work record, 2026-12-05](2026-12-05-ai-work-p1-154.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
