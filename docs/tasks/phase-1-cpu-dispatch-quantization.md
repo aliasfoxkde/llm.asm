@@ -493,9 +493,12 @@
 - [x] **P1.153 — Add scalar sigmoid top-k routing fixtures.** A deterministic case covers sigmoid probabilities, selection-only bias, distinct-score top-k selection, unbiased selected weights, sum-plus-epsilon normalization, configured weight scaling and weighted expert output aggregation. A compiled C transcription matches every literal value. The pinned upstream `std::sort` comparator does not define stable tie order; equal selection scores are rejected by this reference.
   **Evidence:** [P1.153 report](../history/2026-12-05-p1-153-moe-scalar-oracles.md), [machine-readable fixture](../../scripts/reference/inkling_moe_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_moe_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_moe_reference.py) and [test log](../history/evidence/2026-12-05-p1-153-moe-tests.txt).
   **Acceptance:** distinct-score routing and weight/output equations match pinned source and independent C; scale sentinel values and mutation checks pass; no model execution.
-  **Next atomic work:** P1.154 — add a scalar SITU gated expert activation fixture using the pinned beta and linear-beta equations.
-- [ ] **P1.154 — Add scalar SITU gated activation fixtures.** Pin deterministic gate/up vectors and positive beta/linear-beta parameters; validate `beta*tanh(gate/beta)*sigmoid(gate) * linear_beta*tanh(up/linear_beta)` and its intermediate values.
-  **Acceptance:** literal values match the source equation and an independent implementation; malformed parameters and mutated fixtures reject; no full model execution.
+- [x] **P1.154 — Add scalar SITU gated activation fixtures.** Deterministic gate/up vectors cover beta-scaled tanh/sigmoid gating, bounded up projection and the source's nonpositive-linear-beta passthrough branch. An independent compiled C transcription matches every literal intermediate and output.
+  **Evidence:** [P1.154 report](../history/2026-12-05-p1-154-situ-scalar-oracles.md), [machine-readable fixture](../../scripts/reference/inkling_situ_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_situ_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_situ_reference.py) and [test log](../history/evidence/2026-12-05-p1-154-situ-tests.txt).
+  **Acceptance:** both source branches, intermediates, malformed inputs and mutation checks pass; no model execution.
+  **Next atomic work:** P1.155 — compose validated scalar controller, attention, convolution/state, residual mixing, routing and SITU primitives in source order for one synthetic physical-layer trace; do not imply full-model support.
+- [ ] **P1.155 — Compose a synthetic physical-layer scalar trace.** Pin one fixed SWA or full-attention layer's source order and connect validated primitives with deterministic small vectors. Record stage inputs/outputs and independent expected hashes/values.
+  **Acceptance:** source order, state update and output are deterministic; independently computed end-to-end scalar trace matches; mutation of stage order or state slot rejects; no model execution.
 
 ## References
 
