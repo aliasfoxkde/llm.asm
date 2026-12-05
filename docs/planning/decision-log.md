@@ -96,3 +96,12 @@ This is the durable record of decisions and current proposals. Task status lives
 **Rationale:** adding Q4_0 bytes without per-tensor type and stride metadata would make the existing global-Q8 pointer arithmetic unsafe. A versioned format gives later kernels enough information while keeping old model artifacts readable.
 **Validation:** P1.9 exports and loads v1/v2/v3 Q8 fixtures; Q4_0 descriptor round trip passes and the runtime rejects the Q4_0 fixture; malformed v3 descriptors are rejected.
 **References:** [P1.9 implementation record](../history/2026-12-04-p1-9-metadata-progress.md), [P1 checklist](../tasks/phase-1-cpu-dispatch-quantization.md).
+
+## D-012 — Isolate Inkling CPU execution from the Qwen3 runtime
+
+**Date:** 2026-12-05
+**Status:** accepted design; implementation awaits staged oracles
+**Decision:** add Inkling as a separate model-contract, tensor-view, graph/state and CPU-operator path over validated GGUF inputs. Preserve the current Qwen3 `.asmbin` loader and forward path. Do not use `.asmbin` v3's fixed Qwen3 descriptor topology to imply Inkling support.
+**Rationale:** P1.139 found no integrated Inkling runtime despite the completed metadata, tokenizer, decoder, state-reference and adapter-export evidence. Inkling2Loop's repeated visits and per-pass state are model semantics; a converter or isolated kernel cannot establish end-to-end correctness.
+**Validation:** the staged oracle and release gates are specified in [P1.140 runtime boundary](2026-12-05-inkling-cpu-runtime-boundary.md); the first runtime claim requires complete base next-token top-logit parity, followed separately by adapter parity.
+**Constraints:** no speculative optimized kernels, GPU/Volta stress, or hybrid scheduling before their independent prerequisites pass.

@@ -1,5 +1,10 @@
 # Current project state
 
+## 2026-12-05 P1.140 update
+
+- P1.140 defines an isolated Inkling CPU runtime boundary and staged oracle gates while preserving Qwen3 `.asmbin`; no execution support is claimed. See [design](../planning/2026-12-05-inkling-cpu-runtime-boundary.md) and [D-012](../planning/decision-log.md#d-012--isolate-inkling-cpu-execution-from-the-qwen3-runtime).
+- P1.141 is a metadata-only contract validator. The first executable acceptance remains full base top-logit parity, then separate adapter parity. T5500 SSH, RTX occupancy and V100 safety gates remain unresolved.
+
 **Snapshot date:** 2026-12-04  
 **Working branch:** planning/inkling-cpu-quant-hybrid-autotune  
 **Purpose:** compact resume context. See linked source documents for detail.
