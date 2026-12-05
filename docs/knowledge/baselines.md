@@ -68,6 +68,12 @@ Evidence: [P0.11c report](../history/2026-12-04-p0-11c-inkling-reference-fixture
 
 At source commit `3b8ca52ba92fdcce609276d661a3aca0cae9fd11`, the audited SAFE_CPU scalar backend ran Qwen3-0.6B Q8_0 on the actual Dell T5500 Xeon X5675. The fixed 128-token prompt / 32-token greedy decode measured medians of 0.77, 2.73, 3.72 and 5.96 tok/s at 1, 4, 6 and 12 threads. Same-commit Fedora AVX2 at one thread measured 21.08 tok/s median (17.83–21.12). All measured runs shared the same output token hash. One-prompt prefill logits had cosine 0.9992345668, RMSE 0.16199907 and top-1 match. Thermal sampling observed 23–58 °C. See the [P1.5e2 report](../history/2026-12-04-p1-5e2-t5500-baseline.md) and its linked machine-readable artifacts. This is Q8 backend parity on a fixed-token workload; it does not establish Inkling, adapter, Q4, task-level quality, or GPU support. Fedora shared-host variance is substantial; do not use this single comparison to select defaults.
 
+## 2026-12-05 — Fedora current-head Qwen3 Q8 CPU baseline
+
+At clean source commit `e2b266ccfe551657a450a3e635b273d325996047`, the current CPU binary (SHA256 `49558d3bedd3b2bdaf58c6f757b7f0a6c789ff16bf0d46d3d61eadb16f5e2867`) ran the pinned Qwen3-0.6B Q8_0 model (SHA256 `20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8`) on Fedora 44 / i5-13600K. Fixed three-token input, greedy 32-token output, two threads, CPUs 0–3, nice 19, one warmup and five repetitions produced median decode 34.16 tok/s (28.35–37.18) and median prefill 36.26 tok/s (34.14–36.54), with identical output-token hashes and maximum RSS 638,828 KiB. Shared-host load was material, so this is a reproducibility baseline rather than a stable performance claim. The model-backed server response suite passed 16/16 using explicit model/tokenizer paths. This is not Inkling inference or quality evidence; no GPU was used. Do not compare throughput to earlier runs without matching host conditions.
+
+Evidence: [P1.126 report](../history/2026-12-05-p1-126-fedora-cpu-baseline.md), [machine-readable run](../history/evidence/2026-12-05-fedora-qwen3-cpu-benchmark.json), [server regression](../history/evidence/2026-12-05-p1-126-server-tests.txt).
+
 ## Separate llama.cpp fork — external comparative context (reported 2026-12-04)
 
 The following figures were supplied by the user from a different project/session. They are **not llm.asm baselines or implementation results**.

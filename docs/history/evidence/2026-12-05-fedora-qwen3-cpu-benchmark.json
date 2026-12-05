@@ -1,0 +1,452 @@
+{
+  "run_id": "2026-12-05-fedora-qwen3-06b-cpu-e2b266c-rechecked",
+  "host": "fedora",
+  "os": "Linux-7.2.9-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "kernel": "7.2.9-200.fc44.x86_64",
+  "cpu": {
+    "processor": "",
+    "architecture": "x86_64",
+    "python": "3.14.8",
+    "lscpu": {
+      "Architecture": "x86_64",
+      "CPU op-mode(s)": "32-bit, 64-bit",
+      "Address sizes": "46 bits physical, 48 bits virtual",
+      "Byte Order": "Little Endian",
+      "CPU(s)": "20",
+      "On-line CPU(s) list": "0-19",
+      "Vendor ID": "GenuineIntel",
+      "Model name": "13th Gen Intel(R) Core(TM) i5-13600K",
+      "CPU family": "6",
+      "Model": "183",
+      "Thread(s) per core": "2",
+      "Core(s) per socket": "14",
+      "Socket(s)": "1",
+      "Stepping": "1",
+      "CPU(s) scaling MHz": "42%",
+      "CPU max MHz": "5100.0000",
+      "CPU min MHz": "800.0000",
+      "BogoMIPS": "6988.80",
+      "Flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize pconfig arch_lbr ibt flush_l1d arch_capabilities",
+      "Virtualization": "VT-x",
+      "L1d cache": "544 KiB (14 instances)",
+      "L1i cache": "704 KiB (14 instances)",
+      "L2 cache": "20 MiB (8 instances)",
+      "L3 cache": "24 MiB (1 instance)",
+      "NUMA node(s)": "1",
+      "NUMA node0 CPU(s)": "0-19",
+      "Vulnerability Gather data sampling": "Not affected",
+      "Vulnerability Ghostwrite": "Not affected",
+      "Vulnerability Indirect target selection": "Not affected",
+      "Vulnerability Itlb multihit": "Not affected",
+      "Vulnerability L1tf": "Not affected",
+      "Vulnerability Mds": "Not affected",
+      "Vulnerability Meltdown": "Not affected",
+      "Vulnerability Mmio stale data": "Not affected",
+      "Vulnerability Old microcode": "Not affected",
+      "Vulnerability Reg file data sampling": "Mitigation; Clear Register File",
+      "Vulnerability Retbleed": "Not affected",
+      "Vulnerability Spec rstack overflow": "Not affected",
+      "Vulnerability Spec store bypass": "Mitigation; Speculative Store Bypass disabled via prctl",
+      "Vulnerability Spectre v1": "Mitigation; usercopy/swapgs barriers and __user pointer sanitization",
+      "Vulnerability Spectre v2": "Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S",
+      "Vulnerability Srbds": "Not affected",
+      "Vulnerability Tsa": "Not affected",
+      "Vulnerability Tsx async abort": "Not affected",
+      "Vulnerability Vmscape": "Mitigation; IBPB before exit to userspace"
+    },
+    "model_name": "13th Gen Intel(R) Core(TM) i5-13600K",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize pconfig arch_lbr ibt flush_l1d arch_capabilities",
+    "memory_total_kib": 32602496
+  },
+  "git": {
+    "commit": "e2b266ccfe551657a450a3e635b273d325996047",
+    "dirty": false
+  },
+  "allowed_cpus": [
+    "cpu0",
+    "cpu1",
+    "cpu10",
+    "cpu11",
+    "cpu12",
+    "cpu13",
+    "cpu14",
+    "cpu15",
+    "cpu16",
+    "cpu17",
+    "cpu18",
+    "cpu19",
+    "cpu2",
+    "cpu3",
+    "cpu4",
+    "cpu5",
+    "cpu6",
+    "cpu7",
+    "cpu8",
+    "cpu9"
+  ],
+  "binary": "/tmp/llm.asm-p1-125-e2b266c/build/asm-llm",
+  "binary_sha256": "49558d3bedd3b2bdaf58c6f757b7f0a6c789ff16bf0d46d3d61eadb16f5e2867",
+  "model": "/tmp/llm.asm-p1-60-6c5f289/src/models/qwen3-0.6b-q8_0.asmbin",
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "source_commit": "e2b266ccfe551657a450a3e635b273d325996047",
+  "backend": "AVX2_Q8",
+  "build_flags": "FAST_Q8=1",
+  "workload": {
+    "prompt_token_ids": "785,13940,57203",
+    "prompt_token_ids_sha256": "0e1c210a111a92845b02826fc909e520eead50cf4d5c2a201dfffa7afc811294",
+    "prompt_tokens": 3,
+    "generation_tokens": 32,
+    "repetitions_per_profile": 5,
+    "warmup_runs": 1,
+    "temperature": 0,
+    "schedule_seed": 1404
+  },
+  "measurement": {
+    "nice": 19,
+    "per_cpu_busy_percent_scope": "whole host /proc/stat delta; includes unrelated activity",
+    "order": "seeded randomized schedule",
+    "clock": "binary-reported decode timing",
+    "limitations": [
+      "Shared-host load affects timings and per-CPU busy percentages.",
+      "Fixed-token throughput does not establish model quality or application suitability.",
+      "CPU-only run; no GPU execution or model adapter evaluation."
+    ]
+  },
+  "policies": {
+    "P0-3": "0-3"
+  },
+  "threads": [
+    2
+  ],
+  "summary": {
+    "P0-3/threads=2": {
+      "runs": 5,
+      "median_tok_s": 34.16,
+      "min_tok_s": 28.35,
+      "max_tok_s": 37.18,
+      "range_tok_s": 8.83
+    }
+  },
+  "warmups": [
+    {
+      "policy": "warmup",
+      "affinity": "0-3",
+      "threads": 2,
+      "repetition": 1,
+      "warmup": true,
+      "decode_tokens": 32,
+      "decode_ms": 936.53,
+      "decode_tok_s": 33.1,
+      "prefill": "3 tok in 90.78 ms (33.05 tok/s)",
+      "wall_s": 1.045,
+      "process_time": {
+        "elapsed_s": 1.04,
+        "user_s": 2.02,
+        "system_s": 0.04,
+        "cpu_percent": "197%",
+        "max_rss_kb": 638636,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.87,
+        3.51,
+        3.67
+      ],
+      "host_loadavg_after": [
+        3.87,
+        3.51,
+        3.67
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 99.05,
+        "cpu1": 7.77,
+        "cpu2": 100.0,
+        "cpu3": 8.57,
+        "cpu4": 9.43,
+        "cpu5": 6.8,
+        "cpu6": 0.95,
+        "cpu7": 16.19,
+        "cpu8": 100.0,
+        "cpu9": 7.62,
+        "cpu10": 7.69,
+        "cpu11": 0.95,
+        "cpu12": 7.62,
+        "cpu13": 7.69,
+        "cpu14": 7.69,
+        "cpu15": 8.65,
+        "cpu16": 7.62,
+        "cpu17": 7.69,
+        "cpu18": 6.73,
+        "cpu19": 7.69
+      },
+      "generated_token_ids_sha256": "08c5a4c5080803684b6d28bbf95cf881a30263e92e359ff715f53152362df53d"
+    }
+  ],
+  "runs": [
+    {
+      "policy": "P0-3",
+      "affinity": "0-3",
+      "threads": 2,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 914.8,
+      "decode_tok_s": 33.89,
+      "prefill": "3 tok in 83.16 ms (36.08 tok/s)",
+      "wall_s": 1.016,
+      "process_time": {
+        "elapsed_s": 1.01,
+        "user_s": 1.96,
+        "system_s": 0.04,
+        "cpu_percent": "197%",
+        "max_rss_kb": 638828,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.87,
+        3.51,
+        3.67
+      ],
+      "host_loadavg_after": [
+        3.87,
+        3.51,
+        3.67
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 1.0,
+        "cpu1": 99.0,
+        "cpu2": 100.0,
+        "cpu3": 7.84,
+        "cpu4": 8.82,
+        "cpu5": 7.84,
+        "cpu6": 7.84,
+        "cpu7": 0.0,
+        "cpu8": 100.0,
+        "cpu9": 7.84,
+        "cpu10": 8.82,
+        "cpu11": 0.0,
+        "cpu12": 7.84,
+        "cpu13": 6.93,
+        "cpu14": 6.93,
+        "cpu15": 7.92,
+        "cpu16": 7.84,
+        "cpu17": 6.93,
+        "cpu18": 7.84,
+        "cpu19": 7.84
+      },
+      "generated_token_ids_sha256": "08c5a4c5080803684b6d28bbf95cf881a30263e92e359ff715f53152362df53d"
+    },
+    {
+      "policy": "P0-3",
+      "affinity": "0-3",
+      "threads": 2,
+      "repetition": 4,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1093.58,
+      "decode_tok_s": 28.35,
+      "prefill": "3 tok in 82.74 ms (36.26 tok/s)",
+      "wall_s": 1.198,
+      "process_time": {
+        "elapsed_s": 1.19,
+        "user_s": 2.31,
+        "system_s": 0.04,
+        "cpu_percent": "196%",
+        "max_rss_kb": 638828,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.87,
+        3.51,
+        3.67
+      ],
+      "host_loadavg_after": [
+        3.87,
+        3.51,
+        3.67
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 58.47,
+        "cpu1": 68.6,
+        "cpu2": 71.67,
+        "cpu3": 37.5,
+        "cpu4": 22.31,
+        "cpu5": 23.33,
+        "cpu6": 23.14,
+        "cpu7": 16.39,
+        "cpu8": 67.23,
+        "cpu9": 20.0,
+        "cpu10": 19.83,
+        "cpu11": 47.54,
+        "cpu12": 28.33,
+        "cpu13": 28.1,
+        "cpu14": 26.67,
+        "cpu15": 25.0,
+        "cpu16": 26.89,
+        "cpu17": 27.27,
+        "cpu18": 27.5,
+        "cpu19": 25.0
+      },
+      "generated_token_ids_sha256": "08c5a4c5080803684b6d28bbf95cf881a30263e92e359ff715f53152362df53d"
+    },
+    {
+      "policy": "P0-3",
+      "affinity": "0-3",
+      "threads": 2,
+      "repetition": 5,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 907.44,
+      "decode_tok_s": 34.16,
+      "prefill": "3 tok in 82.10 ms (36.54 tok/s)",
+      "wall_s": 1.007,
+      "process_time": {
+        "elapsed_s": 1.0,
+        "user_s": 1.94,
+        "system_s": 0.04,
+        "cpu_percent": "198%",
+        "max_rss_kb": 638828,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.87,
+        3.51,
+        3.67
+      ],
+      "host_loadavg_after": [
+        3.8,
+        3.5,
+        3.66
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 3.03,
+        "cpu1": 99.0,
+        "cpu2": 100.0,
+        "cpu3": 7.92,
+        "cpu4": 0.0,
+        "cpu5": 7.92,
+        "cpu6": 8.0,
+        "cpu7": 8.0,
+        "cpu8": 7.92,
+        "cpu9": 0.0,
+        "cpu10": 8.0,
+        "cpu11": 100.0,
+        "cpu12": 7.92,
+        "cpu13": 8.0,
+        "cpu14": 7.92,
+        "cpu15": 9.8,
+        "cpu16": 8.0,
+        "cpu17": 8.82,
+        "cpu18": 7.92,
+        "cpu19": 7.92
+      },
+      "generated_token_ids_sha256": "08c5a4c5080803684b6d28bbf95cf881a30263e92e359ff715f53152362df53d"
+    },
+    {
+      "policy": "P0-3",
+      "affinity": "0-3",
+      "threads": 2,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 833.67,
+      "decode_tok_s": 37.18,
+      "prefill": "3 tok in 82.31 ms (36.45 tok/s)",
+      "wall_s": 0.934,
+      "process_time": {
+        "elapsed_s": 0.93,
+        "user_s": 1.79,
+        "system_s": 0.04,
+        "cpu_percent": "197%",
+        "max_rss_kb": 638828,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.8,
+        3.5,
+        3.66
+      ],
+      "host_loadavg_after": [
+        3.8,
+        3.5,
+        3.66
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 4.44,
+        "cpu1": 94.68,
+        "cpu2": 98.91,
+        "cpu3": 0.0,
+        "cpu4": 1.08,
+        "cpu5": 0.0,
+        "cpu6": 0.0,
+        "cpu7": 0.0,
+        "cpu8": 0.0,
+        "cpu9": 1.06,
+        "cpu10": 0.0,
+        "cpu11": 100.0,
+        "cpu12": 0.0,
+        "cpu13": 0.0,
+        "cpu14": 0.0,
+        "cpu15": 0.0,
+        "cpu16": 0.0,
+        "cpu17": 0.0,
+        "cpu18": 0.0,
+        "cpu19": 0.0
+      },
+      "generated_token_ids_sha256": "08c5a4c5080803684b6d28bbf95cf881a30263e92e359ff715f53152362df53d"
+    },
+    {
+      "policy": "P0-3",
+      "affinity": "0-3",
+      "threads": 2,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 863.25,
+      "decode_tok_s": 35.91,
+      "prefill": "3 tok in 87.87 ms (34.14 tok/s)",
+      "wall_s": 0.97,
+      "process_time": {
+        "elapsed_s": 0.96,
+        "user_s": 1.87,
+        "system_s": 0.04,
+        "cpu_percent": "197%",
+        "max_rss_kb": 638828,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.8,
+        3.5,
+        3.66
+      ],
+      "host_loadavg_after": [
+        3.8,
+        3.5,
+        3.66
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 100.0,
+        "cpu1": 0.0,
+        "cpu2": 97.94,
+        "cpu3": 0.0,
+        "cpu4": 1.03,
+        "cpu5": 0.0,
+        "cpu6": 0.0,
+        "cpu7": 14.43,
+        "cpu8": 0.0,
+        "cpu9": 0.0,
+        "cpu10": 78.35,
+        "cpu11": 22.68,
+        "cpu12": 0.0,
+        "cpu13": 2.02,
+        "cpu14": 0.0,
+        "cpu15": 1.02,
+        "cpu16": 0.0,
+        "cpu17": 0.0,
+        "cpu18": 0.0,
+        "cpu19": 0.0
+      },
+      "generated_token_ids_sha256": "08c5a4c5080803684b6d28bbf95cf881a30263e92e359ff715f53152362df53d"
+    }
+  ]
+}
