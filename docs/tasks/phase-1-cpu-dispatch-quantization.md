@@ -255,6 +255,11 @@
 - [x] **P1.73 — Validate actual IQ2_XXS tensors through the generic reader.** All six pinned type-16 tensors (1,051,066,368 bytes) passed through `GGUF.read_f32` in 16,384-block chunks; each payload and decoded-F32 hash matches P1.71. Only hashes/metadata were retained.
   **Evidence:** [P1.73 report](../history/2026-12-04-p1-73-iq2-xxs-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-73-iq2-xxs-reader-actual-tensors.json), [64-test regression output](../history/evidence/2026-12-04-p1-73-iq2-xxs-reader-regression.txt), [stream verifier/tests](../../scripts/verify_iq2_xxs_reader_inventory.py).
   **Next atomic work:** P1.74 — implement a standalone source-backed IQ2_XS block decoder and compiled upstream oracle; no reader/converter/runtime claim.
+- [x] **P1.74 — Implement a standalone source-backed IQ2_XS decoder and compiled oracle.** The pinned GGML type 17 74-byte / 256-value block layout, 512-entry codebook and 128-entry sign table are implemented in independent Python and C fixture paths.
+  **Evidence:** [P1.74 report](../history/2026-12-04-p1-74-iq2-xs-decoder.md), [source/layout/table hashes](../history/evidence/2026-12-04-p1-74-iq2-xs-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-74-iq2-xs-tests.txt), [decoder/tests](../../scripts/gguf_iq2_xs.py).
+  **Next atomic work:** P1.75 — inventory the six actual type-17 tensors in the pinned IQ3_XXS artifact using the exact header-only range, then validate all six with the standalone Python/C decoders.
+- [ ] **P1.75 — Inventory and validate actual IQ2_XS tensors.** Parse the pinned artifact tensor table from an exact header-only range; stream all type-17 tensors through the standalone Python decoder and compiled C oracle.
+  **Acceptance:** verify immutable artifact identity, all type-17 names/shapes/offsets/byte sizes and exact range headers; Python/C output parity is bitwise for every block; retain only hashes/metadata.
 
 ## References
 
