@@ -664,6 +664,11 @@
   **Acceptance:** all recurrent state starts at zero; rows and loop-pass slots reset independently; full reset clears the owner; invalid dimensions, out-of-range access and allocation-size overflow reject; no AVX instructions are present. **Met.**
   **Evidence:** [P1.190 report](../history/2026-12-05-p1-190-recurrent-state-buffer.md), [test log](../history/evidence/2026-12-05-p1-190-recurrent-state-tests.txt), [API/implementation/test](../../shared/inkling_state.h).
   **Boundary:** owns only F32 recurrent R state. It is not connected to KV buffers, the Inkling loader or graph execution.
+- [x] **P1.191 — Apply a baseline-safe scalar Inkling short-convolution transition to recurrent state.** Added a checked C operator for one sequence row with static taps, optional head-shared dynamic taps, residual scaling, channel-offset isolation, multi-token state advancement and reset/replay through the P1.190 state owner. Tensor ordering follows the pinned GGML implementation.
+  **Acceptance:** deterministic static and dynamic multi-channel/multi-token outputs and final history match hand-calculated source equations; channel/slot isolation and invalid bounds/head geometry are verified; binary contains no AVX; Qwen3 model path remains unaffected. **Met.**
+  **Prerequisites:** P1.151 scalar convolution equations and P1.190 F32 recurrent-state owner.
+  **Evidence:** [P1.191 report](../history/2026-12-05-p1-191-scalar-convolution-transition.md), [operator test log](../history/evidence/2026-12-05-p1-191-convolution-tests.txt), and [pinned source contract](../research/2026-12-05-inkling-convolution-source-contract.md).
+  **Boundary:** scalar single-sequence transition only; no GGUF tensor binding, graph construction, KV cache, adapter, generation or performance claim.
 
 ## References
 
