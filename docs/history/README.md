@@ -104,6 +104,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.158 research record, 2026-12-05](2026-12-05-ai-work-p1-158.md)
 - [P1.159 CPU dispatch and benchmark observability audit, 2026-12-05](2026-12-05-p1-159-dispatch-observability.md)
 - [AI-assisted P1.159 audit record, 2026-12-05](2026-12-05-ai-work-p1-159.md)
+- [P1.160 CPU dispatch report in benchmark manifests, 2026-12-05](2026-12-05-p1-160-cpu-dispatch-manifest.md)
+- [AI-assisted P1.160 implementation record, 2026-12-05](2026-12-05-ai-work-p1-160.md)
 - [AI-assisted P1.154 work record, 2026-12-05](2026-12-05-ai-work-p1-154.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)

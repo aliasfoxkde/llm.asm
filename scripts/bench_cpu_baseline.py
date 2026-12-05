@@ -12,6 +12,8 @@ import resource
 import subprocess
 import time
 
+from cpu_dispatch_report import collect_cpu_dispatch_report
+
 
 def sha256(path):
     h = hashlib.sha256()
@@ -112,6 +114,7 @@ def main():
     model = pathlib.Path(a.model).resolve()
     if not binary.is_file() or not model.is_file():
         ap.error("binary and model paths must exist")
+    cpu_dispatch = collect_cpu_dispatch_report(binary)
     threads = [int(x) for x in a.threads.split(",")]
     if not threads or min(threads) < 1 or a.repetitions < 1 or a.warmups < 0:
         ap.error("thread counts and repetitions must be positive; warmups cannot be negative")
@@ -205,7 +208,7 @@ def main():
     manifest = {
         "run_id": a.run_id or f"{platform.node()}-cpu-inference-baseline", "host": platform.node(),
         "os": platform.platform(), "kernel": platform.release(),
-        "cpu": cpu_inventory(), "git": git_state(),
+        "cpu": cpu_inventory(), "cpu_dispatch": cpu_dispatch, "git": git_state(),
         "allowed_cpus": sorted(host_cpu_stats().keys()), "binary": str(binary),
         "binary_sha256": sha256(binary), "model": str(model), "model_sha256": sha256(model),
         "source_commit": a.source_commit, "backend": a.backend,

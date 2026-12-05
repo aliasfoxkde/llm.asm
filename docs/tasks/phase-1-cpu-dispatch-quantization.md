@@ -513,8 +513,10 @@
   **Evidence:** [P1.159 dispatch and benchmark audit](../history/2026-12-05-p1-159-dispatch-observability.md).
   **Acceptance:** distinguish CPU feature/startup gate from build-selected implementations; identify missing manifest data and record target-host limitation.
   **Next atomic work:** P1.160 — record captured `--cpu-info` output and selected startup family in CPU benchmark manifests; test parser behavior for optimized and SAFE_CPU reports without running inference.
-- [ ] **P1.160 — Capture CPU dispatch report in benchmark manifests.** Add a reusable preflight that invokes the selected binary's `--cpu-info`, stores the exact output and parsed CPU feature/startup family in benchmark JSON, and retains the user-provided build/backend labels as separate metadata.
+- [x] **P1.160 — Capture CPU dispatch report in benchmark manifests.** Add a reusable preflight that invokes the selected binary's `--cpu-info`, stores the exact output and parsed CPU feature/startup family in benchmark JSON, and retains the user-provided build/backend labels as separate metadata.
+  **Evidence:** [dispatch parser tests](../history/evidence/2026-12-05-p1-160-dispatch-report-tests.txt), [optimized/SAFE_CPU live capture](../history/evidence/2026-12-05-p1-160-live-dispatch-report.txt), and [benchmark manifest requirements](../benchmarks/README.md).
   **Acceptance:** fixture tests parse AVX2 and SAFE_CPU reports; malformed/unsupported output fails closed; baseline and paired benchmark schemas remain compatible; no inference benchmark is needed for parser validation.
+  **Next atomic work:** P1.161 — review remaining Phase 1 acceptance gaps and select one evidence-ready CPU/model validation task; retain T5500/GPU gates.
 
 ## References
 

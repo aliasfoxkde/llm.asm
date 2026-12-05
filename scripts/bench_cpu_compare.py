@@ -11,6 +11,7 @@ import subprocess
 import time
 
 from bench_cpu_baseline import cpu_inventory, git_state, host_cpu_stats, loadavg, sha256
+from cpu_dispatch_report import collect_cpu_dispatch_report
 
 
 def candidate(value):
@@ -46,6 +47,7 @@ def main():
     binary = pathlib.Path(a.bin).resolve()
     if not binary.is_file() or any(not path.is_file() for _, path in a.candidate):
         ap.error("binary and candidate model paths must exist")
+    cpu_dispatch = collect_cpu_dispatch_report(binary)
     names = [name for name, _ in a.candidate]
     if len(set(names)) != len(names) or len(names) < 2:
         ap.error("provide at least two candidates with unique names")
@@ -144,7 +146,8 @@ def main():
     manifest = {
         "schema": "llm.asm.cpu-paired-benchmark.v1", "run_id": a.run_id,
         "host": __import__("platform").node(), "os": __import__("platform").platform(),
-        "kernel": __import__("platform").release(), "cpu": cpu_inventory(), "git": git_state(),
+        "kernel": __import__("platform").release(), "cpu": cpu_inventory(),
+        "cpu_dispatch": cpu_dispatch, "git": git_state(),
         "allowed_cpus": sorted(host_cpu_stats()), "binary": str(binary),
         "binary_sha256": sha256(binary), "source_commit": a.source_commit,
         "backend": a.backend, "build_flags": a.build_flags,

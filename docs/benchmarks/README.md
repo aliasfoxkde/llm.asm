@@ -28,6 +28,7 @@ Each benchmark run should emit a machine-readable JSON manifest with:
 
 - run ID, timestamp, git commit, source remotes/SHAs, dirty-tree state, build flags and binary hash;
 - OS/kernel, CPU model/stepping/ISA/topology, P-core/E-core mapping where available, allowed CPU set, RAM/NUMA and cgroup limits;
+- captured `--cpu-info` output, parsed CPU features and selected startup kernel family. Keep these separate from the user-provided backend/build labels; this is not a per-operator trace;
 - GPU model, PCI IDs, compute capability, VRAM, driver/runtime/PTX versions;
 - PCI bus ID, negotiated PCIe generation/width, BAR1, GPU-to-GPU peer capability, NVLink status and mapped-host-memory support;
 - model architecture/config revision, tokenizer/template revision;
