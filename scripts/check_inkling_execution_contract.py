@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 
-def validate(contract: dict, inventory_summary: dict) -> dict:
+def validate(contract: dict, inventory_summary: dict, full_inventory: dict | None = None) -> dict:
     if contract.get("runtime_executable") is not False:
         raise ValueError("source contract must remain non-executable")
     entries = contract.get("layer_families", [])
@@ -32,21 +32,48 @@ def validate(contract: dict, inventory_summary: dict) -> dict:
             raise ValueError(f"layer coverage mismatch for {family}")
     if len(entries) != 40 or inventory_summary.get("tensor_count") != 704:
         raise ValueError("pinned inventory shape changed; review contract")
-    if contract.get("unmapped_global_tensor_count") != inventory_summary.get("global_tensor_count"):
-        raise ValueError("global tensor inventory count mismatch")
+    if full_inventory is None:
+        if contract.get("global_tensors"):
+            raise ValueError("full inventory required to validate mapped global tensors")
+        if contract.get("unmapped_global_tensor_count") != inventory_summary.get("global_tensor_count"):
+            raise ValueError("global tensor inventory count mismatch")
+        global_result = {"global_tensors_unmapped": inventory_summary["global_tensor_count"]}
+    else:
+        actual_globals = {item["name"]: item for item in full_inventory.get("tensors", [])
+                          if not item["name"].startswith("blk.")}
+        contracted_globals = {item.get("name"): item for item in contract.get("global_tensors", [])}
+        if len(actual_globals) != inventory_summary.get("global_tensor_count"):
+            raise ValueError("global tensor inventory count mismatch")
+        if set(actual_globals) != set(contracted_globals):
+            raise ValueError("global tensor name coverage mismatch")
+        for name, actual in actual_globals.items():
+            mapped = contracted_globals[name]
+            for field in ("shape", "dimensions", "type_id", "type_name", "offset", "data_offset_relative", "byte_size"):
+                if mapped.get(field) != actual.get(field):
+                    raise ValueError(f"global tensor metadata mismatch: {name} field={field}")
+            if not mapped.get("loader_role") or not mapped.get("source_location"):
+                raise ValueError(f"missing loader role/source for {name}")
+            if mapped.get("runtime_supported") is not False:
+                raise ValueError(f"runtime support must remain false for {name}")
+        if contract.get("unmapped_global_tensor_count") != 0:
+            raise ValueError("global tensor records remain unmapped")
+        global_result = {"global_tensors_mapped": len(actual_globals)}
     return {"layer_families": len(entries), "layer_tensors": sum(expected.values()),
-            "global_tensors_unmapped": inventory_summary["global_tensor_count"],
-            "runtime_executable": False}
+            **global_result, "runtime_executable": False}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("contract", type=Path)
     parser.add_argument("inventory_summary", type=Path)
+    parser.add_argument("full_inventory", type=Path, nargs="?")
     args = parser.parse_args()
-    result = validate(json.loads(args.contract.read_text()), json.loads(args.inventory_summary.read_text()))
+    full_inventory = json.loads(args.full_inventory.read_text()) if args.full_inventory else None
+    result = validate(json.loads(args.contract.read_text()), json.loads(args.inventory_summary.read_text()), full_inventory)
+    global_status = (f"{result['global_tensors_mapped']} global records mapped" if "global_tensors_mapped" in result
+                     else f"{result['global_tensors_unmapped']} global names unresolved")
     print(f"PASS: {result['layer_families']} families / {result['layer_tensors']} layer tensors; "
-          f"{result['global_tensors_unmapped']} global names unresolved; runtime remains unsupported")
+          f"{global_status}; runtime remains unsupported")
     return 0
 
 

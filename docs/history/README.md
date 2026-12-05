@@ -97,3 +97,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [Work log template](work-log-template.md)
 - [P1.37 Inkling source-backed execution contract, 2026-12-04](2026-12-04-p1-37-inkling-execution-contract.md)
 - [AI-assisted P1.37 work record, 2026-12-04](2026-12-04-ai-work-p1-37.md)
+- [P1.38 Inkling global tensor mapping, 2026-12-04](2026-12-04-p1-38-inkling-global-tensors.md)
+- [AI-assisted P1.38 work record, 2026-12-04](2026-12-04-ai-work-p1-38.md)

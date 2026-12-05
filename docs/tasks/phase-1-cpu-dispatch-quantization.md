@@ -153,8 +153,11 @@
   **Next atomic work:** P1.37 — document and validate an exact source-backed execution contract for every layer family and stateful operator; no full conversion/inference.
 - [x] **P1.37 — Specify and validate Inkling layer-family execution contract.** Pinned source and the metadata inventory map all 40 layer families (699 tensors) and recurrent/loop graph semantics; five global records are explicitly reserved for P1.38. Contract and checker reject incomplete family coverage and runtime support claims. No conversion or inference.
   **Evidence:** [P1.37 report](../history/2026-12-04-p1-37-inkling-execution-contract.md), [contract JSON](../history/evidence/2026-12-04-p1-37-layer-family-contract.json), [checker/tests](../../scripts/check_inkling_execution_contract.py).
-  **Next atomic work:** P1.38 — reconcile the five global tensor records omitted from the family summary; metadata-only.
-- [ ] **P1.38 — Expand and validate the five global tensor records.** Bind exact source names, dimensions, types, offsets/byte sizes, and loader roles to the pinned inventory. Metadata-only; no conversion or inference.
+  **Follow-up:** P1.38 completed the five global tensor mappings; see the P1.38 record.
+- [x] **P1.38 — Expand and validate the five global tensor records.** Exact source names, dimensions, types, offsets/byte sizes, and loader roles match the pinned inventory. Metadata-only; no conversion or inference.
+  **Evidence:** [P1.38 report](../history/2026-12-04-p1-38-inkling-global-tensors.md), [full execution contract](../history/evidence/2026-12-04-p1-38-full-execution-contract.json), [checker/tests](../../scripts/check_inkling_execution_contract.py).
+  **Next atomic work:** P1.39 — join each of the 699 layer tensor records to exact metadata and prove one-to-one coverage of all 704 records; metadata-only.
+- [ ] **P1.39 — Validate exact per-record metadata coverage for the execution contract.** Join all 699 layer records and five global records to the pinned metadata inventory; require one-to-one coverage of 704 tensors. Metadata-only; no runtime loading or inference.
 
 ## References
 

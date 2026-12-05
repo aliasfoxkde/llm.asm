@@ -67,3 +67,5 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 5. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.
 
 - P1.37 completes a source-backed graph-role and stateful-operator contract for the 40 Inkling layer families (699 tensors); deterministic validation keeps it non-executable. Five global tensor records still need exact inventory expansion in P1.38. No runtime/inference support is added.
+
+- P1.38 maps all five Inkling global GGUF tensor records to exact pinned metadata and source loader roles. The complete contract remains metadata-only and non-executable; P1.39 will join all 704 per-record metadata entries to graph roles.
