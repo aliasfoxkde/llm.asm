@@ -745,6 +745,12 @@
   **Evidence:** [P1.206 report](../history/2026-12-05-p1-206-rcur-feasibility.md), [audit JSON](../history/evidence/2026-12-05-p1-206-rcur-feasibility.json), three compressed [Rcur callback captures](../history/evidence/2026-12-05-p1-206-rcur-pass0.tsv.gz), P1.175 matrix metadata, and `scripts/audit_inkling_rcur_capture.py`.
   **Boundary:** this confirms capture feasibility and source metadata only; raw projection, independent reference, clipping correctness, non-identity tau, attention, runtime, quality, performance, GPU, and hybrid gates remain closed.
   **Next atomic work:** P1.207 — capture each layer-11 BF16 R projection and its F32 activation, implement an independent bounded BF16×F32 reference, then validate per-channel scaling, relative clipping, and tau against all three `Rcur` callbacks.
+- [x] **P1.207 — Validate layer-11 BF16 relative-position projection and clipping across three visits.** Captured each BF16×F32 projection occurrence and matched the last-token outputs to an independent source-compatible reference, including BF16 round-to-nearest-even activation conversion; then validated per-channel scale, 16-value row clipping, and tau against `Rcur` at slots 11/29/41.
+  **Prerequisites:** P1.175 BF16 matrix metadata, P1.188 visit plan, P1.195 state-slot mapping, P1.206 Rcur callback feasibility.
+  **Acceptance:** exact hash-verified BF16 weight and F32 clip payloads; three projection captures and matching Rcur callbacks; final-token projection values match within `2e-4`, clipped values within `5e-5`, tau/source multiplication pass; no non-identity tau or attention composition is claimed. **Met.**
+  **Evidence:** [P1.207 report](../history/2026-12-05-p1-207-rcur-projection.md), [three-visit validation](../history/evidence/2026-12-05-p1-207-rcur-validation.json), three compressed [raw projection captures](../history/evidence/2026-12-05-p1-207-rproj-pass0.tsv.gz), capture build/logs, and `scripts/test_verify_inkling_rcur_projection.py`.
+  **Boundary:** R projection/clipping only. Relative-bias table, sink, softmax, attention, runtime, quality, performance, GPU, and hybrid work remain unvalidated.
+  **Next atomic work:** P1.208 — audit capture feasibility for the layer-11 relative-bias table and attention sink path, including exact model tensors, source equations, graph nodes, and prerequisites for a bounded model-backed comparison.
 
 ## References
 
