@@ -14,4 +14,4 @@
 
 ## Next
 
-P1.127 — define and implement a minimal architecture-specific tokenizer/conversion boundary only after proving it against the pinned Inkling token fixture and source runtime metadata; keep recurrent model execution and adapter application gated until their independent acceptance tests exist.
+P1.127 — run the current-head four-chunk Qwen3 CPU perplexity regression using the pinned WikiText corpus and tokenizer.

@@ -74,6 +74,8 @@ At clean source commit `e2b266ccfe551657a450a3e635b273d325996047`, the current C
 
 Evidence: [P1.126 report](../history/2026-12-05-p1-126-fedora-cpu-baseline.md), [machine-readable run](../history/evidence/2026-12-05-fedora-qwen3-cpu-benchmark.json), [server regression](../history/evidence/2026-12-05-p1-126-server-tests.txt).
 
+The same current-head binary scored 1,020 tokens from four 512-token chunks of pinned WikiText-2 raw-v1 at PPL `18.7969 ± 2.0518` (two CPU threads, 188 seconds). Dataset parquet and reconstructed-text hashes match the pinned source evidence. This is a short regression screen; the prior P1.13 Q8 score used another exported Q8 artifact, so no numeric quality comparison is valid. See the [P1.127 report](../history/2026-12-05-p1-127-fedora-qwen3-ppl.md) and [raw output](../history/evidence/2026-12-05-p1-127-fedora-qwen3-ppl.txt).
+
 ## Separate llama.cpp fork — external comparative context (reported 2026-12-04)
 
 The following figures were supplied by the user from a different project/session. They are **not llm.asm baselines or implementation results**.

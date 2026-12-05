@@ -421,7 +421,10 @@
   **Next atomic work:** P1.126 — capture a fresh current-head Fedora CPU baseline and model-backed server response regression using pinned Qwen3 assets.
 - [x] **P1.126 — Capture current-head Fedora CPU baseline and server regression.** A clean current-head CPU build ran fixed-token Qwen3-0.6B Q8 decode/prefill repetitions; all output-token hashes matched. The model-backed server response suite passed all 16 tests using the same binary and explicit pinned model/tokenizer paths. This is Qwen3 CPU evidence, not Inkling support or semantic quality evidence.
   **Evidence:** [P1.126 report](../history/2026-12-05-p1-126-fedora-cpu-baseline.md), [benchmark manifest](../history/evidence/2026-12-05-fedora-qwen3-cpu-benchmark.json), [server tests](../history/evidence/2026-12-05-p1-126-server-tests.txt).
-  **Next atomic work:** P1.127 — design and validate the smallest architecture-specific tokenizer/conversion boundary against the pinned Inkling fixture before any recurrent graph or adapter implementation.
+  **Next atomic work:** P1.127 — run the current-head four-chunk Qwen3 CPU perplexity regression using the pinned WikiText corpus and tokenizer.
+- [x] **P1.127 — Run current-head four-chunk Qwen3 CPU perplexity regression.** Reconstructed the pinned WikiText raw-v1 test text from the pinned parquet and verified its hash; the current-head Qwen3 Q8 CPU binary scored 1,020 tokens at context 512. Result: PPL 18.7969 ± 2.0518. This is a small regression signal and is not comparable as a quality change to the older, differently exported Q8 artifact.
+  **Evidence:** [P1.127 report](../history/2026-12-05-p1-127-fedora-qwen3-ppl.md), [raw run](../history/evidence/2026-12-05-p1-127-fedora-qwen3-ppl.txt), [dataset hash record](../history/evidence/2026-12-04-fedora-wikitext-parquet-fetch.txt).
+  **Next atomic work:** P1.128 — define and validate a source-pinned architecture-specific tokenizer/conversion boundary before any Inkling recurrent graph or adapter implementation.
 
 ## References
 

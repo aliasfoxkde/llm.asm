@@ -9,4 +9,4 @@
 
 ## Next
 
-P1.127 — define and validate the smallest architecture-specific tokenizer/conversion boundary against the pinned Inkling fixture before any recurrent graph or adapter implementation.
+P1.128 — define and validate the smallest architecture-specific tokenizer/conversion boundary against the pinned Inkling fixture before any recurrent graph or adapter implementation.
