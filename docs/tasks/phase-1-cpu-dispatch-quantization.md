@@ -175,8 +175,10 @@
   **Evidence:** [P1.44 report](../history/2026-12-04-p1-44-q4-k-decoder.md), [source evidence](../history/evidence/2026-12-04-p1-44-q4-k-decoder.json), [decoder/tests](../../scripts/gguf_q4_k.py).
 - [x] **P1.45 — Validate one actual Q4_K tensor with the pinned decoder oracle.** The 3,981,312-byte blk.0 attention-Q tensor passed bitwise Python/C parity across all 27,648 blocks; only hashes/metadata are retained.
   **Evidence:** [P1.45 report](../history/2026-12-04-p1-45-actual-q4-k-tensor.md), [result JSON](../history/evidence/2026-12-04-p1-45-actual-q4-k-tensor.json), [verifier/tests](../../scripts/verify_actual_q4_k_tensor.py).
-  **Next atomic work:** P1.46 — validate the remaining 21 actual Q4_K tensors in sequential bounded ranges; hashes/metadata only.
-- [ ] **P1.46 — Validate all remaining actual Q4_K tensors against the pinned decoder oracle.** Stream ranges sequentially, require blockwise bitwise C parity, and retain only hashes/metadata; no conversion or inference.
+- [x] **P1.46 — Validate all remaining actual Q4_K tensors against the pinned decoder oracle.** The remaining 21 tensors passed in bounded sequential ranges; with P1.45, all 22 tensors (74,317,824 bytes) have bitwise Python/C parity. Only hashes/metadata were retained.
+  **Evidence:** [P1.46 report](../history/2026-12-04-p1-46-all-q4-k-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-46-all-q4-k-tensors.json), [stream verifier/tests](../../scripts/verify_actual_q4_k_inventory.py).
+  **Next atomic work:** P1.47 — integrate Q4_K into reusable GGUF tensor reads while retaining architecture/runtime gates.
+- [ ] **P1.47 — Integrate verified Q4_K decoding into the reusable GGUF reader.** Preserve the model architecture selection gate and run decoder, metadata, and existing-format regressions.
 
 ## References
 

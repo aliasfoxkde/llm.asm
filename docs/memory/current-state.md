@@ -80,3 +80,4 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.43 wires IQ4_NL into generic GGUF tensor reads; the converter remains Qwen3-only and feature status is reader-only experimental. All 21 actual Inkling IQ4_NL tensors have source-oracle parity, but no full model load/inference exists.
 - P1.44 adds a standalone Q4_K decoder with synthetic compiled-C parity. The 22 actual Inkling Q4_K tensors remain unverified; reader/converter integration and model support remain off.
 - P1.45 validates actual blk.0.attn_q Q4_K payload (3,981,312 bytes / 27,648 blocks) bitwise against the compiled source transcription. The other 21 Q4_K tensors remain unverified.
+- P1.46 completes actual Q4_K payload parity for all 22 tensors (74,317,824 bytes combined with P1.45); only per-tensor hashes and metadata are retained. The decoder remains standalone until P1.47 reader integration.
