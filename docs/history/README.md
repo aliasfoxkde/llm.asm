@@ -180,3 +180,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.78 work record, 2026-12-04](2026-12-04-ai-work-p1-78.md)
 - [P1.79 actual IQ1_S tensor parity, 2026-12-04](2026-12-04-p1-79-iq1-s-actual-tensors.md)
 - [AI-assisted P1.79 work record, 2026-12-04](2026-12-04-ai-work-p1-79.md)
+- [P1.80 IQ1_S generic GGUF reader integration, 2026-12-04](2026-12-04-p1-80-iq1-s-reader-integration.md)
+- [P1.81 actual IQ1_S reader parity, 2026-12-04](2026-12-04-p1-81-iq1-s-reader-actual-tensors.md)
+- [AI-assisted P1.80–P1.81 work record, 2026-12-04](2026-12-04-ai-work-p1-81.md)

@@ -273,8 +273,12 @@
 - [x] **P1.79 — Inventory and validate actual IQ1_S tensors.** The pinned GGUF header identifies three type-19 tensors; all passed sequential 16,384-block range decoding. Python/C output parity is bitwise across 398,131,200 payload bytes; only hashes and metadata were retained.
   **Evidence:** [P1.79 report](../history/2026-12-04-p1-79-iq1-s-actual-tensors.md), [header/tensor inventory](../history/evidence/2026-12-04-p1-79-iq1-s-inventory.json), [per-tensor hashes](../history/evidence/2026-12-04-p1-79-iq1-s-actual-tensors.json), [82-test regression](../history/evidence/2026-12-04-p1-79-iq1-s-regression.txt), [stream verifier/tests](../../scripts/verify_actual_iq1_s_inventory.py).
   **Next atomic work:** P1.80 — integrate IQ1_S in `GGUF.read_f32` with synthetic shape/alignment/truncation tests; preserve the Qwen3-only converter architecture gate.
-- [ ] **P1.80 — Integrate IQ1_S into the generic GGUF tensor reader.** Add type 19 dispatch to the source-verified standalone decoder with block-shape, expected byte length, alignment-gap and short-read checks.
-  **Acceptance:** synthetic reader tests pass for values/shape, permitted alignment gap, malformed shape/length and truncation; converter architecture gate remains unchanged. This does not claim conversion/runtime support or actual reader parity.
+- [x] **P1.80 — Integrate IQ1_S into the generic GGUF tensor reader.** `GGUF.read_f32` dispatches type 19 to the standalone decoder with block-shape, expected byte length, alignment-gap and short-read checks; the Qwen3-only converter architecture gate remains unchanged.
+  **Evidence:** [P1.80 report](../history/2026-12-04-p1-80-iq1-s-reader-integration.md), [86-test regression output](../history/evidence/2026-12-04-p1-81-iq1-s-reader-regression.txt), [focused reader tests](../../scripts/test_gguf_iq1_s_reader.py).
+  **Next atomic work:** P1.81 — stream all three actual IQ1_S tensors through `GGUF.read_f32` and compare payload/output hashes with P1.79.
+- [x] **P1.81 — Validate actual IQ1_S tensors through the generic reader.** All three pinned type-19 tensors (398,131,200 bytes) passed through `GGUF.read_f32` in 16,384-block chunks; payload and decoded-F32 hashes match P1.79. Only hashes/metadata were retained.
+  **Evidence:** [P1.81 report](../history/2026-12-04-p1-81-iq1-s-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-81-iq1-s-reader-actual-tensors.json), [86-test regression output](../history/evidence/2026-12-04-p1-81-iq1-s-reader-regression.txt), [stream verifier/tests](../../scripts/verify_iq1_s_reader_inventory.py).
+  **Next atomic work:** P1.82 — implement a standalone source-backed IQ2_S block decoder and compiled upstream oracle; no reader/converter/runtime claim.
 
 ## References
 
