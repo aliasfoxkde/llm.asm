@@ -198,16 +198,16 @@
           "format": "Q2_0",
           "inventory_tensors": 3,
           "decoder_reader_status": "source-pinned 64-element decoder; Qwen3 converter architecture gate",
-          "actual_parity_tensors": 0,
-          "actual_parity_task": null,
-          "complete_actual_parity": false,
-          "reader_actual_parity_tensors": 0,
-          "reader_actual_parity_task": null,
-          "complete_reader_actual_parity": false
+          "actual_parity_tensors": 3,
+          "actual_parity_task": "P1.121",
+          "complete_actual_parity": true,
+          "reader_actual_parity_tensors": 3,
+          "reader_actual_parity_task": "P1.121",
+          "complete_reader_actual_parity": true
         }
       ],
-      "all_actual_tensor_parity_complete": false,
-      "all_reader_actual_parity_complete": false
+      "all_actual_tensor_parity_complete": true,
+      "all_reader_actual_parity_complete": true
     },
     {
       "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
@@ -429,7 +429,7 @@
   },
   "remaining_gates": [
     "No full Inkling2Loop model converter or runtime; architecture mapping, recurrent execution, tokenizer/template and adapter application remain absent.",
-    "The IQ3_S artifact Q2_0 payloads still need actual-reader parity; the IQ3_XXS Q2_0 tensors passed P1.120.",
+    "Q2_0 payload reader parity is complete for both pinned artifacts; the architecture-specific converter and runtime remain unimplemented.",
     "P0.7 V100 physical integration, P0.10 idle RTX, and P1.61 T5500 network blockers remain."
   ]
 }

@@ -18,21 +18,41 @@ from gguf_q2_to_asmbin import GGML_Q2_0, GGUF
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "f0da1097633dd7c2f5733e4077cff861be122245"
+ARTIFACTS = {
+    "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf": {
+        "size": 11425259648,
+        "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+        "count": 3,
+    },
+    "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf": {
+        "size": 10608205952,
+        "sha256": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+        "count": 6,
+    },
+}
 FILE = "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf"
-SIZE = 10608205952
-SHA256 = "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea"
-URL = f"https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/resolve/{REVISION}/{FILE}"
+URL = f"https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/resolve/{REVISION}/"
 CHUNK_BYTES = 3 * 1024 * 1024
 
 
-def verify(inventory: dict, url: str = URL, session=None) -> dict:
-    if inventory.get("file") != FILE or inventory.get("revision") != REVISION:
-        raise ValueError("inventory does not identify the pinned IQ3_XXS artifact")
-    if inventory.get("file_size") != SIZE or inventory.get("artifact_sha256_pinned_not_recomputed") != SHA256:
-        raise ValueError("inventory artifact size/hash does not match the pinned manifest")
+def verify(inventory: dict, url: str | None = None, session=None) -> dict:
+    file = inventory.get("file")
+    if file not in ARTIFACTS:
+        raise ValueError("inventory does not identify a pinned IQ3_S/IQ3_XXS artifact")
+    pinned = ARTIFACTS[file]
+    size = pinned["size"]
+    sha256 = pinned["sha256"]
+    if inventory.get("file_size") != size:
+        raise ValueError("inventory artifact size does not match the pinned manifest")
+    recorded_sha = inventory.get("artifact_sha256_pinned_not_recomputed", inventory.get("sha256"))
+    if recorded_sha is not None and recorded_sha != sha256:
+        raise ValueError("inventory artifact hash does not match the pinned manifest")
+    if inventory.get("revision", REVISION) != REVISION:
+        raise ValueError("inventory revision does not match the pinned manifest")
+    url = url or URL + file
     tensors = [t for t in inventory["tensors"] if t.get("type_id") == 42]
-    if len(tensors) != 6:
-        raise ValueError(f"expected six Q2_0 tensors, found {len(tensors)}")
+    if len(tensors) != pinned["count"]:
+        raise ValueError(f"expected {pinned['count']} Q2_0 tensors, found {len(tensors)}")
     own_session = session is None
     session = session or requests.Session()
     results = []
@@ -64,7 +84,7 @@ def verify(inventory: dict, url: str = URL, session=None) -> dict:
                                                        "User-Agent": "llm.asm-readonly-validation"},
                                        timeout=(30, 180), stream=True)
                 with response:
-                    if response.status_code != 206 or response.headers.get("Content-Range") != f"bytes {start}-{end}/{SIZE}":
+                    if response.status_code != 206 or response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
                         raise ValueError(f"unexpected range response for {tensor['name']} block {first}")
                     raw = response.raw.read(length + 1)
                 if len(raw) != length:
@@ -90,8 +110,8 @@ def verify(inventory: dict, url: str = URL, session=None) -> dict:
             print(f"{index}/{len(tensors)} {tensor['name']} PASS ({expected_bytes} bytes)", flush=True)
     if own_session:
         session.close()
-    return {"artifact": FILE, "revision": REVISION, "file_size": SIZE,
-            "artifact_sha256_pinned_not_recomputed": SHA256, "architecture": inventory["architecture"],
+    return {"artifact": file, "revision": REVISION, "file_size": size,
+            "artifact_sha256_pinned_not_recomputed": sha256, "architecture": inventory["architecture"],
             "group_size": 64, "group_size_source": "pinned ggml-common.h QK2_0=64",
             "total_payload_bytes": sum(t["payload_bytes"] for t in results),
             "tensor_count": len(results), "all_python_c_bitwise_equal": True,
@@ -102,7 +122,7 @@ def verify(inventory: dict, url: str = URL, session=None) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inventory", type=Path)
-    parser.add_argument("--url", default=URL)
+    parser.add_argument("--url", default=None)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = verify(json.loads(args.inventory.read_text()), args.url)

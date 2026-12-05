@@ -31,6 +31,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [2026-12-05 validation follow-up](2026-12-05-validation-followup.md)
 - [AI-assisted 2026-12-05 follow-up record](2026-12-05-ai-work-followup.md)
 - [P1.120 IQ3_XXS Q2_0 reader parity, 2026-12-05](2026-12-05-p1-120-q2-0-iq3xxs-reader-parity.md)
+- [P1.121 IQ3_S Q2_0 reader parity, 2026-12-05](2026-12-05-p1-121-q2-0-iq3s-reader-parity.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)
