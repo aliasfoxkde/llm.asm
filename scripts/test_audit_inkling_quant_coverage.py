@@ -14,12 +14,12 @@ class CoverageAuditTests(unittest.TestCase):
  def test_unvalidated_actual_variants_and_runtime_gates_remain_explicit(self):
   r=audit();self.assertFalse(all(a['all_actual_tensor_parity_complete'] for a in r['artifacts']))
   self.assertTrue(any('No full Inkling2Loop' in x for x in r['remaining_gates']))
- def test_only_q2_0_remains_without_actual_reader_parity(self):
+ def test_iq3s_q2_0_remains_without_actual_reader_parity(self):
   r=audit();a,b=r['artifacts']
-  self.assertEqual((sum(x['reader_actual_parity_tensors'] for x in a['types']),sum(x['reader_actual_parity_tensors'] for x in b['types'])),(701,698))
+  self.assertEqual((sum(x['reader_actual_parity_tensors'] for x in a['types']),sum(x['reader_actual_parity_tensors'] for x in b['types'])),(701,704))
   self.assertEqual((a['type_counts']['42'],b['type_counts']['42']),(3,6))
   self.assertTrue(all(x['complete_reader_actual_parity'] for x in a['types'] if x['type_id']!=42))
-  self.assertTrue(all(x['complete_reader_actual_parity'] for x in b['types'] if x['type_id']!=42))
+  self.assertTrue(all(x['complete_reader_actual_parity'] for x in b['types']))
   self.assertEqual(r['architecture_gate']['iq3_xxs'],'inkling2_loop')
   self.assertIn('general.architecture == qwen3',r['architecture_gate']['converter_guard'])
 if __name__=='__main__':unittest.main()

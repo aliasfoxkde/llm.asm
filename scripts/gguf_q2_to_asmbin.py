@@ -237,12 +237,19 @@ class GGUF:
             values *= scales
             return values.reshape(shape)
         if ttype in (GGML_Q2_0, GGML_PQ2_0):
-            group = None
-            for g in (128, 64):  # block = fp16 scale + g/4 bytes of 2-bit codes
-                if n % g == 0 and (n // g) * (2 + g // 4) <= t["nbytes"] < (n // g) * (2 + g // 4) + 64:
-                    group = g
-                    break
-            assert group, f"{name}: cannot infer Q2_0 group size (n={n}, bytes={t['nbytes']})"
+            group = t.get("q2_group")
+            if group is None:
+                candidates = [g for g in (64, 128)
+                              if n % g == 0 and (n // g) * (2 + g // 4) <= t["nbytes"]
+                              < (n // g) * (2 + g // 4) + 64]
+                if len(candidates) != 1:
+                    raise ValueError(f"{name}: ambiguous Q2_0 group size; supply source-backed q2_group (candidates={candidates})")
+                group = candidates[0]
+            if group not in (64, 128) or n % group:
+                raise ValueError(f"{name}: invalid Q2_0 group size {group} for {n} elements")
+            expected = (n // group) * (2 + group // 4)
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q2_0 byte length for group {group}")
             bsz = 2 + group // 4
             nb = n // group
             raw = np.frombuffer(self.f.read(nb * bsz), dtype=np.uint8).reshape(nb, bsz)
