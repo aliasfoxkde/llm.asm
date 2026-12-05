@@ -178,7 +178,10 @@
 - [x] **P1.46 — Validate all remaining actual Q4_K tensors against the pinned decoder oracle.** The remaining 21 tensors passed in bounded sequential ranges; with P1.45, all 22 tensors (74,317,824 bytes) have bitwise Python/C parity. Only hashes/metadata were retained.
   **Evidence:** [P1.46 report](../history/2026-12-04-p1-46-all-q4-k-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-46-all-q4-k-tensors.json), [stream verifier/tests](../../scripts/verify_actual_q4_k_inventory.py).
   **Next atomic work:** P1.47 — integrate Q4_K into reusable GGUF tensor reads while retaining architecture/runtime gates.
-- [ ] **P1.47 — Integrate verified Q4_K decoding into the reusable GGUF reader.** Preserve the model architecture selection gate and run decoder, metadata, and existing-format regressions.
+- [x] **P1.47 — Integrate verified Q4_K decoding into the reusable GGUF reader.** GGUF.read_f32 dispatches Q4_K with shape, declared-length, truncation, and GGUF alignment-gap checks; converter model architecture behavior is unchanged.
+  **Evidence:** [P1.47 report](../history/2026-12-04-p1-47-q4-k-reader-integration.md), [reader tests](../../scripts/test_gguf_q4_k_reader.py), [feature matrix](../FEATURES.md).
+  **Next atomic work:** P1.48 — implement standalone source-backed Q5_K decoder with compiled C oracle and malformed-input tests.
+- [ ] **P1.48 — Implement standalone Q5_K decoder and source-formula oracle.** Do not enable full-model conversion or inference.
 
 ## References
 
