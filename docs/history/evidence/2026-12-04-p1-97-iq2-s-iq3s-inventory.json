@@ -1,0 +1,59 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 11425259648,
+  "artifact_sha256_pinned_not_recomputed": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "metadata_source": "checked-in T5500 metadata inventory; exact 704 records cross-checked against GGUF C API",
+  "data_offset": 11977856,
+  "tensor_count": 3,
+  "iq2_s_tensor_count": 3,
+  "total_iq2_s_payload_bytes": 652935168,
+  "tensors": [
+    {
+      "name": "blk.6.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 22,
+      "type_name": "IQ2_S",
+      "offset": 3388209280,
+      "data_offset_relative": 3376231424,
+      "byte_size": 217645056,
+      "alignment": 0
+    },
+    {
+      "name": "blk.16.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 22,
+      "type_name": "IQ2_S",
+      "offset": 8068593792,
+      "data_offset_relative": 8056615936,
+      "byte_size": 217645056,
+      "alignment": 0
+    },
+    {
+      "name": "blk.23.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 22,
+      "type_name": "IQ2_S",
+      "offset": 11207559296,
+      "data_offset_relative": 11195581440,
+      "byte_size": 217645056,
+      "alignment": 0
+    }
+  ]
+}
