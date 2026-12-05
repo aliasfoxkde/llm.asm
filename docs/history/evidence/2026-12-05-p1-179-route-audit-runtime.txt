@@ -1,0 +1,1 @@
+PASS IQ4_NL indexed route audit: 45 MUL_MAT_ID uses / 21 tensors; 360 active routes / 111 selected experts; activation contract Q8_0

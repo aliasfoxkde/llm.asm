@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.179 update
+
+- P1.179 captured all 45 IQ4_NL `MUL_MAT_ID` graph uses (21 rank-3 expert tensors) for the fixed prompt's last token: 360 active routes and 111 unique experts. Pinned CPU llama.cpp uses Q8_0 activations for IQ4_NL; a Q8_K draft was discarded. Next P1.180 implements Q8_0 packing and validates selected expert rows against upstream. No numeric parity is claimed yet. See the [P1.179 report](../history/2026-12-05-p1-179-iq4-nl-indexed-route-audit.md).
+
 ## 2026-12-05 P1.178 update
 
 - P1.178 adds a baseline-safe Q4_K×Q8_K row operator and checked typed range API. Pinned llama.cpp captured 30 uses across all 22 rank-2 Q4_K tensors in the fixed prompt; assembly/C matched exactly and upstream max error was `1.3828277587890625e-5`. This remains a local CPU oracle. Next P1.179 targets IQ4_NL, with 45 mapped graph uses across 21 tensors. See the [P1.178 report](../history/2026-12-05-p1-178-q4-k-graph-projections.md).
