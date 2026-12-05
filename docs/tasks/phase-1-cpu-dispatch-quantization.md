@@ -368,9 +368,12 @@
 - [x] **P1.110 — Validate IQ4_NL tensors in the IQ3_XXS artifact variant against the standalone oracle.** All 18 type-20 tensors passed Python/C bitwise parity across 3,439,853,568 bytes.
   **Evidence:** [P1.110 report](../history/2026-12-04-p1-110-iq4-nl-iq3xxs-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-110-iq4-nl-iq3xxs-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-110-iq4-nl-iq3xxs-inventory.json), [range output](../history/evidence/2026-12-04-p1-110-iq4-nl-iq3xxs-progress.txt), [tests](../history/evidence/2026-12-04-p1-110-iq4-nl-iq3xxs-regression.txt), [verifier](../../scripts/verify_iq4_nl_iq3xxs_inventory.py).
   **Next atomic work:** P1.111 — validate the single IQ3_S tensor in the IQ3_XXS artifact variant against the standalone source-formula oracle; retain hashes only.
-- [ ] **P1.111 — Validate the IQ3_S tensor in the IQ3_XXS artifact variant against the standalone oracle.** Stream the pinned type-21 payload and compare Python/C block outputs bitwise; retain hashes and metadata only.
-  **Evidence:** P1.105 exact header inventory identifies one type-21 tensor without actual parity records.
-  **Acceptance:** the tensor passes the independent source-formula oracle using an exact HTTP 206 range and expected tensor size; no payload bytes retained.
+- [x] **P1.111 — Validate the IQ3_S tensor in the IQ3_XXS artifact variant against the standalone oracle.** The single type-21 tensor passed Python/C bitwise parity across 291,962,880 bytes.
+  **Evidence:** [P1.111 report](../history/2026-12-04-p1-111-iq3-s-iq3xxs-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-111-iq3-s-iq3xxs-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-111-iq3-s-iq3xxs-inventory.json), [range output](../history/evidence/2026-12-04-p1-111-iq3-s-iq3xxs-progress.txt), [tests](../history/evidence/2026-12-04-p1-111-iq3-s-iq3xxs-regression.txt), [verifier](../../scripts/verify_iq3_s_iq3xxs_inventory.py).
+  **Next atomic work:** P1.112 — validate all 57 IQ3_XXS-variant BF16 tensors through `GGUF.read_f32` against direct little-endian BF16 expansion; hashes only.
+- [ ] **P1.112 — Validate BF16 tensors in the IQ3_XXS artifact variant through the generic reader.** Stream all 57 pinned type-30 payloads in bounded chunks and compare reader bits against direct BF16 high-word expansion; retain hashes and metadata only.
+  **Evidence:** P1.105 exact header inventory identifies 57 type-30 tensors without actual reader parity records.
+  **Acceptance:** all 57 tensors pass with direct oracle hashes, exact HTTP 206 ranges and no persisted payloads.
 
 ## References
 
