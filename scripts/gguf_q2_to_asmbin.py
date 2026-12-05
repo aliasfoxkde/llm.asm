@@ -24,11 +24,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import export_weights as ew  # noqa: E402
 from gguf_iq4_nl import BLOCK_BYTES as IQ4_NL_BLOCK_BYTES, decode_iq4_nl  # noqa: E402
 from gguf_q4_k import BLOCK_BYTES as Q4_K_BLOCK_BYTES, decode_q4_k  # noqa: E402
+from gguf_q5_k import BLOCK_BYTES as Q5_K_BLOCK_BYTES, decode_q5_k  # noqa: E402
 
 GGML_F32, GGML_F16, GGML_BF16 = 0, 1, 30
 GGML_Q8_0 = 8
 GGML_IQ4_NL = 20
 GGML_Q4_K = 12
+GGML_Q5_K = 13
 GGML_Q2_0, GGML_PQ2_0 = 42, 142  # Q2_0: group 64 upstream (128 in legacy files); PQ2_0: group 128
 
 # GGUF metadata value types
@@ -113,6 +115,16 @@ class GGUF:
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated Q4_K payload")
             return decode_q4_k(raw_bytes, shape)
+        if ttype == GGML_Q5_K:
+            if n % 256:
+                raise ValueError(f"{name}: Q5_K element count must be divisible by 256")
+            expected = (n // 256) * Q5_K_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q5_K byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated Q5_K payload")
+            return decode_q5_k(raw_bytes, shape)
         if ttype == GGML_Q8_0:
             if n % 32:
                 raise ValueError(f"{name}: Q8_0 element count must be divisible by 32")

@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.51 — integrate the verified Q5_K decoder into generic GGUF tensor reads while retaining architecture/runtime gates.** Test existing formats for compatibility; do not enable full Inkling conversion or inference.
+**P1.52 — implement a standalone source-backed Q6_K decoder with a compiled C transcription oracle and malformed-input tests.** Do not enable full-model conversion or inference.
