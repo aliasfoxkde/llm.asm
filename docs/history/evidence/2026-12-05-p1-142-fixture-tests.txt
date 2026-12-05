@@ -1,0 +1,10 @@
+test_adapter_payload_drift_rejected (__main__.FixtureValidationTests.test_adapter_payload_drift_rejected) ... ok
+test_fixture_cannot_claim_gpu_execution (__main__.FixtureValidationTests.test_fixture_cannot_claim_gpu_execution) ... ok
+test_model_hash_drift_rejected (__main__.FixtureValidationTests.test_model_hash_drift_rejected) ... ok
+test_pinned_reference_fixtures_are_consistent (__main__.FixtureValidationTests.test_pinned_reference_fixtures_are_consistent) ... ok
+test_token_fixture_drift_rejected (__main__.FixtureValidationTests.test_token_fixture_drift_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK

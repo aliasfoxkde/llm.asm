@@ -4,6 +4,7 @@
 
 - P1.140 defines an isolated Inkling CPU runtime boundary and staged oracle gates while preserving Qwen3 `.asmbin`; no execution support is claimed. See [design](../planning/2026-12-05-inkling-cpu-runtime-boundary.md) and [D-012](../planning/decision-log.md#d-012--isolate-inkling-cpu-execution-from-the-qwen3-runtime).
 - P1.141 is a metadata-only contract validator. The first executable acceptance remains full base top-logit parity, then separate adapter parity. T5500 SSH, RTX occupancy and V100 safety gates remain unresolved.
+- P1.141 now joins the serialized sidecar to the fixed source inventory hash and its independent validation digest; P1.142 verifies the pinned upstream base/adapter logits fixture files and tokenizer IDs. Both remain evidence-only and do not run `llm.asm` Inkling inference.
 
 **Snapshot date:** 2026-12-04  
 **Working branch:** planning/inkling-cpu-quant-hybrid-autotune  
