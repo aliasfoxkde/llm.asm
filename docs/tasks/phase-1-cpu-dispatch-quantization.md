@@ -506,7 +506,10 @@
 - [x] **P1.157 — Add an attention-output/post-convolution residual slice.** Connect the QKV gate output to a fixed output projection, causal post-convolution state update, then exercise both block-start residual-stream push and non-boundary residual addition.
   **Evidence:** [P1.157 report](../history/2026-12-05-p1-157-attention-output.md), [machine-readable fixture](../../scripts/reference/inkling_attention_output_scalar_oracles.json), [independent C transcription](../../scripts/reference/inkling_attention_output_scalar_oracle.c), [Python reference/tests](../../scripts/inkling_attention_output_reference.py) and [test log](../history/evidence/2026-12-05-p1-157-attention-output-tests.txt).
   **Acceptance:** both residual branches and state updates match pinned source order and independent C values; branch/state mutations reject; no model execution.
-  **Next atomic work:** P1.158 — source-based audit of NVIDIA, Intel and Tinygrad implementation strategies, recorded with primary references and transferability limits before any optimization work.
+- [x] **P1.158 — Audit NVIDIA, Intel oneDNN and Tinygrad implementation strategies.** Compare primary sources for quantization support, CPU dispatch observability, bounded kernel search, benchmarking layers and cache/setup costs. Record transferable strategies, non-transferable assumptions, target-specific gates and next experiments. No code imported and no GPU workload run.
+  **Evidence:** [P1.158 research audit](../research/2026-12-05-nvidia-intel-tinygrad-audit.md).
+  **Acceptance:** primary references from all three projects, actionable project-specific insights, explicit transferability limits, and no implementation/support claims from external docs alone.
+  **Next atomic work:** P1.159 — inspect existing dispatch and benchmark instrumentation and specify the minimal CPU-only dispatch-observability experiment; preserve T5500 and GPU prerequisites.
 
 ## References
 
