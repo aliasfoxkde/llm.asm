@@ -107,3 +107,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.41 work record, 2026-12-04](2026-12-04-ai-work-p1-41.md)
 - [P1.42 all actual IQ4_NL tensor parity, 2026-12-04](2026-12-04-p1-42-all-iq4-nl-tensors.md)
 - [AI-assisted P1.42 work record, 2026-12-04](2026-12-04-ai-work-p1-42.md)
+- [P1.43 IQ4_NL reader integration, 2026-12-04](2026-12-04-p1-43-iq4-nl-reader-integration.md)
+- [AI-assisted P1.43 work record, 2026-12-04](2026-12-04-ai-work-p1-43.md)

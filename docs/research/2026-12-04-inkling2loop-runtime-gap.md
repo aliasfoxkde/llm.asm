@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.43 — integrate the verified IQ4_NL decoder into a reusable GGUF reader while retaining the architecture/runtime gate.** Test compatibility; do not enable full Inkling conversion or inference.
+**P1.44 — implement a source-backed Q4_K block decoder with a compiled C transcription oracle and malformed-input tests.** Do not integrate full-model conversion or inference.

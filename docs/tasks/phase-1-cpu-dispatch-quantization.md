@@ -168,7 +168,10 @@
 - [x] **P1.42 — Validate every actual IQ4_NL tensor against the decoder oracle.** The remaining 20 tensors passed in sequential bounded HTTP ranges; with P1.41, 21/21 tensors and 4,013,162,496 bytes have bitwise Python/C parity. Only per-tensor hashes/metadata are retained.
   **Evidence:** [P1.42 report](../history/2026-12-04-p1-42-all-iq4-nl-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-42-all-iq4-nl-tensors.json), [stream verifier/tests](../../scripts/verify_actual_iq4_nl_inventory.py).
   **Next atomic work:** P1.43 — integrate IQ4_NL into the reusable GGUF reader while retaining the architecture/runtime gate; test compatibility.
-- [ ] **P1.43 — Integrate verified IQ4_NL decoding into the reusable GGUF reader.** Keep model architecture selection and full Inkling conversion gated. Re-run existing F32/BF16/Q8/Q2 regressions and malformed-input tests.
+- [x] **P1.43 — Integrate verified IQ4_NL decoding into the reusable GGUF reader.** GGUF.read_f32 decodes IQ4_NL while preserving alignment and truncation checks. Converter architecture selection is unchanged.
+  **Evidence:** [P1.43 report](../history/2026-12-04-p1-43-iq4-nl-reader-integration.md), [reader tests](../../scripts/test_gguf_iq4_nl_reader.py), [feature matrix](../FEATURES.md).
+  **Next atomic work:** P1.44 — implement source-backed Q4_K decoder and compiled oracle; no full conversion/inference.
+- [ ] **P1.44 — Implement a source-backed Q4_K decoder.** Add a compiled C transcription oracle and deterministic malformed-input tests; do not integrate full-model conversion or inference.
 
 ## References
 

@@ -77,3 +77,4 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.41 decoded one actual IQ4_NL tensor from the immutable model artifact in bounded chunks; 10,616,832 blocks matched the compiled C transcription bitwise. The slice was stored only in `/tmp`; T5500 SSH DNS failed in this session. Twenty same-format tensors remain unverified.
 
 - P1.42 extends IQ4_NL parity to all 21 actual tensors (4,013,162,496 bytes including P1.41); each block matched the compiled C transcription. Only per-tensor hashes remain. Decoder is still standalone and does not enable GGUF conversion or inference.
+- P1.43 wires IQ4_NL into generic GGUF tensor reads; the converter remains Qwen3-only and feature status is reader-only experimental. All 21 actual Inkling IQ4_NL tensors have source-oracle parity, but no full model load/inference exists.
