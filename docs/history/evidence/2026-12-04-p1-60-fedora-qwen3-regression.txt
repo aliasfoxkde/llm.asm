@@ -1,0 +1,9 @@
+golden token ids
+  PASS asm-llm/chat_short           identical
+  PASS asm-llm/chat_think           identical
+  PASS asm-llm/raw                  identical
+  PASS asm-llm/long                 identical
+KV-cache snapshots (SAVE / LOAD round trip, invalid files)
+  PASS snapshot/roundtrip           27/27 snapshot checks passed
+
+5/5 checks passed

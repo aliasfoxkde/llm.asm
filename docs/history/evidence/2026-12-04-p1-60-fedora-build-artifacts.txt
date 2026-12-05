@@ -1,0 +1,5 @@
+49558d3bedd3b2bdaf58c6f757b7f0a6c789ff16bf0d46d3d61eadb16f5e2867  /tmp/llm.asm-p1-60-6c5f289/src/build/asm-llm
+20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8  /tmp/llm.asm-p1-60-6c5f289/src/models/qwen3-0.6b-q8_0.asmbin
+aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4  /tmp/llm.asm-p1-60-6c5f289/src/models/qwen3-0.6b-tokenizer.json
+/tmp/llm.asm-p1-60-6c5f289/src/build/asm-llm: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped
+	not a dynamic executable

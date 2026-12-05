@@ -1,0 +1,205 @@
+{
+  "run_id": "2026-12-04-fedora-qwen3-06b-cpu-p1-60-refresh",
+  "observed_at": "2026-12-04 America/Chicago; target run 19:09:25\u201319:09:33 CDT",
+  "repository": "aliasfoxkde/llm.asm",
+  "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "source_commit": "6c5f289",
+  "source_tree_dirty": false,
+  "target": {
+    "host": "fedora",
+    "os": "Fedora Linux 44 Workstation",
+    "kernel": "7.2.9-200.fc44.x86_64",
+    "cpu": "Intel Core i5-13600K",
+    "cores": 14,
+    "logical_cpus": 20,
+    "numa_nodes": 1,
+    "allowed_cpus": "0-19",
+    "memory_total_bytes": 33384955904
+  },
+  "toolchain": {
+    "gcc": "16.2.1 20260819",
+    "nasm": "3.02",
+    "ld": "2.46.1-1.fc44",
+    "make": "Fedora target make"
+  },
+  "build": {
+    "command": "make build/asm-llm FAST_Q8=1",
+    "backend": "CPU AVX2_Q8",
+    "fast_q8": 1,
+    "binary_sha256": "49558d3bedd3b2bdaf58c6f757b7f0a6c789ff16bf0d46d3d61eadb16f5e2867",
+    "binary_format": "static x86-64 ELF; no dynamic dependencies"
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "upstream": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "asmbin_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+    "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  },
+  "workload": {
+    "prompt": "The CPU computes",
+    "prompt_sha256": "038360b0172c2ac6de8e0a0c09f7df05abc9cfac90ed9d5a593ef319d4e1adc0",
+    "prompt_mode": "raw",
+    "temperature": 0.0,
+    "sampling": "greedy",
+    "generated_tokens": 32,
+    "threads": 2,
+    "affinity": "CPUs 0-3",
+    "nice": 19,
+    "warmups": 1,
+    "measured_repetitions": 5,
+    "context_length": "binary default (2048)",
+    "command": "nice -n 19 taskset -c 0-3 build/asm-llm -m MODEL -p \"The CPU computes\" --raw -n 32 -t 2"
+  },
+  "measurements": {
+    "prefill_tok_s": [
+      29.15,
+      26.97,
+      22.48,
+      28.09,
+      30.97
+    ],
+    "prefill_median_tok_s": 28.09,
+    "prefill_range_tok_s": [
+      22.48,
+      30.97
+    ],
+    "decode_tok_s": [
+      28.44,
+      25.61,
+      22.64,
+      24.22,
+      23.05
+    ],
+    "decode_median_tok_s": 24.22,
+    "decode_range_tok_s": [
+      22.64,
+      28.44
+    ],
+    "max_rss_kib": 638828,
+    "all_exit_status_zero": true,
+    "per_run": [
+      {
+        "run": "WARMUP",
+        "prefill_tokens": 3,
+        "prefill_ms": 151.06,
+        "prefill_tok_s": 19.86,
+        "decode_tokens": 32,
+        "decode_ms": 1188.65,
+        "decode_tok_s": 26.08,
+        "max_rss_kib": 638668,
+        "exit_status": 0
+      },
+      {
+        "run": "1",
+        "prefill_tokens": 3,
+        "prefill_ms": 102.91,
+        "prefill_tok_s": 29.15,
+        "decode_tokens": 32,
+        "decode_ms": 1090.07,
+        "decode_tok_s": 28.44,
+        "max_rss_kib": 638764,
+        "exit_status": 0
+      },
+      {
+        "run": "2",
+        "prefill_tokens": 3,
+        "prefill_ms": 111.24,
+        "prefill_tok_s": 26.97,
+        "decode_tokens": 32,
+        "decode_ms": 1210.52,
+        "decode_tok_s": 25.61,
+        "max_rss_kib": 638636,
+        "exit_status": 0
+      },
+      {
+        "run": "3",
+        "prefill_tokens": 3,
+        "prefill_ms": 133.43,
+        "prefill_tok_s": 22.48,
+        "decode_tokens": 32,
+        "decode_ms": 1369.46,
+        "decode_tok_s": 22.64,
+        "max_rss_kib": 638764,
+        "exit_status": 0
+      },
+      {
+        "run": "4",
+        "prefill_tokens": 3,
+        "prefill_ms": 106.79,
+        "prefill_tok_s": 28.09,
+        "decode_tokens": 32,
+        "decode_ms": 1279.91,
+        "decode_tok_s": 24.22,
+        "max_rss_kib": 638828,
+        "exit_status": 0
+      },
+      {
+        "run": "5",
+        "prefill_tokens": 3,
+        "prefill_ms": 96.88,
+        "prefill_tok_s": 30.97,
+        "decode_tokens": 32,
+        "decode_ms": 1344.92,
+        "decode_tok_s": 23.05,
+        "max_rss_kib": 638828,
+        "exit_status": 0
+      }
+    ]
+  },
+  "host_state": {
+    "start_load_average": [
+      7.12,
+      5.75,
+      5.2
+    ],
+    "end_load_average": [
+      8.15,
+      5.99,
+      5.28
+    ],
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "start_utilization_percent": 100,
+      "end_utilization_percent": 99,
+      "memory_used_mib": 15015,
+      "memory_total_mib": 16311,
+      "start_temperature_c": 59,
+      "end_temperature_c": 57,
+      "start_power_w": 107.11,
+      "end_power_w": 93.25,
+      "compute_process": "Basalt held 14820 MiB; llama-server held 128 MiB",
+      "gpu_used_by_benchmark": false
+    },
+    "cpu_temperature": "not captured; sensors unavailable on Fedora target"
+  },
+  "output_repeatability": {
+    "same_stdout_text_hash_for_all_six_runs": true,
+    "generated_stdout_sha256": "7d6758c57056f06758937fa48dac7139a3d66154318bb6d9df2370bae71adfa5",
+    "semantic_quality_claim": false,
+    "baseline_golden_sha256": "32410fbfa934ee422cac07836d4d502f4686a5b4a23bc8c1dbf3a8b8131a7bd1c",
+    "golden_checks": "4/4 prompt token arrays identical to prior Qwen3 baseline"
+  },
+  "validation": {
+    "build": "passed on Fedora from clean source archive at 6c5f289",
+    "test_math": "passed",
+    "test_cpu_features": "passed (9 mocked cases plus live CPU inventory)",
+    "test_cpu_gate": "passed (9 mocked startup cases plus unsupported-gate/help checks)",
+    "model_smoke": "all 6 invocations exited 0; output text hash identical across warmup and five repetitions",
+    "golden_tokens": "4/4 Qwen3 prompt token outputs identical to the preserved P0.11 baseline golden",
+    "architecture_variants": "7/7 tiny-model variants passed NumPy reference checks; see architecture regression summary",
+    "kv_snapshots": "27/27 passed",
+    "ppl": "passed: 298,938 WikiText tokens; one 512-token chunk, 255 scored; PPL 12.2721 +/- 2.6910 in 73s; preliminary one-chunk check only",
+    "initial_regression_invocation": "reported missing golden entries in clean archive; did not update goldens; reran with the preserved P0.11 golden input and all selected checks passed"
+  },
+  "interpretation": "Fresh CPU-only Qwen3 review baseline on current branch. The target had shared system load and an unrelated active RTX workload; report results as contended smoke data, not an isolated throughput comparison or performance claim. One-chunk WikiText PPL is a preliminary regression check, not the multi-chunk P1.13 quality screen.",
+  "raw_evidence": [
+    "2026-12-04-p1-60-fedora-qwen3-cpu-benchmark.txt",
+    "2026-12-04-p1-60-fedora-build-validation.txt",
+    "2026-12-04-p1-60-fedora-build-artifacts.txt",
+    "2026-12-04-p1-60-fedora-live-gate.txt",
+    "2026-12-04-p1-60-fedora-qwen3-regression.txt",
+    "2026-12-04-p1-60-fedora-architecture-regression-summary.txt",
+    "2026-12-04-p1-60-prior-qwen3-goldens.json"
+  ]
+}

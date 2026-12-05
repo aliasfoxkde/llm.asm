@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.60 remains blocked** until the exact Qwen3 Q8 `.asmbin`, tokenizer, and `llm.asm` binary/build are restored on Fedora. Then run the CPU-only benchmark protocol; do not use the busy RTX. The existing P0.11a T5500 Inkling result is an upstream reference, not an `llm.asm` baseline. P0.7 remains a physical prerequisite for V100 load tests.
+**P1.61 — attempt a current-branch CPU-only SAFE_CPU baseline on the X5675 over the configured T5500 connection.** Do not run GPU work: P0.7 physical integration and P0.10 occupancy/safety gates remain closed. P1.60 records the fresh Fedora Qwen3 run; P0.11a remains an upstream Inkling reference, not `llm.asm` Inkling support.
