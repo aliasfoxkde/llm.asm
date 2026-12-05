@@ -183,3 +183,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.80 IQ1_S generic GGUF reader integration, 2026-12-04](2026-12-04-p1-80-iq1-s-reader-integration.md)
 - [P1.81 actual IQ1_S reader parity, 2026-12-04](2026-12-04-p1-81-iq1-s-reader-actual-tensors.md)
 - [AI-assisted P1.80–P1.81 work record, 2026-12-04](2026-12-04-ai-work-p1-81.md)
+- [P1.82 standalone IQ2_S decoder, 2026-12-04](2026-12-04-p1-82-iq2-s-decoder.md)
+- [AI-assisted P1.82 work record, 2026-12-04](2026-12-04-ai-work-p1-82.md)

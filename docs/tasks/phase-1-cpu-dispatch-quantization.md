@@ -279,6 +279,9 @@
 - [x] **P1.81 — Validate actual IQ1_S tensors through the generic reader.** All three pinned type-19 tensors (398,131,200 bytes) passed through `GGUF.read_f32` in 16,384-block chunks; payload and decoded-F32 hashes match P1.79. Only hashes/metadata were retained.
   **Evidence:** [P1.81 report](../history/2026-12-04-p1-81-iq1-s-reader-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-81-iq1-s-reader-actual-tensors.json), [86-test regression output](../history/evidence/2026-12-04-p1-81-iq1-s-reader-regression.txt), [stream verifier/tests](../../scripts/verify_iq1_s_reader_inventory.py).
   **Next atomic work:** P1.82 — implement a standalone source-backed IQ2_S block decoder and compiled upstream oracle; no reader/converter/runtime claim.
+- [x] **P1.82 — Implement a standalone source-backed IQ2_S decoder and compiled oracle.** The pinned type-22 82-byte / 256-value layout and 1,024-entry grid are implemented in independent Python and C fixture paths.
+  **Evidence:** [P1.82 report](../history/2026-12-04-p1-82-iq2-s-decoder.md), [source/layout/grid hashes](../history/evidence/2026-12-04-p1-82-iq2-s-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-82-iq2-s-tests.txt), [decoder/tests](../../scripts/gguf_iq2_s.py).
+  **Next atomic work:** P1.83 — inventory and validate all six actual type-22 tensors in the pinned artifact using exact header and payload ranges; retain hashes/metadata only.
 
 ## References
 
