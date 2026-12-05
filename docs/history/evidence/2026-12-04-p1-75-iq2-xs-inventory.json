@@ -1,0 +1,12 @@
+{
+  "file":"Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf","repository":"ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF","revision":"f0da1097633dd7c2f5733e4077cff861be122245","file_size":10608205952,"artifact_sha256_pinned_not_recomputed":"f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "metadata_reader":"Python gguf 0.19.0, tensor-instantiation bypassed because this installed enum rejects unrelated GGML type ID 42","header_range":"bytes=0-11977855; exact range ends at GGUF data start, no tensor payload included","header_range_sha256":"7f05c23c2604e70ab30dc7ee9d86e1da0d8820454608043a72a07a4f8d1c008b","tensor_count":704,"ggml_type_counts":{"0":478,"8":5,"12":21,"13":29,"14":29,"16":6,"17":6,"18":2,"19":3,"20":18,"21":1,"22":6,"23":37,"30":57,"42":6},"data_offset":11977856,"iq2_xs_tensor_count":6,"total_iq2_xs_payload_bytes":1178468352,
+  "tensors":[
+    {"name":"blk.11.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":17,"type_name":"IQ2_XS","data_offset_relative":5251329024,"offset":5263306880,"byte_size":196411392,"blocks":2654208},
+    {"name":"blk.19.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":17,"type_name":"IQ2_XS","data_offset_relative":8731436032,"offset":8743413888,"byte_size":196411392,"blocks":2654208},
+    {"name":"blk.20.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":17,"type_name":"IQ2_XS","data_offset_relative":9137789952,"offset":9149767808,"byte_size":196411392,"blocks":2654208},
+    {"name":"blk.22.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":17,"type_name":"IQ2_XS","data_offset_relative":9970699264,"offset":9982677120,"byte_size":196411392,"blocks":2654208},
+    {"name":"blk.7.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":17,"type_name":"IQ2_XS","data_offset_relative":3463619584,"offset":3475597440,"byte_size":196411392,"blocks":2654208},
+    {"name":"blk.8.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":17,"type_name":"IQ2_XS","data_offset_relative":3881051136,"offset":3893028992,"byte_size":196411392,"blocks":2654208}
+  ]
+}
