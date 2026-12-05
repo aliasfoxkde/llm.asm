@@ -12,6 +12,7 @@ Updated the full Q5_K matvec verifier to produce Q8_K blocks using `quantize_q8_
 - Synthetic row ranges (full range, nonzero start and one-row tail) passed with zero assembly/C error.
 - Revalidated all 200,058 unpadded model output rows in bounded chunks. Assembly and C match exactly across the vector. The 30-point softcapped logits differ from pinned upstream by at most `4.005432e-5` (acceptance `0.005`).
 - The verifier checks source model SHA-256, tensor layout, all streamed Q5_K payload bytes, activation capture SHA-256, and upstream logits SHA-256. It also confirms assembly Q8_K bytes match C, Python, and the P1.166 quantization path.
+- The existing Qwen3 regression matrix passed on the current Ryzen validation host: SAFE_CPU inference, scalar/threadpool Q8 and Q4, Q4 dequantization, CPU dispatch/gates, and topology checks. [Regression transcript](evidence/2026-12-05-p1-171-qwen3-cpu-regression.txt).
 - No full output tensor was materialized; no performance claim was made.
 
 ## Evidence
