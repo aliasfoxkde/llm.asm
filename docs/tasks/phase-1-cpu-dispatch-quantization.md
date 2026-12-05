@@ -517,6 +517,12 @@
   **Evidence:** [dispatch parser tests](../history/evidence/2026-12-05-p1-160-dispatch-report-tests.txt), [optimized/SAFE_CPU live capture](../history/evidence/2026-12-05-p1-160-live-dispatch-report.txt), and [benchmark manifest requirements](../benchmarks/README.md).
   **Acceptance:** fixture tests parse AVX2 and SAFE_CPU reports; malformed/unsupported output fails closed; baseline and paired benchmark schemas remain compatible; no inference benchmark is needed for parser validation.
   **Next atomic work:** P1.161 — review remaining Phase 1 acceptance gaps and select one evidence-ready CPU/model validation task; retain T5500/GPU gates.
+- [x] **P1.161 — Audit remaining phase blockers and rerun local CPU regression.** Reconcile DOC/P0/P1/P2/P3/P4/P5 task states, retry the T5500 read-only SSH preflight, and run the complete local CPU dispatch/Q4/SAFE_CPU regression matrix. Define a source-backed next operator-oracle task rather than treating inaccessible hardware as completed.
+  **Evidence:** [P1.161 audit report](../history/2026-12-05-p1-161-phase-audit.md), [CPU regression log](../history/evidence/2026-12-05-p1-161-cpu-regression.txt), [T5500 recheck](../history/evidence/2026-12-05-p1-161-t5500-connectivity.txt).
+  **Acceptance:** phase blockers and prerequisite relationships are current; local regression exits zero; target reachability result is preserved; next task has an executable CPU-only scope.
+  **Next atomic work:** P1.162 — compose Q/K clipping, one-head relative-bias attention, QKV gating, output projection placeholder, post-convolution state and both residual branches in one source-pinned synthetic trace with independent C values.
+- [ ] **P1.162 — Compose the attention clipping-to-residual operator slice.** Connect per-row clipped Q/K vectors to relative-bias/sink attention, then QKV sigmoid gate, explicit scalar output-projection placeholder, causal post-convolution and both block residual branches.
+  **Acceptance:** every intermediate matches a deterministic fixture and separately compiled C transcription; shape, state, branch and fixture mutations reject; no model/graph/inference or performance claim.
 
 ## References
 

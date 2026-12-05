@@ -1,0 +1,98 @@
+python3 scripts/test_cpu_features.py --bin build/asm-llm --mock-bin build/test_cpu_features
+PASS mocked CPUID/XCR0 decoding (9 cases)
+PASS live CPU inventory CLI
+vendor=AuthenticAMD
+family=23
+model=104
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=AVX2_Q8
+python3 scripts/test_cpu_gate.py --bin build/asm-llm --mock-bin build/test_cpu_gate --reject-bin build/test_cpu_reject
+PASS mocked startup gate (9 cases)
+PASS unsupported startup failure message and exit status
+PASS supported public info/help routes
+python3 scripts/test_cpu_topology.py --bin build/asm-llm --p-cpu 0 --e-cpu 12
+PASS hybrid core dispatch: P CPU 0 and E CPU 12 both select AVX2_Q8 with matching ISA flags
+python3 scripts/test_q4_0_kernel.py --bin build/test_q4_0
+PASS Q4_0 AVX2 parity: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q4_0
+build/test_safe_q4_0: no VEX/AVX instructions found
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_q4_0 --label scalar-safe
+PASS Q4_0 scalar-safe parity: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/test_q4_0_kernel.py --bin build/test_tp_q4_0 --threads 1
+PASS Q4_0 AVX2 parity, threads=1: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06
+python3 scripts/test_q4_0_kernel.py --bin build/test_tp_q4_0 --threads 3
+PASS Q4_0 AVX2 parity, threads=3: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06
+python3 scripts/audit_isa.py --no-avx build/test_safe_tp_q4_0
+build/test_safe_tp_q4_0: no VEX/AVX instructions found
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_tp_q4_0 --label scalar-safe-threadpool --threads 1
+PASS Q4_0 scalar-safe-threadpool parity, threads=1: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_tp_q4_0 --label scalar-safe-threadpool --threads 3
+PASS Q4_0 scalar-safe-threadpool parity, threads=3: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+build/test_tensor_metadata
+PASS tensor descriptor identity lookup: 1/3/28 layers, tied/untied
+python3 scripts/audit_isa.py --no-avx build/test_q4_0_dequant
+build/test_q4_0_dequant: no VEX/AVX instructions found
+python3 scripts/test_q4_0_dequant.py --bin build/test_q4_0_dequant
+PASS Q4_0 row dequant oracle: 5 sizes, max_abs_error=0
+python3 scripts/test_q4_export_vectorized.py
+test_matches_scalar_oracle_across_batches_shapes_and_ties (__main__.BatchedQ4ExportTests.test_matches_scalar_oracle_across_batches_shapes_and_ties) ... ok
+test_rejects_invalid_shapes_and_nonfinite_values (__main__.BatchedQ4ExportTests.test_rejects_invalid_shapes_and_nonfinite_values) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.104s
+
+OK
+python3 scripts/audit_isa.py --no-avx build/asm-llm-safe
+build/asm-llm-safe: no VEX/AVX instructions found
+ASM_BIN=build/asm-llm python3 scripts/test_asmbin_export_metadata.py
+test_legacy_export_stays_v2_and_v3_round_trips_descriptors (__main__.ExportMetadataTests.test_legacy_export_stays_v2_and_v3_round_trips_descriptors) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.765s
+
+OK
+PASS q4-q-projection asm-llm logits: cosine=0.999922931, rmse=0.072663061, max_abs=0.22866678, top1_match=True
+PASS mixed-tied asm-llm logits: cosine=0.999886453, rmse=0.086901918, max_abs=0.26661515, top1_match=True
+PASS all-q4-tied asm-llm logits: cosine=1.000000119, rmse=1.1947868e-06, max_abs=3.8146973e-06, top1_match=True
+PASS untied asm-llm logits: cosine=0.999821126, rmse=0.11610533, max_abs=0.31112003, top1_match=True
+PASS all-q4-untied asm-llm logits: cosine=1.000000000, rmse=1.3795388e-06, max_abs=4.2915344e-06, top1_match=True
+ASM_BIN=build/asm-llm-safe python3 scripts/test_asmbin_export_metadata.py
+test_legacy_export_stays_v2_and_v3_round_trips_descriptors (__main__.ExportMetadataTests.test_legacy_export_stays_v2_and_v3_round_trips_descriptors) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.805s
+
+OK
+PASS q4-q-projection asm-llm-safe logits: cosine=0.999999881, rmse=2.5918996e-06, max_abs=9.5367432e-06, top1_match=True
+PASS mixed-tied asm-llm-safe logits: cosine=0.999999881, rmse=1.480205e-06, max_abs=5.7220459e-06, top1_match=True
+PASS all-q4-tied asm-llm-safe logits: cosine=1.000000000, rmse=1.7204186e-06, max_abs=7.6293945e-06, top1_match=True
+PASS untied asm-llm-safe logits: cosine=1.000000000, rmse=2.3264213e-06, max_abs=6.6757202e-06, top1_match=True
+PASS all-q4-untied asm-llm-safe logits: cosine=1.000000000, rmse=2.0084628e-06, max_abs=5.7220459e-06, top1_match=True
+python3 scripts/audit_isa.py --no-avx build/test_q4_0_dequant
+build/test_q4_0_dequant: no VEX/AVX instructions found
+python3 scripts/test_q4_0_dequant.py --bin build/test_q4_0_dequant
+PASS Q4_0 row dequant oracle: 5 sizes, max_abs_error=0
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_math
+build/test_safe_math: no VEX/AVX instructions found
+build/test_safe_math
+safe scalar math: exp/sincos/log/RoPE/YaRN and vector primitives passed
+build/test_safe_sampler_compare
+scalar attention dot/saxpy and argmax/sampling matched AVX2 across 128 trials
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q8
+build/test_safe_q8: no VEX/AVX instructions found
+build/test_safe_q8
+safe Q8: FP16 edge cases, v1/v2 dequant, full matvec and partial row ranges passed
+build/test_safe_tp_q8
+threadpool scalar Q8 matches oracle at 1 and 3 threads
+build/test_cpu_safe_gate
+python3 scripts/audit_isa.py --no-avx build/asm-llm-safe
+build/asm-llm-safe: no VEX/AVX instructions found
+build/test_cpu_safe_gate
+python3 scripts/test_safe_inference.py --bin build/asm-llm-safe
+SAFE_CPU synthetic Qwen3: cosine=1.000000000, max_abs=7.6293945e-06, top1=PASS, threads=4, one layer, Q8_0, FP16 scales, YaRN
