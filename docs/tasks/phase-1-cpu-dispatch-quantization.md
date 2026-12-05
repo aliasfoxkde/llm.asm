@@ -356,9 +356,12 @@
 - [x] **P1.106 — Validate Q8_0 tensors in the IQ3_XXS artifact variant against the standalone oracle.** All five actual type-8 tensors passed generic-reader / compiled-C bitwise parity across 12,533,760 bytes.
   **Evidence:** [P1.106 report](../history/2026-12-04-p1-106-q8-iq3xxs-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-inventory.json), [range output](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-progress.txt), [tests](../history/evidence/2026-12-04-p1-106-q8-iq3xxs-regression.txt), [verifier](../../scripts/verify_q8_0_iq3xxs_inventory.py).
   **Next atomic work:** P1.107 — validate all 21 IQ3_XXS-variant Q4_K tensors against the standalone source-formula oracle; retain hashes only.
-- [ ] **P1.107 — Validate Q4_K tensors in the IQ3_XXS artifact variant against the standalone oracle.** Stream all 21 type-12 payloads from the immutable artifact revision and compare Python/C block outputs bitwise; retain hashes and metadata only.
-  **Evidence:** P1.105 exact header inventory identifies 21 type-12 tensors without actual parity records.
-  **Acceptance:** all 21 tensors pass an independent source-formula oracle using exact HTTP 206 ranges and expected tensor sizes; no payload bytes retained.
+- [x] **P1.107 — Validate Q4_K tensors in the IQ3_XXS artifact variant against the standalone oracle.** All 21 actual type-12 tensors passed Python/C bitwise parity across 75,644,928 bytes.
+  **Evidence:** [P1.107 report](../history/2026-12-04-p1-107-q4-k-iq3xxs-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-107-q4-k-iq3xxs-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-107-q4-k-iq3xxs-inventory.json), [range output](../history/evidence/2026-12-04-p1-107-q4-k-iq3xxs-progress.txt), [tests](../history/evidence/2026-12-04-p1-107-q4-k-iq3xxs-regression.txt), [verifier](../../scripts/verify_q4_k_iq3xxs_inventory.py).
+  **Next atomic work:** P1.108 — validate the 29 IQ3_XXS-variant Q5_K tensors against the standalone source-formula oracle; retain hashes only.
+- [ ] **P1.108 — Validate Q5_K tensors in the IQ3_XXS artifact variant against the standalone oracle.** Stream all 29 type-13 payloads from the immutable artifact revision and compare Python/C block outputs bitwise; retain hashes and metadata only.
+  **Evidence:** P1.105 exact header inventory identifies 29 type-13 tensors without actual parity records.
+  **Acceptance:** all 29 tensors pass an independent source-formula oracle using exact HTTP 206 ranges and expected tensor sizes; no payload bytes retained.
 
 ## References
 
