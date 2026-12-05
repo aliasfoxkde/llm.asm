@@ -60,6 +60,7 @@ Q6K_RUNTIME_TEST := $(BUILD)/test_q6_k_runtime
 IQ4NL_RUNTIME_TEST := $(BUILD)/test_iq4_nl_runtime
 MOE_DISPATCH_TEST := $(BUILD)/test_inkling_moe_dispatch
 IQ4NL_DISPATCH_TEST := $(BUILD)/test_inkling_iq4_nl_dispatch
+IQ4NL_DISPATCH_LIB := $(BUILD)/libinkling_iq4_nl_dispatch.so
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
 SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
@@ -128,7 +129,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -223,6 +224,14 @@ $(IQ4NL_DISPATCH_TEST): 01-qwen3-inference/test_inkling_iq4_nl_dispatch.c shared
 test-iq4-nl-dispatch: $(IQ4NL_DISPATCH_TEST)
 	python3 scripts/audit_isa.py --no-avx $(IQ4NL_DISPATCH_TEST)
 	$(IQ4NL_DISPATCH_TEST)
+
+$(IQ4NL_DISPATCH_LIB): shared/inkling_iq4_nl_dispatch.c shared/inkling_iq4_nl_dispatch.h shared/inkling_moe_dispatch.c shared/inkling_moe_dispatch.h shared/inkling_iq4_nl_runtime.c shared/inkling_iq4_nl_runtime.h scripts/reference/iq4_nl_q8_0_oracle.c $(BUILD)/iq4_nl_matmul.o $(BUILD)/math_scalar.o
+	$(CC) -std=gnu11 -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -fPIC -shared -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c shared/inkling_iq4_nl_dispatch.c shared/inkling_moe_dispatch.c shared/inkling_iq4_nl_runtime.c scripts/reference/iq4_nl_q8_0_oracle.c $(BUILD)/iq4_nl_matmul.o $(BUILD)/math_scalar.o -lm -o $@
+
+test-iq4-nl-model-projection: $(IQ4NL_DISPATCH_LIB)
+	@test -n "$(IQ4NL_TRACE)" -a -n "$(IQ4NL_FINAL_TRACE)" -a -n "$(IQ4NL_MODEL)" || { echo 'set IQ4NL_TRACE, IQ4NL_FINAL_TRACE, and IQ4NL_MODEL' >&2; exit 2; }
+	python3 scripts/audit_isa.py --no-avx $(IQ4NL_DISPATCH_LIB)
+	python3 scripts/verify_inkling_iq4_nl_moe_multitoken_projection.py --trace "$(IQ4NL_TRACE)" --final-token-reference "$(IQ4NL_FINAL_TRACE)" --model "$(IQ4NL_MODEL)" --runtime $(IQ4NL_DISPATCH_LIB) --out $(BUILD)/iq4-nl-model-projection.json
 
 $(Q4_KERNEL_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/matmul.o
 	$(CC) -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-fma -mno-f16c $^ -o $@

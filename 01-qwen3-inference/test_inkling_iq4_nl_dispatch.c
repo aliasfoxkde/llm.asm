@@ -11,6 +11,25 @@ enum { EXPERTS = 3, SELECTIONS = 3, TOKENS = 2, INPUT_WIDTH = 64,
        OUTPUT_WIDTH = 5, BLOCKS = INPUT_WIDTH / 32, ROW_BYTES = BLOCKS * 18,
        EXPERT_BYTES = OUTPUT_WIDTH * ROW_BYTES, SLOT_COUNT = SELECTIONS * TOKENS };
 
+typedef struct {
+    const uint8_t *weights;
+    uint64_t max_read_bytes;
+    uint64_t read_count;
+} range_context;
+
+static int read_expert_rows(void *opaque, int32_t expert, uint64_t first,
+                            uint64_t count, void *destination, uint64_t capacity) {
+    range_context *ctx = opaque;
+    const uint64_t bytes = count * ROW_BYTES;
+    if (expert < 0 || expert >= EXPERTS || first + count > OUTPUT_WIDTH || capacity != bytes)
+        return 1;
+    const uint64_t offset = (uint64_t)expert * EXPERT_BYTES + first * ROW_BYTES;
+    memcpy(destination, ctx->weights + offset, (size_t)bytes);
+    if (bytes > ctx->max_read_bytes) ctx->max_read_bytes = bytes;
+    ctx->read_count++;
+    return 0;
+}
+
 static int verify(void) {
     const int32_t ids[SLOT_COUNT] = {2, 1, -1, 1, 2, 1};
     uint8_t weights[EXPERTS * EXPERT_BYTES];
@@ -32,9 +51,11 @@ static int verify(void) {
     memset(actual, 0xa5, sizeof(actual));
 
     uint64_t active = 0, inactive = 0;
-    if (inkling_iq4_nl_dispatch_project(ids, EXPERTS, SELECTIONS, TOKENS,
-            INPUT_WIDTH, OUTPUT_WIDTH, weights, sizeof(weights), activations,
-            actual, &active, &inactive) || active != 5 || inactive != 1) return 0;
+    range_context reader = {weights, 0, 0};
+    if (inkling_iq4_nl_dispatch_project_ranges(ids, EXPERTS, SELECTIONS, TOKENS,
+            INPUT_WIDTH, OUTPUT_WIDTH, sizeof(weights), 2, read_expert_rows, &reader,
+            activations, actual, &active, &inactive) || active != 5 || inactive != 1 ||
+            reader.max_read_bytes > 2 * ROW_BYTES || reader.read_count != 6) return 0;
 
     memset(expected, 0, sizeof(expected));
     for (unsigned slot = 0; slot < SLOT_COUNT; ++slot) {
@@ -47,6 +68,12 @@ static int verify(void) {
     }
     for (unsigned i = 0; i < SLOT_COUNT * OUTPUT_WIDTH; ++i)
         if (actual[i] != expected[i]) return 0;
+
+    float unbounded[SLOT_COUNT * OUTPUT_WIDTH];
+    if (inkling_iq4_nl_dispatch_project(ids, EXPERTS, SELECTIONS, TOKENS,
+            INPUT_WIDTH, OUTPUT_WIDTH, weights, sizeof(weights), activations,
+            unbounded, &active, &inactive) || active != 5 || inactive != 1) return 0;
+    if (memcmp(actual, unbounded, sizeof(actual)) != 0) return 0;
 
     int32_t bad_ids[SLOT_COUNT];
     memcpy(bad_ids, ids, sizeof(ids)); bad_ids[0] = -2;

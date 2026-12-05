@@ -40,10 +40,10 @@ iq4_nl_dot_q8_0_scalar_safe:
     xorps   xmm7, xmm7
 .block_loop:
     movzx   edi, word [r12]
-    call    fp16_to_f32_safe
+    call    fp16_to_f32_safe wrt ..plt
     movss   [rsp], xmm0
     movzx   edi, word [r13]
-    call    fp16_to_f32_safe
+    call    fp16_to_f32_safe wrt ..plt
     mulss   xmm0, [rsp]                 ; upstream d = d_q8 * d_iq4
     movss   [rsp + 4], xmm0
     mov     dword [rsp + 8], 0          ; packed byte index
