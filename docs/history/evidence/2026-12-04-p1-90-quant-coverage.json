@@ -345,9 +345,9 @@
           "format": "IQ4_NL",
           "inventory_tensors": 18,
           "decoder_reader_status": "standalone decoder + reader",
-          "actual_parity_tensors": 0,
-          "actual_parity_task": null,
-          "complete_actual_parity": false,
+          "actual_parity_tensors": 18,
+          "actual_parity_task": "P1.110",
+          "complete_actual_parity": true,
           "reader_actual_parity_tensors": 0,
           "reader_actual_parity_task": null,
           "complete_reader_actual_parity": false

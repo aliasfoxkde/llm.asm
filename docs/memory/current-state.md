@@ -160,6 +160,7 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.107 validates all 21 Q4_K tensors in the IQ3_XXS variant (75,644,928 bytes) with Python/C bitwise parity. The two variants now have actual Q4_K parity for all 43 tensors, with reader parity on the IQ3_S variant. Next is P1.108, Q5_K parity in IQ3_XXS.
 - P1.108 validates all 29 Q5_K tensors in the IQ3_XXS variant (406,010,880 bytes) with Python/C bitwise parity. Both variants now have actual Q5_K parity for all 58 tensors; generic-reader actual parity remains for the IQ3_S variant. Next is P1.109, Q6_K parity in IQ3_XXS.
 - P1.109 validates all 29 Q6_K tensors in the IQ3_XXS variant (106,444,800 bytes) with Python/C bitwise parity. Both variants now have actual Q6_K parity for all 78 tensors; reader parity remains complete for the IQ3_S variant. Next is P1.110, IQ4_NL parity in IQ3_XXS.
+- P1.110 validates all 18 IQ4_NL tensors in the IQ3_XXS variant (3,439,853,568 bytes) with Python/C bitwise parity. Both variants now have actual IQ4_NL parity for 39 tensors; the IQ3_S variant also has reader parity. Next is P1.111, the one IQ3_S tensor in the IQ3_XXS artifact.
 1. P0.1 — Confirm repository state; proceed through [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
 2. In parallel, complete DOC.6–DOC.7 by checking root instructions and skill discovery in the intended agent client.
 3. Do not begin quantization, Volta ports or hybrid scheduling before P0 inventory and baseline gates.
