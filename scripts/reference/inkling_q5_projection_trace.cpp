@@ -36,6 +36,7 @@ struct ProjectionCapture {
     std::vector<ProjectionRecord> records;
     std::vector<MatrixOpRecord> matrix_ops;
     bool all_q5 = false;
+    bool all_q4 = false;
     bool all_q6 = false;
     bool all_matmul_metadata = false;
 };
@@ -63,8 +64,9 @@ static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
     }
     if (node->op != GGML_OP_MUL_MAT || !node->src[0] || !node->src[1]) return false;
     const ggml_tensor *weight = node->src[0];
-    if (capture.all_q5 || capture.all_q6) {
-        const auto wanted = capture.all_q5 ? GGML_TYPE_Q5_K : GGML_TYPE_Q6_K;
+    if (capture.all_q5 || capture.all_q6 || capture.all_q4) {
+        const auto wanted = capture.all_q4 ? GGML_TYPE_Q4_K :
+                            capture.all_q6 ? GGML_TYPE_Q6_K : GGML_TYPE_Q5_K;
         if (weight->type != wanted) return false;
     } else if (capture.target != weight->name) {
         return false;
@@ -72,7 +74,8 @@ static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
     if (ask) return true;
 
     const ggml_tensor *input = node->src[1];
-    const auto wanted = capture.all_q6 ? GGML_TYPE_Q6_K : GGML_TYPE_Q5_K;
+    const auto wanted = capture.all_q4 ? GGML_TYPE_Q4_K :
+                        capture.all_q6 ? GGML_TYPE_Q6_K : GGML_TYPE_Q5_K;
     if (weight->type != wanted || input->type != GGML_TYPE_F32 ||
         node->type != GGML_TYPE_F32 || !ggml_is_contiguous(input) ||
         !ggml_is_contiguous(node) || input->ne[0] != weight->ne[0] ||
@@ -112,15 +115,16 @@ static void fail(const std::string &message) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 5) fail("usage: inkling_q5_projection_trace MODEL.gguf WEIGHT|--all-q5|--all-q6|--all-matmul PROMPT OUTPUT.tsv");
+    if (argc != 5) fail("usage: inkling_q5_projection_trace MODEL.gguf WEIGHT|--all-q4|--all-q5|--all-q6|--all-matmul PROMPT OUTPUT.tsv");
     const std::string model_path = argv[1];
     const std::string prompt = argv[3];
     const std::string output_path = argv[4];
     ProjectionCapture capture;
     capture.all_q5 = std::string(argv[2]) == "--all-q5";
+    capture.all_q4 = std::string(argv[2]) == "--all-q4";
     capture.all_q6 = std::string(argv[2]) == "--all-q6";
     capture.all_matmul_metadata = std::string(argv[2]) == "--all-matmul";
-    if (!capture.all_q5 && !capture.all_q6 && !capture.all_matmul_metadata) capture.target = argv[2];
+    if (!capture.all_q5 && !capture.all_q4 && !capture.all_q6 && !capture.all_matmul_metadata) capture.target = argv[2];
 
     llama_backend_init();
     auto model_params = llama_model_default_params();
@@ -180,8 +184,9 @@ int main(int argc, char **argv) {
         llama_backend_free();
         return 0;
     }
-    const bool all_quant = capture.all_q5 || capture.all_q6;
+    const bool all_quant = capture.all_q5 || capture.all_q4 || capture.all_q6;
     out << "format\t" << (capture.all_q5 ? "inkling-q5-projection-traces-v1" :
+                            capture.all_q4 ? "inkling-q4-projection-traces-v1" :
                             capture.all_q6 ? "inkling-q6-projection-traces-v1" : "inkling-q5-projection-trace-v1") << '\n'
         << "prompt\t" << prompt << '\n'
         << "prompt_token_count\t" << token_count << '\n'
