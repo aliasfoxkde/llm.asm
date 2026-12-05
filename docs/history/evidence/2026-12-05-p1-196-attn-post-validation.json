@@ -1,0 +1,35 @@
+{
+  "schema": "llm.asm.inkling-static-convolution-validation",
+  "schema_version": 1,
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensor": {
+    "name": "blk.5.attn_post_conv.weight",
+    "type": "F32",
+    "shape_gguf_order": [
+      4,
+      2304
+    ],
+    "byte_size": 36864,
+    "payload_sha256": "2d81d78fd755b5aacd0deb995ad315e54853aaf49c8be636cbc8283cb9f158b1"
+  },
+  "visit": {
+    "physical_layer": 5,
+    "pass_index": 0,
+    "state_slot": 5,
+    "channel_offset": 2048,
+    "planner_role": "attn_post",
+    "channel_end": 4352
+  },
+  "prompt": "What is 1 + 1?",
+  "prompt_token_count": 8,
+  "tokens_captured": 8,
+  "channels": 2304,
+  "history_len": 3,
+  "source_kernel_bytes_match": true,
+  "scalar_vs_upstream_convolution_residual_max_abs_error": 9.5367431640625e-07,
+  "tolerance": 1e-05,
+  "updated_history_matches_source_tail": true,
+  "state_outside_selected_slice_unchanged": true,
+  "checked_state_slots": 48,
+  "whole_model_inference_or_performance_claim": false
+}

@@ -18,7 +18,6 @@ from inkling_tensor_views import VerifiedTensorPayloads
 from verify_inkling_q5_k_full_projection import load_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = "blk.0.ffn_post_conv.weight"
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 INVENTORY = ROOT / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
 TRACE_FIELDS = {
@@ -59,7 +58,10 @@ def values(record: dict[str, str], key: str) -> list[float]:
 def validate_binding(record: dict[str, str], catalog=None):
     catalog = catalog or load_catalog()
     view = catalog.get(record["weight_name"])
-    if record["weight_name"] != TARGET or view.ggml_type_name != "F32" or view.shape != (4, 2304):
+    parts = view.name.split(".")
+    if (len(parts) != 4 or parts[0] != "blk" or not parts[1].isdecimal() or
+            not parts[2].endswith("_conv") or parts[3] != "weight" or
+            view.ggml_type_name != "F32" or view.rank != 2):
         raise ValueError("captured convolution descriptor differs from the pinned tensor catalog")
     if (int(record["weight_type"]) != view.ggml_type_id or
             tuple(map(int, record["weight_ne"].split(","))) != view.shape):
@@ -74,7 +76,7 @@ def validate_binding(record: dict[str, str], catalog=None):
     state_slice = next((item for item in build_conv_state_slices(metadata, catalog)
                         if item.tensor_name == view.name), None)
     if state_slice is None or int(record["channel_offset"]) != state_slice.channel_offset:
-        raise ValueError("captured recurrent channel offset differs from the FFN post-convolution layout")
+        raise ValueError("captured recurrent channel offset differs from the metadata-derived convolution slice")
     if view.name not in visit.tensor_names:
         raise ValueError("selected convolution tensor is not bound to the captured physical layer")
     layout = build_state_layout(metadata, visits)
@@ -133,6 +135,8 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
         row = ctypes.cast(ctypes.addressof(state.data.contents) + row_offset,
                           ctypes.POINTER(ctypes.c_float))
         offset = int(record["channel_offset"])
+        for index in range(layout.recurrent_elements_per_slot):
+            row[index] = 123.25
         for i, value in enumerate(history):
             row[offset * history_len + i] = value
         current_buf = (ctypes.c_float * len(current))(*current)
@@ -159,6 +163,11 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
                        for i in range(channels * history_len)]
         if actual_tail != expected_tail:
             raise ValueError("updated recurrent history differs from the captured sequence tail")
+        slice_begin = offset * history_len
+        slice_end = (offset + channels) * history_len
+        if any(row[index] != 123.25 for index in range(layout.recurrent_elements_per_slot)
+               if not slice_begin <= index < slice_end):
+            raise ValueError("convolution transition modified state outside its derived channel slice")
         result = {
             "schema": "llm.asm.inkling-static-convolution-validation",
             "schema_version": 1,
@@ -168,12 +177,14 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
                        "payload_sha256": hashlib.sha256(source_kernel).hexdigest()},
             "visit": {"physical_layer": visit.physical_layer, "pass_index": visit.pass_index,
                       "state_slot": visit.state_slot, "channel_offset": offset,
-                      "planner_role": state_slice.operation},
+                      "planner_role": state_slice.operation,
+                      "channel_end": state_slice.channel_end},
             "prompt": record["prompt"], "prompt_token_count": int(record["prompt_token_count"]),
             "tokens_captured": token_count, "channels": channels, "history_len": history_len,
             "source_kernel_bytes_match": True,
             "scalar_vs_upstream_convolution_residual_max_abs_error": maximum_error,
             "tolerance": tolerance, "updated_history_matches_source_tail": True,
+            "state_outside_selected_slice_unchanged": True,
             "checked_state_slots": layout.cache_slots,
             "whole_model_inference_or_performance_claim": False,
         }

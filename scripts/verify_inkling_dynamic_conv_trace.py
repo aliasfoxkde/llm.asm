@@ -168,9 +168,8 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
         row_offset = visit.state_slot * layout.recurrent_elements_per_slot * ctypes.sizeof(ctypes.c_float)
         row = ctypes.cast(ctypes.addressof(state.data.contents) + row_offset,
                           ctypes.POINTER(ctypes.c_float))
-        if variant == "V":
-            for index in range(1024 * history_len):
-                row[index] = 123.25
+        for index in range(layout.recurrent_elements_per_slot):
+            row[index] = 123.25
         for index, value in enumerate(history):
             row[int(record["channel_offset"]) * history_len + index] = value
         current_buf = (ctypes.c_float * len(current))(*current)
@@ -195,11 +194,13 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
         actual_tail = [row[offset * history_len + index] for index in range(channels * history_len)]
         if actual_tail != expected_tail:
             raise ValueError("updated recurrent state differs from the captured token tail")
-        k_slice_unchanged = True
-        if variant == "V":
-            k_slice_unchanged = all(row[index] == 123.25 for index in range(1024 * history_len))
-            if not k_slice_unchanged:
-                raise ValueError("V state update modified the adjacent K recurrent slice")
+        selected_start = offset * history_len
+        selected_end = selected_start + channels * history_len
+        outside_selected_slice_unchanged = all(
+            row[index] == 123.25 for index in range(layout.recurrent_elements_per_slot)
+            if not selected_start <= index < selected_end)
+        if not outside_selected_slice_unchanged:
+            raise ValueError("dynamic convolution modified recurrent state outside its planned slice")
         return {
             "schema": "llm.asm.inkling-dynamic-convolution-validation", "schema_version": 1,
             "model_sha256": catalog.source["sha256"], "static_tensor": static_view.name,
@@ -216,7 +217,7 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
             "captured_projection_input_elements": len(dynamic_input),
             "scalar_vs_pinned_source_equation_max_abs_error": maximum_error,
             "tolerance": tolerance, "updated_history_matches_source_tail": True,
-            "adjacent_k_state_slice_unchanged": k_slice_unchanged,
+            "outside_selected_slice_unchanged": outside_selected_slice_unchanged,
             "whole_model_inference_or_performance_claim": False,
         }
     finally:

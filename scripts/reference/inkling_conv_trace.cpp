@@ -18,6 +18,7 @@ struct Capture {
     std::vector<float> kernel;
     std::vector<float> convolution;
     int64_t channels = 0;
+    int64_t kernel_width = 0;
     int64_t history_len = 0;
     int64_t tokens = 0;
 };
@@ -48,6 +49,7 @@ static bool eval_callback(ggml_tensor *node, bool ask, void *user_data) {
     }
     capture.weight_name = weight->name;
     capture.channels = channels;
+    capture.kernel_width = width;
     capture.history_len = history_len;
     capture.tokens = tokens;
     capture.history.resize(static_cast<size_t>(channels * history_len));
@@ -88,9 +90,14 @@ static void fail(const std::string &message) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) fail("usage: inkling_conv_trace MODEL.gguf OUTPUT.tsv");
+    if (argc != 8) fail("usage: inkling_conv_trace MODEL.gguf TENSOR LAYER PASS SLOT OFFSET OUTPUT.tsv");
     const std::string prompt = "What is 1 + 1?";
     Capture capture;
+    capture.target = argv[2];
+    const int64_t physical_layer = std::strtoll(argv[3], nullptr, 10);
+    const int64_t pass_index = std::strtoll(argv[4], nullptr, 10);
+    const int64_t state_slot = std::strtoll(argv[5], nullptr, 10);
+    const int64_t channel_offset = std::strtoll(argv[6], nullptr, 10);
     llama_backend_init();
     auto model_params = llama_model_default_params();
     model_params.n_gpu_layers = 0;
@@ -118,15 +125,16 @@ int main(int argc, char **argv) {
     if (!capture.error.empty()) fail(capture.error);
     if (capture.weight_name != capture.target) fail("target static convolution was not captured");
 
-    std::ofstream out(argv[2], std::ios::out | std::ios::trunc);
+    std::ofstream out(argv[7], std::ios::out | std::ios::trunc);
     if (!out) fail("cannot open capture output");
     out << "format\tinkling-static-conv-trace-v1\n"
         << "prompt\t" << prompt << '\n'
         << "prompt_token_count\t" << token_count << '\n'
         << "weight_name\t" << capture.weight_name << '\n'
         << "weight_type\t" << static_cast<uint32_t>(GGML_TYPE_F32) << '\n'
-        << "weight_ne\t4," << capture.channels << '\n'
-        << "physical_layer\t0\npass_index\t0\nstate_slot\t0\nchannel_offset\t4352\n"
+        << "weight_ne\t" << capture.kernel_width << ',' << capture.channels << '\n'
+        << "physical_layer\t" << physical_layer << "\npass_index\t" << pass_index
+        << "\nstate_slot\t" << state_slot << "\nchannel_offset\t" << channel_offset << '\n'
         << "channels\t" << capture.channels << '\n'
         << "history_len\t" << capture.history_len << '\n'
         << "token_count\t" << capture.tokens << '\n';

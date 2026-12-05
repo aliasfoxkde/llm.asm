@@ -35,6 +35,12 @@ class InklingConvTraceVerifierTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "descriptor"):
             validate_binding(record)
 
+    def test_rejects_wrong_planner_offset(self) -> None:
+        record = self.valid_record()
+        record["channel_offset"] = "2048"
+        with self.assertRaisesRegex(ValueError, "channel offset"):
+            validate_binding(record)
+
     def test_rejects_duplicate_or_missing_trace_fields(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "trace.tsv"
