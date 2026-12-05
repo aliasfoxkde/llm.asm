@@ -27,3 +27,17 @@ This fork extends the original low-level x86-64 assembly project with a separate
 ## Documentation policy
 
 Keep measured capability separate from proposals. Update guides and roadmap with implementation. Record exact model revisions, hashes, hardware, commands and raw benchmark evidence. Never commit model weights, build outputs, tokens or secrets.
+
+
+## Consolidated platform program (2026-12-05)
+
+- [Repository state audit](audits/2026-12-05-repository-state-audit.md) — current capability boundary, lineage, benchmark provenance and gaps.
+- [Platform architecture roadmap](planning/2026-12-platform-architecture-roadmap.md) — model portfolio, architecture boundaries, Engram, mobile, multi-device and milestones.
+- [Atomic task register](planning/2026-12-atomic-task-register.md) — phased, actionable tasks with prerequisites and acceptance evidence.
+- [Agent handoff](planning/2026-12-agent-handoff.md) — copy/paste execution instructions for the coding agent.
+- [Engram artifact and benchmark contract](planning/2026-12-engram-artifact-and-benchmark-contract.md) — manifests, compatibility, memory accounting and experiment protocol.
+- [Model architecture research](research/2026-12-model-architecture-landscape.md) — Qwen4, Qwen3.8 Engram transfer, LFM2.5 and Inkling.
+- [Engram and VIVERE transfer research](research/2026-12-engram-vivere-transfer.md) — knowledge extraction, distillation, capacity and residency.
+- [External code references](research/2026-12-reference-projects.md) — projects, papers, inspection priorities and license checklist.
+- [ARM64/mobile research](research/2026-12-mobile-arm64.md) — ARM CPU, Android, Adreno and QNN roadmap.
+

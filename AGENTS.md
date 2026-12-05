@@ -114,3 +114,8 @@ Follow Phase 0 in [the Parallel Chat Architecture plan](docs/planning/2026-12-pa
 9. Add R37 OMP packaging only after the local/provider API and both model profiles are validated.
 
 Do not begin with a large framework rewrite. Establish a working, measurable path and extend it incrementally.
+
+
+## Consolidated model and platform program
+
+For new Qwen4/Engram, LFM2.5, VIVERE, ARM/mobile or multi-device work, read the consolidated roadmap and atomic task register linked from `docs/README.md`. The dedicated agent handoff defines the first audit/baseline sequence. Preserve R1–R37 and do not treat planned model support as implemented.

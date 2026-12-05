@@ -147,3 +147,14 @@ Newest first. One line per meaningful step: date, ID, what changed, commit.
   pp512 ~12,200 tok/s, KL 2.5e-4 (`0da4c90`).
 - 2026-11-29 — opt-in PDL build `make gpu-pdl`, ~+2% decode (`b829164`).
 - 2026-11-28 — int8 KV cache `make gpu-kv8` (`6491887`).
+
+
+---
+
+## Consolidated platform program (2026-12-05)
+
+The detailed multi-model, Engram, VIVERE, LFM2.5, ARM/mobile and multi-device roadmap is maintained in [the platform architecture roadmap](planning/2026-12-platform-architecture-roadmap.md). Atomic work is tracked in [the atomic task register](planning/2026-12-atomic-task-register.md). The [repository audit](audits/2026-12-05-repository-state-audit.md) records the actual capability boundary and benchmark provenance at the time of inspection.
+
+New task groups use P/Q/L/E/S/M/D prefixes to avoid colliding with existing R1–R37 IDs. All new tasks start as proposals/todo; update status only with acceptance evidence. Keep the existing R1–R37 plan and progress log intact.
+
+- 2026-12-05 — consolidated model/Engram/VIVERE/LFM/mobile/reference-project planning branch created from the existing Inkling/Parallel Chat planning branch; documentation-only, no runtime or benchmark claims added.
