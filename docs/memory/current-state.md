@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.180 update
+
+- P1.180 added baseline-safe IQ4_NL×Q8_0 expert row projection and Q8_0 packing. All 360 selected routes across 45 indexed graph nodes and 21 tensors validated; assembly/C matched exactly, upstream max error was `7.152557373046875e-7`, and streamed row chunks stayed at or below 663,552 bytes. This remains an oracle, not an Inkling scheduler/runtime. Next P1.181 specifies indexed route dispatch and output placement. See the [P1.180 report](../history/2026-12-05-p1-180-iq4-nl-q8-0-projection.md).
+
 ## 2026-12-05 P1.179 update
 
 - P1.179 captured all 45 IQ4_NL `MUL_MAT_ID` graph uses (21 rank-3 expert tensors) for the fixed prompt's last token: 360 active routes and 111 unique experts. Pinned CPU llama.cpp uses Q8_0 activations for IQ4_NL; a Q8_K draft was discarded. Next P1.180 implements Q8_0 packing and validates selected expert rows against upstream. No numeric parity is claimed yet. See the [P1.179 report](../history/2026-12-05-p1-179-iq4-nl-indexed-route-audit.md).

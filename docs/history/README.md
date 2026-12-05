@@ -405,3 +405,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.178 work record, 2026-12-05](2026-12-05-ai-work-p1-178.md)
 - [P1.179 IQ4_NL indexed-route and Q8_0 contract audit, 2026-12-05](2026-12-05-p1-179-iq4-nl-indexed-route-audit.md)
 - [AI-assisted P1.179 work record, 2026-12-05](2026-12-05-ai-work-p1-179.md)
+- [P1.180 IQ4_NL×Q8_0 selected expert projection, 2026-12-05](2026-12-05-p1-180-iq4-nl-q8-0-projection.md)
+- [AI-assisted P1.180 work record, 2026-12-05](2026-12-05-ai-work-p1-180.md)
