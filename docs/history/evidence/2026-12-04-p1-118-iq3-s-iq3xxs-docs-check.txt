@@ -3,6 +3,6 @@ Documentation checks passed.
 python3 scripts/test_check_docs.py
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.010s
+Ran 6 tests in 0.016s
 
 OK
