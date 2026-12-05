@@ -18,7 +18,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
 | GGUF IQ3_S tensor decoding | Experimental, reader-only | Standalone decoder and all four actual pinned tensors pass compiled-oracle parity; all four also pass generic-reader hash parity; no converter or runtime support |
-| GGUF IQ3_XXS tensor decoding | Experimental, reader-only | All eight actual tensors across both pinned variants pass bitwise Python/C parity; two IQ3_XXS-variant tensors also pass generic-reader hash parity; converter/runtime remain unvalidated |
+| GGUF IQ3_XXS tensor decoding | Experimental, reader-only | All eight actual tensors across both pinned variants pass bitwise Python/C parity and generic-reader hash parity; converter/runtime remain unvalidated |
 | GGUF IQ2_XXS tensor decoding | Experimental, reader-only | All six actual IQ2_XXS tensors pass bitwise Python/C and generic-reader hash parity; converter and runtime support remain absent |
 | GGUF IQ2_XS tensor decoding | Experimental, reader-only | All eight actual tensors across both pinned variants pass bitwise Python/C and generic-reader hash parity; converter/runtime remain unvalidated |
 | GGUF IQ1_S tensor decoding | Experimental, reader-only | All six actual tensors across both pinned variants pass bitwise Python/C and generic-reader hash parity; converter/runtime remain unvalidated |
