@@ -57,6 +57,7 @@ Q4K_RUNTIME_TEST := $(BUILD)/test_q4_k_runtime
 Q5K_KERNEL_TEST := $(BUILD)/test_q5_k_q8_k
 Q6K_KERNEL_TEST := $(BUILD)/test_q6_k_q8_k
 Q6K_RUNTIME_TEST := $(BUILD)/test_q6_k_runtime
+IQ4NL_RUNTIME_TEST := $(BUILD)/test_iq4_nl_runtime
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
 SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
@@ -125,7 +126,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -266,6 +267,19 @@ $(Q6K_RUNTIME_TEST): 01-qwen3-inference/test_q6_k_runtime.c shared/inkling_q6_k_
 test-q6-runtime: $(Q6K_RUNTIME_TEST)
 	python3 scripts/audit_isa.py --no-avx $(Q6K_RUNTIME_TEST)
 	$(Q6K_RUNTIME_TEST) --invalid
+
+$(BUILD)/iq4_nl_matmul.o: shared/iq4_nl_matmul.asm | $(BUILD)
+	$(NASM) -f elf64 -Ishared/ $< -o $@
+
+$(IQ4NL_RUNTIME_TEST): 01-qwen3-inference/test_iq4_nl_runtime.c shared/inkling_iq4_nl_runtime.c shared/inkling_iq4_nl_runtime.h $(BUILD)/iq4_nl_matmul.o $(BUILD)/math_scalar.o scripts/reference/iq4_nl_q8_0_oracle.c
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -lm -o $@
+
+test-iq4-nl-runtime: $(IQ4NL_RUNTIME_TEST)
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/iq4_nl_matmul.o
+	python3 scripts/audit_isa.py --no-avx $(IQ4NL_RUNTIME_TEST)
+	$(IQ4NL_RUNTIME_TEST) --invalid
+	python3 scripts/test_iq4_nl_q8_0_quantizer.py
+	python3 scripts/test_iq4_nl_q8_0_assembly.py --bin $(IQ4NL_RUNTIME_TEST)
 
 $(SAFE_Q4_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/math_scalar.o
 	$(CC) -DSAFE_Q4 -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -o $@
