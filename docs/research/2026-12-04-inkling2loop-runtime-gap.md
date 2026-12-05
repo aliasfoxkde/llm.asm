@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.57 — run all 49 actual Q6_K tensors through the generic reader in bounded per-tensor memory and compare decoded hashes to the compiled-oracle evidence.** Keep converter architecture gates, runtime support and model inference disabled.
+**P1.58 — run the focused GGUF conversion/reader regression set and confirm Q6_K reader support leaves existing Qwen3 conversion and supported GGUF behavior unchanged.** Keep converter architecture gates, runtime support and model inference disabled.

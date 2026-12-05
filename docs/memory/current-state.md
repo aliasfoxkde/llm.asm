@@ -91,3 +91,4 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.54 completes actual Q6_K parity for all 49 tensors (207,083,520 bytes); only per-tensor hashes/metadata are retained. Reader integration followed in P1.55; Inkling runtime support remains off.
 - P1.55 integrates Q6_K type 14 in the generic GGUF reader and marks it experimental/reader-only. Actual generic-reader parity was verified for one pinned tensor in P1.56; converter architecture and full runtime support remain gated.
 - P1.56 verifies generic-reader output on actual `blk.1.attn_k.weight`; its decoded hash matches the P1.53 compiled-oracle hash. All-tensor generic-reader parity is P1.57; no model inference or benchmark is implied.
+- P1.57 verifies generic-reader output for all 49 actual Q6_K tensors (207,083,520 bytes) against payload and decoded hashes from oracle evidence. Q6_K remains reader-only experimental; conversion/runtime support is not implied.

@@ -207,6 +207,9 @@
 - [x] **P1.56 — Verify generic-reader parity on one actual pinned Q6_K tensor.** `blk.1.attn_k.weight` passed through `GGUF.read_f32`; payload and decoded F32 hashes match the P1.53 actual-payload and compiled-oracle evidence.
   **Evidence:** [P1.56 report](../history/2026-12-04-p1-56-q6-k-reader-actual-tensor.md), [hash result](../history/evidence/2026-12-04-p1-56-q6-k-reader-actual-tensor.json), [verifier/tests](../../scripts/verify_q6_k_reader_actual_tensor.py).
   **Next atomic work:** P1.57 — run all 49 actual Q6_K tensors through the generic reader in bounded per-tensor memory and compare decoded hashes to the compiled-oracle evidence.
+- [x] **P1.57 — Validate all actual Q6_K tensors through the generic reader.** All 49 payloads (207,083,520 bytes) were streamed sequentially, and each payload plus reader-decoded F32 hash matched the pinned compiled-oracle evidence.
+  **Evidence:** [P1.57 report](../history/2026-12-04-p1-57-q6-k-reader-all-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-57-q6-k-reader-all-tensors.json), [verifier/tests](../../scripts/verify_q6_k_reader_actual_inventory.py).
+  **Next atomic work:** P1.58 — run the focused GGUF conversion/reader regression set and confirm Q6_K reader support leaves existing Qwen3 conversion and supported GGUF behavior unchanged.
 
 ## References
 
