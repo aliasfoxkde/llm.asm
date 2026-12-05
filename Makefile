@@ -63,6 +63,7 @@ IQ4NL_DISPATCH_TEST := $(BUILD)/test_inkling_iq4_nl_dispatch
 IQ4NL_DISPATCH_LIB := $(BUILD)/libinkling_iq4_nl_dispatch.so
 INKLING_STATE_TEST := $(BUILD)/test_inkling_state
 INKLING_CONV_TEST := $(BUILD)/test_inkling_conv
+INKLING_CONV_LIB := $(BUILD)/libinkling_conv.so
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
 SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
@@ -229,6 +230,9 @@ test-inkling-state: $(INKLING_STATE_TEST)
 
 $(INKLING_CONV_TEST): 01-qwen3-inference/test_inkling_conv.c shared/inkling_conv.c shared/inkling_conv.h shared/inkling_state.c shared/inkling_state.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/inkling_conv.c shared/inkling_state.c -lm -o $@
+
+$(INKLING_CONV_LIB): shared/inkling_conv.c shared/inkling_conv.h shared/inkling_state.c shared/inkling_state.h | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fPIC -shared -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c shared/inkling_conv.c shared/inkling_state.c -lm -o $@
 
 test-inkling-conv: $(INKLING_CONV_TEST)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_CONV_TEST)

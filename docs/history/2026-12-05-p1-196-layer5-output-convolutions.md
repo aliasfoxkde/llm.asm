@@ -10,4 +10,4 @@
 - **Validation:** static verifier 4 tests; dynamic verifier 5 tests; state-layout suite 5 tests; scalar convolution/state C tests and no-AVX audits pass. Upstream model callbacks ran CPU-only with one thread and zero GPU layers. No benchmark, generation or whole-model inference claim.
 - **Evidence:** [attention trace](evidence/2026-12-05-p1-196-attn-post-trace.tsv.gz), [attention validation](evidence/2026-12-05-p1-196-attn-post-validation.json), [FFN trace](evidence/2026-12-05-p1-196-ffn-post-trace.tsv.gz), [FFN validation](evidence/2026-12-05-p1-196-ffn-post-validation.json), [capture logs](evidence/2026-12-05-p1-196-attn-post-capture.txt), and [test logs](evidence/2026-12-05-p1-196-static-verifier-tests.txt).
 - **Boundary:** one model-backed layer/visit; complete Inkling graph execution, adapters, generation, quality and performance remain unsupported.
-- **Next:** P1.197, a planner-bound C convolution dispatch descriptor that prevents role/offset mismatch at the call boundary.
+- **Next:** P1.197, a planner-bound C convolution dispatch descriptor that prevents role/offset mismatch at the call boundary (complete).

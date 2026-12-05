@@ -18,8 +18,15 @@ int main(void) {
     const float divisor = sqrtf(7.0f);
     float output[4] = {0};
     float *row;
+    const inkling_conv_role roles[4] = {
+        INKLING_CONV_ATTN_K, INKLING_CONV_ATTN_V,
+        INKLING_CONV_ATTN_POST, INKLING_CONV_FFN_POST
+    };
+    const size_t expected_offsets[4] = {0, 2, 4, 6};
+    inkling_conv_slice slices[4];
+    size_t role_index;
     int failed = 0;
-    if (inkling_r_state_init(&state, 2, 8, 1) != 0) return 1;
+    if (inkling_r_state_init(&state, 2, 16, 1) != 0) return 1;
     row = inkling_r_state_row(&state, 0, 0);
     row[0] = 99.0f; row[1] = 98.0f;
     row[2] = 1.0f; row[3] = 2.0f;
@@ -47,8 +54,40 @@ int main(void) {
                            current, kernel, dynamic, output) == 0) failed = 1;
     if (inkling_conv_apply(&state, 0, 0, 0, 2, 2, 2, 1,
                            current, kernel, dynamic, output) != 0) failed = 1;
+    for (role_index = 0; role_index < 4; ++role_index) {
+        const float *taps;
+        if (inkling_conv_slice_init(&slices[role_index], roles[role_index],
+                                    2, 2, 2) != 0 ||
+            slices[role_index].channel_offset != expected_offsets[role_index] ||
+            slices[role_index].channel_count != 2) failed = 1;
+        taps = role_index < 2 ? dynamic : NULL;
+        if (inkling_conv_apply_slice(&state, 0, 0, &slices[role_index], 2,
+                role_index < 2 ? 2 : 1, current, kernel, taps, output) != 0) failed = 1;
+    }
+    {
+        inkling_conv_slice forged = slices[2];
+        const size_t model_offsets[4] = {0, 1024, 2048, 4352};
+        const size_t model_counts[4] = {1024, 1024, 2304, 2304};
+        forged.channel_offset = 0;
+        if (inkling_conv_apply_slice(&state, 0, 0, &forged, 2, 1,
+                current, kernel, NULL, output) == 0) failed = 1;
+        if (inkling_conv_apply_slice(&state, 0, 0, &slices[2], 2, 1,
+                current, kernel, dynamic, output) == 0) failed = 1;
+        if (inkling_conv_apply_slice(&state, 0, 0, &slices[0], 2, 0,
+                current, kernel, dynamic, output) == 0) failed = 1;
+        if (inkling_conv_slice_init(&forged, (inkling_conv_role)99,
+                2, 2, 2) == 0) failed = 1;
+        if (inkling_conv_slice_init(&forged, INKLING_CONV_FFN_POST,
+                (size_t)-1, 2, 2) == 0) failed = 1;
+        for (role_index = 0; role_index < 4; ++role_index) {
+            if (inkling_conv_slice_init(&forged, roles[role_index],
+                    1024, 2304, 3) != 0 ||
+                forged.channel_offset != model_offsets[role_index] ||
+                forged.channel_count != model_counts[role_index]) failed = 1;
+        }
+    }
     inkling_r_state_destroy(&state);
     if (failed) return 1;
-    puts("P1.191 Inkling scalar convolution/state tests passed");
+    puts("P1.191/P1.197 Inkling scalar convolution/role-bound slice tests passed");
     return 0;
 }

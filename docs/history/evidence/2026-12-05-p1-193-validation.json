@@ -26,5 +26,6 @@
   "tolerance": 2e-05,
   "updated_history_matches_source_tail": true,
   "outside_selected_slice_unchanged": true,
+  "role_bound_c_dispatch": true,
   "whole_model_inference_or_performance_claim": false
 }

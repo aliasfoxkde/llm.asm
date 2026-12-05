@@ -9,6 +9,71 @@ static int multiply_size(size_t left, size_t right, size_t *result) {
     return 1;
 }
 
+static int add_size(size_t left, size_t right, size_t *result) {
+    if (right > SIZE_MAX - left) return 0;
+    *result = left + right;
+    return 1;
+}
+
+int inkling_conv_slice_init(inkling_conv_slice *slice, inkling_conv_role role,
+                            size_t kv_channels, size_t embedding_channels,
+                            size_t history_len) {
+    size_t offset, count;
+    if (!slice || !kv_channels || !embedding_channels || !history_len) return 1;
+    switch (role) {
+        case INKLING_CONV_ATTN_K:
+            offset = 0;
+            count = kv_channels;
+            break;
+        case INKLING_CONV_ATTN_V:
+            offset = kv_channels;
+            count = kv_channels;
+            break;
+        case INKLING_CONV_ATTN_POST:
+            if (!multiply_size(kv_channels, 2, &offset)) return 2;
+            count = embedding_channels;
+            break;
+        case INKLING_CONV_FFN_POST:
+            if (!multiply_size(kv_channels, 2, &offset) ||
+                !add_size(offset, embedding_channels, &offset)) return 2;
+            count = embedding_channels;
+            break;
+        default:
+            return 1;
+    }
+    if (count > SIZE_MAX / history_len || offset > SIZE_MAX - count) return 2;
+    slice->role = role;
+    slice->kv_channels = kv_channels;
+    slice->embedding_channels = embedding_channels;
+    slice->channel_offset = offset;
+    slice->channel_count = count;
+    slice->history_len = history_len;
+    return 0;
+}
+
+static int slice_is_valid(const inkling_conv_slice *slice) {
+    inkling_conv_slice expected = {0};
+    if (!slice || inkling_conv_slice_init(&expected, slice->role,
+            slice->kv_channels, slice->embedding_channels, slice->history_len)) return 0;
+    return expected.channel_offset == slice->channel_offset &&
+           expected.channel_count == slice->channel_count;
+}
+
+int inkling_conv_apply_slice(inkling_r_state *state, size_t slot, size_t row,
+                             const inkling_conv_slice *slice, size_t token_count,
+                             size_t heads, const float *current,
+                             const float *static_kernel, const float *dynamic_taps,
+                             float *output) {
+    if (!slice_is_valid(slice) || (dynamic_taps && !heads) ||
+        (dynamic_taps && slice->role != INKLING_CONV_ATTN_K &&
+                         slice->role != INKLING_CONV_ATTN_V) ||
+        (!dynamic_taps && heads != 1) ||
+        (dynamic_taps && slice->channel_count % heads)) return 1;
+    return inkling_conv_apply(state, slot, row, slice->channel_offset,
+        slice->channel_count, slice->history_len, token_count, heads,
+        current, static_kernel, dynamic_taps, output);
+}
+
 int inkling_conv_apply(inkling_r_state *state, size_t slot, size_t row,
                        size_t channel_offset, size_t channels,
                        size_t history_len, size_t token_count,

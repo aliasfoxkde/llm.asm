@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.197 role-bound C convolution dispatch, 2026-12-05](2026-12-05-p1-197-role-bound-convolution-dispatch.md)
+- [AI-assisted P1.197 work record, 2026-12-05](2026-12-05-ai-work-p1-197.md)
+
 - [P1.196 layer-5 output convolutions, 2026-12-05](2026-12-05-p1-196-layer5-output-convolutions.md)
 - [AI-assisted P1.196 work record, 2026-12-05](2026-12-05-ai-work-p1-196.md)
 
