@@ -200,3 +200,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.87 actual IQ4_XS tensor parity, 2026-12-04](2026-12-04-p1-87-iq4-xs-actual-tensors.md)
 - [AI-assisted P1.87 work record, 2026-12-04](2026-12-04-ai-work-p1-87.md)
+
+- [P1.88 IQ4_XS generic reader integration, 2026-12-04](2026-12-04-p1-88-iq4-xs-reader-integration.md)
+- [AI-assisted P1.88 work record, 2026-12-04](2026-12-04-ai-work-p1-88.md)

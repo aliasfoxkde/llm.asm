@@ -297,6 +297,9 @@
 - [x] **P1.87 — Validate all actual IQ4_XS tensors with the standalone decoder.** The exact GGUF header identifies 37 type-23 tensors. Sequential immutable ranges passed Python/C bitwise parity across 116,563,968 bytes / 857,088 blocks in 16,384-block chunks; only hashes/metadata were retained.
   **Evidence:** [P1.87 report](../history/2026-12-04-p1-87-iq4-xs-actual-tensors.md), [header inventory](../history/evidence/2026-12-04-p1-87-iq4-xs-inventory.json), [per-tensor hashes](../history/evidence/2026-12-04-p1-87-iq4-xs-actual-tensors.json), [88-test output](../history/evidence/2026-12-04-p1-87-iq4-xs-regression.txt), [verifier/tests](../../scripts/verify_actual_iq4_xs_inventory.py).
   **Next atomic work:** P1.88 — integrate IQ4_XS type 23 in `GGUF.read_f32` with synthetic shape/alignment/truncation tests; preserve converter architecture gates.
+- [x] **P1.88 — Integrate IQ4_XS into the generic GGUF tensor reader.** Type-23 dispatch uses the standalone decoder and checks block shape, byte length, short reads, and alignment padding; the converter architecture gate is unchanged.
+  **Evidence:** [P1.88 report](../history/2026-12-04-p1-88-iq4-xs-reader-integration.md), [94-test output](../history/evidence/2026-12-04-p1-88-iq4-xs-reader-tests.txt), [reader tests](../../scripts/test_gguf_iq4_xs_reader.py).
+  **Next atomic work:** P1.89 — stream all 37 actual IQ4_XS tensors through `GGUF.read_f32` and compare input/output hashes with P1.87.
 
 ## References
 

@@ -127,3 +127,5 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.86 adds standalone IQ4_XS type-23 decoding from the pinned 136-byte block layout using the IQ4_NL codebook; five synthetic Python/C tests pass bitwise. Actual tensors and reader integration remain next. See [P1.86 report](../history/2026-12-04-p1-86-iq4-xs-decoder.md).
 
 - P1.87 validates all 37 actual IQ4_XS tensors (116,563,968 bytes) against the standalone Python/C oracle with bitwise parity; generic-reader integration is next. See [P1.87 report](../history/2026-12-04-p1-87-iq4-xs-actual-tensors.md).
+
+- P1.88 adds IQ4_XS type-23 generic-reader dispatch with synthetic shape/alignment/truncation checks; 89 GGUF plus 5 runtime schema tests pass. Actual reader parity follows in P1.89.

@@ -32,6 +32,7 @@ from gguf_iq2_xxs import BLOCK_BYTES as IQ2_XXS_BLOCK_BYTES, decode_iq2_xxs  # n
 from gguf_iq2_xs import BLOCK_BYTES as IQ2_XS_BLOCK_BYTES, decode_iq2_xs  # noqa: E402
 from gguf_iq1_s import BLOCK_BYTES as IQ1_S_BLOCK_BYTES, decode_iq1_s  # noqa: E402
 from gguf_iq2_s import BLOCK_BYTES as IQ2_S_BLOCK_BYTES, decode_iq2_s  # noqa: E402
+from gguf_iq4_xs import BLOCK_BYTES as IQ4_XS_BLOCK_BYTES, decode_iq4_xs  # noqa: E402
 
 GGML_F32, GGML_F16, GGML_BF16 = 0, 1, 30
 GGML_Q8_0 = 8
@@ -45,6 +46,7 @@ GGML_IQ2_XXS = 16
 GGML_IQ2_XS = 17
 GGML_IQ1_S = 19
 GGML_IQ2_S = 22
+GGML_IQ4_XS = 23
 GGML_Q2_0, GGML_PQ2_0 = 42, 142  # Q2_0: group 64 upstream (128 in legacy files); PQ2_0: group 128
 
 # GGUF metadata value types
@@ -199,6 +201,16 @@ class GGUF:
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ2_S payload")
             return decode_iq2_s(raw_bytes, shape)
+        if ttype == GGML_IQ4_XS:
+            if n % 256:
+                raise ValueError(f"{name}: IQ4_XS element count must be divisible by 256")
+            expected = (n // 256) * IQ4_XS_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ4_XS byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ4_XS payload")
+            return decode_iq4_xs(raw_bytes, shape)
         if ttype == GGML_Q6_K:
             if n % 256:
                 raise ValueError(f"{name}: Q6_K element count must be divisible by 256")
