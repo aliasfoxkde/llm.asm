@@ -74,6 +74,73 @@ int inkling_conv_apply_slice(inkling_r_state *state, size_t slot, size_t row,
         current, static_kernel, dynamic_taps, output);
 }
 
+int inkling_conv_visit_init(inkling_conv_visit *visit, size_t physical_layers,
+                            size_t loop_start, size_t loop_end, size_t passes,
+                            size_t physical_layer, size_t pass_index,
+                            size_t state_slot, int full_attention,
+                            inkling_conv_role role, size_t kv_channels,
+                            size_t embedding_channels, size_t history_len) {
+    size_t core_width, expected_slot, extra_slots, slot_count;
+    if (!visit || !physical_layers || !passes || loop_start > loop_end ||
+        loop_end > physical_layers || physical_layer >= physical_layers ||
+        (full_attention != 0 && full_attention != 1)) return 1;
+    core_width = loop_end - loop_start;
+    if (physical_layer < loop_start || physical_layer >= loop_end) {
+        if (pass_index != 0) return 1;
+        expected_slot = physical_layer;
+    } else {
+        if (pass_index >= passes) return 1;
+        if (pass_index == 0) {
+            expected_slot = physical_layer;
+        } else {
+            if (!multiply_size(pass_index - 1, core_width, &extra_slots) ||
+                !add_size(physical_layers, extra_slots, &expected_slot) ||
+                !add_size(expected_slot, physical_layer - loop_start, &expected_slot)) return 2;
+        }
+    }
+    if (!multiply_size(passes - 1, core_width, &extra_slots) ||
+        !add_size(physical_layers, extra_slots, &slot_count)) return 2;
+    if (expected_slot != state_slot || state_slot >= slot_count) return 1;
+    visit->physical_layers = physical_layers;
+    visit->loop_start = loop_start;
+    visit->loop_end = loop_end;
+    visit->passes = passes;
+    visit->physical_layer = physical_layer;
+    visit->pass_index = pass_index;
+    visit->state_slot = state_slot;
+    visit->full_attention = full_attention;
+    if (inkling_conv_slice_init(&visit->slice, role, kv_channels,
+            embedding_channels, history_len) != 0) return 1;
+    return 0;
+}
+
+static int visit_is_valid(const inkling_conv_visit *visit) {
+    inkling_conv_visit expected = {0};
+    if (!visit || inkling_conv_visit_init(&expected, visit->physical_layers,
+            visit->loop_start, visit->loop_end, visit->passes,
+            visit->physical_layer, visit->pass_index, visit->state_slot,
+            visit->full_attention, visit->slice.role, visit->slice.kv_channels,
+            visit->slice.embedding_channels, visit->slice.history_len)) return 0;
+    return expected.slice.channel_offset == visit->slice.channel_offset &&
+           expected.slice.channel_count == visit->slice.channel_count;
+}
+
+int inkling_conv_apply_visit(inkling_r_state *state,
+                             const inkling_conv_visit *visit, size_t row,
+                             size_t token_count, size_t heads,
+                             const float *current, const float *static_kernel,
+                             const float *dynamic_taps, float *output) {
+    int dynamic_expected;
+    if (!visit_is_valid(visit)) return 1;
+    dynamic_expected = visit->full_attention &&
+        (visit->slice.role == INKLING_CONV_ATTN_K ||
+         visit->slice.role == INKLING_CONV_ATTN_V);
+    if (dynamic_expected != (dynamic_taps != NULL)) return 1;
+    return inkling_conv_apply_slice(state, visit->state_slot, row,
+        &visit->slice, token_count, heads, current, static_kernel,
+        dynamic_taps, output);
+}
+
 int inkling_conv_apply(inkling_r_state *state, size_t slot, size_t row,
                        size_t channel_offset, size_t channels,
                        size_t history_len, size_t token_count,

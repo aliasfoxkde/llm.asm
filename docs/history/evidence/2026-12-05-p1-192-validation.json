@@ -31,6 +31,7 @@
   "updated_history_matches_source_tail": true,
   "state_outside_selected_slice_unchanged": true,
   "role_bound_c_dispatch": true,
+  "graph_visit_bound_c_dispatch": true,
   "checked_state_slots": 48,
   "whole_model_inference_or_performance_claim": false
 }

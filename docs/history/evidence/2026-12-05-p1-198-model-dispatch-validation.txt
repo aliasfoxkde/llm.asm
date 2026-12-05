@@ -1,0 +1,5 @@
+2026-12-05-p1-192-validation.json blk.0.ffn_post_conv.weight layer 0 pass 0 slot 0 offset 4352
+2026-12-05-p1-193-validation.json blk.5.attn_k_conv.weight layer 5 pass 0 slot 5 offset 0
+2026-12-05-p1-194-validation.json blk.5.attn_v_conv.weight layer 5 pass 0 slot 5 offset 1024
+2026-12-05-p1-196-attn-post-validation.json blk.5.attn_post_conv.weight layer 5 pass 0 slot 5 offset 2048
+2026-12-05-p1-196-ffn-post-validation.json blk.5.ffn_post_conv.weight layer 5 pass 0 slot 5 offset 4352

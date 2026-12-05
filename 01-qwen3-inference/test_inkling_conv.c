@@ -24,6 +24,7 @@ int main(void) {
     };
     const size_t expected_offsets[4] = {0, 2, 4, 6};
     inkling_conv_slice slices[4];
+    inkling_conv_visit visit;
     size_t role_index;
     int failed = 0;
     if (inkling_r_state_init(&state, 2, 16, 1) != 0) return 1;
@@ -86,8 +87,37 @@ int main(void) {
                 forged.channel_count != model_counts[role_index]) failed = 1;
         }
     }
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 6, 0, 6, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) != 0 || visit.state_slot != 6) failed = 1;
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 6, 1, 24, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) != 0 || visit.state_slot != 24) failed = 1;
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 6, 2, 36, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) != 0 || visit.state_slot != 36) failed = 1;
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 5, 0, 5, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) != 0 || visit.state_slot != 5) failed = 1;
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 18, 0, 18, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) != 0 || visit.state_slot != 18) failed = 1;
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 5, 1, 5, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) == 0) failed = 1;
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 18, 1, 18, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) == 0) failed = 1;
+    if (inkling_conv_visit_init(&visit, 24, 6, 18, 3, 6, 1, 6, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) == 0) failed = 1;
+    if (inkling_conv_visit_init(&visit, 2, 0, 2, 1, 1, 0, 1, 0,
+            INKLING_CONV_ATTN_K, 2, 2, 2) != 0 ||
+        inkling_conv_apply_visit(&state, &visit, 0, 2, 1,
+            current, kernel, NULL, output) != 0) failed = 1;
+    visit.state_slot = 0;
+    if (inkling_conv_apply_visit(&state, &visit, 0, 2, 1,
+            current, kernel, NULL, output) == 0) failed = 1;
+    if (inkling_conv_visit_init(&visit, 2, 0, 2, 1, 1, 0, 1, 1,
+            INKLING_CONV_ATTN_K, 2, 2, 2) != 0 ||
+        inkling_conv_apply_visit(&state, &visit, 0, 2, 2,
+            current, kernel, dynamic, output) != 0) failed = 1;
+    if (inkling_conv_apply_visit(&state, &visit, 0, 2, 1,
+            current, kernel, NULL, output) == 0) failed = 1;
     inkling_r_state_destroy(&state);
     if (failed) return 1;
-    puts("P1.191/P1.197 Inkling scalar convolution/role-bound slice tests passed");
+    puts("P1.191/P1.197/P1.198 Inkling convolution slice/visit tests passed");
     return 0;
 }

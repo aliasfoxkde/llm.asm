@@ -41,6 +41,14 @@ class ConvSlice(ctypes.Structure):
                 ("channel_count", ctypes.c_size_t), ("history_len", ctypes.c_size_t)]
 
 
+class ConvVisit(ctypes.Structure):
+    _fields_ = [("physical_layers", ctypes.c_size_t), ("loop_start", ctypes.c_size_t),
+                ("loop_end", ctypes.c_size_t), ("passes", ctypes.c_size_t),
+                ("physical_layer", ctypes.c_size_t), ("pass_index", ctypes.c_size_t),
+                ("state_slot", ctypes.c_size_t), ("full_attention", ctypes.c_int),
+                ("slice", ConvSlice)]
+
+
 def parse_trace(path: Path) -> dict[str, str]:
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt") as stream:
@@ -162,27 +170,32 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
                                          ctypes.c_size_t, ctypes.c_size_t]
     lib.inkling_r_state_init.restype = ctypes.c_int
     lib.inkling_r_state_destroy.argtypes = [ctypes.POINTER(RState)]
-    lib.inkling_conv_slice_init.argtypes = [ctypes.POINTER(ConvSlice), ctypes.c_int] + [ctypes.c_size_t] * 3
-    lib.inkling_conv_slice_init.restype = ctypes.c_int
-    lib.inkling_conv_apply_slice.argtypes = [ctypes.POINTER(RState), ctypes.c_size_t,
-        ctypes.c_size_t, ctypes.POINTER(ConvSlice), ctypes.c_size_t, ctypes.c_size_t,
+    lib.inkling_conv_visit_init.argtypes = [ctypes.POINTER(ConvVisit)] + [ctypes.c_size_t] * 7 + [
+        ctypes.c_int, ctypes.c_int, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t]
+    lib.inkling_conv_visit_init.restype = ctypes.c_int
+    lib.inkling_conv_apply_visit.argtypes = [ctypes.POINTER(RState), ctypes.POINTER(ConvVisit),
+        ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t,
         ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float),
         ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float)]
-    lib.inkling_conv_apply_slice.restype = ctypes.c_int
+    lib.inkling_conv_apply_visit.restype = ctypes.c_int
     metadata = json.loads(INVENTORY.read_text())["metadata"]
     kv_heads = metadata["inkling2_loop.attention.head_count_kv"]
     key_lengths = metadata["inkling2_loop.attention.key_length"]
     kv_channels = (kv_heads[visit.physical_layer] if isinstance(kv_heads, list) else kv_heads) * (
         key_lengths[visit.physical_layer] if isinstance(key_lengths, list) else key_lengths)
-    slice_descriptor = ConvSlice()
+    config = InklingLoopConfig.from_gguf_metadata(metadata)
+    visit_descriptor = ConvVisit()
     role = 1 if variant == "K" else 2
-    if lib.inkling_conv_slice_init(ctypes.byref(slice_descriptor), role, kv_channels,
-            metadata["inkling2_loop.embedding_length"], history_len) != 0:
-        raise ValueError("C dynamic convolution slice descriptor rejected model dimensions")
-    if (slice_descriptor.channel_offset != state_slice.channel_offset or
-            slice_descriptor.channel_count != state_slice.channel_count or
-            slice_descriptor.history_len != history_len):
-        raise ValueError("C dynamic role-bound slice differs from the metadata planner")
+    if lib.inkling_conv_visit_init(ctypes.byref(visit_descriptor),
+            config.physical_layers, config.loop_start, config.loop_end, config.passes,
+            visit.physical_layer, visit.pass_index, visit.state_slot, 1, role,
+            kv_channels, metadata["inkling2_loop.embedding_length"], history_len) != 0:
+        raise ValueError("C dynamic convolution visit descriptor rejected the validated graph visit")
+    if (visit_descriptor.slice.channel_offset != state_slice.channel_offset or
+            visit_descriptor.slice.channel_count != state_slice.channel_count or
+            visit_descriptor.slice.history_len != history_len or
+            visit_descriptor.state_slot != visit.state_slot):
+        raise ValueError("C dynamic role/visit-bound descriptor differs from metadata planning")
     state = RState()
     if lib.inkling_r_state_init(ctypes.byref(state), layout.cache_slots,
                                 layout.recurrent_elements_per_slot, 1) != 0:
@@ -200,8 +213,8 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
         taps_buf = (ctypes.c_float * len(taps))(*taps)
         output_buf = (ctypes.c_float * len(current))()
         offset = int(record["channel_offset"])
-        code = lib.inkling_conv_apply_slice(ctypes.byref(state), visit.state_slot, 0,
-            ctypes.byref(slice_descriptor), tokens, heads, current_buf, kernel_buf,
+        code = lib.inkling_conv_apply_visit(ctypes.byref(state), ctypes.byref(visit_descriptor), 0,
+            tokens, heads, current_buf, kernel_buf,
             taps_buf, output_buf)
         if code != 0:
             raise ValueError(f"scalar dynamic convolution rejected capture ({code})")
@@ -243,6 +256,7 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
             "tolerance": tolerance, "updated_history_matches_source_tail": True,
             "outside_selected_slice_unchanged": outside_selected_slice_unchanged,
             "role_bound_c_dispatch": True,
+            "graph_visit_bound_c_dispatch": True,
             "whole_model_inference_or_performance_claim": False,
         }
     finally:

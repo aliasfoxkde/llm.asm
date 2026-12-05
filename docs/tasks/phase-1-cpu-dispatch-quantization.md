@@ -699,7 +699,12 @@
   **Prerequisites:** P1.191 scalar operator, P1.195 metadata slice planner, P1.196 model captures.
   **Evidence:** [P1.197 report](../history/2026-12-05-p1-197-role-bound-convolution-dispatch.md), [C API](../../shared/inkling_conv.h), [C tests](../history/evidence/2026-12-05-p1-197-convolution-dispatch-tests.txt), [model-backed verifier results](../history/evidence/2026-12-05-p1-197-model-dispatch-validation.txt), and [verifier tests](../history/evidence/2026-12-05-p1-197-verifier-tests.txt).
   **Boundary:** role/offset binding is now checked at the C operator boundary, but visit-slot association remains caller-supplied, and the complete Inkling graph/operator sequence is not implemented.
-  **Next atomic work:** P1.198 — bind a planned graph visit and convolution slice into one checked descriptor that owns the state slot and rejects physical-layer/pass/slot mismatches; do not claim runtime support until Stage D/E acceptance is met.
+- [x] **P1.198 — Bind graph visit identity and state slot to convolution dispatch.** Added a checked C visit descriptor carrying topology, physical layer, pass, state slot, attention mode and the role-bound slice. Its apply API takes no separate state-slot argument, verifies the upstream pass-to-slot mapping, and enforces dynamic-tap presence only for full-attention K/V visits. Revalidated all five model-backed convolution captures through this visit API.
+  **Acceptance:** prelude/core/suffix and all three core passes map to the validated slot formula; wrong layer/pass/slot and topology reject; dynamic taps are required for full-attention K/V and rejected for sliding-window or post-convolution visits; P1.192–P1.194 and P1.196 captures pass through the API with unchanged numerical results and slice isolation. **Met.**
+  **Prerequisites:** P1.188 graph visit plan, P1.195 metadata slice planner, P1.197 role-bound C dispatch.
+  **Evidence:** [P1.198 report](../history/2026-12-05-p1-198-visit-bound-convolution-dispatch.md), [visit/slot C tests](../history/evidence/2026-12-05-p1-198-visit-dispatch-tests.txt), [model-backed validations](../history/evidence/2026-12-05-p1-198-model-dispatch-validation.txt), [verifier tests](../history/evidence/2026-12-05-p1-198-verifier-tests.txt), and refreshed P1.192–P1.196 validation JSON.
+  **Boundary:** checked visit-to-state association covers convolution only; all other Stage D operator groups and complete Stage E base inference remain unimplemented.
+  **Next atomic work:** P1.199 — define a single model-backed convolution transition sequence across repeated graph visits, proving reset, pass-specific state ownership and token-to-token history continuity before integrating the remaining operator groups.
 
 ## References
 

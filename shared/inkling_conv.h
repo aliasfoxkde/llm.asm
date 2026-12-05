@@ -50,6 +50,34 @@ int inkling_conv_apply_slice(inkling_r_state *state, size_t slot, size_t row,
                              const float *static_kernel, const float *dynamic_taps,
                              float *output);
 
+/* Graph visit plus its state slice, derived from validated loop dimensions. */
+typedef struct {
+    size_t physical_layers;
+    size_t loop_start;
+    size_t loop_end;
+    size_t passes;
+    size_t physical_layer;
+    size_t pass_index;
+    size_t state_slot;
+    int full_attention;
+    inkling_conv_slice slice;
+} inkling_conv_visit;
+
+/* state_slot must match the pinned prelude/core/suffix visit mapping. */
+int inkling_conv_visit_init(inkling_conv_visit *visit, size_t physical_layers,
+                            size_t loop_start, size_t loop_end, size_t passes,
+                            size_t physical_layer, size_t pass_index,
+                            size_t state_slot, int full_attention,
+                            inkling_conv_role role, size_t kv_channels,
+                            size_t embedding_channels, size_t history_len);
+
+/* Uses the state slot carried by the validated visit descriptor. */
+int inkling_conv_apply_visit(inkling_r_state *state,
+                             const inkling_conv_visit *visit, size_t row,
+                             size_t token_count, size_t heads,
+                             const float *current, const float *static_kernel,
+                             const float *dynamic_taps, float *output);
+
 #ifdef __cplusplus
 }
 #endif
