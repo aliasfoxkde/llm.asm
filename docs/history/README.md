@@ -34,6 +34,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.121 IQ3_S Q2_0 reader parity, 2026-12-05](2026-12-05-p1-121-q2-0-iq3s-reader-parity.md)
 - [P1.122 Inkling tensor role map, 2026-12-05](2026-12-05-p1-122-inkling-tensor-role-map.md)
 - [AI-assisted P1.122 work record, 2026-12-05](2026-12-05-ai-work-p1-122.md)
+- [P1.123 Inkling metadata validation, 2026-12-05](2026-12-05-p1-123-inkling-metadata-validation.md)
+- [AI-assisted P1.123 work record, 2026-12-05](2026-12-05-ai-work-p1-123.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)

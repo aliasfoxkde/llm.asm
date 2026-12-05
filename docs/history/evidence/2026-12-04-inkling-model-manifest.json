@@ -29,7 +29,7 @@
       "multimodal_vision_layers": 23
     },
     "tokenizer": {"repository": "thinkingmachines/Inkling-2-Mini", "repository_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9", "file": "tokenizer.json", "bytes": 26178678, "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"},
-    "chat_template": {"repository": "thinkingmachines/Inkling-2-Mini", "repository_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9", "file": "chat_template.jinja", "bytes": 6868, "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc5"},
+    "chat_template": {"repository": "thinkingmachines/Inkling-2-Mini", "repository_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9", "file": "chat_template.jinja", "bytes": 6868, "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc"},
     "local_asset_status": "base checkpoint and tokenizer/template are not installed on Fedora; a different Qwen3 tokenizer was downloaded only as a deterministic test fixture"
   },
   "pi_adapter": {
