@@ -669,6 +669,11 @@
   **Prerequisites:** P1.151 scalar convolution equations and P1.190 F32 recurrent-state owner.
   **Evidence:** [P1.191 report](../history/2026-12-05-p1-191-scalar-convolution-transition.md), [operator test log](../history/evidence/2026-12-05-p1-191-convolution-tests.txt), and [pinned source contract](../research/2026-12-05-inkling-convolution-source-contract.md).
   **Boundary:** scalar single-sequence transition only; no GGUF tensor binding, graph construction, KV cache, adapter, generation or performance claim.
+- [ ] **P1.192 — Bind captured model convolution tensors and recurrent slices to the scalar transition.** Use the pinned model metadata/catalog and bounded payload reader to select a physical layer's static convolution weight, bind its loop visit to the correct recurrent slot/channel offset, and validate the operator against a pinned upstream intermediate capture.
+  **Acceptance:** at least one actual model-backed convolution use is resolved by validated tensor name/type/shape/range; captured static/dynamic/current/history values have pinned upstream provenance; scalar output and updated history match the independent upstream operation within a declared numeric tolerance; malformed descriptor and wrong visit/state-slot bindings fail closed. No whole-model inference or performance claim.
+  **Prerequisites:** P1.151 oracle, P1.172/P1.186 typed loading boundary, P1.188 graph-visit binding, P1.189 state layout, P1.190 state owner, P1.191 scalar transition, and access to the exact pinned model payload and upstream capture environment.
+  **Evidence:** pending.
+  **Boundary:** one captured operator use only; remaining graph operators, KV cache integration, adapters, full generation and GPU/hybrid execution remain separate gates.
 
 ## References
 
