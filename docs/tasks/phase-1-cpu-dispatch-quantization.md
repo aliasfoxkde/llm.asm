@@ -156,8 +156,10 @@
   **Follow-up:** P1.38 completed the five global tensor mappings; see the P1.38 record.
 - [x] **P1.38 — Expand and validate the five global tensor records.** Exact source names, dimensions, types, offsets/byte sizes, and loader roles match the pinned inventory. Metadata-only; no conversion or inference.
   **Evidence:** [P1.38 report](../history/2026-12-04-p1-38-inkling-global-tensors.md), [full execution contract](../history/evidence/2026-12-04-p1-38-full-execution-contract.json), [checker/tests](../../scripts/check_inkling_execution_contract.py).
-  **Next atomic work:** P1.39 — join each of the 699 layer tensor records to exact metadata and prove one-to-one coverage of all 704 records; metadata-only.
-- [ ] **P1.39 — Validate exact per-record metadata coverage for the execution contract.** Join all 699 layer records and five global records to the pinned metadata inventory; require one-to-one coverage of 704 tensors. Metadata-only; no runtime loading or inference.
+  **Follow-up:** P1.39 completed complete per-record metadata coverage; see the P1.39 report.
+- [x] **P1.39 — Validate exact per-record metadata coverage for the execution contract.** All 699 layer records and five global records match the pinned inventory one-to-one; 704 records validated. Metadata-only; no runtime loading or inference.
+  **Evidence:** [P1.39 report](../history/2026-12-04-p1-39-full-tensor-contract.md), [complete contract](../history/evidence/2026-12-04-p1-39-full-tensor-contract.json), [checker/tests](../../scripts/check_inkling_execution_contract.py).
+  **Next atomic work:** P1.40 — select a bounded decoder slice from the 11 unsupported quant formats, using pinned source and a deterministic oracle; no full-model conversion/inference.
 
 ## References
 

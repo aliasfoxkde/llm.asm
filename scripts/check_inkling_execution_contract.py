@@ -58,6 +58,36 @@ def validate(contract: dict, inventory_summary: dict, full_inventory: dict | Non
         if contract.get("unmapped_global_tensor_count") != 0:
             raise ValueError("global tensor records remain unmapped")
         global_result = {"global_tensors_mapped": len(actual_globals)}
+        if contract.get("tensor_records_complete"):
+            if full_inventory.get("file") != contract.get("inventory_source_file"):
+                raise ValueError("complete contract names a different inventory artifact")
+            actual_layers = {item["name"]: item for item in full_inventory.get("tensors", [])
+                             if item["name"].startswith("blk.")}
+            contracted_layers = {}
+            for family in entries:
+                records = family.get("records")
+                if not isinstance(records, list) or len(records) != family["tensor_count"]:
+                    raise ValueError(f"incomplete tensor records for {family['family']}")
+                for record in records:
+                    name = record.get("name")
+                    if name in contracted_layers:
+                        raise ValueError(f"duplicate tensor record: {name}")
+                    contracted_layers[name] = record
+            if set(actual_layers) != set(contracted_layers):
+                raise ValueError("layer tensor record coverage mismatch")
+            fields = ("shape", "dimensions", "type_id", "type_name", "offset", "data_offset_relative", "byte_size")
+            for name, actual in actual_layers.items():
+                record = contracted_layers[name]
+                family_name = name.split(".", 2)[2]
+                owner = by_name.get(family_name)
+                if owner is None or name not in {item["name"] for item in owner["records"]}:
+                    raise ValueError(f"tensor record assigned to wrong family: {name}")
+                for field in fields:
+                    if record.get(field) != actual.get(field):
+                        raise ValueError(f"layer tensor metadata mismatch: {name} field={field}")
+            if contract.get("record_count") != len(actual_layers) + len(actual_globals):
+                raise ValueError("complete tensor record count mismatch")
+            global_result["tensor_records"] = contract["record_count"]
     return {"layer_families": len(entries), "layer_tensors": sum(expected.values()),
             **global_result, "runtime_executable": False}
 

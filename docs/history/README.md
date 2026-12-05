@@ -99,3 +99,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.37 work record, 2026-12-04](2026-12-04-ai-work-p1-37.md)
 - [P1.38 Inkling global tensor mapping, 2026-12-04](2026-12-04-p1-38-inkling-global-tensors.md)
 - [AI-assisted P1.38 work record, 2026-12-04](2026-12-04-ai-work-p1-38.md)
+- [P1.39 complete Inkling tensor metadata contract, 2026-12-04](2026-12-04-p1-39-full-tensor-contract.md)
+- [AI-assisted P1.39 work record, 2026-12-04](2026-12-04-ai-work-p1-39.md)

@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.39 — join all layer-family roles to exact pinned tensor metadata and validate complete 704-record coverage.** Keep metadata-only; leave implementation gated.
+**P1.40 — select one bounded decoder slice from the 11 unsupported quant formats using pinned upstream code and a deterministic oracle.** Do not start full-model conversion or inference.
