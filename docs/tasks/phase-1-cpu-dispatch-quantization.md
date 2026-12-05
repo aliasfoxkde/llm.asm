@@ -802,6 +802,11 @@
   **Evidence:** [P1.216 report](../history/2026-12-05-p1-216-attention-convolution-bridge.md), [bridge JSON](../history/evidence/2026-12-05-p1-216-validation.json), and `scripts/verify_inkling_attn_conv_bridge.py`.
   **Boundary:** connects already validated captures/state transitions; no full runtime or generation claim.
   **Next atomic work:** P1.217 — audit `attn_out` residual handling and the source/callback path to `ffn_inp`.
+- [x] **P1.217 — Audit post-attention residual branch and FFN-input callbacks.** Pinned source and model metadata establish block size 6 and `ip=il`; model-backed callbacks at graph indices/state slots 11/29/41 observe `ffn_inp` as an F32 ADD of previous `l_out` and matching `attn_out`.
+  **Prerequisites:** P1.188 visit mapping, P1.214 gate composition, P1.215 output projection, P1.216 recurrent convolution bridge. **Acceptance:** source/model pins match; each selected visit takes the expected residual branch; exact callback/source pointer and tensor shape mapping is observed. **Met.**
+  **Evidence:** [P1.217 report](../history/2026-12-05-p1-217-post-attention-residual-audit.md), [callback trace](../history/evidence/2026-12-05-p1-217-ffn-audit.tsv.gz), [validation JSON](../history/evidence/2026-12-05-p1-217-validation.json), source/build evidence, and `scripts/verify_inkling_ffn_input_audit.py`.
+  **Boundary:** source and callback wiring only; residual arithmetic and subsequent mix remain unvalidated.
+  **Next atomic work:** P1.218 — capture values for the three ADD operands/results and validate the F32 residual operation independently.
 
 ## References
 

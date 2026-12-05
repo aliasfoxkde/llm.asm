@@ -482,3 +482,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.216 attention projection/convolution bridge, 2026-12-05](2026-12-05-p1-216-attention-convolution-bridge.md)
 - [AI-assisted P1.216 work record, 2026-12-05](2026-12-05-ai-work-p1-216.md)
+
+- [P1.217 post-attention residual/FFN-input audit, 2026-12-05](2026-12-05-p1-217-post-attention-residual-audit.md)
+- [AI-assisted P1.217 work record, 2026-12-05](2026-12-05-ai-work-p1-217.md)
