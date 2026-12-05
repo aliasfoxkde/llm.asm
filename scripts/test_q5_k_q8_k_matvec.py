@@ -30,6 +30,25 @@ TOLERANCE = 0.005
 EVIDENCE = ROOT / "docs/history/evidence"
 
 
+def quantize_with_assembly(binary: Path, activation: np.ndarray) -> bytes:
+    if activation.size == 0 or activation.size % QK_K:
+        raise ValueError("activation must contain complete Q8_K blocks")
+    nblocks = activation.size // QK_K
+    payload = struct.pack("<I", nblocks) + np.asarray(activation, dtype="<f4").tobytes()
+    completed = subprocess.run([str(binary), "--quantize"], input=payload,
+                               capture_output=True, timeout=20)
+    if completed.returncode:
+        raise RuntimeError(f"assembly quantizer exited {completed.returncode}: "
+                           f"{completed.stderr.decode(errors='replace')}")
+    packed_bytes = nblocks * Q8_K_BLOCK_BYTES
+    if len(completed.stdout) != packed_bytes * 2:
+        raise AssertionError("assembly quantizer returned an invalid packed-block payload")
+    assembly, c_reference = completed.stdout[:packed_bytes], completed.stdout[packed_bytes:]
+    if assembly != c_reference:
+        raise AssertionError("assembly Q8_K quantizer differs from its C reference")
+    return assembly
+
+
 def invoke(binary: Path, matrix: bytes, q8: bytes, nblocks: int, total_rows: int,
            first_row: int, row_count: int) -> tuple[np.ndarray, np.ndarray]:
     payload = (struct.pack("<IIII", nblocks, total_rows, first_row, row_count)
@@ -75,7 +94,9 @@ def verify_model(binary: Path, model: Path) -> dict:
     activation, _, _ = parse_capture(EVIDENCE / "2026-12-05-p1-165-head-activation.tsv")
     if hashlib.sha256(activation.tobytes()).hexdigest() != "172bee0b41909a65c7acfb9184126d88617d5d9ea9616eeebfc9d2df5d037335":
         raise ValueError("P1.165 captured activation SHA256 mismatch")
-    q8 = quantize_q8_k(activation)
+    q8 = quantize_with_assembly(binary, activation)
+    if q8 != quantize_q8_k(activation):
+        raise ValueError("assembly Q8_K blocks differ from the Python packer")
     if not np.array_equal(dequantize_q8_k(q8, activation.size),
                           quantize_q8_k_activation(activation)):
         raise ValueError("packed Q8_K activation differs from the P1.166 reference path")
@@ -138,6 +159,7 @@ def verify_model(binary: Path, model: Path) -> dict:
         "upstream_logits_sha256": upstream_manifest["upstream_logits_sha256"],
         "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
         "q8_k_activation_sha256": hashlib.sha256(q8).hexdigest(),
+        "q8_k_quantizer": "baseline-safe assembly, verified byte-for-byte against C and Python",
         "assembly_c_all_rows_within_tolerance": bool(np.all(py_c_error <= 2e-4 + 2e-6 * np.abs(c_logits))),
         "assembly_c_max_absolute_error": float(py_c_error.max()),
         "upstream_softcapped_logits_all_rows_within_tolerance": bool(np.all(upstream_error <= TOLERANCE)),
