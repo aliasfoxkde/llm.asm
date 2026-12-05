@@ -20,4 +20,4 @@ Do not bolt a Q5_K head kernel onto the Qwen3 forward path and describe Inkling 
 
 The seam map was checked against the current Python descriptor schema, assembly validation/dispatch, thread-pool routines, Q5_K reference reader and source-backed model/runtime evidence. `make docs-check` and `git diff --check` pass. No runtime source or on-disk format was changed.
 
-**Next:** P1.168 — define the versioned Inkling runtime input/container contract and testable rejection/validation boundaries.
+**Next:** P1.168 — implement one portable scalar Q5_K×Q8_K assembly row operator with a C harness and actual-row parity. The broader isolated-GGUF/sidecar architecture contract is already specified in P1.140; the operator remains separate from model loading and graph wiring.
