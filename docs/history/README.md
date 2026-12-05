@@ -114,6 +114,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.163 audit record, 2026-12-05](2026-12-05-ai-work-p1-163.md)
 - [P1.164 actual Q5_K output-row projection oracle, 2026-12-05](2026-12-05-p1-164-q5-k-row-projection.md)
 - [AI-assisted P1.164 work record, 2026-12-05](2026-12-05-ai-work-p1-164.md)
+- [P1.165 model-derived Inkling output projection row, 2026-12-05](2026-12-05-p1-165-model-derived-output-projection.md)
+- [AI-assisted P1.165 work record, 2026-12-05](2026-12-05-ai-work-p1-165.md)
 - [AI-assisted P1.154 work record, 2026-12-05](2026-12-05-ai-work-p1-154.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)

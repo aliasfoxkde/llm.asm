@@ -36,7 +36,8 @@ def projection_python(decoded: np.ndarray, activation: np.ndarray) -> np.float32
     return acc
 
 
-def verify_row(model: Path, row_index: int = 0) -> dict:
+def verify_row(model: Path, row_index: int = 0, activation_override: np.ndarray | None = None,
+               upstream_logit: float | None = None) -> dict:
     manifest = json.loads((EVIDENCE / "2026-12-04-inkling-model-manifest.json").read_text())
     inventory = json.loads((EVIDENCE / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
     sidecar = json.loads((EVIDENCE / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text())
@@ -62,7 +63,9 @@ def verify_row(model: Path, row_index: int = 0) -> dict:
         source_sha = reader.source_sha256
 
     decoded = decode_q5_k(raw, (width,)).reshape(-1)
-    activation = activation_vector(width)
+    activation = activation_vector(width) if activation_override is None else np.asarray(activation_override, dtype=np.float32)
+    if activation.ndim != 1 or activation.size != width or not np.isfinite(activation).all():
+        raise ValueError(f"activation must contain {width} finite FP32 values")
     py_projection = projection_python(decoded, activation)
     with tempfile.TemporaryDirectory(prefix="inkling-q5-row-") as tmp:
         library = Path(tmp) / "libq5_projection.so"
@@ -81,6 +84,21 @@ def verify_row(model: Path, row_index: int = 0) -> dict:
     c_bits = int(np.asarray(c_projection.value, dtype=np.float32).view(np.uint32))
     if py_bits != c_bits:
         raise ValueError(f"Python/C projection mismatch: 0x{py_bits:08x} vs 0x{c_bits:08x}")
+    logit_check = None
+    if upstream_logit is not None:
+        cap = np.float32(30.0)
+        softcapped = np.float32(cap * np.tanh(np.float32(py_projection / cap)))
+        error = abs(float(softcapped) - float(upstream_logit))
+        if error > 5e-3:
+            raise ValueError(f"softcapped row dot differs from upstream token-0 logit by {error:.7g}")
+        logit_check = {
+            "upstream_logit_token_id": 0,
+            "upstream_logit_f32": float(upstream_logit),
+            "python_row_dot_after_softcap_f32": float(softcapped),
+            "absolute_error": error,
+            "absolute_tolerance": 5e-3,
+            "matched": True,
+        }
     return {
         "schema": "llm.asm.inkling-q5-k-row-projection",
         "schema_version": 1,
@@ -96,12 +114,14 @@ def verify_row(model: Path, row_index: int = 0) -> dict:
         "row_bytes_read": len(raw),
         "q5_k_blocks": blocks_per_row,
         "row_payload_sha256": hashlib.sha256(raw).hexdigest(),
-        "activation": "((i*37+11)%257-128)/128, FP32",
+        "activation": ("model-derived final RMS-normalized hidden state" if activation_override is not None
+                       else "((i*37+11)%257-128)/128, FP32"),
         "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
         "python_projection_f32": float(py_projection),
         "compiled_c_projection_f32": float(c_projection.value),
         "projection_bits_hex": f"0x{py_bits:08x}",
         "python_c_bitwise_equal": True,
+        "upstream_output_row_logit_check": logit_check,
         "full_tensor_materialized": False,
         "model_inference_or_performance_claim": False,
         "oracle": "independent compiled scalar transcription of pinned GGML Q5_K block decode and ordered FP32 dot",
