@@ -131,3 +131,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.53 work record, 2026-12-04](2026-12-04-ai-work-p1-53.md)
 - [P1.54 all actual Q6_K tensor parity, 2026-12-04](2026-12-04-p1-54-all-q6-k-tensors.md)
 - [AI-assisted P1.54 work record, 2026-12-04](2026-12-04-ai-work-p1-54.md)
+- [P1.55 Q6_K generic reader integration, 2026-12-04](2026-12-04-p1-55-q6-k-reader-integration.md)
+- [AI-assisted P1.55 work record, 2026-12-04](2026-12-04-ai-work-p1-55.md)

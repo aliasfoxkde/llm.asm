@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.55 — integrate verified Q6_K decoding into the reusable GGUF tensor reader.** Test reader dispatch, block-length checks, truncated reads and alignment gaps. Keep converter architecture gates, runtime support and model inference disabled.
+**P1.56 — exercise generic-reader Q6_K decoding on one pinned actual tensor and compare its decoded hash with P1.53 oracle evidence.** Keep converter architecture gates, runtime support and model inference disabled.

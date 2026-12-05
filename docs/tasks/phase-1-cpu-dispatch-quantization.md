@@ -202,6 +202,9 @@
 - [x] **P1.54 — Validate all remaining actual Q6_K tensors against the pinned decoder oracle.** The remaining 48 tensors passed sequential immutable HTTP ranges and bounded Python/C bitwise parity: 205,148,160 bytes. Together with P1.53, this covers all 49 Q6_K tensors / 207,083,520 bytes. Only per-tensor hashes and metadata are retained.
   **Evidence:** [P1.54 report](../history/2026-12-04-p1-54-all-q6-k-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-54-all-q6-k-tensors.json), [stream verifier/tests](../../scripts/verify_actual_q6_k_inventory.py).
   **Next atomic work:** P1.55 — integrate verified Q6_K decoding into the reusable GGUF tensor reader; preserve converter architecture gates and reader-only experimental status.
+- [x] **P1.55 — Integrate Q6_K in generic GGUF tensor reads.** `GGUF.read_f32` dispatches type ID 14 through the verified decoder with element-count, byte-size, truncation and alignment-gap checks. Converter architecture behavior remains unchanged.
+  **Evidence:** [P1.55 report](../history/2026-12-04-p1-55-q6-k-reader-integration.md), [reader tests](../../scripts/test_gguf_q6_k_reader.py), [feature matrix](../FEATURES.md).
+  **Next atomic work:** P1.56 — exercise the generic reader against one pinned actual Q6_K tensor and compare its decoded hash to P1.53 evidence.
 
 ## References
 
