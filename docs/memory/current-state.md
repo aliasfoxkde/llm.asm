@@ -83,3 +83,4 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.46 completes actual Q4_K payload parity for all 22 tensors (74,317,824 bytes combined with P1.45); only per-tensor hashes and metadata are retained. The decoder remains standalone until P1.47 reader integration.
 - P1.47 integrates Q4_K into generic GGUF tensor reads. Feature status is reader-only experimental; model conversion/inference and architecture support remain gated.
 - P1.48 adds a standalone Q5_K decoder with synthetic compiled-C parity. The 29 actual Inkling Q5_K tensors remain unverified; reader/converter integration and model support remain off.
+- P1.49 validates actual blk.0.attn_k Q5_K payload (1,622,016 bytes / 9,216 blocks) bitwise against the compiled source transcription. The remaining 28 tensors are unverified.

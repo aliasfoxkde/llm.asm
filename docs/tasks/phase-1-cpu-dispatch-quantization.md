@@ -184,7 +184,10 @@
 - [x] **P1.48 — Implement standalone Q5_K decoder and source-formula oracle.** A 256-value block decoder matches a compiled transcription bitwise on deterministic fixtures; high-bit plane and malformed input cases pass. No converter integration or runtime support.
   **Evidence:** [P1.48 report](../history/2026-12-04-p1-48-q5-k-decoder.md), [source evidence](../history/evidence/2026-12-04-p1-48-q5-k-decoder.json), [decoder/tests](../../scripts/gguf_q5_k.py).
   **Next atomic work:** P1.49 — validate one actual pinned Q5_K tensor against the oracle in bounded chunks; hashes/metadata only.
-- [ ] **P1.49 — Validate one actual Q5_K tensor against the pinned decoder oracle.** Use the immutable artifact range, compare all blocks bitwise, and retain hashes/metadata only; no conversion or inference.
+- [x] **P1.49 — Validate one actual Q5_K tensor against the pinned decoder oracle.** blk.0.attn_k.weight passed bitwise Python/C parity across 9,216 blocks; only hashes and metadata are retained.
+  **Evidence:** [P1.49 report](../history/2026-12-04-p1-49-actual-q5-k-tensor.md), [result JSON](../history/evidence/2026-12-04-p1-49-actual-q5-k-tensor.json), [verifier/tests](../../scripts/verify_actual_q5_k_tensor.py).
+  **Next atomic work:** P1.50 — validate the remaining 28 actual Q5_K tensors; sequential bounded ranges, hashes/metadata only.
+- [ ] **P1.50 — Validate all remaining actual Q5_K tensors against the pinned decoder oracle.** Stream ranges sequentially, require bitwise C parity, and retain only hashes/metadata; no conversion or inference.
 
 ## References
 

@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.49 — validate one actual pinned Q5_K tensor against the compiled decoder oracle in bounded chunks.** Keep only hashes and metadata; do not run conversion or inference.
+**P1.50 — validate the remaining 28 actual Q5_K tensors against the compiled decoder oracle in bounded chunks.** Keep only hashes and metadata; do not run conversion or inference.
