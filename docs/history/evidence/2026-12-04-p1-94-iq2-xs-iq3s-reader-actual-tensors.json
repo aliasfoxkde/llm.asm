@@ -1,0 +1,47 @@
+{
+  "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "artifact_file_size": 11425259648,
+  "artifact_sha256_pinned_not_recomputed": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensor_count": 2,
+  "total_payload_bytes": 392822784,
+  "all_reader_hashes_match_p1_93": true,
+  "retrieval": "sequential immutable-revision HTTP ranges; tensor payloads not persisted",
+  "chunk_blocks": 16384,
+  "tensors": [
+    {
+      "name": "blk.12.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 17,
+      "offset": 6227818624,
+      "payload_bytes": 196411392,
+      "blocks": 2654208,
+      "payload_sha256": "517ba50761f4ac4871f43e7050bea974e10615575d12beec838711913d1ccb0c",
+      "reader_decoded_f32_sha256": "593016183e920139769dd41bef71e650abb63268692cb67594d62fca396e5dc9",
+      "matches_p1_93_payload": true,
+      "matches_p1_93_oracle_f32": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.14.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 17,
+      "offset": 7133018240,
+      "payload_bytes": 196411392,
+      "blocks": 2654208,
+      "payload_sha256": "bb8f327f161866a7ab2e3f2bbec921f2f46709cd48070376d5512ce618235959",
+      "reader_decoded_f32_sha256": "8233a075ef4ea04f888ad8002bc830480cee691464d660661e68d34a573efa67",
+      "matches_p1_93_payload": true,
+      "matches_p1_93_oracle_f32": true,
+      "chunk_blocks": 16384
+    }
+  ]
+}

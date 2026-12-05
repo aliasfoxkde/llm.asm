@@ -14,6 +14,10 @@ FORMATS={
  20:('IQ4_NL','standalone decoder + reader'),21:('IQ3_S','standalone decoder + reader'),
  22:('IQ2_S','standalone decoder + reader'),23:('IQ4_XS','standalone decoder + reader'),
  30:('BF16','BF16-to-F32 reader'),42:('Q2_0','decoder exists; Inkling converter architecture gate')}
+READER_ACTUAL={
+ 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf':{12:(22,'P1.47'),13:(29,'P1.51'),14:(49,'P1.57'),17:(2,'P1.94'),20:(21,'P1.43'),21:(4,'P1.65'),23:(10,'P1.92')},
+ 'Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf':{16:(6,'P1.73'),17:(6,'P1.77'),18:(2,'P1.69'),19:(3,'P1.81'),22:(6,'P1.85'),23:(37,'P1.89')},
+}
 ACTUAL={
  'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf':{8:(11,'P1.34'),12:(22,'P1.46'),13:(29,'P1.50'),14:(49,'P1.54'),17:(2,'P1.93'),20:(21,'P1.42'),21:(4,'P1.63'),23:(10,'P1.91')},
  'Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf':{16:(6,'P1.71'),17:(6,'P1.75'),18:(2,'P1.67'),19:(3,'P1.79'),22:(6,'P1.83'),23:(37,'P1.87')},
@@ -25,12 +29,12 @@ def audit(iq3s_path=BASE/'2026-12-04-t5500-inkling-iq3s-runtime-tensors.json',iq
  if set(counts_a)!=set(FORMATS) or set(counts_b)!=set(FORMATS):raise ValueError('pinned artifact type set changed; update the format map only after source review')
  artifacts=[]
  for name,revision,counts in ((a['file'],'manifest revision f0da1097633dd7c2f5733e4077cff861be122245',counts_a),(b['file'],b['revision'],counts_b)):
-  actual=ACTUAL[name];rows=[]
+  actual=ACTUAL[name];reader_actual=READER_ACTUAL[name];rows=[]
   for tid in sorted(counts):
-   fmt,reader=FORMATS[tid];verified=actual.get(tid);n,task=verified if verified else (0,None)
-   if n>counts[tid]:raise ValueError(f'{name} type {tid}: validated count exceeds inventory')
-   rows.append({'type_id':tid,'format':fmt,'inventory_tensors':counts[tid],'decoder_reader_status':reader,'actual_parity_tensors':n,'actual_parity_task':task,'complete_actual_parity':n==counts[tid]})
-  artifacts.append({'file':name,'revision':revision,'file_size':a['file_size'] if name==a['file'] else b['file_size'],'tensor_count':sum(counts.values()),'type_counts':{str(k):counts[k] for k in sorted(counts)},'types':rows,'all_actual_tensor_parity_complete':all(r['complete_actual_parity'] for r in rows)})
+   fmt,reader=FORMATS[tid];verified=actual.get(tid);n,task=verified if verified else (0,None);reader_n,reader_task=reader_actual.get(tid,(0,None))
+   if n>counts[tid] or reader_n>counts[tid]:raise ValueError(f'{name} type {tid}: validated count exceeds inventory')
+   rows.append({'type_id':tid,'format':fmt,'inventory_tensors':counts[tid],'decoder_reader_status':reader,'actual_parity_tensors':n,'actual_parity_task':task,'complete_actual_parity':n==counts[tid],'reader_actual_parity_tensors':reader_n,'reader_actual_parity_task':reader_task,'complete_reader_actual_parity':reader_n==counts[tid]})
+  artifacts.append({'file':name,'revision':revision,'file_size':a['file_size'] if name==a['file'] else b['file_size'],'tensor_count':sum(counts.values()),'type_counts':{str(k):counts[k] for k in sorted(counts)},'types':rows,'all_actual_tensor_parity_complete':all(r['complete_actual_parity'] for r in rows),'all_reader_actual_parity_complete':all(r['complete_reader_actual_parity'] for r in rows)})
  return {'method':'Compare exact metadata record counts; actual parity references are checked-in phase reports. Whole-file IQ3_S hash is tied to manifest; IQ3_XXS whole-file hash remains pinned, not recomputed.','formats_with_decoder_or_reader_code':len(FORMATS),'artifacts':artifacts,'remaining_gates':['No full Inkling2Loop model converter or runtime; architecture mapping, recurrent execution, tokenizer/template and adapter application remain absent.','Q2_0 decoder exists, but the converter retains its Qwen3-only architecture guard.','Actual payload parity is incomplete per artifact variant; see per-type counts.','P0.7 V100 physical integration, P0.10 idle RTX, and P1.61 T5500 network blockers remain.']}
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True);a=p.parse_args();result=audit();a.out.write_text(json.dumps(result,indent=2)+'\n');print('PASS:',len(result['artifacts']),'artifact variants;',result['formats_with_decoder_or_reader_code'],'types mapped')
