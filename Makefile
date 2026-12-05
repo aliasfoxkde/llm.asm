@@ -209,7 +209,7 @@ $(Q4_KERNEL_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/matmul.o
 test-q4-kernel: $(Q4_KERNEL_TEST)
 	python3 scripts/test_q4_0_kernel.py --bin $(Q4_KERNEL_TEST)
 
-$(Q5K_KERNEL_TEST): 01-qwen3-inference/test_q5_k_q8_k.c $(BUILD)/q5_k_matmul.o $(BUILD)/math_scalar.o scripts/reference/q5_k_projection_oracle.c
+$(Q5K_KERNEL_TEST): 01-qwen3-inference/test_q5_k_q8_k.c shared/inkling_q5_k_runtime.c shared/inkling_q5_k_runtime.h $(BUILD)/q5_k_matmul.o $(BUILD)/math_scalar.o scripts/reference/q5_k_projection_oracle.c
 	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -o $@
 
 test-q5-kernel: $(Q5K_KERNEL_TEST)

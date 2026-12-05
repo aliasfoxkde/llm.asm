@@ -51,7 +51,10 @@ def quantize_with_assembly(binary: Path, activation: np.ndarray) -> bytes:
 
 def invoke(binary: Path, matrix: bytes, q8: bytes, nblocks: int, total_rows: int,
            first_row: int, row_count: int) -> tuple[np.ndarray, np.ndarray]:
-    payload = (struct.pack("<IIII", nblocks, total_rows, first_row, row_count)
+    row_bytes = nblocks * Q5_K_BLOCK_BYTES
+    if len(matrix) != row_count * row_bytes:
+        raise ValueError("matvec input must contain exactly the requested bounded row range")
+    payload = (struct.pack("<IIIII", nblocks, total_rows, first_row, row_count, row_count)
                + matrix + q8)
     completed = subprocess.run([str(binary), "--matvec"], input=payload,
                                capture_output=True, timeout=120)
@@ -78,7 +81,9 @@ def synthetic_cases(binary: Path) -> dict:
     max_error = 0.0
     cases = [(0, rows), (2, 4), (rows - 1, 1)]
     for first, count in cases:
-        asm, ref = invoke(binary, bytes(matrix), q8, nblocks, rows, first, count)
+        first_byte = first * nblocks * Q5_K_BLOCK_BYTES
+        chunk = bytes(matrix[first_byte:first_byte + count * nblocks * Q5_K_BLOCK_BYTES])
+        asm, ref = invoke(binary, chunk, q8, nblocks, rows, first, count)
         error = np.abs(asm - ref)
         max_error = max(max_error, float(error.max()))
         if np.any(error > 2e-4 + 2e-6 * np.abs(ref)):
@@ -86,8 +91,12 @@ def synthetic_cases(binary: Path) -> dict:
     invalid = subprocess.run([str(binary), "--invalid-matvec"], capture_output=True, timeout=5)
     if invalid.returncode:
         raise AssertionError(f"invalid matvec argument cases failed ({invalid.returncode})")
+    invalid_view = subprocess.run([str(binary), "--invalid-view"], capture_output=True, timeout=5)
+    if invalid_view.returncode:
+        raise AssertionError(f"invalid tensor-view cases failed ({invalid_view.returncode})")
     return {"matrix_rows": rows, "nblocks_per_row": nblocks, "row_ranges_tested": cases,
-            "max_assembly_c_absolute_error": max_error, "invalid_ranges_and_dimensions": "passed"}
+            "max_assembly_c_absolute_error": max_error, "invalid_ranges_and_dimensions": "passed",
+            "typed_tensor_view_contract": "Q5_K type, rank, width, byte sizes and row ranges validated"}
 
 
 def verify_model(binary: Path, model: Path) -> dict:
@@ -124,7 +133,7 @@ def verify_model(binary: Path, model: Path) -> dict:
             nrows = min(CHUNK_ROWS, ROWS - first)
             payload = reader.read_range("output.weight", first * ROW_BYTES, nrows * ROW_BYTES)
             payload_hash.update(payload)
-            actual, reference = invoke(binary, payload, q8, 9, nrows, 0, nrows)
+            actual, reference = invoke(binary, payload, q8, 9, ROWS, first, nrows)
             asm_logits[first:first + nrows] = actual
             c_logits[first:first + nrows] = reference
             max_payload = max(max_payload, len(payload))
@@ -152,6 +161,7 @@ def verify_model(binary: Path, model: Path) -> dict:
         "unpadded_vocab_size": ROWS,
         "row_bytes": ROW_BYTES,
         "q5_k_blocks_per_row": 9,
+        "typed_q5_k_view_runtime_api": "inkling_q5_k_project_range",
         "rows_per_chunk": CHUNK_ROWS,
         "chunks": chunks,
         "output_weight_payload_bytes_read": ROWS * ROW_BYTES,

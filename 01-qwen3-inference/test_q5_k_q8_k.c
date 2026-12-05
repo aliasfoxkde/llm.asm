@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../shared/inkling_q5_k_runtime.h"
 
 extern int q5_k_dot_q8_k_scalar_safe(const void *q5_row, const void *q8_blocks,
                                      uint64_t nblocks, float *output);
@@ -51,6 +52,34 @@ static int invalid_matvec_cases(void) {
            q5_k_matvec_q8_k_scalar_safe(&byte, &byte, 1, 1, 0, 2, &output) == 1 &&
            q5_k_matvec_q8_k_scalar_safe(&byte, &byte, 1, 1, 0, 1, NULL) == 1 &&
            q5_k_matvec_q8_k_scalar_safe(&byte, &byte, 1, UINT64_C(0x100000000), 0, 1, &output) == 1;
+}
+
+static int invalid_view_cases(void) {
+    uint8_t byte = 0;
+    float output = 0.0f;
+    inkling_q5_k_tensor_range view = {
+        .ggml_type_id = INKLING_GGML_TYPE_Q5_K, .rank = 2,
+        .dimensions = {256, 1}, .tensor_byte_size = Q5_K_BLOCK_BYTES,
+        .first_row = 0, .row_count = 1, .payload_byte_size = Q5_K_BLOCK_BYTES,
+        .row_payload = &byte,
+    };
+    if (inkling_q5_k_project_range(NULL, &byte, 1, &output) != 1 ||
+        inkling_q5_k_project_range(&view, NULL, 1, &output) != 1 ||
+        inkling_q5_k_project_range(&view, &byte, 1, NULL) != 1) return 0;
+    view.ggml_type_id = 0;
+    if (inkling_q5_k_project_range(&view, &byte, 1, &output) != 1) return 0;
+    view.ggml_type_id = INKLING_GGML_TYPE_Q5_K;
+    view.rank = 3;
+    if (inkling_q5_k_project_range(&view, &byte, 1, &output) != 1) return 0;
+    view.rank = 2;
+    view.dimensions[0] = 255;
+    if (inkling_q5_k_project_range(&view, &byte, 1, &output) != 1) return 0;
+    view.dimensions[0] = 256;
+    view.payload_byte_size--;
+    if (inkling_q5_k_project_range(&view, &byte, 1, &output) != 1) return 0;
+    view.payload_byte_size = Q5_K_BLOCK_BYTES;
+    view.first_row = 1;
+    return inkling_q5_k_project_range(&view, &byte, 1, &output) == 1;
 }
 
 static int invalid_quantize_cases(void) {
@@ -122,14 +151,16 @@ static int run_quantize(void) {
 }
 
 static int run_matvec(void) {
-    uint32_t nblocks, rows, row_start, row_count;
+    uint32_t nblocks, rows, row_start, row_count, payload_rows;
     if (!read_exact(&nblocks, sizeof(nblocks)) || !read_exact(&rows, sizeof(rows)) ||
-        !read_exact(&row_start, sizeof(row_start)) || !read_exact(&row_count, sizeof(row_count))) return 2;
-    if (!nblocks || nblocks > MAX_BLOCKS || !rows || rows > 4096 || !row_count ||
-        row_start > rows || row_count > rows - row_start) return 2;
+        !read_exact(&row_start, sizeof(row_start)) || !read_exact(&row_count, sizeof(row_count)) ||
+        !read_exact(&payload_rows, sizeof(payload_rows))) return 2;
+    if (!nblocks || nblocks > MAX_BLOCKS || !rows || !row_count ||
+        row_start > rows || row_count > rows - row_start || payload_rows != row_count ||
+        payload_rows > 4096) return 2;
 
     const size_t row_bytes = (size_t)nblocks * Q5_K_BLOCK_BYTES;
-    const size_t q5_bytes = (size_t)rows * row_bytes;
+    const size_t q5_bytes = (size_t)payload_rows * row_bytes;
     const size_t q8_bytes = (size_t)nblocks * Q8_K_BLOCK_BYTES;
     const size_t width = (size_t)nblocks * QK_K;
     uint8_t *q5 = malloc(q5_bytes);
@@ -151,10 +182,17 @@ static int run_matvec(void) {
     }
 
     actual[row_count] = 1234.5f;
-    if (q5_k_matvec_q8_k_scalar_safe(q5, q8, nblocks, rows, row_start, row_count, actual) != 0 ||
+    inkling_q5_k_tensor_range view = {
+        .ggml_type_id = INKLING_GGML_TYPE_Q5_K, .rank = 2,
+        .dimensions = {width, rows}, .tensor_byte_size = (uint64_t)rows * row_bytes,
+        .first_row = row_start, .row_count = row_count,
+        .payload_byte_size = (size_t)row_count * row_bytes,
+        .row_payload = q5,
+    };
+    if (inkling_q5_k_project_range(&view, q8, nblocks, actual) != 0 ||
         actual[row_count] != 1234.5f) return 4;
     for (uint32_t i = 0; i < row_count; ++i) {
-        if (q5_k_row_projection(q5 + (size_t)(row_start + i) * row_bytes,
+        if (q5_k_row_projection(q5 + (size_t)i * row_bytes,
                                 nblocks, activation, &reference[i]) != 0) return 4;
     }
     for (uint32_t i = 0; i < row_count; ++i) {
@@ -176,6 +214,8 @@ int main(int argc, char **argv) {
         return invalid_matvec_cases() ? 0 : 7;
     if (argc == 2 && strcmp(argv[1], "--invalid-quantize") == 0)
         return invalid_quantize_cases() ? 0 : 8;
+    if (argc == 2 && strcmp(argv[1], "--invalid-view") == 0)
+        return invalid_view_cases() ? 0 : 9;
     if (argc == 2 && strcmp(argv[1], "--quantize") == 0) return run_quantize();
     if (argc == 2 && strcmp(argv[1], "--matvec") == 0) return run_matvec();
     if (argc != 1) return 2;
