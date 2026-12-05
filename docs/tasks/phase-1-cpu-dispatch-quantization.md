@@ -199,7 +199,9 @@
 - [x] **P1.53 — Validate one actual Q6_K tensor against the pinned decoder oracle.** blk.1.attn_k.weight passed bitwise Python/C parity across 9,216 blocks; only hashes/metadata are retained.
   **Evidence:** [P1.53 report](../history/2026-12-04-p1-53-actual-q6-k-tensor.md), [result JSON](../history/evidence/2026-12-04-p1-53-actual-q6-k-tensor.json), [verifier/tests](../../scripts/verify_actual_q6_k_tensor.py).
   **Next atomic work:** P1.54 — validate the remaining 48 actual Q6_K tensors; sequential bounded ranges, hashes/metadata only.
-- [ ] **P1.54 — Validate all remaining actual Q6_K tensors against the pinned decoder oracle.** Stream ranges sequentially, require bitwise C parity, and retain only hashes/metadata; no conversion or inference.
+- [x] **P1.54 — Validate all remaining actual Q6_K tensors against the pinned decoder oracle.** The remaining 48 tensors passed sequential immutable HTTP ranges and bounded Python/C bitwise parity: 205,148,160 bytes. Together with P1.53, this covers all 49 Q6_K tensors / 207,083,520 bytes. Only per-tensor hashes and metadata are retained.
+  **Evidence:** [P1.54 report](../history/2026-12-04-p1-54-all-q6-k-tensors.md), [all-tensor evidence](../history/evidence/2026-12-04-p1-54-all-q6-k-tensors.json), [stream verifier/tests](../../scripts/verify_actual_q6_k_inventory.py).
+  **Next atomic work:** P1.55 — integrate verified Q6_K decoding into the reusable GGUF tensor reader; preserve converter architecture gates and reader-only experimental status.
 
 ## References
 
