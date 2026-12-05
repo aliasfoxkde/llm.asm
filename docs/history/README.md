@@ -209,3 +209,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.90 per-variant quantization coverage reconciliation, 2026-12-04](2026-12-04-p1-90-quant-coverage.md)
 - [AI-assisted P1.90 work record, 2026-12-04](2026-12-04-ai-work-p1-90.md)
+
+- [P1.91 IQ4_XS parity for the IQ3_S variant, 2026-12-04](2026-12-04-p1-91-iq4-xs-iq3s-actual-tensors.md)
+- [AI-assisted P1.91 work record, 2026-12-04](2026-12-04-ai-work-p1-91.md)

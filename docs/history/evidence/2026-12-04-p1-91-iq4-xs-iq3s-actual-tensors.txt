@@ -1,0 +1,11 @@
+P1.91 IQ4_XS IQ3_S immutable range validation
+Artifact revision: f0da1097633dd7c2f5733e4077cff861be122245
+Artifact SHA256: pinned, not recomputed (8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb)
+Tensor count: 10
+Payload bytes: 30081024
+Blocks: 221184
+Chunk blocks: 16384
+Python/C bitwise equality: True
+Retrieval: sequential immutable-revision HTTP ranges; tensor payloads not persisted
+
+Per-tensor hashes are in 2026-12-04-p1-91-iq4-xs-iq3s-actual-tensors.json.

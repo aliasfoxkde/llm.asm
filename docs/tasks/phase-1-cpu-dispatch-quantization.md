@@ -306,6 +306,9 @@
 - [x] **P1.90 — Reconcile decoder coverage across both pinned Inkling variants.** Both files have 704 tensors and the same 15 GGML types, but the per-type counts differ (for example, IQ4_XS is 10 vs 37, IQ3_XXS is 6 vs 2, IQ2_S is 3 vs 6). Decoder/reader code exists for all 15 types; actual parity evidence is variant-specific and incomplete. The converter/runtime and hardware gates remain explicit.
   **Evidence:** [P1.90 report](../history/2026-12-04-p1-90-quant-coverage.md), [machine-readable coverage matrix](../history/evidence/2026-12-04-p1-90-quant-coverage.json), [audit and tests](../../scripts/audit_inkling_quant_coverage.py).
   **Next atomic work:** P1.91 — validate the ten IQ4_XS tensors in the official IQ3_S artifact variant against the pinned Python/C decoder; retain hashes only.
+- [x] **P1.91 — Validate IQ4_XS tensors in the IQ3_S artifact variant.** All ten type-23 tensors passed the standalone Python/C oracle over 30,081,024 bytes / 221,184 blocks. Only hashes/metadata were retained.
+  **Evidence:** [P1.91 report](../history/2026-12-04-p1-91-iq4-xs-iq3s-actual-tensors.md), [per-tensor result](../history/evidence/2026-12-04-p1-91-iq4-xs-iq3s-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-91-iq4-xs-iq3s-inventory.json), [91-test output](../history/evidence/2026-12-04-p1-91-iq4-xs-iq3s-regression.txt), [verifier](../../scripts/verify_actual_iq4_xs_iq3s_inventory.py).
+  **Next atomic work:** P1.92 — validate these ten IQ3_S-variant IQ4_XS tensors through `GGUF.read_f32` and match P1.91 hashes.
 
 ## References
 

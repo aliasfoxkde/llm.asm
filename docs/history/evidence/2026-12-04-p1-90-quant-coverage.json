@@ -138,9 +138,9 @@
           "format": "IQ4_XS",
           "inventory_tensors": 10,
           "decoder_reader_status": "standalone decoder + reader",
-          "actual_parity_tensors": 0,
-          "actual_parity_task": null,
-          "complete_actual_parity": false
+          "actual_parity_tensors": 10,
+          "actual_parity_task": "P1.91",
+          "complete_actual_parity": true
         },
         {
           "type_id": 30,
