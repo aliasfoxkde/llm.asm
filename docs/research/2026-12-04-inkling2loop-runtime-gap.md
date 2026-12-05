@@ -1,8 +1,8 @@
 # Inkling2Loop runtime gap and acceptance contract
 
 - **Date:** 2026-12-04
-- **Status:** source-backed design contract; no `llm.asm` model implementation started
-- **Task IDs:** P0.11b, P0.11c, P0.13a, P1.17, P1.18 and P1.19 complete; quant-format compatibility is next
+- **Status:** source-backed design contract; P1.139 readiness audit confirms no `llm.asm` Inkling model implementation exists
+- **Task IDs:** P0.11b, P0.11c, P0.13a, P1.17–P1.19 and P1.120–P1.139 complete; integrated Inkling CPU runtime is not implemented
 - **Question:** What does the pinned Inkling2Loop reference runtime actually do, and what must be proven before this Qwen3-focused fork can claim Inkling CPU support?
 
 ## Summary
@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-P1.120–P1.121 completed actual/generic-reader parity for all 704 tensors in both pinned GGUF variants. P1.122 mapped all 699 layer tensors and five global tensors to exact source roles. P1.123 validated 24 GGUF metadata fields in each variant and corrected the chat-template digest. P1.124 confirmed the actual pinned tokenizer returns the same eight IDs as the upstream fixture and parsed the template syntax; it did not render the template. Next is **P1.125: evaluate an isolated tokenizer/template CLI seam** without enabling model weights/graph execution. **P1.61 — attempt a current-branch CPU-only SAFE_CPU baseline on the X5675** when the configured T5500 connection is reachable; it remains blocked before target inventory (see the [P1.61 blocker](../history/2026-12-04-p1-61-t5500-connectivity-blocker.md)). Do not run GPU work: P0.7 physical integration and P0.10 occupancy/safety gates remain closed. P1.60 records the fresh Fedora Qwen3 run; P0.11a remains an upstream Inkling reference.
+P1.120–P1.138 completed actual-reader parity, 704-record role mapping/preflight, both-variant metadata/tokenizer checks, an Inkling metadata sidecar, adapter config reconciliation and exact payload parity between pinned PEFT/vLLM exports. P1.139 reviewed readiness: these source-level assets do not create an integrated model path. The first end-to-end support gate is one exact-prompt next-token top-logit parity run against the pinned CPU upstream fixture, first base then adapter, with state reset and tokenization verified. P1.140 should design and review an isolated Inkling CPU runtime boundary before any kernel work; retain Qwen3 behavior. P1.61 remains blocked before T5500 target-side validation by SSH `No route to host`. P0.7 V100 physical integration and P0.10 RTX occupancy/safety remain closed. The current Fedora Qwen3 benchmark and four-chunk quality screen are recorded in P1.126/P1.127; neither is Inkling inference evidence.
