@@ -1,0 +1,13 @@
+Pinned llama.cpp source: 171527522610996f5f0acf12334e185156ca8f44
+
+Build command:
+g++ -O2 -std=c++17 -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_attention_path_audit.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_attention_path_audit
+
+Run command:
+build/inkling_attention_path_audit /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf build/p1-211-attention-path.tsv
+
+Binary SHA256: ec669e3d0e5f861c4599ccfcfd1658ad6f58a31e1ebc6356a3110dd8242eec5d
+
+Capture host (agent container, not either target): SWARMONE; Debian GNU/Linux 13; Linux 6.12.107+deb13-amd64; AMD Ryzen 7 5700U with Radeon Graphics, 8 cores / 16 threads. CPU-only model run used n_gpu_layers=0 and one thread. No GPU commands or GPU load were used.
+
+Build succeeded. Warnings are limited to deprecated upstream llama_batch_get_one and llama_decode APIs.

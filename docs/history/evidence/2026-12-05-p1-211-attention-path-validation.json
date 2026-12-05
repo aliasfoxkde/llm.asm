@@ -1,0 +1,49 @@
+{
+  "task": "P1.211",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "evaluation_callback_requests": 48,
+  "evaluation_callback_observations": 48,
+  "attention_uses_fused_flash_attention": true,
+  "explicit_softmax_capture_is_not_the_attention_boundary": true,
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "table_node": "node_2017",
+      "table_sink_sub_node": "node_2020",
+      "fused_attention_node": "node_2021",
+      "fused_output_shape": "128,24,8,1",
+      "sink_source_slot": 4,
+      "indexed_bias_source_slot": 6,
+      "relative_position_index_source_slot": 7,
+      "evaluation_callback_observed": true
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "table_node": "node_4605",
+      "table_sink_sub_node": "node_4608",
+      "fused_attention_node": "node_4609",
+      "fused_output_shape": "128,24,8,1",
+      "sink_source_slot": 4,
+      "indexed_bias_source_slot": 6,
+      "relative_position_index_source_slot": 7,
+      "evaluation_callback_observed": true
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "table_node": "node_7710",
+      "table_sink_sub_node": "node_7713",
+      "fused_attention_node": "node_7714",
+      "fused_output_shape": "128,24,8,1",
+      "sink_source_slot": 4,
+      "indexed_bias_source_slot": 6,
+      "relative_position_index_source_slot": 7,
+      "evaluation_callback_observed": true
+    }
+  ],
+  "attention_arithmetic_validated": false,
+  "full_runtime_claim": false
+}

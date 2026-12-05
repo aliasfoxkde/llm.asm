@@ -771,6 +771,13 @@
   **Boundary:** table-minus-sink only. Attention softmax/value aggregation, runtime, model quality, adapter execution, performance, GPU and hybrid remain unvalidated.
   **Next atomic work:** P1.211 — audit layer-11 attention score, softmax, and value aggregation capture feasibility against the pinned `build_attn` source, graph operations, tensor shapes and model-backed callback options. Do not implement a runtime or claim attention correctness in the audit.
 
+- [x] **P1.211 — Audit the layer-11 attention capture boundary.** Pinned-source and model-backed graph audit established that Inkling's layer-11 path uses indexed `GGML_OP_FLASH_ATTN_EXT`, not an exposed softmax/value-matmul pair. Verified the zero sink, learned table-minus-sink bias, relative-position indices, Q/K/V, mask, and evaluation callback bindings for visits at slots 11/29/41.
+  **Prerequisites:** P1.201 K/V path mapping, P1.205 Q capture, P1.207 relative-position projection, P1.209 table/sink projections, P1.210 subtraction.
+  **Acceptance:** pinned source explains the fused-vs-dense branch and sink/indexed-bias source slots; exact layer-11 fused nodes map uniquely to the three P1.210 outputs; Q/K/V, mask, sink, bias and index types/shapes are checked; the runtime callback observes each selected node; audit states that arithmetic and full attention are not validated. **Met.**
+  **Evidence:** [P1.211 report](../history/2026-12-05-p1-211-attention-path-audit.md), [validation JSON](../history/evidence/2026-12-05-p1-211-attention-path-validation.json), [graph/callback TSV](../history/evidence/2026-12-05-p1-211-attention-path.tsv), capture/build evidence, and `scripts/verify_inkling_attention_path_audit.py`.
+  **Boundary:** capture mapping only; no attention math, full runtime, quality, performance, GPU or hybrid claim.
+  **Next atomic work:** P1.212 — capture Q/K/V, mask, relative bias/table indices, sink and output for the three fused attention nodes, then validate their outputs against a deterministic independent dense CPU reference.
+
 ## References
 
 - [CPU quantization research](../research/2026-12-03-cpu-quant-hybrid.md)
