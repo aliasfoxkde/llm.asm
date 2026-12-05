@@ -32,7 +32,8 @@ def parse_capture(path: Path) -> tuple[np.ndarray, float, dict]:
     required = {"format", "prompt", "prompt_token_count", "last_prompt_token_id",
                 "logical_layer_count", "capture_layer_id", "embedding_width",
                 "output_logit_token_id", "output_logit_hex", "activation_hex"}
-    if set(fields) != required or fields["format"] != "inkling-output-projection-input-v1":
+    allowed = required | {"output_logit_count"}
+    if not required.issubset(fields) or not set(fields).issubset(allowed) or fields["format"] != "inkling-output-projection-input-v1":
         raise ValueError("upstream capture fields or format are invalid")
     if fields["prompt"] != PROMPT:
         raise ValueError("captured prompt differs from the fixed reference prompt")
@@ -47,7 +48,7 @@ def parse_capture(path: Path) -> tuple[np.ndarray, float, dict]:
     if not np.isfinite(activation).all():
         raise ValueError("upstream activation contains non-finite values")
     logit = float.fromhex(fields["output_logit_hex"])
-    metadata = {key: fields[key] for key in required - {"activation_hex", "output_logit_hex"}}
+    metadata = {key: fields[key] for key in fields if key not in {"activation_hex", "output_logit_hex"}}
     return activation, logit, metadata
 
 
@@ -60,11 +61,13 @@ def main() -> int:
     parser.add_argument("--row", type=int, default=0)
     parser.add_argument("--capture-output", type=Path,
                         help="preserve the upstream capture here when using --capture-executable")
+    parser.add_argument("--upstream-logits-output", type=Path,
+                        help="write all unpadded upstream logits here; requires --capture-executable")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.capture_file:
-        if args.capture_output:
-            parser.error("--capture-output is only valid with --capture-executable")
+        if args.capture_output or args.upstream_logits_output:
+            parser.error("capture output options are only valid with --capture-executable")
         activation, upstream_logit, capture_metadata = parse_capture(args.capture_file)
         capture_run_stat = None
     else:
@@ -76,12 +79,20 @@ def main() -> int:
         if args.capture_output:
             capture = args.capture_output
             capture.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run([str(args.capture_executable), str(args.model), str(capture), PROMPT], check=True)
+            command = [str(args.capture_executable), str(args.model), str(capture), PROMPT]
+            if args.upstream_logits_output:
+                args.upstream_logits_output.parent.mkdir(parents=True, exist_ok=True)
+                command.append(str(args.upstream_logits_output))
+            subprocess.run(command, check=True)
             activation, upstream_logit, capture_metadata = parse_capture(capture)
         else:
             with tempfile.TemporaryDirectory(prefix="inkling-head-input-") as tmp:
                 capture = Path(tmp) / "capture.tsv"
-                subprocess.run([str(args.capture_executable), str(args.model), str(capture), PROMPT], check=True)
+                command = [str(args.capture_executable), str(args.model), str(capture), PROMPT]
+                if args.upstream_logits_output:
+                    args.upstream_logits_output.parent.mkdir(parents=True, exist_ok=True)
+                    command.append(str(args.upstream_logits_output))
+                subprocess.run(command, check=True)
                 activation, upstream_logit, capture_metadata = parse_capture(capture)
         after = file_identity(args.model)
         if before != after:

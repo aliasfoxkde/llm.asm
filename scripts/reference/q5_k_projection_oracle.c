@@ -55,3 +55,14 @@ int q5_k_row_projection(const uint8_t *blocks, int64_t nblocks,
     *projection = sum;
     return 0;
 }
+
+int q5_k_matvec_rows(const uint8_t *blocks, int64_t nrows, int64_t blocks_per_row,
+                     const float *activation, float *projections) {
+    if (blocks == 0 || activation == 0 || projections == 0 || nrows <= 0 || blocks_per_row <= 0) return 1;
+    const int64_t row_bytes = blocks_per_row * 176;
+    for (int64_t row = 0; row < nrows; ++row) {
+        if (q5_k_row_projection(blocks + row * row_bytes, blocks_per_row,
+                                activation, &projections[row]) != 0) return 1;
+    }
+    return 0;
+}

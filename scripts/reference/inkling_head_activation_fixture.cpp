@@ -15,10 +15,12 @@ static void fail(const std::string &message) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 4) fail("usage: inkling_head_activation_fixture MODEL.gguf OUTPUT.tsv PROMPT");
+    if (argc != 4 && argc != 5)
+        fail("usage: inkling_head_activation_fixture MODEL.gguf OUTPUT.tsv PROMPT [OUTPUT_LOGITS.f32]");
     const std::string model_path = argv[1];
     const std::string output_path = argv[2];
     const std::string prompt = argv[3];
+    const std::string logits_path = argc == 5 ? argv[4] : "";
 
     llama_backend_init();
     auto model_params = llama_model_default_params();
@@ -54,6 +56,7 @@ int main(int argc, char **argv) {
     float *activation_rows = llama_get_embeddings_layer_inp(ctx, static_cast<uint32_t>(layer_id));
     float *logits = llama_get_logits_ith(ctx, -1);
     if (!activation_rows || !logits) fail("final layer input or logits unavailable");
+    const int32_t vocab_size = llama_vocab_n_tokens(vocab);
 
     std::ofstream out(output_path, std::ios::out | std::ios::trunc);
     if (!out) fail("cannot open output fixture");
@@ -65,6 +68,7 @@ int main(int argc, char **argv) {
         << "capture_layer_id\t" << layer_id << '\n'
         << "embedding_width\t" << width << '\n'
         << "output_logit_token_id\t0\n"
+        << "output_logit_count\t" << vocab_size << '\n'
         << "output_logit_hex\t" << std::hexfloat << logits[0] << '\n'
         << "activation_hex\t";
     const float *last = activation_rows + static_cast<size_t>(token_count - 1) * width;
@@ -74,6 +78,13 @@ int main(int argc, char **argv) {
     }
     out << '\n';
     out.close();
+    if (!logits_path.empty()) {
+        std::ofstream logits_out(logits_path, std::ios::binary | std::ios::trunc);
+        if (!logits_out) fail("cannot open full logits output");
+        logits_out.write(reinterpret_cast<const char *>(logits),
+                         static_cast<std::streamsize>(vocab_size * sizeof(float)));
+        if (!logits_out) fail("failed to write full logits output");
+    }
 
     llama_free(ctx);
     llama_model_free(model);
