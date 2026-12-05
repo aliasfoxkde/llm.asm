@@ -63,6 +63,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.136 work record, 2026-12-05](2026-12-05-ai-work-p1-136.md)
 - [P1.137 adapter recipe revision audit, 2026-12-05](2026-12-05-p1-137-adapter-recipe-pin.md)
 - [AI-assisted P1.137 work record, 2026-12-05](2026-12-05-ai-work-p1-137.md)
+- [P1.138 adapter export parity, 2026-12-05](2026-12-05-p1-138-adapter-export-parity.md)
+- [AI-assisted P1.138 work record, 2026-12-05](2026-12-05-ai-work-p1-138.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)
