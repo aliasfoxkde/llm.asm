@@ -1,6 +1,6 @@
 # P2 — GPU architecture compatibility and multi-GPU
 
-**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; runtime tests remain behind target-specific safety and idle gates)
+**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; P2.15 GPU memory/throughput strategy research complete; runtime tests remain behind target-specific safety and idle gates)
 **Prerequisites:** P0 source/hardware inventory accepted; T5500 physical safety gate passed before load testing.
 **Primary output:** explicit per-architecture capability matrix and measured single-/multi-GPU execution.
 
@@ -34,6 +34,12 @@
   **Unblock:** establish safe runtimes for both architectures, then run the prescribed reliability matrix.
 - [ ] **P2.14 — Publish per-device support claims — blocked pending runtime evidence.** The feature matrix and GPU guide identify CC12 as a static-compatible target and V100 CC7 as unsupported by the current sm_80 path. RTX runtime behavior cannot be called stable while P0.10/P2.3 remain blocked; no V100 test is safe or architecture-compatible.
   **Unblock:** complete a controlled RTX baseline/regression under P2.3 and retain the V100 unsupported status until a separately gated CC7 backend is implemented and tested.
+- [x] **P2.15 — Research an architecture-aware GPU memory/throughput optimization strategy.** Primary CUDA/CUTLASS guidance and current llama.cpp/Tinygrad sources were audited for coalescing, quantized tiles, shared-memory reuse, cache behavior, architecture-specific async pipelines, fusion, profiling and quality gates. The plan separates CC7 Volta, CC12 RTX, and Hopper-only features and preserves the current hardware/runtime gates.
+  **Prerequisites:** source research only; no GPU execution. **Acceptance:** evidence-backed strategy covers both target architectures, distinguishes global/L2/shared memory and decode/prefill reuse, specifies correctness/profiling/benchmark order, and states unresolved safety/runtime gates. No kernel implementation or support claim. **Met.**
+  **Evidence:** [GPU kernel memory and throughput strategy](../research/2026-12-05-gpu-kernel-memory-throughput-strategy.md), [P2.15 work record](../history/2026-12-05-p2-15-ai-work.md).
+  **Boundary:** planning only; no CUDA code compiled or tested and no GPU benchmark ran.
+  **Next gated execution:** P2.3 RTX baseline after P0.10 confirms an idle, locked RTX; T5500 GPU work remains blocked by P0.7 and the live GPU1 allocation.
+
 
 ## References
 

@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [AI-assisted P2.15 GPU optimization research, 2026-12-05](2026-12-05-p2-15-ai-work.md)
+
 - [P1.221 layer-11 FFN mix arithmetic, 2026-12-05](2026-12-05-p1-221-ffn-mix-arithmetic.md)
 - [AI-assisted P1.221 work record, 2026-12-05](2026-12-05-ai-work-p1-221.md)
 
