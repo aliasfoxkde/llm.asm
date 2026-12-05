@@ -27,7 +27,7 @@ SENTINEL = 123.25
 
 
 def verify_pass(pass_index: int, evidence_dir: Path, model: Path, library_path: Path,
-                catalog, metadata: dict) -> dict:
+                catalog, metadata: dict, shared_state: RState | None = None) -> dict:
     paths = {
         "attn_k": evidence_dir / f"2026-12-05-p1-201-layer11-k-pass{pass_index}.tsv.gz",
         "attn_v": evidence_dir / f"2026-12-05-p1-201-layer11-v-pass{pass_index}.tsv.gz",
@@ -107,8 +107,9 @@ def verify_pass(pass_index: int, evidence_dir: Path, model: Path, library_path: 
                     raise ValueError(f"{role} callback filter differs from pinned GGUF range")
                 source_payloads[role] = (hashlib.sha256(raw_static).hexdigest(),)
 
-    state = RState()
-    if lib.inkling_r_state_init(ctypes.byref(state), layout.cache_slots,
+    owns_state = shared_state is None
+    state = shared_state if shared_state is not None else RState()
+    if owns_state and lib.inkling_r_state_init(ctypes.byref(state), layout.cache_slots,
             layout.recurrent_elements_per_slot, 1) != 0:
         raise ValueError("shared recurrent-state allocation failed")
     try:
@@ -144,6 +145,11 @@ def verify_pass(pass_index: int, evidence_dir: Path, model: Path, library_path: 
             begin = item.channel_offset * history_len
             for idx, value in enumerate(history):
                 row[begin + idx] = value
+
+        other_slots_before = {
+            slot: tuple(state.data[slot * layout.recurrent_elements_per_slot + idx]
+                        for idx in range(layout.recurrent_elements_per_slot))
+            for slot in range(layout.cache_slots) if slot != identity[2]}
 
         max_errors = {}
         for role in ("attn_k", "attn_v", "attn_post", "ffn_post"):
@@ -196,9 +202,9 @@ def verify_pass(pass_index: int, evidence_dir: Path, model: Path, library_path: 
                 raise ValueError(f"shared-state {role} history tail differs from captured tokens")
             max_errors[role] = maximum_error
 
-        if any(state.data[slot * layout.recurrent_elements_per_slot + index] != 0.0
-               for slot in range(layout.cache_slots) if slot != identity[2]
-               for index in range(layout.recurrent_elements_per_slot)):
+        if any(tuple(state.data[slot * layout.recurrent_elements_per_slot + idx]
+                     for idx in range(layout.recurrent_elements_per_slot)) != before
+               for slot, before in other_slots_before.items()):
             raise ValueError("shared convolution visit modified a different graph state slot")
         return {"pass_index": pass_index, "physical_layer": 11, "state_slot": identity[2],
                 "slice_coverage": [0, layout.max_shortconv_channels],
@@ -208,7 +214,8 @@ def verify_pass(pass_index: int, evidence_dir: Path, model: Path, library_path: 
                     for role in records},
                 "other_state_slots_unchanged": True}
     finally:
-        lib.inkling_r_state_destroy(ctypes.byref(state))
+        if owns_state:
+            lib.inkling_r_state_destroy(ctypes.byref(state))
 
 
 def main() -> int:
@@ -217,15 +224,38 @@ def main() -> int:
     parser.add_argument("library", type=Path)
     parser.add_argument("evidence_dir", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cross-pass-shared-state", action="store_true",
+                        help="reuse one recurrent-state allocation across all three core passes")
     args = parser.parse_args()
     catalog = load_catalog()
     metadata = json.loads(INVENTORY.read_text())["metadata"]
+    visits = build_visit_plan(catalog, InklingLoopConfig.from_gguf_metadata(metadata))
+    layout = build_state_layout(metadata, visits)
+    if args.cross_pass_shared_state:
+        lib = ctypes.CDLL(str(args.library))
+        lib.inkling_r_state_init.argtypes = [ctypes.POINTER(RState), ctypes.c_size_t,
+            ctypes.c_size_t, ctypes.c_size_t]
+        lib.inkling_r_state_init.restype = ctypes.c_int
+        lib.inkling_r_state_destroy.argtypes = [ctypes.POINTER(RState)]
+        shared_state = RState()
+        if lib.inkling_r_state_init(ctypes.byref(shared_state), layout.cache_slots,
+                layout.recurrent_elements_per_slot, 1) != 0:
+            raise ValueError("cross-pass recurrent-state allocation failed")
+        try:
+            pass_results = [verify_pass(p, args.evidence_dir, args.model, args.library,
+                catalog, metadata, shared_state) for p in range(3)]
+        finally:
+            lib.inkling_r_state_destroy(ctypes.byref(shared_state))
+    else:
+        pass_results = [verify_pass(p, args.evidence_dir, args.model, args.library,
+            catalog, metadata) for p in range(3)]
     result = {"schema": "llm.asm.inkling-shared-convolution-visit-validation",
               "schema_version": 1, "model_sha256": MODEL_SHA256,
-              "visits": [verify_pass(p, args.evidence_dir, args.model, args.library,
-                                     catalog, metadata) for p in range(3)]}
+              "one_state_allocation_across_passes": args.cross_pass_shared_state,
+              "visits": pass_results}
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS: all four convolution roles share correctly isolated state at layer 11 passes 0, 1, 2")
+    mode = "one state allocation across" if args.cross_pass_shared_state else "isolated state allocations for"
+    print(f"PASS: all four convolution roles validated in {mode} layer 11 passes 0, 1, 2")
     return 0
 
 

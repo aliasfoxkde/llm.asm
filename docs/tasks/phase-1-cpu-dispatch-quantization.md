@@ -725,7 +725,12 @@
   **Evidence:** [P1.202 report](../history/2026-12-05-p1-202-shared-convolution-state.md), [shared-state validation](../history/evidence/2026-12-05-p1-202-shared-visit-validation.json), [attention-output captures](../history/evidence/2026-12-05-p1-202-layer11-attn-pass0.tsv.gz), [FFN-output captures](../history/evidence/2026-12-05-p1-202-layer11-ffn-pass0.tsv.gz), [individual transition summary](../history/evidence/2026-12-05-p1-202-individual-validation.txt), and [verifier/C tests](../history/evidence/2026-12-05-p1-202-tests.txt).
   **Acceptance:** all four slices for each pass share the same validated `(layer=11, pass, slot)`; cover `[0,6656)` without overlap; initialize from their captured histories; and after each call only the selected slice changes. Each output/tail matches its upstream capture/source equation; all three pass slots remain independent. **Met.**
   **Boundary:** captures were made in separate CPU-only upstream callback runs with the same prompt and visit identity, then combined in the scalar shared-state verifier. This is not an upstream full graph execution or model output quality/performance test.
-  **Next atomic work:** P1.203 — validate a multi-pass shared convolution state owner that preserves each pass slot across a sequence of calls, then compare repeated visits against the fixed captures; keep generation gated.
+- [x] **P1.203 — Preserve earlier pass state in one recurrent-state allocation.** Ran the four role-bound captured transitions for passes 0, 1, and 2 in sequence using one 48-slot state owner; initialized each pass slot from its upstream history and verified later visits leave earlier state unchanged.
+  **Prerequisites:** P1.198 visit-bound dispatch, P1.199 continuity, P1.201 core-pass captures, P1.202 shared-role verifier.
+  **Evidence:** [P1.203 report](../history/2026-12-05-p1-203-cross-pass-convolution-state.md), [cross-pass validation JSON](../history/evidence/2026-12-05-p1-203-cross-pass-state-validation.json), [test log](../history/evidence/2026-12-05-p1-203-tests.txt).
+  **Acceptance:** all three visits retain distinct slots 11/29/41; each visit's four operator slices match captured results/tails; after pass `n`, all other slots equal their pre-visit snapshots, including completed earlier passes; reset/replay and per-role isolation remain exact. **Met.**
+  **Boundary:** the C scalar state owner is exercised with captured tensors; no whole-model graph, generation, adapter, quality or performance claim.
+  **Next atomic work:** P1.204 — audit the remaining Stage D operator groups and select the next model-backed operator capture with source equations and pinned callback availability; preserve the runtime support gate.
 
 ## References
 

@@ -8,4 +8,4 @@
 - **State ownership:** passes use slots 11/29/41. Each shared-visit run leaves all other graph state slots unchanged. Individual captures also pass bitwise bulk/two-chunk/reset-replay checks.
 - **Evidence:** [shared-state validation JSON](evidence/2026-12-05-p1-202-shared-visit-validation.json), [individual static validation summary](evidence/2026-12-05-p1-202-individual-validation.txt), [combined tests](evidence/2026-12-05-p1-202-tests.txt), [documentation checks](evidence/2026-12-05-p1-202-docs-check.txt), and six compressed static traces under `evidence/2026-12-05-p1-202-layer11-{attn,ffn}-pass{0,1,2}.tsv.gz`.
 - **Boundary:** combined CPU scalar operator validation only; it does not execute the whole upstream model graph, generate tokens, apply adapters, assess quality, or measure performance.
-- **Next:** P1.203, validate pass-specific shared convolution state across repeated visit calls.
+- **Next:** P1.203, validate pass-specific shared convolution state across repeated visit calls (complete).

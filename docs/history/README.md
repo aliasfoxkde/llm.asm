@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.203 cross-pass convolution state, 2026-12-05](2026-12-05-p1-203-cross-pass-convolution-state.md)
+- [AI-assisted P1.203 work record, 2026-12-05](2026-12-05-ai-work-p1-203.md)
+
 - [P1.202 shared recurrent convolution state, 2026-12-05](2026-12-05-p1-202-shared-convolution-state.md)
 - [AI-assisted P1.202 work record, 2026-12-05](2026-12-05-ai-work-p1-202.md)
 
