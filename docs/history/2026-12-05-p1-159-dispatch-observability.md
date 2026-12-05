@@ -1,0 +1,9 @@
+# P1.159 CPU dispatch and benchmark observability audit
+
+- **Date:** 2026-12-05
+- **Result:** `--cpu-info` exposes detected feature flags and the startup kernel family, but baseline/paired benchmark manifests record a caller-supplied backend label and do not capture that live report.
+- **Source inspection:** `shared/cpu_features.asm` detects CPUID/XCR0 and selects an AVX2 startup family or rejects optimized startup; `SAFE_CPU` is a separate build selection. `shared/threads.asm` routes optimized Q4 to the AVX2 Q4 kernel and scalar-safe Q4 only in SAFE_CPU builds. `scripts/bench_cpu_baseline.py` and `scripts/bench_cpu_compare.py` capture host/model/build metadata and a manual backend label, without the executable's `--cpu-info` output.
+- **Live check:** existing optimized and SAFE_CPU binaries both report the current shell host as `AuthenticAMD`, family 23/model 104, with AVX2 usable; they report `AVX2_Q8` and `SCALAR_Q8_SAFE` respectively. This NAS validation host is neither the Fedora i5-13600K target nor the T5500/X5675.
+- **Interpretation:** the report's “selected kernel family” is the optimized startup/Q8 family; it is not a complete per-operator trace, and it does not distinguish Q4 execution beyond the separate build and tensor-format routing. Do not call this fully dynamic per-kernel ISA fallback: optimized startup gates on AVX2/FMA/F16C, while SAFE_CPU is a distinct build.
+- **Validation:** read-only source audit plus `build/asm-llm --cpu-info` and `build/asm-llm-safe --cpu-info`; see [captured reports](evidence/2026-12-05-p1-159-cpu-info.txt). No model inference or performance benchmark was run.
+- **Next:** P1.160 — capture raw CPU info and parsed startup family in both benchmark manifests while preserving caller-supplied backend/build labels separately; validate through synthetic parser fixtures.

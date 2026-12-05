@@ -509,7 +509,12 @@
 - [x] **P1.158 — Audit NVIDIA, Intel oneDNN and Tinygrad implementation strategies.** Compare primary sources for quantization support, CPU dispatch observability, bounded kernel search, benchmarking layers and cache/setup costs. Record transferable strategies, non-transferable assumptions, target-specific gates and next experiments. No code imported and no GPU workload run.
   **Evidence:** [P1.158 research audit](../research/2026-12-05-nvidia-intel-tinygrad-audit.md).
   **Acceptance:** primary references from all three projects, actionable project-specific insights, explicit transferability limits, and no implementation/support claims from external docs alone.
-  **Next atomic work:** P1.159 — inspect existing dispatch and benchmark instrumentation and specify the minimal CPU-only dispatch-observability experiment; preserve T5500 and GPU prerequisites.
+- [x] **P1.159 — Audit CPU dispatch and benchmark observability.** Inspect CPU feature reporting, optimized/SAFE_CPU selection, benchmark manifests and existing target baselines. Define the smallest CPU-only instrumentation improvement without interpreting the current AMD validation host as either target.
+  **Evidence:** [P1.159 dispatch and benchmark audit](../history/2026-12-05-p1-159-dispatch-observability.md).
+  **Acceptance:** distinguish CPU feature/startup gate from build-selected implementations; identify missing manifest data and record target-host limitation.
+  **Next atomic work:** P1.160 — record captured `--cpu-info` output and selected startup family in CPU benchmark manifests; test parser behavior for optimized and SAFE_CPU reports without running inference.
+- [ ] **P1.160 — Capture CPU dispatch report in benchmark manifests.** Add a reusable preflight that invokes the selected binary's `--cpu-info`, stores the exact output and parsed CPU feature/startup family in benchmark JSON, and retains the user-provided build/backend labels as separate metadata.
+  **Acceptance:** fixture tests parse AVX2 and SAFE_CPU reports; malformed/unsupported output fails closed; baseline and paired benchmark schemas remain compatible; no inference benchmark is needed for parser validation.
 
 ## References
 
