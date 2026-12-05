@@ -67,3 +67,18 @@ Evidence: [P0.11c report](../history/2026-12-04-p0-11c-inkling-reference-fixture
 ## 2026-12-04 — T5500 X5675 SAFE_CPU Qwen3 Q8 baseline
 
 At source commit `3b8ca52ba92fdcce609276d661a3aca0cae9fd11`, the audited SAFE_CPU scalar backend ran Qwen3-0.6B Q8_0 on the actual Dell T5500 Xeon X5675. The fixed 128-token prompt / 32-token greedy decode measured medians of 0.77, 2.73, 3.72 and 5.96 tok/s at 1, 4, 6 and 12 threads. Same-commit Fedora AVX2 at one thread measured 21.08 tok/s median (17.83–21.12). All measured runs shared the same output token hash. One-prompt prefill logits had cosine 0.9992345668, RMSE 0.16199907 and top-1 match. Thermal sampling observed 23–58 °C. See the [P1.5e2 report](../history/2026-12-04-p1-5e2-t5500-baseline.md) and its linked machine-readable artifacts. This is Q8 backend parity on a fixed-token workload; it does not establish Inkling, adapter, Q4, task-level quality, or GPU support. Fedora shared-host variance is substantial; do not use this single comparison to select defaults.
+
+## Separate llama.cpp fork — external comparative context (reported 2026-12-04)
+
+The following figures were supplied by the user from a different project/session. They are **not llm.asm baselines or implementation results**.
+
+| Platform | Configuration | Reported aggregate |
+|---|---|---:|
+| Dell T5500, 2× V100 16GB | Local llama.cpp | ~200 tok/s |
+| Modal H100 | c8 concurrency | >1,050 tok/s |
+| Modal H200 | c8 concurrency | ~1,340 tok/s |
+| Modal RTX PRO 6000 | Same cloud comparison | Lower than H100/H200 |
+
+Cloud prefill was reported as ~29k; exact metric, unit and workload manifest are pending. The source manifests (model, quantization, commit/build flags, prompt/output sizes, timing, provider configuration and raw logs) have not yet been attached. See [cross-project benchmark context](../research/2026-12-04-cross-project-benchmark-context.md).
+
+The user's expectation that Fedora's single RTX 5060 Ti 16GB may approach the T5500 dual-V100 aggregate is a hypothesis to test, not a baseline. Do not add it as a baseline until identical workloads and quality checks have been run on both systems.
