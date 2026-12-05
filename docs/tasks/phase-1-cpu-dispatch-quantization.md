@@ -1,6 +1,6 @@
 # P1 — CPU portability, dispatch and quantization
 
-**Phase status:** in progress (P1.1–P1.16 are complete or explicitly deferred; P1.17 opens a bounded CPU-only Inkling state-mapping reference task; project model runtime and GPU work remain gated)
+**Phase status:** in progress (P1.1–P1.16 are complete or explicitly deferred; P1.17 opens a bounded CPU-only Inkling state-mapping reference task; project model runtime and GPU work remain gated; P1.62 added a standalone IQ3_S decoder; P1.63 validates its four actual tensors while P1.61 awaits T5500 reachability)
 **Prerequisites:** P0.18 accepted the inventory with unresolved target-specific items explicitly blocked; exact source and model formats are pinned.
 **Primary output:** safe CPU execution and independently validated quantization paths on both CPU generations.
 
@@ -219,6 +219,9 @@
 - [ ] **P1.61 — Refresh the CPU-only SAFE_CPU Qwen3 baseline on T5500 — blocked at connectivity preflight.** The configured SSH alias resolved to `192.168.0.203`, but SSH returned `No route to host` and a direct ping got no response. No files were staged and no target-side command or workload ran.
   **Evidence:** [connectivity preflight](../history/evidence/2026-12-04-p1-61-t5500-connectivity.txt), [existing T5500 SAFE_CPU Qwen3 baseline](../history/2026-12-04-p1-5e2-t5500-baseline.md).
   **Unblock:** restore route/reachability, then re-inventory T5500 host state and tools before staging source/model or starting CPU-only inference. Keep P0.7/P0.10 GPU gates closed.
+- [x] **P1.62 — Implement a standalone source-backed IQ3_S decoder and compiled oracle.** The pinned 110-byte, 256-value block layout and 512-entry codebook are implemented. Five deterministic Python/C tests pass bitwise, including the ninth index bit, sign mask, both scale nibbles, negative scale, zero block and malformed inputs. This is not reader or model support.
+  **Evidence:** [P1.62 report](../history/2026-12-04-p1-62-iq3-s-decoder.md), [machine-readable source/hash evidence](../history/evidence/2026-12-04-p1-62-iq3-s-decoder.json), [test output](../history/evidence/2026-12-04-p1-62-iq3-s-decoder-tests.txt), [decoder/tests](../../scripts/gguf_iq3_s.py).
+  **Next atomic work:** P1.63 — validate all four actual IQ3_S tensors from the pinned Inkling artifact in bounded ranges against the compiled oracle; retain hashes/metadata only.
 
 ## References
 
