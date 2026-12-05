@@ -125,3 +125,5 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.82 adds standalone IQ2_S type 22 decoding with the pinned 82-byte block formula and 1,024-entry grid. P1.83 validates all six actual tensors (1,305,870,336 bytes) with bitwise Python/C parity; 80 related tests pass. P1.84 adds synthetic generic-reader dispatch coverage and preserves the converter architecture gate; P1.85 validates all six tensors through the reader with hashes matching P1.83 (1,305,870,336 bytes); 82 GGUF/reader tests pass. Converter/runtime and quality remain unvalidated. See [P1.85 report](../history/2026-12-04-p1-85-iq2-s-reader-actual-tensors.md).
 
 - P1.86 adds standalone IQ4_XS type-23 decoding from the pinned 136-byte block layout using the IQ4_NL codebook; five synthetic Python/C tests pass bitwise. Actual tensors and reader integration remain next. See [P1.86 report](../history/2026-12-04-p1-86-iq4-xs-decoder.md).
+
+- P1.87 validates all 37 actual IQ4_XS tensors (116,563,968 bytes) against the standalone Python/C oracle with bitwise parity; generic-reader integration is next. See [P1.87 report](../history/2026-12-04-p1-87-iq4-xs-actual-tensors.md).

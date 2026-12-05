@@ -197,3 +197,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.86 standalone IQ4_XS decoder, 2026-12-04](2026-12-04-p1-86-iq4-xs-decoder.md)
 - [AI-assisted P1.86 work record, 2026-12-04](2026-12-04-ai-work-p1-86.md)
+
+- [P1.87 actual IQ4_XS tensor parity, 2026-12-04](2026-12-04-p1-87-iq4-xs-actual-tensors.md)
+- [AI-assisted P1.87 work record, 2026-12-04](2026-12-04-ai-work-p1-87.md)

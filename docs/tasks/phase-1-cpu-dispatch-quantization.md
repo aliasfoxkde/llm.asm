@@ -294,6 +294,9 @@
 - [x] **P1.86 — Implement a source-backed standalone IQ4_XS decoder and compiled oracle.** The pinned type-23 136-byte / 256-value layout and IQ4_NL codebook are implemented with Python and independent C fixture paths.
   **Evidence:** [P1.86 report](../history/2026-12-04-p1-86-iq4-xs-decoder.md), [source/layout/codebook hashes](../history/evidence/2026-12-04-p1-86-iq4-xs-decoder.json), [86-test output](../history/evidence/2026-12-04-p1-86-iq4-xs-tests.txt), [decoder/tests](../../scripts/gguf_iq4_xs.py).
   **Next atomic work:** P1.87 — inventory exact type-23 tensor records from the pinned artifact header and validate all actual IQ4_XS tensors using bounded immutable ranges; retain hashes/metadata only.
+- [x] **P1.87 — Validate all actual IQ4_XS tensors with the standalone decoder.** The exact GGUF header identifies 37 type-23 tensors. Sequential immutable ranges passed Python/C bitwise parity across 116,563,968 bytes / 857,088 blocks in 16,384-block chunks; only hashes/metadata were retained.
+  **Evidence:** [P1.87 report](../history/2026-12-04-p1-87-iq4-xs-actual-tensors.md), [header inventory](../history/evidence/2026-12-04-p1-87-iq4-xs-inventory.json), [per-tensor hashes](../history/evidence/2026-12-04-p1-87-iq4-xs-actual-tensors.json), [88-test output](../history/evidence/2026-12-04-p1-87-iq4-xs-regression.txt), [verifier/tests](../../scripts/verify_actual_iq4_xs_inventory.py).
+  **Next atomic work:** P1.88 — integrate IQ4_XS type 23 in `GGUF.read_f32` with synthetic shape/alignment/truncation tests; preserve converter architecture gates.
 
 ## References
 
