@@ -1,0 +1,11 @@
+Command: python3 scripts/extract_inkling_iq4_nl_moe_dispatch_trace.py --source-trace build/p1-179-all-iq4-nl.tsv --final-token-reference docs/history/evidence/2026-12-05-p1-179-iq4-nl-moe-last-token.tsv --include-activations --token-indices all --out build/p1-185-alltoken-projection-routes.tsv
+Result: PASS; captured 45 graph nodes and token positions 0 through 7; uncompressed trace SHA-256 b48c8cf7f1b6631f27637d6b784050393bdfdb0875b9b46f00f5afdb88751b02.
+
+Command: gzip -1 -c build/p1-185-alltoken-projection-routes.tsv > build/p1-185-alltoken-projection-routes.tsv.gz
+Result: PASS; compressed trace SHA-256 6b9e2612e7b8ea6623922dcf13783664a7d9634ed75d93bf2db626ce9e59b8e2. The 58 MB capture is retained in the local build artifact directory under the bulky-data policy.
+
+Command: python3 scripts/verify_inkling_iq4_nl_moe_multitoken_projection.py --trace build/p1-185-alltoken-projection-routes.tsv.gz --final-token-reference docs/history/evidence/2026-12-05-p1-179-iq4-nl-moe-last-token.tsv --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --runtime build/libinkling_iq4_nl_dispatch.so --out build/p1-185-alltoken-projection-result.json
+Result: PASS; full model SHA-256 verified; 45 nodes, 21 tensors, 2,880 active routes over 8 token positions; assembly/C max error 0; upstream max error 0.0008160769939422607 (limit 0.005); 1,867,732,992 source range bytes read in 3,753 calls; maximum range 663,552 bytes (1,024 rows). No performance claim.
+
+Reproduction target: `make test-iq4-nl-model-projection IQ4NL_TRACE=build/p1-185-alltoken-projection-routes.tsv.gz IQ4NL_FINAL_TRACE=docs/history/evidence/2026-12-05-p1-179-iq4-nl-moe-last-token.tsv IQ4NL_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`
+Result: PASS; same 2,880 routes across all 8 tokens, exact assembly/C parity, upstream max error 0.0008160769939422607, bounded reads max 663,552 bytes.

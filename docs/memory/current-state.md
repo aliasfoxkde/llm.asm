@@ -1,12 +1,20 @@
 # Current project state
 
+## 2026-12-05 P1.185 update
+
+- P1.185 validated all 2,880 active IQ4_NL routes across 8 prompt tokens, 45 indexed nodes and 21 tensors using the pinned IQ3_S model. The range reader verified the full model digest, read 1.87 GB with a 663,552-byte maximum range, matched the C oracle exactly and stayed within `0.0008161` of upstream (limit `0.005`). This remains a standalone operator oracle, not Inkling generation or a performance benchmark. Next P1.186 is the fail-closed CPU model loader. See the [P1.185 report](../history/2026-12-05-p1-185-alltoken-iq4-nl-projection.md).
+
+## 2026-12-05 P1.184 update
+
+- P1.184 introduced bounded expert-range callbacks and validated 720 model-backed routes at token positions 0 and 7. Assembly/C matched exactly; upstream max error was `1.91e-6`, and each range was at most 663,552 bytes. P1.185 extended validation to all eight prompt positions. See the [P1.184 report](../history/2026-12-05-p1-184-model-backed-multitoken-projections.md).
+
 ## 2026-12-05 P1.183 update
 
-- P1.183 composes stable route grouping, Q8_0 activation packing, typed IQ4_NL expert-row projection, and output scatter. Synthetic multi-token routes matched an independent C oracle exactly, including repeated experts, inactive slots and malformed-input checks; no AVX instructions were present. Model execution and performance remain unvalidated. Next P1.184 requires bounded IQ3_S weight ranges matching the pinned model digest. See the [P1.183 report](../history/2026-12-05-p1-183-indexed-iq4-nl-projection.md).
+- P1.183 composes stable route grouping, Q8_0 activation packing, typed IQ4_NL expert-row projection, and output scatter. Synthetic multi-token routes matched an independent C oracle exactly, including repeated experts, inactive slots and malformed-input checks; no AVX instructions were present. P1.184/P1.185 used its bounded callback against the pinned model. Model generation and performance remain unvalidated. See the [P1.183 report](../history/2026-12-05-p1-183-indexed-iq4-nl-projection.md).
 
 ## 2026-12-05 P1.182 update
 
-- P1.182 validated the indexed route contract across token positions 0 and 7 from the pinned 8-token prompt capture: 45 `MUL_MAT_ID` nodes, 21 tensors, and 720 active routes. Stable grouping and scatter restored 1,658,880 captured upstream output values exactly; the bounded trace and source/model lineage are recorded. It does not recompute token 0 IQ4_NL projections or provide a runtime/performance claim. Next P1.183 composes grouping with the validated row operator on synthetic expert data. See the [P1.182 report](../history/2026-12-05-p1-182-multitoken-indexed-dispatch.md).
+- P1.182 validated the indexed route contract across token positions 0 and 7 from the pinned 8-token prompt capture: 45 `MUL_MAT_ID` nodes, 21 tensors, and 720 active routes. Stable grouping and scatter restored 1,658,880 captured upstream output values exactly; P1.184/P1.185 subsequently recomputed projections for those and all other prompt positions. See the [P1.182 report](../history/2026-12-05-p1-182-multitoken-indexed-dispatch.md).
 
 ## 2026-12-05 P1.181 update
 

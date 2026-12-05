@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.185 all-token IQ4_NL projections, 2026-12-05](2026-12-05-p1-185-alltoken-iq4-nl-projection.md)
+- [P1.184 model-backed multi-token IQ4_NL projections, 2026-12-05](2026-12-05-p1-184-model-backed-multitoken-projections.md)
+- [AI-assisted P1.184–P1.185 work record, 2026-12-05](2026-12-05-ai-work-p1-184-185.md)
 - [P1.183 indexed IQ4_NL dispatch/projection composition, 2026-12-05](2026-12-05-p1-183-indexed-iq4-nl-projection.md)
 - [AI-assisted P1.183 work record, 2026-12-05](2026-12-05-ai-work-p1-183.md)
 - [P1.182 multi-token indexed dispatch validation, 2026-12-05](2026-12-05-p1-182-multitoken-indexed-dispatch.md)
