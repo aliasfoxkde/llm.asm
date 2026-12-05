@@ -463,6 +463,9 @@
 - [x] **P1.143 — Add a deterministic top-k comparison utility for future Inkling runtime output.** The comparator requires explicit model/adapter identity, prompt token IDs, positions, ranked token IDs/logits, greedy tokens, and finite nonnegative absolute/relative tolerances. Base and adapter golden-derived candidates compare with zero tolerance; mutations reject. No model is loaded or executed.
   **Evidence:** [P1.143 report](../history/2026-12-05-p1-143-topk-comparator.md), [test log](../history/evidence/2026-12-05-p1-143-comparator-tests.txt), [comparator](../../scripts/reference/compare_inkling_topk.py), [tests](../../scripts/reference/test_compare_inkling_topk.py).
   **Next atomic work:** P1.144 — implement an isolated, read-only GGUF model descriptor/tensor-view API for Inkling that fails closed on malformed metadata, preserves raw GGML types, and remains non-executable. Do not enable the Qwen3 converter/runtime or claim model support.
+- [x] **P1.144 — Add an isolated read-only Inkling GGUF tensor-view catalog.** The catalog joins all 704 sidecar records to the pinned IQ3_S inventory and source-role map, preserving source shape/rank, raw GGML type IDs, byte ranges, alignment and roles. It fails closed on identity, metadata, duplicate, range and runtime-claim mismatches; no payload is read or decoded.
+  **Evidence:** [P1.144 report](../history/2026-12-05-p1-144-inkling-tensor-views.md), [catalog result](../history/evidence/2026-12-05-p1-144-tensor-view-catalog.json), [module](../../scripts/inkling_tensor_views.py), [tests](../../scripts/test_inkling_tensor_views.py).
+  **Next atomic work:** P1.145 — add bounded raw payload reads through validated tensor views, requiring exact GGUF source identity and range checks. Return source bytes unchanged; no decoding, conversion, or model execution.
 
 ## References
 

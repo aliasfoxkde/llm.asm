@@ -1,0 +1,11 @@
+test_actual_pinned_inventory_has_complete_read_only_views (__main__.InklingTensorViewTests.test_actual_pinned_inventory_has_complete_read_only_views) ... ok
+test_duplicate_sidecar_name_rejected (__main__.InklingTensorViewTests.test_duplicate_sidecar_name_rejected) ... ok
+test_executable_role_map_rejected (__main__.InklingTensorViewTests.test_executable_role_map_rejected) ... ok
+test_out_of_file_range_rejected (__main__.InklingTensorViewTests.test_out_of_file_range_rejected) ... ok
+test_raw_type_drift_rejected (__main__.InklingTensorViewTests.test_raw_type_drift_rejected) ... ok
+test_unknown_tensor_name_rejected (__main__.InklingTensorViewTests.test_unknown_tensor_name_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.112s
+
+OK

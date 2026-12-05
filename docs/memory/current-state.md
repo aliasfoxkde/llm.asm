@@ -5,7 +5,8 @@
 - P1.140 defines an isolated Inkling CPU runtime boundary and staged oracle gates while preserving Qwen3 `.asmbin`; no execution support is claimed. See [design](../planning/2026-12-05-inkling-cpu-runtime-boundary.md) and [D-012](../planning/decision-log.md#d-012--isolate-inkling-cpu-execution-from-the-qwen3-runtime).
 - P1.141 is a metadata-only contract validator. The first executable acceptance remains full base top-logit parity, then separate adapter parity. T5500 SSH, RTX occupancy and V100 safety gates remain unresolved.
 - P1.141 now joins the serialized sidecar to the fixed source inventory hash and its independent validation digest; P1.142 verifies the pinned upstream base/adapter logits fixture files and tokenizer IDs. Both remain evidence-only and do not run `llm.asm` Inkling inference.
-- P1.143 adds a tolerance-driven comparator for future `llm.asm` output against the pinned top-k fixture; it has no execution integration. P1.144 is the next runtime-boundary task: read-only GGUF tensor views.
+- P1.143 adds a tolerance-driven comparator for future `llm.asm` output against the pinned top-k fixture; it has no execution integration.
+- P1.144 now exposes validated metadata views for all 704 IQ3_S tensors, preserving raw GGML IDs and offsets; it does not read payloads. P1.145 is bounded, source-verified raw tensor reads.
 
 **Snapshot date:** 2026-12-04  
 **Working branch:** planning/inkling-cpu-quant-hybrid-autotune  

@@ -74,6 +74,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.141–P1.142 work record, 2026-12-05](2026-12-05-ai-work-p1-141-142.md)
 - [P1.143 Inkling reference top-k comparator, 2026-12-05](2026-12-05-p1-143-topk-comparator.md)
 - [AI-assisted P1.143 work record, 2026-12-05](2026-12-05-ai-work-p1-143.md)
+- [P1.144 Inkling GGUF tensor-view catalog, 2026-12-05](2026-12-05-p1-144-inkling-tensor-views.md)
+- [AI-assisted P1.144 work record, 2026-12-05](2026-12-05-ai-work-p1-144.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)
