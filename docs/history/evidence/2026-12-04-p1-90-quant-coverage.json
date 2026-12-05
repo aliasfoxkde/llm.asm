@@ -393,12 +393,12 @@
           "format": "BF16",
           "inventory_tensors": 57,
           "decoder_reader_status": "BF16-to-F32 reader",
-          "actual_parity_tensors": 0,
-          "actual_parity_task": null,
-          "complete_actual_parity": false,
-          "reader_actual_parity_tensors": 0,
-          "reader_actual_parity_task": null,
-          "complete_reader_actual_parity": false
+          "actual_parity_tensors": 57,
+          "actual_parity_task": "P1.112",
+          "complete_actual_parity": true,
+          "reader_actual_parity_tensors": 57,
+          "reader_actual_parity_task": "P1.112",
+          "complete_reader_actual_parity": true
         },
         {
           "type_id": 42,
