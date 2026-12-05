@@ -1,0 +1,2 @@
+PASS Q5_K x Q8_K scalar row: synthetic max assembly/C error 0
+PASS actual output.weight row 0: assembly/C error 0; softcapped upstream logit error 1.335144e-05

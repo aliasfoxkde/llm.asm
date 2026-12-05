@@ -1,0 +1,31 @@
+python3 scripts/audit_isa.py --no-avx build/q5_k_matmul.o
+build/q5_k_matmul.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_q5_k_q8_k
+build/test_q5_k_q8_k: no VEX/AVX instructions found
+python3 scripts/test_q5_k_q8_k_assembly.py --bin build/test_q5_k_q8_k
+PASS Q5_K x Q8_K scalar row: synthetic max assembly/C error 0
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q4_0
+build/test_safe_q4_0: no VEX/AVX instructions found
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_q4_0 --label scalar-safe
+PASS Q4_0 scalar-safe parity: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/audit_isa.py --no-avx build/test_safe_tp_q4_0
+build/test_safe_tp_q4_0: no VEX/AVX instructions found
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_tp_q4_0 --label scalar-safe-threadpool --threads 1
+PASS Q4_0 scalar-safe-threadpool parity, threads=1: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_tp_q4_0 --label scalar-safe-threadpool --threads 3
+PASS Q4_0 scalar-safe-threadpool parity, threads=3: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q8
+build/test_safe_q8: no VEX/AVX instructions found
+build/test_safe_q8
+safe Q8: FP16 edge cases, v1/v2 dequant, full matvec and partial row ranges passed
+build/test_safe_tp_q8
+threadpool scalar Q8 matches oracle at 1 and 3 threads
+python3 scripts/audit_isa.py --no-avx build/asm-llm-safe
+build/asm-llm-safe: no VEX/AVX instructions found
+build/test_cpu_safe_gate
+python3 scripts/test_safe_inference.py --bin build/asm-llm-safe
+SAFE_CPU synthetic Qwen3: cosine=1.000000000, max_abs=7.6293945e-06, top1=PASS, threads=4, one layer, Q8_0, FP16 scales, YaRN
