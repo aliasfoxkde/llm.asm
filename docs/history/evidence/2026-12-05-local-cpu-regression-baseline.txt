@@ -1,0 +1,62 @@
+python3 scripts/test_math.py build/test_math
+Detected matmul mode: FAST_Q8=1 (Q8_0xQ8_0)
+fast_expf_avx2   max_rel_err = 1.394e-07  (target < 1e-6)
+fast_sincosf sin max_abs_err = 2.940e-08  (target < 1e-6)
+fast_sincosf cos max_abs_err = 2.928e-08  (target < 1e-6)
+init_rope_freqs  max_abs_err = 4.366e-14  (target < 1e-12)
+rmsnorm_avx2     max_abs_err = 2.056e-07  (target < 1e-6)
+silu_mul_avx2    max_rel_err = 6.774e-08  (target < 1e-6)
+matmul_q8_0 v1   max_abs_err = 9.537e-07  (target < 1e-5, vs FP32=8.268e-02)
+matmul_q8_0 v2   max_abs_err = 5.960e-07  (target < 1e-5, vs FP32=8.285e-02)
+
+ALL PURE-ASM MATH & SIMD KERNEL UNIT TESTS PASSED!
+python3 scripts/test_cpu_features.py --bin build/asm-llm --mock-bin build/test_cpu_features
+PASS mocked CPUID/XCR0 decoding (9 cases)
+PASS live CPU inventory CLI
+vendor=AuthenticAMD
+family=23
+model=104
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=AVX2_Q8
+python3 scripts/test_cpu_gate.py --bin build/asm-llm --mock-bin build/test_cpu_gate --reject-bin build/test_cpu_reject
+PASS mocked startup gate (9 cases)
+PASS unsupported startup failure message and exit status
+PASS supported public info/help routes
+python3 scripts/test_cpu_topology.py --bin build/asm-llm --p-cpu 0 --e-cpu 12
+PASS hybrid core dispatch: P CPU 0 and E CPU 12 both select AVX2_Q8 with matching ISA flags
+python3 scripts/audit_isa.py --no-avx build/test_inkling_moe_dispatch
+build/test_inkling_moe_dispatch: no VEX/AVX instructions found
+build/test_inkling_moe_dispatch
+P1.181 indexed dispatch contract: PASS
+python3 scripts/audit_isa.py --no-avx build/test_inkling_iq4_nl_dispatch
+build/test_inkling_iq4_nl_dispatch: no VEX/AVX instructions found
+build/test_inkling_iq4_nl_dispatch
+P1.183 IQ4_NL indexed projection composition: PASS
+python3 scripts/audit_isa.py --no-avx build/iq4_nl_matmul.o
+build/iq4_nl_matmul.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_iq4_nl_runtime
+build/test_iq4_nl_runtime: no VEX/AVX instructions found
+build/test_iq4_nl_runtime --invalid
+python3 scripts/test_iq4_nl_q8_0_quantizer.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.063s
+
+OK
+python3 scripts/test_iq4_nl_q8_0_assembly.py --bin build/test_iq4_nl_runtime
+PASS IQ4_NL x Q8_0 row: blocks=1/36/288, assembly/C max error 0, Python FP64-dot max error 1.239777e-05
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_math
+build/test_safe_math: no VEX/AVX instructions found
+build/test_safe_math
+safe scalar math: exp/sincos/log/RoPE/YaRN and vector primitives passed
+build/test_safe_sampler_compare
+scalar attention dot/saxpy and argmax/sampling matched AVX2 across 128 trials
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q8
+build/test_safe_q8: no VEX/AVX instructions found
+build/test_safe_q8
+safe Q8: FP16 edge cases, v1/v2 dequant, full matvec and partial row ranges passed
+build/test_cpu_safe_gate

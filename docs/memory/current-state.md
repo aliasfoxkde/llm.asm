@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 local CPU regression run
+
+- CPU-only build and regression targets passed on the visible AMD Ryzen 7 5700U execution container, which is neither benchmark target. This run measures no model throughput. Target Qwen3 CPU and upstream Inkling reference benchmarks remain in prior evidence; fresh T5500 SSH still returns `No route to host`, while GPU execution remains gated. There is no `llm.asm` end-to-end Inkling benchmark. See the [run report](../history/2026-12-05-local-cpu-regression-baseline.md) and [console log](../history/evidence/2026-12-05-local-cpu-regression-baseline.txt).
+
 ## 2026-12-05 P1.187 update
 
 - P1.187 derives the fixed Inkling visit/state-slot plan from validated source GGUF metadata. The pinned inventory reproduces all 48 visits and 48 independent slots; missing, mistyped and varying-loop metadata fails closed. The plan does not allocate model state or execute the graph. See the [P1.187 report](../history/2026-12-05-p1-187-loop-metadata-binding.md).
