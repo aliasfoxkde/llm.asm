@@ -1,0 +1,7 @@
+test_rejects_wrong_tensor_sizes (__main__.TableSinkSubTests.test_rejects_wrong_tensor_sizes) ... ok
+test_sink_broadcasts_over_every_relative_position (__main__.TableSinkSubTests.test_sink_broadcasts_over_every_relative_position) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.020s
+
+OK

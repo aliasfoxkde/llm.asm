@@ -460,3 +460,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.179 work record, 2026-12-05](2026-12-05-ai-work-p1-179.md)
 - [P1.180 IQ4_NL×Q8_0 selected expert projection, 2026-12-05](2026-12-05-p1-180-iq4-nl-q8-0-projection.md)
 - [AI-assisted P1.180 work record, 2026-12-05](2026-12-05-ai-work-p1-180.md)
+- [P1.210 relative-table minus sink broadcast, 2026-12-05](2026-12-05-p1-210-table-sink-sub.md)
+- [AI-assisted P1.210 work record, 2026-12-05](2026-12-05-ai-work-p1-210.md)

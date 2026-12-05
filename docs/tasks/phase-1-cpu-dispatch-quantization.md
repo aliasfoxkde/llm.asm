@@ -764,6 +764,13 @@
   **Boundary:** table and sink matrix operations only. Broadcast subtraction, attention, runtime, quality, performance, GPU, and hybrid work remain unvalidated.
   **Next atomic work:** P1.210 — capture the layer-11 broadcast subtraction node for visits 11/29/41 and verify final-token values against the P1.209 table and sink outputs.
 
+- [x] **P1.210 — Validate relative-table minus sink broadcast for three core visits.** Captured each layer-11 `GGML_OP_SUB` selected by its table producer pointer; verified the sink operand against P1.209 and independently recomputed the broadcast result from the P1.209 table and sink producers. GGML aliases `src0` to the output buffer, so the post-evaluation table-source bytes equal the subtraction output rather than the original table; the verifier accounts for this explicitly.
+  **Prerequisites:** P1.208 graph-node mapping, P1.209 validated table and sink outputs.
+  **Acceptance:** all three table-to-SUB node links are unique; sink source matches its validated producer; source shapes match `[1025,24,8] - [1,24,8]`; all 24,600 final-token values at slots 11/29/41 are bitwise equal to independent F32 broadcast subtraction; aliasing is documented and no softmax, attention, or full runtime result is claimed. **Met.**
+  **Evidence:** [P1.210 report](../history/2026-12-05-p1-210-table-sink-sub.md), [validation JSON](../history/evidence/2026-12-05-p1-210-sub-validation.json), three compressed [SUB traces](../history/evidence/2026-12-05-p1-210-sub-pass0.tsv.gz), capture logs/build record, and `scripts/test_verify_inkling_table_sink_sub.py`.
+  **Boundary:** table-minus-sink only. Attention softmax/value aggregation, runtime, model quality, adapter execution, performance, GPU and hybrid remain unvalidated.
+  **Next atomic work:** P1.211 — audit layer-11 attention score, softmax, and value aggregation capture feasibility against the pinned `build_attn` source, graph operations, tensor shapes and model-backed callback options. Do not implement a runtime or claim attention correctness in the audit.
+
 ## References
 
 - [CPU quantization research](../research/2026-12-03-cpu-quant-hybrid.md)
