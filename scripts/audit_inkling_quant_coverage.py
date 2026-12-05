@@ -15,7 +15,7 @@ FORMATS={
  22:('IQ2_S','standalone decoder + reader'),23:('IQ4_XS','standalone decoder + reader'),
  30:('BF16','BF16-to-F32 reader'),42:('Q2_0','decoder exists; Inkling converter architecture gate')}
 READER_ACTUAL={
- 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf':{12:(22,'P1.47'),13:(29,'P1.51'),14:(49,'P1.57'),17:(2,'P1.94'),18:(6,'P1.100'),19:(3,'P1.96'),20:(21,'P1.43'),22:(3,'P1.98'),21:(4,'P1.65'),23:(10,'P1.92')},
+ 'Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf':{12:(22,'P1.47'),13:(29,'P1.51'),14:(49,'P1.57'),16:(6,'P1.102'),17:(2,'P1.94'),18:(6,'P1.100'),19:(3,'P1.96'),20:(21,'P1.43'),22:(3,'P1.98'),21:(4,'P1.65'),23:(10,'P1.92')},
  'Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf':{16:(6,'P1.73'),17:(6,'P1.77'),18:(2,'P1.69'),19:(3,'P1.81'),22:(6,'P1.85'),23:(37,'P1.89')},
 }
 ACTUAL={
