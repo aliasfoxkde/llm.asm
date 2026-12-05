@@ -251,3 +251,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.104 F32 reader parity for the IQ3_S variant, 2026-12-04](2026-12-04-p1-104-f32-iq3s-reader-actual-tensors.md)
 - [AI-assisted P1.104 work record, 2026-12-04](2026-12-04-ai-work-p1-104.md)
+
+- [P1.105 IQ3_XXS exact header inventory, 2026-12-04](2026-12-04-p1-105-iq3-xxs-full-header-inventory.md)
+- [AI-assisted P1.105 work record, 2026-12-04](2026-12-04-ai-work-p1-105.md)
