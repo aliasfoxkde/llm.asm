@@ -1,0 +1,12 @@
+Pinned source: llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+File: src/models/inkling2.cpp, lines 379-385
+
+        cur = build_attn(inp,
+                nullptr, nullptr, nullptr,
+                Qcur, Kcur, Vcur, table, sinks, 1.0f/sqrtf(n_embd_head), il);
+
+        cur = ggml_mul(ctx0, cur, ggml_sigmoid(ctx0, build_lora_mm(layer.wqkv_gate, inputs[0])));
+        cur = convolve(build_lora_mm(layer.wo, cur), layer.attn_post_conv, nullptr, state, history, recr, 2*n_embd_k_gqa);
+        cb(cur, "attn_out", il);
+
+The full source is available in the pinned checkout at build/p1-165-upstream/src/models/inkling2.cpp.

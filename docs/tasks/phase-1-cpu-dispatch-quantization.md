@@ -782,6 +782,11 @@
   **Evidence:** [P1.212 report](../history/2026-12-05-p1-212-flash-attention-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-212-validation.json), [compressed raw capture](../history/evidence/2026-12-05-p1-212-attn-all.tsv.gz), capture/build records, and `scripts/verify_inkling_flash_attn.py`.
   **Boundary:** three fused operator visits on pinned upstream CPU only. No end-to-end `llm.asm` Inkling runtime, quality, target benchmark, GPU, or hybrid claim.
   **Next atomic work:** P1.213 — audit the post-attention layer-11 source/callback path and select one bounded model-backed arithmetic validation.
+- [x] **P1.213 — Audit the post-attention layer-11 path.** Pinned source and runtime map identify the operation order from validated fused attention through sigmoid gate, output projection, recurrent attention-output convolution, and `attn_out` callback. Three graph visits and projection shapes are recorded.
+  **Prerequisites:** P1.188 visit mapping, P1.195 state-slice planner, P1.200/203 attention-output convolution and continuity, P1.211/212 fused attention mapping and arithmetic. **Acceptance:** pinned source revision and model hash match; operation order, callback boundary, projection shapes and three graph occurrences are captured; next bounded validation is specified. **Met.**
+  **Evidence:** [P1.213 report](../history/2026-12-05-p1-213-post-attention-audit.md), [source excerpt](../history/evidence/2026-12-05-p1-213-source.txt), and [contract JSON](../history/evidence/2026-12-05-p1-213-contract.json).
+  **Boundary:** source/metadata audit only; gate/projection/convolution arithmetic composition remains unvalidated.
+  **Next atomic work:** P1.214 — capture gate, output projection, and attention-output convolution at slots 11/29/41; compare each to an independent or previously validated stateful reference.
 
 ## References
 

@@ -467,3 +467,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.212 fused indexed attention validation, 2026-12-05](2026-12-05-p1-212-flash-attention-validation.md)
 - [AI-assisted P1.212 work record, 2026-12-05](2026-12-05-ai-work-p1-212.md)
+
+- [P1.213 post-attention path audit, 2026-12-05](2026-12-05-p1-213-post-attention-audit.md)
+- [AI-assisted P1.213 work record, 2026-12-05](2026-12-05-ai-work-p1-213.md)
