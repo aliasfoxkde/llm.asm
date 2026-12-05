@@ -31,6 +31,20 @@ The seam between the shared GGUF reader and Inkling graph owns validated tensor 
 | F. Adapter mode | Apply pinned Pi LoRA on the same base runtime | Exact base revision compatibility evidence, 192 tensor mapping/scaling checks, and independent adapter top-logit parity. Base mode continues to pass. |
 | G. Quality and performance | Broader prompt/task quality screen, then CPU benchmarks on Fedora and T5500 | Predeclared quality thresholds pass; raw fixed-token benchmark captures affinity, threads, build, model hashes and memory. T5500 result requires target-side rerun; Fedora cannot substitute for it. |
 
+## Evidence status update — 2026-12-05
+
+| Stage | Current evidence | Remaining acceptance gap |
+|---|---|---|
+| A. Contract parser | P1.141 validates the pinned 704-record inventory, sidecar, tokenizer/input contract, adapter metadata and export parity. | Runtime loader integration remains unimplemented. |
+| B. Graph/state harness | P1.17 models the pinned 24-layer/3-pass visit plan, 48 state slots, shared physical weights and pass isolation. | No executable Inkling graph consumes those visits or allocates the actual model state. |
+| C. Tensor views/decoders | P1.144–P1.148 validate all 704 GGUF tensor records and actual payload decode hashes, including the full Q5_K `output.weight`. | Graph code does not bind these typed tensor views into model-specific projections or state. |
+| D. Operator slices | P1.150–P1.162 provide scalar controller, residual-mix, convolution/state, attention/sink, MoE/SITU, Q/K clipping and attention-output/residual equations with independent C traces. | These are synthetic one-dimensional slices. Multi-head/multi-token layouts, actual projection products, LoRA-applied tensor values and graph/state integration are not covered. The original P1.149 blocker about missing operator fixtures is superseded; Stage D as defined in this table is still not passed. |
+| E. Minimal base inference | No `llm.asm` Inkling graph or end-to-end logits run. | Tokenizer-to-graph execution through 24 physical layers/three passes and top-logit parity against the pinned fixture. |
+| F. Adapter | P1.138 validates exported adapter tensor payload parity only. | Runtime base compatibility and LoRA application/parity are unimplemented. |
+| G. Quality/performance | P1.126/127 provide Qwen3 CPU baselines only; upstream llama.cpp has the Inkling reference baseline. | No `llm.asm` Inkling quality or performance result; target refresh remains gated by T5500 reachability and GPU safety/occupancy. |
+
+The next safe implementation bridge is a real stored-tensor projection oracle for one bounded `output.weight` row: decode the pinned Q5_K bytes, multiply by a deterministic activation vector, and match an independent C transcription. This can validate a projection primitive against actual model payload without claiming a layer or inference path. Use the P1.146 payload identity and preserve the explicit stage boundary.
+
 Do not start a speculative optimized kernel before its operator stage has an oracle. Do not begin GPU, Volta stress or hybrid scheduling from these CPU gates; those require their own P0 safety and architecture prerequisites.
 
 ## Risks and constraints

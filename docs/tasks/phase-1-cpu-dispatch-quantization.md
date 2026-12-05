@@ -525,8 +525,12 @@
   **Evidence:** [P1.162 report](../history/2026-12-05-p1-162-attention-residual-slice.md), [machine-readable fixture](../../scripts/reference/inkling_attention_residual_slice_oracles.json), [independent C transcription](../../scripts/reference/inkling_attention_residual_slice_oracle.c), [Python reference/tests](../../scripts/inkling_attention_residual_slice.py) and [48-test scalar regression](../history/evidence/2026-12-05-p1-162-attention-residual-tests.txt).
   **Acceptance:** every intermediate matches a deterministic fixture and separately compiled C transcription; shape, state, branch and fixture mutations reject; no model/graph/inference or performance claim.
   **Next atomic work:** P1.163 — audit the updated scalar-oracle set against the Inkling runtime gate and define the remaining graph/tensor integration boundary without claiming Stage D completion.
-- [ ] **P1.163 — Reconcile scalar operator evidence with the Inkling runtime gates.** Map completed P1.150–P1.162 oracles to Stage-D requirements and identify missing tensor shapes, projections, state threading, and graph integration required before an executable Inkling layer.
+- [x] **P1.163 — Reconcile scalar operator evidence with the Inkling runtime gates.** Map completed P1.150–P1.162 oracles to Stage-D requirements and identify missing tensor shapes, projections, state threading, and graph integration required before an executable Inkling layer.
+  **Evidence:** [runtime boundary stage map](../planning/2026-12-05-inkling-cpu-runtime-boundary.md#evidence-status-update--2026-12-05), [P1.163 audit report](../history/2026-12-05-p1-163-stage-d-reconciliation.md).
   **Acceptance:** each Stage-D operator is mapped to source, oracle and tests; unproven graph/model behavior remains explicitly gated; the next implementation task is atomic and supported by current tensor/model metadata.
+  **Next atomic work:** P1.164 — calculate one deterministic activation dot product against a bounded actual Q5_K row from the pinned Inkling `output.weight` tensor; compare Python reader and compiled C results.
+- [ ] **P1.164 — Validate a real Inkling Q5_K projection row.** Read one bounded row from the pinned `output.weight` payload, decode its Q5_K blocks and compute a deterministic scalar projection against a fixed activation vector.
+  **Acceptance:** model file/tensor identity and row range are revalidated; Python decoder/projection matches an independent compiled C source transcription; no full tensor materialization, graph/model inference or performance claim.
 
 ## References
 

@@ -110,6 +110,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.161 audit record, 2026-12-05](2026-12-05-ai-work-p1-161.md)
 - [P1.162 attention clipping-to-residual scalar slice, 2026-12-05](2026-12-05-p1-162-attention-residual-slice.md)
 - [AI-assisted P1.162 implementation record, 2026-12-05](2026-12-05-ai-work-p1-162.md)
+- [P1.163 Stage-D operator evidence reconciliation, 2026-12-05](2026-12-05-p1-163-stage-d-reconciliation.md)
+- [AI-assisted P1.163 audit record, 2026-12-05](2026-12-05-ai-work-p1-163.md)
 - [AI-assisted P1.154 work record, 2026-12-05](2026-12-05-ai-work-p1-154.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
