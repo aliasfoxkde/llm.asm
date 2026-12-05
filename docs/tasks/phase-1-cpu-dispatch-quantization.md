@@ -173,8 +173,10 @@
   **Next atomic work:** P1.44 — implement source-backed Q4_K decoder and compiled oracle; no full conversion/inference.
 - [x] **P1.44 — Implement a source-backed Q4_K decoder.** A standalone 256-value block decoder matches a compiled transcription oracle bitwise on deterministic multi-block fixtures; malformed shapes and byte lengths reject. No converter integration or runtime support.
   **Evidence:** [P1.44 report](../history/2026-12-04-p1-44-q4-k-decoder.md), [source evidence](../history/evidence/2026-12-04-p1-44-q4-k-decoder.json), [decoder/tests](../../scripts/gguf_q4_k.py).
-  **Next atomic work:** P1.45 — validate one actual pinned Q4_K tensor against the oracle in bounded chunks; hashes/metadata only.
-- [ ] **P1.45 — Validate one actual Q4_K tensor with the pinned decoder oracle.** Stream a Q4_K tensor in bounded chunks, require bitwise C parity, and retain only hashes/metadata; no conversion or inference.
+- [x] **P1.45 — Validate one actual Q4_K tensor with the pinned decoder oracle.** The 3,981,312-byte blk.0 attention-Q tensor passed bitwise Python/C parity across all 27,648 blocks; only hashes/metadata are retained.
+  **Evidence:** [P1.45 report](../history/2026-12-04-p1-45-actual-q4-k-tensor.md), [result JSON](../history/evidence/2026-12-04-p1-45-actual-q4-k-tensor.json), [verifier/tests](../../scripts/verify_actual_q4_k_tensor.py).
+  **Next atomic work:** P1.46 — validate the remaining 21 actual Q4_K tensors in sequential bounded ranges; hashes/metadata only.
+- [ ] **P1.46 — Validate all remaining actual Q4_K tensors against the pinned decoder oracle.** Stream ranges sequentially, require blockwise bitwise C parity, and retain only hashes/metadata; no conversion or inference.
 
 ## References
 
