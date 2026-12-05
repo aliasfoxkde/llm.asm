@@ -159,7 +159,10 @@
   **Follow-up:** P1.39 completed complete per-record metadata coverage; see the P1.39 report.
 - [x] **P1.39 — Validate exact per-record metadata coverage for the execution contract.** All 699 layer records and five global records match the pinned inventory one-to-one; 704 records validated. Metadata-only; no runtime loading or inference.
   **Evidence:** [P1.39 report](../history/2026-12-04-p1-39-full-tensor-contract.md), [complete contract](../history/evidence/2026-12-04-p1-39-full-tensor-contract.json), [checker/tests](../../scripts/check_inkling_execution_contract.py).
-  **Next atomic work:** P1.40 — select a bounded decoder slice from the 11 unsupported quant formats, using pinned source and a deterministic oracle; no full-model conversion/inference.
+- [x] **P1.40 — Add a standalone IQ4_NL decoder.** Source-pinned 18-byte block layout and lookup are implemented; deterministic Python/C oracle tests pass for nibble order, scales and malformed inputs. No converter integration or runtime support.
+  **Evidence:** [P1.40 report](../history/2026-12-04-p1-40-iq4-nl-decoder.md), [machine-readable evidence](../history/evidence/2026-12-04-p1-40-iq4-nl-decoder.json), [decoder/tests](../../scripts/gguf_iq4_nl.py).
+  **Next atomic work:** P1.41 — validate one real pinned IQ4_NL tensor against the compiled oracle in bounded chunks; metadata and hashes only.
+- [ ] **P1.41 — Validate one actual IQ4_NL tensor with the pinned decoder oracle.** Stream one tensor in bounded chunks, compare Python and compiled C decoded values exactly, and retain hashes/summary only. No payload in the repository, conversion or inference.
 
 ## References
 

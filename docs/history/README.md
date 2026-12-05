@@ -101,3 +101,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.38 work record, 2026-12-04](2026-12-04-ai-work-p1-38.md)
 - [P1.39 complete Inkling tensor metadata contract, 2026-12-04](2026-12-04-p1-39-full-tensor-contract.md)
 - [AI-assisted P1.39 work record, 2026-12-04](2026-12-04-ai-work-p1-39.md)
+- [P1.40 isolated IQ4_NL decoder, 2026-12-04](2026-12-04-p1-40-iq4-nl-decoder.md)
+- [AI-assisted P1.40 work record, 2026-12-04](2026-12-04-ai-work-p1-40.md)

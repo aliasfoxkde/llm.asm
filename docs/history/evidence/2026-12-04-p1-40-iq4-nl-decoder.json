@@ -1,0 +1,47 @@
+{
+  "task_id": "P1.40",
+  "format": {
+    "name": "IQ4_NL",
+    "ggml_type_id": 20,
+    "tensor_count_in_pinned_model": 21,
+    "tensor_names": [
+      "blk.2.ffn_down_exps.weight", "blk.4.ffn_down_exps.weight", "blk.5.ffn_down_exps.weight",
+      "blk.6.ffn_down_exps.weight", "blk.7.ffn_down_exps.weight", "blk.8.ffn_down_exps.weight",
+      "blk.9.ffn_down_exps.weight", "blk.10.ffn_down_exps.weight", "blk.11.ffn_down_exps.weight",
+      "blk.12.ffn_down_exps.weight", "blk.13.ffn_down_exps.weight", "blk.14.ffn_down_exps.weight",
+      "blk.15.ffn_down_exps.weight", "blk.16.ffn_down_exps.weight", "blk.17.ffn_down_exps.weight",
+      "blk.18.ffn_down_exps.weight", "blk.19.ffn_down_exps.weight", "blk.20.ffn_down_exps.weight",
+      "blk.21.ffn_down_exps.weight", "blk.22.ffn_down_exps.weight", "blk.23.ffn_down_exps.weight"
+    ],
+    "block_elements": 32,
+    "block_bytes": 18,
+    "layout": "little-endian fp16 scale followed by 16 bytes; each byte low nibble maps output indices 0..15 and high nibble maps 16..31",
+    "lookup_values": [-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113]
+  },
+  "source": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "common_header_path": "ggml/src/ggml-common.h",
+    "common_header_sha256": "0061131b615c5721fc88a78feeb22c1f8c450f1c2646a317d80796a653bf595c",
+    "decoder_path": "ggml/src/ggml-quants.c",
+    "decoder_sha256": "1665bffa9c0ef0e692f8799523a729879960a6aa07adaa32f9efb41f7076a3da",
+    "decoder_lines": "2741-2758",
+    "block_lines": "447-452",
+    "lookup_lines": "1120-1122"
+  },
+  "implementation": {
+    "python_decoder": "scripts/gguf_iq4_nl.py",
+    "compiled_oracle_transcription": "scripts/reference/iq4_nl_upstream_oracle.c",
+    "test": "scripts/test_gguf_iq4_nl_oracle.py",
+    "production_converter_integration": false,
+    "real_model_payload_validated": false,
+    "runtime_supported": false
+  },
+  "verification": {
+    "iq4_nl_oracle_tests_passed": 3,
+    "float_reader_tests_passed": 6,
+    "q8_oracle_tests_passed": 1,
+    "execution_contract_tests_passed": 8,
+    "decoder_vs_c_oracle": "bitwise exact on deterministic synthetic blocks"
+  }
+}
