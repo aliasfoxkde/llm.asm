@@ -300,6 +300,9 @@
 - [x] **P1.88 — Integrate IQ4_XS into the generic GGUF tensor reader.** Type-23 dispatch uses the standalone decoder and checks block shape, byte length, short reads, and alignment padding; the converter architecture gate is unchanged.
   **Evidence:** [P1.88 report](../history/2026-12-04-p1-88-iq4-xs-reader-integration.md), [94-test output](../history/evidence/2026-12-04-p1-88-iq4-xs-reader-tests.txt), [reader tests](../../scripts/test_gguf_iq4_xs_reader.py).
   **Next atomic work:** P1.89 — stream all 37 actual IQ4_XS tensors through `GGUF.read_f32` and compare input/output hashes with P1.87.
+- [x] **P1.89 — Validate actual IQ4_XS tensors through the generic reader.** All 37 pinned tensors passed through `GGUF.read_f32`; payload and decoded-F32 hashes match P1.87 across 116,563,968 bytes / 857,088 blocks. Payloads were not persisted.
+  **Evidence:** [P1.89 report](../history/2026-12-04-p1-89-iq4-xs-reader-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-89-iq4-xs-reader-actual-tensors.json), [90-test output](../history/evidence/2026-12-04-p1-89-iq4-xs-reader-regression.txt), [verifier](../../scripts/verify_iq4_xs_reader_inventory.py).
+  **Next atomic work:** P1.90 — reconcile all 704 pinned tensor types against decoder and reader evidence, then document remaining converter/runtime blockers and next prerequisite; do not weaken the Inkling architecture gate.
 
 ## References
 
