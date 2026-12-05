@@ -1,0 +1,1 @@
+PASS Q4_K graph projections: 30 uses / 22 tensors; assembly/C max 0; upstream max 1.382828e-05

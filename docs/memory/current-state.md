@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.178 update
+
+- P1.178 adds a baseline-safe Q4_K×Q8_K row operator and checked typed range API. Pinned llama.cpp captured 30 uses across all 22 rank-2 Q4_K tensors in the fixed prompt; assembly/C matched exactly and upstream max error was `1.3828277587890625e-5`. This remains a local CPU oracle. Next P1.179 targets IQ4_NL, with 45 mapped graph uses across 21 tensors. See the [P1.178 report](../history/2026-12-05-p1-178-q4-k-graph-projections.md).
+
 ## 2026-12-05 P1.177 update
 
 - P1.176 adds a baseline-safe Q6_K×Q8_K row operator. P1.177 extends the pinned llama.cpp graph callback to Q6_K, adds a checked typed Q6_K row-range API, and validates 119 fixed-prompt graph uses across all 49 rank-2 Q6_K tensors. Assembly/C results match exactly; maximum upstream error is `1.3113021850585938e-5`, with payloads streamed in chunks up to 2,580,480 bytes. This remains a local CPU oracle, not an Inkling runtime or performance result. See the [P1.177 report](../history/2026-12-05-p1-177-q6-k-graph-projections.md).

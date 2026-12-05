@@ -401,3 +401,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.176 work record, 2026-12-05](2026-12-05-ai-work-p1-176.md)
 - [P1.177 Q6_K graph projection validation, 2026-12-05](2026-12-05-p1-177-q6-k-graph-projections.md)
 - [AI-assisted P1.177 work record, 2026-12-05](2026-12-05-ai-work-p1-177.md)
+- [P1.178 Q4_K graph projection validation, 2026-12-05](2026-12-05-p1-178-q4-k-graph-projections.md)
+- [AI-assisted P1.178 work record, 2026-12-05](2026-12-05-ai-work-p1-178.md)
