@@ -282,6 +282,9 @@
 - [x] **P1.82 — Implement a standalone source-backed IQ2_S decoder and compiled oracle.** The pinned type-22 82-byte / 256-value layout and 1,024-entry grid are implemented in independent Python and C fixture paths.
   **Evidence:** [P1.82 report](../history/2026-12-04-p1-82-iq2-s-decoder.md), [source/layout/grid hashes](../history/evidence/2026-12-04-p1-82-iq2-s-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-82-iq2-s-tests.txt), [decoder/tests](../../scripts/gguf_iq2_s.py).
   **Next atomic work:** P1.83 — inventory and validate all six actual type-22 tensors in the pinned artifact using exact header and payload ranges; retain hashes/metadata only.
+- [x] **P1.83 — Validate all actual IQ2_S tensors with the standalone decoder.** The exact GGUF metadata header ended at the data offset and identified six type-22 tensors. Sequential immutable HTTP ranges passed Python/C bitwise parity across 1,305,870,336 payload bytes / 15,925,248 blocks in 16,384-block chunks; only hashes and metadata were retained.
+  **Evidence:** [P1.83 report](../history/2026-12-04-p1-83-iq2-s-actual-tensors.md), [exact-header inventory](../history/evidence/2026-12-04-p1-83-iq2-s-inventory.json), [per-tensor hashes](../history/evidence/2026-12-04-p1-83-iq2-s-actual-tensors.json), [80-test output](../history/evidence/2026-12-04-p1-83-iq2-s-regression.txt), [verifier/tests](../../scripts/verify_actual_iq2_s_inventory.py).
+  **Next atomic work:** P1.84 — integrate IQ2_S type 22 in `GGUF.read_f32` with synthetic shape/alignment/truncation tests; preserve converter architecture gates.
 
 ## References
 
