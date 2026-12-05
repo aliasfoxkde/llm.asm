@@ -270,8 +270,11 @@
 - [x] **P1.78 — Implement a standalone source-backed IQ1_S decoder and compiled oracle.** The pinned type-19 50-byte / 256-value block layout and 2,048-entry signed grid are implemented in independent Python and C fixture paths.
   **Evidence:** [P1.78 report](../history/2026-12-04-p1-78-iq1-s-decoder.md), [source/layout/grid hashes](../history/evidence/2026-12-04-p1-78-iq1-s-decoder.json), [five compiled-oracle tests](../history/evidence/2026-12-04-p1-78-iq1-s-tests.txt), [decoder/tests](../../scripts/gguf_iq1_s.py).
   **Next atomic work:** P1.79 — parse the exact header range for the pinned artifact and validate all three actual type-19 tensors with the standalone Python/C decoder oracle.
-- [ ] **P1.79 — Inventory and validate actual IQ1_S tensors.** Establish exact type-19 names, shapes, offsets and lengths from the pinned GGUF header; stream all three tensors through Python and compiled C oracles.
-  **Acceptance:** immutable artifact identity and exact range headers pass; Python/C float32 output parity is bitwise for every block; retain hashes/metadata only.
+- [x] **P1.79 — Inventory and validate actual IQ1_S tensors.** The pinned GGUF header identifies three type-19 tensors; all passed sequential 16,384-block range decoding. Python/C output parity is bitwise across 398,131,200 payload bytes; only hashes and metadata were retained.
+  **Evidence:** [P1.79 report](../history/2026-12-04-p1-79-iq1-s-actual-tensors.md), [header/tensor inventory](../history/evidence/2026-12-04-p1-79-iq1-s-inventory.json), [per-tensor hashes](../history/evidence/2026-12-04-p1-79-iq1-s-actual-tensors.json), [82-test regression](../history/evidence/2026-12-04-p1-79-iq1-s-regression.txt), [stream verifier/tests](../../scripts/verify_actual_iq1_s_inventory.py).
+  **Next atomic work:** P1.80 — integrate IQ1_S in `GGUF.read_f32` with synthetic shape/alignment/truncation tests; preserve the Qwen3-only converter architecture gate.
+- [ ] **P1.80 — Integrate IQ1_S into the generic GGUF tensor reader.** Add type 19 dispatch to the source-verified standalone decoder with block-shape, expected byte length, alignment-gap and short-read checks.
+  **Acceptance:** synthetic reader tests pass for values/shape, permitted alignment gap, malformed shape/length and truncation; converter architecture gate remains unchanged. This does not claim conversion/runtime support or actual reader parity.
 
 ## References
 
