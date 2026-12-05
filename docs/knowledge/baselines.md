@@ -36,3 +36,19 @@ The root README historically recorded Qwen3-0.6B Q8_0 decode on AMD EPYC 7642, w
 The above values were transcribed from repository README/roadmap/commit records during the documentation restructuring on 2026-12-03. The original task's raw run manifests may not all be present in this repository.
 
 Do not use these values as current baselines for Phase P0. Each target system must produce a fresh manifest containing model/file hashes, commit, binary hash, driver/toolchain, inputs, output tokens, warm-up, repetitions, quality results, thermals and raw logs. Update this file only with dated results whose evidence is linked.
+
+
+## Separate llama.cpp fork — external comparative context (reported 2026-12-04)
+
+The following figures were supplied by the user from a different project/session. They are **not llm.asm baselines or implementation results**.
+
+| Platform | Configuration | Reported aggregate |
+|---|---|---:|
+| Dell T5500, 2× V100 16GB | Local llama.cpp | ~200 tok/s |
+| Modal H100 | c8 concurrency | >1,050 tok/s |
+| Modal H200 | c8 concurrency | ~1,340 tok/s |
+| Modal RTX PRO 6000 | Same cloud comparison | Lower than H100/H200 |
+
+Cloud prefill was reported as ~29k; exact metric, unit and workload manifest are pending. The source manifests (model, quantization, commit/build flags, prompt/output sizes, timing, provider configuration and raw logs) have not yet been attached. See [cross-project benchmark context](../research/2026-12-04-cross-project-benchmark-context.md).
+
+The user's expectation that Fedora's single RTX 5060 Ti 16GB may approach the T5500 dual-V100 aggregate is a hypothesis to test, not a baseline. Do not add it as a baseline until identical workloads and quality checks have been run on both systems.

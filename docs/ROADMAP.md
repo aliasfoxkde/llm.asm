@@ -93,3 +93,30 @@ Newest first; one line per meaningful step, with commit.
 - 2026-11-29 — R1: KV snapshots for CPU/GPU, checksums/model hash, bit-identical restore; 147 checks passed.
 - 2026-11-29 — R2: /v1/responses with streaming, tools, previous_response_id and JSON formats; 15 tests and Codex CLI tool round trip.
 - 2026-11-29 — GPU tensor-core prefill, opt-in PDL and INT8 KV work; historical measurements in prior records.
+
+
+## Roadmap status and project identity clarification
+
+This roadmap is actively being worked on and should be treated as an evolving research/development plan, not a frozen delivery contract. The possible future name **MaxInfra** is exploratory only; no repository rename, project rename or branding decision has been made.
+
+## External benchmark context — separate llama.cpp project
+
+The user also maintains a separate llama.cpp fork/project and benchmark session. Its measurements are useful comparative context for hardware planning, but are **not llm.asm results**, do not establish llm.asm performance, and must not be copied into llm.asm performance claims.
+
+Reported by the user on 2026-12-04:
+
+| Platform | Configuration | Reported result |
+|---|---|---:|
+| Dell T5500, 2× V100 16GB | Local llama.cpp aggregate throughput | ~200 tok/s aggregate |
+| Modal, single H100 | 8 concurrent sessions | >1,050 tok/s aggregate |
+| Modal, single H200 | 8 concurrent sessions | ~1,340 tok/s aggregate |
+| Modal, RTX PRO 6000 | Same reported cloud comparison | Lower than H100/H200 |
+| Modal H100/H200 | Prefill | ~29k; exact unit/workload definition pending |
+
+The cloud figures are aggregate across eight concurrent sessions, not per-session decode speed. Model, quantization, build flags, timing window, provider configuration and raw manifests are not yet recorded here. See [cross-project benchmark context](research/2026-12-04-cross-project-benchmark-context.md).
+
+### Fedora RTX 5060 Ti expectation — hypothesis, not baseline
+
+The user expects one RTX 5060 Ti 16GB in Fedora to potentially approach the T5500's roughly 200 tok/s local llama.cpp aggregate result from two V100 16GB cards. This is a reasonable test hypothesis, not a guaranteed outcome. The 5060 Ti is a newer single GPU but has 16GB rather than the T5500's aggregate 32GB VRAM; two V100s can offer substantially more aggregate memory bandwidth, while model sharding, inter-GPU transfers, kernel quality, batch/concurrency, context and model fit can materially change the result.
+
+Do not infer throughput from GPU generation or nominal bandwidth alone. Compare identical model/checkpoint, quantization, context, prompt/output lengths, concurrency, sampling, build revision and quality checks. Report per-session and aggregate decode, prefill, TTFT, latency percentiles, memory and power. A single-GPU run with all weights resident is a different execution regime from a two-GPU sharded run. Measure Fedora before adding a baseline.

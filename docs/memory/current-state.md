@@ -48,3 +48,13 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 2. In parallel, complete DOC.6–DOC.7 by checking root instructions and skill discovery in the intended agent client.
 3. Do not begin quantization, Volta ports or hybrid scheduling before P0 inventory and baseline gates.
 4. Keep P6 deferred unless the core sequence is complete or the user explicitly reprioritizes it.
+
+
+## Project separation and benchmark provenance
+
+- llm.asm is the project documented here. Its benchmark claims must come from this repository's own controlled runs and artifacts.
+- The user separately maintains a llama.cpp fork/project and benchmark session. Those results are external comparative context, not llm.asm measurements.
+- Reported separate-project results (2026-12-04): T5500 with 2× V100 16GB ~200 tok/s aggregate; Modal H100 at c8 >1,050 tok/s aggregate; Modal H200 at c8 ~1,340 tok/s aggregate; RTX PRO 6000 worse in that comparison; cloud prefill reported ~29k, exact metric to be clarified.
+- Fedora RTX 5060 Ti 16GB approaching the T5500 two-V100 ~200 tok/s is a hypothesis to test, not an established baseline.
+- See [cross-project benchmark context](../research/2026-12-04-cross-project-benchmark-context.md). Do not merge these results into [llm.asm historical baselines](../knowledge/baselines.md).
+- The roadmap remains actively evolving. MaxInfra is a possible future name only; no rename is approved.
