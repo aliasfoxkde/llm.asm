@@ -344,7 +344,13 @@
   **Next atomic work:** P1.103 — validate actual BF16 tensors in the IQ3_S artifact through `GGUF.read_f32` against direct little-endian BF16 bit expansion; hashes only.
 - [x] **P1.103 — Validate actual BF16 tensors in the IQ3_S artifact through the generic reader.** All 57 pinned type-30 tensors (972,619,776 bytes) passed bounded `GGUF.read_f32` reads; F32 bits match direct little-endian BF16 high-word expansion.
   **Evidence:** [P1.103 report](../history/2026-12-04-p1-103-bf16-iq3s-reader-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-103-bf16-iq3s-reader-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-103-bf16-iq3s-inventory.json), [tests](../history/evidence/2026-12-04-p1-103-bf16-iq3s-regression.txt), [verifier](../../scripts/verify_bf16_iq3s_reader_inventory.py).
-  **Next atomic work:** P1.104 — audit and select the next supported incomplete reader/parity gap from the updated two-artifact coverage matrix while preserving the converter and hardware gates.
+  **Next atomic work:** P1.104 — validate all 478 F32 tensors in the IQ3_S artifact through `GGUF.read_f32` against direct little-endian F32 interpretation; hashes only.
+- [x] **P1.104 — Validate actual F32 tensors in the IQ3_S artifact through the generic reader.** All 478 pinned type-0 tensors (147,523,584 bytes) passed bounded reads; `GGUF.read_f32` output bits match direct little-endian F32 interpretation.
+  **Evidence:** [P1.104 report](../history/2026-12-04-p1-104-f32-iq3s-reader-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-104-f32-iq3s-reader-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-104-f32-iq3s-inventory.json), [progress output](../history/evidence/2026-12-04-p1-104-f32-iq3s-progress.txt), [tests](../history/evidence/2026-12-04-p1-104-f32-iq3s-regression.txt), [verifier](../../scripts/verify_f32_iq3s_reader_inventory.py).
+  **Next atomic work:** P1.105 — validate the five IQ3_XXS-variant Q8_0 tensors against the compiled source-formula oracle; retain hashes only.
+- [ ] **P1.105 — Validate Q8_0 tensors in the IQ3_XXS artifact variant against the standalone oracle.** Stream all five type-8 payloads from the immutable artifact revision and compare Python/C block outputs bitwise; retain hashes and metadata only.
+  **Evidence:** the P1.90 per-variant coverage matrix identifies five type-8 tensors in this artifact with no actual parity records.
+  **Acceptance:** all five actual tensors pass the independent source-formula oracle with exact HTTP 206 ranges and expected tensor sizes; no payload bytes retained.
 
 ## References
 
