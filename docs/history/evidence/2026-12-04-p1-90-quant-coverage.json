@@ -288,9 +288,9 @@
           "actual_parity_tensors": 29,
           "actual_parity_task": "P1.109",
           "complete_actual_parity": true,
-          "reader_actual_parity_tensors": 0,
-          "reader_actual_parity_task": null,
-          "complete_reader_actual_parity": false
+          "reader_actual_parity_tensors": 29,
+          "reader_actual_parity_task": "P1.116",
+          "complete_reader_actual_parity": true
         },
         {
           "type_id": 16,

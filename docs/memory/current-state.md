@@ -166,6 +166,7 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 - P1.113 validates all 478 F32 tensors in the IQ3_XXS artifact (147,523,584 bytes) through `GGUF.read_f32` against direct identity. Across both variants all 956 actual F32 tensors pass generic-reader parity. P1.114 begins Q4_K generic-reader parity for the IQ3_XXS artifact.
 - P1.114 validates all 21 Q4_K tensors in the IQ3_XXS artifact (75,644,928 bytes) through `GGUF.read_f32`, matching P1.107 payload and standalone decoded hashes. Q4_K generic-reader parity now covers all 43 tensors across both variants. P1.115 is next: Q5_K reader parity on IQ3_XXS.
 - P1.115 validates all 29 Q5_K tensors in the IQ3_XXS artifact (406,010,880 bytes) through `GGUF.read_f32`, matching P1.108 payload and standalone decoded hashes. Q5_K generic-reader parity now covers all 58 tensors across both variants. P1.116 is next: Q6_K reader parity on IQ3_XXS.
+- P1.116 validates all 29 Q6_K tensors in the IQ3_XXS artifact (106,444,800 bytes) through `GGUF.read_f32`, matching P1.109 payload and standalone decoded hashes. Q6_K generic-reader parity now covers all 78 tensors across both variants. P1.117 is next: IQ4_NL reader parity on IQ3_XXS.
 1. P0.1 — Confirm repository state; proceed through [Phase 0](../tasks/phase-0-source-hardware-model-baseline.md).
 2. In parallel, complete DOC.6–DOC.7 by checking root instructions and skill discovery in the intended agent client.
 3. Do not begin quantization, Volta ports or hybrid scheduling before P0 inventory and baseline gates.
