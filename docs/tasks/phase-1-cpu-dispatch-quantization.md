@@ -643,10 +643,11 @@
   **Acceptance:** all 45 nodes/21 tensors and 2,880 active routes across 8 tokens validated; assembly/C max error 0; upstream max error `0.0008161` within `0.005`; 1,867,732,992 source bytes read in ranges of at most 663,552 bytes; source model digest verified. **Met.** No production runtime or performance claim.
   **Next atomic work:** P1.186 — implement an Inkling-specific GGUF model loader that verifies the pinned tensor catalog and exposes bounded typed tensor ranges to the validated CPU operator layer; keep inference fail-closed until loop/state and adapter prerequisites are implemented.
 
-- [ ] **P1.186 — Implement the Inkling CPU model-loading boundary.** Add a model-loading module that opens the pinned GGUF plus validated sidecar, checks source/model identity and every tensor's name, type, rank, dimensions, offset, alignment and payload bounds, then exposes typed read-only ranges compatible with the P1.172/P1.180 operator APIs.
+- [x] **P1.186 — Complete the fail-closed Inkling CPU model-loading boundary.** P1.144/P1.145 already supplied the metadata catalog and full-source-hash-verified bounded raw reader. This task audited those pieces against the acceptance criteria and added explicit adversarial coverage for missing/extra records, rank/shape/type/range drift, oversized integer ranges, wrong source hash/size, truncated reads and source mutation. The 704-record pinned catalog and read-only typed descriptors remain isolated from model execution.
   **Acceptance:** full 704-tensor inventory agrees with the pinned catalog; malformed hashes, missing/extra tensors, invalid ranges, overflow and type/rank mismatches are rejected; bounded range reads match source bytes; no inference, adapter, generation or performance claim until the distinct Inkling2Loop state prerequisites are met.
   **Prerequisites:** P1.123/P1.132 metadata and sidecar validators; exact IQ3_S source artifact; P1.172/P1.180 typed range APIs.
-  **Evidence:** pending.
+  **Evidence:** [P1.186 report](../history/2026-12-05-p1-186-inkling-cpu-loading-boundary.md), [test log](../history/evidence/2026-12-05-p1-186-tensor-view-tests.txt), [catalog](../history/evidence/2026-12-05-p1-144-tensor-view-catalog.json), and [actual bounded-read/hash evidence](../history/evidence/2026-12-05-p1-145-actual-raw-payload-range.json).
+  **Boundary:** this is a validated read-only loading boundary, not Inkling graph inference, adapter application, token generation or a performance benchmark. Those prerequisites remain separate.
 
 ## References
 

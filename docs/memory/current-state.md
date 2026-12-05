@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.186 update
+
+- P1.186 closes the fail-closed read-only Inkling loading boundary by combining the existing 704-record catalog with full-file identity verification and bounded raw range reads. Added adversarial missing/extra record, rank/shape drift and oversized-range tests; all 13 tensor-view tests pass. This does not implement Inkling loop/state execution, adapters, generation, semantic quality or performance measurement. See the [P1.186 report](../history/2026-12-05-p1-186-inkling-cpu-loading-boundary.md).
+
 ## 2026-12-05 P1.185 update
 
 - P1.185 validated all 2,880 active IQ4_NL routes across 8 prompt tokens, 45 indexed nodes and 21 tensors using the pinned IQ3_S model. The range reader verified the full model digest, read 1.87 GB with a 663,552-byte maximum range, matched the C oracle exactly and stayed within `0.0008161` of upstream (limit `0.005`). This remains a standalone operator oracle, not Inkling generation or a performance benchmark. Next P1.186 is the fail-closed CPU model loader. See the [P1.185 report](../history/2026-12-05-p1-185-alltoken-iq4-nl-projection.md).

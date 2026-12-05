@@ -57,6 +57,25 @@ class InklingTensorViewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from source inventory"):
             self.catalog(sidecar=bad)
 
+    def test_rank_shape_and_overflow_range_drift_rejected(self):
+        for field, value in (("rank", 999), ("shape", [1]),
+                             ("source_offset", 1 << 128),
+                             ("byte_size", 1 << 128)):
+            with self.subTest(field=field):
+                bad = copy.deepcopy(self.sidecar)
+                bad["tensors"][0][field] = value
+                with self.assertRaisesRegex(ValueError, "differs from source inventory"):
+                    self.catalog(sidecar=bad)
+
+    def test_missing_or_extra_tensor_rejected(self):
+        for mutate in (lambda tensors: tensors.pop(),
+                       lambda tensors: tensors.append(copy.deepcopy(tensors[0]))):
+            with self.subTest(size="mutated"):
+                bad = copy.deepcopy(self.sidecar)
+                mutate(bad["tensors"])
+                with self.assertRaisesRegex(ValueError, "same 704 names"):
+                    self.catalog(sidecar=bad)
+
     def test_out_of_file_range_rejected(self):
         bad = copy.deepcopy(self.sidecar)
         bad["tensors"][0]["source_offset"] = bad["source"]["file_size"] + 8
