@@ -107,3 +107,40 @@ reason goes in the commit message.
 - No network during agent runs.
 - Score includes memory and registers, not just time.
 - A human approves promotion to `main`.
+
+## 9. Cooperative execution, serving and concurrency semantics
+
+- **One logical generation stream is the default optimization target.** The request may use many cooperating workers; additional independent requests queue by default.
+- Cooperative workers share one authoritative target state/KV lineage and one ordered output-commit stream. They schedule dependency-safe operator/expert/staging/speculative work; they do not generate separate text streams to concatenate.
+- Retain a deterministic serial path as the reference/fallback. Compare all cooperative results against it under the established correctness contract.
+- Distinguish cooperative worker count, CPU intra-op threads, GPU streams/kernel parallelism and independent session concurrency. Do not overload one setting to control them all.
+- For Inkling, measure whether the active top-8 MoE expert branches benefit from grouped or parallel expert execution; preserve deterministic reduction semantics.
+- Multi-session mode is opt-in and must expose an explicit independent-session limit. Use batching only when implemented and measured.
+- Report committed tok/s for one logical request separately from aggregate tok/s across multiple requests. Record worker count, CPU threads, GPU streams, TTFT, p50/p95 inter-token latency, synchronization, resource utilization, VRAM and OOM behavior.
+- Never infer linear scaling from worker count. GPU compute, memory bandwidth, cache, power and host/GPU transfer resources are shared.
+- A speculative acceptance length is not a speedup multiplier. Include drafter time, verifier time, synchronization, sampling and cache update/rollback in end-to-end measurements.
+- Speculative output must preserve greedy equality and target sampling semantics.
+
+## 10. Context efficiency and input-token reduction
+
+- Treat input/prefill optimization and output/decode optimization as different measurements.
+- Token savings from compacting tool output can improve prefill, TTFT, context/KV footprint and agent workflow duration; do not report it as a direct increase in steady-state decode tok/s.
+- Use the actual model tokenizer for token counts. Byte reduction is not a reliable proxy for token reduction.
+- Start with deterministic structural transformations of recognized tool outputs. Preserve code, commands, unique errors, tracebacks, file paths, line references, identifiers and JSON structure.
+- Keep a raw-result retrieval path and provenance for every compacted payload. On parser/filter failure, pass through the original payload.
+- Do not rewrite arbitrary user prompts, target outputs, or immutable prompt-cache prefixes by default.
+- Any semantic summarization or delegation to a cheaper model must be opt-in and costed against the prefill/decode work it saves.
+- Verify downstream task correctness, retrieval completeness and tool behavior, not just token savings.
+- Review the exact RTK component/version/license before depending on it. RTK CLI editions, its pipeline engine and RTK Proxy have different distribution/license boundaries; do not assume the entire repository is Apache-2.0.
+
+## 11. Research-to-agent execution discipline
+
+- Start by reading the current code and docs; distinguish implemented behavior from roadmap proposals.
+- Build a concise code map for the target subsystem before changing interfaces.
+- Run the existing baseline and regression suite before optimization.
+- Break work into atomic tasks with explicit prerequisites, measurable acceptance criteria and a named output artifact.
+- Execute the first unblocked implementation task after analysis; do not stop after producing another plan unless blocked by a real dependency.
+- Keep cooperative one-stream and independent multi-session goals separate in task definitions and benchmark reports. A sweep over cooperative workers for one request is not a multi-user load test.
+- Track context length at the beginning and throughout generation; acceptance may vary by prompt, accumulated context, domain, sampling and target/draft quantization.
+- Preserve failed experiments, near-misses and benchmark artifacts so the same dead ends are not repeated.
+- Update roadmap status, progress log, research and instructions with each meaningful result.
