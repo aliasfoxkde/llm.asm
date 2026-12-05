@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.50 — validate the remaining 28 actual Q5_K tensors against the compiled decoder oracle in bounded chunks.** Keep only hashes and metadata; do not run conversion or inference.
+**P1.51 — integrate the verified Q5_K decoder into generic GGUF tensor reads while retaining architecture/runtime gates.** Test existing formats for compatibility; do not enable full Inkling conversion or inference.

@@ -1,0 +1,476 @@
+{
+  "task_id": "P1.50",
+  "artifact": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "bytes": 11425259648,
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+  },
+  "retrieval": {
+    "method": "sequential HTTP 206 ranges from immutable pinned artifact revision",
+    "raw_payloads_retained": false,
+    "t5500_ssh": "configured host alias failed DNS resolution; no host accessed"
+  },
+  "remaining_28": {
+    "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "file_size": 11425259648,
+    "q5_k_tensor_count": 28,
+    "excluded_tensor_names": [
+      "blk.0.attn_k.weight"
+    ],
+    "total_payload_bytes": 414120960,
+    "all_python_c_bitwise_equal": true,
+    "retrieval": "sequential immutable-revision HTTP ranges",
+    "chunk_blocks": 17873,
+    "tensors": [
+      {
+        "name": "blk.0.attn_gate.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 1256746112,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "d291726af250fb96aa6d65e84c637b4601a0524f4fea80c458ee782c4260a917",
+        "decoded_f32_sha256": "ce7a134932fe1eb0bd78168fcf626c95ca687e5902b1ff491c9e9c744b361ca3",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.0.attn_v.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 1275043456,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "e57af3bd391905101ff8ca6d6d1b3ab6c81f1fb631e5fcd9d451322c74f74bd5",
+        "decoded_f32_sha256": "e4d93f535976350315cb9ed251b7853a91eb8921c58e112eb8c7fea1db78d874",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.10.attn_q.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 5025574016,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "8683aa503068c539ce89300d7ef65eb36a3bee63cc45cdd5420876a396e878d6",
+        "decoded_f32_sha256": "e6ce4a7d7928b11dae77b5c27956f9e1f16e0faa6d36e3b448d42b87b9fabed7",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.11.attn_q.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 5543496832,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "d5f6e90a7251d2fc0d1d110ee330e9e375a32dedff495330a366e44c23f9ce5d",
+        "decoded_f32_sha256": "7cac3539c0f04c0d922176d85d5c862c15a357972a49b9d40933e9750c720354",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.12.attn_gate.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 6014963840,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "04a2f86c3ddb19c8cce2ead0acd854f841261cc7e8f6f82b99d32d198d1d8eee",
+        "decoded_f32_sha256": "b24f86a155b59cf6eaa8702aa2d468d9bfc2dd1edc31e2d104e5a8b8d01cd579",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.14.attn_gate.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 6917767296,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "eca3d245d61e26e09f58ce42af1cbb44989620195bc54ab117d5f7cf3ae9e489",
+        "decoded_f32_sha256": "131058a1ed32e84f45f85e8e1ef529a585c1225b790c8edea3cc4b1c4cb8f546",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.15.attn_gate.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 7338958976,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "cef74213d73c3bad41242fcc2aca9cbab7a77ca0b4765eace5677fa66e767e4f",
+        "decoded_f32_sha256": "aefafafe1dfb92d54db2e1dc8c70513445571e869fc4de99db769d7ddb4bac27",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.16.attn_k.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 7859462272,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "b1c2408da2ce899733247cf08033399b7ee969b9cea8c3ceb80ffd71c7da9cc8",
+        "decoded_f32_sha256": "7b3673f39f3f582bbd47172cfd5ed95a2526e0399fe45191cf9e3404335aa0af",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.16.attn_q.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 7866952832,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "1f407052c6cc1461e3e7c6e62fb7ab4a17123ff208b9e6ef82cbc56923c7bfc1",
+        "decoded_f32_sha256": "1f16b4c267cc958684b767849072427d5b0f8ce98cc3bc2a4620afcc7f7d5f92",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.18.attn_k.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 8785342592,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "5cb66763f5c56e37cf97664d339c6e6da27c46ddc0653c155ad2c390652204f2",
+        "decoded_f32_sha256": "52adc0718ea56749c9a2a6e06a9f76f4058cb64dae7c3e4660abc23fab9e9cee",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.18.attn_output.weight",
+        "shape": [
+          3072,
+          2304
+        ],
+        "type_id": 13,
+        "offset": 8786990208,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "9630c7db5681342ed00fddfc8f926653580822120864803162b1a5b4bb8c606c",
+        "decoded_f32_sha256": "50a3b5b8b7077e4118bd5ff2e581eeb206f9e846c5e12fae2eee4a2d4e560938",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.18.attn_v.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 8797621888,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "e5b07cc0d3e69b2f72c0005c45bcf21d2badca53db095c1ee5e86ae9c62c644a",
+        "decoded_f32_sha256": "b6ceb8bc99ea2d728246942e93625ffa0027ddafb153067728a6fd927971ae5f",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.19.attn_output.weight",
+        "shape": [
+          3072,
+          2304
+        ],
+        "type_id": 13,
+        "offset": 9171889280,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "284981828de2e0ca9b220fae2167957d7704a2b25af5ea175ed93b83e96cfd30",
+        "decoded_f32_sha256": "04afc2bffc66a8c4c8b4bafe8178ec379439d3c51bf2c74e0c79c6c1d9ddf4f8",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.2.attn_k.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 1762994304,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "80af2e588e377eeefa7f568e62395ebe93fa486fe894978f7dd8f0a8dbd295f6",
+        "decoded_f32_sha256": "4a12476dcaa3241090d5f4f8b9e77c2581f96161de2880a7b7d21b1a807ebe92",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.2.attn_output.weight",
+        "shape": [
+          3072,
+          2304
+        ],
+        "type_id": 13,
+        "offset": 1764641920,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "b5f3e9fcc711dd5a48873f39dd52d7c6785b813ee2695d878690503716d58094",
+        "decoded_f32_sha256": "cd7cb10e5852072de4b1586368206c489936562eb0855e816d9fd5fb049d68c8",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.20.attn_output.weight",
+        "shape": [
+          3072,
+          2304
+        ],
+        "type_id": 13,
+        "offset": 9557544064,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "fe6bb371454f5bf937711e499ac634b2767810e9bba8d770c68a0dc957dc494f",
+        "decoded_f32_sha256": "84a7556c87ba0ac9c7fe16a83ea7f1bec35f8ad73f28ebd7b2a342af42a0f780",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.20.attn_v.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 9568175744,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "a1bcfb463e0698d25d1dfac352408094c847485149025c6db7ac64c07553dd14",
+        "decoded_f32_sha256": "163d62f6b406315ce78f36c8f552e827eb25980e6403cda7bfecd40925c82ce2",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.22.attn_gate.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 10523525248,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "c03cbd37da69d064728da254833a63908640dd5e037389e1aeba7e68ddc626a5",
+        "decoded_f32_sha256": "3032071ea1f84845aa17d655de155614966c12f9c6040c6b6d62d18fe70fe94e",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.22.attn_output.weight",
+        "shape": [
+          3072,
+          2304
+        ],
+        "type_id": 13,
+        "offset": 10529744000,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "9ac156e79c52bf6755767402cf110f6d6a2f2da6affafaadce8bc4ea8b8f598f",
+        "decoded_f32_sha256": "b7f7c75c9c784bdccb3a60e38607b33592eb9a3d73bd1bca78f56362224958a7",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.22.attn_v.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 10540596864,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "4f99c3f5cbd564abd2056623916c39bcd3db272a1476434f76044f239d43adf6",
+        "decoded_f32_sha256": "28056f6d690dbf7cae79bdfa451931e17660651f502f68cee58a35f2a2031cc5",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.23.attn_k.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 10998667392,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "9291eaef4e7be8040a8676eb7e49ca44a0c4f038952b4f6cda45b12644235365",
+        "decoded_f32_sha256": "d2b91c650c99caa827157c5d28a2df0795461d8924a555ebb1130d4b24676345",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.23.attn_output.weight",
+        "shape": [
+          3072,
+          2304
+        ],
+        "type_id": 13,
+        "offset": 11000462464,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "90205a40969d4c0a5a49f840715c7ba451984ab855cc92e70bfe5dbe84231969",
+        "decoded_f32_sha256": "327a5048e51aa2965c1f16d3a7b562d5d144718d8e757dfc52dfc3919de142ea",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.4.attn_gate.weight",
+        "shape": [
+          2304,
+          3072
+        ],
+        "type_id": 13,
+        "offset": 2393501824,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "3dd7367bf9ab92359b7e3091e6552faf5e25ba0046ea99e76f44d15f7052da96",
+        "decoded_f32_sha256": "18530397dde53a8838a818b46e39576e6be96009c856188feee7d5afa4987c8a",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.4.attn_k.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 2398367872,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "5aca29164a77f0063186a448bf88a30c4ecb3d8171c3575c7005d9fddff8b284",
+        "decoded_f32_sha256": "e896c53e02b72be3f61257ce8de2f66a3678b235cc986f65d5446797a4f24da5",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.4.attn_output.weight",
+        "shape": [
+          3072,
+          2304
+        ],
+        "type_id": 13,
+        "offset": 2400015488,
+        "payload_bytes": 4866048,
+        "blocks": 27648,
+        "payload_sha256": "5cda0c95093bdf09903b377aca5e15b363bddfc91e17facc8460565708f7c255",
+        "decoded_f32_sha256": "d8591f0f5c69b4d1fd0dce79ad92237bcc31063ab16910f98d0a107a36c4831a",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.5.attn_v.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 2801564288,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "0c3bf731363cef6801030b45fd492af8fef7052cc1aeace0bb6210ffc1de2a1e",
+        "decoded_f32_sha256": "2bb51e5acd670ef3876c1aa08d6e164998e286ef4fb03d83729864f299e9ec1a",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "blk.8.attn_k.weight",
+        "shape": [
+          2304,
+          1024
+        ],
+        "type_id": 13,
+        "offset": 4019359872,
+        "payload_bytes": 1622016,
+        "blocks": 9216,
+        "payload_sha256": "8ff15a71e553c7b91797d7d12661c94f23a06134da6db9c0e76994fda11d1574",
+        "decoded_f32_sha256": "d300b124a42086cc78fbe4c3bd41c9a96d2c7c460dc16a448b9738a5e63de5b0",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      },
+      {
+        "name": "output.weight",
+        "shape": [
+          2304,
+          201024
+        ],
+        "type_id": 13,
+        "offset": 11977856,
+        "payload_bytes": 318422016,
+        "blocks": 1809216,
+        "payload_sha256": "f8b3fb908c83a379f7e640661f9b5af1440203ee4c7e6f6f5a81b495c04306a9",
+        "decoded_f32_sha256": "4d333bd4fcbf41be88590d940848aa5f1743c1f1ff354e23c9562937773dc696",
+        "python_c_bitwise_equal": true,
+        "chunk_blocks": 17873
+      }
+    ]
+  },
+  "previously_verified_tensor": {
+    "name": "blk.0.attn_k.weight",
+    "shape": [
+      2304,
+      1024
+    ],
+    "type_id": 13,
+    "type_name": "Q5_K",
+    "offset": 1261612160,
+    "payload_bytes": 1622016,
+    "blocks": 9216,
+    "payload_sha256": "d31e2abb8838e2cc34ad248fd05886667c488c244cab4512acc4aaaae6ae6639",
+    "decoded_f32_sha256": "c847dfed92c1e12722587bdd4b99bc791834429f035a869153e1fd97e8a13cb4",
+    "python_c_bitwise_equal": true,
+    "chunk_blocks": 16384,
+    "oracle": "compiled transcription of pinned ggml Q5_K block decoder"
+  },
+  "complete_format_result": {
+    "tensor_count": 29,
+    "total_payload_bytes": 415742976,
+    "all_python_c_bitwise_equal": true
+  },
+  "limits": [
+    "Oracle is a minimal transcription, not full upstream translation unit.",
+    "No converter integration or model inference.",
+    "No performance benchmark or GPU operation."
+  ]
+}
