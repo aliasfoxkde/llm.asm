@@ -7,4 +7,4 @@
 - **Parity:** each visit remains within the static `1e-5` / dynamic `2e-5` source-equation tolerance; per-role outputs are bitwise identical between bulk, two-chunk and reset/replay execution.
 - **Evidence:** [cross-pass validation JSON](evidence/2026-12-05-p1-203-cross-pass-state-validation.json), [test output](evidence/2026-12-05-p1-203-tests.txt), and [documentation checks](evidence/2026-12-05-p1-203-docs-check.txt).
 - **Boundary:** this is a scalar state-owner test using captured upstream tensors, not end-to-end model execution. Adapter, generation, quality, and performance remain unvalidated.
-- **Next:** P1.204, review the remaining Stage D operators and choose the next source-pinned model-backed capture.
+- **Next:** P1.204, review the remaining Stage D operators and choose the next source-pinned model-backed capture (complete).

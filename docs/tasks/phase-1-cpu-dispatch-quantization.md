@@ -730,7 +730,10 @@
   **Evidence:** [P1.203 report](../history/2026-12-05-p1-203-cross-pass-convolution-state.md), [cross-pass validation JSON](../history/evidence/2026-12-05-p1-203-cross-pass-state-validation.json), [test log](../history/evidence/2026-12-05-p1-203-tests.txt).
   **Acceptance:** all three visits retain distinct slots 11/29/41; each visit's four operator slices match captured results/tails; after pass `n`, all other slots equal their pre-visit snapshots, including completed earlier passes; reset/replay and per-role isolation remain exact. **Met.**
   **Boundary:** the C scalar state owner is exercised with captured tensors; no whole-model graph, generation, adapter, quality or performance claim.
-  **Next atomic work:** P1.204 — audit the remaining Stage D operator groups and select the next model-backed operator capture with source equations and pinned callback availability; preserve the runtime support gate.
+- [x] **P1.204 — Audit remaining Stage D operator coverage and select the next model-backed capture.** Reconciled the Stage D gate with current actual model evidence and identified Q projection clipping/tau as the next bounded attention slice, using the pinned layer-11 Q5_K projection captures and named `Qcur-11` callback output.
+  **Acceptance:** inventory distinguishes actual model-backed matrix/convolution evidence from synthetic controller/attention/residual/MoE equations; next slice has pinned source lines, validated tensor metadata, existing raw projection capture, and an available upstream intermediate callback; unsupported full-graph/performance claims remain closed. **Met.**
+  **Evidence:** [P1.204 report](../history/2026-12-05-p1-204-stage-d-coverage-audit.md), [Stage D capture audit](../research/2026-12-05-stage-d-next-capture-audit.md), updated [runtime boundary plan](../planning/2026-12-05-inkling-cpu-runtime-boundary.md), and [pinned source contract](../research/2026-12-05-inkling-convolution-source-contract.md).
+  **Next atomic work:** P1.205 — capture layer-11 `Qcur` after per-channel scaling, rowwise Q clipping and full-attention tau scaling for all three core passes; compare the last token against P1.174's captured raw Q projection and the pinned source equation.
 
 ## References
 
