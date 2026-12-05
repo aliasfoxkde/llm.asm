@@ -9,4 +9,4 @@
 
 ## Evidence and unblock
 
-The [raw connectivity preflight](evidence/2026-12-04-p1-61-t5500-connectivity.txt) records commands and results. Retry after the T5500 route is restored; first repeat read-only host, CPU, memory, GPU occupancy, and tool inventory. Only then decide whether a CPU-only current-branch SAFE_CPU run can proceed.
+The [original raw connectivity preflight](evidence/2026-12-04-p1-61-t5500-connectivity.txt) and [2026-12-05 reachability recheck](evidence/2026-12-05-p1-61-t5500-connectivity-recheck.txt) record commands and results. Retry after the T5500 route is restored; first repeat read-only host, CPU, memory, GPU occupancy, and tool inventory. Only then decide whether a CPU-only current-branch SAFE_CPU run can proceed.
