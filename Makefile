@@ -52,6 +52,7 @@ CPU_FEATURES_TEST := $(BUILD)/test_cpu_features
 CPU_GATE_TEST := $(BUILD)/test_cpu_gate
 CPU_REJECT_TEST := $(BUILD)/test_cpu_reject
 Q4_KERNEL_TEST := $(BUILD)/test_q4_0
+Q5K_KERNEL_TEST := $(BUILD)/test_q5_k_q8_k
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
 SAFE_SAMPLER_COMPARE := $(BUILD)/test_safe_sampler_compare
 SAFE_Q8_TEST := $(BUILD)/test_safe_q8
@@ -120,7 +121,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q5-kernel test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -207,6 +208,14 @@ $(Q4_KERNEL_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/matmul.o
 
 test-q4-kernel: $(Q4_KERNEL_TEST)
 	python3 scripts/test_q4_0_kernel.py --bin $(Q4_KERNEL_TEST)
+
+$(Q5K_KERNEL_TEST): 01-qwen3-inference/test_q5_k_q8_k.c $(BUILD)/q5_k_matmul.o $(BUILD)/math_scalar.o scripts/reference/q5_k_projection_oracle.c
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -o $@
+
+test-q5-kernel: $(Q5K_KERNEL_TEST)
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/q5_k_matmul.o
+	python3 scripts/audit_isa.py --no-avx $(Q5K_KERNEL_TEST)
+	python3 scripts/test_q5_k_q8_k_assembly.py --bin $(Q5K_KERNEL_TEST)
 
 $(SAFE_Q4_TEST): 01-qwen3-inference/test_q4_0.c $(BUILD)/math_scalar.o
 	$(CC) -DSAFE_Q4 -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize $^ -o $@
