@@ -10,7 +10,7 @@ class CoverageAuditTests(unittest.TestCase):
   self.assertEqual([len(a['types']) for a in result['artifacts']],[15,15])
  def test_per_variant_count_difference_is_preserved(self):
   a,b=audit()['artifacts'];ca={x['type_id']:x['inventory_tensors'] for x in a['types']};cb={x['type_id']:x['inventory_tensors'] for x in b['types']}
-  self.assertEqual((ca[23],cb[23]),(10,37));self.assertEqual(next(x for x in a['types'] if x['type_id']==23)['actual_parity_tensors'],10);self.assertEqual((ca[18],cb[18]),(6,2));self.assertEqual((ca[22],cb[22]),(3,6))
+  self.assertEqual((ca[23],cb[23]),(10,37));self.assertEqual(next(x for x in a['types'] if x['type_id']==23)['actual_parity_tensors'],10);self.assertEqual(next(x for x in a['types'] if x['type_id']==17)['actual_parity_tensors'],2);self.assertEqual((ca[18],cb[18]),(6,2));self.assertEqual((ca[22],cb[22]),(3,6))
  def test_unvalidated_actual_variants_and_runtime_gates_remain_explicit(self):
   r=audit();self.assertFalse(all(a['all_actual_tensor_parity_complete'] for a in r['artifacts']))
   self.assertTrue(any('No full Inkling2Loop' in x for x in r['remaining_gates']))
