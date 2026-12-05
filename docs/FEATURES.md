@@ -17,7 +17,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
 | NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
-| GGUF IQ3_S tensor decoding | Experimental, reader-only | All five actual tensors across both pinned variants pass compiled-oracle parity; the four IQ3_S-artifact tensors also pass generic-reader hash parity. No converter or runtime support |
+| GGUF IQ3_S tensor decoding | Experimental, reader-only | All five actual tensors across both pinned variants pass compiled-oracle and generic-reader hash parity. No converter or runtime support |
 | GGUF BF16 tensor reader | Experimental, reader-only | All 114 actual BF16 tensors across both pinned variants pass generic-reader parity against direct little-endian BF16 expansion; conversion/runtime support remains unvalidated |
 | GGUF F32 tensor reader | Experimental, reader-only | All 956 actual F32 tensors across both pinned variants pass generic-reader parity against direct little-endian identity; conversion/runtime support remains unvalidated |
 | GGUF IQ3_XXS tensor decoding | Experimental, reader-only | All eight actual tensors across both pinned variants pass bitwise Python/C parity and generic-reader hash parity; converter/runtime remain unvalidated |

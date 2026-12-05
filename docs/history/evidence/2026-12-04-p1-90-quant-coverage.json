@@ -358,11 +358,11 @@
           "inventory_tensors": 1,
           "decoder_reader_status": "standalone decoder + reader",
           "actual_parity_tensors": 1,
-          "actual_parity_task": "P1.111",
+          "actual_parity_task": "P1.111/P1.118",
           "complete_actual_parity": true,
-          "reader_actual_parity_tensors": 0,
-          "reader_actual_parity_task": null,
-          "complete_reader_actual_parity": false
+          "reader_actual_parity_tensors": 1,
+          "reader_actual_parity_task": "P1.118",
+          "complete_reader_actual_parity": true
         },
         {
           "type_id": 22,

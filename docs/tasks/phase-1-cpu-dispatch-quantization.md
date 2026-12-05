@@ -395,8 +395,12 @@
   **Evidence:** [P1.117 report](../history/2026-12-04-p1-117-iq4-nl-iq3xxs-reader-actual-tensors.md), [per-tensor hashes](../history/evidence/2026-12-04-p1-117-iq4-nl-iq3xxs-reader-actual-tensors.json), [range output](../history/evidence/2026-12-04-p1-117-iq4-nl-iq3xxs-reader-progress.txt), [regression](../history/evidence/2026-12-04-p1-117-iq4-nl-iq3xxs-reader-regression.txt), [verifier/tests](../../scripts/verify_iq4_nl_iq3xxs_reader_inventory.py).
   **Acceptance:** all 18 reader output hashes matched P1.110 per-tensor hashes; exact HTTP ranges, bounded memory, no persisted payloads. Coverage audit records both variants.
   **Next atomic work:** P1.118 — validate the IQ3_S tensor in the IQ3_XXS artifact through `GGUF.read_f32` against P1.111 standalone-oracle decoded hash.
-- [ ] **P1.118 — Validate IQ3_S in the IQ3_XXS artifact variant through the generic reader.** Stream its pinned type-21 payload in bounded chunks and compare reader output and payload hashes with P1.111; retain hashes and metadata only.
-  **Acceptance:** reader output hash matches the P1.111 decoded hash; exact HTTP range, bounded memory, no persisted payloads.
+- [x] **P1.118 — Validate IQ3_S in the IQ3_XXS artifact variant through the generic reader.** Its pinned type-21 tensor passed `GGUF.read_f32`; payload and decoded F32 hashes match P1.111 standalone Python/C evidence across 291,962,880 bytes.
+  **Evidence:** [P1.118 report](../history/2026-12-04-p1-118-iq3-s-iq3xxs-reader-actual-tensors.md), [per-tensor hashes](../history/evidence/2026-12-04-p1-118-iq3-s-iq3xxs-reader-actual-tensors.json), [range output](../history/evidence/2026-12-04-p1-118-iq3-s-iq3xxs-reader-progress.txt), [regression](../history/evidence/2026-12-04-p1-118-iq3-s-iq3xxs-reader-regression.txt), [verifier/tests](../../scripts/verify_iq3_s_iq3xxs_reader_inventory.py).
+  **Acceptance:** reader output hash matches the P1.111 decoded hash; exact HTTP range, bounded memory, no persisted payloads. Both pinned variants now pass reader parity for all five IQ3_S tensors.
+  **Next atomic work:** P1.119 — reconcile actual and generic-reader coverage for both artifacts and record the Q2_0 architecture-gate unblock condition without weakening the guard.
+- [ ] **P1.119 — Reconcile actual-reader coverage and the Q2_0 architecture gate.** Regenerate the audit, verify reader parity for every ungated type in both variants, and document the exact source guard and evidence required before changing it.
+  **Acceptance:** deterministic audit proves 701/704 IQ3_S and 698/704 IQ3_XXS actual tensors have reader parity, identifies only Q2_0 as gated, and records a source-backed unblock requirement.
 
 ## References
 
