@@ -99,6 +99,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.156 scalar Q/K clipping and QKV gate oracles, 2026-12-05](2026-12-05-p1-156-clip-gate-oracles.md)
 - [AI-assisted P1.156 work record, 2026-12-05](2026-12-05-ai-work-p1-156.md)
 - [P1.157 attention-output and post-convolution residual slice, 2026-12-05](2026-12-05-p1-157-attention-output.md)
+- [AI-assisted P1.157 work record, 2026-12-05](2026-12-05-ai-work-p1-157.md)
 - [AI-assisted P1.154 work record, 2026-12-05](2026-12-05-ai-work-p1-154.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
