@@ -822,6 +822,11 @@
   **Evidence:** [P1.220 report](../history/2026-12-05-p1-220-ffn-cross-layer-mix-graph.md), [validation JSON](../history/evidence/2026-12-05-p1-220-validation.json), [compressed graph trace](../history/evidence/2026-12-05-p1-220-graph.tsv.gz), capture/build evidence, and `scripts/verify_inkling_ffn_mix_graph_audit.py`.
   **Boundary:** graph mapping only; normalization, mix/control math, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
   **Next atomic work:** P1.221 — capture and independently validate layer-11 score, softmax, and weighted-mix arithmetic from normalized state/query values.
+- [x] **P1.221 — Validate layer-11 FFN mix probabilities and weighted output.** The captured normalized F32 stack/query produce probabilities matching an independent F64 dot/scale/stable-softmax reference (max `3.48e-8`); all 18,432 weighted output values match within `1.67e-6`. The score output aliases the softmax buffer, so raw score capture is explicitly not claimed.
+  **Prerequisites:** P1.219 callback mapping and P1.220 operator/shape ancestry. **Acceptance:** exact source/model pins; stack/query/probability/output captures have verified types and shapes; probability and weighted output pass stated tolerances; alias is recorded; RMS stack construction and loop-control math are excluded. **Met.**
+  **Evidence:** [P1.221 report](../history/2026-12-05-p1-221-ffn-mix-arithmetic.md), [validation JSON](../history/evidence/2026-12-05-p1-221-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-221-mix.tsv.gz), build record, and `scripts/verify_inkling_ffn_mix_capture.py`.
+  **Boundary:** slot-11 score/softmax probabilities and weighted mix conditioned on captured normalized states; normalization, later control, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
+  **Next atomic work:** P1.222 — validate the RMS-normalized state stack and concatenation feeding this mix.
 
 ## References
 

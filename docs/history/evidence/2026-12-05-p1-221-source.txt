@@ -1,0 +1,22 @@
+   190	// attention over the depth: mix the earlier block outputs and cur with learned queries
+   191	ggml_tensor * llama_model_inkling2::graph::mix(const std::vector<ggml_tensor *> & blocks, ggml_tensor * cur, ggml_tensor * query) {
+   192	    // [norm(b_n-1), ..., norm(b_0), norm(cur)]
+   193	    ggml_tensor * states = mix_stack({cur});
+   194	    if (!blocks.empty()) {
+   195	        states = ggml_concat(ctx0, mix_stack(blocks), states, 1);
+   196	    }
+   197	
+   198	    // one token needs no copy of the queries
+   199	    ggml_tensor * queries = n_tokens == 1 ? query :
+   200	        ggml_repeat(ctx0, query, ggml_new_tensor_3d(ctx0, GGML_TYPE_F32, n_embd, query->ne[1], n_tokens));
+   201	
+   202	    ggml_tensor * scores = ggml_mul_mat(ctx0, states, queries);
+   203	    scores = ggml_soft_max_ext(ctx0, scores, nullptr, 1.0f/sqrtf(n_embd), 0.0f);
+   204	
+   205	    return ggml_mul_mat(ctx0, scores, ggml_cont(ctx0, ggml_transpose(ctx0, states))); // [n_queries, n_embd, n_tokens]
+   399	    cur = ggml_reshape_2d(ctx0, mix(blocks, cur, layer.ffn_res_query), n_embd, n_tokens);
+   400	    if (messages) {
+   401	        cur = control(cur, message(LOOP_CTRL_FFN), *loop, LOOP_CTRL_FFN);
+   402	    }
+   403	    cur = build_norm(cur, layer.ffn_norm, nullptr, LLM_NORM_RMS, il);
+   404	

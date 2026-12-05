@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.221 layer-11 FFN mix arithmetic, 2026-12-05](2026-12-05-p1-221-ffn-mix-arithmetic.md)
+- [AI-assisted P1.221 work record, 2026-12-05](2026-12-05-ai-work-p1-221.md)
+
 - [P1.220 FFN cross-layer mix graph ancestry, 2026-12-05](2026-12-05-p1-220-ffn-cross-layer-mix-graph.md)
 - [AI-assisted P1.220 work record, 2026-12-05](2026-12-05-ai-work-p1-220.md)
 - [P1.219 FFN cross-layer mix callback audit, 2026-12-05](2026-12-05-p1-219-ffn-cross-layer-mix-audit.md)

@@ -1,0 +1,39 @@
+{
+  "task": "P1.221",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "visit": {
+    "graph_index": 11,
+    "state_slot": 11,
+    "tokens": 8,
+    "states": 3
+  },
+  "reference": "independent NumPy F64 dot, stable softmax, and weighted-state sum over captured F32 stack/query",
+  "metrics": {
+    "probabilities": {
+      "elements": 24,
+      "max_abs_error": 3.4782778324249364e-08,
+      "tolerance": 2e-06,
+      "max_sum_to_one_error": 5.960464477539063e-08
+    },
+    "mix_output": {
+      "elements": 18432,
+      "max_abs_error": 1.6677982408452863e-06,
+      "tolerance": 0.0002
+    }
+  },
+  "validated": [
+    "independent F64 score/scale/softmax probability reference",
+    "weighted mix output"
+  ],
+  "score_matmul_raw_output_directly_captured": false,
+  "score_softmax_storage_alias_observed": true,
+  "excluded": [
+    "RMS-normalized stack construction",
+    "cross-pass control",
+    "other visits",
+    "FFN/MoE",
+    "full runtime"
+  ],
+  "full_runtime_claim": false
+}
