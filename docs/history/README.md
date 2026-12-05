@@ -109,3 +109,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.42 work record, 2026-12-04](2026-12-04-ai-work-p1-42.md)
 - [P1.43 IQ4_NL reader integration, 2026-12-04](2026-12-04-p1-43-iq4-nl-reader-integration.md)
 - [AI-assisted P1.43 work record, 2026-12-04](2026-12-04-ai-work-p1-43.md)
+- [P1.44 standalone Q4_K decoder, 2026-12-04](2026-12-04-p1-44-q4-k-decoder.md)
+- [AI-assisted P1.44 work record, 2026-12-04](2026-12-04-ai-work-p1-44.md)

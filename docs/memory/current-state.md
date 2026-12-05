@@ -78,3 +78,4 @@ These are user-provided targets until validated on-device/on-host. Virtual memor
 
 - P1.42 extends IQ4_NL parity to all 21 actual tensors (4,013,162,496 bytes including P1.41); each block matched the compiled C transcription. Only per-tensor hashes remain. Decoder is still standalone and does not enable GGUF conversion or inference.
 - P1.43 wires IQ4_NL into generic GGUF tensor reads; the converter remains Qwen3-only and feature status is reader-only experimental. All 21 actual Inkling IQ4_NL tensors have source-oracle parity, but no full model load/inference exists.
+- P1.44 adds a standalone Q4_K decoder with synthetic compiled-C parity. The 22 actual Inkling Q4_K tensors remain unverified; reader/converter integration and model support remain off.

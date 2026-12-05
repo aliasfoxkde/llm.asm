@@ -171,7 +171,10 @@
 - [x] **P1.43 — Integrate verified IQ4_NL decoding into the reusable GGUF reader.** GGUF.read_f32 decodes IQ4_NL while preserving alignment and truncation checks. Converter architecture selection is unchanged.
   **Evidence:** [P1.43 report](../history/2026-12-04-p1-43-iq4-nl-reader-integration.md), [reader tests](../../scripts/test_gguf_iq4_nl_reader.py), [feature matrix](../FEATURES.md).
   **Next atomic work:** P1.44 — implement source-backed Q4_K decoder and compiled oracle; no full conversion/inference.
-- [ ] **P1.44 — Implement a source-backed Q4_K decoder.** Add a compiled C transcription oracle and deterministic malformed-input tests; do not integrate full-model conversion or inference.
+- [x] **P1.44 — Implement a source-backed Q4_K decoder.** A standalone 256-value block decoder matches a compiled transcription oracle bitwise on deterministic multi-block fixtures; malformed shapes and byte lengths reject. No converter integration or runtime support.
+  **Evidence:** [P1.44 report](../history/2026-12-04-p1-44-q4-k-decoder.md), [source evidence](../history/evidence/2026-12-04-p1-44-q4-k-decoder.json), [decoder/tests](../../scripts/gguf_q4_k.py).
+  **Next atomic work:** P1.45 — validate one actual pinned Q4_K tensor against the oracle in bounded chunks; hashes/metadata only.
+- [ ] **P1.45 — Validate one actual Q4_K tensor with the pinned decoder oracle.** Stream a Q4_K tensor in bounded chunks, require bitwise C parity, and retain only hashes/metadata; no conversion or inference.
 
 ## References
 

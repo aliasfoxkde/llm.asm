@@ -53,4 +53,4 @@ The deterministic base and adapter fixtures are preserved in the [P0.11c report]
 
 ## Next task
 
-**P1.44 — implement a source-backed Q4_K block decoder with a compiled C transcription oracle and malformed-input tests.** Do not integrate full-model conversion or inference.
+**P1.45 — validate one actual pinned Q4_K tensor against the compiled decoder oracle in bounded chunks.** Keep only hashes and metadata; do not run conversion or inference.
