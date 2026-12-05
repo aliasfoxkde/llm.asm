@@ -476,3 +476,6 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.214 layer-11 attention gate validation, 2026-12-05](2026-12-05-p1-214-attention-gate-validation.md)
 - [AI-assisted P1.214 work record, 2026-12-05](2026-12-05-ai-work-p1-214.md)
+
+- [P1.215 layer-11 attention output projection, 2026-12-05](2026-12-05-p1-215-output-projection-validation.md)
+- [AI-assisted P1.215 work record, 2026-12-05](2026-12-05-ai-work-p1-215.md)

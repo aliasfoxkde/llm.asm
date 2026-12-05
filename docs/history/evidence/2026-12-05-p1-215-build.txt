@@ -1,0 +1,14 @@
+P1.215 output-projection capture provenance
+Pinned llama.cpp: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_attn_output_projection_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_attn_output_projection_capture
+Binary SHA256: 8ff6432667efc19a7d59cdf186a9a74199303979319f8ff8f76c285d162f0abd
+
+Run:
+build/inkling_attn_output_projection_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-215-output.tsv
+Validator:
+python3 scripts/verify_inkling_attn_output_projection.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --capture docs/history/evidence/2026-12-05-p1-215-output-projection.tsv.gz --out docs/history/evidence/2026-12-05-p1-215-validation.json
+
+The first independent reference used unquantized F32 activation rows against decoded Q8_0 weights and disagreed by up to 0.00618. The pinned matmul metadata exposes F32 source activations; inspection of the CPU quantized dot path and a Q8_0-quantized RHS reference reduced the discrepancy below 5.1e-7. This correction is encoded in the validator and tied to the existing tested Q8_0 activation packer. Capture host: SWARMONE Debian 13, AMD Ryzen 7 5700U, CPU-only.

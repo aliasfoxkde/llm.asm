@@ -792,6 +792,11 @@
   **Evidence:** [P1.214 report](../history/2026-12-05-p1-214-attention-gate-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-214-validation.json), [compressed raw capture](../history/evidence/2026-12-05-p1-214-attn-gate.tsv.gz), build/run record and `scripts/verify_inkling_attn_gate.py`.
   **Boundary:** no output projection, attention-output convolution, complete runtime, model quality, target performance, GPU or hybrid claim.
   **Next atomic work:** P1.215 — capture and independently validate `blk.11.attn_output.weight` Q8_0 projection at slots 11/29/41; P1.216 will then validate the recurrent convolution.
+- [x] **P1.215 — Validate the layer-11 Q8_0 attention output projection.** Captured all eight prompt positions at state slots 11/29/41 and compared each 2,304×8 output to an independent Q8_0-dequantized weight and Q8_0-quantized RHS F64 matrix reference. The input matches P1.214's gated attention exactly; worst output error is `5.09e-7`.
+  **Prerequisites:** P1.174/175 projection capture and graph map, P1.177 Q6_K gate, P1.188 visit mapping, P1.214 gate composition. **Acceptance:** exact model/source/tensor payloads verified; all three output projection nodes are captured; independent references pass at `2e-5`. **Met.**
+  **Evidence:** [P1.215 report](../history/2026-12-05-p1-215-output-projection-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-215-validation.json), [compressed captures](../history/evidence/2026-12-05-p1-215-output-projection.tsv.gz), build record, and `scripts/verify_inkling_attn_output_projection.py`.
+  **Boundary:** output projection only; recurrent convolution and full inference remain unvalidated.
+  **Next atomic work:** P1.216 — compare the captured output projection with P1.202's three `attn_post_conv` inputs and verify the P1.202/P1.203 recurrent state transition evidence.
 
 ## References
 
