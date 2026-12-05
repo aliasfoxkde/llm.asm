@@ -30,9 +30,10 @@ GGML_TYPES = {
 
 
 class Reader:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, special_token_ids=()):
         self.path = path
         self.file = path.open("rb")
+        self.special_token_ids = frozenset(special_token_ids)
 
     def __enter__(self):
         return self
@@ -53,7 +54,7 @@ class Reader:
         (size,) = self.unpack("<Q")
         return self.read(size).decode("utf-8", errors="strict")
 
-    def metadata_value(self, value_type: int, keep: bool):
+    def metadata_value(self, value_type: int, keep: bool, selected_indices=None):
         if value_type in SCALARS:
             value = self.unpack(SCALARS[value_type])[0]
             return value if keep else None
@@ -62,6 +63,15 @@ class Reader:
             return value if keep else None
         if value_type == 9:
             element_type, count = self.unpack("<IQ")
+            if selected_indices is not None:
+                if any(index < 0 or index >= count for index in selected_indices):
+                    raise ValueError("selected GGUF metadata array index is out of range")
+                selected = {}
+                for index in range(count):
+                    value = self.metadata_value(element_type, index in selected_indices)
+                    if index in selected_indices:
+                        selected[str(index)] = value
+                return {"count": count, "selected": selected} if keep else None
             values = []
             for _ in range(count):
                 value = self.metadata_value(element_type, keep)
@@ -81,9 +91,15 @@ class Reader:
         for _ in range(kv_count):
             key = self.string()
             (value_type,) = self.unpack("<I")
-            keep = key in ("general.architecture", "general.alignment") or key.startswith("inkling2_loop.")
+            selected_indices = None
+            if key in ("tokenizer.ggml.tokens", "tokenizer.ggml.token_type") and self.special_token_ids:
+                selected_indices = self.special_token_ids
+            keep = (key in ("general.architecture", "general.alignment", "tokenizer.ggml.eos_token_id",
+                            "tokenizer.ggml.eot_token_id", "tokenizer.ggml.vocab_size",
+                            "tokenizer.ggml.vocab_size_unpadded")
+                    or key.startswith("inkling2_loop.") or selected_indices is not None)
             if keep:
-                metadata[key] = self.metadata_value(value_type, True)
+                metadata[key] = self.metadata_value(value_type, True, selected_indices)
             else:
                 self.metadata_value(value_type, False)
         architecture = metadata.get("general.architecture")

@@ -1,0 +1,131 @@
+{
+  "schema": "llm.asm.inkling-stop-token-validation-set",
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "schema": "llm.asm.inkling-stop-token-validation",
+      "schema_version": 1,
+      "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+      "artifact_sha256_pinned": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+      "header_range": "bytes=0-11977855",
+      "header_sha256": "bf1990857ff11be37250b050dc3bc87b7a478d453376f10b11bf64264d842839",
+      "tokenizer_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "eos": {
+        "id": 200006,
+        "piece": "<|content_model_end_sampling|>",
+        "token_type_id": 3
+      },
+      "eot": {
+        "id": 200006,
+        "aliases_eos": true
+      },
+      "message_end": {
+        "id": 200010,
+        "piece": "<|end_message|>",
+        "token_type_id": 3,
+        "aliases_eos": false
+      },
+      "upstream_stop_semantics": {
+        "llama_cpp_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "eos_fallback_adds_to_eog_if_missing": true,
+        "eot_fallback_adds_to_eog_if_missing": true,
+        "is_eog_checks_special_eog_set": true,
+        "eog_text_tokens": [
+          "</s>",
+          "<EOT>",
+          "<end_of_turn>",
+          "<end_of_utterance>",
+          "<eos>",
+          "<turn|>",
+          "<|calls|>",
+          "<|call|>",
+          "<|end_of_text|>",
+          "<|endoftext|>",
+          "<|end|>",
+          "<|eom_id|>",
+          "<|eot_id|>",
+          "<|eot|>",
+          "<|flush|>",
+          "<|ifm|im_end|>",
+          "<|im_end|>",
+          "<|return|>",
+          "<|tool_response>",
+          "<\uff5cend\u2581of\u2581sentence\uff5c>",
+          "[EOS]",
+          "[EOT]",
+          "[e~[",
+          "_<EOT>"
+        ],
+        "message_end_piece_in_eog_text_token_list": false,
+        "message_end_is_configured_eos_or_eot": false,
+        "warning_interpretation": "upstream logs a warning, then inserts configured EOS/EOT into EOG set"
+      },
+      "runtime_executable": false
+    },
+    {
+      "schema": "llm.asm.inkling-stop-token-validation",
+      "schema_version": 1,
+      "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+      "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+      "artifact_sha256_pinned": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+      "header_range": "bytes=0-11977855",
+      "header_sha256": "7f05c23c2604e70ab30dc7ee9d86e1da0d8820454608043a72a07a4f8d1c008b",
+      "tokenizer_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "eos": {
+        "id": 200006,
+        "piece": "<|content_model_end_sampling|>",
+        "token_type_id": 3
+      },
+      "eot": {
+        "id": 200006,
+        "aliases_eos": true
+      },
+      "message_end": {
+        "id": 200010,
+        "piece": "<|end_message|>",
+        "token_type_id": 3,
+        "aliases_eos": false
+      },
+      "upstream_stop_semantics": {
+        "llama_cpp_commit": "171527522610996f5f0acf12334e185156ca8f44",
+        "eos_fallback_adds_to_eog_if_missing": true,
+        "eot_fallback_adds_to_eog_if_missing": true,
+        "is_eog_checks_special_eog_set": true,
+        "eog_text_tokens": [
+          "</s>",
+          "<EOT>",
+          "<end_of_turn>",
+          "<end_of_utterance>",
+          "<eos>",
+          "<turn|>",
+          "<|calls|>",
+          "<|call|>",
+          "<|end_of_text|>",
+          "<|endoftext|>",
+          "<|end|>",
+          "<|eom_id|>",
+          "<|eot_id|>",
+          "<|eot|>",
+          "<|flush|>",
+          "<|ifm|im_end|>",
+          "<|im_end|>",
+          "<|return|>",
+          "<|tool_response>",
+          "<\uff5cend\u2581of\u2581sentence\uff5c>",
+          "[EOS]",
+          "[EOT]",
+          "[e~[",
+          "_<EOT>"
+        ],
+        "message_end_piece_in_eog_text_token_list": false,
+        "message_end_is_configured_eos_or_eot": false,
+        "warning_interpretation": "upstream logs a warning, then inserts configured EOS/EOT into EOG set"
+      },
+      "runtime_executable": false
+    }
+  ],
+  "runtime_executable": false
+}

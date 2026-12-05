@@ -47,6 +47,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.128 work record, 2026-12-05](2026-12-05-ai-work-p1-128.md)
 - [P1.129 Inkling chat-template render, 2026-12-05](2026-12-05-p1-129-chat-template-render.md)
 - [AI-assisted P1.129 work record, 2026-12-05](2026-12-05-ai-work-p1-129.md)
+- [P1.130 Inkling stop-token validation, 2026-12-05](2026-12-05-p1-130-inkling-stop-tokens.md)
+- [AI-assisted P1.130 work record, 2026-12-05](2026-12-05-ai-work-p1-130.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)

@@ -12,4 +12,4 @@
 
 ## Next
 
-P1.130 — resolve pinned Inkling end-of-turn/EOS token IDs and stop semantics against GGUF metadata and upstream runtime source; keep missing metadata fail-closed.
+P1.130 — resolve pinned Inkling EOS/EOT IDs and stop-token fallback against GGUF metadata and upstream source.
