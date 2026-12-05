@@ -43,6 +43,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.125–P1.126 work record, 2026-12-05](2026-12-05-ai-work-p1-125-126.md)
 - [P1.127 current-head Fedora Qwen3 PPL screen, 2026-12-05](2026-12-05-p1-127-fedora-qwen3-ppl.md)
 - [AI-assisted P1.127 work record, 2026-12-05](2026-12-05-ai-work-p1-127.md)
+- [P1.128 Inkling model input contract, 2026-12-05](2026-12-05-p1-128-inkling-model-input-contract.md)
+- [AI-assisted P1.128 work record, 2026-12-05](2026-12-05-ai-work-p1-128.md)
 - [AI-assisted P1.120 work record, 2026-12-05](2026-12-05-ai-work-p1-120.md)
 - [P2.3 RTX idle-gate recheck, 2026-12-04](2026-12-04-p2-3-gate-recheck.md)
 - [CPU dispatch and quantization regression recheck, 2026-12-04](2026-12-04-cpu-regression-recheck.md)

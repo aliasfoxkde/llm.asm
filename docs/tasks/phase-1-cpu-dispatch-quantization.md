@@ -424,7 +424,10 @@
   **Next atomic work:** P1.127 — run the current-head four-chunk Qwen3 CPU perplexity regression using the pinned WikiText corpus and tokenizer.
 - [x] **P1.127 — Run current-head four-chunk Qwen3 CPU perplexity regression.** Reconstructed the pinned WikiText raw-v1 test text from the pinned parquet and verified its hash; the current-head Qwen3 Q8 CPU binary scored 1,020 tokens at context 512. Result: PPL 18.7969 ± 2.0518. This is a small regression signal and is not comparable as a quality change to the older, differently exported Q8 artifact.
   **Evidence:** [P1.127 report](../history/2026-12-05-p1-127-fedora-qwen3-ppl.md), [raw run](../history/evidence/2026-12-05-p1-127-fedora-qwen3-ppl.txt), [dataset hash record](../history/evidence/2026-12-04-fedora-wikitext-parquet-fetch.txt).
-  **Next atomic work:** P1.128 — define and validate a source-pinned architecture-specific tokenizer/conversion boundary before any Inkling recurrent graph or adapter implementation.
+  **Next atomic work:** P1.128 — bind the pinned Inkling runtime proposal to tokenizer/template asset identities and token fixture without making it executable.
+- [x] **P1.128 — Bind Inkling runtime and tokenizer metadata at a non-executable conversion boundary.** Added a fail-closed contract builder that verifies the runtime proposal, architecture/model revision, GGUF hash, tokenizer/template hashes and sizes, tokenizer fixture IDs, and vocabulary range. The emitted contract records template syntax validation without claiming rendering and is forced non-executable. Five offline tests cover identity drift, wrong architecture, invalid fixture claims, executable state, and out-of-range token IDs.
+  **Evidence:** [P1.128 report](../history/2026-12-05-p1-128-inkling-model-input-contract.md), [generated contract](../history/evidence/2026-12-05-p1-128-inkling-model-input-contract.json), [builder](../../scripts/inkling_model_input_contract.py), [tests](../../scripts/test_inkling_model_input_contract.py).
+  **Next atomic work:** P1.129 — render the pinned Inkling chat template against a source-backed minimal context and compare resulting special-token IDs to upstream before any model graph integration.
 
 ## References
 
