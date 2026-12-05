@@ -341,7 +341,10 @@
   **Next atomic work:** P1.102 — validate the six IQ3_S-variant IQ2_XXS tensors through `GGUF.read_f32` and match P1.101 hashes.
 - [x] **P1.102 — Validate IQ2_XXS tensors in the IQ3_S artifact variant through the generic reader.** All six type-16 tensors passed `GGUF.read_f32`; payload and decoded-F32 hashes match P1.101 across 1,051,066,368 bytes / 15,925,248 blocks.
   **Evidence:** [P1.102 report](../history/2026-12-04-p1-102-iq2-xxs-iq3s-reader-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-102-iq2-xxs-iq3s-reader-actual-tensors.json), [focused regression](../history/evidence/2026-12-04-p1-102-iq2-xxs-iq3s-reader-regression.txt), [verifier](../../scripts/verify_iq2_xxs_iq3s_reader_inventory.py).
-  **Next atomic work:** P1.103 — validate IQ4_NL tensors in the IQ3_S artifact variant against the standalone source-formula oracle; hashes only.
+  **Next atomic work:** P1.103 — validate actual BF16 tensors in the IQ3_S artifact through `GGUF.read_f32` against direct little-endian BF16 bit expansion; hashes only.
+- [x] **P1.103 — Validate actual BF16 tensors in the IQ3_S artifact through the generic reader.** All 57 pinned type-30 tensors (972,619,776 bytes) passed bounded `GGUF.read_f32` reads; F32 bits match direct little-endian BF16 high-word expansion.
+  **Evidence:** [P1.103 report](../history/2026-12-04-p1-103-bf16-iq3s-reader-actual-tensors.md), [per-tensor results](../history/evidence/2026-12-04-p1-103-bf16-iq3s-reader-actual-tensors.json), [filtered inventory](../history/evidence/2026-12-04-p1-103-bf16-iq3s-inventory.json), [tests](../history/evidence/2026-12-04-p1-103-bf16-iq3s-regression.txt), [verifier](../../scripts/verify_bf16_iq3s_reader_inventory.py).
+  **Next atomic work:** P1.104 — audit and select the next supported incomplete reader/parity gap from the updated two-artifact coverage matrix while preserving the converter and hardware gates.
 
 ## References
 
