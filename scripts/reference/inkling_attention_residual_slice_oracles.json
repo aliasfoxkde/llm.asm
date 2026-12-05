@@ -1,0 +1,128 @@
+{
+  "schema": "llm.asm.inkling.attention-residual-slice-oracles",
+  "schema_version": 1,
+  "source_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "absolute_tolerance": 1e-12,
+  "scope": "one-query one-channel synthetic Q/K clipping, one-head attention, QKV gate, scalar projection placeholder, post-convolution state and both residual branches; no model graph",
+  "inputs": {
+    "residual": [
+      0.1
+    ],
+    "q_projection": [
+      3.0
+    ],
+    "q_scale": [
+      0.5
+    ],
+    "q_threshold": 1.0,
+    "key_projections": [
+      [
+        2.0
+      ],
+      [
+        4.0
+      ]
+    ],
+    "k_threshold": 2.0,
+    "values": [
+      [
+        1.0
+      ],
+      [
+        -2.0
+      ]
+    ],
+    "relative_query": [
+      0.5
+    ],
+    "relative_bias_by_key": [
+      [
+        1.0
+      ],
+      [
+        -0.5
+      ]
+    ],
+    "sink_logit": 0.2,
+    "gate_projection": [
+      0.25
+    ],
+    "output_projection_scale": 0.75,
+    "history": [
+      0.1,
+      -0.2
+    ],
+    "kernel": [
+      0.5,
+      0.25,
+      -0.75
+    ]
+  },
+  "expected": {
+    "boundary.q.scaled": 1.5,
+    "boundary.q.norm": 1.5,
+    "boundary.q.clipped": 1.0,
+    "boundary.k0.norm": 2.0,
+    "boundary.k0.clipped": 2.0,
+    "boundary.k1.norm": 4.0,
+    "boundary.k1.clipped": 2.0,
+    "boundary.attn.raw0": 2.0,
+    "boundary.attn.raw1": 2.0,
+    "boundary.attn.relative0": 0.5,
+    "boundary.attn.relative1": -0.25,
+    "boundary.attn.relative_sink0": 0.3,
+    "boundary.attn.relative_sink1": -0.45,
+    "boundary.attn.logit0": 2.3,
+    "boundary.attn.logit1": 1.55,
+    "boundary.attn.weight0": 0.6358793405273657,
+    "boundary.attn.weight1": 0.3003681320441416,
+    "boundary.attn.sink": 0.06375252742849266,
+    "boundary.attn.output": 0.03514307643908254,
+    "boundary.gate": 0.5621765008857981,
+    "boundary.gated": 0.019756611742885555,
+    "boundary.projected": 0.014817458807164167,
+    "boundary.conv": -0.011113094105373126,
+    "boundary.post": 0.001852182350895521,
+    "boundary.state0": -0.2,
+    "boundary.state1": 0.014817458807164167,
+    "boundary.output": 0.001852182350895521,
+    "boundary.block_saved": 0.1,
+    "residual.q.scaled": 1.5,
+    "residual.q.norm": 1.5,
+    "residual.q.clipped": 1.0,
+    "residual.k0.norm": 2.0,
+    "residual.k0.clipped": 2.0,
+    "residual.k1.norm": 4.0,
+    "residual.k1.clipped": 2.0,
+    "residual.attn.raw0": 2.0,
+    "residual.attn.raw1": 2.0,
+    "residual.attn.relative0": 0.5,
+    "residual.attn.relative1": -0.25,
+    "residual.attn.relative_sink0": 0.3,
+    "residual.attn.relative_sink1": -0.45,
+    "residual.attn.logit0": 2.3,
+    "residual.attn.logit1": 1.55,
+    "residual.attn.weight0": 0.6358793405273657,
+    "residual.attn.weight1": 0.3003681320441416,
+    "residual.attn.sink": 0.06375252742849266,
+    "residual.attn.output": 0.03514307643908254,
+    "residual.gate": 0.5621765008857981,
+    "residual.gated": 0.019756611742885555,
+    "residual.projected": 0.014817458807164167,
+    "residual.conv": -0.011113094105373126,
+    "residual.post": 0.001852182350895521,
+    "residual.state0": -0.2,
+    "residual.state1": 0.014817458807164167,
+    "residual.output": 0.10185218235089552,
+    "residual.block_saved": 0.0
+  },
+  "stage_order": [
+    "q_clip",
+    "k_clip",
+    "attention",
+    "qkv_gate",
+    "output_projection",
+    "post_convolution",
+    "residual"
+  ]
+}

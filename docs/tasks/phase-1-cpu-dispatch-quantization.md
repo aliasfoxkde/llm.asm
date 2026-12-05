@@ -521,8 +521,12 @@
   **Evidence:** [P1.161 audit report](../history/2026-12-05-p1-161-phase-audit.md), [CPU regression log](../history/evidence/2026-12-05-p1-161-cpu-regression.txt), [T5500 recheck](../history/evidence/2026-12-05-p1-161-t5500-connectivity.txt).
   **Acceptance:** phase blockers and prerequisite relationships are current; local regression exits zero; target reachability result is preserved; next task has an executable CPU-only scope.
   **Next atomic work:** P1.162 — compose Q/K clipping, one-head relative-bias attention, QKV gating, output projection placeholder, post-convolution state and both residual branches in one source-pinned synthetic trace with independent C values.
-- [ ] **P1.162 — Compose the attention clipping-to-residual operator slice.** Connect per-row clipped Q/K vectors to relative-bias/sink attention, then QKV sigmoid gate, explicit scalar output-projection placeholder, causal post-convolution and both block residual branches.
+- [x] **P1.162 — Compose the attention clipping-to-residual operator slice.** Connect per-row clipped Q/K vectors to relative-bias/sink attention, then QKV sigmoid gate, explicit scalar output-projection placeholder, causal post-convolution and both block residual branches. The fixed one-query/one-channel case records both post-convolution state values.
+  **Evidence:** [P1.162 report](../history/2026-12-05-p1-162-attention-residual-slice.md), [machine-readable fixture](../../scripts/reference/inkling_attention_residual_slice_oracles.json), [independent C transcription](../../scripts/reference/inkling_attention_residual_slice_oracle.c), [Python reference/tests](../../scripts/inkling_attention_residual_slice.py) and [48-test scalar regression](../history/evidence/2026-12-05-p1-162-attention-residual-tests.txt).
   **Acceptance:** every intermediate matches a deterministic fixture and separately compiled C transcription; shape, state, branch and fixture mutations reject; no model/graph/inference or performance claim.
+  **Next atomic work:** P1.163 — audit the updated scalar-oracle set against the Inkling runtime gate and define the remaining graph/tensor integration boundary without claiming Stage D completion.
+- [ ] **P1.163 — Reconcile scalar operator evidence with the Inkling runtime gates.** Map completed P1.150–P1.162 oracles to Stage-D requirements and identify missing tensor shapes, projections, state threading, and graph integration required before an executable Inkling layer.
+  **Acceptance:** each Stage-D operator is mapped to source, oracle and tests; unproven graph/model behavior remains explicitly gated; the next implementation task is atomic and supported by current tensor/model metadata.
 
 ## References
 
