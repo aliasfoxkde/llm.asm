@@ -20,6 +20,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.190 recurrent state buffer owner, 2026-12-05](2026-12-05-p1-190-recurrent-state-buffer.md)
 - [P1.189 Inkling state layout, 2026-12-05](2026-12-05-p1-189-state-layout.md)
 - [P1.188 graph visit/tensor binding, 2026-12-05](2026-12-05-p1-188-graph-visit-tensor-binding.md)
 - [Local CPU regression baseline, 2026-12-05](2026-12-05-local-cpu-regression-baseline.md)

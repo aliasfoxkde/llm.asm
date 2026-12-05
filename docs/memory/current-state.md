@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.190 update
+
+- P1.190 adds a baseline-safe C owner for F32 recurrent R state with checked allocation dimensions, zero initialization, row/slot/full reset, bounds checks and destruction. The pinned 48×19968 allocation is 3,833,856 bytes; the Make target and no-AVX audit pass. It remains disconnected from KV storage and model inference. See the [P1.190 report](../history/2026-12-05-p1-190-recurrent-state-buffer.md).
+
 ## 2026-12-05 P1.189 update
 
 - P1.189 derived pinned Inkling cache geometry from the exact llama.cpp source revision and GGUF metadata: 48 slots (8 full attention, 40 SWA), 6656 convolution channels, 19968 F32 recurrent-history elements per slot, and 3,833,856 recurrent bytes for one sequence without rollback snapshots. Context-dependent KV bytes remain dependent on selected K/V dtypes and context policy. Nothing was allocated or executed. See the [P1.189 report](../history/2026-12-05-p1-189-state-layout.md) and [source audit](../research/2026-12-05-inkling-state-layout.md).
