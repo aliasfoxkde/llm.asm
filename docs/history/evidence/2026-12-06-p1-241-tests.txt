@@ -1,0 +1,11 @@
+Command: python3 scripts/audit_inkling_down_projection_coverage.py --inventory docs/history/evidence/2026-12-04-t5500-inkling-iq3s-tensors.json --projection docs/history/evidence/2026-12-05-p1-185-alltoken-iq4-nl-projection.json --activation docs/history/evidence/2026-12-06-p1-240-validation.json --out /tmp/p1-241-validation.json
+PASS expert down-projection formats and arithmetic evidence cover the pinned IQ3_S model
+
+Audit result: 21/21 IQ4_NL expert down tensors; 45/45 projection nodes; 2,880/2,880 active routes; assembly/C exact; max upstream error 0.0008160769939422607 <= 0.005.
+
+Command: python3 scripts/test_audit_inkling_down_projection_coverage.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

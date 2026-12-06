@@ -1,3 +1,7 @@
+## 2026-12-06 P1.241 update
+
+- P1.241 maps the IQ3_S model inventory to projection evidence: 21 IQ4_NL `ffn_down_exps` tensors, 45 indexed nodes and 2,880 active routes are covered; project assembly/C parity is exact and maximum upstream error is `8.16e-4` (< `5e-3`). Layer 11 is included. Next: P1.242 bridge P1.240's model-backed SITU outputs and selected expert IDs to P1.185 route inputs/results. A fresh GPU baseline refresh was attempted by direct IP `192.168.0.203`, but SSH returned `No route to host`; the existing Qwen4 GPU1 baseline is pre-reboot and no new load was started. See [P1.241 audit](../history/2026-12-06-p1-241-down-projection-coverage-audit.md).
+
 ## 2026-12-06 P1.240 update
 
 - P1.240 captures model-backed merged expert gate/up, split views, SITU activation and down projection at layer-11 slots 11/29/41. Split views match bitwise; staged F32 SITU formula worst error is `1.91e-6` under `2e-6`. The callback checks activation ancestry into the down projection. The capture ran on upstream CPU with one thread; this is not project-runtime or performance evidence. T5500 reboot inventory is current: 12-thread Xeon X5675, 94 GiB RAM, two idle V100s with 0 MiB allocated and 150 W configured cap. Next: P1.241 audit down-projection format/operator coverage. See [P1.240 report](../history/2026-12-06-p1-240-situ-validation.md) and [P1.239 audit](../history/2026-12-06-p1-239-expert-operator-audit.md).
