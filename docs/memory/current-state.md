@@ -11,3 +11,8 @@
 - P1.285 computes layer-11 state mix, controller concat, gates and controller output, then passes C RMS/catalog weight into the established FFN branch. Controller/RMS/weighted arrays match bytewise; 192-route projection/aggregation/convolution and replay checks pass for 55,296 inputs.
 - T5500 at `192.168.0.203` remains unreachable (`No route to host`); no fresh Qwen4/GPU1 baseline can be captured. Do not use a hostname alias.
 - The current result is still not full Inkling inference or a performance baseline. Later route and recurrent values remain captured; P1.295 should audit the next remaining input.
+## 2026-12-06 P1.295 update
+
+- P1.295 traced the remaining router selection boundary to descending `ggml_argsort_top_k` over biased F32 scores. All 24 captured token rows have finite, distinct values, and top-8 results reproduce the reference IDs.
+- Next atomic task P1.296: implement baseline-safe CPU top-k from score rows and compare exact IDs. The router-score producer, raw activations, expert math, and recurrent updates remain capture-fed; no full runtime or performance baseline is established.
+- T5500 direct-IP SSH at `192.168.0.203` remains unreachable (`No route to host`), so no fresh GPU/model baseline was run.

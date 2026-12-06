@@ -1,0 +1,51 @@
+{
+  "task": "P1.295",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "trace_sha256": "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0",
+  "source_files": {
+    "llama-graph.cpp": {
+      "sha256": "8cfa027b1bf853723bd76c82c22d8a253a40a785dda05c002a67d09dc51204c1"
+    },
+    "ggml.c": {
+      "sha256": "037a03113001d334953c5063c1a312fc6c8f8bdec8ec4abc096f72823e589820"
+    },
+    "ops.cpp": {
+      "sha256": "15e3bf98d71c38a6485eea4531544b20820961c509525452baa4ac31d05a8ec9"
+    }
+  },
+  "visits": {
+    "11": {
+      "tokens": 8,
+      "experts": 128,
+      "top_k": 8,
+      "score_ties": 0,
+      "minimum_adjacent_score_gap": 8.940696716308594e-08,
+      "minimum_topk_boundary_margin": 0.0004987567663192749,
+      "selected_ids_match_descending_order": true
+    },
+    "29": {
+      "tokens": 8,
+      "experts": 128,
+      "top_k": 8,
+      "score_ties": 0,
+      "minimum_adjacent_score_gap": 3.594905138015747e-07,
+      "minimum_topk_boundary_margin": 0.00267985463142395,
+      "selected_ids_match_descending_order": true
+    },
+    "41": {
+      "tokens": 8,
+      "experts": 128,
+      "top_k": 8,
+      "score_ties": 0,
+      "minimum_adjacent_score_gap": 5.692243576049805e-06,
+      "minimum_topk_boundary_margin": 0.0015438497066497803,
+      "selected_ids_match_descending_order": true
+    }
+  },
+  "finding": "Router expert IDs are a deterministic descending top-8 of the biased F32 score rows for these captured visits; all scores are distinct, so tie policy does not affect this evidence.",
+  "next_task": "P1.296 \u2014 implement baseline-safe CPU top-k over computed biased scores and compare all selected IDs against the pinned reference.",
+  "full_runtime_claim": false,
+  "gpu_claim": false,
+  "performance_claim": false
+}
