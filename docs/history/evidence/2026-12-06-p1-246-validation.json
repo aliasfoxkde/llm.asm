@@ -1,0 +1,62 @@
+{
+  "task": "P1.246",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "trace_sha256": "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71",
+  "state_slot": 11,
+  "token_index": 0,
+  "route_index": 0,
+  "expert_id": 68,
+  "input_width": 2304,
+  "activation_quantization": "validated Q8_K packer",
+  "packed_activation_sha256": "3eb336977c66304129224174198b20a3d8871f933540a54db6981f4d00204fc5",
+  "checked_rows": [
+    {
+      "output_row": 0,
+      "weight_row_sha256": "0aa9ad1c6eddd68d594ebd80904810e25fd6ef48b5e348e7401bd814b456c123",
+      "scalar_output": -0.5292027592658997,
+      "upstream_output": -0.5292028188705444,
+      "absolute_error": 5.960464477539063e-08
+    },
+    {
+      "output_row": 1,
+      "weight_row_sha256": "667446def3f3bdf7bcd2f8f30b4902e18a01302fe53275c6899a5e843290f3f1",
+      "scalar_output": -0.8706205487251282,
+      "upstream_output": -0.870620608329773,
+      "absolute_error": 5.960464477539063e-08
+    },
+    {
+      "output_row": 127,
+      "weight_row_sha256": "b05245102f77bd9ace4715b7913778acf8e19b635dcbcae6b2198c457fe87ec7",
+      "scalar_output": -0.8946430683135986,
+      "upstream_output": -0.8946430683135986,
+      "absolute_error": 0.0
+    },
+    {
+      "output_row": 575,
+      "weight_row_sha256": "f554141d68a6c725c8d0d7c3786653358ca9282b9b7c9c5818c6776d8ad20db0",
+      "scalar_output": -0.6898277997970581,
+      "upstream_output": -0.6898277997970581,
+      "absolute_error": 0.0
+    },
+    {
+      "output_row": 1151,
+      "weight_row_sha256": "ffbc31e5ef1a37c0347ad6e4bc299f594de8b432bf3987b28d0ccac14945b2c0",
+      "scalar_output": -2.1774742603302,
+      "upstream_output": -2.177474021911621,
+      "absolute_error": 2.384185791015625e-07
+    },
+    {
+      "output_row": 2303,
+      "weight_row_sha256": "41611df442bae7b5b26f4fe045164153b1e8c06a059118be761062b823e33b81",
+      "scalar_output": 0.357195109128952,
+      "upstream_output": 0.35719507932662964,
+      "absolute_error": 2.9802322387695312e-08
+    }
+  ],
+  "maximum_absolute_error": 2.384185791015625e-07,
+  "tolerance": 1e-05,
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}

@@ -1,6 +1,6 @@
-## 2026-12-06 P1.245 update
+## 2026-12-06 P1.246 update
 
-- P1.245 adds a scalar IQ3_XXS×Q8_K row dot and typed bounded range API. Deterministic 1/2/3/9-block checks match independent Python decoding/dequantization within `6.29e-4` absolute error; invalid ranges fail closed. The build disables AVX/AVX2/FMA/F16C and the object has no AVX instructions. Next: P1.246 compare an actual layer-11 gate/up row and captured activation against pinned upstream C. T5500 is currently unreachable at direct IP `192.168.0.203`; the Qwen4 GPU1 baseline remains pre-reboot. See [P1.245 report](../history/2026-12-06-p1-245-iq3-xxs-q8-k-row-dot.md).
+- P1.246 validates six actual IQ3_XXS rows for token 0/expert 68 against the pinned upstream CPU graph capture. Captured normalized activation is packed to nine Q8_K blocks; maximum absolute error is `2.39e-7`. Next: P1.247 add a bounded multirow row-matvec and validate a full 2304-row expert projection. T5500 is unreachable at direct IP `192.168.0.203`; Qwen4 GPU1 benchmark remains pre-reboot. See [P1.246 report](../history/2026-12-06-p1-246-iq3-xxs-actual-row-validation.md).
 
 ## 2026-12-06 P1.242 update
 
