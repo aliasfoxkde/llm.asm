@@ -1,3 +1,7 @@
+## 2026-12-06 P1.242 update
+
+- P1.242 bridges the model-backed layer-11 MoE activation path across independent captures at slots 11/29/41: P1.240 SITU output to P1.185 IQ4_NL route inputs, P1.231 top-k IDs to route IDs, P1.185 route outputs to P1.240 down projection, and P1.240 down projection to P1.234 expert outputs all match bitwise. The full IQ4_NL row projection remains independently assembly/C exact and within upstream tolerance. The remaining gate/up arithmetic gap is the merged IQ3_XXS projection. T5500 remote refresh is currently unavailable at direct IP 192.168.0.203; no post-reboot benchmark was run. Next: P1.243 audit gate/up decoder and projection coverage. See [P1.242 report](../history/2026-12-06-p1-242-situ-down-projection-bridge.md).
+
 ## 2026-12-06 P1.241 update
 
 - P1.241 maps the IQ3_S model inventory to projection evidence: 21 IQ4_NL `ffn_down_exps` tensors, 45 indexed nodes and 2,880 active routes are covered; project assembly/C parity is exact and maximum upstream error is `8.16e-4` (< `5e-3`). Layer 11 is included. Next: P1.242 bridge P1.240's model-backed SITU outputs and selected expert IDs to P1.185 route inputs/results. A fresh GPU baseline refresh was attempted by direct IP `192.168.0.203`, but SSH returned `No route to host`; the existing Qwen4 GPU1 baseline is pre-reboot and no new load was started. See [P1.241 audit](../history/2026-12-06-p1-241-down-projection-coverage-audit.md).
