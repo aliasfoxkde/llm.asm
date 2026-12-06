@@ -1,0 +1,6 @@
+Command: make test-inkling-state-mix
+Result: PASS C state mix→controller: 48 probabilities, 36864 mix outputs, max controller error 7.62939e-06; failure atomicity/no-AVX pass
+Source revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Trace SHA256: 790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635
+SSH probe: 192.168.0.203:22 -> No route to host; no remote or GPU benchmark performed.

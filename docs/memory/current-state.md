@@ -1,3 +1,7 @@
+## 2026-12-06 P1.274 update
+
+- P1.274 adds C scaled score/softmax/weighted state mixing; 48 probability values and 36,864 mix values pass at slots 29/41, and computed mix feeds the C controller with maximum error `7.62939e-06`. Next P1.275 composes computed mix through control/RMS/catalog norm into the C FFN branch. T5500 direct IP `192.168.0.203` currently returns `No route to host`; no current Qwen4/GPU baseline.
+
 ## 2026-12-06 P1.273 update
 
 - P1.273 loads `blk.11.ffn_norm.weight` through the validated catalog and feeds the actual F32 vector to C weighting; raw data matches P1.226 capture bitwise. Full 192-route branch passes. Next P1.274 computes later-pass state mix in C from captured stack/query.

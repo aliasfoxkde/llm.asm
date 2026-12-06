@@ -101,3 +101,7 @@ Never advertise support more broadly than acceptance evidence. Name CPU ISA, GPU
 - [knowledge/glossary.md](knowledge/glossary.md) — terminology
 - [ARM64/Android research](research/2026-12-04-arm64-android-mobile.md)
 - [P6 tasks](tasks/phase-6-arm64-android-mobile.md)
+
+## 2026-12-06 validation note
+
+P1.274 adds a checked scalar C state-mix operator validated against pinned Inkling later-pass CPU captures. This is an operator-level experimental capability only; Inkling full-model inference and fresh T5500 CPU/GPU baselines remain unavailable. See [P1.274 evidence](history/2026-12-06-p1-274-c-state-mix.md).
