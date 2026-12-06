@@ -1,6 +1,10 @@
+## 2026-12-06 P1.271 update
+
+- P1.271 now reads layer-11 IQ3_XXS gate/up and IQ4_NL down payloads through the validated 704-entry catalog and bounded verified reader, retaining buffers through C calls. The full P1.269 branch passes again. Other weights and graph inputs remain capture-driven. Next P1.272 audits incremental replacements.
+
 ## 2026-12-06 P1.270 update
 
-- P1.270 clarifies that a validated Python catalog/raw payload reader exists for all 704 GGUF tensors, but no C/runtime binding connects these descriptors and buffer lifetimes to operator views; recurrent slot APIs have no full graph scheduler. P1.266 wording was corrected. Next P1.271 binds the actual layer-11 IQ3_XXS/IQ4_NL payload pair through the validated reader.
+- P1.270 clarifies that a validated Python catalog/raw payload reader exists for all 704 GGUF tensors, but no C/runtime binding connects these descriptors and buffer lifetimes to operator views; recurrent slot APIs have no full graph scheduler. P1.266 wording was corrected. P1.271 binds the layer-11 IQ3_XXS/IQ4_NL payload pair through the validated reader; next P1.272 audits remaining capture-driven inputs.
 
 ## 2026-12-06 P1.269 update
 

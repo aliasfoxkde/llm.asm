@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from ggml_q8_k import quantize_q8_k
-from gguf_q2_to_asmbin import GGML_IQ3_XXS, GGUF
+from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 from verify_inkling_ffn_situ_down_projection_bridge import P185_SHA256
 from verify_inkling_iq3_xxs_situ_composition import (
     BETA,
@@ -38,6 +38,8 @@ from verify_inkling_iq4_nl_moe_multitoken_projection import parse_capture, value
 
 OUTPUT_WIDTH = 2304
 DOWN_ATOL = 0.005
+GGML_IQ3_XXS = 18
+GGML_IQ4_NL = 20
 
 
 def build_down_library(directory: Path) -> ctypes.CDLL:
@@ -127,32 +129,38 @@ def validate(
     if len(down_records) != len(SLOTS):
         raise ValueError("expected exactly three layer-11 down captures")
 
-    gguf = GGUF(str(model))
-    try:
-        up = gguf.tensors.get("blk.11.ffn_gate_up_exps.weight")
-        down = gguf.tensors.get("blk.11.ffn_down_exps.weight")
-        up_bytes = EXPERTS * INPUT_WIDTH * INPUT_WIDTH // 256 * 98
-        down_bytes = EXPERTS * OUTPUT_WIDTH * (GATE_WIDTH // 32) * 18
-        if (
-            up is None
-            or up["type"] != GGML_IQ3_XXS
-            or up["shape"] != (EXPERTS, INPUT_WIDTH, INPUT_WIDTH)
-            or up["nbytes"] != up_bytes
-        ):
-            raise ValueError("IQ3_XXS gate/up tensor metadata mismatch")
-        if (
-            down is None
-            or down["type"] != 20
-            or down["shape"] != (EXPERTS, OUTPUT_WIDTH, GATE_WIDTH)
-            or down["nbytes"] != down_bytes
-        ):
-            raise ValueError("IQ4_NL down tensor metadata mismatch")
-        gguf.f.seek(up["start"])
-        up_payload = gguf.f.read(up_bytes)
-        gguf.f.seek(down["start"])
-        down_payload = gguf.f.read(down_bytes)
-        if len(up_payload) != up_bytes or len(down_payload) != down_bytes:
-            raise ValueError("truncated model tensor")
+    repo = Path(__file__).resolve().parents[1]
+    evidence = repo / "docs/history/evidence"
+    catalog = InklingTensorCatalog.from_evidence(
+        json.loads((evidence / "2026-12-04-inkling-model-manifest.json").read_text()),
+        json.loads((evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()),
+        json.loads((evidence / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text()),
+        json.loads((evidence / "2026-12-05-p1-122-inkling-tensor-role-map.json").read_text()),
+    )
+    up_view = catalog.get("blk.11.ffn_gate_up_exps.weight")
+    down_view = catalog.get("blk.11.ffn_down_exps.weight")
+    up_bytes = EXPERTS * INPUT_WIDTH * INPUT_WIDTH // 256 * 98
+    down_bytes = EXPERTS * OUTPUT_WIDTH * (GATE_WIDTH // 32) * 18
+    if (
+        up_view.ggml_type_id != GGML_IQ3_XXS
+        or up_view.rank != 3
+        or up_view.shape != (INPUT_WIDTH, INPUT_WIDTH, EXPERTS)
+        or up_view.byte_size != up_bytes
+    ):
+        raise ValueError("IQ3_XXS gate/up catalog descriptor mismatch")
+    if (
+        down_view.ggml_type_id != GGML_IQ4_NL
+        or down_view.rank != 3
+        or down_view.shape != (GATE_WIDTH, OUTPUT_WIDTH, EXPERTS)
+        or down_view.byte_size != down_bytes
+    ):
+        raise ValueError("IQ4_NL down catalog descriptor mismatch")
+
+    with VerifiedTensorPayloads(catalog, str(model)) as payload_reader:
+        up_payload = payload_reader.read_range(up_view.name, 0, up_view.byte_size)
+        down_payload = payload_reader.read_range(down_view.name, 0, down_view.byte_size)
+        if len(up_payload) != up_view.byte_size or len(down_payload) != down_view.byte_size:
+            raise ValueError("validated catalog returned a truncated model tensor")
         slots = []
         down_sq = 0.0
         down_count = 0
@@ -163,7 +171,7 @@ def validate(
             down_lib = build_down_library(tmp_path)
             down_buffer = ctypes.create_string_buffer(down_payload)
             up_buffer = ctypes.create_string_buffer(up_payload)
-            up_view = IndexedTensor(
+            indexed_up_view = IndexedTensor(
                 GGML_IQ3_XXS,
                 3,
                 (ctypes.c_uint64 * 3)(INPUT_WIDTH, INPUT_WIDTH, EXPERTS),
@@ -194,7 +202,7 @@ def validate(
                 packed = b"".join(quantize_q8_k(token) for token in activation)
                 projection = np.empty(TOKENS * TOP_K * INPUT_WIDTH, np.float32)
                 status = up_lib.inkling_iq3_xxs_project_indexed(
-                    ctypes.byref(up_view),
+                    ctypes.byref(indexed_up_view),
                     packed,
                     len(packed),
                     INPUT_WIDTH // 256,
@@ -322,8 +330,6 @@ def validate(
             "performance_claim": False,
             "gpu_claim": False,
         }
-    finally:
-        gguf.f.close()
 
 
 def main() -> None:
