@@ -111,3 +111,5 @@ P1.275 confirms C state-mix composition reaches learned-weighted activations but
 P1.276 aligns C state-mix arithmetic with the pinned ggml scalar fallback. Exact parity against the captured SIMD execution remains unproven, so the downstream FFN input bridge remains gated. See [P1.276 research](research/2026-12-06-pinned-ggml-state-mix-arithmetic.md).
 
 P1.277 identifies the state-mix reference capture as a one-thread native Ryzen 7 5700U AVX2/FMA run. The llm.asm scalar operator remains the portable baseline; native-path parity is pending. See [P1.277 provenance](history/2026-12-06-p1-277-capture-provenance.md).
+
+P1.278 resolves the native capture arithmetic for the later-pass state mix: runtime-dispatched AVX2/FMA outputs and controller values match the pinned Ryzen CPU capture bitwise, and the computed values pass through the existing CPU C FFN branch. Other graph inputs remain capture-fed; full Inkling inference remains unsupported. See [P1.278 results](history/2026-12-06-p1-278-avx2-state-mix-ffn.md).

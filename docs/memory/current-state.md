@@ -1,3 +1,7 @@
+## 2026-12-06 P1.278 update
+
+- P1.278 adds runtime-dispatched AVX2/FMA state mix. On the captured AMD Ryzen 7 5700U, 48 probabilities, 36,864 mixed values, and controller outputs at slots 29/41 match bitwise. Computed mix passes C control→RMS→catalog norm→FFN branch; 192 routes, 55,296 inputs and recurrent checks pass. Full Inkling inference remains unsupported. Next P1.279 binds `blk.11.ffn_res_query.weight` through the verified catalog. T5500 at `192.168.0.203` remains unreachable; no fresh CPU/GPU baseline.
+
 ## 2026-12-06 P1.277 update
 
 - P1.263 captures were generated on local AMD Ryzen 7 5700U, one CPU thread, ggml Release `-O3 -march=native -fopenmp`, `GGML_NATIVE=ON`, compiler 14.2.0; host exposes AVX2/FMA/F16C. T5500 direct IP `192.168.0.203` remains unreachable, so this is not the T5500 baseline. Next P1.278 implements runtime-dispatched AVX2/FMA state-mix while retaining scalar fallback and exact FFN parity gate.

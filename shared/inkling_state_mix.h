@@ -19,6 +19,9 @@ int inkling_state_mix_apply(const float *normalized_stack, const float *query,
                             uint64_t embedding_width, float *scaled_scores,
                             float *probabilities, float *mixed_output);
 
+/* Report whether this process can safely dispatch the AVX2/FMA score kernel. */
+int inkling_state_mix_avx2_available(void);
+
 #ifdef __cplusplus
 }
 #endif

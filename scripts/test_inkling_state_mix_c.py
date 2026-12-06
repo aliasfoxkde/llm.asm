@@ -26,20 +26,30 @@ def ptr(values: np.ndarray):
     return values.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
 
 
-def build(directory: Path) -> ctypes.CDLL:
-    library_path = directory / "libinkling_state_mix.so"
+def build(directory: Path, force_scalar: bool = False) -> ctypes.CDLL:
+    directory.mkdir(parents=True, exist_ok=True)
+    suffix = "scalar" if force_scalar else "dispatch"
+    library_path = directory / f"libinkling_state_mix_{suffix}.so"
     flags = ["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64", "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c"]
-    subprocess.run([*flags, "-fPIC", "-shared", "shared/inkling_state_mix.c", "shared/inkling_control.c", "-lm", "-o", str(library_path)], check=True)
+    if force_scalar:
+        flags.append("-DINKLING_FORCE_SCALAR")
+    subprocess.run([*flags, "-fPIC", "-shared", "shared/inkling_state_mix.c", "shared/inkling_state_mix_avx2.c", "shared/inkling_control.c", "-lm", "-o", str(library_path)], check=True)
     obj = directory / "inkling_state_mix.o"
     subprocess.run([*flags, "-c", "shared/inkling_state_mix.c", "-o", str(obj)], check=True)
     disassembly = subprocess.run(["objdump", "-d", str(obj)], check=True, capture_output=True, text=True).stdout
     if any(re.search(r"\t(v[a-z0-9]+)\s", line) for line in disassembly.splitlines()):
         raise AssertionError("AVX/VEX instruction found in state-mix object")
+    avx_object = directory / "inkling_state_mix_avx2.o"
+    subprocess.run([*flags, "-c", "shared/inkling_state_mix_avx2.c", "-o", str(avx_object)], check=True)
+    avx_disassembly = subprocess.run(["objdump", "-d", str(avx_object)], check=True, capture_output=True, text=True).stdout
+    if not re.search(r"\tvfmadd[0-9a-z]*\s", avx_disassembly):
+        raise AssertionError("AVX2/FMA state-mix dot object lacks the expected fused multiply-add")
     library = ctypes.CDLL(str(library_path))
     function = library.inkling_state_mix_apply
     fptr = ctypes.POINTER(ctypes.c_float)
     function.argtypes = [fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64, fptr, fptr, fptr]
     function.restype = ctypes.c_int
+    library.inkling_state_mix_avx2_available.restype = ctypes.c_int
     control = library.inkling_control_apply
     control.argtypes = [fptr, fptr, fptr, fptr, ctypes.c_uint64, fptr]
     control.restype = ctypes.c_int
@@ -60,8 +70,14 @@ def run() -> None:
         raise ValueError("capture source, prompt, or visit metadata mismatch")
 
     with tempfile.TemporaryDirectory(prefix="inkling-state-mix-") as temp:
-        library = build(Path(temp))
+        library = build(Path(temp) / "dispatch")
+        scalar_library = build(Path(temp) / "scalar", force_scalar=True)
         function = library.inkling_state_mix_apply
+        scalar_function = scalar_library.inkling_state_mix_apply
+        fptr = ctypes.POINTER(ctypes.c_float)
+        scalar_function.argtypes = [fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64, fptr, fptr, fptr]
+        scalar_function.restype = ctypes.c_int
+        avx2_available = bool(library.inkling_state_mix_avx2_available())
         control = library.inkling_control_apply
         probabilities_checked = 0
         mix_checked = 0
@@ -95,7 +111,7 @@ def run() -> None:
                         for lane in range(EMBEDDING)
                     )
                     scalar_scores[token, state] = np.float32(
-                        dot * (1.0 / math.sqrt(EMBEDDING))
+                        np.float32(dot) * np.float32(1.0 / math.sqrt(EMBEDDING))
                     )
                 for lane in range(EMBEDDING):
                     dot = sum(
@@ -116,10 +132,36 @@ def run() -> None:
                 raise AssertionError(f"mix mismatch at slot {slot}: ref={mix_error}, capture={capture_mix_error}")
             if float(np.max(np.abs(scores.astype(np.float64) - scaled_scores.reshape(-1)))) > 2e-4:
                 raise AssertionError(f"scaled score mismatch at slot {slot}")
-            if scores.tobytes() != scalar_scores.reshape(-1).tobytes():
-                raise AssertionError(f"scalar ggml F32-product/double-sum score mismatch at slot {slot}")
-            if mixed.tobytes() != scalar_mix.reshape(-1).tobytes():
-                raise AssertionError(f"scalar ggml F32-product/double-sum weighted mix mismatch at slot {slot}")
+            if not avx2_available:
+                if scores.tobytes() != scalar_scores.reshape(-1).tobytes():
+                    raise AssertionError(f"scalar ggml F32-product/double-sum score mismatch at slot {slot}")
+                if mixed.tobytes() != scalar_mix.reshape(-1).tobytes():
+                    raise AssertionError(f"scalar ggml F32-product/double-sum weighted mix mismatch at slot {slot}")
+            elif (probabilities.tobytes() != expected_probabilities.tobytes() or
+                  mixed.tobytes() != expected_mix.tobytes()):
+                raise AssertionError(f"AVX2/FMA scores or weighted mix differ bytewise at slot {slot}")
+            scalar_scores_out = np.empty_like(scores)
+            scalar_probabilities = np.empty_like(probabilities)
+            scalar_mixed = np.empty_like(mixed)
+            if scalar_function(
+                ptr(stack), ptr(query), TOKENS, STATES, EMBEDDING,
+                ptr(scalar_scores_out), ptr(scalar_probabilities), ptr(scalar_mixed),
+            ):
+                raise AssertionError(f"forced scalar state-mix path rejected slot {slot}")
+            scalar_mix_reference = np.empty((TOKENS, EMBEDDING), dtype=np.float32)
+            for token in range(TOKENS):
+                for lane in range(EMBEDDING):
+                    dot = sum(
+                        float(np.float32(
+                            scalar_probabilities[token * STATES + state]
+                            * stack_f32[token, state, lane]
+                        ))
+                        for state in range(STATES)
+                    )
+                    scalar_mix_reference[token, lane] = np.float32(dot)
+            if (scalar_scores_out.tobytes() != scalar_scores.reshape(-1).tobytes() or
+                scalar_mixed.tobytes() != scalar_mix_reference.reshape(-1).tobytes()):
+                raise AssertionError(f"forced scalar state-mix arithmetic differs at slot {slot}")
             if float(np.max(np.abs(probabilities.reshape(TOKENS, STATES).sum(axis=1) - 1.0))) > 2e-6:
                 raise AssertionError(f"probability normalization mismatch at slot {slot}")
             controlled = np.empty(TOKENS * EMBEDDING, dtype=np.float32)
@@ -173,7 +215,7 @@ def run() -> None:
             raise AssertionError("failed state-mix call partially wrote outputs")
 
         result = {
-            "task": "P1.274",
+            "task": "P1.278",
             "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
             "source_revision": SOURCE_REVISION,
             "trace_sha256": TRACE_SHA256,
@@ -185,6 +227,8 @@ def run() -> None:
             "no_avx": True,
             "full_runtime_claim": False,
             "pinned_scalar_product_order": "F32 multiply then double accumulate",
+            "avx2_fma_runtime_dispatch_available": avx2_available,
+            "forced_scalar_fallback_validated": True,
             "gpu_claim": False,
         }
         if args.out:

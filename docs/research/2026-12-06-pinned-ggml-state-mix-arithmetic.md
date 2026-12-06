@@ -16,7 +16,7 @@ After this correction, model-backed slot 29/41 scores, probabilities, and mix va
 
 ## Conclusion and next step
 
-P1.276 established the source-backed scalar product order and applied it. It did not establish bitwise parity with the captured SIMD execution. P1.277 identifies the capture producer's CPU/ISA/compiler configuration. P1.278 can now implement and validate a runtime-dispatched AVX2/FMA path. Do not relax the FFN bridge based only on the small observed absolute error.
+P1.276 established the source-backed scalar product order and applied it. It did not establish bitwise parity with the captured SIMD execution. P1.277 identifies the capture producer's CPU/ISA/compiler configuration. P1.278 implements and validates a runtime-dispatched AVX2/FMA path, including bytewise capture parity for probabilities, mix, and controller outputs. Do not relax the FFN bridge based only on the small observed absolute error.
 
 ## Evidence
 

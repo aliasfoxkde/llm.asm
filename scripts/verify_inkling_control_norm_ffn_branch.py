@@ -68,11 +68,27 @@ def build_control_norm(directory: Path) -> ctypes.CDLL:
             "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
             "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
             "-shared", str(root / "shared/inkling_control.c"),
-            str(root / "shared/inkling_norm.c"), "-lm", "-o", str(library_path),
+            str(root / "shared/inkling_norm.c"),
+            str(root / "shared/inkling_state_mix.c"),
+            str(root / "shared/inkling_state_mix_avx2.c"),
+            "-lm", "-o", str(library_path),
         ],
         check=True,
     )
-    subprocess.run(["python3", str(root / "scripts/audit_isa.py"), "--no-avx", str(library_path)], check=True)
+    baseline_object = directory / "inkling_state_mix_baseline.o"
+    subprocess.run(
+        [
+            "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
+            "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-c",
+            str(root / "shared/inkling_state_mix.c"), "-o", str(baseline_object),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        ["python3", str(root / "scripts/audit_isa.py"), "--no-avx", str(baseline_object)],
+        check=True,
+    )
     library = ctypes.CDLL(str(library_path))
     fptr = ctypes.POINTER(ctypes.c_float)
     library.inkling_control_apply.argtypes = [fptr, fptr, fptr, fptr, ctypes.c_uint64, fptr]
@@ -81,6 +97,11 @@ def build_control_norm(directory: Path) -> ctypes.CDLL:
     library.inkling_rms_norm_apply.restype = ctypes.c_int
     library.inkling_norm_weight_apply.argtypes = [fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, fptr]
     library.inkling_norm_weight_apply.restype = ctypes.c_int
+    library.inkling_state_mix_apply.argtypes = [
+        fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64,
+        fptr, fptr, fptr,
+    ]
+    library.inkling_state_mix_apply.restype = ctypes.c_int
     return library
 
 
@@ -125,7 +146,23 @@ def validate(
         lib = build_control_norm(Path(temp))
         for slot in ("29", "41"):
             visit = mix_visits[slot]
-            inputs = [visit[name]["values"].copy() for name in ("mixed_cur", "forget_gate", "gain_gate", "message")]
+            scores = np.empty(8 * 3, dtype=np.float32)
+            probabilities = np.empty_like(scores)
+            mixed_cur = np.empty(ELEMENTS, dtype=np.float32)
+            if lib.inkling_state_mix_apply(
+                ptr(visit["normalized_state_stack"]["values"]),
+                ptr(visit["query"]["values"]), 8, 3, 2304,
+                ptr(scores), ptr(probabilities), ptr(mixed_cur),
+            ):
+                raise ValueError(f"C state mix rejected slot {slot}")
+            if probabilities.tobytes() != visit["probabilities"]["values"].tobytes():
+                raise AssertionError(f"C state-mix probabilities differ at slot {slot}")
+            if mixed_cur.tobytes() != visit["mix_output"]["values"].tobytes():
+                raise AssertionError(f"C weighted state mix differs at slot {slot}")
+            inputs = [mixed_cur, *(
+                visit[name]["values"].copy()
+                for name in ("forget_gate", "gain_gate", "message")
+            )]
             control = np.empty(ELEMENTS, dtype=np.float32)
             if lib.inkling_control_apply(*(ptr(value) for value in inputs), ELEMENTS, ptr(control)):
                 raise ValueError(f"C controller rejected slot {slot}")

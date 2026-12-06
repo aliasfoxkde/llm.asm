@@ -245,7 +245,7 @@ test-inkling-norm:
 	python3 scripts/test_inkling_norm_c.py --control-trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --rms-trace docs/history/evidence/2026-12-05-p1-225-norm.tsv.gz --weight-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz
 
 test-inkling-state-mix:
-	python3 scripts/test_inkling_state_mix_c.py --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --out docs/history/evidence/2026-12-06-p1-274-validation.json
+	python3 scripts/test_inkling_state_mix_c.py --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --out docs/history/evidence/2026-12-06-p1-278-state-mix-validation.json
 
 test-inkling-conv-trace:
 	python3 scripts/test_verify_inkling_conv_trace.py -v

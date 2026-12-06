@@ -1,9 +1,26 @@
 #include "inkling_state_mix.h"
+#include "inkling_state_mix_internal.h"
 
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+static int runtime_has_avx2_fma(void) {
+#if defined(INKLING_FORCE_SCALAR)
+    return 0;
+#elif (defined(__x86_64__) || defined(__i386__)) && \
+    (defined(__GNUC__) || defined(__clang__))
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma");
+#else
+    return 0;
+#endif
+}
+
+int inkling_state_mix_avx2_available(void) {
+    return runtime_has_avx2_fma();
+}
 
 static int output_ranges_overlap(const void *left, size_t left_bytes,
                                  const void *right, size_t right_bytes) {
@@ -57,16 +74,24 @@ int inkling_state_mix_apply(const float *normalized_stack, const float *query,
         return 2;
     }
 
-    const double scale = 1.0 / sqrt((double) embedding_width);
+    const float scale = 1.0f / sqrtf((float) embedding_width);
+    const int use_avx2_fma = runtime_has_avx2_fma();
     for (uint64_t token = 0; token < token_count; ++token) {
         float maximum = -INFINITY;
         for (uint64_t state = 0; state < state_count; ++state) {
             const uint64_t base = (token * state_count + state) * embedding_width;
-            double dot = 0.0;
-            for (uint64_t lane = 0; lane < embedding_width; ++lane) {
-                dot += (double) (normalized_stack[base + lane] * query[lane]);
+            float unscaled_score;
+            if (use_avx2_fma) {
+                unscaled_score = inkling_state_mix_dot_avx2(
+                    normalized_stack + base, query, embedding_width);
+            } else {
+                double dot = 0.0;
+                for (uint64_t lane = 0; lane < embedding_width; ++lane) {
+                    dot += (double) (normalized_stack[base + lane] * query[lane]);
+                }
+                unscaled_score = (float) dot;
             }
-            const float score = (float) (dot * scale);
+            const float score = unscaled_score * scale;
             if (!isfinite(score)) {
                 free(temporary_scores);
                 free(temporary_probabilities);
@@ -96,24 +121,37 @@ int inkling_state_mix_apply(const float *normalized_stack, const float *query,
             free(temporary_output);
             return 3;
         }
+        const float inverse_sum = (float) (1.0 / exponential_sum);
         for (uint64_t state = 0; state < state_count; ++state) {
             const uint64_t index = token * state_count + state;
-            temporary_probabilities[index] =
-                (float) ((double) temporary_probabilities[index] / exponential_sum);
+            temporary_probabilities[index] *= inverse_sum;
         }
     }
 
     for (uint64_t token = 0; token < token_count; ++token) {
         for (uint64_t lane = 0; lane < embedding_width; ++lane) {
-            double sum = 0.0;
-            for (uint64_t state = 0; state < state_count; ++state) {
-                const uint64_t stack_index =
-                    (token * state_count + state) * embedding_width + lane;
-                const uint64_t probability_index = token * state_count + state;
-                sum += (double) (temporary_probabilities[probability_index] *
-                                 normalized_stack[stack_index]);
+            float result;
+            if (use_avx2_fma) {
+                float sum = 0.0f;
+                for (uint64_t state = 0; state < state_count; ++state) {
+                    const uint64_t stack_index =
+                        (token * state_count + state) * embedding_width + lane;
+                    const uint64_t probability_index = token * state_count + state;
+                    sum = fmaf(temporary_probabilities[probability_index],
+                               normalized_stack[stack_index], sum);
+                }
+                result = sum;
+            } else {
+                double sum = 0.0;
+                for (uint64_t state = 0; state < state_count; ++state) {
+                    const uint64_t stack_index =
+                        (token * state_count + state) * embedding_width + lane;
+                    const uint64_t probability_index = token * state_count + state;
+                    sum += (double) (temporary_probabilities[probability_index] *
+                                     normalized_stack[stack_index]);
+                }
+                result = (float) sum;
             }
-            const float result = (float) sum;
             if (!isfinite(result)) {
                 free(temporary_scores);
                 free(temporary_probabilities);
