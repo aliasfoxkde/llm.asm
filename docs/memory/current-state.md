@@ -78,3 +78,8 @@
 
 - P1.308 adds a checked scalar C F32 residual add. At slots 29/41, P1.218's `l_out-28/40 + attn_out-29/41` computes the P1.293 `ffn_inp-29/41` current raw state bitwise for 36,864 values. Prior-layer and attention operands remain captured; P1.309 should inject this computed current state into the FFN mix stack.
 - T5500 remains unreachable over direct IP at the latest attempt. GPU1 status is therefore unverified since the reboot; no process was killed and no GPU workload was launched.
+
+## 2026-12-06 P1.309 update
+
+- P1.309 feeds the computed current residual into the three-state FFN mix. It matches the P1.293 raw current state bitwise, then the normalized stack, state mix, controller/RMS/weighting, router path, expert branch, aggregation and convolution/replay checks all pass at slots 29/41. The two block states and residual operands remain captured. See the P1.309 validation manifest.
+- P1.310 should audit the two remaining captured block-state producers. The T5500 remains unreachable by direct IP; GPU1 is unverified since reboot.

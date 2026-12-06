@@ -24,6 +24,7 @@ from verify_inkling_ffn_multivisit_mix import MODEL_SHA256, REVISION
 from verify_inkling_ffn_multivisit_mix import parse as parse_mix
 from verify_inkling_ffn_norm_capture import parse as parse_rms
 from verify_inkling_ffn_norm_weight_capture import parse as parse_weight
+from verify_inkling_ffn_residual import parse as parse_residual
 
 CONTROL_TRACE_SHA256 = "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635"
 RMS_TRACE_SHA256 = "e5912b72b7e2a6abb15297d695c4d56b40f5ef5a053dd2b8deb18a815891c1ca"
@@ -32,6 +33,7 @@ CONTROLLER_PROJECTION_SHA256 = "0e115b2a4aae7922f913033ddfc42b981092c07427ada3c7
 LOOP_MESSAGE_SHA256 = "ab9e24d9d2f0da08beb755e06b1629f483a2dabd842c9af1c5265c3cde7c93bf"
 LOOP_MESSAGE_RAW_SHA256 = "fcd86cbcfd3cff2f14015c81ba0005b9afb6d7e76c779690311231f943559703"
 MAIN_FFN_MIX_RAW_SHA256 = "764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0548"
+FFN_RESIDUAL_SHA256 = "6d0a02a4f7545f61ede92dbf8dc3ea968d5453ff776ca1c2a14aa8eec2ebfbd9"
 ELEMENTS = 2304 * 8
 EPSILON = 1e-6
 
@@ -54,6 +56,7 @@ def build_control_norm(directory: Path) -> ctypes.CDLL:
             str(root / "shared/inkling_state_mix_avx2.c"),
             str(root / "shared/inkling_f32_matvec.c"),
             str(root / "shared/inkling_f32_matvec_avx2.c"),
+            str(root / "shared/inkling_residual_add.c"),
             "-lm", "-o", str(library_path),
         ],
         check=True,
@@ -85,6 +88,8 @@ def build_control_norm(directory: Path) -> ctypes.CDLL:
         fptr, fptr, fptr,
     ]
     library.inkling_state_mix_apply.restype = ctypes.c_int
+    library.inkling_residual_add_f32.argtypes = [fptr, fptr, ctypes.c_uint64, fptr]
+    library.inkling_residual_add_f32.restype = ctypes.c_int
     library.inkling_state_mix_apply_pairwise.argtypes = [
         fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64,
         fptr, fptr, fptr,
@@ -115,6 +120,7 @@ def validate(
     loop_message_trace: Path | None = None,
     loop_message_raw_trace: Path | None = None,
     main_ffn_mix_raw_trace: Path | None = None,
+    compute_current_raw_residual: bool = False,
     compute_topk: bool = False,
     compute_router_logits: bool = False,
     compute_router_probabilities: bool = False,
@@ -144,6 +150,20 @@ def validate(
         raise ValueError("pinned raw loop-message sidecar hash mismatch")
     if main_ffn_mix_raw_trace and sha256(main_ffn_mix_raw_trace) != MAIN_FFN_MIX_RAW_SHA256:
         raise ValueError("pinned raw main FFN mix sidecar hash mismatch")
+    if compute_current_raw_residual and not main_ffn_mix_raw_trace:
+        raise ValueError("computed current residual requires the pinned raw FFN mix sidecar")
+    residual_visits = {}
+    if compute_current_raw_residual:
+        root = Path(__file__).resolve().parents[1]
+        residual_path = root / "docs/history/evidence/2026-12-05-p1-218-residual.tsv.gz"
+        if sha256(residual_path) != FFN_RESIDUAL_SHA256:
+            raise ValueError("pinned FFN residual trace hash mismatch")
+        residual_meta, parsed_residual_visits = parse_residual(residual_path)
+        residual_visits = {str(item["slot"]): item for item in parsed_residual_visits}
+        if (residual_meta.get("source_revision") != REVISION or
+            residual_meta.get("prompt_token_count") != "8" or
+            set(residual_visits) != {"11", "29", "41"}):
+            raise ValueError("pinned FFN residual trace identity differs")
     if message_trace:
         message_meta, message_visits = parse_controller_projection(message_trace)
         expected_message_format = (
@@ -252,6 +272,23 @@ def validate(
                             record["values_hex"]
                         ).split(",")), dtype=np.float32, count=8 * 2304,
                     ).reshape(8, 2304))
+                if compute_current_raw_residual:
+                    residual_roles = residual_visits[slot]["roles"]
+                    prior = np.ascontiguousarray(
+                        residual_roles["prior_l_out"]["values"], dtype=np.float32
+                    ).reshape(-1)
+                    attention = np.ascontiguousarray(
+                        residual_roles["attn_out"]["values"], dtype=np.float32
+                    ).reshape(-1)
+                    computed_current = np.empty(ELEMENTS, dtype=np.float32)
+                    status = lib.inkling_residual_add_f32(
+                        ptr(prior), ptr(attention), ELEMENTS, ptr(computed_current)
+                    )
+                    if status:
+                        raise ValueError(f"C raw FFN residual rejected slot {slot}: {status}")
+                    if computed_current.tobytes() != raw_states[2].reshape(-1).tobytes():
+                        raise AssertionError(f"computed current raw FFN state differs at slot {slot}")
+                    raw_states[2] = computed_current.reshape(8, 2304)
                 raw_stack = np.stack(raw_states, axis=1).copy()
                 normalized_stack = np.empty_like(raw_stack)
                 if lib.inkling_rms_norm_apply(
@@ -489,7 +526,9 @@ def validate(
         router_weight_scale=(router_result["router_weight_scale"]
                              if compute_router_normalization else 1.0),
     ))
-    if compute_router_normalization and not router_logits_only:
+    if compute_current_raw_residual:
+        task_id = "P1.309"
+    elif compute_router_normalization and not router_logits_only:
         task_id = "P1.306"
     elif compute_router_normalization:
         task_id = "P1.305"
@@ -536,6 +575,7 @@ def validate(
         "computed_loop_message_path": message_trace is not None,
         "raw_loop_message_path": loop_message_raw_trace is not None,
         "raw_main_ffn_mix_path": main_ffn_mix_raw_trace is not None,
+        "computed_current_raw_residual_path": compute_current_raw_residual,
         "ffn_cpu_topk_path": compute_topk,
         "computed_router_logits_path": compute_router_logits,
         "computed_router_probabilities_path": compute_router_probabilities,
@@ -565,6 +605,7 @@ def main() -> None:
     parser.add_argument("--loop-message-trace", type=Path)
     parser.add_argument("--loop-message-raw-trace", type=Path)
     parser.add_argument("--main-ffn-mix-raw-trace", type=Path)
+    parser.add_argument("--compute-current-raw-residual", action="store_true")
     parser.add_argument("--compute-topk", action="store_true")
     parser.add_argument("--compute-router-logits", action="store_true")
     parser.add_argument("--compute-router-probabilities", action="store_true")
@@ -583,6 +624,7 @@ def main() -> None:
         args.loop_message_trace,
         args.loop_message_raw_trace,
         args.main_ffn_mix_raw_trace,
+        args.compute_current_raw_residual,
         args.compute_topk,
         args.compute_router_logits,
         args.compute_router_probabilities,
