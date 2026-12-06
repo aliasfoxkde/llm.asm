@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.304 selected router-weight normalization audit, 2026-12-06](2026-12-06-p1-304-router-weight-normalization-audit.md)
+- [AI-assisted P1.304 work record, 2026-12-06](2026-12-06-ai-work-p1-304.md)
 - [Qwen4 T5500 GPU1 reference baseline, 2026-12-06](2026-12-06-qwen4-t5500-gpu1-baseline.md)
 - [P1.241 expert down-projection coverage audit, 2026-12-06](2026-12-06-p1-241-down-projection-coverage-audit.md)
 - [P1.242 SITU-to-down-projection bridge, 2026-12-06](2026-12-06-p1-242-situ-down-projection-bridge.md)

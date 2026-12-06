@@ -1,0 +1,71 @@
+{
+  "task": "P1.304",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source": {
+    "revision": "171527522610996f5f0acf12334e185156ca8f44",
+    "files": {
+      "src/models/inkling2.cpp": {
+        "sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+        "anchors_verified": 1
+      },
+      "src/llama-graph.cpp": {
+        "sha256": "8cfa027b1bf853723bd76c82c22d8a253a40a785dda05c002a67d09dc51204c1",
+        "anchors_verified": 3
+      },
+      "ggml/src/ggml-cpu/ops.cpp": {
+        "sha256": "15e3bf98d71c38a6485eea4531544b20820961c509525452baa4ac31d05a8ec9",
+        "anchors_verified": 2
+      },
+      "ggml/src/ggml-cpu/vec.h": {
+        "sha256": "438716d27a30d8229ce6107ee0bd25741ed146fb4b7fdb8cf9e29cac03b3212a",
+        "anchors_verified": 4
+      },
+      "ggml/src/ggml-cpu/binary-ops.cpp": {
+        "sha256": "2df261aadce36a20f5e3bf6961d4ca27b8c2d461afc41488361ee6ad09c1730d",
+        "anchors_verified": 1
+      }
+    },
+    "contract": {
+      "sum": "sequential double accumulator over F32 inputs, cast once to F32",
+      "epsilon": "F32 scale+bias: sum * 1.0f + 1e-20f",
+      "division": "F32 selected weight divided by F32 denominator",
+      "accelerate": "not enabled in the pinned Linux build; Accelerate path has separate reduction semantics"
+    }
+  },
+  "capture_sha256": {
+    "p1_233": "14be48b8bc44984c1b3e40900c4e53f12dde8cf14798c04033701cfc79249303",
+    "p1_232": "6df3f54e74680902e8c9fdafad330e9854f3d3510e1c648a42c798685405f991"
+  },
+  "visits": [
+    {
+      "state_slot": 11,
+      "selected_values": 64,
+      "sum_values": 8,
+      "sum_bitwise_match": true,
+      "denominator_bitwise_match": true,
+      "division_bitwise_match": true,
+      "p1_232_gather_bitwise_match": true
+    },
+    {
+      "state_slot": 29,
+      "selected_values": 64,
+      "sum_values": 8,
+      "sum_bitwise_match": true,
+      "denominator_bitwise_match": true,
+      "division_bitwise_match": true,
+      "p1_232_gather_bitwise_match": true
+    },
+    {
+      "state_slot": 41,
+      "selected_values": 64,
+      "sum_values": 8,
+      "sum_bitwise_match": true,
+      "denominator_bitwise_match": true,
+      "division_bitwise_match": true,
+      "p1_232_gather_bitwise_match": true
+    }
+  ],
+  "kernel_implemented": false,
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

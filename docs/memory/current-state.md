@@ -53,3 +53,8 @@
 - P1.303 gathers the selected probabilities from computed rows with computed IDs; all 192 values match P1.232 within `1.1921e-7` max error. P1.304 should audit exact pinned normalization reduction/rounding semantics before implementing a normalizer; downstream aggregation still uses captured normalized weights.
 - T5500 is again reachable at `192.168.0.203` after reboot. The active model is UD-Q3_K_XL and GPU1 passed a small CUDA smoke; prior upstream Qwen4 CPU/GPU throughput remains the latest benchmark. P1.61's connectivity blocker is cleared and its CPU-only refresh is next. P0.7 still blocks expanded V100 load because the observed 188 W sample exceeds the configured 150 W reading.
 - P1.61 is now complete: current-branch X5675 SAFE_CPU Qwen3 medians are 0.78/2.84/3.68/6.03 tok/s at 1/4/6/12 threads, all reproducing the prior output hash. The run used `nice 19`, hid CUDA, and left both GPUs idle. See the P1.61 report and manifest. P1.303 is the next router atomic task.
+
+## 2026-12-06 P1.304 update
+
+- P1.304 pins selected-router normalization to the upstream Linux CPU implementation: sequential double accumulation over F32 row values, one F32 sum cast, F32 scale/bias with `1e-20`, then F32 division. All sums, denominators, normalized values, and P1.232 gathered inputs match bitwise at slots 11/29/41. Source and capture hashes are in `docs/history/evidence/2026-12-06-p1-304-validation.json`.
+- GPU1 at `192.168.0.203` was idle (0 MiB, no compute process) during this turn; GPU0 remained in use by the user's llama-server. Next atomic task: implement and test the baseline CPU normalizer; preserve the P0.7 V100 load gate.
