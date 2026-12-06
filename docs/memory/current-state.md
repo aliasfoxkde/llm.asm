@@ -1,3 +1,7 @@
+## 2026-12-06 P1.264 update
+
+- P1.264 confirms 36,864 later-pass control-output values match P1.225 RMS inputs bytewise at slots 29/41. RMS, learned weighting, and C FFN stages are already validated separately; next P1.265 composes those checks with the new capture. T5500 IP `192.168.0.203` is currently unreachable; no GPU work.
+
 ## 2026-12-06 P1.262 update
 
 - P1.262 finds P1.221 mix output at slot 11 cannot represent the later-pass `mixed_cur` inputs at slots 29/41 (max differences 9.73839/9.678871). The later-pass state stack/query/probability/mix outputs are missing from one same-run capture; next P1.263 captures and validates that bridge before combining attention/state with the FFN harness.

@@ -1,0 +1,8 @@
+P1.264 quality and validation
+
+PASS: ruff check scripts/audit_inkling_control_norm_join.py.
+PASS: python3 -m py_compile scripts/audit_inkling_control_norm_join.py.
+PASS: audit_inkling_control_norm_join.py against the pinned GGUF, P1.263 capture, and P1.225 norm trace.
+PASS: 18,432 F32 control-output/RMS-input values compare bytewise at each of slots 29 and 41.
+
+A first run correctly rejected mismatched artifact visit metadata: P1.263 declares only 29,41 while P1.225 declares 11,29,41. The guard now checks each artifact's expected visit set separately.
