@@ -1,3 +1,7 @@
+## 2026-12-06 P1.267 update
+
+- P1.267 adds baseline-safe C loop control; all 36,864 outputs at slots 29/41 match the pinned capture exactly. Invalid count, NaN/overflow atomicity, overlap, and no-AVX checks pass. Next P1.268 adds C RMS plus learned weighting. Full model and GPU remain unsupported/gated.
+
 ## 2026-12-06 P1.266 update
 
 - P1.266 confirms there is no GGUF payload binder, Inkling graph scheduler, or shared C control/RMS operator. Operator APIs still require caller-owned validated views. Next P1.267 adds a bounded baseline-safe C controller against P1.263 captures. No full runtime or GPU work.

@@ -1,0 +1,11 @@
+P1.267 quality and validation
+
+PASS: ruff check scripts/test_inkling_control_c.py.
+PASS: python3 -m py_compile scripts/test_inkling_control_c.py.
+PASS: make test-inkling-control.
+PASS: 36,864 model-backed F32 outputs match capture bitwise across state slots 29/41.
+PASS: independent ordered F32 arithmetic reference.
+PASS: invalid count, NaN, arithmetic overflow, no-partial-write, and in-place alias checks.
+PASS: compiled object contains no AVX/VEX instructions under baseline x86-64 flags.
+
+No GPU workload was used. The test trace hash is pinned to the P1.263 capture; the associated validation artifact pins the model SHA256 and upstream source revision.
