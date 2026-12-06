@@ -83,3 +83,8 @@
 
 - P1.309 feeds the computed current residual into the three-state FFN mix. It matches the P1.293 raw current state bitwise, then the normalized stack, state mix, controller/RMS/weighting, router path, expert branch, aggregation and convolution/replay checks all pass at slots 29/41. The two block states and residual operands remain captured. See the P1.309 validation manifest.
 - P1.310 should audit the two remaining captured block-state producers. The T5500 remains unreachable by direct IP; GPU1 is unverified since reboot.
+
+## 2026-12-06 P1.310 update
+
+- P1.310 pins the remaining raw state sources to token embedding plus token RMSNorm for the initial block state, and `l_out-5` for the next block state. The static captured block states match across recurrent visits 29/41. Audit evidence is in `docs/history/evidence/2026-12-06-p1-310-audit.json`.
+- The smallest next connector is the eight-row BF16 token embedding gather and source-compatible RMSNorm/weight multiply. No embedding payload was read for P1.310. T5500 was reachable by direct IP; the GPU1 Qwen4 replica was stopped at the user's standing direction, and passive telemetry showed 0 MiB/0% with a 150 W cap. GPU0 remained running. No V100 kernel was launched because project PTX requires CC8.0 and P0.7 physical integration remains unresolved; see the P1.310 GPU-state evidence.

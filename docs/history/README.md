@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.310 raw FFN block-state source audit, 2026-12-06](2026-12-06-p1-310-block-state-source-audit.md)
+- [AI-assisted P1.310 work record, 2026-12-06](2026-12-06-ai-work-p1-310.md)
 - [P1.309 computed current FFN residual mix, 2026-12-06](2026-12-06-p1-309-computed-current-ffn-mix.md)
 - [AI-assisted P1.309 work record, 2026-12-06](2026-12-06-ai-work-p1-309.md)
 - [P1.308 computed current FFN residual, 2026-12-06](2026-12-06-p1-308-current-ffn-residual-operator.md)
