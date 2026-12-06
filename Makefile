@@ -132,7 +132,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -240,6 +240,9 @@ test-inkling-conv: $(INKLING_CONV_TEST)
 
 test-inkling-control:
 	python3 scripts/test_inkling_control_c.py --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz
+
+test-inkling-norm:
+	python3 scripts/test_inkling_norm_c.py --control-trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --rms-trace docs/history/evidence/2026-12-05-p1-225-norm.tsv.gz --weight-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz
 
 test-inkling-conv-trace:
 	python3 scripts/test_verify_inkling_conv_trace.py -v

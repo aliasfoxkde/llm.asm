@@ -1,6 +1,10 @@
+## 2026-12-06 P1.268 update
+
+- P1.268 now runs captured P1.263 operands through C control → RMS → learned norm weight; all RMS/weighted values match P1.225/P1.226 bitwise across slots 29/41. Next P1.269 feeds the computed normalized values into the C FFN branch. No full runtime/performance/GPU claim.
+
 ## 2026-12-06 P1.267 update
 
-- P1.267 adds baseline-safe C loop control; all 36,864 outputs at slots 29/41 match the pinned capture exactly. Invalid count, NaN/overflow atomicity, overlap, and no-AVX checks pass. Next P1.268 adds C RMS plus learned weighting. Full model and GPU remain unsupported/gated.
+- P1.267 adds baseline-safe C loop control; all 36,864 outputs at slots 29/41 match the pinned capture exactly. Invalid count, NaN/overflow atomicity, overlap, and no-AVX checks pass. P1.268 implements the C RMS/weight stages; next P1.269 composes the normalized output with the C FFN branch. Full model and GPU remain unsupported/gated.
 
 ## 2026-12-06 P1.266 update
 
