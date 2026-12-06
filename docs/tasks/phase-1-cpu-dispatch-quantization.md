@@ -856,6 +856,10 @@
   **Prerequisites:** P1.227 normalized activation-to-router mapping. **Acceptance:** pinned model/source; weight/activation/logit contracts; cross-task activation bridge; every logit passes the independent F64 projection tolerance. **Met.**
   **Evidence:** [P1.228 report](../history/2026-12-05-p1-228-router-logits-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-228-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-228-router.tsv.gz), build record, capture source, verifier, and AI work record.
   **Boundary:** router projection only; gating, expert selection, expert FFN, full generation, quality, performance, GPU and hybrid remain unvalidated. **Next atomic work:** P1.229 — capture gate probabilities and validate the configured gating function at slots 11/29/41.
+- [x] **P1.229 — Validate router sigmoid probabilities.** Captured all 1,024 probabilities at slots 11/29/41. They match stable F64 sigmoid of the P1.228 logits with worst error `5.134e-8` against `5e-7`, remain in `[0,1]`, and source confirms the graph's `UNARY/SIGMOID` contract.
+  **Prerequisites:** P1.228 router logits. **Acceptance:** pinned model/source; probability op/type/shape; logits bitwise bridge; stable F64 sigmoid within tolerance and probability range. **Met.**
+  **Evidence:** [P1.229 report](../history/2026-12-05-p1-229-router-sigmoid-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-229-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-229-probs.tsv.gz), build record, capture source, verifier, and AI work record.
+  **Boundary:** sigmoid only; expert selection bias and top-k/expert execution remain unvalidated. **Next atomic work:** P1.230 — capture and validate router selection-bias addition at slots 11/29/41.
 
 ## References
 
