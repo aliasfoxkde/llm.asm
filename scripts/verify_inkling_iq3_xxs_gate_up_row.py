@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import numpy as np
 from ggml_q8_k import quantize_q8_k
 from gguf_q2_to_asmbin import GGML_IQ3_XXS, GGUF
 from verify_inkling_ffn_gate_up_input_capture import (
@@ -33,6 +34,19 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+class TensorRange(ctypes.Structure):
+    _fields_ = [
+        ("ggml_type_id", ctypes.c_uint32),
+        ("rank", ctypes.c_uint32),
+        ("dimensions", ctypes.c_uint64 * 2),
+        ("tensor_byte_size", ctypes.c_uint64),
+        ("first_row", ctypes.c_uint64),
+        ("row_count", ctypes.c_uint64),
+        ("payload_byte_size", ctypes.c_uint64),
+        ("row_payload", ctypes.c_void_p),
+    ]
 
 
 def build_operator(directory: Path) -> ctypes.CDLL:
@@ -69,10 +83,18 @@ def build_operator(directory: Path) -> ctypes.CDLL:
         ctypes.POINTER(ctypes.c_float),
     ]
     function.restype = ctypes.c_int
+    project = operator.inkling_iq3_xxs_project_range
+    project.argtypes = [
+        ctypes.POINTER(TensorRange),
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float),
+    ]
+    project.restype = ctypes.c_int
     return operator
 
 
-def validate(model: Path, trace: Path) -> dict[str, object]:
+def validate(model: Path, trace: Path, all_rows: bool = False) -> dict[str, object]:
     model_hash = sha256(model)
     if model_hash != MODEL_SHA256:
         raise ValueError("pinned Inkling model SHA-256 mismatch")
@@ -116,42 +138,92 @@ def validate(model: Path, trace: Path) -> dict[str, object]:
         blocks_per_row = INPUT_WIDTH // 256
         row_bytes = blocks_per_row * 98
         operator_result = []
+        selected_payload_sha256 = None
 
         with tempfile.TemporaryDirectory(prefix="p1-246-iq3-xxs-") as temp:
-            function = build_operator(Path(temp)).inkling_iq3_xxs_q8_k_row_dot
-            for output_row in ROWS_TO_CHECK:
-                row_offset = (expert * INPUT_WIDTH + output_row) * row_bytes
-                gguf.f.seek(tensor["start"] + row_offset)
-                weight_row = gguf.f.read(row_bytes)
-                if len(weight_row) != row_bytes:
-                    raise ValueError("truncated IQ3_XXS row payload")
-                actual = ctypes.c_float()
-                status = function(
-                    weight_row,
+            operator = build_operator(Path(temp))
+            if all_rows:
+                expert_bytes = row_bytes * INPUT_WIDTH
+                expert_offset = (expert * INPUT_WIDTH) * row_bytes
+                gguf.f.seek(tensor["start"] + expert_offset)
+                expert_payload = gguf.f.read(expert_bytes)
+                if len(expert_payload) != expert_bytes:
+                    raise ValueError("truncated IQ3_XXS expert payload")
+                selected_payload_sha256 = hashlib.sha256(expert_payload).hexdigest()
+                expert_buffer = ctypes.create_string_buffer(expert_payload)
+                view = TensorRange(
+                    GGML_IQ3_XXS,
+                    2,
+                    (ctypes.c_uint64 * 2)(INPUT_WIDTH, INPUT_WIDTH),
+                    expert_bytes,
+                    0,
+                    INPUT_WIDTH,
+                    expert_bytes,
+                    ctypes.cast(expert_buffer, ctypes.c_void_p),
+                )
+                actual = np.empty(INPUT_WIDTH, dtype=np.float32)
+                status = operator.inkling_iq3_xxs_project_range(
+                    ctypes.byref(view),
                     packed_activation,
                     blocks_per_row,
-                    ctypes.byref(actual),
+                    actual.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
                 )
                 if status != 0:
-                    raise ValueError("IQ3_XXS scalar row API rejected valid row")
-                expected = float(projection[route_index, token_index, output_row])
-                error = abs(float(actual.value) - expected)
-                if error > ATOL:
+                    raise ValueError("IQ3_XXS bounded multirow API rejected valid expert")
+                expected = projection[route_index, token_index]
+                errors = np.abs(actual.astype(np.float64) - expected.astype(np.float64))
+                maximum_error = float(np.max(errors))
+                if maximum_error > ATOL:
+                    worst = int(np.argmax(errors))
                     raise AssertionError(
-                        f"row {output_row}: scalar {actual.value} differs from capture "
-                        f"{expected} by {error} > {ATOL}"
+                        f"row {worst}: scalar {actual[worst]} differs from capture "
+                        f"{expected[worst]} by {maximum_error} > {ATOL}"
                     )
-                operator_result.append(
+                selected_rows = sorted(set(ROWS_TO_CHECK) | {int(np.argmax(errors))})
+                operator_result = [
                     {
-                        "output_row": output_row,
-                        "weight_row_sha256": hashlib.sha256(weight_row).hexdigest(),
-                        "scalar_output": float(actual.value),
-                        "upstream_output": expected,
-                        "absolute_error": error,
+                        "output_row": row,
+                        "scalar_output": float(actual[row]),
+                        "upstream_output": float(expected[row]),
+                        "absolute_error": float(errors[row]),
                     }
-                )
+                    for row in selected_rows
+                ]
+            else:
+                function = operator.inkling_iq3_xxs_q8_k_row_dot
+                for output_row in ROWS_TO_CHECK:
+                    row_offset = (expert * INPUT_WIDTH + output_row) * row_bytes
+                    gguf.f.seek(tensor["start"] + row_offset)
+                    weight_row = gguf.f.read(row_bytes)
+                    if len(weight_row) != row_bytes:
+                        raise ValueError("truncated IQ3_XXS row payload")
+                    actual = ctypes.c_float()
+                    status = function(
+                        weight_row,
+                        packed_activation,
+                        blocks_per_row,
+                        ctypes.byref(actual),
+                    )
+                    if status != 0:
+                        raise ValueError("IQ3_XXS scalar row API rejected valid row")
+                    expected = float(projection[route_index, token_index, output_row])
+                    error = abs(float(actual.value) - expected)
+                    if error > ATOL:
+                        raise AssertionError(
+                            f"row {output_row}: scalar {actual.value} differs from capture "
+                            f"{expected} by {error} > {ATOL}"
+                        )
+                    operator_result.append(
+                        {
+                            "output_row": output_row,
+                            "weight_row_sha256": hashlib.sha256(weight_row).hexdigest(),
+                            "scalar_output": float(actual.value),
+                            "upstream_output": expected,
+                            "absolute_error": error,
+                        }
+                    )
         return {
-            "task": "P1.246",
+            "task": "P1.247" if all_rows else "P1.246",
             "model_sha256": model_hash,
             "source_revision": SOURCE_REVISION,
             "trace_sha256": TRACE_SHA256,
@@ -162,6 +234,9 @@ def validate(model: Path, trace: Path) -> dict[str, object]:
             "input_width": INPUT_WIDTH,
             "activation_quantization": "validated Q8_K packer",
             "packed_activation_sha256": activation_payload_sha256,
+            "selected_expert_payload_sha256": selected_payload_sha256,
+            "projection_mode": "bounded full-row range" if all_rows else "selected scalar rows",
+            "output_rows_validated": INPUT_WIDTH if all_rows else len(operator_result),
             "checked_rows": operator_result,
             "maximum_absolute_error": max(
                 item["absolute_error"] for item in operator_result
@@ -180,8 +255,13 @@ def main() -> None:
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--trace", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--all-rows",
+        action="store_true",
+        help="validate all 2304 output rows through the bounded range API (P1.247)",
+    )
     args = parser.parse_args()
-    result = validate(args.model, args.trace)
+    result = validate(args.model, args.trace, all_rows=args.all_rows)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(
         "PASS actual IQ3_XXS gate/up rows match pinned upstream capture "

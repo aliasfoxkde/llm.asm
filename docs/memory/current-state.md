@@ -1,6 +1,6 @@
-## 2026-12-06 P1.246 update
+## 2026-12-06 P1.247 update
 
-- P1.246 validates six actual IQ3_XXS rows for token 0/expert 68 against the pinned upstream CPU graph capture. Captured normalized activation is packed to nine Q8_K blocks; maximum absolute error is `2.39e-7`. Next: P1.247 add a bounded multirow row-matvec and validate a full 2304-row expert projection. T5500 is unreachable at direct IP `192.168.0.203`; Qwen4 GPU1 benchmark remains pre-reboot. See [P1.246 report](../history/2026-12-06-p1-246-iq3-xxs-actual-row-validation.md).
+- P1.247 runs the bounded multirow API across all 2,304 outputs for actual expert 68/token 0. The full row vector matches the upstream CPU callback within `3.58e-7` max error. Next: P1.248 compose the Q8_K packer, IDs and row-range operator across all 64 routes. T5500 remains unreachable at direct IP `192.168.0.203`; the Qwen4 GPU1 benchmark is pre-reboot. See [P1.247 report](../history/2026-12-06-p1-247-iq3-xxs-full-row-validation.md).
 
 ## 2026-12-06 P1.242 update
 
