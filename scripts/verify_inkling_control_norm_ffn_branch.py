@@ -121,6 +121,7 @@ def validate(
     compute_router_bias: bool = False,
     compute_router_topk: bool = False,
     compute_router_gather: bool = False,
+    compute_router_normalization: bool = False,
     router_logits_only: bool = False,
 ) -> dict:
     for path, expected in (
@@ -435,6 +436,8 @@ def validate(
         raise ValueError("computed router top-k requires computed biased scores")
     if compute_router_gather and not compute_router_topk:
         raise ValueError("computed router gather requires computed router top-k")
+    if compute_router_normalization and not compute_router_gather:
+        raise ValueError("computed router normalization requires computed router gather")
     router_result = None
     if compute_router_logits:
         root = Path(__file__).resolve().parents[1]
@@ -449,6 +452,7 @@ def validate(
             compute_bias=compute_router_bias,
             compute_topk=compute_router_topk,
             compute_gather=compute_router_gather,
+            compute_normalization=compute_router_normalization,
         )
     computed_route_ids = None
     if compute_router_topk:
@@ -473,7 +477,9 @@ def validate(
         compute_topk=compute_topk,
         route_ids_overrides=computed_route_ids,
     ))
-    if compute_router_gather:
+    if compute_router_normalization:
+        task_id = "P1.305"
+    elif compute_router_gather:
         task_id = "P1.303"
     elif compute_router_topk:
         task_id = "P1.302"
@@ -522,6 +528,7 @@ def validate(
         "computed_router_bias_path": compute_router_bias,
         "computed_router_topk_path": compute_router_topk,
         "computed_router_gather_path": compute_router_gather,
+        "computed_router_normalization_path": compute_router_normalization,
         "computed_router_result": router_result,
     }
 
@@ -550,6 +557,7 @@ def main() -> None:
     parser.add_argument("--compute-router-bias", action="store_true")
     parser.add_argument("--compute-router-topk", action="store_true")
     parser.add_argument("--compute-router-gather", action="store_true")
+    parser.add_argument("--compute-router-normalization", action="store_true")
     parser.add_argument("--router-logits-only", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -567,6 +575,7 @@ def main() -> None:
         args.compute_router_bias,
         args.compute_router_topk,
         args.compute_router_gather,
+        args.compute_router_normalization,
         args.router_logits_only,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)

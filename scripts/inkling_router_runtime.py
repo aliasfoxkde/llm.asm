@@ -19,6 +19,7 @@ from verify_inkling_ffn_router_capture import (
 )
 from verify_inkling_ffn_router_probs_capture import parse as parse_probabilities
 from verify_inkling_ffn_router_topk_capture import parse as parse_topk
+from verify_inkling_ffn_router_weight_norm_capture import parse as parse_normalization
 from verify_inkling_ffn_router_weights_capture import parse as parse_gather
 
 TRACE_SHA256 = "1239dea637233dbe3cbad00d369e46a490d7cdece9affbdeed45a2407926430b"
@@ -31,7 +32,9 @@ BIAS_TOLERANCE = 5e-7
 TOPK_TRACE_SHA256 = "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0"
 GATHER_TRACE_SHA256 = "6df3f54e74680902e8c9fdafad330e9854f3d3510e1c648a42c798685405f991"
 GATHER_TOLERANCE = 5e-7
+NORMALIZATION_TRACE_SHA256 = "14be48b8bc44984c1b3e40900c4e53f12dde8cf14798c04033701cfc79249303"
 TOP_K = 8
+ROUTER_EPSILON = 1e-20
 
 
 def sha256(path: Path) -> str:
@@ -51,6 +54,7 @@ def validate_router_logits(
     compute_bias: bool = False,
     compute_topk: bool = False,
     compute_gather: bool = False,
+    compute_normalization: bool = False,
 ) -> dict:
     if sha256(trace) != TRACE_SHA256:
         raise ValueError("P1.228 trace hash mismatch")
@@ -104,6 +108,8 @@ def validate_router_logits(
         raise ValueError("computed top-k requires computed biased scores")
     if compute_gather and not compute_topk:
         raise ValueError("computed router gather requires computed top-k IDs")
+    if compute_normalization and not compute_gather:
+        raise ValueError("computed router normalization requires computed router gather")
     topk_visits = {}
     if compute_topk:
         topk_trace = root / "docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz"
@@ -128,6 +134,28 @@ def validate_router_logits(
             gather_metadata.get("top_k") != str(TOP_K) or
             set(gather_visits) != set(SLOTS)):
             raise ValueError("P1.232 router-weight trace identity differs")
+    normalization_visits = {}
+    if compute_normalization:
+        normalization_trace = root / "docs/history/evidence/2026-12-06-p1-233-norm.tsv.gz"
+        if sha256(normalization_trace) != NORMALIZATION_TRACE_SHA256:
+            raise ValueError("P1.233 normalization trace hash mismatch")
+        norm_metadata, normalization_visits = parse_normalization(
+            normalization_trace, "inkling-ffn-router-weight-norm-capture-v1"
+        )
+        if (norm_metadata.get("source_revision") != SOURCE_REVISION or
+            norm_metadata.get("prompt_token_count") != str(TOKENS) or
+            norm_metadata.get("state_slots") != ",".join(SLOTS) or
+            set(normalization_visits) != set(SLOTS)):
+            raise ValueError("P1.233 normalization trace identity differs")
+        if any(
+            visit["meta"].get("epsilon") != "1e-20" or
+            set(visit["roles"]) != {
+                "selected_weights", "weight_sum", "weight_denominator",
+                "normalized_weights",
+            }
+            for visit in normalization_visits.values()
+        ):
+            raise ValueError("P1.233 normalization operation metadata differs")
     weights = np.ascontiguousarray(weights, dtype=np.float32).reshape(EXPERTS, INPUTS)
 
     with tempfile.TemporaryDirectory(prefix="p1-299-router-matvec-") as temp:
@@ -143,7 +171,8 @@ def validate_router_logits(
                 str(root / "shared/inkling_sigmoid.c"),
                 str(root / "shared/inkling_router_bias.c"),
                 str(root / "shared/inkling_topk.c"),
-                str(root / "shared/inkling_router_gather.c"), "-lm", "-o",
+                str(root / "shared/inkling_router_gather.c"),
+                str(root / "shared/inkling_router_normalize.c"), "-lm", "-o",
                 str(library_path),
             ],
             check=True,
@@ -173,12 +202,18 @@ def validate_router_logits(
         gather_function.argtypes = [pointer, index_pointer, ctypes.c_uint64,
                                     ctypes.c_uint64, ctypes.c_uint64, pointer]
         gather_function.restype = ctypes.c_int
+        normalize_function = library.inkling_router_normalize_f32
+        normalize_function.argtypes = [pointer, ctypes.c_uint64, ctypes.c_uint64,
+                                       ctypes.c_float, pointer]
+        normalize_function.restype = ctypes.c_int
         results = []
         probability_results = []
         biased_results = []
         route_ids = {}
         gathered_weights = {}
         gather_results = []
+        normalization_results = []
+        normalized_weights = {}
         for slot in SLOTS:
             activation = np.ascontiguousarray(activations[slot], dtype=np.float32).reshape(TOKENS, INPUTS)
             reference = visits[slot]["roles"]["router_logits"]["values"].reshape(TOKENS, EXPERTS)
@@ -349,6 +384,63 @@ def validate_router_logits(
                                 "bitwise_equal_to_computed_indexed_values": True,
                                 "reference_gather_contract_verified": True,
                             })
+                            if compute_normalization:
+                                actual_normalized = np.empty_like(actual_gathered)
+                                status = normalize_function(
+                                    actual_gathered.ctypes.data_as(pointer), TOKENS,
+                                    TOP_K, ROUTER_EPSILON,
+                                    actual_normalized.ctypes.data_as(pointer),
+                                )
+                                if status:
+                                    raise ValueError(
+                                        f"baseline C router normalization rejected slot {slot}: {status}"
+                                    )
+                                reference_normalized = normalization_visits[slot]["roles"][
+                                    "normalized_weights"
+                                ]["values"].reshape(TOKENS, TOP_K)
+                                reference_selected = normalization_visits[slot]["roles"][
+                                    "selected_weights"
+                                ]["values"].reshape(TOKENS, TOP_K)
+                                if np.max(np.abs(
+                                    actual_gathered.astype(np.float64) -
+                                    reference_selected.astype(np.float64)
+                                )) > GATHER_TOLERANCE:
+                                    raise AssertionError(
+                                        f"computed P1.303 gather exceeds P1.233 input tolerance at slot {slot}"
+                                    )
+                                sums_f64 = np.sum(
+                                    actual_gathered.astype(np.float64), axis=1,
+                                    dtype=np.float64,
+                                ).astype(np.float32)
+                                denominators_f32 = sums_f64 * np.float32(1.0) + np.float32(ROUTER_EPSILON)
+                                expected_normalized = actual_gathered / denominators_f32[:, None]
+                                if not np.array_equal(
+                                    actual_normalized.view(np.uint32),
+                                    expected_normalized.view(np.uint32),
+                                ):
+                                    raise AssertionError(
+                                        f"computed normalized weights differ from pinned arithmetic oracle at slot {slot}"
+                                    )
+                                norm_errors = np.abs(
+                                    actual_normalized.astype(np.float64) -
+                                    reference_normalized.astype(np.float64)
+                                )
+                                norm_max = float(norm_errors.max())
+                                norm_rms = float(np.sqrt(np.mean(norm_errors ** 2)))
+                                if norm_max > GATHER_TOLERANCE:
+                                    raise AssertionError(
+                                        f"computed normalized weights exceed P1.233 tolerance at slot {slot}: {norm_max}"
+                                    )
+                                normalized_weights[slot] = actual_normalized.tolist()
+                                normalization_results.append({
+                                    "state_slot": int(slot),
+                                    "normalized_values": int(actual_normalized.size),
+                                    "bitwise_equal_to_pinned_arithmetic_oracle": True,
+                                    "max_abs_error_vs_p1_233": norm_max,
+                                    "rms_error_vs_p1_233": norm_rms,
+                                    "tolerance": GATHER_TOLERANCE,
+                                    "within_tolerance": True,
+                                })
 
     return {
         "model_sha256": MODEL_SHA256,
@@ -363,8 +455,17 @@ def validate_router_logits(
         "computed_route_ids_by_slot": route_ids,
         "computed_gathered_weights_by_slot": gathered_weights,
         "computed_router_gather": gather_results,
+        "computed_normalized_weights_by_slot": normalized_weights,
+        "computed_router_normalization": normalization_results,
+        "normalization_kernel": {
+            "implementation": "shared/inkling_router_normalize.c",
+            "sha256": sha256(root / "shared/inkling_router_normalize.c"),
+            "contract": "sequential F64 sum rounded to F32; F32 epsilon add; F32 division",
+            "compile_isa": "x86-64 baseline with AVX/FMA disabled",
+        } if compute_normalization else None,
         "computed_topk_path": compute_topk,
         "computed_router_gather_path": compute_gather,
+        "computed_router_normalization_path": compute_normalization,
         "probabilities_computed": compute_probabilities,
         "selection_bias_computed": compute_bias,
         "catalog_bias": bias_descriptor if compute_bias else None,

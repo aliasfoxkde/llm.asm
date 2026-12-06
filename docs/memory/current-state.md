@@ -58,3 +58,8 @@
 
 - P1.304 pins selected-router normalization to the upstream Linux CPU implementation: sequential double accumulation over F32 row values, one F32 sum cast, F32 scale/bias with `1e-20`, then F32 division. All sums, denominators, normalized values, and P1.232 gathered inputs match bitwise at slots 11/29/41. Source and capture hashes are in `docs/history/evidence/2026-12-06-p1-304-validation.json`.
 - GPU1 at `192.168.0.203` was idle (0 MiB, no compute process) during this turn; GPU0 remained in use by the user's llama-server. Next atomic task: implement and test the baseline CPU normalizer; preserve the P0.7 V100 load gate.
+
+## 2026-12-06 P1.305 update
+
+- P1.305 adds the baseline scalar C router-weight normalizer. Computed router logits → probabilities → bias → top-k → gather → normalize passes for 192 values at slots 11/29/41. Results match the pinned arithmetic oracle bitwise and P1.233 captures within `5.9605e-8` maximum absolute error. Synthetic failure/alias tests and the integrated no-VEX/AVX audit pass.
+- Normalized outputs remain validation-only; expert aggregation still uses captured weights. P1.306 should connect computed normalized values into weighted expert aggregation. T5500 GPU1 was already free at the last check; GPU0 remains the user's workload, and P0.7 still blocks expanded V100 load.
