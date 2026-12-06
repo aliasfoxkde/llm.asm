@@ -1,0 +1,10 @@
+P1.282 build and ISA evidence
+
+Compiler command:
+cc -std=c11 -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fPIC -shared shared/inkling_f32_matvec.c -lm -o /tmp/libinkling_f32_matvec_p1_282.so
+
+ISA audit:
+python3 scripts/audit_isa.py --no-avx /tmp/libinkling_f32_matvec_p1_282.so
+PASS: no VEX/AVX instructions found.
+
+The test target is `make test-inkling-f32-matvec INKLING_MODEL=<local gguf path>`. It binds the model tensor via the verified catalog and emits the machine-readable result in `2026-12-06-p1-282-validation.json`.
