@@ -1,3 +1,7 @@
+## 2026-12-06 P1.239 update
+
+- P1.239 audits the pinned Inkling2 expert graph: merged gate/up projection feeds SITU (`beta=4.0`, `linear_beta=25.0`) before down projection; P1.234–P1.238 cover only the latter weighting/aggregation/convolution chain, not gate/up activation. Next: P1.240 capture and validate SITU at slots 11/29/41. T5500 is reachable after reboot at `192.168.0.203`; both V100s currently show 0 MiB allocated, 0% utilization, 150 W configured limit, 46–48 C, and 25–27 W idle. See [audit](../history/2026-12-06-p1-239-expert-operator-audit.md) and [source record](../history/evidence/2026-12-06-p1-239-source.txt).
+
 # Current project state
 
 ## 2026-12-06 Inkling connected MoE-to-FFN-convolution validation
