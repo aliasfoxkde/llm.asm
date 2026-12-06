@@ -1044,6 +1044,9 @@
 - [x] **P1.300 — Compute sigmoid router probabilities from generated logits.** Added a baseline scalar C implementation of the pinned GGML sigmoid expression, with deterministic failure handling and synthetic tests. All 3,072 values match P1.229 within `5e-7`, with maximum absolute error `1.1920929e-7`. **Met.** Evidence: [report](../history/2026-12-06-p1-300-router-probabilities.md), [validation JSON](../history/evidence/2026-12-06-p1-300-validation.json), [operator](../../shared/inkling_sigmoid.c), [tests](../../scripts/test_inkling_sigmoid.py), and [AI work record](../history/2026-12-06-ai-work-p1-300.md).
   **Boundary:** selection bias and top-k still consume captured biased scores. No GPU or performance claim. **Next atomic work:** P1.301 — add model-bound expert-selection bias to the computed probabilities and compare biased score rows against P1.230.
 
+- [x] **P1.301 — Add catalog-bound selection bias to computed probabilities.** Added a baseline scalar C broadcast-add operator and verified the model tensor `blk.11.exp_probs_b.bias` against all captured bias vectors. All 3,072 computed biased scores match P1.230 within `5e-7`, with maximum absolute error `1.1920929e-7`. Synthetic finite/overlap tests and baseline ISA checks pass. **Met.** Evidence: [report](../history/2026-12-06-p1-301-router-bias.md), [validation JSON](../history/evidence/2026-12-06-p1-301-validation.json), [operator](../../shared/inkling_router_bias.c), [tests](../../scripts/test_inkling_router_bias.py), and [AI work record](../history/2026-12-06-ai-work-p1-301.md).
+  **Boundary:** computed biased scores are not yet used for routing. No GPU or performance claim. **Next atomic work:** P1.302 — select top-8 from computed biased scores, compare IDs/margins, and feed those IDs through the expert branch.
+
 ## References
 
 - [CPU quantization research](../research/2026-12-03-cpu-quant-hybrid.md)

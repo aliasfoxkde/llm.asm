@@ -118,6 +118,7 @@ def validate(
     compute_topk: bool = False,
     compute_router_logits: bool = False,
     compute_router_probabilities: bool = False,
+    compute_router_bias: bool = False,
     router_logits_only: bool = False,
 ) -> dict:
     for path, expected in (
@@ -177,6 +178,8 @@ def validate(
     }
     if compute_router_logits:
         controller_tensors["blk.11.ffn_gate_inp.weight"] = (2304, 128)
+    if compute_router_bias:
+        controller_tensors["blk.11.exp_probs_b.bias"] = (128,)
     if controller_projection_trace:
         controller_tensors.update({
             "blk.11.loop_ffn_ctrl_down.weight": (4608, 64),
@@ -424,6 +427,8 @@ def validate(
         raise ValueError("router-logits-only mode requires computed router logits")
     if compute_router_probabilities and not compute_router_logits:
         raise ValueError("computed router probabilities require computed router logits")
+    if compute_router_bias and not compute_router_probabilities:
+        raise ValueError("computed router bias requires computed router probabilities")
     router_result = None
     if compute_router_logits:
         root = Path(__file__).resolve().parents[1]
@@ -433,6 +438,9 @@ def validate(
             overrides,
             *catalog_tensors["blk.11.ffn_gate_inp.weight"],
             compute_probabilities=compute_router_probabilities,
+            bias=catalog_tensors.get("blk.11.exp_probs_b.bias", (None, None))[0],
+            bias_descriptor=catalog_tensors.get("blk.11.exp_probs_b.bias", (None, None))[1],
+            compute_bias=compute_router_bias,
         )
     branch = ({
         "router_logits_only": True,
@@ -451,7 +459,7 @@ def validate(
         compute_topk=compute_topk,
     ))
     if compute_router_probabilities:
-        task_id = "P1.300"
+        task_id = "P1.301" if compute_router_bias else "P1.300"
     elif compute_router_logits:
         task_id = "P1.299"
     elif compute_topk:
@@ -492,6 +500,7 @@ def validate(
         "computed_router_topk_path": compute_topk,
         "computed_router_logits_path": compute_router_logits,
         "computed_router_probabilities_path": compute_router_probabilities,
+        "computed_router_bias_path": compute_router_bias,
         "computed_router_result": router_result,
     }
 
@@ -517,6 +526,7 @@ def main() -> None:
     parser.add_argument("--compute-topk", action="store_true")
     parser.add_argument("--compute-router-logits", action="store_true")
     parser.add_argument("--compute-router-probabilities", action="store_true")
+    parser.add_argument("--compute-router-bias", action="store_true")
     parser.add_argument("--router-logits-only", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -531,6 +541,7 @@ def main() -> None:
         args.compute_topk,
         args.compute_router_logits,
         args.compute_router_probabilities,
+        args.compute_router_bias,
         args.router_logits_only,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)

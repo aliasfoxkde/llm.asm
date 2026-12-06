@@ -41,3 +41,8 @@
 
 - P1.300 computes the pinned GGML CPU sigmoid from computed router logits. All 3,072 probabilities are within 1.1920929e-7 maximum absolute error against P1.229, below the 5e-7 acceptance threshold; the scalar C kernel passed synthetic failure and overlap tests and the ISA audit.
 - Selection bias remains capture-fed. P1.301 should bind `blk.11.exp_probs_b` and compute the biased scores from computed probabilities before routing.
+
+## 2026-12-06 P1.301 update
+
+- P1.301 adds catalog-bound `blk.11.exp_probs_b.bias` to computed sigmoid probabilities. All 3,072 biased scores are within 1.1920929e-7 maximum absolute error against P1.230; catalog bias matches callback captures bitwise.
+- P1.302 should feed these computed biased score rows to baseline C top-k and use the resulting IDs in the expert branch.

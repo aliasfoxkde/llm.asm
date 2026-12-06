@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from verify_inkling_ffn_router_bias_capture import parse as parse_bias
 from verify_inkling_ffn_router_capture import (
     EXPERTS,
     INPUTS,
@@ -23,6 +24,8 @@ SLOTS = ("11", "29", "41")
 TOLERANCE = 1e-5
 PROBABILITY_TRACE_SHA256 = "538c51cdd39bba0fa49cfd458e0d24883ecdb1cdbb15212b9d771411e6541522"
 PROBABILITY_TOLERANCE = 5e-7
+BIAS_TRACE_SHA256 = "20e37f78a44f84661eea53357e64faee2dd6304c6d6b36097ab3636d1a0913b8"
+BIAS_TOLERANCE = 5e-7
 
 
 def sha256(path: Path) -> str:
@@ -37,6 +40,9 @@ def validate_router_logits(
     root: Path, trace: Path, activations: dict[str, np.ndarray],
     weights: np.ndarray, descriptor: dict,
     compute_probabilities: bool = False,
+    bias: np.ndarray | None = None,
+    bias_descriptor: dict | None = None,
+    compute_bias: bool = False,
 ) -> dict:
     if sha256(trace) != TRACE_SHA256:
         raise ValueError("P1.228 trace hash mismatch")
@@ -56,6 +62,7 @@ def validate_router_logits(
         set(visits) != set(SLOTS) or set(activations) != set(SLOTS)):
         raise ValueError("router reference or activation visit metadata differs")
     probability_visits = {}
+    bias_visits = {}
     if compute_probabilities:
         probability_trace = root / "docs/history/evidence/2026-12-05-p1-229-probs.tsv.gz"
         if sha256(probability_trace) != PROBABILITY_TRACE_SHA256:
@@ -67,6 +74,24 @@ def validate_router_logits(
             probability_metadata.get("prompt_token_count") != str(TOKENS) or
             set(probability_visits) != set(SLOTS)):
             raise ValueError("P1.229 probability trace identity differs")
+    if compute_bias:
+        if not compute_probabilities or bias is None or bias_descriptor is None:
+            raise ValueError("computed router bias requires probabilities and a catalog-bound bias")
+        bias_trace = root / "docs/history/evidence/2026-12-05-p1-230-bias.tsv.gz"
+        if sha256(bias_trace) != BIAS_TRACE_SHA256:
+            raise ValueError("P1.230 selection-bias trace hash mismatch")
+        bias_metadata, bias_visits = parse_bias(
+            bias_trace, "inkling-ffn-router-bias-capture-v1"
+        )
+        if (bias_metadata.get("source_revision") != SOURCE_REVISION or
+            bias_metadata.get("prompt_token_count") != str(TOKENS) or
+            set(bias_visits) != set(SLOTS)):
+            raise ValueError("P1.230 selection-bias trace identity differs")
+        bias = np.ascontiguousarray(bias, dtype=np.float32).reshape(EXPERTS)
+        for slot in SLOTS:
+            captured_bias = bias_visits[slot]["roles"]["selection_bias"]["values"]
+            if captured_bias.tobytes() != bias.tobytes():
+                raise ValueError(f"catalog selection bias differs from capture at slot {slot}")
     weights = np.ascontiguousarray(weights, dtype=np.float32).reshape(EXPERTS, INPUTS)
 
     with tempfile.TemporaryDirectory(prefix="p1-299-router-matvec-") as temp:
@@ -79,7 +104,8 @@ def validate_router_logits(
                 "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c",
                 "-DINKLING_FORCE_SCALAR", "-fPIC", "-shared",
                 str(root / "shared/inkling_f32_matvec.c"),
-                str(root / "shared/inkling_sigmoid.c"), "-lm", "-o",
+                str(root / "shared/inkling_sigmoid.c"),
+                str(root / "shared/inkling_router_bias.c"), "-lm", "-o",
                 str(library_path),
             ],
             check=True,
@@ -96,8 +122,13 @@ def validate_router_logits(
         sigmoid = library.inkling_sigmoid_f32_apply
         sigmoid.argtypes = [pointer, ctypes.c_uint64, pointer]
         sigmoid.restype = ctypes.c_int
+        bias_add = library.inkling_router_bias_add_f32
+        bias_add.argtypes = [pointer, pointer, ctypes.c_uint64,
+                             ctypes.c_uint64, pointer]
+        bias_add.restype = ctypes.c_int
         results = []
         probability_results = []
+        biased_results = []
         for slot in SLOTS:
             activation = np.ascontiguousarray(activations[slot], dtype=np.float32).reshape(TOKENS, INPUTS)
             reference = visits[slot]["roles"]["router_logits"]["values"].reshape(TOKENS, EXPERTS)
@@ -156,6 +187,37 @@ def validate_router_logits(
                     "tolerance": PROBABILITY_TOLERANCE,
                     "within_tolerance": True,
                 })
+                if compute_bias:
+                    actual_biased = np.empty_like(actual_probabilities)
+                    status = bias_add(
+                        actual_probabilities.ctypes.data_as(pointer),
+                        bias.ctypes.data_as(pointer), TOKENS, EXPERTS,
+                        actual_biased.ctypes.data_as(pointer),
+                    )
+                    if status:
+                        raise ValueError(f"baseline C bias-add rejected slot {slot}: {status}")
+                    reference_biased = bias_visits[slot]["roles"][
+                        "biased_scores"
+                    ]["values"].reshape(TOKENS, EXPERTS)
+                    bias_errors = np.abs(
+                        actual_biased.astype(np.float64) -
+                        reference_biased.astype(np.float64)
+                    )
+                    bias_max = float(bias_errors.max())
+                    bias_rms = float(np.sqrt(np.mean(bias_errors**2)))
+                    if bias_max > BIAS_TOLERANCE:
+                        raise AssertionError(
+                            f"router biased-score error at slot {slot}: "
+                            f"{bias_max} > {BIAS_TOLERANCE}"
+                        )
+                    biased_results.append({
+                        "state_slot": int(slot),
+                        "biased_score_elements": int(actual_biased.size),
+                        "max_abs_error": bias_max,
+                        "rms_error": bias_rms,
+                        "tolerance": BIAS_TOLERANCE,
+                        "within_tolerance": True,
+                    })
 
     return {
         "model_sha256": MODEL_SHA256,
@@ -166,8 +228,10 @@ def validate_router_logits(
         "kernel": "baseline scalar C F32 matvec; F64 accumulation of exact F32 products",
         "visits": results,
         "computed_probabilities": probability_results,
+        "computed_biased_scores": biased_results,
         "probabilities_computed": compute_probabilities,
-        "selection_bias_computed": False,
+        "selection_bias_computed": compute_bias,
+        "catalog_bias": bias_descriptor if compute_bias else None,
         "full_runtime_claim": False,
         "gpu_claim": False,
         "performance_claim": False,
