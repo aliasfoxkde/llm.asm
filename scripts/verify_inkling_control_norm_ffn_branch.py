@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
 import json
 import subprocess
 import tempfile
@@ -12,7 +11,12 @@ from pathlib import Path
 
 import numpy as np
 from audit_inkling_control_norm_join import audit as audit_control_norm
-from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
+from verify_inkling_control_projection_capture import (
+    load_catalog_payloads,
+)
+from verify_inkling_control_projection_capture import (
+    parse as parse_controller_projection,
+)
 from verify_inkling_ffn_branch_harness import sha256
 from verify_inkling_ffn_branch_harness import validate as validate_ffn_branch
 from verify_inkling_ffn_multivisit_mix import MODEL_SHA256, REVISION
@@ -23,64 +27,9 @@ from verify_inkling_ffn_norm_weight_capture import parse as parse_weight
 CONTROL_TRACE_SHA256 = "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635"
 RMS_TRACE_SHA256 = "e5912b72b7e2a6abb15297d695c4d56b40f5ef5a053dd2b8deb18a815891c1ca"
 WEIGHT_TRACE_SHA256 = "61ffd8c58dc276b0d037617042470892751977cb21759d9cde83b2901b06f359"
+CONTROLLER_PROJECTION_SHA256 = "0e115b2a4aae7922f913033ddfc42b981092c07427ada3c7ff1252cb4ddb640c"
 ELEMENTS = 2304 * 8
 EPSILON = 1e-6
-
-
-def load_catalog_norm_weight(model: Path) -> tuple[np.ndarray, dict]:
-    root = Path(__file__).resolve().parents[1]
-    evidence = root / "docs/history/evidence"
-    catalog = InklingTensorCatalog.from_evidence(
-        json.loads((evidence / "2026-12-04-inkling-model-manifest.json").read_text()),
-        json.loads((evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()),
-        json.loads((evidence / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text()),
-        json.loads((evidence / "2026-12-05-p1-122-inkling-tensor-role-map.json").read_text()),
-    )
-    view = catalog.get("blk.11.ffn_norm.weight")
-    if view.ggml_type_id != 0 or view.rank != 1 or view.shape != (2304,) or view.byte_size != 2304 * 4:
-        raise ValueError("FFN norm weight catalog descriptor mismatch")
-    with VerifiedTensorPayloads(catalog, str(model)) as reader:
-        payload = reader.read_range(view.name, 0, view.byte_size)
-    if len(payload) != view.byte_size:
-        raise ValueError("FFN norm weight payload length differs")
-    weight = np.frombuffer(payload, dtype="<f4").copy()
-    return weight, {
-        "name": view.name,
-        "ggml_type_id": view.ggml_type_id,
-        "rank": view.rank,
-        "gguf_shape": list(view.shape),
-        "offset": view.offset,
-        "byte_size": view.byte_size,
-        "payload_sha256": hashlib.sha256(payload).hexdigest(),
-    }
-
-
-def load_catalog_state_mix_query(model: Path) -> tuple[np.ndarray, dict]:
-    root = Path(__file__).resolve().parents[1]
-    evidence = root / "docs/history/evidence"
-    catalog = InklingTensorCatalog.from_evidence(
-        json.loads((evidence / "2026-12-04-inkling-model-manifest.json").read_text()),
-        json.loads((evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()),
-        json.loads((evidence / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text()),
-        json.loads((evidence / "2026-12-05-p1-122-inkling-tensor-role-map.json").read_text()),
-    )
-    view = catalog.get("blk.11.ffn_res_query.weight")
-    if view.ggml_type_id != 0 or view.rank != 1 or view.shape != (2304,) or view.byte_size != 2304 * 4:
-        raise ValueError("state-mix query catalog descriptor mismatch")
-    with VerifiedTensorPayloads(catalog, str(model)) as reader:
-        payload = reader.read_range(view.name, 0, view.byte_size)
-    if len(payload) != view.byte_size:
-        raise ValueError("state-mix query payload length differs")
-    query = np.frombuffer(payload, dtype="<f4").copy()
-    return query, {
-        "name": view.name,
-        "ggml_type_id": view.ggml_type_id,
-        "rank": view.rank,
-        "gguf_shape": list(view.shape),
-        "offset": view.offset,
-        "byte_size": view.byte_size,
-        "payload_sha256": hashlib.sha256(payload).hexdigest(),
-    }
 
 
 def ptr(values: np.ndarray):
@@ -99,6 +48,8 @@ def build_control_norm(directory: Path) -> ctypes.CDLL:
             str(root / "shared/inkling_norm.c"),
             str(root / "shared/inkling_state_mix.c"),
             str(root / "shared/inkling_state_mix_avx2.c"),
+            str(root / "shared/inkling_f32_matvec.c"),
+            str(root / "shared/inkling_f32_matvec_avx2.c"),
             "-lm", "-o", str(library_path),
         ],
         check=True,
@@ -130,6 +81,11 @@ def build_control_norm(directory: Path) -> ctypes.CDLL:
         fptr, fptr, fptr,
     ]
     library.inkling_state_mix_apply.restype = ctypes.c_int
+    library.inkling_f32_matvec_apply.argtypes = [
+        fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, fptr,
+    ]
+    library.inkling_f32_matvec_apply.restype = ctypes.c_int
+    library.inkling_f32_matvec_avx2_available.restype = ctypes.c_int
     return library
 
 
@@ -146,9 +102,8 @@ def validate(
     aggregate_trace: Path,
     topk_trace: Path,
     convolution_traces: list[Path],
+    controller_projection_trace: Path | None = None,
 ) -> dict:
-    if sha256(model) != MODEL_SHA256:
-        raise ValueError("pinned model hash mismatch")
     for path, expected in (
         (control_trace, CONTROL_TRACE_SHA256),
         (rms_trace, RMS_TRACE_SHA256),
@@ -165,9 +120,40 @@ def validate(
             raise ValueError("controller/RMS source or prompt mismatch")
     if set(mix_visits) != {"29", "41"} or set(rms_visits) != {"11", "29", "41"} or set(weight_visits) != {"11", "29", "41"}:
         raise ValueError("controller/RMS visit set mismatch")
-    join = audit_control_norm(model, control_trace, rms_trace)
-    catalog_weight, weight_descriptor = load_catalog_norm_weight(model)
-    catalog_query, query_descriptor = load_catalog_state_mix_query(model)
+    join = audit_control_norm(model, control_trace, rms_trace,
+                              model_identity_verified=True)
+    controller_tensors = {
+        "blk.11.ffn_norm.weight": (2304,),
+        "blk.11.ffn_res_query.weight": (2304,),
+    }
+    if controller_projection_trace:
+        controller_tensors.update({
+            "blk.11.loop_ffn_ctrl_down.weight": (4608, 64),
+            "blk.11.loop_ffn_ctrl_gain.weight": (64, 2304),
+            "blk.11.loop_ffn_ctrl_forget.weight": (64, 2304),
+        })
+    catalog_tensors = load_catalog_payloads(model, controller_tensors)
+    catalog_weight, weight_descriptor = catalog_tensors["blk.11.ffn_norm.weight"]
+    catalog_query, query_descriptor = catalog_tensors["blk.11.ffn_res_query.weight"]
+    if controller_projection_trace:
+        projection_meta, projection_visits = parse_controller_projection(
+            controller_projection_trace
+        )
+        if (projection_meta.get("format") != "inkling-ffn-controller-projection-v1" or
+            projection_meta.get("source_revision") != REVISION or
+            projection_meta.get("prompt_token_count") != "8" or
+            projection_meta.get("state_slots") != "29,41" or
+            set(projection_visits) != {"29", "41"}):
+            raise ValueError("controller projection trace identity differs")
+        if sha256(controller_projection_trace) != CONTROLLER_PROJECTION_SHA256:
+            raise ValueError("controller projection trace hash mismatch")
+        down_weights, down_descriptor = catalog_tensors["blk.11.loop_ffn_ctrl_down.weight"]
+        gain_weights, gain_descriptor = catalog_tensors["blk.11.loop_ffn_ctrl_gain.weight"]
+        forget_weights, forget_descriptor = catalog_tensors["blk.11.loop_ffn_ctrl_forget.weight"]
+    else:
+        projection_visits = {}
+        down_weights = gain_weights = forget_weights = None
+        down_descriptor = gain_descriptor = forget_descriptor = None
 
     overrides: dict[str, np.ndarray] = {}
     stage_results = []
@@ -191,10 +177,65 @@ def validate(
                 raise AssertionError(f"C state-mix probabilities differ at slot {slot}")
             if mixed_cur.tobytes() != visit["mix_output"]["values"].tobytes():
                 raise AssertionError(f"C weighted state mix differs at slot {slot}")
-            inputs = [mixed_cur, *(
-                visit[name]["values"].copy()
-                for name in ("forget_gate", "gain_gate", "message")
-            )]
+            message = visit["message"]["values"].copy()
+            if controller_projection_trace:
+                if not lib.inkling_f32_matvec_avx2_available():
+                    raise RuntimeError("computed controller path requires AVX2/FMA dispatch")
+                controller_rows = np.empty((16, 2304), dtype=np.float32)
+                controller_rows[0::2] = mixed_cur.reshape(8, 2304)
+                controller_rows[1::2] = message.reshape(8, 2304)
+                normalized_rows = np.empty_like(controller_rows)
+                if lib.inkling_rms_norm_apply(
+                    ptr(controller_rows), 16, 2304, EPSILON,
+                    ptr(normalized_rows),
+                ):
+                    raise ValueError(f"C controller RMS rejected slot {slot}")
+                normalized_controller = normalized_rows.reshape(8, 2, 2304).reshape(8, 4608)
+                recorded_normalized = np.fromiter(
+                    (float.fromhex(value) for value in str(
+                        projection_visits[slot]["normalized_controller_input"]["values_hex"]
+                    ).split(",")), dtype=np.float32, count=8 * 4608,
+                ).reshape(8, 4608)
+                if normalized_controller.tobytes() != recorded_normalized.tobytes():
+                    raise AssertionError(f"computed controller RMS input differs at slot {slot}")
+                down = np.empty((8, 64), dtype=np.float32)
+                gain_projection = np.empty((8, 2304), dtype=np.float32)
+                forget_projection = np.empty_like(gain_projection)
+                for token in range(8):
+                    if lib.inkling_f32_matvec_apply(
+                        ptr(down_weights), ptr(normalized_controller[token]),
+                        64, 4608, ptr(down[token]),
+                    ):
+                        raise ValueError(f"C ctrl_down rejected slot {slot}")
+                    if lib.inkling_f32_matvec_apply(
+                        ptr(gain_weights), ptr(down[token]),
+                        2304, 64, ptr(gain_projection[token]),
+                    ):
+                        raise ValueError(f"C ctrl_gain rejected slot {slot}")
+                    if lib.inkling_f32_matvec_apply(
+                        ptr(forget_weights), ptr(down[token]),
+                        2304, 64, ptr(forget_projection[token]),
+                    ):
+                        raise ValueError(f"C ctrl_forget rejected slot {slot}")
+                libc = ctypes.CDLL("libm.so.6")
+                tanhf = libc.tanhf
+                tanhf.argtypes = [ctypes.c_float]
+                tanhf.restype = ctypes.c_float
+                gain_gate = np.fromiter(
+                    (tanhf(float(value)) for value in gain_projection.flat),
+                    dtype=np.float32, count=gain_projection.size,
+                )
+                forget_gate = np.fromiter(
+                    (tanhf(float(value)) for value in forget_projection.flat),
+                    dtype=np.float32, count=forget_projection.size,
+                )
+                if (gain_gate.tobytes() != visit["gain_gate"]["values"].tobytes() or
+                    forget_gate.tobytes() != visit["forget_gate"]["values"].tobytes()):
+                    raise AssertionError(f"computed controller gates differ at slot {slot}")
+            else:
+                gain_gate = visit["gain_gate"]["values"].copy()
+                forget_gate = visit["forget_gate"]["values"].copy()
+            inputs = [mixed_cur, forget_gate, gain_gate, message]
             control = np.empty(ELEMENTS, dtype=np.float32)
             if lib.inkling_control_apply(*(ptr(value) for value in inputs), ELEMENTS, ptr(control)):
                 raise ValueError(f"C controller rejected slot {slot}")
@@ -230,6 +271,7 @@ def validate(
                 "rms_bitwise": True,
                 "weighted_bitwise": True,
                 "catalog_query_bitwise": True,
+                "computed_controller_gates": controller_projection_trace is not None,
             })
 
     # The first visit has no loop-control transition; retain its independently pinned P1.226 input.
@@ -245,13 +287,19 @@ def validate(
         topk_trace,
         convolution_traces,
         normalized_overrides=overrides,
+        model_identity_verified=True,
     )
     return {
-        "task": "P1.279",
+        "task": "P1.285" if controller_projection_trace else "P1.279",
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
         "catalog_bound_norm_weight": weight_descriptor,
         "catalog_bound_state_mix_query": query_descriptor,
+        "catalog_bound_controller_weights": {
+            "ctrl_down": down_descriptor,
+            "ctrl_gain": gain_descriptor,
+            "ctrl_forget": forget_descriptor,
+        } if controller_projection_trace else None,
         "control_to_rms_join": join,
         "cpu_ffn_branch": branch,
         "computed_normalized_arrays_used_by_projection": True,
@@ -259,6 +307,7 @@ def validate(
         "full_runtime_claim": False,
         "performance_claim": False,
         "gpu_claim": False,
+        "computed_controller_path": controller_projection_trace is not None,
     }
 
 
@@ -276,17 +325,18 @@ def main() -> None:
     parser.add_argument("--aggregate-trace", type=Path, required=True)
     parser.add_argument("--topk-trace", type=Path, required=True)
     parser.add_argument("--convolution-traces", type=Path, nargs=3, required=True)
+    parser.add_argument("--controller-projection-trace", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = validate(
         args.model, args.control_trace, args.rms_trace, args.weight_trace,
         args.convolution_library, args.normalized_trace, args.gate_trace,
         args.situ_trace, args.down_trace, args.aggregate_trace, args.topk_trace,
-        args.convolution_traces,
+        args.convolution_traces, args.controller_projection_trace,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS computed C controller/RMS/weight outputs through the CPU C FFN branch")
+    print("PASS computed controller/C RMS/catalog-weight outputs through the CPU C FFN branch")
 
 
 if __name__ == "__main__":

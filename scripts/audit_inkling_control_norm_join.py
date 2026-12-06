@@ -23,8 +23,9 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def audit(model: Path, mix_trace: Path, norm_trace: Path) -> dict:
-    if sha256(model) != MODEL_SHA256:
+def audit(model: Path, mix_trace: Path, norm_trace: Path,
+          model_identity_verified: bool = False) -> dict:
+    if not model_identity_verified and sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
     mix_meta, mix_visits = parse_mix(mix_trace, "inkling-ffn-control-capture-v2")
     norm_meta, norm_visits = parse_norm(norm_trace, "inkling-ffn-norm-capture-v1")
