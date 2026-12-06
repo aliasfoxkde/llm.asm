@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-06 Inkling router top-k reference
+
+- P1.231 captures upstream CPU top-8 expert IDs from the model-backed biased router scores at slots 11/29/41. All selections are valid for the 128-expert layer; score bridges to P1.230 match bitwise. This remains reference-graph evidence and does not enable Inkling runtime inference. Next: P1.232 selected-ID to router-weight gather mapping. See [report](../history/2026-12-06-p1-231-router-topk-validation.md).
+
 ## 2026-12-06 Qwen4 GPU1 reference baseline
 
 - P0.19d ran upstream llama.cpp against the hashed active Qwen4 UD-Q3_K_XL model with GPU0 hidden and six CPU threads pinned to physical cores 0–5. The highest tested setting, 32 offloaded layers, measured 97.632 tok/s prefill and 8.536 tok/s decode; the 30-layer provisional baseline measured 90.880/7.320 tok/s. A deterministic 30-layer server request returned `2`. This is not an `llm.asm` result and does not establish model quality or sidecar support. A 32-layer instantaneous power sample read 188 W against the configured 150 W limit; further load is paused. GPU1 returned to 0 MiB and 0% utilization. See [GPU1 report](../history/2026-12-06-qwen4-t5500-gpu1-baseline.md) and [manifest](../history/evidence/2026-12-06-qwen4-t5500-v100-gpu1-baseline.json).
