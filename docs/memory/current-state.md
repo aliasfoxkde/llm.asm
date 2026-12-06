@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-06 Inkling connected MoE-to-FFN-convolution validation
+
+- P1.238 connects the P1.237 aggregate to the static FFN convolution oracle at slots 11/29/41. C transition errors versus upstream raw convolution are <=`9.54e-7`; upstream `ffn_out` matches residual addition and `1/sqrt(5)` scaling bitwise. This is connected operator evidence, not full model inference. Next: P1.239 audit remaining uncovered expert execution. See [report](../history/2026-12-06-p1-238-ffn-convolution-composition.md).
+
 ## 2026-12-06 Inkling MoE aggregation into convolution input
 
 - P1.237 validates the source-order F32 sum of eight weighted expert outputs bitwise at slots 11/29/41. Each 18,432-value aggregate also bridges bitwise to the matching P1.202 convolution input. GGML storage ordering is pinned by tests. Next: P1.238 validate the static FFN short-convolution equation using this input and the captured history/filter. See [report](../history/2026-12-06-p1-237-moe-aggregate-validation.md).
