@@ -31,10 +31,10 @@ hardware and power-limit recheck satisfies the repository gate.
 ## Next atomic work
 
 P1.260 subsequently bridges the composed C FFN path to the captured `ffn_out`.
-Next: P1.261 — define a bounded host-side integration harness that joins
-validated attention/state and FFN operator slices for one physical layer visit
-without enabling metadata-only tensor loading. Keep full loop, generation, GPU
-and performance claims gated.
+P1.261 subsequently adds a one-command hash-pinned FFN branch harness. Next:
+P1.262 audits the attention/state-to-FFN join inputs and graph ownership before
+a complete one-visit harness can be designed. Full loop, generation, GPU and
+performance claims remain gated.
 
 ## Evidence
 

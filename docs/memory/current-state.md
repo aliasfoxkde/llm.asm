@@ -1,3 +1,7 @@
+## 2026-12-06 P1.261 update
+
+- P1.261 adds one-command FFN branch validation from P1.226 normalized inputs through actual C expert/down/aggregation/convolution to captured `ffn_out`. 55,296 inputs bridge bitwise; 192 routes pass; max scalar convolution error `2.8404e-6`, captured output error `5.2744e-4`. Attention/loop-state remain separate; next P1.262 audits that join. No full model runtime/benchmark/GPU result.
+
 ## 2026-12-06 P1.260 update
 
 - P1.260 compares composed C FFN outputs to the pinned `ffn_out` callback at slots 11/29/41: 55,296 values pass `0.005`, max error `5.2744e-4`. Independent convolution parity and state invariants remain green. Next P1.261 defines the attention/state plus FFN host integration harness; no full runtime, generation, performance or GPU result.

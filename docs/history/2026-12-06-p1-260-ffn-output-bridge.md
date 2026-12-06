@@ -15,4 +15,4 @@ Recurrent state-tail, slice/slot isolation, chunk parity and reset/replay checks
 
 ## Boundary
 
-The validated result is still one branch of one physical layer across three recurrent visits. It does not join attention outputs, loop-state mixing, model loading or generation in a project graph runtime, and it makes no performance/GPU claim. Next: P1.261 — define a host-side harness contract for joining existing attention/state and FFN slices without making metadata-only tensor views executable.
+The validated result is still one branch of one physical layer across three recurrent visits. It does not join attention outputs, loop-state mixing, model loading or generation in a project graph runtime, and it makes no performance/GPU claim. P1.261 subsequently adds a one-command hash-pinned FFN branch harness. Next: P1.262 audits the attention/state-to-FFN join inputs and graph ownership.
