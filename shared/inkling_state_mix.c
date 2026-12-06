@@ -64,7 +64,7 @@ int inkling_state_mix_apply(const float *normalized_stack, const float *query,
             const uint64_t base = (token * state_count + state) * embedding_width;
             double dot = 0.0;
             for (uint64_t lane = 0; lane < embedding_width; ++lane) {
-                dot += (double) normalized_stack[base + lane] * (double) query[lane];
+                dot += (double) (normalized_stack[base + lane] * query[lane]);
             }
             const float score = (float) (dot * scale);
             if (!isfinite(score)) {
@@ -110,8 +110,8 @@ int inkling_state_mix_apply(const float *normalized_stack, const float *query,
                 const uint64_t stack_index =
                     (token * state_count + state) * embedding_width + lane;
                 const uint64_t probability_index = token * state_count + state;
-                sum += (double) temporary_probabilities[probability_index] *
-                       (double) normalized_stack[stack_index];
+                sum += (double) (temporary_probabilities[probability_index] *
+                                 normalized_stack[stack_index]);
             }
             const float result = (float) sum;
             if (!isfinite(result)) {

@@ -1,0 +1,7 @@
+ruff check scripts/test_inkling_state_mix_c.py scripts/audit_inkling_state_mix_chain.py: PASS
+python3 -m py_compile scripts/test_inkling_state_mix_c.py scripts/audit_inkling_state_mix_chain.py: PASS
+make test-inkling-state-mix: PASS (48 probabilities, 36,864 mix values, controller checks, failure atomicity, no-AVX)
+P1.276 chain recheck: PASS as diagnostic; reports strict activation gate not met
+JSON parsing: PASS
+make docs-check: PASS
+ git diff --check: PASS

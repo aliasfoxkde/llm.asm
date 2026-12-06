@@ -107,3 +107,5 @@ Never advertise support more broadly than acceptance evidence. Name CPU ISA, GPU
 P1.274 adds a checked scalar C state-mix operator validated against pinned Inkling later-pass CPU captures. This is an operator-level experimental capability only; Inkling full-model inference and fresh T5500 CPU/GPU baselines remain unavailable. See [P1.274 evidence](history/2026-12-06-p1-274-c-state-mix.md).
 
 P1.275 confirms C state-mix composition reaches learned-weighted activations but does not yet meet the FFN branch bytewise input gate; projection remains gated pending source-backed arithmetic parity. See [P1.275 audit](history/2026-12-06-p1-275-state-mix-chain-audit.md).
+
+P1.276 aligns C state-mix arithmetic with the pinned ggml scalar fallback. Exact parity against the captured SIMD execution remains unproven, so the downstream FFN input bridge remains gated. See [P1.276 research](research/2026-12-06-pinned-ggml-state-mix-arithmetic.md).

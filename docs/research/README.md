@@ -21,3 +21,5 @@ Each substantial note includes date, status, question, summary, confirmed facts,
 Use primary sources where practical: upstream source, vendor manuals/specifications, CUDA documentation, model metadata and papers. Record exact version/commit/date. A web page does not prove local implementation support.
 
 Move durable validated conclusions into [../knowledge/](../knowledge/README.md), linking back to research. Keep execution tasks in [../tasks/](../tasks/README.md).
+
+- [Pinned ggml CPU state-mix arithmetic](2026-12-06-pinned-ggml-state-mix-arithmetic.md) — source-ordered scalar/SIMD dot and softmax behavior for the Inkling later-pass state mix.

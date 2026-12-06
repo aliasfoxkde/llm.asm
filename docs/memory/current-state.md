@@ -1,3 +1,7 @@
+## 2026-12-06 P1.276 update
+
+- Pinned ggml scalar `ggml_vec_dot_f32` multiplies F32 operands before widening to double; C state mix now follows that order for scores and weighted reductions and asserts exact scalar-order parity. Model capture residual remains, likely tied to unknown SIMD/build path; P1.277 identifies the capture CPU/ISA/compiler before implementing SIMD parity. Do not relax the FFN bytewise gate.
+
 ## 2026-12-06 P1.275 update
 
 - Composed C state mix→controller→RMS→learned norm at slots 29/41. Weighted activations differ from captures by `7.15e-7` and `1.43e-6`; the existing FFN branch requires bytewise equality, so projection was not run and thresholds were not relaxed. Next P1.276 traces pinned upstream CPU reduction order.

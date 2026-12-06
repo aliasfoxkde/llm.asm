@@ -84,6 +84,25 @@ def run() -> None:
             states = stack.reshape(TOKENS, STATES, EMBEDDING).astype(np.float64)
             query64 = query.astype(np.float64)
             scaled_scores = np.einsum("tse,e->ts", states, query64) / math.sqrt(EMBEDDING)
+            scalar_scores = np.empty((TOKENS, STATES), dtype=np.float32)
+            scalar_mix = np.empty((TOKENS, EMBEDDING), dtype=np.float32)
+            stack_f32 = stack.reshape(TOKENS, STATES, EMBEDDING)
+            query_f32 = query.reshape(EMBEDDING)
+            for token in range(TOKENS):
+                for state in range(STATES):
+                    dot = sum(
+                        float(np.float32(stack_f32[token, state, lane] * query_f32[lane]))
+                        for lane in range(EMBEDDING)
+                    )
+                    scalar_scores[token, state] = np.float32(
+                        dot * (1.0 / math.sqrt(EMBEDDING))
+                    )
+                for lane in range(EMBEDDING):
+                    dot = sum(
+                        float(np.float32(probabilities[token * STATES + state] * stack_f32[token, state, lane]))
+                        for state in range(STATES)
+                    )
+                    scalar_mix[token, lane] = np.float32(dot)
             exponentials = np.exp(scaled_scores - np.max(scaled_scores, axis=1, keepdims=True))
             probability_reference = exponentials / np.sum(exponentials, axis=1, keepdims=True)
             mix_reference = np.einsum("ts,tse->te", probability_reference, states)
@@ -97,6 +116,10 @@ def run() -> None:
                 raise AssertionError(f"mix mismatch at slot {slot}: ref={mix_error}, capture={capture_mix_error}")
             if float(np.max(np.abs(scores.astype(np.float64) - scaled_scores.reshape(-1)))) > 2e-4:
                 raise AssertionError(f"scaled score mismatch at slot {slot}")
+            if scores.tobytes() != scalar_scores.reshape(-1).tobytes():
+                raise AssertionError(f"scalar ggml F32-product/double-sum score mismatch at slot {slot}")
+            if mixed.tobytes() != scalar_mix.reshape(-1).tobytes():
+                raise AssertionError(f"scalar ggml F32-product/double-sum weighted mix mismatch at slot {slot}")
             if float(np.max(np.abs(probabilities.reshape(TOKENS, STATES).sum(axis=1) - 1.0))) > 2e-6:
                 raise AssertionError(f"probability normalization mismatch at slot {slot}")
             controlled = np.empty(TOKENS * EMBEDDING, dtype=np.float32)
@@ -161,6 +184,7 @@ def run() -> None:
             "failure_atomicity": True,
             "no_avx": True,
             "full_runtime_claim": False,
+            "pinned_scalar_product_order": "F32 multiply then double accumulate",
             "gpu_claim": False,
         }
         if args.out:
