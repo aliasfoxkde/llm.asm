@@ -19,6 +19,7 @@ from verify_inkling_ffn_router_capture import (
 )
 from verify_inkling_ffn_router_probs_capture import parse as parse_probabilities
 from verify_inkling_ffn_router_topk_capture import parse as parse_topk
+from verify_inkling_ffn_router_weights_capture import parse as parse_gather
 
 TRACE_SHA256 = "1239dea637233dbe3cbad00d369e46a490d7cdece9affbdeed45a2407926430b"
 SLOTS = ("11", "29", "41")
@@ -28,6 +29,8 @@ PROBABILITY_TOLERANCE = 5e-7
 BIAS_TRACE_SHA256 = "20e37f78a44f84661eea53357e64faee2dd6304c6d6b36097ab3636d1a0913b8"
 BIAS_TOLERANCE = 5e-7
 TOPK_TRACE_SHA256 = "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0"
+GATHER_TRACE_SHA256 = "6df3f54e74680902e8c9fdafad330e9854f3d3510e1c648a42c798685405f991"
+GATHER_TOLERANCE = 5e-7
 TOP_K = 8
 
 
@@ -47,6 +50,7 @@ def validate_router_logits(
     bias_descriptor: dict | None = None,
     compute_bias: bool = False,
     compute_topk: bool = False,
+    compute_gather: bool = False,
 ) -> dict:
     if sha256(trace) != TRACE_SHA256:
         raise ValueError("P1.228 trace hash mismatch")
@@ -98,6 +102,8 @@ def validate_router_logits(
                 raise ValueError(f"catalog selection bias differs from capture at slot {slot}")
     if compute_topk and not compute_bias:
         raise ValueError("computed top-k requires computed biased scores")
+    if compute_gather and not compute_topk:
+        raise ValueError("computed router gather requires computed top-k IDs")
     topk_visits = {}
     if compute_topk:
         topk_trace = root / "docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz"
@@ -108,6 +114,20 @@ def validate_router_logits(
             topk_metadata.get("prompt_token_count") != str(TOKENS) or
             set(topk_visits) != set(SLOTS)):
             raise ValueError("P1.231 route trace identity differs")
+    gather_visits = {}
+    if compute_gather:
+        gather_trace = root / "docs/history/evidence/2026-12-06-p1-232-weights.tsv.gz"
+        if sha256(gather_trace) != GATHER_TRACE_SHA256:
+            raise ValueError("P1.232 router-weight trace hash mismatch")
+        gather_metadata, gather_visits = parse_gather(
+            gather_trace, "inkling-ffn-router-weights-capture-v1"
+        )
+        if (gather_metadata.get("source_revision") != SOURCE_REVISION or
+            gather_metadata.get("prompt_token_count") != str(TOKENS) or
+            gather_metadata.get("expert_count") != str(EXPERTS) or
+            gather_metadata.get("top_k") != str(TOP_K) or
+            set(gather_visits) != set(SLOTS)):
+            raise ValueError("P1.232 router-weight trace identity differs")
     weights = np.ascontiguousarray(weights, dtype=np.float32).reshape(EXPERTS, INPUTS)
 
     with tempfile.TemporaryDirectory(prefix="p1-299-router-matvec-") as temp:
@@ -122,7 +142,8 @@ def validate_router_logits(
                 str(root / "shared/inkling_f32_matvec.c"),
                 str(root / "shared/inkling_sigmoid.c"),
                 str(root / "shared/inkling_router_bias.c"),
-                str(root / "shared/inkling_topk.c"), "-lm", "-o",
+                str(root / "shared/inkling_topk.c"),
+                str(root / "shared/inkling_router_gather.c"), "-lm", "-o",
                 str(library_path),
             ],
             check=True,
@@ -148,10 +169,16 @@ def validate_router_logits(
         topk_function.argtypes = [pointer, ctypes.c_uint64, ctypes.c_uint64,
                                   ctypes.c_uint64, index_pointer]
         topk_function.restype = ctypes.c_int
+        gather_function = library.inkling_router_gather_f32
+        gather_function.argtypes = [pointer, index_pointer, ctypes.c_uint64,
+                                    ctypes.c_uint64, ctypes.c_uint64, pointer]
+        gather_function.restype = ctypes.c_int
         results = []
         probability_results = []
         biased_results = []
         route_ids = {}
+        gathered_weights = {}
+        gather_results = []
         for slot in SLOTS:
             activation = np.ascontiguousarray(activations[slot], dtype=np.float32).reshape(TOKENS, INPUTS)
             reference = visits[slot]["roles"]["router_logits"]["values"].reshape(TOKENS, EXPERTS)
@@ -261,6 +288,67 @@ def validate_router_logits(
                         route_ids[slot] = ids.tolist()
                         biased_results[-1]["selected_ids_match_reference"] = True
                         biased_results[-1]["minimum_topk_boundary_margin"] = boundary_margin
+                        if compute_gather:
+                            actual_gathered = np.empty((TOKENS, TOP_K), dtype=np.float32)
+                            status = gather_function(
+                                actual_probabilities.ctypes.data_as(pointer),
+                                ids.ctypes.data_as(index_pointer), TOKENS, EXPERTS,
+                                TOP_K, actual_gathered.ctypes.data_as(pointer),
+                            )
+                            if status:
+                                raise ValueError(
+                                    f"baseline C router gather rejected slot {slot}: {status}"
+                                )
+                            computed_gather_reference = np.take_along_axis(
+                                actual_probabilities, ids, axis=1
+                            )
+                            if actual_gathered.tobytes() != computed_gather_reference.tobytes():
+                                raise AssertionError(
+                                    f"C router gather differs from computed indexed values at slot {slot}"
+                                )
+                            reference_visit = gather_visits[slot]["roles"]
+                            reference_probabilities = reference_visit[
+                                "router_probabilities"
+                            ]["values"].reshape(TOKENS, EXPERTS)
+                            reference_ids = reference_visit["selected_experts"][
+                                "values"
+                            ].reshape(TOKENS, TOP_K)
+                            reference_weights = reference_visit["gathered_weights"][
+                                "values"
+                            ].reshape(TOKENS, TOP_K)
+                            if reference_ids.tobytes() != ids.tobytes():
+                                raise AssertionError(
+                                    f"computed IDs differ from P1.232 gather IDs at slot {slot}"
+                                )
+                            independent_gather = np.take_along_axis(
+                                reference_probabilities, reference_ids, axis=1
+                            )
+                            if independent_gather.tobytes() != reference_weights.tobytes():
+                                raise AssertionError(
+                                    f"P1.232 gather capture is inconsistent at slot {slot}"
+                                )
+                            gather_errors = np.abs(
+                                actual_gathered.astype(np.float64) -
+                                reference_weights.astype(np.float64)
+                            )
+                            gather_max = float(gather_errors.max())
+                            gather_rms = float(np.sqrt(np.mean(gather_errors**2)))
+                            if gather_max > GATHER_TOLERANCE:
+                                raise AssertionError(
+                                    f"computed gathered router weights differ at slot {slot}: "
+                                    f"{gather_max} > {GATHER_TOLERANCE}"
+                                )
+                            gathered_weights[slot] = actual_gathered.tolist()
+                            gather_results.append({
+                                "state_slot": int(slot),
+                                "gathered_values": int(actual_gathered.size),
+                                "max_abs_error": gather_max,
+                                "rms_error": gather_rms,
+                                "tolerance": GATHER_TOLERANCE,
+                                "within_tolerance": True,
+                                "bitwise_equal_to_computed_indexed_values": True,
+                                "reference_gather_contract_verified": True,
+                            })
 
     return {
         "model_sha256": MODEL_SHA256,
@@ -273,7 +361,10 @@ def validate_router_logits(
         "computed_probabilities": probability_results,
         "computed_biased_scores": biased_results,
         "computed_route_ids_by_slot": route_ids,
+        "computed_gathered_weights_by_slot": gathered_weights,
+        "computed_router_gather": gather_results,
         "computed_topk_path": compute_topk,
+        "computed_router_gather_path": compute_gather,
         "probabilities_computed": compute_probabilities,
         "selection_bias_computed": compute_bias,
         "catalog_bias": bias_descriptor if compute_bias else None,

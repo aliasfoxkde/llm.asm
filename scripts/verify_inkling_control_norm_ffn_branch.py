@@ -120,6 +120,7 @@ def validate(
     compute_router_probabilities: bool = False,
     compute_router_bias: bool = False,
     compute_router_topk: bool = False,
+    compute_router_gather: bool = False,
     router_logits_only: bool = False,
 ) -> dict:
     for path, expected in (
@@ -432,6 +433,8 @@ def validate(
         raise ValueError("computed router bias requires computed router probabilities")
     if compute_router_topk and not compute_router_bias:
         raise ValueError("computed router top-k requires computed biased scores")
+    if compute_router_gather and not compute_router_topk:
+        raise ValueError("computed router gather requires computed router top-k")
     router_result = None
     if compute_router_logits:
         root = Path(__file__).resolve().parents[1]
@@ -445,6 +448,7 @@ def validate(
             bias_descriptor=catalog_tensors.get("blk.11.exp_probs_b.bias", (None, None))[1],
             compute_bias=compute_router_bias,
             compute_topk=compute_router_topk,
+            compute_gather=compute_router_gather,
         )
     computed_route_ids = None
     if compute_router_topk:
@@ -469,7 +473,9 @@ def validate(
         compute_topk=compute_topk,
         route_ids_overrides=computed_route_ids,
     ))
-    if compute_router_topk:
+    if compute_router_gather:
+        task_id = "P1.303"
+    elif compute_router_topk:
         task_id = "P1.302"
     elif compute_router_probabilities:
         task_id = "P1.301" if compute_router_bias else "P1.300"
@@ -515,6 +521,7 @@ def validate(
         "computed_router_probabilities_path": compute_router_probabilities,
         "computed_router_bias_path": compute_router_bias,
         "computed_router_topk_path": compute_router_topk,
+        "computed_router_gather_path": compute_router_gather,
         "computed_router_result": router_result,
     }
 
@@ -542,6 +549,7 @@ def main() -> None:
     parser.add_argument("--compute-router-probabilities", action="store_true")
     parser.add_argument("--compute-router-bias", action="store_true")
     parser.add_argument("--compute-router-topk", action="store_true")
+    parser.add_argument("--compute-router-gather", action="store_true")
     parser.add_argument("--router-logits-only", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -558,6 +566,7 @@ def main() -> None:
         args.compute_router_probabilities,
         args.compute_router_bias,
         args.compute_router_topk,
+        args.compute_router_gather,
         args.router_logits_only,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
