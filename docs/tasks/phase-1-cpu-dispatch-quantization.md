@@ -840,6 +840,10 @@
   **Prerequisites:** P1.219 normalization callback mapping, P1.220 graph capture, and P1.223 later-pass control values. **Acceptance:** pinned model/source; all three normalization callback names and shape/type contracts; later control ADD source ops and matching cross-capture node labels; clearly bounded label (not pointer) identity. **Met.**
   **Evidence:** [P1.224 report](../history/2026-12-05-p1-224-control-norm-bridge.md), [validation JSON](../history/evidence/2026-12-05-p1-224-validation.json), verification command record, verifier, and AI work record.
   **Boundary:** graph mapping only; RMS arithmetic, learned norm-weight application, FFN/MoE, full inference, quality, performance, GPU, and hybrid remain unvalidated. **Next atomic work:** P1.225 — capture post-control RMS input/output and independently validate RMS arithmetic at slots 11/29/41.
+- [x] **P1.225 — Validate post-control FFN RMS normalization.** Captured F32 RMS input/output at slots 11/29/41 with epsilon `1e-6`; independent F64 maximum errors are `1.637e-6`, `1.569e-6`, and `2.386e-6`. P1.223 control outputs match later RMS inputs bitwise.
+  **Prerequisites:** P1.224 normalization-input mapping and P1.223 loop-control capture. **Acceptance:** pinned source/model; all three callback slots and F32 shapes; captured epsilon; independent RMS comparison within `5e-4`; later input bridges bitwise. **Met.**
+  **Evidence:** [P1.225 report](../history/2026-12-05-p1-225-ffn-rms-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-225-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-225-norm.tsv.gz), build record, capture source, verifier, and AI work record.
+  **Boundary:** RMS operation only; learned norm-weight multiplication and all FFN/MoE execution remain unvalidated. **Next atomic work:** P1.226 — capture and validate the learned FFN norm-weight multiplication at slots 11/29/41.
 
 ## References
 

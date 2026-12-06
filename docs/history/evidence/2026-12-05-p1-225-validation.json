@@ -1,0 +1,38 @@
+{
+  "task": "P1.225",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "F64 RMS over embedding dimension with epsilon 1e-6; P1.223 control output bridged bitwise to later norm inputs",
+  "slots": [
+    {
+      "state_slot": 11,
+      "elements": 18432,
+      "max_abs_error_vs_f64_rms": 1.6369124971049587e-06,
+      "tolerance": 0.0005
+    },
+    {
+      "state_slot": 29,
+      "elements": 18432,
+      "max_abs_error_vs_f64_rms": 1.56872398804353e-06,
+      "tolerance": 0.0005
+    },
+    {
+      "state_slot": 41,
+      "elements": 18432,
+      "max_abs_error_vs_f64_rms": 2.3853943318385973e-06,
+      "tolerance": 0.0005
+    }
+  ],
+  "later_control_input_bridges": [
+    {
+      "state_slot": 29,
+      "control_output_bitwise_equal_to_norm_input": true
+    },
+    {
+      "state_slot": 41,
+      "control_output_bitwise_equal_to_norm_input": true
+    }
+  ],
+  "learned_norm_weight_application_validated": false,
+  "full_runtime_claim": false
+}
