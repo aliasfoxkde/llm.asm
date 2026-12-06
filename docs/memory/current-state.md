@@ -1,6 +1,6 @@
-## 2026-12-06 P1.248 update
+## 2026-12-06 P1.249 update
 
-- P1.248 adds and validates a rank-3 indexed IQ3_XXS projection API. All 64 routes/147,456 outputs for slot 11 match the upstream CPU callback, max error `4.77e-7`; tests pin token-major output layout and invalid-ID rejection. Next: P1.249 run all routes at slots 29 and 41. T5500 remains unreachable at direct IP `192.168.0.203`; Qwen4 GPU1 results are pre-reboot. See [P1.248 report](../history/2026-12-06-p1-248-iq3-xxs-indexed-projection.md).
+- P1.249 validates 192 routes and 442,368 IQ3_XXS outputs across layer-11 state slots 11/29/41. Maximum error `7.15e-7`, aggregate RMS `5.66e-8`. Next: P1.250 audit remaining MoE/kernel/runtime seams and determine the next safe acceptance gate. T5500 is still unreachable at `192.168.0.203`; Qwen4 GPU1 baseline remains pre-reboot. See [P1.249 report](../history/2026-12-06-p1-249-iq3-xxs-all-visits-validation.md).
 
 ## 2026-12-06 P1.242 update
 
