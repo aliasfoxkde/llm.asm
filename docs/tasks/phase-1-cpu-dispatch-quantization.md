@@ -860,6 +860,10 @@
   **Prerequisites:** P1.228 router logits. **Acceptance:** pinned model/source; probability op/type/shape; logits bitwise bridge; stable F64 sigmoid within tolerance and probability range. **Met.**
   **Evidence:** [P1.229 report](../history/2026-12-05-p1-229-router-sigmoid-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-229-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-229-probs.tsv.gz), build record, capture source, verifier, and AI work record.
   **Boundary:** sigmoid only; expert selection bias and top-k/expert execution remain unvalidated. **Next atomic work:** P1.230 — capture and validate router selection-bias addition at slots 11/29/41.
+- [x] **P1.230 — Validate expert-selection bias addition.** The F32 `[128]` tensor `blk.11.exp_probs_b.bias` is broadcast-added to the P1.229 sigmoid probabilities. All 1,024 outputs per slot at 11/29/41 match explicit F32 addition bitwise.
+  **Prerequisites:** P1.229 sigmoid capture and pinned source path. **Acceptance:** exact model/source, bias name/type/shape, probability and output contracts, bitwise F32 broadcast-add match at all selected slots. **Met.**
+  **Evidence:** [P1.230 report](../history/2026-12-05-p1-230-router-bias-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-230-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-230-bias.tsv.gz), build record, capture source, verifier, and AI work record.
+  **Boundary:** selection bias only; top-k selection and expert execution remain unvalidated. **Next atomic work:** P1.231 — map and capture top-k expert selection from biased scores at slots 11/29/41.
 
 ## References
 

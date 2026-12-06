@@ -36,6 +36,10 @@
 
 - P1.229 validates sigmoid probabilities from the P1.228 logits at all three slots; worst F64 error is `5.134e-8`. Selection bias and top-k remain open. Next: P1.230 bias addition. See the [P1.229 report](../history/2026-12-05-p1-229-router-sigmoid-validation.md).
 
+## 2026-12-05 P1.230 update
+
+- P1.230 validates `blk.11.exp_probs_b.bias` broadcast addition to router sigmoid probabilities bitwise at all three core slots. Next: P1.231 top-k selection mapping. See the [P1.230 report](../history/2026-12-05-p1-230-router-bias-validation.md).
+
 ## 2026-12-05 P1.190 update
 
 - P1.190 adds a baseline-safe C owner for F32 recurrent R state with checked allocation dimensions, zero initialization, row/slot/full reset, bounds checks and destruction. The pinned 48×19968 allocation is 3,833,856 bytes; the Make target and no-AVX audit pass. It remains disconnected from KV storage and model inference. See the [P1.190 report](../history/2026-12-05-p1-190-recurrent-state-buffer.md).
