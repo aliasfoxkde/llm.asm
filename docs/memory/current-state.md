@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-06 Inkling FFN recurrent history/write address map
+
+- P1.236 derives the FFN convolution's recurrent history and state write ranges from the pinned source and metadata: 27,648 bytes at offset 52,224 in each 79,872-byte row, with slots 11/29/41 checked against P1.203. This is a static address mapping backed by prior state-owner tests; the upstream graph's `CPY` node is not directly captured. Next: P1.237 ordered expert aggregation into convolution input. See [report](../history/2026-12-06-p1-236-ffn-conv-state-address.md).
+
 ## 2026-12-06 Inkling FFN post-convolution bridge
 
 - P1.235 captures the same-run FFN graph at slots 11/29/41 and verifies pointer ancestry from weighted MoE output to `ffn_out`. Each callback emits 18,432 finite F32 values; P1.233 and P1.234 arithmetic bridges pass again. Convolution arithmetic and recurrent-history writes remain open. Next: P1.236 map the convolution history read and state write slice. See [report](../history/2026-12-06-p1-235-ffn-post-convolution-bridge.md).
