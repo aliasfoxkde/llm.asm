@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.227 FFN router input audit, 2026-12-05](2026-12-05-p1-227-ffn-router-input-audit.md)
+- [AI-assisted P1.227 work record, 2026-12-05](2026-12-05-ai-work-p1-227.md)
 - [P1.226 learned FFN norm-weight validation, 2026-12-05](2026-12-05-p1-226-ffn-norm-weight-validation.md)
 - [AI-assisted P1.226 work record, 2026-12-05](2026-12-05-ai-work-p1-226.md)
 - [P1.225 post-control FFN RMS validation, 2026-12-05](2026-12-05-p1-225-ffn-rms-validation.md)

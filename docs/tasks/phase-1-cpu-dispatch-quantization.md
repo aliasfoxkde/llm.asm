@@ -848,6 +848,10 @@
   **Prerequisites:** P1.225 RMS input/output captures. **Acceptance:** pinned model/source; exact learned weight tensor name/type/shape; direct output MUL shape/type; all outputs match explicit F32 multiplication. **Met.**
   **Evidence:** [P1.226 report](../history/2026-12-05-p1-226-ffn-norm-weight-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-226-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz), build record, capture source, verifier, and AI work record.
   **Boundary:** weighted normalization only; MoE router/expert execution remains unvalidated. **Next atomic work:** P1.227 — audit the normalized FFN activation path into the MoE router at slots 11/29/41.
+- [x] **P1.227 — Audit the normalized FFN activation path into the MoE router.** At slots 11/29/41, the learned norm-weight MUL output is the same-run activation pointer to `MUL_MAT` with `blk.11.ffn_gate_inp.weight`; the router output shape is `[128,8,1,1]`.
+  **Prerequisites:** P1.226 learned norm-weight multiplication. **Acceptance:** pinned source/model; same-run pointer identity from weighted norm output into router matmul; exact weight tensor name and F32 activation/logit shapes; P1.226 node label bridge. **Met.**
+  **Evidence:** [P1.227 report](../history/2026-12-05-p1-227-ffn-router-input-audit.md), [validation JSON](../history/evidence/2026-12-05-p1-227-validation.json), raw callback trace, build record, capture source, verifier, and AI work record.
+  **Boundary:** router input ancestry only; logits arithmetic, expert selection and expert execution remain unvalidated. **Next atomic work:** P1.228 — capture and independently validate all router logits at slots 11/29/41.
 
 ## References
 
