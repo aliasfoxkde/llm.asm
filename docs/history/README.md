@@ -68,6 +68,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.269 C control/normalization to FFN composition, 2026-12-06](2026-12-06-p1-269-control-norm-ffn-composition.md)
 - [P1.270 GGUF payload/state ownership audit, 2026-12-06](2026-12-06-p1-270-payload-state-ownership-audit.md)
 - [P1.271 catalog-bound layer-11 expert tensors, 2026-12-06](2026-12-06-p1-271-catalog-bound-expert-weights.md)
+- [P1.272 remaining capture-fed input audit, 2026-12-06](2026-12-06-p1-272-capture-input-audit.md)
+- [AI-assisted P1.272 work record, 2026-12-06](2026-12-06-ai-work-p1-272.md)
 - [AI-assisted P1.271 work record, 2026-12-06](2026-12-06-ai-work-p1-271.md)
 - [AI-assisted P1.270 work record, 2026-12-06](2026-12-06-ai-work-p1-270.md)
 - [AI-assisted P1.269 work record, 2026-12-06](2026-12-06-ai-work-p1-269.md)

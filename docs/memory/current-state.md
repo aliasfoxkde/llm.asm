@@ -1,6 +1,10 @@
+## 2026-12-06 P1.272 update
+
+- P1.272 maps remaining capture inputs and identifies `blk.11.ffn_norm.weight` (F32, 2,304 values, 9,216 bytes) as the smallest next catalog binding. Controller/message projections, router, conv/state references, and attention remain capture-driven. Next P1.273 binds only this norm vector.
+
 ## 2026-12-06 P1.271 update
 
-- P1.271 now reads layer-11 IQ3_XXS gate/up and IQ4_NL down payloads through the validated 704-entry catalog and bounded verified reader, retaining buffers through C calls. The full P1.269 branch passes again. Other weights and graph inputs remain capture-driven. Next P1.272 audits incremental replacements.
+- P1.271 now reads layer-11 IQ3_XXS gate/up and IQ4_NL down payloads through the validated 704-entry catalog and bounded verified reader, retaining buffers through C calls. The full P1.269 branch passes again. Other weights and graph inputs remain capture-driven. P1.272 audits these inputs; next P1.273 binds the single F32 FFN norm vector.
 
 ## 2026-12-06 P1.270 update
 

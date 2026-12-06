@@ -1,0 +1,9 @@
+P1.272 capture-input and tensor-catalog audit
+
+PASS: model manifest/inventory/sidecar/role-map join for 704 tensors.
+PASS: enumerated layer-11 tensor names, raw types, GGUF dimensions and byte sizes from the validated catalog.
+PASS: identified the P1.269 capture-fed parameters/arrays and the smallest single-vector binding candidate.
+PASS: make docs-check.
+PASS: git diff --check.
+
+No implementation or model/GPU workload was run. The next task is restricted to F32 `blk.11.ffn_norm.weight` (9,216 bytes).
