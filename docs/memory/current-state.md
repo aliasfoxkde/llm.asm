@@ -1,6 +1,10 @@
+## 2026-12-06 P1.273 update
+
+- P1.273 loads `blk.11.ffn_norm.weight` through the validated catalog and feeds the actual F32 vector to C weighting; raw data matches P1.226 capture bitwise. Full 192-route branch passes. Next P1.274 computes later-pass state mix in C from captured stack/query.
+
 ## 2026-12-06 P1.272 update
 
-- P1.272 maps remaining capture inputs and identifies `blk.11.ffn_norm.weight` (F32, 2,304 values, 9,216 bytes) as the smallest next catalog binding. Controller/message projections, router, conv/state references, and attention remain capture-driven. Next P1.273 binds only this norm vector.
+- P1.272 maps remaining capture inputs and identifies `blk.11.ffn_norm.weight` (F32, 2,304 values, 9,216 bytes) as the smallest next catalog binding. Controller/message projections, router, conv/state references, and attention remain capture-driven. P1.273 binds this norm vector to the C path; next P1.274 implements the captured state-mix operator in C.
 
 ## 2026-12-06 P1.271 update
 

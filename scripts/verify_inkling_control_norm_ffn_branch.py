@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from audit_inkling_control_norm_join import audit as audit_control_norm
+from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 from verify_inkling_ffn_branch_harness import sha256
 from verify_inkling_ffn_branch_harness import validate as validate_ffn_branch
 from verify_inkling_ffn_multivisit_mix import MODEL_SHA256, REVISION
@@ -23,6 +25,34 @@ RMS_TRACE_SHA256 = "e5912b72b7e2a6abb15297d695c4d56b40f5ef5a053dd2b8deb18a815891
 WEIGHT_TRACE_SHA256 = "61ffd8c58dc276b0d037617042470892751977cb21759d9cde83b2901b06f359"
 ELEMENTS = 2304 * 8
 EPSILON = 1e-6
+
+
+def load_catalog_norm_weight(model: Path) -> tuple[np.ndarray, dict]:
+    root = Path(__file__).resolve().parents[1]
+    evidence = root / "docs/history/evidence"
+    catalog = InklingTensorCatalog.from_evidence(
+        json.loads((evidence / "2026-12-04-inkling-model-manifest.json").read_text()),
+        json.loads((evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()),
+        json.loads((evidence / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text()),
+        json.loads((evidence / "2026-12-05-p1-122-inkling-tensor-role-map.json").read_text()),
+    )
+    view = catalog.get("blk.11.ffn_norm.weight")
+    if view.ggml_type_id != 0 or view.rank != 1 or view.shape != (2304,) or view.byte_size != 2304 * 4:
+        raise ValueError("FFN norm weight catalog descriptor mismatch")
+    with VerifiedTensorPayloads(catalog, str(model)) as reader:
+        payload = reader.read_range(view.name, 0, view.byte_size)
+    if len(payload) != view.byte_size:
+        raise ValueError("FFN norm weight payload length differs")
+    weight = np.frombuffer(payload, dtype="<f4").copy()
+    return weight, {
+        "name": view.name,
+        "ggml_type_id": view.ggml_type_id,
+        "rank": view.rank,
+        "gguf_shape": list(view.shape),
+        "offset": view.offset,
+        "byte_size": view.byte_size,
+        "payload_sha256": hashlib.sha256(payload).hexdigest(),
+    }
 
 
 def ptr(values: np.ndarray):
@@ -87,6 +117,7 @@ def validate(
     if set(mix_visits) != {"29", "41"} or set(rms_visits) != {"11", "29", "41"} or set(weight_visits) != {"11", "29", "41"}:
         raise ValueError("controller/RMS visit set mismatch")
     join = audit_control_norm(model, control_trace, rms_trace)
+    catalog_weight, weight_descriptor = load_catalog_norm_weight(model)
 
     overrides: dict[str, np.ndarray] = {}
     stage_results = []
@@ -110,7 +141,10 @@ def validate(
             if normalized.tobytes() != expected_norm.tobytes():
                 raise AssertionError(f"C RMS differs from upstream output at slot {slot}")
 
-            weight = weight_visits[slot]["roles"]["norm_weight"]["values"].copy()
+            captured_weight = weight_visits[slot]["roles"]["norm_weight"]["values"]
+            if catalog_weight.tobytes() != captured_weight.tobytes():
+                raise AssertionError(f"catalog norm weight differs from P1.226 capture at slot {slot}")
+            weight = catalog_weight
             weighted = np.empty(ELEMENTS, dtype=np.float32)
             if lib.inkling_norm_weight_apply(ptr(normalized), ptr(weight), ELEMENTS, 2304, ptr(weighted)):
                 raise ValueError(f"C norm weight rejected slot {slot}")
@@ -146,6 +180,7 @@ def validate(
         "task": "P1.269",
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
+        "catalog_bound_norm_weight": weight_descriptor,
         "control_to_rms_join": join,
         "cpu_ffn_branch": branch,
         "computed_normalized_arrays_used_by_projection": True,
