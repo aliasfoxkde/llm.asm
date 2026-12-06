@@ -132,7 +132,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix audit-inkling-control-connector test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -246,6 +246,9 @@ test-inkling-norm:
 
 test-inkling-state-mix:
 	python3 scripts/test_inkling_state_mix_c.py --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --out docs/history/evidence/2026-12-06-p1-278-state-mix-validation.json
+
+audit-inkling-control-connector:
+	python3 scripts/audit_inkling_control_connector.py --catalog-map docs/history/evidence/2026-12-06-p1-272-tensor-map.json --control-trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --out docs/history/evidence/2026-12-06-p1-280-audit.json
 
 test-inkling-conv-trace:
 	python3 scripts/test_verify_inkling_conv_trace.py -v

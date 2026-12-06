@@ -1,3 +1,7 @@
+## 2026-12-06 P1.280 update
+
+- Loop-control matrices are F32: ctrl_down `(4608,64)`/1.125 MiB, ctrl_gain and ctrl_forget each `(64,2304)`/576 KiB. Existing trace omits normalized concat(cur,message) and the 64-value down projection; no checked C F32 matvec exists. Next P1.281 captures those two intermediates. T5500 IP `192.168.0.203` remains unreachable.
+
 ## 2026-12-06 P1.279 update
 
 - Bound `blk.11.ffn_res_query.weight` through the validated catalog/reader (F32, 2,304 values, payload SHA `f32dc0dd…f406d`), bytewise equal to captures at slots 29/41. Native AVX2/FMA state mix and full C FFN branch pass. Remaining captures: normalized state stack, controller gates/message, routing, recurrent references. Next P1.280 audits the smallest source-backed replacement. T5500 IP `192.168.0.203` remains unreachable; no current GPU baseline.
