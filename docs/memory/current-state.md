@@ -26,3 +26,8 @@
 
 - P1.297's opt-in computed top-k path now feeds CPU-selected IDs into the indexed expert projection and weighted aggregation. All 192 IDs match the pinned route captures, and the composed controller/FFN/projection/aggregation/convolution/replay gates pass.
 - The original default capture-fed route mode remains intact and passed its regression run. Scores are still capture-fed; P1.298 should audit deriving them from current activations and model tensors.
+
+## 2026-12-06 P1.298 update
+
+- P1.298 confirmed layer-11 router logits come from `build_lora_mm(gate_inp, cur)`. The F32 `[2304,128]` catalog matrix payload matches all three upstream captures bitwise, and the activation is the same-run FFN norm-weight output.
+- P1.299 should compute logits from the current branch activation and catalog payload, record numeric error against reference logits, and keep probabilities/selection bias out of scope until logits are accepted.
