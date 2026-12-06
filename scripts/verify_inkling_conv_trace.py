@@ -111,7 +111,9 @@ def f32(value: float) -> float:
 
 def verify(trace_path: Path, model: Path, library_path: Path,
            current_override: list[float] | None = None,
-           comparison_tolerance: float = 1e-5) -> dict:
+           comparison_tolerance: float = 1e-5,
+           output_reference: list[float] | None = None,
+           output_reference_tolerance: float = 0.005) -> dict:
     record = parse_trace(trace_path)
     catalog, view, visit, layout, state_slice = validate_binding(record)
     channels = int(record["channels"])
@@ -199,6 +201,18 @@ def verify(trace_path: Path, model: Path, library_path: Path,
         if code != 0:
             raise ValueError(f"scalar convolution rejected captured tensors ({code})")
         actual = list(output_buf)
+        output_reference_max_error = None
+        if output_reference is not None:
+            if len(output_reference) != len(actual):
+                raise ValueError("output reference length differs from convolution output")
+            output_reference_max_error = max(
+                (abs(a - b) for a, b in zip(actual, output_reference)), default=0.0
+            )
+            if output_reference_max_error > output_reference_tolerance:
+                raise ValueError(
+                    f"convolution output differs from captured ffn_out "
+                    f"{output_reference_max_error:.8g} > {output_reference_tolerance}"
+                )
         scale = f32(1.0 / math.sqrt((history_len + 1) + 1))
         if current_override is None:
             expected = [f32(f32(cur + conv) * scale) for cur, conv in zip(current, upstream_conv)]
@@ -295,6 +309,9 @@ def verify(trace_path: Path, model: Path, library_path: Path,
                if current_override is None else
                {"scalar_vs_independent_reference_max_abs_error": maximum_error}),
             "comparison_reference": comparison_reference,
+            **({"captured_ffn_out_max_abs_error": output_reference_max_error,
+                "captured_ffn_out_tolerance": output_reference_tolerance}
+               if output_reference is not None else {}),
             "tolerance": tolerance, "updated_history_matches_source_tail": True,
             "state_outside_selected_slice_unchanged": True,
             "bulk_and_two_chunk_outputs_exact": True,

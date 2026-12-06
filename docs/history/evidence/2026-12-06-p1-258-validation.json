@@ -35,6 +35,7 @@
             "convolution": {
               "state_slot": 11,
               "oracle_max_absolute_error": 2.840421622352096e-06,
+              "captured_ffn_out_max_absolute_error": 0.0005274415016174316,
               "tolerance": 0.0001,
               "updated_history_matches_composed_input_tail": true,
               "state_slice_and_other_slots_validated": true,
@@ -63,6 +64,7 @@
             "convolution": {
               "state_slot": 29,
               "oracle_max_absolute_error": 2.625624716756647e-06,
+              "captured_ffn_out_max_absolute_error": 3.814697265625e-06,
               "tolerance": 0.0001,
               "updated_history_matches_composed_input_tail": true,
               "state_slice_and_other_slots_validated": true,
@@ -91,6 +93,7 @@
             "convolution": {
               "state_slot": 41,
               "oracle_max_absolute_error": 2.1012299278311275e-06,
+              "captured_ffn_out_max_absolute_error": 7.82012939453125e-05,
               "tolerance": 0.0001,
               "updated_history_matches_composed_input_tail": true,
               "state_slice_and_other_slots_validated": true,
@@ -120,6 +123,7 @@
         "convolution": {
           "state_slot": 11,
           "oracle_max_absolute_error": 2.840421622352096e-06,
+          "captured_ffn_out_max_absolute_error": 0.0005274415016174316,
           "tolerance": 0.0001,
           "updated_history_matches_composed_input_tail": true,
           "state_slice_and_other_slots_validated": true,
@@ -137,6 +141,7 @@
         "convolution": {
           "state_slot": 29,
           "oracle_max_absolute_error": 2.625624716756647e-06,
+          "captured_ffn_out_max_absolute_error": 3.814697265625e-06,
           "tolerance": 0.0001,
           "updated_history_matches_composed_input_tail": true,
           "state_slice_and_other_slots_validated": true,
@@ -154,6 +159,7 @@
         "convolution": {
           "state_slot": 41,
           "oracle_max_absolute_error": 2.1012299278311275e-06,
+          "captured_ffn_out_max_absolute_error": 7.82012939453125e-05,
           "tolerance": 0.0001,
           "updated_history_matches_composed_input_tail": true,
           "state_slice_and_other_slots_validated": true,
@@ -200,6 +206,8 @@
       "source_kernel_bytes_match": true,
       "scalar_vs_independent_reference_max_abs_error": 2.840421622352096e-06,
       "comparison_reference": "independent scalar causal-convolution reference",
+      "captured_ffn_out_max_abs_error": 0.0005274415016174316,
+      "captured_ffn_out_tolerance": 0.005,
       "tolerance": 0.0001,
       "updated_history_matches_source_tail": true,
       "state_outside_selected_slice_unchanged": true,
@@ -242,6 +250,8 @@
       "source_kernel_bytes_match": true,
       "scalar_vs_independent_reference_max_abs_error": 2.625624716756647e-06,
       "comparison_reference": "independent scalar causal-convolution reference",
+      "captured_ffn_out_max_abs_error": 3.814697265625e-06,
+      "captured_ffn_out_tolerance": 0.005,
       "tolerance": 0.0001,
       "updated_history_matches_source_tail": true,
       "state_outside_selected_slice_unchanged": true,
@@ -284,6 +294,8 @@
       "source_kernel_bytes_match": true,
       "scalar_vs_independent_reference_max_abs_error": 2.1012299278311275e-06,
       "comparison_reference": "independent scalar causal-convolution reference",
+      "captured_ffn_out_max_abs_error": 7.82012939453125e-05,
+      "captured_ffn_out_tolerance": 0.005,
       "tolerance": 0.0001,
       "updated_history_matches_source_tail": true,
       "state_outside_selected_slice_unchanged": true,

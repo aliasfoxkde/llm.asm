@@ -12,6 +12,7 @@ from verify_inkling_c_down_weighted_aggregate import validate as validate_down_a
 from verify_inkling_conv_trace import verify as verify_convolution
 
 CONV_TOLERANCE = 1e-4
+CAPTURED_FFN_OUT_TOLERANCE = 0.005
 
 
 def validate(
@@ -26,7 +27,9 @@ def validate(
 ) -> dict:
     results: dict[str, dict] = {}
 
-    def run_convolution(slot: str, current: np.ndarray) -> dict:
+    def run_convolution(
+        slot: str, current: np.ndarray, captured_ffn_out: np.ndarray
+    ) -> dict:
         trace = conv_traces[(11, 29, 41).index(int(slot))]
         result = verify_convolution(
             trace,
@@ -34,12 +37,19 @@ def validate(
             conv_library,
             current_override=np.asarray(current, dtype=np.float32).reshape(-1).tolist(),
             comparison_tolerance=CONV_TOLERANCE,
+            output_reference=np.asarray(captured_ffn_out, dtype=np.float32)
+            .reshape(-1)
+            .tolist(),
+            output_reference_tolerance=CAPTURED_FFN_OUT_TOLERANCE,
         )
         results[slot] = result
         return {
             "state_slot": int(slot),
             "oracle_max_absolute_error": result[
                 "scalar_vs_independent_reference_max_abs_error"
+            ],
+            "captured_ffn_out_max_absolute_error": result[
+                "captured_ffn_out_max_abs_error"
             ],
             "tolerance": CONV_TOLERANCE,
             "updated_history_matches_composed_input_tail": result[

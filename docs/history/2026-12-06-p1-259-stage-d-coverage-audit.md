@@ -30,11 +30,11 @@ hardware and power-limit recheck satisfies the repository gate.
 
 ## Next atomic work
 
-P1.260 — design and validate a bounded host-side integration harness that
-joins existing attention/state and FFN operator slices for one physical layer
-visit while consuming only explicit validated tensor views. Keep the GGUF
-loader, full loop, generation, GPU and performance claims gated until that
-single-visit harness has deterministic end-to-end parity.
+P1.260 subsequently bridges the composed C FFN path to the captured `ffn_out`.
+Next: P1.261 — define a bounded host-side integration harness that joins
+validated attention/state and FFN operator slices for one physical layer visit
+without enabling metadata-only tensor loading. Keep full loop, generation, GPU
+and performance claims gated.
 
 ## Evidence
 

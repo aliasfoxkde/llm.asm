@@ -1,3 +1,7 @@
+## 2026-12-06 P1.260 update
+
+- P1.260 compares composed C FFN outputs to the pinned `ffn_out` callback at slots 11/29/41: 55,296 values pass `0.005`, max error `5.2744e-4`. Independent convolution parity and state invariants remain green. Next P1.261 defines the attention/state plus FFN host integration harness; no full runtime, generation, performance or GPU result.
+
 ## 2026-12-06 P1.258 update
 
 - P1.258 feeds the actual C down/weighted aggregate into the role/visit-bound recurrent convolution at layer-11 slots 11/29/41. All 55,296 outputs match the independent scalar reference within `2.8404e-6` (`1e-4` tolerance); recurrent history, slice/slot isolation, chunk parity and reset replay pass. P1.259 confirms remaining Stage D gaps are graph/scheduler integration across separate attention/state and FFN slices plus the GGUF loader seam. Next P1.260 scopes a deterministic one-visit host harness. See [report](../history/2026-12-06-p1-258-down-aggregate-convolution.md). Full inference/performance/GPU remain unvalidated; T5500 SSH to `192.168.0.203` is unavailable.

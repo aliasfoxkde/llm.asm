@@ -97,7 +97,7 @@ def validate(
     aggregate_trace: Path,
     topk_trace: Path,
     conv_traces: list[Path],
-    convolution_consumer: Callable[[str, np.ndarray], dict] | None = None,
+    convolution_consumer: Callable[[str, np.ndarray, np.ndarray], dict] | None = None,
 ) -> dict:
     if sha256(aggregate_trace) != P237_SHA256 or sha256(topk_trace) != P231_SHA256:
         raise ValueError("P1.237/P1.231 trace hash mismatch")
@@ -179,7 +179,12 @@ def validate(
                 "selection_order": "top-k position 0 through 7",
             }
             if convolution_consumer is not None:
-                result["convolution"] = convolution_consumer(slot, actual)
+                captured_output = np.ascontiguousarray(
+                    roles["ffn_post_conv_output"]["values"], dtype=np.float32
+                ).reshape(8, EMBEDDING)
+                result["convolution"] = convolution_consumer(
+                    slot, actual, captured_output
+                )
             results[slot] = result
             return result
 
