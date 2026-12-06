@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.308 computed current FFN residual, 2026-12-06](2026-12-06-p1-308-current-ffn-residual-operator.md)
+- [AI-assisted P1.308 work record, 2026-12-06](2026-12-06-ai-work-p1-308.md)
 - [P1.307 raw FFN state source audit, 2026-12-06](2026-12-06-p1-307-raw-ffn-state-source-audit.md)
 - [AI-assisted P1.307 work record, 2026-12-06](2026-12-06-ai-work-p1-307.md)
 - [P1.306 computed router weights through CPU aggregation, 2026-12-06](2026-12-06-p1-306-computed-router-aggregate.md)

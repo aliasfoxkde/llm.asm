@@ -72,4 +72,9 @@
 ## 2026-12-06 P1.307 update
 
 - P1.306 computes the expert projection/aggregation/convolution chain from a validated branch activation; it does not compute the raw upstream residual-state producers. P1.307 pinned those producers: `blocks` saves residual streams at attention-residual block boundaries, intermediate layers add input residual and attention output, and the FFN mixer normalizes/query-mixes the stack. See the source audit and P1.293 evidence.
-- T5500 at `192.168.0.203` became unreachable again (`No route to host`, ping timeout). GPU1 was already empty at the last reachable inventory, so no process was killed and no new GPU work ran. Next atomic task P1.308 should select the earliest practical attention/residual producer to replace.
+- T5500 at `192.168.0.203` became unreachable again (`No route to host`, ping timeout). GPU1 was empty at the last inventory before that reboot. P1.308 later computed the nearest current residual sum; see the following update.
+
+## 2026-12-06 P1.308 update
+
+- P1.308 adds a checked scalar C F32 residual add. At slots 29/41, P1.218's `l_out-28/40 + attn_out-29/41` computes the P1.293 `ffn_inp-29/41` current raw state bitwise for 36,864 values. Prior-layer and attention operands remain captured; P1.309 should inject this computed current state into the FFN mix stack.
+- T5500 remains unreachable over direct IP at the latest attempt. GPU1 status is therefore unverified since the reboot; no process was killed and no GPU workload was launched.

@@ -1,0 +1,29 @@
+{
+  "task": "P1.308",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "p1_218_trace_sha256": "6d0a02a4f7545f61ede92dbf8dc3ea968d5453ff776ca1c2a14aa8eec2ebfbd9",
+  "p1_293_trace_sha256": "764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0548",
+  "operator_source_sha256": "bd0f2c92e953772dbccd8c3b082592005835c0b15833d7ed5a69d56b94e43717",
+  "computed_state_role": "current_raw_state",
+  "visits": [
+    {
+      "state_slot": 29,
+      "elements": 18432,
+      "prior_l_out_node": "l_out-28",
+      "attention_node": "attn_out-29",
+      "expected_current_node": "ffn_inp-29",
+      "bitwise_equal": true
+    },
+    {
+      "state_slot": 41,
+      "elements": 18432,
+      "prior_l_out_node": "l_out-40",
+      "attention_node": "attn_out-41",
+      "expected_current_node": "ffn_inp-41",
+      "bitwise_equal": true
+    }
+  ],
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}
