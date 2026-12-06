@@ -1038,6 +1038,9 @@
 - [x] **P1.298 — Audit the router score source and catalog tensor.** The pinned graph maps `gate_inp` and `cur` through `build_lora_mm`; callback traces bind the activation to the learned norm-weight MUL output. The F32 catalog payload for `blk.11.ffn_gate_inp.weight` exactly matches the upstream capture at slots 11/29/41. **Met.** Evidence: [report](../history/2026-12-06-p1-298-router-score-source-audit.md), [audit JSON](../history/evidence/2026-12-06-p1-298-audit.json), [audit script](../../scripts/audit_inkling_router_score_sources.py), and [AI work record](../history/2026-12-06-ai-work-p1-298.md).
   **Boundary:** router logits are not yet computed in the branch; gate probabilities and selection bias remain captured. **Next atomic work:** P1.299 — compute logits from branch activations and catalog-bound weights, compare to the reference, and report numeric error.
 
+- [x] **P1.299 — Compute router logits from the computed FFN activation.** The baseline scalar C F32 matvec uses computed branch activations and the verified catalog matrix. All 3,072 logits at slots 11/29/41 match the pinned reference within `1e-5`; per-slot maximum absolute error is `1.4305115e-6`. The integrated controller/FFN, top-k, projection, aggregation, convolution, and replay checks pass. **Met.** Evidence: [report](../history/2026-12-06-p1-299-router-logits.md), [validation JSON](../history/evidence/2026-12-06-p1-299-validation.json), [adapter](../../scripts/inkling_router_runtime.py), and [AI work record](../history/2026-12-06-ai-work-p1-299.md).
+  **Boundary:** probabilities and selection bias remain captured. No full generation, GPU, or throughput claim. **Next atomic work:** P1.300 — compute sigmoid probabilities from the generated logits and compare against the P1.229 reference.
+
 ## References
 
 - [CPU quantization research](../research/2026-12-03-cpu-quant-hybrid.md)

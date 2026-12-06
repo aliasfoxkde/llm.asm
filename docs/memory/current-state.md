@@ -31,3 +31,8 @@
 
 - P1.298 confirmed layer-11 router logits come from `build_lora_mm(gate_inp, cur)`. The F32 `[2304,128]` catalog matrix payload matches all three upstream captures bitwise, and the activation is the same-run FFN norm-weight output.
 - P1.299 should compute logits from the current branch activation and catalog payload, record numeric error against reference logits, and keep probabilities/selection bias out of scope until logits are accepted.
+
+## 2026-12-06 P1.299 update
+
+- P1.299 computes 128 router logits/token from the branch activation and catalog-bound F32 router matrix. Across all 3,072 logits, maximum absolute error is 1.4305115e-6 against the reference, within 1e-5. Baseline ISA checks and the full existing CPU FFN branch pass.
+- Sigmoid probabilities and selection bias remain captured. P1.300 should derive sigmoid probabilities from these computed logits and compare to the reference before integrating the bias add.
