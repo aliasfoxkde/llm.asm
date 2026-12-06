@@ -1,0 +1,7 @@
+P1.265 composed later-pass-to-FFN validation
+
+Command:
+python3 scripts/verify_inkling_multivisit_ffn_branch.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --mix-trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --control-trace docs/history/evidence/2026-12-05-p1-223-control.tsv.gz --rms-trace docs/history/evidence/2026-12-05-p1-225-norm.tsv.gz --convolution-library build/libinkling_conv.so --normalized-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz --gate-trace docs/history/evidence/2026-12-06-p1-244-gate-up-input.tsv.gz --situ-trace docs/history/evidence/2026-12-06-p1-240-situ.tsv.gz --down-trace build/p1-185-alltoken-projection-routes.tsv.gz --aggregate-trace docs/history/evidence/2026-12-06-p1-237-aggregate.tsv.gz --topk-trace docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz --convolution-traces docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass0.tsv.gz docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass1.tsv.gz docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass2.tsv.gz --out docs/history/evidence/2026-12-06-p1-265-validation.json
+
+Execution: local CPU-only host; pinned upstream Inkling reference artifacts; no GPU layers/workload.
+The invocation validates P1.263 mix arithmetic and exact P1.223 bridge, P1.264 control-to-RMS bytewise joins, and the full P1.261 C FFN branch including route, output, and recurrent-state gates.

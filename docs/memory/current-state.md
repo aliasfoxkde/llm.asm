@@ -1,3 +1,7 @@
+## 2026-12-06 P1.265 update
+
+- P1.265 combines P1.263 mix math, P1.264 exact control/RMS joins, and the P1.261 C FFN route/convolution/output/state checks in one command. It validates separate pinned captures; there is still no executable physical-layer graph or full runtime. Next P1.266 audits the smallest safe one-visit graph connector.
+
 ## 2026-12-06 P1.264 update
 
 - P1.264 confirms 36,864 later-pass control-output values match P1.225 RMS inputs bytewise at slots 29/41. RMS, learned weighting, and C FFN stages are already validated separately; next P1.265 composes those checks with the new capture. T5500 IP `192.168.0.203` is currently unreachable; no GPU work.

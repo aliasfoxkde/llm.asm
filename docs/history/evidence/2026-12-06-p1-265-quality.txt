@@ -1,0 +1,11 @@
+P1.265 quality and validation
+
+PASS: ruff check scripts/verify_inkling_multivisit_ffn_branch.py.
+PASS: python3 -m py_compile scripts/verify_inkling_multivisit_ffn_branch.py.
+PASS: combined later-pass mix/control/RMS and CPU C FFN validation completed successfully.
+PASS: P1.263 probabilities/mix reference gates and bytewise bridges at slots 29/41.
+PASS: P1.264 control-output to P1.225 RMS-input bytewise joins (36,864 values).
+PASS: P1.261 FFN branch gates: 55,296 normalized inputs, 192 routes, scalar convolution max error 2.8404216e-6 (<1e-4), captured ffn_out max error 5.2744150e-4 (<0.005), state slice/slot isolation, chunk parity and reset replay.
+PASS: nested C aggregation no-AVX audit.
+
+Boundary: separate pinned captures are checked in one deterministic invocation. This is not one executable physical-layer graph, a full model runtime, generation, GPU validation, or a performance benchmark.
