@@ -72,4 +72,4 @@ Static/build checks should include warning-clean CUDA compilation, explicit targ
 
 ## Research limitations and next step
 
-This is an implementation strategy, not a performance claim. GitHub `main` pages are rolling references, not revision pins; before adapting code, pin the exact source revision, inspect license/provenance, confirm the architecture contract and add independent parity tests. The next execution task remains the existing P2.3 RTX baseline after P0.10 clears. The first kernel task should be chosen only after profiling identifies the measured bottleneck.
+This is an implementation strategy, not a performance claim. GitHub `main` pages are rolling references, not revision pins; before adapting code, pin the exact source revision, inspect license/provenance, confirm the architecture contract and add independent parity tests. The user confirmed that these projects should be used for patterns and insight only; the planned kernels should be a small, clean in-tree implementation without a direct CUTLASS/llama.cpp/Tinygrad runtime dependency. The first kernel task should be chosen only after profiling identifies the measured bottleneck.

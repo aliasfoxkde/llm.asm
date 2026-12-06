@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [Qwen4 T5500 GPU1 reference baseline, 2026-12-06](2026-12-06-qwen4-t5500-gpu1-baseline.md)
+- [AI-assisted P0.19d work record, 2026-12-06](2026-12-06-ai-work-p0-19d.md)
+- [P0.7c GPU1 power-limit recheck, 2026-12-06](evidence/2026-12-06-t5500-p0-7c-power-cap-recheck.txt)
 - [Qwen4 T5500 CPU reference baseline, 2026-12-06](2026-12-05-qwen4-t5500-cpu-baseline.md)
 - [AI-assisted P0.19c work record, 2026-12-06](2026-12-05-ai-work-p0-19c.md)
 - [P0.7b T5500 passive idle refresh evidence, 2026-12-06](evidence/2026-12-05-t5500-p0-7b-idle-refresh.txt)

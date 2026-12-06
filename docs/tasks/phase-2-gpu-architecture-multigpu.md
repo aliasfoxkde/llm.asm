@@ -1,6 +1,6 @@
 # P2 — GPU architecture compatibility and multi-GPU
 
-**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; P2.15 GPU memory/throughput strategy research complete; runtime tests remain behind target-specific safety and idle gates)
+**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; P2.15 GPU memory/throughput strategy research complete; P0.19d establishes upstream Qwen4 partial-offload execution on GPU1 only; `llm.asm` GPU runtime tests remain behind target-specific architecture and safety gates)
 **Prerequisites:** P0 source/hardware inventory accepted; T5500 physical safety gate passed before load testing.
 **Primary output:** explicit per-architecture capability matrix and measured single-/multi-GPU execution.
 
@@ -16,13 +16,13 @@
   **Unblock:** complete P2.3 first.
 - [ ] **P2.5 — Prototype GPU Q4 kernel independently — blocked.** The standalone microkernel requires actual CC12.0 parity and timing validation; no safe RTX window is available.
   **Unblock:** complete P2.3 and acquire an idle, locked RTX window before adding kernels.
-- [ ] **P2.6 — Determine V100 physical and driver readiness — blocked.** Driver 580.196.07 is visible, but P0.7 physical carrier/power/cooling integration is unresolved; see [vendor-backed safety assessment](../research/2026-12-04-t5500-v100-sxm2-safety.md). The existing module is also statically CC8.0+, so it is not a Volta smoke-test candidate.
+- [ ] **P2.6 — Determine V100 physical and driver readiness — partially evidenced, blocked.** Driver 580.196.07 and upstream llama.cpp CC7.0 execution are confirmed by P0.19d, but the `llm.asm` module remains CC8.0+ and physical carrier/power integration is unresolved. The 32-layer upstream run also recorded an instantaneous 188 W sample against a configured 150 W limit. See [P0.19d report](../history/2026-12-06-qwen4-t5500-gpu1-baseline.md) and [safety assessment](../research/2026-12-04-t5500-v100-sxm2-safety.md).
   **Unblock:** verify the physical integration and design a separate CC7.0 test path before any V100 load.
 - [ ] **P2.7 — Build Volta kernel smoke tests — blocked.** The current PTX module is `.target sm_80`, above V100 CC7.0, and the physical safety gate is closed.
   **Unblock:** clear P0.7 and prepare a separate minimal CC7.0-compatible test module; do not JIT the current module on V100.
 - [ ] **P2.8 — Implement a Volta kernel subset — blocked.** P2.7 cannot start before physical safety is established. Preserve the existing CC8.0 path unchanged.
   **Unblock:** pass P0.7 and define the separate CC7.0 microkernel/test scope.
-- [ ] **P2.9 — Establish single-V100 model execution — blocked.** The current module requires CC8.0 and P2.7/P2.8 have not passed.
+- [ ] **P2.9 — Establish single-V100 `llm.asm` model execution — blocked.** P0.19d proves only upstream llama.cpp partial offload; the current module requires CC8.0 and P2.7/P2.8 have not passed.
   **Unblock:** pass P0.7, build and validate a distinct Volta kernel set, then test supported model shapes and quality.
 - [ ] **P2.10 — Discover multi-GPU topology — partially blocked.** Passive P0 inventory records peer capability in both directions, PHB path and inactive NVLinks; peer bandwidth/latency and transfer failure behavior are unmeasured and require load tests behind P0.7.
   **Unblock:** pass P0.7 before transfer or bandwidth measurements. **Evidence:** [T5500 topology refresh](../history/evidence/2026-12-04-t5500-p0-topology-refresh.txt).
@@ -38,7 +38,7 @@
   **Prerequisites:** source research only; no GPU execution. **Acceptance:** evidence-backed strategy covers both target architectures, distinguishes global/L2/shared memory and decode/prefill reuse, specifies correctness/profiling/benchmark order, and states unresolved safety/runtime gates. No kernel implementation or support claim. **Met.**
   **Evidence:** [GPU kernel memory and throughput strategy](../research/2026-12-05-gpu-kernel-memory-throughput-strategy.md), [P2.15 work record](../history/2026-12-05-p2-15-ai-work.md).
   **Boundary:** planning only; no CUDA code compiled or tested and no GPU benchmark ran.
-  **Next gated execution:** P2.3 RTX baseline after P0.10 confirms an idle, locked RTX; T5500 GPU work remains blocked by P0.7 and the live GPU1 allocation.
+  **Next gated execution:** P2.3 RTX baseline after P0.10 confirms an idle, locked RTX. The bounded upstream GPU1 reference is complete; further T5500 load remains paused until P0.7 reconciles the 188 W sample and documents physical PSU/carrier/wiring evidence. GPU1 is currently idle. Do not start `llm.asm` Volta work before P0.7 and P2.7 prerequisites pass.
 
 
 ## References
