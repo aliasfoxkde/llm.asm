@@ -1,0 +1,10 @@
+Task: P1.251
+Date: 2026-12-06 UTC
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+P1.244 gate/up trace SHA-256: 3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71
+P1.240 SITU trace SHA-256: d1c327d9d741171ec0b7eb55ce894eadbf2a4960b4c80f3a0b31e76f82a4bbd2
+
+The model verifier compiles `shared/inkling_situ.c` with strict C11 warnings and `-mno-avx -mno-avx2 -mno-fma -mno-f16c`; it uses beta=4.0 and linear_beta=25.0 from pinned graph metadata. Captured merged inputs bridge bitwise between P1.244 and P1.240. Result: PASS, 64 vectors per visit and 221,184 outputs total; maximum absolute error `1.9073486328125e-6` at tolerance `2e-6`.
+
+The model-backed traces were captured from the pinned upstream CPU reference using one compute/batch thread, fixed prompt `What is 1 + 1?`, and eight prompt tokens.

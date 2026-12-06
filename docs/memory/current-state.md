@@ -1,6 +1,6 @@
-## 2026-12-06 P1.250 update
+## 2026-12-06 P1.251 update
 
-- P1.250 confirms the IQ3_XXS indexed arithmetic is validated but remains outside an executable model path: the tensor catalog/sidecar are deliberately metadata-only, and `.asmbin` dispatch remains Qwen3-specific. Stage C/D integration and Stage E–G base/adapter/quality/performance gates remain open. Direct SSH to `192.168.0.203` timed out, so the pre-reboot GPU1 baseline is the latest evidence. Next: P1.251 implement/validate the scalar C SITU API against captured visits, without changing loader or GPU gates. See [P1.250 seam audit](../history/2026-12-06-p1-250-iq3-xxs-runtime-seam-audit.md).
+- P1.251 adds a baseline-safe scalar C SITU API and validates 221,184 outputs against pinned captures at slots 11/29/41 (max error `1.91e-6`, below `2e-6`). Next: P1.252 compose the indexed IQ3_XXS projection and C SITU operator across all routes. This remains oracle work, not a complete model runtime. Direct SSH to `192.168.0.203` timed out; Qwen4 GPU1 baseline is pre-reboot. See [P1.251 report](../history/2026-12-06-p1-251-situ-c-operator.md).
 
 ## 2026-12-06 P1.242 update
 

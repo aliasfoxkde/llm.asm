@@ -1,0 +1,42 @@
+{
+  "task": "P1.251",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "p244_gate_up_trace_sha256": "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71",
+  "p240_situ_trace_sha256": "d1c327d9d741171ec0b7eb55ce894eadbf2a4960b4c80f3a0b31e76f82a4bbd2",
+  "situ_beta": 4.0,
+  "situ_linear_beta": 25.0,
+  "tolerance": 2e-06,
+  "visits": [
+    {
+      "state_slot": 11,
+      "vectors": 64,
+      "merged_input_elements": 147456,
+      "situ_output_elements": 73728,
+      "input_bridge_to_p240_bitwise": true,
+      "maximum_absolute_error": 1.9073486328125e-06,
+      "rms_error": 1.3834717270237195e-08
+    },
+    {
+      "state_slot": 29,
+      "vectors": 64,
+      "merged_input_elements": 147456,
+      "situ_output_elements": 73728,
+      "input_bridge_to_p240_bitwise": true,
+      "maximum_absolute_error": 4.76837158203125e-07,
+      "rms_error": 9.721390885275014e-09
+    },
+    {
+      "state_slot": 41,
+      "vectors": 64,
+      "merged_input_elements": 147456,
+      "situ_output_elements": 73728,
+      "input_bridge_to_p240_bitwise": true,
+      "maximum_absolute_error": 1.9073486328125e-06,
+      "rms_error": 1.1793232777017146e-08
+    }
+  ],
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}
