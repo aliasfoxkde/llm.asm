@@ -88,3 +88,8 @@
 
 - P1.310 pins the remaining raw state sources to token embedding plus token RMSNorm for the initial block state, and `l_out-5` for the next block state. The static captured block states match across recurrent visits 29/41. Audit evidence is in `docs/history/evidence/2026-12-06-p1-310-audit.json`.
 - The smallest next connector is the eight-row BF16 token embedding gather and source-compatible RMSNorm/weight multiply. No embedding payload was read for P1.310. T5500 was reachable by direct IP; the GPU1 Qwen4 replica was stopped at the user's standing direction, and passive telemetry showed 0 MiB/0% with a 150 W cap. GPU0 remained running. No V100 kernel was launched because project PTX requires CC8.0 and P0.7 physical integration remains unresolved; see the P1.310 GPU-state evidence.
+
+## 2026-12-06 P1.311 update
+
+- P1.311 added an SSE2 assembly gather/widen path for BF16 token rows and computed token RMSNorm plus learned norm weighting with the existing baseline-safe C operators. For the pinned eight-token fixture, all 18,432 results match `block_previous_raw_state` at slots 29/41 bitwise. Full local and T5500 model SHA-256 checks match the pinned artifact.
+- P1.312 should feed that computed initial state into the downstream FFN mix instead of the capture. GPU1 remains idle; P0.7 and the current PTX/CC7.0 mismatch still prohibit project GPU kernels.

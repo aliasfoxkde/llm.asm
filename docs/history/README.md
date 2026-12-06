@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.311 computed prompt-token embedding state, 2026-12-06](2026-12-06-p1-311-token-embedding-state.md)
+- [AI-assisted P1.311 work record, 2026-12-06](2026-12-06-ai-work-p1-311.md)
 - [P1.310 raw FFN block-state source audit, 2026-12-06](2026-12-06-p1-310-block-state-source-audit.md)
 - [AI-assisted P1.310 work record, 2026-12-06](2026-12-06-ai-work-p1-310.md)
 - [P1.309 computed current FFN residual mix, 2026-12-06](2026-12-06-p1-309-computed-current-ffn-mix.md)
