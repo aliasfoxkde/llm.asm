@@ -35,6 +35,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.235 work record, 2026-12-06](2026-12-06-ai-work-p1-235.md)
 - [P1.236 FFN recurrent history/write byte map, 2026-12-06](2026-12-06-p1-236-ffn-conv-state-address.md)
 - [AI-assisted P1.236 work record, 2026-12-06](2026-12-06-ai-work-p1-236.md)
+- [P1.237 ordered expert aggregation validation, 2026-12-06](2026-12-06-p1-237-moe-aggregate-validation.md)
+- [AI-assisted P1.237 work record, 2026-12-06](2026-12-06-ai-work-p1-237.md)
 - [Qwen4 T5500 CPU reference baseline, 2026-12-06](2026-12-05-qwen4-t5500-cpu-baseline.md)
 - [AI-assisted P0.19c work record, 2026-12-06](2026-12-05-ai-work-p0-19c.md)
 - [P0.7b T5500 passive idle refresh evidence, 2026-12-06](evidence/2026-12-05-t5500-p0-7b-idle-refresh.txt)

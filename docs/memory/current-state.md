@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-06 Inkling MoE aggregation into convolution input
+
+- P1.237 validates the source-order F32 sum of eight weighted expert outputs bitwise at slots 11/29/41. Each 18,432-value aggregate also bridges bitwise to the matching P1.202 convolution input. GGML storage ordering is pinned by tests. Next: P1.238 validate the static FFN short-convolution equation using this input and the captured history/filter. See [report](../history/2026-12-06-p1-237-moe-aggregate-validation.md).
+
 ## 2026-12-06 Inkling FFN recurrent history/write address map
 
 - P1.236 derives the FFN convolution's recurrent history and state write ranges from the pinned source and metadata: 27,648 bytes at offset 52,224 in each 79,872-byte row, with slots 11/29/41 checked against P1.203. This is a static address mapping backed by prior state-owner tests; the upstream graph's `CPY` node is not directly captured. Next: P1.237 ordered expert aggregation into convolution input. See [report](../history/2026-12-06-p1-236-ffn-conv-state-address.md).
