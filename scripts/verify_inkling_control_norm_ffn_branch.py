@@ -119,6 +119,7 @@ def validate(
     compute_router_logits: bool = False,
     compute_router_probabilities: bool = False,
     compute_router_bias: bool = False,
+    compute_router_topk: bool = False,
     router_logits_only: bool = False,
 ) -> dict:
     for path, expected in (
@@ -429,6 +430,8 @@ def validate(
         raise ValueError("computed router probabilities require computed router logits")
     if compute_router_bias and not compute_router_probabilities:
         raise ValueError("computed router bias requires computed router probabilities")
+    if compute_router_topk and not compute_router_bias:
+        raise ValueError("computed router top-k requires computed biased scores")
     router_result = None
     if compute_router_logits:
         root = Path(__file__).resolve().parents[1]
@@ -441,7 +444,14 @@ def validate(
             bias=catalog_tensors.get("blk.11.exp_probs_b.bias", (None, None))[0],
             bias_descriptor=catalog_tensors.get("blk.11.exp_probs_b.bias", (None, None))[1],
             compute_bias=compute_router_bias,
+            compute_topk=compute_router_topk,
         )
+    computed_route_ids = None
+    if compute_router_topk:
+        computed_route_ids = {
+            slot: np.asarray(router_result["computed_route_ids_by_slot"][slot], dtype=np.int32)
+            for slot in ("11", "29", "41")
+        }
     branch = ({
         "router_logits_only": True,
     } if router_logits_only else validate_ffn_branch(
@@ -457,8 +467,11 @@ def validate(
         normalized_overrides=overrides,
         model_identity_verified=True,
         compute_topk=compute_topk,
+        route_ids_overrides=computed_route_ids,
     ))
-    if compute_router_probabilities:
+    if compute_router_topk:
+        task_id = "P1.302"
+    elif compute_router_probabilities:
         task_id = "P1.301" if compute_router_bias else "P1.300"
     elif compute_router_logits:
         task_id = "P1.299"
@@ -497,10 +510,11 @@ def validate(
         "computed_loop_message_path": message_trace is not None,
         "raw_loop_message_path": loop_message_raw_trace is not None,
         "raw_main_ffn_mix_path": main_ffn_mix_raw_trace is not None,
-        "computed_router_topk_path": compute_topk,
+        "ffn_cpu_topk_path": compute_topk,
         "computed_router_logits_path": compute_router_logits,
         "computed_router_probabilities_path": compute_router_probabilities,
         "computed_router_bias_path": compute_router_bias,
+        "computed_router_topk_path": compute_router_topk,
         "computed_router_result": router_result,
     }
 
@@ -527,6 +541,7 @@ def main() -> None:
     parser.add_argument("--compute-router-logits", action="store_true")
     parser.add_argument("--compute-router-probabilities", action="store_true")
     parser.add_argument("--compute-router-bias", action="store_true")
+    parser.add_argument("--compute-router-topk", action="store_true")
     parser.add_argument("--router-logits-only", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -542,6 +557,7 @@ def main() -> None:
         args.compute_router_logits,
         args.compute_router_probabilities,
         args.compute_router_bias,
+        args.compute_router_topk,
         args.router_logits_only,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)

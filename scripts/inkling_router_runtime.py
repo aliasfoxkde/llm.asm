@@ -18,6 +18,7 @@ from verify_inkling_ffn_router_capture import (
     parse,
 )
 from verify_inkling_ffn_router_probs_capture import parse as parse_probabilities
+from verify_inkling_ffn_router_topk_capture import parse as parse_topk
 
 TRACE_SHA256 = "1239dea637233dbe3cbad00d369e46a490d7cdece9affbdeed45a2407926430b"
 SLOTS = ("11", "29", "41")
@@ -26,6 +27,8 @@ PROBABILITY_TRACE_SHA256 = "538c51cdd39bba0fa49cfd458e0d24883ecdb1cdbb15212b9d77
 PROBABILITY_TOLERANCE = 5e-7
 BIAS_TRACE_SHA256 = "20e37f78a44f84661eea53357e64faee2dd6304c6d6b36097ab3636d1a0913b8"
 BIAS_TOLERANCE = 5e-7
+TOPK_TRACE_SHA256 = "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0"
+TOP_K = 8
 
 
 def sha256(path: Path) -> str:
@@ -43,6 +46,7 @@ def validate_router_logits(
     bias: np.ndarray | None = None,
     bias_descriptor: dict | None = None,
     compute_bias: bool = False,
+    compute_topk: bool = False,
 ) -> dict:
     if sha256(trace) != TRACE_SHA256:
         raise ValueError("P1.228 trace hash mismatch")
@@ -92,6 +96,18 @@ def validate_router_logits(
             captured_bias = bias_visits[slot]["roles"]["selection_bias"]["values"]
             if captured_bias.tobytes() != bias.tobytes():
                 raise ValueError(f"catalog selection bias differs from capture at slot {slot}")
+    if compute_topk and not compute_bias:
+        raise ValueError("computed top-k requires computed biased scores")
+    topk_visits = {}
+    if compute_topk:
+        topk_trace = root / "docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz"
+        if sha256(topk_trace) != TOPK_TRACE_SHA256:
+            raise ValueError("P1.231 route trace hash mismatch")
+        topk_metadata, topk_visits = parse_topk(topk_trace)
+        if (topk_metadata.get("source_revision") != SOURCE_REVISION or
+            topk_metadata.get("prompt_token_count") != str(TOKENS) or
+            set(topk_visits) != set(SLOTS)):
+            raise ValueError("P1.231 route trace identity differs")
     weights = np.ascontiguousarray(weights, dtype=np.float32).reshape(EXPERTS, INPUTS)
 
     with tempfile.TemporaryDirectory(prefix="p1-299-router-matvec-") as temp:
@@ -105,7 +121,8 @@ def validate_router_logits(
                 "-DINKLING_FORCE_SCALAR", "-fPIC", "-shared",
                 str(root / "shared/inkling_f32_matvec.c"),
                 str(root / "shared/inkling_sigmoid.c"),
-                str(root / "shared/inkling_router_bias.c"), "-lm", "-o",
+                str(root / "shared/inkling_router_bias.c"),
+                str(root / "shared/inkling_topk.c"), "-lm", "-o",
                 str(library_path),
             ],
             check=True,
@@ -126,9 +143,15 @@ def validate_router_logits(
         bias_add.argtypes = [pointer, pointer, ctypes.c_uint64,
                              ctypes.c_uint64, pointer]
         bias_add.restype = ctypes.c_int
+        topk_function = library.inkling_topk_f32
+        index_pointer = ctypes.POINTER(ctypes.c_int32)
+        topk_function.argtypes = [pointer, ctypes.c_uint64, ctypes.c_uint64,
+                                  ctypes.c_uint64, index_pointer]
+        topk_function.restype = ctypes.c_int
         results = []
         probability_results = []
         biased_results = []
+        route_ids = {}
         for slot in SLOTS:
             activation = np.ascontiguousarray(activations[slot], dtype=np.float32).reshape(TOKENS, INPUTS)
             reference = visits[slot]["roles"]["router_logits"]["values"].reshape(TOKENS, EXPERTS)
@@ -218,6 +241,26 @@ def validate_router_logits(
                         "tolerance": BIAS_TOLERANCE,
                         "within_tolerance": True,
                     })
+                    if compute_topk:
+                        ids = np.empty((TOKENS, TOP_K), dtype=np.int32)
+                        status = topk_function(
+                            actual_biased.ctypes.data_as(pointer), TOKENS, EXPERTS,
+                            TOP_K, ids.ctypes.data_as(index_pointer),
+                        )
+                        if status:
+                            raise ValueError(f"baseline C top-k rejected biased scores at slot {slot}: {status}")
+                        reference_ids = topk_visits[slot]["roles"][
+                            "selected_experts"
+                        ]["values"].reshape(TOKENS, TOP_K)
+                        if ids.tobytes() != reference_ids.tobytes():
+                            raise AssertionError(f"computed biased-score top-k differs at slot {slot}")
+                        sorted_scores = np.sort(actual_biased, axis=1)
+                        boundary_margin = float(
+                            (sorted_scores[:, -TOP_K] - sorted_scores[:, -TOP_K - 1]).min()
+                        )
+                        route_ids[slot] = ids.tolist()
+                        biased_results[-1]["selected_ids_match_reference"] = True
+                        biased_results[-1]["minimum_topk_boundary_margin"] = boundary_margin
 
     return {
         "model_sha256": MODEL_SHA256,
@@ -229,6 +272,8 @@ def validate_router_logits(
         "visits": results,
         "computed_probabilities": probability_results,
         "computed_biased_scores": biased_results,
+        "computed_route_ids_by_slot": route_ids,
+        "computed_topk_path": compute_topk,
         "probabilities_computed": compute_probabilities,
         "selection_bias_computed": compute_bias,
         "catalog_bias": bias_descriptor if compute_bias else None,

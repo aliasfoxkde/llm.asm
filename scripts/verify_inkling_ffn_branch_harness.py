@@ -47,6 +47,7 @@ def validate(
     normalized_overrides: dict[str, np.ndarray] | None = None,
     model_identity_verified: bool = False,
     compute_topk: bool = False,
+    route_ids_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
     if not model_identity_verified and sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
@@ -86,19 +87,29 @@ def validate(
 
     topk_meta = {}
     route_ids = None
-    if compute_topk:
+    if compute_topk or route_ids_overrides is not None:
         topk_meta, topk_visits = parse_topk(topk_trace)
-        with InklingTopK(Path(__file__).resolve().parents[1]) as topk_kernel:
-            route_ids = {
-                slot: topk_kernel.select(
-                    topk_visits[slot]["roles"]["biased_scores"]["values"].reshape(8, 128), 8
-                )
-                for slot in SLOTS
-            }
+        if compute_topk:
+            with InklingTopK(Path(__file__).resolve().parents[1]) as topk_kernel:
+                route_ids = {
+                    slot: topk_kernel.select(
+                        topk_visits[slot]["roles"]["biased_scores"]["values"].reshape(8, 128), 8
+                    )
+                    for slot in SLOTS
+                }
         for slot in SLOTS:
             captured_ids = topk_visits[slot]["roles"]["selected_experts"]["values"].reshape(8, 8)
-            if route_ids[slot].tobytes() != captured_ids.tobytes():
+            if route_ids is not None and route_ids[slot].tobytes() != captured_ids.tobytes():
                 raise ValueError(f"computed CPU top-k differs from pinned IDs at slot {slot}")
+        if route_ids_overrides is not None:
+            route_ids = {
+                slot: np.ascontiguousarray(route_ids_overrides[slot], dtype=np.int32).reshape(8, 8)
+                for slot in SLOTS
+            }
+            for slot in SLOTS:
+                captured_ids = topk_visits[slot]["roles"]["selected_experts"]["values"].reshape(8, 8)
+                if route_ids[slot].tobytes() != captured_ids.tobytes():
+                    raise ValueError(f"computed route override differs from pinned IDs at slot {slot}")
 
     chain = validate_chain(
         model,
@@ -113,7 +124,7 @@ def validate(
         route_ids_overrides=route_ids,
     )
     return {
-        "task": "P1.261",
+        "task": "P1.302" if route_ids_overrides is not None else "P1.261",
         "model_sha256": MODEL_SHA256,
         "p226_trace_sha256": P226_SHA256,
         "p244_trace_sha256": P244_SHA256,
@@ -128,11 +139,12 @@ def validate(
         "gpu_claim": False,
         "computed_router_topk_source_revision": topk_meta.get("source_revision") if compute_topk else None,
         "computed_router_topk_path": compute_topk,
+        "computed_route_ids_override_used": route_ids_overrides is not None,
         "computed_router_topk_visits": [
             {"state_slot": int(slot), "selected_ids": int(route_ids[slot].size),
              "matches_reference": True}
             for slot in SLOTS
-        ] if compute_topk else [],
+        ] if compute_topk or route_ids_overrides is not None else [],
     }
 
 

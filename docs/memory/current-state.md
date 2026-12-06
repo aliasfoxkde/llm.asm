@@ -46,3 +46,9 @@
 
 - P1.301 adds catalog-bound `blk.11.exp_probs_b.bias` to computed sigmoid probabilities. All 3,072 biased scores are within 1.1920929e-7 maximum absolute error against P1.230; catalog bias matches callback captures bitwise.
 - P1.302 should feed these computed biased score rows to baseline C top-k and use the resulting IDs in the expert branch.
+
+## 2026-12-06 P1.302 and T5500 refresh
+
+- P1.302 computes router logits → sigmoid probabilities → model-bound bias → C top-8. All 192 selected IDs match P1.231 and the computed IDs drive the CPU expert branch; 55,296 bridge values and projection/aggregation/convolution/replay gates pass. Positive minimum eighth/ninth score margins are recorded for slots 11/29/41.
+- P1.303 should gather selected probabilities from computed rows using those IDs and compare against P1.232. Normalization and replacing captured aggregation weights remain future steps.
+- T5500 is again reachable at `192.168.0.203` after reboot. The active model is UD-Q3_K_XL and GPU1 passed a small CUDA smoke; prior upstream Qwen4 CPU/GPU throughput remains the latest benchmark. P1.61's connectivity blocker is cleared and its CPU-only refresh is next. P0.7 still blocks expanded V100 load because the observed 188 W sample exceeds the configured 150 W reading.
