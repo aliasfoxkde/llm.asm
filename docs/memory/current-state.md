@@ -2,6 +2,10 @@
 
 - P1.262 finds P1.221 mix output at slot 11 cannot represent the later-pass `mixed_cur` inputs at slots 29/41 (max differences 9.73839/9.678871). The later-pass state stack/query/probability/mix outputs are missing from one same-run capture; next P1.263 captures and validates that bridge before combining attention/state with the FFN harness.
 
+## 2026-12-06 P1.263 update
+
+- P1.263 now captures later-pass state mixing and control tensors at slots 29/41 in one pinned CPU run. Independent F64 softmax/mix errors are at most `8.17e-8`/`3.42e-6`; mix output matches same-run control input and P1.223 bytewise. Next P1.264 audits control-output → FFN-normalization joins; no full model runtime, generation, performance or GPU claim.
+
 ## 2026-12-06 P1.261 update
 
 - P1.261 adds one-command FFN branch validation from P1.226 normalized inputs through actual C expert/down/aggregation/convolution to captured `ffn_out`. 55,296 inputs bridge bitwise; 192 routes pass; max scalar convolution error `2.8404e-6`, captured output error `5.2744e-4`. Attention/loop-state remain separate; next P1.262 audits that join. No full model runtime/benchmark/GPU result.

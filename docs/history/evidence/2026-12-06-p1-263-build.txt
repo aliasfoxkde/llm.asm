@@ -1,0 +1,21 @@
+P1.263 later-pass Inkling mix capture provenance
+
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Prompt: What is 1 + 1? (8 tokens)
+Target visits: layer-11 state slots 29 and 41
+Execution: pinned upstream llama.cpp CPU backend, n_gpu_layers=0, n_threads=1, n_threads_batch=1
+
+Build command:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_control_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_control_capture
+
+Run command:
+build/inkling_ffn_control_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-263-multivisit.tsv
+python3 scripts/verify_inkling_ffn_multivisit_mix.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --control-trace docs/history/evidence/2026-12-05-p1-223-control.tsv.gz --out docs/history/evidence/2026-12-06-p1-263-validation.json
+
+SHA256:
+56fe27d80d1ea17ff7e993e4acc2717fcc74e972ac0ebc6f8ed3d9341f9698c4  scripts/reference/inkling_ffn_control_capture.cpp
+d203a0a50ad6d1e485e010391a58a471be702dac19104e376746df30da739fac  scripts/verify_inkling_ffn_multivisit_mix.py
+ec54481408856b0bf3ac5c6343102a1111b358a3d7b6b6cdaba1514a88f88f45  build/inkling_ffn_control_capture
+790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635  docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz

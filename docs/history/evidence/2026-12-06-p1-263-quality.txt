@@ -1,0 +1,11 @@
+P1.263 quality and validation results
+
+PASS: pinned C++ capture compiled with g++ -O2 -std=c++17 against the repository's pinned upstream build.
+PASS: pinned CPU model capture completed with one thread and zero GPU layers for slots 29/41.
+PASS: existing scripts/verify_inkling_ffn_control_capture.py regression against archived P1.223 control trace.
+PASS: scripts/verify_inkling_ffn_multivisit_mix.py against fresh captured trace and archived P1.223 trace.
+PASS: ruff check scripts/verify_inkling_ffn_multivisit_mix.py.
+PASS: python3 -m py_compile scripts/verify_inkling_ffn_multivisit_mix.py.
+PASS: make docs-check.
+
+The first arithmetic attempt intentionally failed because graph workspace had been reused before the final callback. The capture was corrected to snapshot the target tensors during evaluation, rebuilt, rerun and fully revalidated. No full runtime, generation, benchmark, GPU or hybrid claim.

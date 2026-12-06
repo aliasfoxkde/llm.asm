@@ -13,15 +13,21 @@ static const char * ROLES[8] = {
     "mixed_cur", "forget_gate", "gain_gate", "message", "forget_times_cur",
     "cur_minus_forget_cur", "gain_times_message", "control_output"
 };
+static const char * MIX_ROLES[5] = {
+    "normalized_state_stack", "query", "score_node_buffer_after_softmax",
+    "probabilities", "mix_output"
+};
 
 struct Capture {
     ggml_tensor * ffn_input[2] = {};
     ggml_tensor * norm_callback[2] = {};
     ggml_tensor * targets[2][8] = {};
+    ggml_tensor * mix_targets[2][5] = {};
     size_t norm_asked[2] = {};
     bool seen[2] = {};
     std::ofstream * out = nullptr;
     std::unordered_map<const ggml_tensor *, std::vector<float>> snapshots;
+    std::unordered_map<const ggml_tensor *, std::vector<float>> mix_snapshots;
 };
 
 static void fail(const std::string & message) {
@@ -47,8 +53,11 @@ static bool depends_on(const ggml_tensor * node, const ggml_tensor * target, int
 }
 
 static bool snapshot_candidate(const ggml_tensor * node) {
-    return node->type == GGML_TYPE_F32 && node->ne[0] == 2304 && node->ne[1] == 8 &&
-           node->ne[2] == 1 && node->ne[3] == 1;
+    return node->type == GGML_TYPE_F32 &&
+           ((node->ne[0] == 2304 && node->ne[1] == 8 && node->ne[2] == 1 && node->ne[3] == 1) ||
+            (node->ne[0] == 2304 && node->ne[1] == 3 && node->ne[2] == 8 && node->ne[3] == 1) ||
+            (node->ne[0] == 3 && node->ne[1] == 1 && node->ne[2] == 8 && node->ne[3] == 1) ||
+            (node->ne[0] == 1 && node->ne[1] == 2304 && node->ne[2] == 8 && node->ne[3] == 1));
 }
 
 static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
@@ -100,6 +109,28 @@ static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
     capture.targets[slot][5] = subtract;
     capture.targets[slot][6] = gain_product;
     capture.targets[slot][7] = output;
+    ggml_tensor * mix = cur->src[0];
+    if (cur->op != GGML_OP_RESHAPE || !mix || mix->op != GGML_OP_MUL_MAT ||
+        !mix->src[0] || !mix->src[1]) fail("mixed state does not wrap the expected weighted-state matmul");
+    ggml_tensor * probabilities = mix->src[0];
+    if (probabilities->op != GGML_OP_SOFT_MAX || !probabilities->src[0])
+        fail("weighted-state matmul does not consume softmax probabilities");
+    ggml_tensor * score = probabilities->src[0];
+    if (score->op != GGML_OP_MUL_MAT || !score->src[0] || !score->src[1])
+        fail("softmax does not consume query scores");
+    ggml_tensor * stack = score->src[0];
+    ggml_tensor * repeat = score->src[1];
+    if (stack->op != GGML_OP_CONCAT || repeat->op != GGML_OP_REPEAT || !repeat->src[0] ||
+        !repeat->src[0]->name || std::string(repeat->src[0]->name) != "blk.11.ffn_res_query.weight")
+        fail("later-pass score inputs differ from the expected state stack and learned query");
+    if (stack->type != GGML_TYPE_F32 || repeat->src[0]->type != GGML_TYPE_F32 ||
+        probabilities->type != GGML_TYPE_F32 || mix->type != GGML_TYPE_F32)
+        fail("later-pass mix tensors must be F32");
+    capture.mix_targets[slot][0] = stack;
+    capture.mix_targets[slot][1] = repeat->src[0];
+    capture.mix_targets[slot][2] = score;
+    capture.mix_targets[slot][3] = probabilities;
+    capture.mix_targets[slot][4] = mix;
     capture.norm_callback[slot] = norm;
 }
 
@@ -124,6 +155,27 @@ static void emit_tensor(Capture & capture, const char * role, const ggml_tensor 
     *capture.out << std::defaultfloat << '\n';
 }
 
+static void emit_mix_tensor(Capture & capture, int slot, size_t role) {
+    ggml_tensor * tensor = capture.mix_targets[slot][role];
+    if (!tensor || tensor->type != GGML_TYPE_F32 || !tensor->data)
+        fail(std::string("later-pass mix tensor is not materialized F32: ") + MIX_ROLES[role]);
+    *capture.out << "role\t" << MIX_ROLES[role] << "\nnode_name\t" << (tensor->name ? tensor->name : "")
+                 << "\nop\t" << ggml_op_name(tensor->op) << "\ntype\t" << ggml_type_name(tensor->type)
+                 << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ',' << tensor->ne[2] << ',' << tensor->ne[3]
+                 << "\nvalues_hex\t";
+    const ggml_tensor * value_tensor = role == 2 ? capture.mix_targets[slot][3] : tensor;
+    const auto saved = capture.mix_snapshots.find(value_tensor);
+    if (role != 1 && saved == capture.mix_snapshots.end())
+        fail(std::string("missing evaluation-time snapshot for later-pass mix tensor: ") + MIX_ROLES[role]);
+    const int64_t count = ggml_nelements(tensor);
+    if (role != 1 && saved->second.size() != static_cast<size_t>(count)) fail("mix snapshot count differs");
+    for (int64_t i = 0; i < count; ++i) {
+        if (i) *capture.out << ',';
+        *capture.out << std::hexfloat << (role == 1 ? ggml_get_f32_1d(tensor, i) : saved->second[static_cast<size_t>(i)]);
+    }
+    *capture.out << std::defaultfloat << '\n';
+}
+
 static bool callback(ggml_tensor * node, bool ask, void * user_data) {
     auto & capture = *static_cast<Capture *>(user_data);
     const bool candidate = snapshot_candidate(node);
@@ -131,6 +183,9 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
     const int norm_slot = slot_index(node, "norm");
     if (ask) {
         if (ffn_slot >= 0) return true;
+        for (int slot = 0; slot < 2; ++slot)
+            for (size_t role = 0; role < 5; ++role)
+                if (node == capture.mix_targets[slot][role] && role != 1 && role != 2) return true;
         if (norm_slot >= 0) {
             ++capture.norm_asked[norm_slot];
             if (capture.norm_asked[norm_slot] == 4) set_targets(capture, norm_slot, node);
@@ -143,6 +198,18 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
         for (int64_t i = 0; i < ggml_nelements(node); ++i)
             values[static_cast<size_t>(i)] = ggml_get_f32_1d(node, i);
         capture.snapshots[node] = std::move(values);
+        if (node->ne[0] != 2304 || node->ne[1] != 8 || node->ne[2] != 1 || node->ne[3] != 1)
+            capture.mix_snapshots[node] = capture.snapshots[node];
+    }
+    for (int slot = 0; slot < 2; ++slot) {
+        for (size_t role : {size_t(0), size_t(3), size_t(4)}) {
+            if (node == capture.mix_targets[slot][role]) {
+                std::vector<float> values(static_cast<size_t>(ggml_nelements(node)));
+                for (int64_t i = 0; i < ggml_nelements(node); ++i)
+                    values[static_cast<size_t>(i)] = ggml_get_f32_1d(node, i);
+                capture.mix_snapshots[node] = std::move(values);
+            }
+        }
     }
     if (ffn_slot >= 0) {
         capture.ffn_input[ffn_slot] = node;
@@ -151,7 +218,10 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
     if (norm_slot >= 0 && node == capture.norm_callback[norm_slot]) {
         if (capture.seen[norm_slot]) fail("duplicate later-pass control capture");
         *capture.out << "visit\t" << SLOTS[norm_slot] << "\nnorm_node\t" << node->name << '\n';
+        *capture.out << "score_softmax_data_alias\t"
+                     << (capture.mix_targets[norm_slot][2]->data == capture.mix_targets[norm_slot][3]->data ? "true" : "false") << '\n';
         for (size_t i = 0; i < 8; ++i) emit_tensor(capture, ROLES[i], capture.targets[norm_slot][i]);
+        for (size_t i = 0; i < 5; ++i) emit_mix_tensor(capture, norm_slot, i);
         *capture.out << "visit_end\n";
         capture.seen[norm_slot] = true;
         return true;
@@ -163,7 +233,7 @@ int main(int argc, char ** argv) {
     if (argc != 3) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv");
     std::ofstream out(argv[2], std::ios::trunc);
     if (!out) fail("cannot open control capture output");
-    out << "format\tinkling-ffn-control-capture-v1\nsource_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
+    out << "format\tinkling-ffn-control-capture-v2\nsource_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
         << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
     Capture capture;
     capture.out = &out;
