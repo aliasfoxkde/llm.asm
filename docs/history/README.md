@@ -35,6 +35,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.252 IQ3_XXS projection and SITU composition, 2026-12-06](2026-12-06-p1-252-iq3-situ-composition.md)
 - [P1.253 SITU/down-projection seam audit, 2026-12-06](2026-12-06-p1-253-situ-down-kernel-audit.md)
 - [AI-assisted P1.253 work record, 2026-12-06](2026-12-06-ai-work-p1-253.md)
+- [P1.254 IQ3_XXS/SITU/IQ4_NL operator composition, 2026-12-06](2026-12-06-p1-254-iq3-situ-iq4-down-composition.md)
+- [AI-assisted P1.254 work record, 2026-12-06](2026-12-06-ai-work-p1-254.md)
 - [AI-assisted P0.19d work record, 2026-12-06](2026-12-06-ai-work-p0-19d.md)
 - [P0.7c GPU1 power-limit recheck, 2026-12-06](evidence/2026-12-06-t5500-p0-7c-power-cap-recheck.txt)
 - [P1.231 layer-11 MoE top-k validation, 2026-12-06](2026-12-06-p1-231-router-topk-validation.md)

@@ -18,4 +18,4 @@ The P1.244-to-P1.240 merged projection bridge remains bitwise. A deterministic s
 
 ## Boundary and next work
 
-This composes the gate/up-to-SITU operator edge only; it is still a standalone CPU reference slice. The GGUF catalog/loader, SITU-to-down projection scheduling, router weighting/aggregation into recurrent state, complete model inference, adapter mode, performance, GPU and hybrid remain unsupported/unvalidated. Next: P1.253 — audit the exact SITU output and IQ4_NL down-projection activation quantization/route contract before composing that edge.
+This composes the gate/up-to-SITU operator edge only; it is still a standalone CPU reference slice. The GGUF catalog/loader, router weighting/aggregation into recurrent state, complete model inference, adapter mode, performance, GPU and hybrid remain unsupported/unvalidated. P1.254 now composes the actual IQ4_NL down edge; next: P1.255 audits weighted aggregation and recurrent handoff.

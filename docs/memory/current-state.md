@@ -1,6 +1,10 @@
+## 2026-12-06 P1.254 update
+
+- P1.254 composes actual layer-11 IQ3_XXS gate/up, C SITU and IQ4_NL down projection across all 192 routes at slots 11/29/41. All 442,368 down outputs pass at max error `2.9953e-4`; SITU remains below `2e-6`, and activation/IDs bridge bitwise. This remains a CPU operator chain without graph runtime or performance claims. Next P1.255 audits weighted aggregation/recurrent handoff. See [report](../history/2026-12-06-p1-254-iq3-situ-iq4-down-composition.md). T5500 SSH remains unavailable at direct IP; GPU results remain pre-reboot.
+
 ## 2026-12-06 P1.253 update
 
-- P1.253 confirms the validated C SITU output feeds the existing IQ4_NL indexed dispatcher directly: F32 activations are quantized to pinned Q8_0, then projected/scattered with token-major route slots. P1.242 already proves activation and expert-ID continuity across slots 11/29/41. Next: P1.254 compose actual GGUF layer-11 down weights with the P1.252 operator output. No runtime or performance claim.
+- P1.253 confirms the validated C SITU output feeds the existing IQ4_NL indexed dispatcher directly: F32 activations are quantized to pinned Q8_0, then projected/scattered with token-major route slots. P1.242 already proves activation and expert-ID continuity across slots 11/29/41. P1.254 now runs that edge with actual GGUF weights; no full runtime or performance claim.
 
 ## 2026-12-06 P1.252 update
 

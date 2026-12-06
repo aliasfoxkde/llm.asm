@@ -1,0 +1,52 @@
+{
+  "task": "P1.254",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "p244_trace_sha256": "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71",
+  "p240_trace_sha256": "d1c327d9d741171ec0b7eb55ce894eadbf2a4960b4c80f3a0b31e76f82a4bbd2",
+  "p185_trace_sha256": "6b9e2612e7b8ea6623922dcf13783664a7d9634ed75d93bf2db626ce9e59b8e2",
+  "iq3_tensor_sha256": "88dfe5e4df558cc0f6cb164487f0da0c9ef0b39441c0734e94aee55407764e59",
+  "iq4_nl_tensor_sha256": "0828659dd459f1a78eb737423af95e19ef18ec1108be2996e5d98e453200c6e7",
+  "visits": [
+    {
+      "state_slot": 11,
+      "active_routes": 64,
+      "inactive_routes": 0,
+      "situ_max_error": 1.9073486328125e-06,
+      "down_outputs": 147456,
+      "down_max_error": 0.00029952824115753174,
+      "down_rms_error": 9.740815344638632e-06,
+      "reference_activation_bitwise": true,
+      "selected_ids_bitwise": true
+    },
+    {
+      "state_slot": 29,
+      "active_routes": 64,
+      "inactive_routes": 0,
+      "situ_max_error": 1.430511474609375e-06,
+      "down_outputs": 147456,
+      "down_max_error": 4.76837158203125e-07,
+      "down_rms_error": 2.022840057122525e-08,
+      "reference_activation_bitwise": true,
+      "selected_ids_bitwise": true
+    },
+    {
+      "state_slot": 41,
+      "active_routes": 64,
+      "inactive_routes": 0,
+      "situ_max_error": 1.9073486328125e-06,
+      "down_outputs": 147456,
+      "down_max_error": 4.009157419204712e-05,
+      "down_rms_error": 1.3510253265110605e-06,
+      "reference_activation_bitwise": true,
+      "selected_ids_bitwise": true
+    }
+  ],
+  "routes_validated": 192,
+  "down_outputs_validated": 442368,
+  "down_max_absolute_error": 0.00029952824115753174,
+  "down_rms_error": 5.6777096966826165e-06,
+  "tolerance": 0.005,
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}
