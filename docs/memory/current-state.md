@@ -1,6 +1,6 @@
-## 2026-12-06 P1.244 update
+## 2026-12-06 P1.245 update
 
-- P1.244 captures the direct layer-11 IQ3_XXS gate/up input at slots 11/29/41. It matches the P1.226 normalized FFN activation bitwise, and selected IDs/projection values match P1.231/P1.240; no Hadamard transform is applied on this pinned graph path. Next: P1.245 implement and validate a bounded scalar IQ3_XXS×Q8_K row dot. T5500 remains unreachable at direct IP `192.168.0.203`; the existing Qwen4 GPU1 baseline is pre-reboot and needs a reachable host for refresh. See [P1.244 bridge](../history/2026-12-06-p1-244-gate-up-input-bridge.md).
+- P1.245 adds a scalar IQ3_XXS×Q8_K row dot and typed bounded range API. Deterministic 1/2/3/9-block checks match independent Python decoding/dequantization within `6.29e-4` absolute error; invalid ranges fail closed. The build disables AVX/AVX2/FMA/F16C and the object has no AVX instructions. Next: P1.246 compare an actual layer-11 gate/up row and captured activation against pinned upstream C. T5500 is currently unreachable at direct IP `192.168.0.203`; the Qwen4 GPU1 baseline remains pre-reboot. See [P1.245 report](../history/2026-12-06-p1-245-iq3-xxs-q8-k-row-dot.md).
 
 ## 2026-12-06 P1.242 update
 

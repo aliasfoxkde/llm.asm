@@ -25,6 +25,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.242 SITU-to-down-projection bridge, 2026-12-06](2026-12-06-p1-242-situ-down-projection-bridge.md)
 - [P1.243 gate/up kernel coverage audit, 2026-12-06](2026-12-06-p1-243-gate-up-kernel-coverage-audit.md)
 - [P1.244 IQ3_XXS gate/up input bridge, 2026-12-06](2026-12-06-p1-244-gate-up-input-bridge.md)
+- [P1.245 IQ3_XXS × Q8_K row dot, 2026-12-06](2026-12-06-p1-245-iq3-xxs-q8-k-row-dot.md)
 - [AI-assisted P0.19d work record, 2026-12-06](2026-12-06-ai-work-p0-19d.md)
 - [P0.7c GPU1 power-limit recheck, 2026-12-06](evidence/2026-12-06-t5500-p0-7c-power-cap-recheck.txt)
 - [P1.231 layer-11 MoE top-k validation, 2026-12-06](2026-12-06-p1-231-router-topk-validation.md)
