@@ -20,6 +20,10 @@
 
 - P1.225 validates F32 FFN RMS normalization at slots 11/29/41 against F64 with worst error `2.386e-6`; later inputs bridge bitwise to P1.223 control outputs. Learned norm-weight multiplication remains open. Next: P1.226. See the [P1.225 report](../history/2026-12-05-p1-225-ffn-rms-validation.md).
 
+## 2026-12-05 P1.226 update
+
+- P1.226 validates the direct `blk.11.ffn_norm.weight` multiply bitwise for all three core visits. The normalized FFN activation now has validated value evidence through weighted RMS; MoE router/expert work remains open. Next: P1.227 router input audit. See the [P1.226 report](../history/2026-12-05-p1-226-ffn-norm-weight-validation.md).
+
 ## 2026-12-05 P1.190 update
 
 - P1.190 adds a baseline-safe C owner for F32 recurrent R state with checked allocation dimensions, zero initialization, row/slot/full reset, bounds checks and destruction. The pinned 48×19968 allocation is 3,833,856 bytes; the Make target and no-AVX audit pass. It remains disconnected from KV storage and model inference. See the [P1.190 report](../history/2026-12-05-p1-190-recurrent-state-buffer.md).

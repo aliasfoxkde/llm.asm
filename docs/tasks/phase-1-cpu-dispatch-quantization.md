@@ -844,6 +844,10 @@
   **Prerequisites:** P1.224 normalization-input mapping and P1.223 loop-control capture. **Acceptance:** pinned source/model; all three callback slots and F32 shapes; captured epsilon; independent RMS comparison within `5e-4`; later input bridges bitwise. **Met.**
   **Evidence:** [P1.225 report](../history/2026-12-05-p1-225-ffn-rms-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-225-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-225-norm.tsv.gz), build record, capture source, verifier, and AI work record.
   **Boundary:** RMS operation only; learned norm-weight multiplication and all FFN/MoE execution remain unvalidated. **Next atomic work:** P1.226 — capture and validate the learned FFN norm-weight multiplication at slots 11/29/41.
+- [x] **P1.226 — Validate learned FFN normalization weight multiplication.** At slots 11/29/41, the direct F32 MUL by `blk.11.ffn_norm.weight` matches the independently evaluated F32 product bitwise for all 18,432 output elements per slot.
+  **Prerequisites:** P1.225 RMS input/output captures. **Acceptance:** pinned model/source; exact learned weight tensor name/type/shape; direct output MUL shape/type; all outputs match explicit F32 multiplication. **Met.**
+  **Evidence:** [P1.226 report](../history/2026-12-05-p1-226-ffn-norm-weight-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-226-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz), build record, capture source, verifier, and AI work record.
+  **Boundary:** weighted normalization only; MoE router/expert execution remains unvalidated. **Next atomic work:** P1.227 — audit the normalized FFN activation path into the MoE router at slots 11/29/41.
 
 ## References
 

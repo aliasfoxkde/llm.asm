@@ -1,0 +1,18 @@
+P1.226 upstream CPU learned FFN norm-weight capture
+Date: 2026-12-05
+Repository branch: planning/inkling-cpu-quant-hybrid-autotune
+Upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_norm_weight_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_norm_weight_capture
+
+Run:
+build/inkling_ffn_norm_weight_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-226-weight.tsv
+python3 scripts/verify_inkling_ffn_norm_weight_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-226-weight.tsv --norm-trace docs/history/evidence/2026-12-05-p1-225-norm.tsv.gz --out /tmp/p1-226-validation.json
+
+Result: capture exited 0; verifier passed. All 18,432 outputs at each of slots 11/29/41 equal the captured P1.225 RMS output multiplied by blk.11.ffn_norm.weight bitwise.
+
+Two exploratory runs failed before useful capture: the initial callback stopped after an RMS node because the eval callback returned false; a subsequent attempt confirmed the norm callback count was only one for the same reason. The final capture returns true for norm evaluation callbacks and continues to the direct MUL consumer.
+
+No GPU was used. MoE router/expert execution is outside this task.

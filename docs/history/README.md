@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.226 learned FFN norm-weight validation, 2026-12-05](2026-12-05-p1-226-ffn-norm-weight-validation.md)
+- [AI-assisted P1.226 work record, 2026-12-05](2026-12-05-ai-work-p1-226.md)
 - [P1.225 post-control FFN RMS validation, 2026-12-05](2026-12-05-p1-225-ffn-rms-validation.md)
 - [AI-assisted P1.225 work record, 2026-12-05](2026-12-05-ai-work-p1-225.md)
 - [P1.224 control-to-FFN-normalization bridge, 2026-12-05](2026-12-05-p1-224-control-norm-bridge.md)
