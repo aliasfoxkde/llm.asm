@@ -1,6 +1,6 @@
-## 2026-12-06 P1.249 update
+## 2026-12-06 P1.250 update
 
-- P1.249 validates 192 routes and 442,368 IQ3_XXS outputs across layer-11 state slots 11/29/41. Maximum error `7.15e-7`, aggregate RMS `5.66e-8`. Next: P1.250 audit remaining MoE/kernel/runtime seams and determine the next safe acceptance gate. T5500 is still unreachable at `192.168.0.203`; Qwen4 GPU1 baseline remains pre-reboot. See [P1.249 report](../history/2026-12-06-p1-249-iq3-xxs-all-visits-validation.md).
+- P1.250 confirms the IQ3_XXS indexed arithmetic is validated but remains outside an executable model path: the tensor catalog/sidecar are deliberately metadata-only, and `.asmbin` dispatch remains Qwen3-specific. Stage C/D integration and Stage E–G base/adapter/quality/performance gates remain open. Direct SSH to `192.168.0.203` timed out, so the pre-reboot GPU1 baseline is the latest evidence. Next: P1.251 implement/validate the scalar C SITU API against captured visits, without changing loader or GPU gates. See [P1.250 seam audit](../history/2026-12-06-p1-250-iq3-xxs-runtime-seam-audit.md).
 
 ## 2026-12-06 P1.242 update
 

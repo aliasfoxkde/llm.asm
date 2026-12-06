@@ -30,6 +30,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.247 full IQ3_XXS expert row validation, 2026-12-06](2026-12-06-p1-247-iq3-xxs-full-row-validation.md)
 - [P1.248 IQ3_XXS indexed projection, 2026-12-06](2026-12-06-p1-248-iq3-xxs-indexed-projection.md)
 - [P1.249 IQ3_XXS all-visit validation, 2026-12-06](2026-12-06-p1-249-iq3-xxs-all-visits-validation.md)
+- [P1.250 IQ3_XXS runtime seam audit, 2026-12-06](2026-12-06-p1-250-iq3-xxs-runtime-seam-audit.md)
 - [AI-assisted P0.19d work record, 2026-12-06](2026-12-06-ai-work-p0-19d.md)
 - [P0.7c GPU1 power-limit recheck, 2026-12-06](evidence/2026-12-06-t5500-p0-7c-power-cap-recheck.txt)
 - [P1.231 layer-11 MoE top-k validation, 2026-12-06](2026-12-06-p1-231-router-topk-validation.md)
