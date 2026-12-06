@@ -1,0 +1,19 @@
+Task: P1.240
+Date: 2026-12-06 UTC
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Capture binary SHA-256: 6f9317fd03d9677b65d501c759b54828573f06c7d6bf60af3104bc927df0c817
+Compressed trace SHA-256: d1c327d9d741171ec0b7eb55ce894eadbf2a4960b4c80f3a0b31e76f82a4bbd2
+
+Build command:
+g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_situ_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_situ_capture
+
+Capture command:
+build/inkling_ffn_situ_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-240-situ.tsv
+gzip -c /tmp/p1-240-situ.tsv > /tmp/p1-240-situ.tsv.gz
+python3 scripts/verify_inkling_ffn_situ_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-240-situ.tsv.gz --out /tmp/p1-240-validation.json
+
+Run configuration: upstream CPU reference, `n_gpu_layers=0`, one compute and batch thread, eight-token prompt `What is 1 + 1?`, 8 selected experts per token, three recurring layer-11 visits at slots 11/29/41. The callback stops on each requested graph tensor, captures it before downstream reuse of compute buffers, then resumes evaluation.
+
+Result: PASS; 5 tensor roles captured at all 3 visits; merged gate/up views bitwise match; SITU staged F32 max absolute errors are 9.5367431640625e-7, 1.9073486328125e-6, and 9.5367431640625e-7 (tolerance 2e-6); gate/up and SITU/down graph ancestry checked in the capture callback.

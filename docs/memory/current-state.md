@@ -1,3 +1,7 @@
+## 2026-12-06 P1.240 update
+
+- P1.240 captures model-backed merged expert gate/up, split views, SITU activation and down projection at layer-11 slots 11/29/41. Split views match bitwise; staged F32 SITU formula worst error is `1.91e-6` under `2e-6`. The callback checks activation ancestry into the down projection. The capture ran on upstream CPU with one thread; this is not project-runtime or performance evidence. T5500 reboot inventory is current: 12-thread Xeon X5675, 94 GiB RAM, two idle V100s with 0 MiB allocated and 150 W configured cap. Next: P1.241 audit down-projection format/operator coverage. See [P1.240 report](../history/2026-12-06-p1-240-situ-validation.md) and [P1.239 audit](../history/2026-12-06-p1-239-expert-operator-audit.md).
+
 ## 2026-12-06 P1.239 update
 
 - P1.239 audits the pinned Inkling2 expert graph: merged gate/up projection feeds SITU (`beta=4.0`, `linear_beta=25.0`) before down projection; P1.234–P1.238 cover only the latter weighting/aggregation/convolution chain, not gate/up activation. Next: P1.240 capture and validate SITU at slots 11/29/41. T5500 is reachable after reboot at `192.168.0.203`; both V100s currently show 0 MiB allocated, 0% utilization, 150 W configured limit, 46–48 C, and 25–27 W idle. See [audit](../history/2026-12-06-p1-239-expert-operator-audit.md) and [source record](../history/evidence/2026-12-06-p1-239-source.txt).
