@@ -29,6 +29,17 @@ class TensorRange(ctypes.Structure):
     ]
 
 
+class IndexedTensor(ctypes.Structure):
+    _fields_ = [
+        ("ggml_type_id", ctypes.c_uint32),
+        ("rank", ctypes.c_uint32),
+        ("dimensions", ctypes.c_uint64 * 3),
+        ("tensor_byte_size", ctypes.c_uint64),
+        ("payload_byte_size", ctypes.c_uint64),
+        ("weight_payload", ctypes.c_void_p),
+    ]
+
+
 class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -69,6 +80,19 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
             ctypes.POINTER(ctypes.c_float),
         ]
         cls.project.restype = ctypes.c_int
+        cls.indexed = cls.lib.inkling_iq3_xxs_project_indexed
+        cls.indexed.argtypes = [
+            ctypes.POINTER(IndexedTensor),
+            ctypes.c_void_p,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_int32),
+            ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_float),
+            ctypes.c_uint64,
+        ]
+        cls.indexed.restype = ctypes.c_int
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -137,6 +161,70 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
         result = ctypes.c_float()
         self.assertNotEqual(self.row_dot(None, b"x" * 292, 1, ctypes.byref(result)), 0)
         self.assertNotEqual(self.row_dot(b"x" * 98, b"x" * 292, 0, ctypes.byref(result)), 0)
+
+    def test_indexed_projection_is_token_major_then_route_major(self) -> None:
+        rng = np.random.default_rng(248)
+        rows = 2
+        experts = 2
+        weights = rng.integers(
+            0, 256, size=rows * experts * BLOCK_BYTES, dtype=np.uint8
+        )
+        weights[::BLOCK_BYTES] = 0
+        weights[1::BLOCK_BYTES] = 0x3C
+        activations = rng.normal(size=(2, 256)).astype(np.float32)
+        packed = b"".join(quantize_q8_k(token) for token in activations)
+        ids = np.array([[0, 1], [1, 0]], dtype=np.int32)
+        view = IndexedTensor(
+            18,
+            3,
+            (ctypes.c_uint64 * 3)(256, rows, experts),
+            len(weights),
+            len(weights),
+            weights.ctypes.data,
+        )
+        output = np.empty((2, 2, rows), dtype=np.float32)
+        self.assertEqual(
+            self.indexed(
+                ctypes.byref(view),
+                packed,
+                len(packed),
+                1,
+                2,
+                ids.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                2,
+                output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                output.size,
+            ),
+            0,
+        )
+        for token in range(2):
+            for route in range(2):
+                expert = int(ids[token, route])
+                first = (expert * rows) * BLOCK_BYTES
+                weight_rows = weights[first : first + rows * BLOCK_BYTES]
+                decoded = decode_iq3_xxs(weight_rows.tobytes(), (rows, 256))
+                decoded_activation = dequantize_q8_k(
+                    packed[token * 292 : (token + 1) * 292], 256
+                )
+                expected = decoded.astype(np.float64) @ decoded_activation
+                np.testing.assert_allclose(
+                    output[token, route], expected, rtol=2e-6, atol=0.01
+                )
+        ids[1, 1] = experts
+        self.assertNotEqual(
+            self.indexed(
+                ctypes.byref(view),
+                packed,
+                len(packed),
+                1,
+                2,
+                ids.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                2,
+                output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                output.size,
+            ),
+            0,
+        )
 
 
 if __name__ == "__main__":

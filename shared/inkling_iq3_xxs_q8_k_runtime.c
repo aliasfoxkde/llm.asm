@@ -124,3 +124,65 @@ int inkling_iq3_xxs_project_range(const inkling_iq3_xxs_tensor_range *view,
     }
     return 0;
 }
+
+int inkling_iq3_xxs_project_indexed(
+    const inkling_iq3_xxs_indexed_tensor *view, const void *q8_activations,
+    uint64_t q8_payload_byte_size, uint64_t q8_block_count,
+    uint64_t token_count, const int32_t *selected_ids, uint64_t top_k,
+    float *output, uint64_t output_element_count) {
+    if (!view || !view->weight_payload || !q8_activations || !selected_ids ||
+        !output || view->ggml_type_id != INKLING_GGML_TYPE_IQ3_XXS ||
+        view->rank != 3 || !view->dimensions[0] || !view->dimensions[1] ||
+        !view->dimensions[2] || view->dimensions[0] % 256 != 0 ||
+        token_count == 0 || top_k == 0 || top_k > view->dimensions[2]) {
+        return 1;
+    }
+
+    const uint64_t blocks_per_row = view->dimensions[0] / 256;
+    if (blocks_per_row > UINT64_MAX / INKLING_IQ3_XXS_BLOCK_BYTES ||
+        q8_block_count != blocks_per_row) {
+        return 1;
+    }
+    const uint64_t row_bytes = blocks_per_row * INKLING_IQ3_XXS_BLOCK_BYTES;
+    if (view->dimensions[1] > UINT64_MAX / row_bytes) {
+        return 1;
+    }
+    const uint64_t expert_bytes = view->dimensions[1] * row_bytes;
+    if (view->dimensions[2] > UINT64_MAX / expert_bytes ||
+        view->tensor_byte_size != view->dimensions[2] * expert_bytes ||
+        view->payload_byte_size != view->tensor_byte_size ||
+        token_count > UINT64_MAX / blocks_per_row ||
+        token_count * blocks_per_row > UINT64_MAX / INKLING_Q8_K_BLOCK_BYTES ||
+        q8_payload_byte_size !=
+            token_count * blocks_per_row * INKLING_Q8_K_BLOCK_BYTES ||
+        top_k > UINT64_MAX / token_count ||
+        top_k * token_count > UINT64_MAX / view->dimensions[1] ||
+        output_element_count != top_k * token_count * view->dimensions[1]) {
+        return 1;
+    }
+
+    const uint8_t *weights = (const uint8_t *)view->weight_payload;
+    const uint8_t *activations = (const uint8_t *)q8_activations;
+    for (uint64_t route = 0; route < top_k; ++route) {
+        for (uint64_t token = 0; token < token_count; ++token) {
+            const int32_t expert = selected_ids[token * top_k + route];
+            if (expert < 0 || (uint64_t)expert >= view->dimensions[2]) {
+                return 1;
+            }
+            const uint8_t *expert_weights =
+                weights + (uint64_t)expert * expert_bytes;
+            const uint8_t *activation =
+                activations + token * blocks_per_row * INKLING_Q8_K_BLOCK_BYTES;
+            float *route_output =
+                output + (token * top_k + route) * view->dimensions[1];
+            for (uint64_t row = 0; row < view->dimensions[1]; ++row) {
+                if (inkling_iq3_xxs_q8_k_row_dot(
+                        expert_weights + row * row_bytes, activation,
+                        blocks_per_row, &route_output[row]) != 0) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}

@@ -49,6 +49,17 @@ class TensorRange(ctypes.Structure):
     ]
 
 
+class IndexedTensor(ctypes.Structure):
+    _fields_ = [
+        ("ggml_type_id", ctypes.c_uint32),
+        ("rank", ctypes.c_uint32),
+        ("dimensions", ctypes.c_uint64 * 3),
+        ("tensor_byte_size", ctypes.c_uint64),
+        ("payload_byte_size", ctypes.c_uint64),
+        ("weight_payload", ctypes.c_void_p),
+    ]
+
+
 def build_operator(directory: Path) -> ctypes.CDLL:
     root = Path(__file__).resolve().parents[1]
     library = directory / "libinkling_iq3_xxs_q8_k.so"
@@ -91,10 +102,30 @@ def build_operator(directory: Path) -> ctypes.CDLL:
         ctypes.POINTER(ctypes.c_float),
     ]
     project.restype = ctypes.c_int
+    indexed = operator.inkling_iq3_xxs_project_indexed
+    indexed.argtypes = [
+        ctypes.POINTER(IndexedTensor),
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.c_uint64,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.c_uint64,
+    ]
+    indexed.restype = ctypes.c_int
     return operator
 
 
-def validate(model: Path, trace: Path, all_rows: bool = False) -> dict[str, object]:
+def validate(
+    model: Path,
+    trace: Path,
+    all_rows: bool = False,
+    all_routes: bool = False,
+) -> dict[str, object]:
+    if all_rows and all_routes:
+        raise ValueError("choose either --all-rows or --all-routes")
     model_hash = sha256(model)
     if model_hash != MODEL_SHA256:
         raise ValueError("pinned Inkling model SHA-256 mismatch")
@@ -128,7 +159,7 @@ def validate(model: Path, trace: Path, all_rows: bool = False) -> dict[str, obje
         )
         expert_ids = roles["selected_experts"]["values"].reshape(TOKENS, 8)
         projection = roles["gate_up_projection"]["values"].reshape(
-            8, TOKENS, INPUT_WIDTH
+            TOKENS, 8, INPUT_WIDTH
         )
         token_index = 0
         route_index = 0
@@ -136,6 +167,92 @@ def validate(model: Path, trace: Path, all_rows: bool = False) -> dict[str, obje
         packed_activation = quantize_q8_k(activation[token_index])
         activation_payload_sha256 = hashlib.sha256(packed_activation).hexdigest()
         blocks_per_row = INPUT_WIDTH // 256
+        if all_routes:
+            packed_tokens = b"".join(
+                quantize_q8_k(token_activation) for token_activation in activation
+            )
+            packed_ids = np.ascontiguousarray(expert_ids, dtype=np.int32)
+            expected_output = projection.astype(np.float32)
+            actual_output = np.empty(expected_output.size, dtype=np.float32)
+            with tempfile.TemporaryDirectory(prefix="p1-248-iq3-xxs-") as temp:
+                operator = build_operator(Path(temp))
+                gguf.f.seek(tensor["start"])
+                full_payload = gguf.f.read(tensor["nbytes"])
+                if len(full_payload) != tensor["nbytes"]:
+                    raise ValueError("truncated IQ3_XXS tensor payload")
+                tensor_view = IndexedTensor(
+                    GGML_IQ3_XXS,
+                    3,
+                    (ctypes.c_uint64 * 3)(INPUT_WIDTH, INPUT_WIDTH, EXPERT_COUNT),
+                    tensor["nbytes"],
+                    tensor["nbytes"],
+                    ctypes.cast(ctypes.c_char_p(full_payload), ctypes.c_void_p),
+                )
+                status = operator.inkling_iq3_xxs_project_indexed(
+                    ctypes.byref(tensor_view),
+                    packed_tokens,
+                    len(packed_tokens),
+                    blocks_per_row,
+                    TOKENS,
+                    packed_ids.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                    8,
+                    actual_output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                    actual_output.size,
+                )
+            if status != 0:
+                raise ValueError("IQ3_XXS indexed API rejected valid model routes")
+            actual_output = actual_output.reshape(TOKENS, 8, INPUT_WIDTH)
+            errors = np.abs(
+                actual_output.astype(np.float64) - expected_output.astype(np.float64)
+            )
+            maximum_error = float(np.max(errors))
+            if maximum_error > ATOL:
+                worst = tuple(int(i) for i in np.unravel_index(np.argmax(errors), errors.shape))
+                raise AssertionError(
+                    f"indexed route/token/row {worst}: error {maximum_error} > {ATOL}"
+                )
+            sample_positions = ((0, 0, 0), (7, 0, 2303), (2, 3, 575), (7, 7, 1151))
+            operator_result = [
+                {
+                    "token_index": token,
+                    "route_index": route,
+                    "output_row": row,
+                    "scalar_output": float(actual_output[route, token, row]),
+                    "upstream_output": float(expected_output[route, token, row]),
+                    "absolute_error": float(errors[route, token, row]),
+                }
+                for token, route, row in sample_positions
+            ]
+            route_count = int(TOKENS * 8)
+            unique_experts = sorted(int(value) for value in np.unique(packed_ids))
+            return {
+                "task": "P1.248",
+                "model_sha256": model_hash,
+                "source_revision": SOURCE_REVISION,
+                "trace_sha256": TRACE_SHA256,
+                "input_width": INPUT_WIDTH,
+                "activation_quantization": "validated Q8_K packer, eight token rows",
+                "packed_activations_sha256": hashlib.sha256(packed_tokens).hexdigest(),
+                "selected_ids_sha256": hashlib.sha256(packed_ids.tobytes()).hexdigest(),
+                "full_tensor_payload_sha256": hashlib.sha256(full_payload).hexdigest(),
+                "token_count": TOKENS,
+                "top_k": 8,
+                "route_count": route_count,
+                "unique_expert_count": len(unique_experts),
+                "unique_expert_ids": unique_experts,
+                "output_rows_per_route": INPUT_WIDTH,
+                "total_outputs_validated": int(actual_output.size),
+                "maximum_absolute_error": maximum_error,
+                "rms_error": float(np.sqrt(np.mean(errors * errors))),
+                "worst_route_token_row": [
+                    int(i) for i in np.unravel_index(np.argmax(errors), errors.shape)
+                ],
+                "sample_outputs": operator_result,
+                "tolerance": ATOL,
+                "full_runtime_claim": False,
+                "performance_claim": False,
+                "gpu_claim": False,
+            }
         row_bytes = blocks_per_row * 98
         operator_result = []
         selected_payload_sha256 = None
@@ -170,7 +287,7 @@ def validate(model: Path, trace: Path, all_rows: bool = False) -> dict[str, obje
                 )
                 if status != 0:
                     raise ValueError("IQ3_XXS bounded multirow API rejected valid expert")
-                expected = projection[route_index, token_index]
+                expected = projection[token_index, route_index]
                 errors = np.abs(actual.astype(np.float64) - expected.astype(np.float64))
                 maximum_error = float(np.max(errors))
                 if maximum_error > ATOL:
@@ -206,7 +323,7 @@ def validate(model: Path, trace: Path, all_rows: bool = False) -> dict[str, obje
                     )
                     if status != 0:
                         raise ValueError("IQ3_XXS scalar row API rejected valid row")
-                    expected = float(projection[route_index, token_index, output_row])
+                    expected = float(projection[token_index, route_index, output_row])
                     error = abs(float(actual.value) - expected)
                     if error > ATOL:
                         raise AssertionError(
@@ -260,12 +377,22 @@ def main() -> None:
         action="store_true",
         help="validate all 2304 output rows through the bounded range API (P1.247)",
     )
+    parser.add_argument(
+        "--all-routes",
+        action="store_true",
+        help="validate all 64 token/expert routes through the indexed API (P1.248)",
+    )
     args = parser.parse_args()
-    result = validate(args.model, args.trace, all_rows=args.all_rows)
+    result = validate(
+        args.model,
+        args.trace,
+        all_rows=args.all_rows,
+        all_routes=args.all_routes,
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(
         "PASS actual IQ3_XXS gate/up rows match pinned upstream capture "
-        f"(expert {result['expert_id']}, rows {len(result['checked_rows'])}, "
+        f"(task {result['task']}, routes {result.get('route_count', 1)}, "
         f"max error {result['maximum_absolute_error']:.3g})"
     )
 

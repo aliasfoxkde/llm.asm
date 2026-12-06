@@ -1,6 +1,6 @@
-## 2026-12-06 P1.247 update
+## 2026-12-06 P1.248 update
 
-- P1.247 runs the bounded multirow API across all 2,304 outputs for actual expert 68/token 0. The full row vector matches the upstream CPU callback within `3.58e-7` max error. Next: P1.248 compose the Q8_K packer, IDs and row-range operator across all 64 routes. T5500 remains unreachable at direct IP `192.168.0.203`; the Qwen4 GPU1 benchmark is pre-reboot. See [P1.247 report](../history/2026-12-06-p1-247-iq3-xxs-full-row-validation.md).
+- P1.248 adds and validates a rank-3 indexed IQ3_XXS projection API. All 64 routes/147,456 outputs for slot 11 match the upstream CPU callback, max error `4.77e-7`; tests pin token-major output layout and invalid-ID rejection. Next: P1.249 run all routes at slots 29 and 41. T5500 remains unreachable at direct IP `192.168.0.203`; Qwen4 GPU1 results are pre-reboot. See [P1.248 report](../history/2026-12-06-p1-248-iq3-xxs-indexed-projection.md).
 
 ## 2026-12-06 P1.242 update
 
