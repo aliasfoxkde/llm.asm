@@ -29,6 +29,7 @@ RMS_TRACE_SHA256 = "e5912b72b7e2a6abb15297d695c4d56b40f5ef5a053dd2b8deb18a815891
 WEIGHT_TRACE_SHA256 = "61ffd8c58dc276b0d037617042470892751977cb21759d9cde83b2901b06f359"
 CONTROLLER_PROJECTION_SHA256 = "0e115b2a4aae7922f913033ddfc42b981092c07427ada3c7ff1252cb4ddb640c"
 LOOP_MESSAGE_SHA256 = "ab9e24d9d2f0da08beb755e06b1629f483a2dabd842c9af1c5265c3cde7c93bf"
+LOOP_MESSAGE_RAW_SHA256 = "fcd86cbcfd3cff2f14015c81ba0005b9afb6d7e76c779690311231f943559703"
 ELEMENTS = 2304 * 8
 EPSILON = 1e-6
 
@@ -110,6 +111,7 @@ def validate(
     convolution_traces: list[Path],
     controller_projection_trace: Path | None = None,
     loop_message_trace: Path | None = None,
+    loop_message_raw_trace: Path | None = None,
 ) -> dict:
     for path, expected in (
         (control_trace, CONTROL_TRACE_SHA256),
@@ -122,11 +124,20 @@ def validate(
     mix_meta, mix_visits = parse_mix(control_trace, "inkling-ffn-control-capture-v2")
     rms_meta, rms_visits = parse_rms(rms_trace, "inkling-ffn-norm-capture-v1")
     weight_meta, weight_visits = parse_weight(weight_trace, "inkling-ffn-norm-weight-capture-v1")
+    if loop_message_trace and loop_message_raw_trace:
+        raise ValueError("provide either normalized or raw loop-message trace, not both")
+    message_trace = loop_message_raw_trace or loop_message_trace
     if loop_message_trace and sha256(loop_message_trace) != LOOP_MESSAGE_SHA256:
         raise ValueError("pinned loop-message sidecar hash mismatch")
-    if loop_message_trace:
-        message_meta, message_visits = parse_controller_projection(loop_message_trace)
-        if (message_meta.get("format") != "inkling-ffn-loop-message-v1" or
+    if loop_message_raw_trace and sha256(loop_message_raw_trace) != LOOP_MESSAGE_RAW_SHA256:
+        raise ValueError("pinned raw loop-message sidecar hash mismatch")
+    if message_trace:
+        message_meta, message_visits = parse_controller_projection(message_trace)
+        expected_message_format = (
+            "inkling-ffn-loop-message-raw-v1" if loop_message_raw_trace
+            else "inkling-ffn-loop-message-v1"
+        )
+        if (message_meta.get("format") != expected_message_format or
             message_meta.get("source_revision") != REVISION or
             message_meta.get("prompt_token_count") != "8" or
             message_meta.get("state_slots") != "29,41" or
@@ -151,12 +162,12 @@ def validate(
             "blk.11.loop_ffn_ctrl_gain.weight": (64, 2304),
             "blk.11.loop_ffn_ctrl_forget.weight": (64, 2304),
         })
-    if loop_message_trace:
+    if message_trace:
         controller_tensors["blk.11.loop_msg_query.weight"] = (2304, 4)
     catalog_tensors = load_catalog_payloads(model, controller_tensors)
     catalog_weight, weight_descriptor = catalog_tensors["blk.11.ffn_norm.weight"]
     catalog_query, query_descriptor = catalog_tensors["blk.11.ffn_res_query.weight"]
-    if loop_message_trace:
+    if message_trace:
         loop_query_matrix, loop_query_descriptor = catalog_tensors[
             "blk.11.loop_msg_query.weight"
         ]
@@ -206,20 +217,45 @@ def validate(
             if mixed_cur.tobytes() != visit["mix_output"]["values"].tobytes():
                 raise AssertionError(f"C weighted state mix differs at slot {slot}")
             message = visit["message"]["values"].copy()
-            if loop_message_trace:
-                message_record = message_visits[slot]["normalized_message_state_stack"]
-                if (message_record.get("op") != "CONCAT" or
-                    message_record.get("type") != "f32" or
-                    message_record.get("shape") != "2304,2,8,1" or
-                    message_record.get("query_tensor") != "blk.11.loop_msg_query.weight" or
-                    message_record.get("query_index") != "3"):
-                    raise ValueError(f"loop-message stack/query ancestry differs at slot {slot}")
-                message_stack = np.fromiter(
-                    (float.fromhex(value) for value in str(
-                        message_record["values_hex"]
-                    ).split(",")), dtype=np.float32,
-                    count=8 * 2 * 2304,
-                ).reshape(8, 2, 2304)
+            if message_trace:
+                if loop_message_raw_trace:
+                    state_arrays = []
+                    for role in ("bank_block_raw_state", "bank_out_raw_state"):
+                        record = message_visits[slot][role]
+                        if (record.get("op") != "ADD" or
+                            record.get("type") != "f32" or
+                            record.get("shape") != "2304,8,1,1" or
+                            record.get("query_tensor") != "blk.11.loop_msg_query.weight" or
+                            record.get("query_index") != "3"):
+                            raise ValueError(f"raw loop-message lineage differs at slot {slot}: {role}")
+                        state_arrays.append(np.fromiter(
+                            (float.fromhex(value) for value in str(
+                                record["values_hex"]
+                            ).split(",")), dtype=np.float32,
+                            count=8 * 2304,
+                        ).reshape(8, 2304))
+                    raw_stack = np.stack(state_arrays, axis=1).copy()
+                    normalized_stack = np.empty_like(raw_stack)
+                    if lib.inkling_rms_norm_apply(
+                        ptr(raw_stack.reshape(16, 2304)), 16, 2304,
+                        EPSILON, ptr(normalized_stack.reshape(16, 2304)),
+                    ):
+                        raise ValueError(f"C raw loop-message RMS rejected slot {slot}")
+                    message_stack = normalized_stack
+                else:
+                    message_record = message_visits[slot]["normalized_message_state_stack"]
+                    if (message_record.get("op") != "CONCAT" or
+                        message_record.get("type") != "f32" or
+                        message_record.get("shape") != "2304,2,8,1" or
+                        message_record.get("query_tensor") != "blk.11.loop_msg_query.weight" or
+                        message_record.get("query_index") != "3"):
+                        raise ValueError(f"loop-message stack/query ancestry differs at slot {slot}")
+                    message_stack = np.fromiter(
+                        (float.fromhex(value) for value in str(
+                            message_record["values_hex"]
+                        ).split(",")), dtype=np.float32,
+                        count=8 * 2 * 2304,
+                    ).reshape(8, 2, 2304)
                 message_scores = np.empty(16, dtype=np.float32)
                 message_probabilities = np.empty_like(message_scores)
                 computed_message = np.empty((8, 2304), dtype=np.float32)
@@ -326,7 +362,7 @@ def validate(
                 "weighted_bitwise": True,
                 "catalog_query_bitwise": True,
                 "computed_controller_gates": controller_projection_trace is not None,
-                "computed_loop_message_bitwise": loop_message_trace is not None,
+                "computed_loop_message_bitwise": message_trace is not None,
             })
 
     # The first visit has no loop-control transition; retain its independently pinned P1.226 input.
@@ -345,7 +381,7 @@ def validate(
         model_identity_verified=True,
     )
     return {
-        "task": "P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279"),
+        "task": "P1.291" if loop_message_raw_trace else ("P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279")),
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
         "catalog_bound_norm_weight": weight_descriptor,
@@ -364,7 +400,8 @@ def validate(
         "performance_claim": False,
         "gpu_claim": False,
         "computed_controller_path": controller_projection_trace is not None,
-        "computed_loop_message_path": loop_message_trace is not None,
+        "computed_loop_message_path": message_trace is not None,
+        "raw_loop_message_path": loop_message_raw_trace is not None,
     }
 
 
@@ -384,6 +421,7 @@ def main() -> None:
     parser.add_argument("--convolution-traces", type=Path, nargs=3, required=True)
     parser.add_argument("--controller-projection-trace", type=Path)
     parser.add_argument("--loop-message-trace", type=Path)
+    parser.add_argument("--loop-message-raw-trace", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = validate(
@@ -392,6 +430,7 @@ def main() -> None:
         args.situ_trace, args.down_trace, args.aggregate_trace, args.topk_trace,
         args.convolution_traces, args.controller_projection_trace,
         args.loop_message_trace,
+        args.loop_message_raw_trace,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")

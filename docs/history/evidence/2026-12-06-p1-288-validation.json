@@ -479,5 +479,6 @@
   "performance_claim": false,
   "gpu_claim": false,
   "computed_controller_path": true,
-  "computed_loop_message_path": true
+  "computed_loop_message_path": true,
+  "raw_loop_message_path": false
 }
