@@ -31,6 +31,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.233 work record, 2026-12-06](2026-12-06-ai-work-p1-233.md)
 - [P1.234 post-expert router weighting validation, 2026-12-06](2026-12-06-p1-234-moe-weighted-output.md)
 - [AI-assisted P1.234 work record, 2026-12-06](2026-12-06-ai-work-p1-234.md)
+- [P1.235 FFN post-convolution graph bridge, 2026-12-06](2026-12-06-p1-235-ffn-post-convolution-bridge.md)
+- [AI-assisted P1.235 work record, 2026-12-06](2026-12-06-ai-work-p1-235.md)
 - [Qwen4 T5500 CPU reference baseline, 2026-12-06](2026-12-05-qwen4-t5500-cpu-baseline.md)
 - [AI-assisted P0.19c work record, 2026-12-06](2026-12-05-ai-work-p0-19c.md)
 - [P0.7b T5500 passive idle refresh evidence, 2026-12-06](evidence/2026-12-05-t5500-p0-7b-idle-refresh.txt)

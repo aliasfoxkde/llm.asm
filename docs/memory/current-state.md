@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-06 Inkling FFN post-convolution bridge
+
+- P1.235 captures the same-run FFN graph at slots 11/29/41 and verifies pointer ancestry from weighted MoE output to `ffn_out`. Each callback emits 18,432 finite F32 values; P1.233 and P1.234 arithmetic bridges pass again. Convolution arithmetic and recurrent-history writes remain open. Next: P1.236 map the convolution history read and state write slice. See [report](../history/2026-12-06-p1-235-ffn-post-convolution-bridge.md).
+
 ## 2026-12-06 Inkling router-weight normalization reference
 
 - P1.233 validates selected-weight row sums, epsilon (`1e-20`) and normalized outputs at slots 11/29/41. F64 row-sum error is at most `1.20e-7`; denominator matches F32(sum + epsilon) exactly; normalized outputs match F64 division rounded to F32 bitwise. Next: P1.234 pre-expert activation weighting. See [report](../history/2026-12-06-p1-233-router-weight-normalization.md).
