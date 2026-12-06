@@ -132,7 +132,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/main.o
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
-.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-f32-matvec test-inkling-controller-gates test-inkling-controller-output test-inkling-loop-message test-inkling-controller-loop-message test-inkling-controller-loop-message-raw test-inkling-loop-message-raw capture-inkling-loop-message-raw audit-inkling-loop-message-sources audit-inkling-controller-message audit-inkling-control-connector test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
+.PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-f32-matvec test-inkling-controller-gates test-inkling-controller-output test-inkling-loop-message test-inkling-controller-loop-message test-inkling-controller-loop-message-raw test-inkling-loop-message-raw capture-inkling-loop-message-raw audit-inkling-loop-message-sources audit-inkling-ffn-mix-sources audit-inkling-controller-message audit-inkling-control-connector test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 
 all: inference $(TEST) os train
 
@@ -273,6 +273,9 @@ test-inkling-controller-loop-message-raw:
 
 audit-inkling-loop-message-sources:
 	python3 scripts/audit_inkling_loop_message_sources.py --message-sidecar docs/history/evidence/2026-12-06-p1-287-loop-message.tsv.gz --out docs/history/evidence/2026-12-06-p1-289-audit.json
+
+audit-inkling-ffn-mix-sources:
+	python3 scripts/audit_inkling_ffn_mix_sources.py --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --out docs/history/evidence/2026-12-06-p1-292-audit.json
 
 capture-inkling-loop-message-raw:
 	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)

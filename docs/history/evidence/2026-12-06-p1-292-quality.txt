@@ -1,0 +1,10 @@
+P1.292 quality record
+
+Passed:
+- `make audit-inkling-ffn-mix-sources`: verifies pinned llama.cpp revision, source mix/RMS/order expressions, P1.263 identity and three-state shapes at slots 29/41, and catalog query descriptor.
+- `python3 -m ruff check scripts/audit_inkling_ffn_mix_sources.py`
+- `python3 -m py_compile scripts/audit_inkling_ffn_mix_sources.py`
+- `git diff --check`
+- `make docs-check`
+
+Scope: source and trace audit. No model inference, GPU work, or performance measurement. T5500 at IP `192.168.0.203` remains unreachable by SSH (`No route to host`).

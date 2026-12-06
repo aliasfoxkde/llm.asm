@@ -1,0 +1,65 @@
+{
+  "task": "P1.292",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_files": {
+    "inkling2.cpp": {
+      "sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
+    },
+    "inkling2-loop.cpp": {
+      "sha256": "7748399851dee0aa5c17e8748c42e2325937fd4cf9e61347cb991f4b611f3154"
+    }
+  },
+  "trace_sha256": "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635",
+  "visits": {
+    "29": {
+      "normalized_stack_shape": [
+        2304,
+        3,
+        8,
+        1
+      ],
+      "state_count": 3,
+      "state_0": "the later block tensor (blocks[-1])",
+      "state_1": "the earlier block tensor (blocks[-2])",
+      "state_2": "current layer state (cur)",
+      "normalization": "RMSNorm(epsilon=1e-6) independently per state"
+    },
+    "41": {
+      "normalized_stack_shape": [
+        2304,
+        3,
+        8,
+        1
+      ],
+      "state_count": 3,
+      "state_0": "the later block tensor (blocks[-1])",
+      "state_1": "the earlier block tensor (blocks[-2])",
+      "state_2": "current layer state (cur)",
+      "normalization": "RMSNorm(epsilon=1e-6) independently per state"
+    }
+  },
+  "catalog_bound_query": {
+    "name": "blk.11.ffn_res_query.weight",
+    "ggml_type_id": 0,
+    "rank": 1,
+    "shape": [
+      2304
+    ],
+    "byte_size": 9216,
+    "offset": 6005480576
+  },
+  "raw_state_connector": {
+    "state_count": 3,
+    "target_shape": [
+      2304,
+      1,
+      8,
+      1
+    ],
+    "epsilon": 1e-06,
+    "next_task": "P1.293 capture the three raw main FFN mix states and validate C RMS reconstruction"
+  },
+  "full_runtime_claim": false,
+  "gpu_claim": false
+}
