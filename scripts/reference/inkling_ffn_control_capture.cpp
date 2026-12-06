@@ -36,6 +36,7 @@ struct Capture {
     ggml_tensor * message_stack_targets[2] = {};
     ggml_tensor * message_query_targets[2] = {};
     ggml_tensor * message_raw_state_targets[2][2] = {};
+    ggml_tensor * main_raw_state_targets[2][3] = {};
     int message_query_index[2] = {-1, -1};
     size_t norm_asked[2] = {};
     bool seen[2] = {};
@@ -45,6 +46,7 @@ struct Capture {
     std::ofstream * projection_out = nullptr;
     std::ofstream * message_out = nullptr;
     std::ofstream * raw_message_out = nullptr;
+    std::ofstream * raw_main_mix_out = nullptr;
 };
 
 static void fail(const std::string & message) {
@@ -153,6 +155,29 @@ static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
     capture.mix_targets[slot][2] = score;
     capture.mix_targets[slot][3] = probabilities;
     capture.mix_targets[slot][4] = mix;
+    if (stack->op != GGML_OP_CONCAT || stack->ne[1] != 3 ||
+        !stack->src[0] || !stack->src[1] ||
+        stack->src[0]->op != GGML_OP_CONCAT ||
+        stack->src[1]->op != GGML_OP_RMS_NORM ||
+        !stack->src[0]->src[0] || !stack->src[0]->src[1] ||
+        stack->src[0]->src[0]->op != GGML_OP_RMS_NORM ||
+        stack->src[0]->src[1]->op != GGML_OP_RMS_NORM)
+        fail("three-state main FFN stack does not match recursive block/current mix ancestry");
+    ggml_tensor * main_norm_states[3] = {
+        stack->src[0]->src[0], stack->src[0]->src[1], stack->src[1]
+    };
+    for (int state = 0; state < 3; ++state) {
+        ggml_tensor * normalized_state = main_norm_states[state];
+        if (!normalized_state->src[0] ||
+            normalized_state->src[0]->op != GGML_OP_RESHAPE ||
+            !normalized_state->src[0]->src[0])
+            fail("main FFN state is not RMSNorm(reshape(raw state))");
+        ggml_tensor * raw_state = normalized_state->src[0]->src[0];
+        if (raw_state->type != GGML_TYPE_F32 || raw_state->ne[0] != 2304 ||
+            raw_state->ne[1] != 8 || raw_state->ne[2] != 1 || raw_state->ne[3] != 1)
+            fail("raw main FFN state must be F32 [2304,8,1,1]");
+        capture.main_raw_state_targets[slot][state] = raw_state;
+    }
 
     ggml_tensor * forget_projection = forget->src[0];
     ggml_tensor * gain_projection = gain->src[0];
@@ -363,6 +388,33 @@ static void emit_raw_message_states(Capture & capture, int slot) {
     }
 }
 
+static void emit_raw_main_mix_states(Capture & capture, int slot) {
+    static const char * roles[3] = {
+        "block_last_raw_state", "block_previous_raw_state", "current_raw_state"
+    };
+    for (size_t state = 0; state < 3; ++state) {
+        ggml_tensor * tensor = capture.main_raw_state_targets[slot][state];
+        auto saved = capture.snapshots.find(tensor);
+        if (!tensor || tensor->type != GGML_TYPE_F32 ||
+            saved == capture.snapshots.end() ||
+            saved->second.size() != static_cast<size_t>(ggml_nelements(tensor)))
+            fail(std::string("missing raw main FFN state snapshot: ") + roles[state]);
+        *capture.raw_main_mix_out << "role\t" << roles[state]
+            << "\nnode_name\t" << tensor->name
+            << "\nop\t" << ggml_op_name(tensor->op)
+            << "\ntype\t" << ggml_type_name(tensor->type)
+            << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ','
+            << tensor->ne[2] << ',' << tensor->ne[3]
+            << "\nquery_tensor\tblk.11.ffn_res_query.weight"
+            << "\nquery_index\t0\nvalues_hex\t";
+        for (size_t index = 0; index < saved->second.size(); ++index) {
+            if (index) *capture.raw_main_mix_out << ',';
+            *capture.raw_main_mix_out << std::hexfloat << saved->second[index];
+        }
+        *capture.raw_main_mix_out << std::defaultfloat << '\n';
+    }
+}
+
 static bool callback(ggml_tensor * node, bool ask, void * user_data) {
     auto & capture = *static_cast<Capture *>(user_data);
     const bool candidate = snapshot_candidate(node);
@@ -382,6 +434,9 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
         for (int slot = 0; slot < 2; ++slot)
             for (size_t state = 0; state < 2; ++state)
                 if (node == capture.message_raw_state_targets[slot][state]) return true;
+        for (int slot = 0; slot < 2; ++slot)
+            for (size_t state = 0; state < 3; ++state)
+                if (node == capture.main_raw_state_targets[slot][state]) return true;
         if (norm_slot >= 0) {
             ++capture.norm_asked[norm_slot];
             if (capture.norm_asked[norm_slot] == 4) set_targets(capture, norm_slot, node);
@@ -436,13 +491,18 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
             emit_raw_message_states(capture, norm_slot);
             *capture.raw_message_out << "visit_end\n";
         }
+        if (capture.raw_main_mix_out) {
+            *capture.raw_main_mix_out << "visit\t" << SLOTS[norm_slot] << '\n';
+            emit_raw_main_mix_states(capture, norm_slot);
+            *capture.raw_main_mix_out << "visit_end\n";
+        }
         return true;
     }
     return candidate || norm_slot >= 0;
 }
 
 int main(int argc, char ** argv) {
-    if (argc < 3 || argc > 6) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv [PROJECTION.tsv [MESSAGE.tsv [RAW_MESSAGE.tsv]]]");
+    if (argc < 3 || argc > 7) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv [PROJECTION.tsv [MESSAGE.tsv [RAW_MESSAGE.tsv [RAW_MAIN_MIX.tsv]]]]");
     std::ofstream out(argv[2], std::ios::trunc);
     if (!out) fail("cannot open control capture output");
     out << "format\tinkling-ffn-control-capture-v2\nsource_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
@@ -468,13 +528,22 @@ int main(int argc, char ** argv) {
         capture.message_out = &message_out;
     }
     std::ofstream raw_message_out;
-    if (argc == 6) {
+    if (argc >= 6) {
         raw_message_out.open(argv[5], std::ios::trunc);
         if (!raw_message_out) fail("cannot open raw loop-message capture output");
         raw_message_out << "format\tinkling-ffn-loop-message-raw-v1\n"
             << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
             << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
         capture.raw_message_out = &raw_message_out;
+    }
+    std::ofstream raw_main_mix_out;
+    if (argc == 7) {
+        raw_main_mix_out.open(argv[6], std::ios::trunc);
+        if (!raw_main_mix_out) fail("cannot open raw main FFN mix capture output");
+        raw_main_mix_out << "format\tinkling-ffn-main-mix-raw-v1\n"
+            << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
+            << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
+        capture.raw_main_mix_out = &raw_main_mix_out;
     }
     llama_backend_init();
     auto model_params = llama_model_default_params();
@@ -507,5 +576,6 @@ int main(int argc, char ** argv) {
     if (capture.projection_out && !projection_out) fail("controller projection capture write failed");
     if (capture.message_out && !message_out) fail("loop message capture write failed");
     if (capture.raw_message_out && !raw_message_out) fail("raw loop message capture write failed");
+    if (capture.raw_main_mix_out && !raw_main_mix_out) fail("raw main FFN mix capture write failed");
     return 0;
 }
