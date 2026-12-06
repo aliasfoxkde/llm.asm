@@ -25,6 +25,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P0.7c GPU1 power-limit recheck, 2026-12-06](evidence/2026-12-06-t5500-p0-7c-power-cap-recheck.txt)
 - [P1.231 layer-11 MoE top-k validation, 2026-12-06](2026-12-06-p1-231-router-topk-validation.md)
 - [AI-assisted P1.231 work record, 2026-12-06](2026-12-06-ai-work-p1-231.md)
+- [P1.232 router-weight gather validation, 2026-12-06](2026-12-06-p1-232-router-weight-gather.md)
+- [AI-assisted P1.232 work record, 2026-12-06](2026-12-06-ai-work-p1-232.md)
 - [Qwen4 T5500 CPU reference baseline, 2026-12-06](2026-12-05-qwen4-t5500-cpu-baseline.md)
 - [AI-assisted P0.19c work record, 2026-12-06](2026-12-05-ai-work-p0-19c.md)
 - [P0.7b T5500 passive idle refresh evidence, 2026-12-06](evidence/2026-12-05-t5500-p0-7b-idle-refresh.txt)

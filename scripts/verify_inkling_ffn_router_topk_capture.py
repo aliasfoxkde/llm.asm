@@ -25,14 +25,14 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def parse(path: Path) -> tuple[dict[str, str], dict[str, dict]]:
+def parse(path: Path, format_name: str = "inkling-ffn-router-topk-capture-v1") -> tuple[dict[str, str], dict[str, dict]]:
     opener = gzip.open if path.suffix == ".gz" else open
     metadata: dict[str, str] = {}
     visits: dict[str, dict] = {}
     slot: str | None = None
     role: str | None = None
     with opener(path, "rt") as stream:
-        if next(stream, "").rstrip("\n") != "format\tinkling-ffn-router-topk-capture-v1":
+        if next(stream, "").rstrip("\n") != f"format\t{format_name}":
             raise ValueError(f"top-k trace format mismatch: {path}")
         for line_number, line in enumerate(stream, 2):
             if line.rstrip("\n") == "visit_end":
