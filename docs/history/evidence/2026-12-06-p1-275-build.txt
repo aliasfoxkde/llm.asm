@@ -1,0 +1,4 @@
+Command: python3 scripts/audit_inkling_state_mix_chain.py --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --norm-trace docs/history/evidence/2026-12-05-p1-225-norm.tsv.gz --weight-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz --out docs/history/evidence/2026-12-06-p1-275-validation.json
+Result: C state mix -> controller -> RMS -> catalog-captured norm weight runs for slots 29/41; strict bytewise projection-input gate not met.
+No-AVX: PASS for composed shared object.
+No tolerance changes; FFN branch intentionally not invoked because its input bridge requires bytewise parity.
