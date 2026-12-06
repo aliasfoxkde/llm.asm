@@ -30,6 +30,7 @@ WEIGHT_TRACE_SHA256 = "61ffd8c58dc276b0d037617042470892751977cb21759d9cde83b2901
 CONTROLLER_PROJECTION_SHA256 = "0e115b2a4aae7922f913033ddfc42b981092c07427ada3c7ff1252cb4ddb640c"
 LOOP_MESSAGE_SHA256 = "ab9e24d9d2f0da08beb755e06b1629f483a2dabd842c9af1c5265c3cde7c93bf"
 LOOP_MESSAGE_RAW_SHA256 = "fcd86cbcfd3cff2f14015c81ba0005b9afb6d7e76c779690311231f943559703"
+MAIN_FFN_MIX_RAW_SHA256 = "764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0548"
 ELEMENTS = 2304 * 8
 EPSILON = 1e-6
 
@@ -112,6 +113,7 @@ def validate(
     controller_projection_trace: Path | None = None,
     loop_message_trace: Path | None = None,
     loop_message_raw_trace: Path | None = None,
+    main_ffn_mix_raw_trace: Path | None = None,
 ) -> dict:
     for path, expected in (
         (control_trace, CONTROL_TRACE_SHA256),
@@ -131,6 +133,8 @@ def validate(
         raise ValueError("pinned loop-message sidecar hash mismatch")
     if loop_message_raw_trace and sha256(loop_message_raw_trace) != LOOP_MESSAGE_RAW_SHA256:
         raise ValueError("pinned raw loop-message sidecar hash mismatch")
+    if main_ffn_mix_raw_trace and sha256(main_ffn_mix_raw_trace) != MAIN_FFN_MIX_RAW_SHA256:
+        raise ValueError("pinned raw main FFN mix sidecar hash mismatch")
     if message_trace:
         message_meta, message_visits = parse_controller_projection(message_trace)
         expected_message_format = (
@@ -145,6 +149,16 @@ def validate(
             raise ValueError("pinned loop-message sidecar identity differs")
     else:
         message_meta, message_visits = {}, {}
+    if main_ffn_mix_raw_trace:
+        main_mix_meta, main_mix_visits = parse_controller_projection(main_ffn_mix_raw_trace)
+        if (main_mix_meta.get("format") != "inkling-ffn-main-mix-raw-v1" or
+            main_mix_meta.get("source_revision") != REVISION or
+            main_mix_meta.get("prompt_token_count") != "8" or
+            main_mix_meta.get("state_slots") != "29,41" or
+            set(main_mix_visits) != {"29", "41"}):
+            raise ValueError("raw main FFN mix sidecar identity differs")
+    else:
+        main_mix_meta, main_mix_visits = {}, {}
     for metadata in (mix_meta, rms_meta, weight_meta):
         if metadata.get("source_revision") != REVISION or metadata.get("prompt_token_count") != "8":
             raise ValueError("controller/RMS source or prompt mismatch")
@@ -206,8 +220,39 @@ def validate(
             captured_query = visit["query"]["values"]
             if catalog_query.tobytes() != captured_query.tobytes():
                 raise AssertionError(f"catalog query differs from captured query at slot {slot}")
+            if main_ffn_mix_raw_trace:
+                raw_roles = (
+                    "block_last_raw_state",
+                    "block_previous_raw_state",
+                    "current_raw_state",
+                )
+                raw_states = []
+                for role in raw_roles:
+                    record = main_mix_visits[slot][role]
+                    if (record.get("type") != "f32" or
+                        record.get("shape") != "2304,8,1,1" or
+                        record.get("query_tensor") != "blk.11.ffn_res_query.weight" or
+                        record.get("query_index") != "0"):
+                        raise ValueError(f"raw main FFN mix lineage differs at slot {slot}: {role}")
+                    raw_states.append(np.fromiter(
+                        (float.fromhex(value) for value in str(
+                            record["values_hex"]
+                        ).split(",")), dtype=np.float32, count=8 * 2304,
+                    ).reshape(8, 2304))
+                raw_stack = np.stack(raw_states, axis=1).copy()
+                normalized_stack = np.empty_like(raw_stack)
+                if lib.inkling_rms_norm_apply(
+                    ptr(raw_stack.reshape(24, 2304)), 24, 2304,
+                    EPSILON, ptr(normalized_stack.reshape(24, 2304)),
+                ):
+                    raise ValueError(f"C raw main FFN RMS rejected slot {slot}")
+                if normalized_stack.tobytes() != visit["normalized_state_stack"]["values"].tobytes():
+                    raise AssertionError(f"raw-derived main FFN stack differs at slot {slot}")
+                mix_stack = normalized_stack
+            else:
+                mix_stack = visit["normalized_state_stack"]["values"]
             if lib.inkling_state_mix_apply(
-                ptr(visit["normalized_state_stack"]["values"]),
+                ptr(mix_stack),
                 ptr(catalog_query), 8, 3, 2304,
                 ptr(scores), ptr(probabilities), ptr(mixed_cur),
             ):
@@ -363,6 +408,7 @@ def validate(
                 "catalog_query_bitwise": True,
                 "computed_controller_gates": controller_projection_trace is not None,
                 "computed_loop_message_bitwise": message_trace is not None,
+                "computed_main_ffn_mix_from_raw": main_ffn_mix_raw_trace is not None,
             })
 
     # The first visit has no loop-control transition; retain its independently pinned P1.226 input.
@@ -381,7 +427,7 @@ def validate(
         model_identity_verified=True,
     )
     return {
-        "task": "P1.291" if loop_message_raw_trace else ("P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279")),
+        "task": "P1.294" if main_ffn_mix_raw_trace else ("P1.291" if loop_message_raw_trace else ("P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279"))),
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
         "catalog_bound_norm_weight": weight_descriptor,
@@ -402,6 +448,7 @@ def validate(
         "computed_controller_path": controller_projection_trace is not None,
         "computed_loop_message_path": message_trace is not None,
         "raw_loop_message_path": loop_message_raw_trace is not None,
+        "raw_main_ffn_mix_path": main_ffn_mix_raw_trace is not None,
     }
 
 
@@ -422,6 +469,7 @@ def main() -> None:
     parser.add_argument("--controller-projection-trace", type=Path)
     parser.add_argument("--loop-message-trace", type=Path)
     parser.add_argument("--loop-message-raw-trace", type=Path)
+    parser.add_argument("--main-ffn-mix-raw-trace", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = validate(
@@ -431,6 +479,7 @@ def main() -> None:
         args.convolution_traces, args.controller_projection_trace,
         args.loop_message_trace,
         args.loop_message_raw_trace,
+        args.main_ffn_mix_raw_trace,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")

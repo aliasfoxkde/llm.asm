@@ -1,4 +1,4 @@
-## 2026-12-06 P1.293 update
+## 2026-12-06 P1.294 update
 
 - P1.287 captures the normalized prior-pass bank stack, message scores/probabilities, and four-query output at slots 29/41. The catalog-bound `blk.11.loop_msg_query.weight` query 3 and separate pairwise C state-mix API reproduce the selected message bytewise; the original C reduction remains unchanged.
 - P1.288 feeds that computed message into the existing controller/FFN CPU branch. Message/controller/RMS/weighted bridge results match bytewise; 55,296 input values and existing route/projection/aggregation/convolution/replay gates pass.
@@ -7,6 +7,7 @@
 - P1.291 takes the raw-state sidecar without the normalized message sidecar, computes RMS plus the pairwise loop message, and feeds it into the controller/FFN branch. Message/controller/RMS/weighted outputs and 55,296 bridge values match bytewise; downstream route/projection/aggregation/convolution/replay gates pass.
 - P1.292 traces the main FFN residual-mix stack: normalized states are `blocks[-1]`, `blocks[-2]`, then `cur`, each RMSNorm epsilon `1e-6`. Next P1.293 captures those three raw values and reconstructs the normalized stack.
 - P1.293 captures the three raw main FFN states; baseline-safe C RMS reconstructs the P1.263 stack bytewise for both slots. P1.294 should compute the main state mix directly from these raw states and use it in the connected FFN branch.
+- P1.294 computes both main FFN and loop-message state mixes from raw captures, feeds them into the controller/FFN branch, and passes bytewise controller/RMS/norm/55,296-value bridge plus route/projection/aggregation/convolution/replay gates.
 - P1.285 computes layer-11 state mix, controller concat, gates and controller output, then passes C RMS/catalog weight into the established FFN branch. Controller/RMS/weighted arrays match bytewise; 192-route projection/aggregation/convolution and replay checks pass for 55,296 inputs.
 - T5500 at `192.168.0.203` remains unreachable (`No route to host`); no fresh Qwen4/GPU1 baseline can be captured. Do not use a hostname alias.
-- The current result is still not full Inkling inference or a performance baseline. Later route and recurrent values remain captured; proceed with P1.294 raw-to-mix branch integration.
+- The current result is still not full Inkling inference or a performance baseline. Later route and recurrent values remain captured; P1.295 should audit the next remaining input.

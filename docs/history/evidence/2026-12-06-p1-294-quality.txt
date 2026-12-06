@@ -1,0 +1,11 @@
+P1.294 quality record
+
+Passed:
+- `make test-inkling-controller-ffn-mix-raw INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`: raw loop message and raw main FFN mix, catalog query binds, controller/RMS/norm/FFN bridge, all existing route/projection/aggregation, convolution and replay gates.
+- Both normalized P1.263 tensors are used only as independent bytewise oracles.
+- `python3 -m ruff check scripts/verify_inkling_control_norm_ffn_branch.py`
+- `python3 -m py_compile scripts/verify_inkling_control_norm_ffn_branch.py`
+- `make docs-check`
+- `git diff --check`
+
+No full-runtime, GPU or performance claim. SSH to T5500 IP `192.168.0.203` failed with `No route to host`.
