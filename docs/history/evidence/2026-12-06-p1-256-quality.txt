@@ -1,0 +1,7 @@
+P1.256 quality and validation
+- `python3 scripts/test_inkling_moe_aggregate.py -v`: PASS, 4 deterministic tests.
+- `python3 scripts/test_inkling_ffn_moe_aggregate_capture.py -v`: PASS, 7 existing reference tests.
+- Model-backed P1.256 verifier: PASS, 192 routes / 55,296 output values, bitwise aggregate and recurrent convolution input parity.
+- Compiled API: baseline x86-64 flags; no VEX/AVX instructions found.
+- Ruff check and Python bytecode compilation: PASS.
+- No model inference or benchmark performance claim; no GPU work performed.

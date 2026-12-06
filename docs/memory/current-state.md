@@ -1,3 +1,7 @@
+## 2026-12-06 P1.256 update
+
+- P1.256 adds a baseline-safe C operator for scaled router weighting and top-k position ordered reduction. All 192 captured routes and 55,296 outputs match the upstream aggregate and recurrent convolution input bitwise; no-AVX audit and three deterministic tests pass. Next P1.257 will feed P1.254 C down-projection outputs into this operator and the recurrent convolution. See [report](../history/2026-12-06-p1-256-weighted-moe-aggregation.md).
+
 ## 2026-12-06 P1.254 update
 
 - P1.254 composes actual layer-11 IQ3_XXS gate/up, C SITU and IQ4_NL down projection across all 192 routes at slots 11/29/41. All 442,368 down outputs pass at max error `2.9953e-4`; SITU remains below `2e-6`, and activation/IDs bridge bitwise. This remains a CPU operator chain without graph runtime or performance claims. P1.255 finds there is no C API for weighted expert reduction; source requires accumulation by top-k selection position (descending biased-score rank), not numeric expert ID, before recurrent convolution. Next P1.256 implements and validates that operator. See [report](../history/2026-12-06-p1-254-iq3-situ-iq4-down-composition.md). T5500 SSH remains unavailable at direct IP; GPU results remain pre-reboot.
