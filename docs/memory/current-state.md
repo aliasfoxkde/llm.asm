@@ -16,3 +16,8 @@
 - P1.295 traced the remaining router selection boundary to descending `ggml_argsort_top_k` over biased F32 scores. All 24 captured token rows have finite, distinct values, and top-8 results reproduce the reference IDs.
 - Next atomic task P1.296: implement baseline-safe CPU top-k from score rows and compare exact IDs. The router-score producer, raw activations, expert math, and recurrent updates remain capture-fed; no full runtime or performance baseline is established.
 - T5500 direct-IP SSH at `192.168.0.203` remains unreachable (`No route to host`), so no fresh GPU/model baseline was run.
+
+## 2026-12-06 P1.296 update
+
+- P1.296 added a portable scalar C top-k kernel. Computed IDs exactly match all 192 pinned expert selections across state slots 11/29/41, with deterministic lower-ID ties and non-finite rejection.
+- Router score rows remain capture-fed. P1.297 should connect computed IDs into the route/FFN verifier and keep captured IDs as an independent oracle.
