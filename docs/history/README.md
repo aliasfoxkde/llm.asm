@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.306 computed router weights through CPU aggregation, 2026-12-06](2026-12-06-p1-306-computed-router-aggregate.md)
+- [AI-assisted P1.306 work record, 2026-12-06](2026-12-06-ai-work-p1-306.md)
 - [P1.305 computed CPU router-weight normalization, 2026-12-06](2026-12-06-p1-305-router-weight-normalization.md)
 - [AI-assisted P1.305 work record, 2026-12-06](2026-12-06-ai-work-p1-305.md)
 - [P1.304 selected router-weight normalization audit, 2026-12-06](2026-12-06-p1-304-router-weight-normalization-audit.md)

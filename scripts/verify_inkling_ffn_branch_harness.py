@@ -48,6 +48,8 @@ def validate(
     model_identity_verified: bool = False,
     compute_topk: bool = False,
     route_ids_overrides: dict[str, np.ndarray] | None = None,
+    normalized_route_weights_overrides: dict[str, np.ndarray] | None = None,
+    router_weight_scale: float = 1.0,
 ) -> dict:
     if not model_identity_verified and sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
@@ -122,9 +124,12 @@ def validate(
         convolution_traces,
         activation_overrides=overrides,
         route_ids_overrides=route_ids,
+        normalized_route_weights_overrides=normalized_route_weights_overrides,
+        router_weight_scale=router_weight_scale,
     )
     return {
-        "task": "P1.302" if route_ids_overrides is not None else "P1.261",
+        "task": "P1.306" if normalized_route_weights_overrides is not None else
+                "P1.302" if route_ids_overrides is not None else "P1.261",
         "model_sha256": MODEL_SHA256,
         "p226_trace_sha256": P226_SHA256,
         "p244_trace_sha256": P244_SHA256,
@@ -140,6 +145,7 @@ def validate(
         "computed_router_topk_source_revision": topk_meta.get("source_revision") if compute_topk else None,
         "computed_router_topk_path": compute_topk,
         "computed_route_ids_override_used": route_ids_overrides is not None,
+        "computed_normalized_route_weights_used": normalized_route_weights_overrides is not None,
         "computed_router_topk_visits": [
             {"state_slot": int(slot), "selected_ids": int(route_ids[slot].size),
              "matches_reference": True}

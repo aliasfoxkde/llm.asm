@@ -26,6 +26,8 @@ def validate(
     conv_traces: list[Path],
     activation_overrides: dict[str, np.ndarray] | None = None,
     route_ids_overrides: dict[str, np.ndarray] | None = None,
+    normalized_route_weights_overrides: dict[str, np.ndarray] | None = None,
+    router_weight_scale: float = 1.0,
 ) -> dict:
     results: dict[str, dict] = {}
 
@@ -76,6 +78,8 @@ def validate(
         convolution_consumer=run_convolution,
         activation_overrides=activation_overrides,
         route_ids_overrides=route_ids_overrides,
+        normalized_route_weights_overrides=normalized_route_weights_overrides,
+        router_weight_scale=router_weight_scale,
     )
     return {
         "task": "P1.258",

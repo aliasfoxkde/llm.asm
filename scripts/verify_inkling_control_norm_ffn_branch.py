@@ -460,6 +460,15 @@ def validate(
             slot: np.asarray(router_result["computed_route_ids_by_slot"][slot], dtype=np.int32)
             for slot in ("11", "29", "41")
         }
+    computed_normalized_route_weights = None
+    if compute_router_normalization:
+        computed_normalized_route_weights = {
+            slot: np.asarray(
+                router_result["computed_normalized_weights_by_slot"][slot],
+                dtype=np.float32,
+            )
+            for slot in ("11", "29", "41")
+        }
     branch = ({
         "router_logits_only": True,
     } if router_logits_only else validate_ffn_branch(
@@ -476,8 +485,13 @@ def validate(
         model_identity_verified=True,
         compute_topk=compute_topk,
         route_ids_overrides=computed_route_ids,
+        normalized_route_weights_overrides=computed_normalized_route_weights,
+        router_weight_scale=(router_result["router_weight_scale"]
+                             if compute_router_normalization else 1.0),
     ))
-    if compute_router_normalization:
+    if compute_router_normalization and not router_logits_only:
+        task_id = "P1.306"
+    elif compute_router_normalization:
         task_id = "P1.305"
     elif compute_router_gather:
         task_id = "P1.303"

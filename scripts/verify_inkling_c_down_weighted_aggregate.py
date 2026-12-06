@@ -100,6 +100,8 @@ def validate(
     convolution_consumer: Callable[[str, np.ndarray, np.ndarray], dict] | None = None,
     activation_overrides: dict[str, np.ndarray] | None = None,
     route_ids_overrides: dict[str, np.ndarray] | None = None,
+    normalized_route_weights_overrides: dict[str, np.ndarray] | None = None,
+    router_weight_scale: float = 1.0,
 ) -> dict:
     if sha256(aggregate_trace) != P237_SHA256 or sha256(topk_trace) != P231_SHA256:
         raise ValueError("P1.237/P1.231 trace hash mismatch")
@@ -127,9 +129,20 @@ def validate(
             slot: str, expert_ids: np.ndarray, route_outputs: np.ndarray
         ) -> dict:
             roles = agg_visits[slot]["roles"]
-            weights = np.ascontiguousarray(
+            captured_weights = np.ascontiguousarray(
                 roles["applied_weights"]["values"], dtype=np.float32
             ).reshape(8, TOP_K)
+            weights = np.ascontiguousarray(
+                normalized_route_weights_overrides[slot]
+                if normalized_route_weights_overrides is not None else captured_weights,
+                dtype=np.float32,
+            ).reshape(8, TOP_K)
+            if not np.isfinite(router_weight_scale) or router_weight_scale <= 0.0:
+                raise ValueError("router weight scale must be finite and positive")
+            if normalized_route_weights_overrides is not None:
+                weights = np.ascontiguousarray(
+                    weights * np.float32(router_weight_scale), dtype=np.float32
+                )
             reference = roles["ffn_moe_aggregated_output"]["values"].reshape(
                 8, EMBEDDING
             )
@@ -184,6 +197,10 @@ def validate(
                 "aggregate_rms_error": rms_error,
                 "conv_input_max_absolute_error": float(conv_errors.max()),
                 "selection_order": "top-k position 0 through 7",
+                "computed_normalized_weights_used": normalized_route_weights_overrides is not None,
+                "max_abs_weight_error_vs_capture": float(np.max(np.abs(
+                    weights.astype(np.float64) - captured_weights.astype(np.float64)
+                ))),
             }
             if convolution_consumer is not None:
                 captured_output = np.ascontiguousarray(
@@ -216,6 +233,8 @@ def validate(
             "tolerance": AGGREGATE_ATOL,
             "recurrent_convolution_executed": False,
             "computed_route_ids_used": route_ids_overrides is not None,
+            "computed_normalized_weights_used": normalized_route_weights_overrides is not None,
+            "router_weight_scale": router_weight_scale,
             "full_runtime_claim": False,
             "performance_claim": False,
             "gpu_claim": False,

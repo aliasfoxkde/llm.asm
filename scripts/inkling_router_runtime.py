@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -33,6 +34,7 @@ TOPK_TRACE_SHA256 = "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c529
 GATHER_TRACE_SHA256 = "6df3f54e74680902e8c9fdafad330e9854f3d3510e1c648a42c798685405f991"
 GATHER_TOLERANCE = 5e-7
 NORMALIZATION_TRACE_SHA256 = "14be48b8bc44984c1b3e40900c4e53f12dde8cf14798c04033701cfc79249303"
+WEIGHT_SCALE_EVIDENCE_SHA256 = "a73379189d382b703feb0b4f89fe6a889953705519e24bfd9298bba9e6d0f125"
 TOP_K = 8
 ROUTER_EPSILON = 1e-20
 
@@ -135,6 +137,7 @@ def validate_router_logits(
             set(gather_visits) != set(SLOTS)):
             raise ValueError("P1.232 router-weight trace identity differs")
     normalization_visits = {}
+    router_weight_scale = 1.0
     if compute_normalization:
         normalization_trace = root / "docs/history/evidence/2026-12-06-p1-233-norm.tsv.gz"
         if sha256(normalization_trace) != NORMALIZATION_TRACE_SHA256:
@@ -156,6 +159,26 @@ def validate_router_logits(
             for visit in normalization_visits.values()
         ):
             raise ValueError("P1.233 normalization operation metadata differs")
+        scale_evidence = root / "docs/history/evidence/2026-12-06-p1-234-validation.json"
+        if sha256(scale_evidence) != WEIGHT_SCALE_EVIDENCE_SHA256:
+            raise ValueError("P1.234 model router-weight scale evidence hash mismatch")
+        with scale_evidence.open() as stream:
+            scale_result = json.load(stream)
+        scale_visits = scale_result.get("visits", [])
+        if (scale_result.get("task") != "P1.234" or
+            scale_result.get("model_sha256") != MODEL_SHA256 or
+            len(scale_visits) != len(SLOTS) or
+            any(item.get("router_weight_scale") != 8.0 or
+                item.get("applied_weights_bitwise_match_scale") is not True
+                for item in scale_visits)):
+            raise ValueError("P1.234 model router-weight scale contract differs")
+        router_weight_scale = 8.0
+        graph_source = source_root / "src/llama-graph.cpp"
+        model_source = source_root / "src/models/inkling2.cpp"
+        if ("weights = ggml_scale(ctx0, weights, w_scale);" not in graph_source.read_text() or
+            "ml.get_key(LLM_KV_EXPERT_WEIGHTS_SCALE,        hparams.expert_weights_scale, false);"
+            not in model_source.read_text()):
+            raise ValueError("pinned model router-weight scale source contract differs")
     weights = np.ascontiguousarray(weights, dtype=np.float32).reshape(EXPERTS, INPUTS)
 
     with tempfile.TemporaryDirectory(prefix="p1-299-router-matvec-") as temp:
@@ -466,6 +489,11 @@ def validate_router_logits(
         "computed_topk_path": compute_topk,
         "computed_router_gather_path": compute_gather,
         "computed_router_normalization_path": compute_normalization,
+        "router_weight_scale": router_weight_scale,
+        "router_weight_scale_source_sha256": {
+            "src/llama-graph.cpp": sha256(source_root / "src/llama-graph.cpp"),
+            "src/models/inkling2.cpp": sha256(source_root / "src/models/inkling2.cpp"),
+        } if compute_normalization else None,
         "probabilities_computed": compute_probabilities,
         "selection_bias_computed": compute_bias,
         "catalog_bias": bias_descriptor if compute_bias else None,

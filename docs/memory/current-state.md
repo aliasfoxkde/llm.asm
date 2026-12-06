@@ -62,4 +62,9 @@
 ## 2026-12-06 P1.305 update
 
 - P1.305 adds the baseline scalar C router-weight normalizer. Computed router logits → probabilities → bias → top-k → gather → normalize passes for 192 values at slots 11/29/41. Results match the pinned arithmetic oracle bitwise and P1.233 captures within `5.9605e-8` maximum absolute error. Synthetic failure/alias tests and the integrated no-VEX/AVX audit pass.
-- Normalized outputs remain validation-only; expert aggregation still uses captured weights. P1.306 should connect computed normalized values into weighted expert aggregation. T5500 GPU1 was already free at the last check; GPU0 remains the user's workload, and P0.7 still blocks expanded V100 load.
+- At the P1.305 checkpoint, normalized outputs were validation-only. P1.306's follow-up below connects them to the weighted aggregation path. T5500 GPU1 was already free at the last check; GPU0 remains the user's workload, and P0.7 still blocks expanded V100 load.
+
+## 2026-12-06 P1.306 update
+
+- P1.306 connected computed normalized router values to the weighted aggregate, applying the P1.234 model-pinned `expert_weights_scale=8.0`. Computed route → normalize → scale → aggregate passed at slots 11/29/41 for 192 routes and 55,296 outputs; maximum aggregate error was `3.82863e-4`, below `0.005`. Convolution/replay checks also passed. The initial unscaled attempt failed and exposed the required graph scale; that correction and evidence are recorded in the P1.306 report.
+- Expert down-projection outputs and other state remain capture-fed. Next atomic work is to audit the next remaining capture-fed expert input. GPU1 is available but unused; P0.7 power evidence and CC7.0/PTX8.0 incompatibility remain blockers for expanded V100 tests.
