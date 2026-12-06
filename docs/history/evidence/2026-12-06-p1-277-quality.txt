@@ -1,0 +1,6 @@
+P1.263 capture evidence audit: PASS; capture invocation records one CPU thread and zero GPU layers.
+Host inventory: AMD Ryzen 7 5700U, x86_64, 16 logical CPUs; AVX2/FMA/F16C exposed.
+CMake cache and generated flags: PASS; GGML_NATIVE=ON and -march=native confirmed; explicit GGML_AVX/GGML_AVX2/GGML_FMA options are OFF.
+Compiler identity: Debian c++/cc 14.2.0.
+Binary hashes: recorded in p1-277-capture-build.txt.
+No GPU benchmark or full-runtime claim.

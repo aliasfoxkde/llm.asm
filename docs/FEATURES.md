@@ -109,3 +109,5 @@ P1.274 adds a checked scalar C state-mix operator validated against pinned Inkli
 P1.275 confirms C state-mix composition reaches learned-weighted activations but does not yet meet the FFN branch bytewise input gate; projection remains gated pending source-backed arithmetic parity. See [P1.275 audit](history/2026-12-06-p1-275-state-mix-chain-audit.md).
 
 P1.276 aligns C state-mix arithmetic with the pinned ggml scalar fallback. Exact parity against the captured SIMD execution remains unproven, so the downstream FFN input bridge remains gated. See [P1.276 research](research/2026-12-06-pinned-ggml-state-mix-arithmetic.md).
+
+P1.277 identifies the state-mix reference capture as a one-thread native Ryzen 7 5700U AVX2/FMA run. The llm.asm scalar operator remains the portable baseline; native-path parity is pending. See [P1.277 provenance](history/2026-12-06-p1-277-capture-provenance.md).

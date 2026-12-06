@@ -1,3 +1,7 @@
+## 2026-12-06 P1.277 update
+
+- P1.263 captures were generated on local AMD Ryzen 7 5700U, one CPU thread, ggml Release `-O3 -march=native -fopenmp`, `GGML_NATIVE=ON`, compiler 14.2.0; host exposes AVX2/FMA/F16C. T5500 direct IP `192.168.0.203` remains unreachable, so this is not the T5500 baseline. Next P1.278 implements runtime-dispatched AVX2/FMA state-mix while retaining scalar fallback and exact FFN parity gate.
+
 ## 2026-12-06 P1.276 update
 
 - Pinned ggml scalar `ggml_vec_dot_f32` multiplies F32 operands before widening to double; C state mix now follows that order for scores and weighted reductions and asserts exact scalar-order parity. Model capture residual remains, likely tied to unknown SIMD/build path; P1.277 identifies the capture CPU/ISA/compiler before implementing SIMD parity. Do not relax the FFN bytewise gate.

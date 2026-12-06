@@ -2,7 +2,7 @@
 
 ## Scope
 
-Trace the source-ordered CPU arithmetic behind the later-pass state-mix capture produced from ggml revision `171527522610996f5f0acf12334e185156ca8f44`. This investigation supports P1.276 and does not claim parity with an unknown SIMD build configuration.
+Trace the source-ordered CPU arithmetic behind the later-pass state-mix capture produced from ggml revision `171527522610996f5f0acf12334e185156ca8f44`. This investigation supports P1.276 and does not claim parity with the capture’s identified native AVX2/FMA build configuration (recorded in [P1.277](../history/2026-12-06-p1-277-capture-provenance.md)).
 
 ## Findings
 
@@ -12,11 +12,11 @@ The pinned `ggml_vec_dot_f32` has architecture-specific SIMD paths, including F3
 
 The llm.asm baseline-safe operator previously widened both factors before multiplication. P1.276 changes dot products and weighted reductions to round the product in F32 before double accumulation, matching the pinned scalar fallback's product order. Its test now asserts exact parity with that scalar arithmetic. The operator remains without AVX instructions.
 
-After this correction, model-backed slot 29/41 scores, probabilities, and mix values remain within the existing reference tolerances. The full chain's weighted activations still differ from captures by up to `1.4305e-6`; the P1.275 bytewise FFN input bridge therefore remains closed. This residual is consistent with, but does not prove, the pinned graph having used a SIMD backend: capture build flags and exact dispatched vector implementation are not established by these artifacts.
+After this correction, model-backed slot 29/41 scores, probabilities, and mix values remain within the existing reference tolerances. The full chain's weighted activations still differ from captures by up to `1.4305e-6`; the P1.275 bytewise FFN input bridge therefore remains closed. P1.277 subsequently established the capture host and native build flags: AMD Ryzen 7 5700U, `GGML_NATIVE=ON`, `-march=native`, and one inference thread. The actual SIMD reduction path still needs a separately validated llm.asm implementation.
 
 ## Conclusion and next step
 
-P1.276 established the source-backed scalar product order and applied it. It did not establish bitwise parity with the captured SIMD execution. P1.277 should identify the capture producer's exact CPU/ISA/compiler configuration and score/mix graph node arithmetic before implementing a matching SIMD reduction. Do not relax the FFN bridge based only on the small observed absolute error.
+P1.276 established the source-backed scalar product order and applied it. It did not establish bitwise parity with the captured SIMD execution. P1.277 identifies the capture producer's CPU/ISA/compiler configuration. P1.278 can now implement and validate a runtime-dispatched AVX2/FMA path. Do not relax the FFN bridge based only on the small observed absolute error.
 
 ## Evidence
 
