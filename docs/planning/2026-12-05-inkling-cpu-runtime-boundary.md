@@ -62,3 +62,8 @@ Do not start a speculative optimized kernel before its operator stage has an ora
 - [P1.132 metadata sidecar format](../formats/inkling-sidecar-v1.md)
 - [P1.138 PEFT/vLLM tensor parity](../history/2026-12-05-p1-138-adapter-export-parity.md)
 - [Pinned model input contract](../history/2026-12-05-p1-128-inkling-model-input-contract.md)
+
+
+## 2026-12-06 connector audit update
+
+P1.265 composes the later-pass state-mix/control/RMS evidence with the validated C FFN branch in one deterministic invocation, but it still validates separate pinned captures rather than executing a physical layer. P1.266 confirms that the operator APIs accept caller-owned validated tensor views and that the repository still has no Inkling GGUF payload binder, graph scheduler, or shared C loop-control/RMS operators. The next bounded implementation is P1.267: a checked baseline-safe C elementwise controller validated against actual P1.263 F32 operands at slots 29/41. This does not pass the loader/runtime, full-model, GPU, adapter, or quality/performance gates.

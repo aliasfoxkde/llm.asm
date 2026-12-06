@@ -1,3 +1,7 @@
+## 2026-12-06 P1.266 update
+
+- P1.266 confirms there is no GGUF payload binder, Inkling graph scheduler, or shared C control/RMS operator. Operator APIs still require caller-owned validated views. Next P1.267 adds a bounded baseline-safe C controller against P1.263 captures. No full runtime or GPU work.
+
 ## 2026-12-06 P1.265 update
 
 - P1.265 combines P1.263 mix math, P1.264 exact control/RMS joins, and the P1.261 C FFN route/convolution/output/state checks in one command. It validates separate pinned captures; there is still no executable physical-layer graph or full runtime. Next P1.266 audits the smallest safe one-visit graph connector.
