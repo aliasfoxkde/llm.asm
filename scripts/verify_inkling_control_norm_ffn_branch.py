@@ -114,6 +114,7 @@ def validate(
     loop_message_trace: Path | None = None,
     loop_message_raw_trace: Path | None = None,
     main_ffn_mix_raw_trace: Path | None = None,
+    compute_topk: bool = False,
 ) -> dict:
     for path, expected in (
         (control_trace, CONTROL_TRACE_SHA256),
@@ -425,9 +426,10 @@ def validate(
         convolution_traces,
         normalized_overrides=overrides,
         model_identity_verified=True,
+        compute_topk=compute_topk,
     )
     return {
-        "task": "P1.294" if main_ffn_mix_raw_trace else ("P1.291" if loop_message_raw_trace else ("P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279"))),
+        "task": "P1.297" if compute_topk else ("P1.294" if main_ffn_mix_raw_trace else ("P1.291" if loop_message_raw_trace else ("P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279")))),
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
         "catalog_bound_norm_weight": weight_descriptor,
@@ -449,6 +451,7 @@ def validate(
         "computed_loop_message_path": message_trace is not None,
         "raw_loop_message_path": loop_message_raw_trace is not None,
         "raw_main_ffn_mix_path": main_ffn_mix_raw_trace is not None,
+        "computed_router_topk_path": compute_topk,
     }
 
 
@@ -470,6 +473,7 @@ def main() -> None:
     parser.add_argument("--loop-message-trace", type=Path)
     parser.add_argument("--loop-message-raw-trace", type=Path)
     parser.add_argument("--main-ffn-mix-raw-trace", type=Path)
+    parser.add_argument("--compute-topk", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = validate(
@@ -480,6 +484,7 @@ def main() -> None:
         args.loop_message_trace,
         args.loop_message_raw_trace,
         args.main_ffn_mix_raw_trace,
+        args.compute_topk,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")

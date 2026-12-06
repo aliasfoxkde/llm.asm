@@ -108,6 +108,7 @@ def validate(
     down_projection_consumer: Callable[[str, np.ndarray, np.ndarray], dict]
     | None = None,
     activation_overrides: dict[str, np.ndarray] | None = None,
+    route_ids_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
@@ -195,10 +196,15 @@ def validate(
                         )
                 else:
                     activation = captured_activation
-                ids = np.ascontiguousarray(
-                    roles["selected_experts"]["values"].reshape(TOKENS, TOP_K),
-                    dtype=np.int32,
+                captured_ids = np.ascontiguousarray(
+                    roles["selected_experts"]["values"].reshape(TOKENS, TOP_K), dtype=np.int32
                 )
+                ids = np.ascontiguousarray(
+                    route_ids_overrides[slot] if route_ids_overrides is not None
+                    else captured_ids, dtype=np.int32,
+                ).reshape(TOKENS, TOP_K)
+                if ids.tobytes() != captured_ids.tobytes():
+                    raise ValueError(f"computed CPU top-k differs from P1.240 routes at slot {slot}")
                 packed = b"".join(quantize_q8_k(token) for token in activation)
                 projection = np.empty(TOKENS * TOP_K * INPUT_WIDTH, np.float32)
                 status = up_lib.inkling_iq3_xxs_project_indexed(

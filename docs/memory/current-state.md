@@ -21,3 +21,8 @@
 
 - P1.296 added a portable scalar C top-k kernel. Computed IDs exactly match all 192 pinned expert selections across state slots 11/29/41, with deterministic lower-ID ties and non-finite rejection.
 - Router score rows remain capture-fed. P1.297 should connect computed IDs into the route/FFN verifier and keep captured IDs as an independent oracle.
+
+## 2026-12-06 P1.297 update
+
+- P1.297's opt-in computed top-k path now feeds CPU-selected IDs into the indexed expert projection and weighted aggregation. All 192 IDs match the pinned route captures, and the composed controller/FFN/projection/aggregation/convolution/replay gates pass.
+- The original default capture-fed route mode remains intact and passed its regression run. Scores are still capture-fed; P1.298 should audit deriving them from current activations and model tensors.

@@ -25,6 +25,7 @@ def validate(
     topk_trace: Path,
     conv_traces: list[Path],
     activation_overrides: dict[str, np.ndarray] | None = None,
+    route_ids_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
     results: dict[str, dict] = {}
 
@@ -74,6 +75,7 @@ def validate(
         conv_traces,
         convolution_consumer=run_convolution,
         activation_overrides=activation_overrides,
+        route_ids_overrides=route_ids_overrides,
     )
     return {
         "task": "P1.258",

@@ -99,6 +99,7 @@ def validate(
     conv_traces: list[Path],
     convolution_consumer: Callable[[str, np.ndarray, np.ndarray], dict] | None = None,
     activation_overrides: dict[str, np.ndarray] | None = None,
+    route_ids_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
     if sha256(aggregate_trace) != P237_SHA256 or sha256(topk_trace) != P231_SHA256:
         raise ValueError("P1.237/P1.231 trace hash mismatch")
@@ -132,10 +133,15 @@ def validate(
             reference = roles["ffn_moe_aggregated_output"]["values"].reshape(
                 8, EMBEDDING
             )
-            selected = np.ascontiguousarray(
-                topk_visits[slot]["roles"]["selected_experts"]["values"],
-                dtype=np.int32,
+            captured_selected = np.ascontiguousarray(
+                topk_visits[slot]["roles"]["selected_experts"]["values"], dtype=np.int32
             ).reshape(8, TOP_K)
+            selected = np.ascontiguousarray(
+                route_ids_overrides[slot] if route_ids_overrides is not None
+                else captured_selected, dtype=np.int32,
+            ).reshape(8, TOP_K)
+            if selected.tobytes() != captured_selected.tobytes():
+                raise ValueError(f"computed CPU top-k differs from reference at slot {slot}")
             if expert_ids.tobytes() != selected.tobytes():
                 raise ValueError(f"P1.254/P1.231 expert IDs differ at slot {slot}")
             route_outputs = np.ascontiguousarray(route_outputs, dtype=np.float32)
@@ -196,6 +202,7 @@ def validate(
             down_trace,
             down_projection_consumer=consume,
             activation_overrides=activation_overrides,
+            route_ids_overrides=route_ids_overrides,
         )
         return {
             "task": "P1.257",
@@ -208,6 +215,7 @@ def validate(
             "aggregate_values_validated": len(SLOTS) * 8 * EMBEDDING,
             "tolerance": AGGREGATE_ATOL,
             "recurrent_convolution_executed": False,
+            "computed_route_ids_used": route_ids_overrides is not None,
             "full_runtime_claim": False,
             "performance_claim": False,
             "gpu_claim": False,

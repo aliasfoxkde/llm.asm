@@ -322,6 +322,7 @@
         "aggregate_values_validated": 55296,
         "tolerance": 0.005,
         "recurrent_convolution_executed": false,
+        "computed_route_ids_used": false,
         "full_runtime_claim": false,
         "performance_claim": false,
         "gpu_claim": false
@@ -473,7 +474,9 @@
     "full_layer_graph_claim": false,
     "full_runtime_claim": false,
     "performance_claim": false,
-    "gpu_claim": false
+    "gpu_claim": false,
+    "computed_router_topk_source_revision": null,
+    "computed_router_topk_path": false
   },
   "computed_normalized_arrays_used_by_projection": true,
   "full_layer_graph_claim": false,
@@ -483,5 +486,6 @@
   "computed_controller_path": true,
   "computed_loop_message_path": true,
   "raw_loop_message_path": true,
-  "raw_main_ffn_mix_path": true
+  "raw_main_ffn_mix_path": true,
+  "computed_router_topk_path": false
 }

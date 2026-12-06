@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from inkling_topk_runtime import InklingTopK
 from verify_inkling_down_aggregate_convolution import validate as validate_chain
 from verify_inkling_ffn_gate_up_input_capture import (
     MODEL_SHA256,
@@ -20,6 +21,7 @@ from verify_inkling_ffn_gate_up_input_capture import (
     parse as parse_gate,
 )
 from verify_inkling_ffn_norm_weight_capture import parse as parse_norm
+from verify_inkling_ffn_router_topk_capture import parse as parse_topk
 
 P244_SHA256 = "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71"
 
@@ -44,6 +46,7 @@ def validate(
     convolution_traces: list[Path],
     normalized_overrides: dict[str, np.ndarray] | None = None,
     model_identity_verified: bool = False,
+    compute_topk: bool = False,
 ) -> dict:
     if not model_identity_verified and sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
@@ -81,6 +84,22 @@ def validate(
             {"state_slot": int(slot), "values": int(actual.size), "bitwise_match": True}
         )
 
+    topk_meta = {}
+    route_ids = None
+    if compute_topk:
+        topk_meta, topk_visits = parse_topk(topk_trace)
+        with InklingTopK(Path(__file__).resolve().parents[1]) as topk_kernel:
+            route_ids = {
+                slot: topk_kernel.select(
+                    topk_visits[slot]["roles"]["biased_scores"]["values"].reshape(8, 128), 8
+                )
+                for slot in SLOTS
+            }
+        for slot in SLOTS:
+            captured_ids = topk_visits[slot]["roles"]["selected_experts"]["values"].reshape(8, 8)
+            if route_ids[slot].tobytes() != captured_ids.tobytes():
+                raise ValueError(f"computed CPU top-k differs from pinned IDs at slot {slot}")
+
     chain = validate_chain(
         model,
         convolution_library,
@@ -91,6 +110,7 @@ def validate(
         topk_trace,
         convolution_traces,
         activation_overrides=overrides,
+        route_ids_overrides=route_ids,
     )
     return {
         "task": "P1.261",
@@ -106,6 +126,13 @@ def validate(
         "full_runtime_claim": False,
         "performance_claim": False,
         "gpu_claim": False,
+        "computed_router_topk_source_revision": topk_meta.get("source_revision") if compute_topk else None,
+        "computed_router_topk_path": compute_topk,
+        "computed_router_topk_visits": [
+            {"state_slot": int(slot), "selected_ids": int(route_ids[slot].size),
+             "matches_reference": True}
+            for slot in SLOTS
+        ] if compute_topk else [],
     }
 
 
