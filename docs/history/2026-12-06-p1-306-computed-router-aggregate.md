@@ -20,7 +20,7 @@ The computed router logits → sigmoid → selection bias → top-k → gather �
 
 ## Boundary and next step
 
-The expert down-projection outputs and other graph state are still capture-fed. This is a CPU operator-chain result, not complete model inference, generation, quality, GPU or performance evidence. Next atomic work: audit the next capture-fed expert-branch input before extending computation.
+The raw layer-state inputs feeding the FFN branch remain capture-fed. Given that branch activation, computed top-k, gather, normalization, scaling, IQ3_XXS gate/up projection, SITU, IQ4_NL down projection, weighted aggregation and recurrent convolution/replay are all in the validated CPU operator chain. This is not complete model inference, generation, quality, GPU or performance evidence. Next atomic work: audit the remaining raw FFN state inputs and identify the next source-derived layer boundary.
 
 ## Evidence
 

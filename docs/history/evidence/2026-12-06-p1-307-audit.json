@@ -1,0 +1,22 @@
+{
+  "task": "P1.307",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "p1_293_validation_sha256": "30645b5a078da8e6ce99b60698b47e53d3b0d62580e580250d3ce35d912fb401",
+  "raw_capture_sha256": "764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0548",
+  "source_files": {
+    "src/models/inkling2.cpp": {
+      "sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+      "verified_anchors": 12
+    }
+  },
+  "state_roles": {
+    "block_last_raw_state": "latest residual stream saved when ip modulo attn_res_block_size is zero",
+    "block_previous_raw_state": "previous saved residual stream, recursively RMS-normalized in mix_stack",
+    "current_raw_state": "current attention residual stream before FFN residual mixing",
+    "mix": "learned ffn_res_query scores normalized state stack; softmax probabilities mix the normalized states"
+  },
+  "next_computation_boundary": "derive the raw residual stream values from upstream attention/layer outputs and recurrent state rather than consuming P1.293 raw sidecar values",
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

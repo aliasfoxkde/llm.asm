@@ -67,4 +67,9 @@
 ## 2026-12-06 P1.306 update
 
 - P1.306 connected computed normalized router values to the weighted aggregate, applying the P1.234 model-pinned `expert_weights_scale=8.0`. Computed route → normalize → scale → aggregate passed at slots 11/29/41 for 192 routes and 55,296 outputs; maximum aggregate error was `3.82863e-4`, below `0.005`. Convolution/replay checks also passed. The initial unscaled attempt failed and exposed the required graph scale; that correction and evidence are recorded in the P1.306 report.
-- Expert down-projection outputs and other state remain capture-fed. Next atomic work is to audit the next remaining capture-fed expert input. GPU1 is available but unused; P0.7 power evidence and CC7.0/PTX8.0 incompatibility remain blockers for expanded V100 tests.
+- Raw upstream layer-state inputs remain capture-fed; the expert projection/aggregation chain is computed from the validated FFN branch activation. Next atomic work is to audit the remaining raw state producers. GPU1 was available but unused; P0.7 power evidence and CC7.0/PTX8.0 incompatibility remain blockers for expanded V100 tests.
+
+## 2026-12-06 P1.307 update
+
+- P1.306 computes the expert projection/aggregation/convolution chain from a validated branch activation; it does not compute the raw upstream residual-state producers. P1.307 pinned those producers: `blocks` saves residual streams at attention-residual block boundaries, intermediate layers add input residual and attention output, and the FFN mixer normalizes/query-mixes the stack. See the source audit and P1.293 evidence.
+- T5500 at `192.168.0.203` became unreachable again (`No route to host`, ping timeout). GPU1 was already empty at the last reachable inventory, so no process was killed and no new GPU work ran. Next atomic task P1.308 should select the earliest practical attention/residual producer to replace.
