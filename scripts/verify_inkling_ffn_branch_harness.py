@@ -9,7 +9,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-from inkling_router_runtime import validate_router_logits
 from inkling_topk_runtime import InklingTopK
 from verify_inkling_down_aggregate_convolution import validate as validate_chain
 from verify_inkling_ffn_gate_up_input_capture import (
@@ -48,8 +47,6 @@ def validate(
     normalized_overrides: dict[str, np.ndarray] | None = None,
     model_identity_verified: bool = False,
     compute_topk: bool = False,
-    compute_router_logits: bool = False,
-    router_weight_payload: tuple[np.ndarray, dict] | None = None,
 ) -> dict:
     if not model_identity_verified and sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
@@ -73,7 +70,6 @@ def validate(
         raise ValueError("input bridge visits differ")
     bridge = []
     overrides = normalized_overrides or {}
-    router_activations = {}
     for slot in SLOTS:
         captured_normalized = norm_visits[slot]["roles"]["weighted_output"]["values"]
         actual = gate_visits[slot]["roles"]["gate_up_activation_input"]["values"]
@@ -86,19 +82,6 @@ def validate(
             raise ValueError(f"P1.226 normalized FFN activation differs at slot {slot}")
         bridge.append(
             {"state_slot": int(slot), "values": int(actual.size), "bitwise_match": True}
-        )
-        router_activations[slot] = normalized
-
-    router_logits_result = None
-    if compute_router_logits:
-        if router_weight_payload is None:
-            raise ValueError("computed router logits require a catalog-bound router matrix")
-        root = Path(__file__).resolve().parents[1]
-        router_logits_result = validate_router_logits(
-            root,
-            root / "docs/history/evidence/2026-12-05-p1-228-router.tsv.gz",
-            router_activations,
-            *router_weight_payload,
         )
 
     topk_meta = {}
@@ -150,7 +133,6 @@ def validate(
              "matches_reference": True}
             for slot in SLOTS
         ] if compute_topk else [],
-        "computed_router_logits": router_logits_result,
     }
 
 

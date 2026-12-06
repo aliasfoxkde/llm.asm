@@ -1041,6 +1041,9 @@
 - [x] **P1.299 — Compute router logits from the computed FFN activation.** The baseline scalar C F32 matvec uses computed branch activations and the verified catalog matrix. All 3,072 logits at slots 11/29/41 match the pinned reference within `1e-5`; per-slot maximum absolute error is `1.4305115e-6`. The integrated controller/FFN, top-k, projection, aggregation, convolution, and replay checks pass. **Met.** Evidence: [report](../history/2026-12-06-p1-299-router-logits.md), [validation JSON](../history/evidence/2026-12-06-p1-299-validation.json), [adapter](../../scripts/inkling_router_runtime.py), and [AI work record](../history/2026-12-06-ai-work-p1-299.md).
   **Boundary:** probabilities and selection bias remain captured. No full generation, GPU, or throughput claim. **Next atomic work:** P1.300 — compute sigmoid probabilities from the generated logits and compare against the P1.229 reference.
 
+- [x] **P1.300 — Compute sigmoid router probabilities from generated logits.** Added a baseline scalar C implementation of the pinned GGML sigmoid expression, with deterministic failure handling and synthetic tests. All 3,072 values match P1.229 within `5e-7`, with maximum absolute error `1.1920929e-7`. **Met.** Evidence: [report](../history/2026-12-06-p1-300-router-probabilities.md), [validation JSON](../history/evidence/2026-12-06-p1-300-validation.json), [operator](../../shared/inkling_sigmoid.c), [tests](../../scripts/test_inkling_sigmoid.py), and [AI work record](../history/2026-12-06-ai-work-p1-300.md).
+  **Boundary:** selection bias and top-k still consume captured biased scores. No GPU or performance claim. **Next atomic work:** P1.301 — add model-bound expert-selection bias to the computed probabilities and compare biased score rows against P1.230.
+
 ## References
 
 - [CPU quantization research](../research/2026-12-03-cpu-quant-hybrid.md)

@@ -36,3 +36,8 @@
 
 - P1.299 computes 128 router logits/token from the branch activation and catalog-bound F32 router matrix. Across all 3,072 logits, maximum absolute error is 1.4305115e-6 against the reference, within 1e-5. Baseline ISA checks and the full existing CPU FFN branch pass.
 - Sigmoid probabilities and selection bias remain captured. P1.300 should derive sigmoid probabilities from these computed logits and compare to the reference before integrating the bias add.
+
+## 2026-12-06 P1.300 update
+
+- P1.300 computes the pinned GGML CPU sigmoid from computed router logits. All 3,072 probabilities are within 1.1920929e-7 maximum absolute error against P1.229, below the 5e-7 acceptance threshold; the scalar C kernel passed synthetic failure and overlap tests and the ISA audit.
+- Selection bias remains capture-fed. P1.301 should bind `blk.11.exp_probs_b` and compute the biased scores from computed probabilities before routing.

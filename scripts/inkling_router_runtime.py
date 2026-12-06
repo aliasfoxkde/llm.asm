@@ -16,10 +16,13 @@ from verify_inkling_ffn_router_capture import (
     TOKENS,
     parse,
 )
+from verify_inkling_ffn_router_probs_capture import parse as parse_probabilities
 
 TRACE_SHA256 = "1239dea637233dbe3cbad00d369e46a490d7cdece9affbdeed45a2407926430b"
 SLOTS = ("11", "29", "41")
 TOLERANCE = 1e-5
+PROBABILITY_TRACE_SHA256 = "538c51cdd39bba0fa49cfd458e0d24883ecdb1cdbb15212b9d771411e6541522"
+PROBABILITY_TOLERANCE = 5e-7
 
 
 def sha256(path: Path) -> str:
@@ -33,14 +36,37 @@ def sha256(path: Path) -> str:
 def validate_router_logits(
     root: Path, trace: Path, activations: dict[str, np.ndarray],
     weights: np.ndarray, descriptor: dict,
+    compute_probabilities: bool = False,
 ) -> dict:
     if sha256(trace) != TRACE_SHA256:
         raise ValueError("P1.228 trace hash mismatch")
+    source_root = root / "build/p1-165-upstream"
+    source_revision = subprocess.run(
+        ["git", "-C", str(source_root), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    if source_revision != SOURCE_REVISION:
+        raise ValueError("pinned GGML source revision differs")
+    sigmoid_source = source_root / "ggml/src/ggml-cpu/unary-ops.cpp"
+    if "return 1.f / (1.f + expf(-x));" not in sigmoid_source.read_text():
+        raise AssertionError("pinned GGML sigmoid expression differs")
     metadata, visits = parse(trace, "inkling-ffn-router-capture-v1", True)
     if (metadata.get("source_revision") != SOURCE_REVISION or
         metadata.get("prompt_token_count") != str(TOKENS) or
         set(visits) != set(SLOTS) or set(activations) != set(SLOTS)):
         raise ValueError("router reference or activation visit metadata differs")
+    probability_visits = {}
+    if compute_probabilities:
+        probability_trace = root / "docs/history/evidence/2026-12-05-p1-229-probs.tsv.gz"
+        if sha256(probability_trace) != PROBABILITY_TRACE_SHA256:
+            raise ValueError("P1.229 probability trace hash mismatch")
+        probability_metadata, probability_visits = parse_probabilities(
+            probability_trace, "inkling-ffn-router-probs-capture-v1"
+        )
+        if (probability_metadata.get("source_revision") != SOURCE_REVISION or
+            probability_metadata.get("prompt_token_count") != str(TOKENS) or
+            set(probability_visits) != set(SLOTS)):
+            raise ValueError("P1.229 probability trace identity differs")
     weights = np.ascontiguousarray(weights, dtype=np.float32).reshape(EXPERTS, INPUTS)
 
     with tempfile.TemporaryDirectory(prefix="p1-299-router-matvec-") as temp:
@@ -52,7 +78,8 @@ def validate_router_logits(
                 "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
                 "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c",
                 "-DINKLING_FORCE_SCALAR", "-fPIC", "-shared",
-                str(root / "shared/inkling_f32_matvec.c"), "-lm", "-o",
+                str(root / "shared/inkling_f32_matvec.c"),
+                str(root / "shared/inkling_sigmoid.c"), "-lm", "-o",
                 str(library_path),
             ],
             check=True,
@@ -66,7 +93,11 @@ def validate_router_logits(
         pointer = ctypes.POINTER(ctypes.c_float)
         function.argtypes = [pointer, pointer, ctypes.c_uint64, ctypes.c_uint64, pointer]
         function.restype = ctypes.c_int
+        sigmoid = library.inkling_sigmoid_f32_apply
+        sigmoid.argtypes = [pointer, ctypes.c_uint64, pointer]
+        sigmoid.restype = ctypes.c_int
         results = []
+        probability_results = []
         for slot in SLOTS:
             activation = np.ascontiguousarray(activations[slot], dtype=np.float32).reshape(TOKENS, INPUTS)
             reference = visits[slot]["roles"]["router_logits"]["values"].reshape(TOKENS, EXPERTS)
@@ -95,15 +126,48 @@ def validate_router_logits(
                 "tolerance": TOLERANCE,
                 "within_tolerance": True,
             })
+            if compute_probabilities:
+                actual_probabilities = np.empty_like(computed)
+                status = sigmoid(
+                    computed.ctypes.data_as(pointer), computed.size,
+                    actual_probabilities.ctypes.data_as(pointer),
+                )
+                if status:
+                    raise ValueError(f"baseline C sigmoid rejected slot {slot}: {status}")
+                reference_probabilities = probability_visits[slot]["roles"][
+                    "router_probabilities"
+                ]["values"].reshape(TOKENS, EXPERTS)
+                probability_errors = np.abs(
+                    actual_probabilities.astype(np.float64) -
+                    reference_probabilities.astype(np.float64)
+                )
+                probability_max = float(probability_errors.max())
+                probability_rms = float(np.sqrt(np.mean(probability_errors**2)))
+                if probability_max > PROBABILITY_TOLERANCE:
+                    raise AssertionError(
+                        f"router probability error at slot {slot}: "
+                        f"{probability_max} > {PROBABILITY_TOLERANCE}"
+                    )
+                probability_results.append({
+                    "state_slot": int(slot),
+                    "probability_elements": int(actual_probabilities.size),
+                    "max_abs_error": probability_max,
+                    "rms_error": probability_rms,
+                    "tolerance": PROBABILITY_TOLERANCE,
+                    "within_tolerance": True,
+                })
 
     return {
         "model_sha256": MODEL_SHA256,
         "source_revision": SOURCE_REVISION,
+        "sigmoid_source_sha256": sha256(sigmoid_source),
         "reference_trace_sha256": TRACE_SHA256,
         "catalog_weight": descriptor,
         "kernel": "baseline scalar C F32 matvec; F64 accumulation of exact F32 products",
         "visits": results,
-        "probabilities_and_selection_bias_computed": False,
+        "computed_probabilities": probability_results,
+        "probabilities_computed": compute_probabilities,
+        "selection_bias_computed": False,
         "full_runtime_claim": False,
         "gpu_claim": False,
         "performance_claim": False,

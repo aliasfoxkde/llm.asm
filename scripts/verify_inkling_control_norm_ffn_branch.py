@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from audit_inkling_control_norm_join import audit as audit_control_norm
+from inkling_router_runtime import validate_router_logits
 from verify_inkling_control_projection_capture import (
     load_catalog_payloads,
 )
@@ -116,6 +117,8 @@ def validate(
     main_ffn_mix_raw_trace: Path | None = None,
     compute_topk: bool = False,
     compute_router_logits: bool = False,
+    compute_router_probabilities: bool = False,
+    router_logits_only: bool = False,
 ) -> dict:
     for path, expected in (
         (control_trace, CONTROL_TRACE_SHA256),
@@ -417,7 +420,23 @@ def validate(
 
     # The first visit has no loop-control transition; retain its independently pinned P1.226 input.
     overrides["11"] = weight_visits["11"]["roles"]["weighted_output"]["values"].copy()
-    branch = validate_ffn_branch(
+    if router_logits_only and not compute_router_logits:
+        raise ValueError("router-logits-only mode requires computed router logits")
+    if compute_router_probabilities and not compute_router_logits:
+        raise ValueError("computed router probabilities require computed router logits")
+    router_result = None
+    if compute_router_logits:
+        root = Path(__file__).resolve().parents[1]
+        router_result = validate_router_logits(
+            root,
+            root / "docs/history/evidence/2026-12-05-p1-228-router.tsv.gz",
+            overrides,
+            *catalog_tensors["blk.11.ffn_gate_inp.weight"],
+            compute_probabilities=compute_router_probabilities,
+        )
+    branch = ({
+        "router_logits_only": True,
+    } if router_logits_only else validate_ffn_branch(
         model,
         convolution_library,
         normalized_trace,
@@ -430,11 +449,25 @@ def validate(
         normalized_overrides=overrides,
         model_identity_verified=True,
         compute_topk=compute_topk,
-        compute_router_logits=compute_router_logits,
-        router_weight_payload=catalog_tensors.get("blk.11.ffn_gate_inp.weight"),
-    )
+    ))
+    if compute_router_probabilities:
+        task_id = "P1.300"
+    elif compute_router_logits:
+        task_id = "P1.299"
+    elif compute_topk:
+        task_id = "P1.297"
+    elif main_ffn_mix_raw_trace:
+        task_id = "P1.294"
+    elif loop_message_raw_trace:
+        task_id = "P1.291"
+    elif loop_message_trace:
+        task_id = "P1.288"
+    elif controller_projection_trace:
+        task_id = "P1.285"
+    else:
+        task_id = "P1.279"
     return {
-        "task": "P1.299" if compute_router_logits else ("P1.297" if compute_topk else ("P1.294" if main_ffn_mix_raw_trace else ("P1.291" if loop_message_raw_trace else ("P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279"))))),
+        "task": task_id,
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
         "catalog_bound_norm_weight": weight_descriptor,
@@ -458,6 +491,8 @@ def validate(
         "raw_main_ffn_mix_path": main_ffn_mix_raw_trace is not None,
         "computed_router_topk_path": compute_topk,
         "computed_router_logits_path": compute_router_logits,
+        "computed_router_probabilities_path": compute_router_probabilities,
+        "computed_router_result": router_result,
     }
 
 
@@ -481,6 +516,8 @@ def main() -> None:
     parser.add_argument("--main-ffn-mix-raw-trace", type=Path)
     parser.add_argument("--compute-topk", action="store_true")
     parser.add_argument("--compute-router-logits", action="store_true")
+    parser.add_argument("--compute-router-probabilities", action="store_true")
+    parser.add_argument("--router-logits-only", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = validate(
@@ -493,6 +530,8 @@ def main() -> None:
         args.main_ffn_mix_raw_trace,
         args.compute_topk,
         args.compute_router_logits,
+        args.compute_router_probabilities,
+        args.router_logits_only,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
