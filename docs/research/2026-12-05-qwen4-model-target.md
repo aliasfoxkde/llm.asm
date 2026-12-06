@@ -11,7 +11,7 @@ The user-provided T5500 tree `/data/models/qwen4-test` contains multiple Qwen4 q
 | `Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf` | 19,360,743,520 |
 | `Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf` | 11,520,258,240 |
 
-The model tree also has `mmproj-F16.gguf` (899,283,200 bytes), a separate BF16 Engram/PLE file (40,960,917,696 bytes), and an MTP Q8_0 file (2,006,805,984 bytes). Their presence does not prove that the active server combines those specific sidecars with the selected shards. The audit records local Hugging Face blob IDs and cache ETags. It did not read/hash the 30.9 GB model payloads; the ETags are not represented here as independently verified SHA-256 digests.
+The model tree also has `mmproj-F16.gguf` (899,283,200 bytes), a separate BF16 Engram/PLE file (40,960,917,696 bytes), and an MTP Q8_0 file (2,006,805,984 bytes). Their presence does not prove that the active server combines those specific sidecars with the selected shards. The P0.19a inventory recorded local Hugging Face blob IDs and cache ETags but did not hash the 30.9 GB model payloads. P0.19c later computed SHA-256 for both active shards; see the CPU baseline manifest. Sidecar pairing/autoload remains unverified.
 
 The local HF config says `Qwen4MoeForConditionalGeneration` / `qwen4_moe`, with text config `qwen4_moe_text`, 40 layers, hidden size 2048, 256 experts and top-8 routing, plus a vision config. The GGUF-compat config uses `Qwen4ExpForCausalLM` / `qwen4exp`. The active artifact is a community Unsloth dynamic Q3_K_XL quantization, not the official BF16 checkpoint.
 
@@ -24,7 +24,11 @@ The following values were extracted read-only from pre-existing user files under
 - Existing three-repeat fixed-prompt IQ4 runs report median decode rates of 58.87 tokens/s without MTP, 64.40 with MTP-1, and 65.63 with MTP-2. These are different files/configurations from the active Q3_K_XL model and have no complete build manifest in the result rows.
 - Existing 100-question MMLU-Pro files record 52/100 for IQ4+MTP-1 and 53/100 for BF16+MTP-1, using dataset revision `b189ec765aa7ed75c8acfea42df31fdae71f97be`, seed `20261205`. A one-point difference on 100 questions is not evidence of parity or superiority, and neither result compares against Inkling.
 
-At 2026-12-06 00:40 UTC, a passive T5500 inventory showed both V100-SXM2 devices at 0 MiB used, 0% utilization, 42 C/40 C. No model server or GPU workload was started by this audit. P0.7 remains blocked: PSU, carrier, slot wiring, chassis fit and cooling still have not passed the physical safety review.
+At 2026-12-06 00:40 UTC, a passive T5500 inventory showed both V100-SXM2 devices at 0 MiB used, 0% utilization, 42 C/40 C. A later passive sample at 01:27:27 UTC showed both devices at 0 MiB and 0% utilization, and the CPU-only run observed zero GPU utilization over 178 samples. No GPU workload was started. P0.7 remains blocked: PSU, carrier, slot wiring, chassis fit and cooling still have not passed the physical safety review.
+
+## Controlled CPU reference (P0.19c)
+
+At 2026-12-06 01:34:45 UTC, upstream llama.cpp `llama-bench` commit `72a780e6a6b5e64aee96379f67765760003d7948` completed a CPU-only run on the T5500 with this active UD-Q3_K_XL model. Both shard payload hashes, binary hash, compiler configuration, exact command, pinned CPU affinity, repeat samples and system metrics are in the [P0.19c manifest](../history/evidence/2026-12-05-qwen4-t5500-cpu-baseline.json). Six threads pinned one per physical core produced 3.830214 tok/s mean prefill for 64 tokens and 2.442576 tok/s mean decode for 16 tokens. Steady pidstat usage averaged 595.24% across those threads; peak RSS was 19,561,940 KiB. This is a warm-cache upstream CPU reference, not an `llm.asm` result. CPU temperature/frequency under load, quality, sidecar autoload, and GPU throughput remain unmeasured. See the [baseline report](../history/2026-12-05-qwen4-t5500-cpu-baseline.md).
 
 Machine-readable evidence: [read-only audit](../history/evidence/2026-12-05-qwen4-t5500-audit.json). Reproduce the metadata/result extraction with `ssh t5500 python3 - --root /data/models/qwen4-test < scripts/audit_qwen4_t5500.py`. The script excludes raw prompt/completion text and does not read model weights.
 
@@ -48,4 +52,4 @@ These are research priorities, not implemented features or measured optimization
 
 Treat Qwen4 as the primary candidate for future support and matched evaluation per the user's explicit preference. Keep Qwen3 as the current validated `llm.asm` CPU baseline and Inkling as a pinned upstream reference/workstream until their task records are complete. Do not assert that Qwen4 beats Inkling on every intelligence, speed, memory, latency, or quality measure. Compare the same hardware, quantization, tokenizer/template, context, prompt/output lengths, concurrency, reasoning mode and draft settings; report both quality and resource use.
 
-The next Qwen4 baseline task must pin active model shard content hashes, PLE/MTP/mmproj pairing, serving-engine commit/build, prompt set, generation controls, source dataset revisions and raw timing methodology. New T5500 GPU work remains behind P0.7; RTX work remains behind P0.10 and the repository lock.
+The CPU lane now has pinned shard hashes, engine source/build, fixed short workload, repeats and raw telemetry. The next GPU baseline still requires P0.7 physical clearance, verified PLE/MTP/mmproj pairing and a pinned generation/quality protocol. New T5500 GPU work remains behind P0.7; RTX work remains behind P0.10 and the repository lock.

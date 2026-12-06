@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-06 Qwen4 CPU reference baseline
+
+- P0.19c ran upstream llama.cpp CPU-only on the T5500 against the active, hashed UD-Q3_K_XL shards. Six threads pinned to physical cores 0–5 measured 3.830214 tok/s mean 64-token prefill and 2.442576 tok/s mean 16-token decode; steady pidstat usage averaged 595.24%, peak RSS was 19,561,940 KiB. GPU monitoring observed both V100s at 0% throughout. This is not an `llm.asm` benchmark and does not establish GPU safety or Qwen4 quality. P0.7 remains physically blocked even though GPU1 is currently allocation-free. See [report](../history/2026-12-05-qwen4-t5500-cpu-baseline.md), [manifest](../history/evidence/2026-12-05-qwen4-t5500-cpu-baseline.json), and [P0.7b refresh](../history/evidence/2026-12-05-t5500-p0-7b-idle-refresh.txt).
+
 ## 2026-12-05 Qwen4 target update
 
 - User selected Qwen4-35B-A3B as the primary future target. T5500 `/data/models/qwen4-test/active` resolves to Unsloth UD-Q3_K_XL shards at cached revision `85a51187d937d87d799be9a10fa30732ee31432c`. A read-only audit captured existing user runs, including two-V100 sweeps, IQ4 MTP decode experiments and 100-question MMLU-Pro snapshots. They are preliminary external-engine results, not `llm.asm` benchmarks or matched Qwen4-vs-Inkling evidence. No Qwen4 support exists in this fork. P0.19b remains gated by P0.7 and incomplete benchmark provenance. See [research](../research/2026-12-05-qwen4-model-target.md) and [audit](../history/evidence/2026-12-05-qwen4-t5500-audit.json).

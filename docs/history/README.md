@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [Qwen4 T5500 CPU reference baseline, 2026-12-06](2026-12-05-qwen4-t5500-cpu-baseline.md)
+- [AI-assisted P0.19c work record, 2026-12-06](2026-12-05-ai-work-p0-19c.md)
+- [P0.7b T5500 passive idle refresh evidence, 2026-12-06](evidence/2026-12-05-t5500-p0-7b-idle-refresh.txt)
 - [P1.230 router selection-bias validation, 2026-12-05](2026-12-05-p1-230-router-bias-validation.md)
 - [AI-assisted P1.230 work record, 2026-12-05](2026-12-05-ai-work-p1-230.md)
 - [P1.229 router sigmoid validation, 2026-12-05](2026-12-05-p1-229-router-sigmoid-validation.md)
