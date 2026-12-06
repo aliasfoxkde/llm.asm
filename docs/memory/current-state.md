@@ -1,3 +1,7 @@
+## 2026-12-06 P1.257 update
+
+- P1.257 composes actual layer-11 C IQ3_XXS→SITU→IQ4_NL down outputs through C weighted top-k aggregation across slots 11/29/41. 192 routes and 55,296 aggregate values match the upstream aggregate/recurrent input within `3.8267e-4` max (`0.005` tolerance). The recurrent C convolution has not yet consumed this composed tensor. Next: P1.258. See [report](../history/2026-12-06-p1-257-down-weighted-aggregate-composition.md).
+
 ## 2026-12-06 P1.256 update
 
 - P1.256 adds a baseline-safe C operator for scaled router weighting and top-k position ordered reduction. All 192 captured routes and 55,296 outputs match the upstream aggregate and recurrent convolution input bitwise; no-AVX audit and three deterministic tests pass. Next P1.257 will feed P1.254 C down-projection outputs into this operator and the recurrent convolution. See [report](../history/2026-12-06-p1-256-weighted-moe-aggregation.md).

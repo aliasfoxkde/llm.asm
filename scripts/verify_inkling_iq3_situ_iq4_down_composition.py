@@ -9,6 +9,7 @@ import hashlib
 import json
 import subprocess
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -97,7 +98,14 @@ def build_down_library(directory: Path) -> ctypes.CDLL:
     return lib
 
 
-def validate(model: Path, gate_trace: Path, situ_trace: Path, down_trace: Path) -> dict:
+def validate(
+    model: Path,
+    gate_trace: Path,
+    situ_trace: Path,
+    down_trace: Path,
+    down_projection_consumer: Callable[[str, np.ndarray, np.ndarray], dict]
+    | None = None,
+) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
     if sha256(gate_trace) != P244_SHA256 or sha256(situ_trace) != P240_SHA256:
@@ -257,6 +265,13 @@ def validate(model: Path, gate_trace: Path, situ_trace: Path, down_trace: Path) 
                     raise AssertionError(
                         f"slot {slot}: down error {max_error} > {DOWN_ATOL}"
                     )
+                downstream = (
+                    down_projection_consumer(
+                        slot, ids, out.reshape(TOKENS, TOP_K, OUTPUT_WIDTH)
+                    )
+                    if down_projection_consumer is not None
+                    else None
+                )
                 slots.append(
                     {
                         "state_slot": int(slot),
@@ -268,6 +283,11 @@ def validate(model: Path, gate_trace: Path, situ_trace: Path, down_trace: Path) 
                         "down_rms_error": float(np.sqrt(np.mean(errors**2))),
                         "reference_activation_bitwise": True,
                         "selected_ids_bitwise": True,
+                        **(
+                            {"downstream_aggregation": downstream}
+                            if downstream is not None
+                            else {}
+                        ),
                     }
                 )
                 down_sq += float(np.sum(errors**2))

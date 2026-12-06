@@ -17,4 +17,4 @@ A deterministic four-test suite covers nonnumeric expert-ID ordering, inactive/e
 
 ## Boundary
 
-The C API has been validated on captured upstream expert outputs and weights; it has not yet been fed the P1.254 C IQ4_NL outputs in a single composed run. It is not bound to the GGUF runtime/graph schedule and provides no generation or performance claim. Next: P1.257 composes C down projection, weighted aggregation and recurrent convolution.
+P1.257 subsequently feeds actual P1.254 C IQ4_NL outputs into this operator. It is not bound to the GGUF runtime/graph schedule and provides no generation or performance claim. Next: P1.258 feeds the composed aggregate into C recurrent convolution.
