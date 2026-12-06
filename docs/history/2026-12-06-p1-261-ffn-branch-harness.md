@@ -15,4 +15,4 @@ All 55,296 normalized input values match bitwise. All 192 expert routes pass the
 
 ## Boundary
 
-This host harness integrates the CPU FFN expert branch only. The attention projection/residual and loop-state/mix path remain separately validated; there is no complete physical-layer graph, GGUF runtime loader, generation, performance, GPU or hybrid claim. Next: P1.262 audits the exact attention/state-to-FFN integration seam and defines a bounded join gate.
+This host harness integrates the CPU FFN expert branch only. The attention projection/residual and loop-state/mix path remain separately validated; there is no complete physical-layer graph, GGUF runtime loader, generation, performance, GPU or hybrid claim. P1.262 confirms a missing later-pass mix capture; P1.263 will fill that reference gap before attention/state-to-FFN joining.

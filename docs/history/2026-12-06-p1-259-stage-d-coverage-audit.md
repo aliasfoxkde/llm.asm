@@ -31,10 +31,11 @@ hardware and power-limit recheck satisfies the repository gate.
 ## Next atomic work
 
 P1.260 subsequently bridges the composed C FFN path to the captured `ffn_out`.
-P1.261 subsequently adds a one-command hash-pinned FFN branch harness. Next:
-P1.262 audits the attention/state-to-FFN join inputs and graph ownership before
-a complete one-visit harness can be designed. Full loop, generation, GPU and
-performance claims remain gated.
+P1.261 subsequently adds a one-command hash-pinned FFN branch harness. P1.262
+finds the later-pass mix inputs/output are not captured at slots 29/41; P1.263
+will capture and validate that missing same-run bridge before a broader
+one-visit harness is designed. Full loop, generation, GPU and performance
+claims remain gated.
 
 ## Evidence
 
