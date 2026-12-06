@@ -55,6 +55,34 @@ def load_catalog_norm_weight(model: Path) -> tuple[np.ndarray, dict]:
     }
 
 
+def load_catalog_state_mix_query(model: Path) -> tuple[np.ndarray, dict]:
+    root = Path(__file__).resolve().parents[1]
+    evidence = root / "docs/history/evidence"
+    catalog = InklingTensorCatalog.from_evidence(
+        json.loads((evidence / "2026-12-04-inkling-model-manifest.json").read_text()),
+        json.loads((evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()),
+        json.loads((evidence / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text()),
+        json.loads((evidence / "2026-12-05-p1-122-inkling-tensor-role-map.json").read_text()),
+    )
+    view = catalog.get("blk.11.ffn_res_query.weight")
+    if view.ggml_type_id != 0 or view.rank != 1 or view.shape != (2304,) or view.byte_size != 2304 * 4:
+        raise ValueError("state-mix query catalog descriptor mismatch")
+    with VerifiedTensorPayloads(catalog, str(model)) as reader:
+        payload = reader.read_range(view.name, 0, view.byte_size)
+    if len(payload) != view.byte_size:
+        raise ValueError("state-mix query payload length differs")
+    query = np.frombuffer(payload, dtype="<f4").copy()
+    return query, {
+        "name": view.name,
+        "ggml_type_id": view.ggml_type_id,
+        "rank": view.rank,
+        "gguf_shape": list(view.shape),
+        "offset": view.offset,
+        "byte_size": view.byte_size,
+        "payload_sha256": hashlib.sha256(payload).hexdigest(),
+    }
+
+
 def ptr(values: np.ndarray):
     return values.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
 
@@ -139,6 +167,7 @@ def validate(
         raise ValueError("controller/RMS visit set mismatch")
     join = audit_control_norm(model, control_trace, rms_trace)
     catalog_weight, weight_descriptor = load_catalog_norm_weight(model)
+    catalog_query, query_descriptor = load_catalog_state_mix_query(model)
 
     overrides: dict[str, np.ndarray] = {}
     stage_results = []
@@ -149,9 +178,12 @@ def validate(
             scores = np.empty(8 * 3, dtype=np.float32)
             probabilities = np.empty_like(scores)
             mixed_cur = np.empty(ELEMENTS, dtype=np.float32)
+            captured_query = visit["query"]["values"]
+            if catalog_query.tobytes() != captured_query.tobytes():
+                raise AssertionError(f"catalog query differs from captured query at slot {slot}")
             if lib.inkling_state_mix_apply(
                 ptr(visit["normalized_state_stack"]["values"]),
-                ptr(visit["query"]["values"]), 8, 3, 2304,
+                ptr(catalog_query), 8, 3, 2304,
                 ptr(scores), ptr(probabilities), ptr(mixed_cur),
             ):
                 raise ValueError(f"C state mix rejected slot {slot}")
@@ -197,6 +229,7 @@ def validate(
                 "control_bitwise": True,
                 "rms_bitwise": True,
                 "weighted_bitwise": True,
+                "catalog_query_bitwise": True,
             })
 
     # The first visit has no loop-control transition; retain its independently pinned P1.226 input.
@@ -214,10 +247,11 @@ def validate(
         normalized_overrides=overrides,
     )
     return {
-        "task": "P1.269",
+        "task": "P1.279",
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
         "catalog_bound_norm_weight": weight_descriptor,
+        "catalog_bound_state_mix_query": query_descriptor,
         "control_to_rms_join": join,
         "cpu_ffn_branch": branch,
         "computed_normalized_arrays_used_by_projection": True,

@@ -1,3 +1,7 @@
+## 2026-12-06 P1.279 update
+
+- Bound `blk.11.ffn_res_query.weight` through the validated catalog/reader (F32, 2,304 values, payload SHA `f32dc0dd…f406d`), bytewise equal to captures at slots 29/41. Native AVX2/FMA state mix and full C FFN branch pass. Remaining captures: normalized state stack, controller gates/message, routing, recurrent references. Next P1.280 audits the smallest source-backed replacement. T5500 IP `192.168.0.203` remains unreachable; no current GPU baseline.
+
 ## 2026-12-06 P1.278 update
 
 - P1.278 adds runtime-dispatched AVX2/FMA state mix. On the captured AMD Ryzen 7 5700U, 48 probabilities, 36,864 mixed values, and controller outputs at slots 29/41 match bitwise. Computed mix passes C control→RMS→catalog norm→FFN branch; 192 routes, 55,296 inputs and recurrent checks pass. Full Inkling inference remains unsupported. Next P1.279 binds `blk.11.ffn_res_query.weight` through the verified catalog. T5500 at `192.168.0.203` remains unreachable; no fresh CPU/GPU baseline.

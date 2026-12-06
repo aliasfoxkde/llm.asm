@@ -1,0 +1,427 @@
+{
+  "task": "P1.279",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "c_control_rms_weight_visits": [
+    {
+      "state_slot": 29,
+      "control_elements": 18432,
+      "rms_elements": 18432,
+      "weighted_elements": 18432,
+      "control_bitwise": true,
+      "rms_bitwise": true,
+      "weighted_bitwise": true,
+      "catalog_query_bitwise": true
+    },
+    {
+      "state_slot": 41,
+      "control_elements": 18432,
+      "rms_elements": 18432,
+      "weighted_elements": 18432,
+      "control_bitwise": true,
+      "rms_bitwise": true,
+      "weighted_bitwise": true,
+      "catalog_query_bitwise": true
+    }
+  ],
+  "catalog_bound_norm_weight": {
+    "name": "blk.11.ffn_norm.weight",
+    "ggml_type_id": 0,
+    "rank": 1,
+    "gguf_shape": [
+      2304
+    ],
+    "offset": 6005434496,
+    "byte_size": 9216,
+    "payload_sha256": "bb18fbd69faaee925440f1fbc2652edcf7ab791b2dbe89fa83ec3ceffe5a0794"
+  },
+  "catalog_bound_state_mix_query": {
+    "name": "blk.11.ffn_res_query.weight",
+    "ggml_type_id": 0,
+    "rank": 1,
+    "gguf_shape": [
+      2304
+    ],
+    "offset": 6005480576,
+    "byte_size": 9216,
+    "payload_sha256": "f32dc0dd1bbaf5f51eeaadffe754f8f4985581a23e66c506c0567b10371f406d"
+  },
+  "control_to_rms_join": {
+    "task": "P1.264",
+    "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+    "mix_trace_sha256": "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635",
+    "norm_trace_sha256": "e5912b72b7e2a6abb15297d695c4d56b40f5ef5a053dd2b8deb18a815891c1ca",
+    "joins": [
+      {
+        "state_slot": 29,
+        "elements": 18432,
+        "control_to_rms_input_bitwise": true,
+        "rms_output_elements": 18432
+      },
+      {
+        "state_slot": 41,
+        "elements": 18432,
+        "control_to_rms_input_bitwise": true,
+        "rms_output_elements": 18432
+      }
+    ],
+    "downstream": "P1.225 validates F64 RMS arithmetic; P1.226 validates learned norm weighting; P1.261 bridges normalized weighted activations into the validated C FFN branch",
+    "integration_gap": "existing P1.261 harness uses pinned P1.226/P1.244 files; a single command that first checks this new mix/control capture and then runs that C branch is not yet present",
+    "full_runtime_claim": false,
+    "gpu_claim": false
+  },
+  "cpu_ffn_branch": {
+    "task": "P1.261",
+    "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "p226_trace_sha256": "61ffd8c58dc276b0d037617042470892751977cb21759d9cde83b2901b06f359",
+    "p244_trace_sha256": "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71",
+    "input_bridge": [
+      {
+        "state_slot": 11,
+        "values": 18432,
+        "bitwise_match": true
+      },
+      {
+        "state_slot": 29,
+        "values": 18432,
+        "bitwise_match": true
+      },
+      {
+        "state_slot": 41,
+        "values": 18432,
+        "bitwise_match": true
+      }
+    ],
+    "input_values_validated": 55296,
+    "operator_chain": {
+      "task": "P1.258",
+      "down_and_aggregation": {
+        "task": "P1.257",
+        "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+        "p237_trace_sha256": "b5b81b53fea7b65ad2fe7ac3e0e707874b210bb92b39ca2a1adbbafeae6067cb",
+        "p231_trace_sha256": "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0",
+        "down_chain": {
+          "task": "P1.254",
+          "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+          "p244_trace_sha256": "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71",
+          "p240_trace_sha256": "d1c327d9d741171ec0b7eb55ce894eadbf2a4960b4c80f3a0b31e76f82a4bbd2",
+          "p185_trace_sha256": "6b9e2612e7b8ea6623922dcf13783664a7d9634ed75d93bf2db626ce9e59b8e2",
+          "iq3_tensor_sha256": "88dfe5e4df558cc0f6cb164487f0da0c9ef0b39441c0734e94aee55407764e59",
+          "iq4_nl_tensor_sha256": "0828659dd459f1a78eb737423af95e19ef18ec1108be2996e5d98e453200c6e7",
+          "visits": [
+            {
+              "state_slot": 11,
+              "active_routes": 64,
+              "inactive_routes": 0,
+              "situ_max_error": 1.9073486328125e-06,
+              "down_outputs": 147456,
+              "down_max_error": 0.00029952824115753174,
+              "down_rms_error": 9.740815344638632e-06,
+              "reference_activation_bitwise": true,
+              "selected_ids_bitwise": true,
+              "downstream_aggregation": {
+                "state_slot": 11,
+                "active_routes": 64,
+                "aggregate_values": 18432,
+                "aggregate_max_absolute_error": 0.00038266927003860474,
+                "aggregate_rms_error": 3.5203214444022444e-05,
+                "conv_input_max_absolute_error": 0.00038266927003860474,
+                "selection_order": "top-k position 0 through 7",
+                "convolution": {
+                  "state_slot": 11,
+                  "oracle_max_absolute_error": 2.840421622352096e-06,
+                  "captured_ffn_out_max_absolute_error": 0.0005274415016174316,
+                  "tolerance": 0.0001,
+                  "updated_history_matches_composed_input_tail": true,
+                  "state_slice_and_other_slots_validated": true,
+                  "bulk_chunk_reset_replay_exact": true
+                }
+              }
+            },
+            {
+              "state_slot": 29,
+              "active_routes": 64,
+              "inactive_routes": 0,
+              "situ_max_error": 1.430511474609375e-06,
+              "down_outputs": 147456,
+              "down_max_error": 4.76837158203125e-07,
+              "down_rms_error": 2.022840057122525e-08,
+              "reference_activation_bitwise": true,
+              "selected_ids_bitwise": true,
+              "downstream_aggregation": {
+                "state_slot": 29,
+                "active_routes": 64,
+                "aggregate_values": 18432,
+                "aggregate_max_absolute_error": 9.5367431640625e-07,
+                "aggregate_rms_error": 9.834553486995054e-08,
+                "conv_input_max_absolute_error": 9.5367431640625e-07,
+                "selection_order": "top-k position 0 through 7",
+                "convolution": {
+                  "state_slot": 29,
+                  "oracle_max_absolute_error": 2.625624716756647e-06,
+                  "captured_ffn_out_max_absolute_error": 3.814697265625e-06,
+                  "tolerance": 0.0001,
+                  "updated_history_matches_composed_input_tail": true,
+                  "state_slice_and_other_slots_validated": true,
+                  "bulk_chunk_reset_replay_exact": true
+                }
+              }
+            },
+            {
+              "state_slot": 41,
+              "active_routes": 64,
+              "inactive_routes": 0,
+              "situ_max_error": 1.9073486328125e-06,
+              "down_outputs": 147456,
+              "down_max_error": 4.009157419204712e-05,
+              "down_rms_error": 1.3510253265110605e-06,
+              "reference_activation_bitwise": true,
+              "selected_ids_bitwise": true,
+              "downstream_aggregation": {
+                "state_slot": 41,
+                "active_routes": 64,
+                "aggregate_values": 18432,
+                "aggregate_max_absolute_error": 3.6835670471191406e-05,
+                "aggregate_rms_error": 3.5183091453333484e-06,
+                "conv_input_max_absolute_error": 3.6835670471191406e-05,
+                "selection_order": "top-k position 0 through 7",
+                "convolution": {
+                  "state_slot": 41,
+                  "oracle_max_absolute_error": 2.1012299278311275e-06,
+                  "captured_ffn_out_max_absolute_error": 7.82012939453125e-05,
+                  "tolerance": 0.0001,
+                  "updated_history_matches_composed_input_tail": true,
+                  "state_slice_and_other_slots_validated": true,
+                  "bulk_chunk_reset_replay_exact": true
+                }
+              }
+            }
+          ],
+          "routes_validated": 192,
+          "down_outputs_validated": 442368,
+          "down_max_absolute_error": 0.00029952824115753174,
+          "down_rms_error": 5.6777096966826165e-06,
+          "tolerance": 0.005,
+          "full_runtime_claim": false,
+          "performance_claim": false,
+          "gpu_claim": false
+        },
+        "visits": [
+          {
+            "state_slot": 11,
+            "active_routes": 64,
+            "aggregate_values": 18432,
+            "aggregate_max_absolute_error": 0.00038266927003860474,
+            "aggregate_rms_error": 3.5203214444022444e-05,
+            "conv_input_max_absolute_error": 0.00038266927003860474,
+            "selection_order": "top-k position 0 through 7",
+            "convolution": {
+              "state_slot": 11,
+              "oracle_max_absolute_error": 2.840421622352096e-06,
+              "captured_ffn_out_max_absolute_error": 0.0005274415016174316,
+              "tolerance": 0.0001,
+              "updated_history_matches_composed_input_tail": true,
+              "state_slice_and_other_slots_validated": true,
+              "bulk_chunk_reset_replay_exact": true
+            }
+          },
+          {
+            "state_slot": 29,
+            "active_routes": 64,
+            "aggregate_values": 18432,
+            "aggregate_max_absolute_error": 9.5367431640625e-07,
+            "aggregate_rms_error": 9.834553486995054e-08,
+            "conv_input_max_absolute_error": 9.5367431640625e-07,
+            "selection_order": "top-k position 0 through 7",
+            "convolution": {
+              "state_slot": 29,
+              "oracle_max_absolute_error": 2.625624716756647e-06,
+              "captured_ffn_out_max_absolute_error": 3.814697265625e-06,
+              "tolerance": 0.0001,
+              "updated_history_matches_composed_input_tail": true,
+              "state_slice_and_other_slots_validated": true,
+              "bulk_chunk_reset_replay_exact": true
+            }
+          },
+          {
+            "state_slot": 41,
+            "active_routes": 64,
+            "aggregate_values": 18432,
+            "aggregate_max_absolute_error": 3.6835670471191406e-05,
+            "aggregate_rms_error": 3.5183091453333484e-06,
+            "conv_input_max_absolute_error": 3.6835670471191406e-05,
+            "selection_order": "top-k position 0 through 7",
+            "convolution": {
+              "state_slot": 41,
+              "oracle_max_absolute_error": 2.1012299278311275e-06,
+              "captured_ffn_out_max_absolute_error": 7.82012939453125e-05,
+              "tolerance": 0.0001,
+              "updated_history_matches_composed_input_tail": true,
+              "state_slice_and_other_slots_validated": true,
+              "bulk_chunk_reset_replay_exact": true
+            }
+          }
+        ],
+        "routes_validated": 192,
+        "aggregate_values_validated": 55296,
+        "tolerance": 0.005,
+        "recurrent_convolution_executed": false,
+        "full_runtime_claim": false,
+        "performance_claim": false,
+        "gpu_claim": false
+      },
+      "convolution_visits": [
+        {
+          "schema": "llm.asm.inkling-static-convolution-validation",
+          "schema_version": 1,
+          "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+          "tensor": {
+            "name": "blk.11.ffn_post_conv.weight",
+            "type": "F32",
+            "shape_gguf_order": [
+              4,
+              2304
+            ],
+            "byte_size": 36864,
+            "payload_sha256": "e42db140696cb5693a7ca3c8130ce0ec8c075bdb9f8b6802d3edad7c40ad758b"
+          },
+          "visit": {
+            "physical_layer": 11,
+            "pass_index": 0,
+            "state_slot": 11,
+            "channel_offset": 4352,
+            "planner_role": "ffn_post",
+            "channel_end": 6656
+          },
+          "prompt": "What is 1 + 1?",
+          "prompt_token_count": 8,
+          "tokens_captured": 8,
+          "channels": 2304,
+          "history_len": 3,
+          "source_kernel_bytes_match": true,
+          "scalar_vs_independent_reference_max_abs_error": 2.840421622352096e-06,
+          "comparison_reference": "independent scalar causal-convolution reference",
+          "captured_ffn_out_max_abs_error": 0.0005274415016174316,
+          "captured_ffn_out_tolerance": 0.005,
+          "tolerance": 0.0001,
+          "updated_history_matches_source_tail": true,
+          "state_outside_selected_slice_unchanged": true,
+          "bulk_and_two_chunk_outputs_exact": true,
+          "chunked_history_matches_source_tail": true,
+          "reset_replay_outputs_exact": true,
+          "nonselected_graph_state_slots_unchanged": true,
+          "role_bound_c_dispatch": true,
+          "graph_visit_bound_c_dispatch": true,
+          "checked_state_slots": 48,
+          "whole_model_inference_or_performance_claim": false
+        },
+        {
+          "schema": "llm.asm.inkling-static-convolution-validation",
+          "schema_version": 1,
+          "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+          "tensor": {
+            "name": "blk.11.ffn_post_conv.weight",
+            "type": "F32",
+            "shape_gguf_order": [
+              4,
+              2304
+            ],
+            "byte_size": 36864,
+            "payload_sha256": "e42db140696cb5693a7ca3c8130ce0ec8c075bdb9f8b6802d3edad7c40ad758b"
+          },
+          "visit": {
+            "physical_layer": 11,
+            "pass_index": 1,
+            "state_slot": 29,
+            "channel_offset": 4352,
+            "planner_role": "ffn_post",
+            "channel_end": 6656
+          },
+          "prompt": "What is 1 + 1?",
+          "prompt_token_count": 8,
+          "tokens_captured": 8,
+          "channels": 2304,
+          "history_len": 3,
+          "source_kernel_bytes_match": true,
+          "scalar_vs_independent_reference_max_abs_error": 2.625624716756647e-06,
+          "comparison_reference": "independent scalar causal-convolution reference",
+          "captured_ffn_out_max_abs_error": 3.814697265625e-06,
+          "captured_ffn_out_tolerance": 0.005,
+          "tolerance": 0.0001,
+          "updated_history_matches_source_tail": true,
+          "state_outside_selected_slice_unchanged": true,
+          "bulk_and_two_chunk_outputs_exact": true,
+          "chunked_history_matches_source_tail": true,
+          "reset_replay_outputs_exact": true,
+          "nonselected_graph_state_slots_unchanged": true,
+          "role_bound_c_dispatch": true,
+          "graph_visit_bound_c_dispatch": true,
+          "checked_state_slots": 48,
+          "whole_model_inference_or_performance_claim": false
+        },
+        {
+          "schema": "llm.asm.inkling-static-convolution-validation",
+          "schema_version": 1,
+          "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+          "tensor": {
+            "name": "blk.11.ffn_post_conv.weight",
+            "type": "F32",
+            "shape_gguf_order": [
+              4,
+              2304
+            ],
+            "byte_size": 36864,
+            "payload_sha256": "e42db140696cb5693a7ca3c8130ce0ec8c075bdb9f8b6802d3edad7c40ad758b"
+          },
+          "visit": {
+            "physical_layer": 11,
+            "pass_index": 2,
+            "state_slot": 41,
+            "channel_offset": 4352,
+            "planner_role": "ffn_post",
+            "channel_end": 6656
+          },
+          "prompt": "What is 1 + 1?",
+          "prompt_token_count": 8,
+          "tokens_captured": 8,
+          "channels": 2304,
+          "history_len": 3,
+          "source_kernel_bytes_match": true,
+          "scalar_vs_independent_reference_max_abs_error": 2.1012299278311275e-06,
+          "comparison_reference": "independent scalar causal-convolution reference",
+          "captured_ffn_out_max_abs_error": 7.82012939453125e-05,
+          "captured_ffn_out_tolerance": 0.005,
+          "tolerance": 0.0001,
+          "updated_history_matches_source_tail": true,
+          "state_outside_selected_slice_unchanged": true,
+          "bulk_and_two_chunk_outputs_exact": true,
+          "chunked_history_matches_source_tail": true,
+          "reset_replay_outputs_exact": true,
+          "nonselected_graph_state_slots_unchanged": true,
+          "role_bound_c_dispatch": true,
+          "graph_visit_bound_c_dispatch": true,
+          "checked_state_slots": 48,
+          "whole_model_inference_or_performance_claim": false
+        }
+      ],
+      "convolution_max_absolute_error": 2.840421622352096e-06,
+      "convolution_tolerance": 0.0001,
+      "routes_validated": 192,
+      "recurrent_convolution_executed": true,
+      "full_runtime_claim": false,
+      "performance_claim": false,
+      "gpu_claim": false
+    },
+    "output_bridge_and_convolution_validated": true,
+    "host_ffn_branch_harness": true,
+    "full_layer_graph_claim": false,
+    "full_runtime_claim": false,
+    "performance_claim": false,
+    "gpu_claim": false
+  },
+  "computed_normalized_arrays_used_by_projection": true,
+  "full_layer_graph_claim": false,
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}
