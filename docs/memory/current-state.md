@@ -1,6 +1,6 @@
-## 2026-12-06 P1.251 update
+## 2026-12-06 P1.252 update
 
-- P1.251 adds a baseline-safe scalar C SITU API and validates 221,184 outputs against pinned captures at slots 11/29/41 (max error `1.91e-6`, below `2e-6`). Next: P1.252 compose the indexed IQ3_XXS projection and C SITU operator across all routes. This remains oracle work, not a complete model runtime. Direct SSH to `192.168.0.203` timed out; Qwen4 GPU1 baseline is pre-reboot. See [P1.251 report](../history/2026-12-06-p1-251-situ-c-operator.md).
+- P1.252 composes indexed IQ3_XXS projection and scalar C SITU across 192 routes and 3 visits. The 221,184 activation outputs match P1.240 within `1.91e-6`; no loader or graph integration is claimed. Next: P1.253 audit SITU-to-IQ4_NL down-projection input/route contracts. T5500 SSH to `192.168.0.203` timed out; GPU1 evidence remains pre-reboot. See [P1.252 report](../history/2026-12-06-p1-252-iq3-situ-composition.md).
 
 ## 2026-12-06 P1.242 update
 

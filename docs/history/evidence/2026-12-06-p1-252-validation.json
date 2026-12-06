@@ -1,0 +1,57 @@
+{
+  "task": "P1.252",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "p244_trace_sha256": "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71",
+  "p240_trace_sha256": "d1c327d9d741171ec0b7eb55ce894eadbf2a4960b4c80f3a0b31e76f82a4bbd2",
+  "iq3_xxs_tensor_sha256": "88dfe5e4df558cc0f6cb164487f0da0c9ef0b39441c0734e94aee55407764e59",
+  "beta": 4.0,
+  "linear_beta": 25.0,
+  "projection_tolerance": 1e-05,
+  "situ_tolerance": 2e-06,
+  "visits": [
+    {
+      "state_slot": 11,
+      "routes": 64,
+      "projection_values": 147456,
+      "situ_values": 73728,
+      "projection_bridge_to_upstream_max_error": 4.76837158203125e-07,
+      "composed_situ_max_error": 1.9073486328125e-06,
+      "composed_situ_rms_error": 3.7993711914932716e-08,
+      "packed_activations_sha256": "50935e23ea3df459dd1504e25f4d8f83550d5e4d669a316de91fbbeb283bbfec",
+      "selected_ids_sha256": "a0115dbe190558cb7b9878d8344a36f209525ff5c39cab87f90f1a24c3ee6128"
+    },
+    {
+      "state_slot": 29,
+      "routes": 64,
+      "projection_values": 147456,
+      "situ_values": 73728,
+      "projection_bridge_to_upstream_max_error": 7.152557373046875e-07,
+      "composed_situ_max_error": 1.430511474609375e-06,
+      "composed_situ_rms_error": 2.8545582302812054e-08,
+      "packed_activations_sha256": "f2aa6dc043b484bd67d42950a9a754495a7cbd35de6d99dfe2294afb6ebb52c5",
+      "selected_ids_sha256": "999649e2c6003cc4aaa2513b6e41085f11e524f4aeccc96b5cf2185aa4c634a6"
+    },
+    {
+      "state_slot": 41,
+      "routes": 64,
+      "projection_values": 147456,
+      "situ_values": 73728,
+      "projection_bridge_to_upstream_max_error": 4.76837158203125e-07,
+      "composed_situ_max_error": 1.9073486328125e-06,
+      "composed_situ_rms_error": 2.6562421619691308e-08,
+      "packed_activations_sha256": "1fd64b99456e0ff5f8de4dec3d0554e8d7400868ede8fdcc745794dc2e79c9a0",
+      "selected_ids_sha256": "20db8c29e3e504d07f230edfa7b064dbf730a828adaea93d36ea180b9db9e5ba"
+    }
+  ],
+  "routes_validated": 192,
+  "projection_outputs_validated": 442368,
+  "situ_outputs_validated": 221184,
+  "projection_max_absolute_error": 7.152557373046875e-07,
+  "projection_rms_error": 5.6591610071686135e-08,
+  "composed_situ_max_absolute_error": 1.9073486328125e-06,
+  "composed_situ_rms_error": 3.1432120812865734e-08,
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}
