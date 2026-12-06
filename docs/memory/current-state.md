@@ -1,6 +1,6 @@
-## 2026-12-06 P1.243 update
+## 2026-12-06 P1.244 update
 
-- P1.243 confirms the remaining merged layer-11 gate/up projection is IQ3_XXS `[2304,2304,128]`; pinned llama.cpp CPU dispatch pairs it with Q8_K activations and may apply a Hadamard input transform. The project has the Python decoder and Q8_K quantizer, but no IQ3_XXS row/indexed projection kernel. Next: P1.244 capture the actual transformed matrix input at slots 11/29/41 and bridge it to P1.227. T5500 remains unreachable at direct IP `192.168.0.203`; no fresh post-reboot benchmark ran. See [P1.243 audit](../history/2026-12-06-p1-243-gate-up-kernel-coverage-audit.md).
+- P1.244 captures the direct layer-11 IQ3_XXS gate/up input at slots 11/29/41. It matches the P1.226 normalized FFN activation bitwise, and selected IDs/projection values match P1.231/P1.240; no Hadamard transform is applied on this pinned graph path. Next: P1.245 implement and validate a bounded scalar IQ3_XXS×Q8_K row dot. T5500 remains unreachable at direct IP `192.168.0.203`; the existing Qwen4 GPU1 baseline is pre-reboot and needs a reachable host for refresh. See [P1.244 bridge](../history/2026-12-06-p1-244-gate-up-input-bridge.md).
 
 ## 2026-12-06 P1.242 update
 
