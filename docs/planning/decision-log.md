@@ -105,3 +105,12 @@ This is the durable record of decisions and current proposals. Task status lives
 **Rationale:** P1.139 found no integrated Inkling runtime despite the completed metadata, tokenizer, decoder, state-reference and adapter-export evidence. Inkling2Loop's repeated visits and per-pass state are model semantics; a converter or isolated kernel cannot establish end-to-end correctness.
 **Validation:** the staged oracle and release gates are specified in [P1.140 runtime boundary](2026-12-05-inkling-cpu-runtime-boundary.md); the first runtime claim requires complete base next-token top-logit parity, followed separately by adapter parity.
 **Constraints:** no speculative optimized kernels, GPU/Volta stress, or hybrid scheduling before their independent prerequisites pass.
+
+## D-013 — Prioritize Qwen4-35B-A3B as the primary future workload
+
+**Date:** 2026-12-05
+**Status:** accepted target preference; implementation and comparative claims remain unvalidated
+**Decision:** use Qwen4-35B-A3B as the primary candidate for future support and matched workload benchmarking, as requested by the user. Keep Qwen3 as the current validated `llm.asm` CPU baseline and retain Inkling's pinned CPU references and task evidence. Do not remove the existing Inkling workstream or mark Qwen4 supported until full model, quality and performance gates pass.
+**Rationale:** the user intends to use Qwen4 for Infra and has staged Qwen4 artifacts and preliminary T5500 results. Qwen4 is a different architecture from the current Qwen3 assembler path; local artifacts include hybrid attention, PLE/Engram and MTP assets. The assertion that it beats Inkling across every quality and speed metric is a hypothesis requiring matched tests.
+**Validation:** P0.19a inventory only; P0.19b and architecture-specific implementation remain open.
+**References:** [Qwen4 readiness research](../research/2026-12-05-qwen4-model-target.md), [T5500 inventory](../history/evidence/2026-12-05-qwen4-t5500-audit.json), [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B).

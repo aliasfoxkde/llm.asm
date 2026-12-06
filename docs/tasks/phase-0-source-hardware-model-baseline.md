@@ -1,6 +1,6 @@
 # P0 — Source, hardware, model and baseline inventory
 
-**Phase status:** accepted with explicit blockers (P0.8 topology capture and P0.13 tensor cross-checks for IQ3_XS and official IQ3_S are complete; P0.11a/P0.11c add an upstream Inkling CPU baseline and deterministic reference fixtures, while `llm.asm` Inkling support, physical V100 safety, RTX runtime and full target regression remain blocked)
+**Phase status:** accepted with explicit blockers (P0.8 topology capture and P0.13 tensor cross-checks for IQ3_XS and official IQ3_S are complete; P0.11a/P0.11c add an upstream Inkling CPU baseline and deterministic reference fixtures; P0.19a inventories the user-selected Qwen4 target and prior runs. `llm.asm` Inkling/Qwen4 support, physical V100 safety, RTX runtime and full target regression remain blocked)
 **Purpose:** establish what code, hardware, model artifacts and test baselines actually exist before implementation begins.  
 **Depends on:** none.  
 **Primary output:** a reproducible P0 inventory report under `docs/history/` or a dated `docs/knowledge/` record, linked below.
@@ -55,6 +55,12 @@
   **Evidence:** [runtime usage output](../history/evidence/2026-12-04-fedora-p0-linux-run-flow.txt), [inference README](../../01-qwen3-inference/README.md).
 - [x] **P0.18 — Publish P0 decision report.** Facts, unsupported paths, explicit blockers, evidence and next task are summarized above.
   **Acceptance:** all preceding items are done or explicitly blocked with reason and unblock condition; no unknown is silently represented as supported. **Met.**
+- [x] **P0.19a — Inventory the user-selected Qwen4-35B-A3B target and existing T5500 results.** The active T5500 symlinks resolve to Unsloth UD-Q3_K_XL at cached Hugging Face revision `85a51187d937d87d799be9a10fa30732ee31432c`. The audit records shard sizes/blob IDs, local architecture configs, sidecar files, prior two-V100 sweeps, IQ4 MTP decode runs, MMLU-Pro summaries, and a passive current GPU snapshot. It did not read or hash the model payloads and did not start a GPU workload.
+  **Acceptance:** exact observed model path/config/variant/revision metadata, existing benchmark values with provenance limitations, and a reproducible sanitized read-only inventory; no performance/support claim. **Met.**
+  **Evidence:** [Qwen4 readiness research](../research/2026-12-05-qwen4-model-target.md), [T5500 audit JSON](../history/evidence/2026-12-05-qwen4-t5500-audit.json), `scripts/audit_qwen4_t5500.py`, and AI work record.
+- [ ] **P0.19b — Establish a controlled, fully pinned Qwen4 baseline and comparison — blocked for T5500 GPU execution.** Existing user files are useful preliminary evidence but do not carry the complete engine source/build, content hashes, and repeatable prompt/timing manifest required for an accepted baseline. The T5500 is currently idle, but P0.7 physical V100 safety remains unresolved; idle telemetry is not a safety review.
+  **Unblock:** complete P0.7 physical review, record the exact serving-engine build/config and full model/sidecar content hashes, then run a locked repeated baseline and quality comparison. Retain Qwen3 and Inkling fixtures for matched comparisons; do not infer all-metric superiority from model family or vendor charts.
+  **Evidence:** [Qwen4 readiness research](../research/2026-12-05-qwen4-model-target.md), [historical T5500 audit](../history/evidence/2026-12-05-qwen4-t5500-audit.json), and [P0.7 gate refresh](../history/2026-12-05-p0-7-gpu-gate-refresh.md).
 
 ## Required report structure
 

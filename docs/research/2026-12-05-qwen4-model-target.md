@@ -1,0 +1,51 @@
+# Qwen4-35B-A3B target model and implementation readiness
+
+**Status:** source-backed research and T5500 artifact inventory. The user selected Qwen4-35B-A3B as the preferred primary workload. Its expected advantage over Inkling 2 Mini is a hypothesis; no matched quality or speed comparison has been established by this repository.
+
+## Target on T5500
+
+The user-provided T5500 tree `/data/models/qwen4-test` contains multiple Qwen4 quantizations, a multimodal projector, a separate PLE artifact, MTP drafts, configuration/tokenizer files, and prior benchmark results. The active `active/` symlinks resolve to the two shards of `unsloth/Qwen4-35B-A3B-GGUF/UD-Q3_K_XL` at cached Hugging Face revision `85a51187d937d87d799be9a10fa30732ee31432c`:
+
+| File | Bytes |
+|---|---:|
+| `Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf` | 19,360,743,520 |
+| `Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf` | 11,520,258,240 |
+
+The model tree also has `mmproj-F16.gguf` (899,283,200 bytes), a separate BF16 Engram/PLE file (40,960,917,696 bytes), and an MTP Q8_0 file (2,006,805,984 bytes). Their presence does not prove that the active server combines those specific sidecars with the selected shards. The audit records local Hugging Face blob IDs and cache ETags. It did not read/hash the 30.9 GB model payloads; the ETags are not represented here as independently verified SHA-256 digests.
+
+The local HF config says `Qwen4MoeForConditionalGeneration` / `qwen4_moe`, with text config `qwen4_moe_text`, 40 layers, hidden size 2048, 256 experts and top-8 routing, plus a vision config. The GGUF-compat config uses `Qwen4ExpForCausalLM` / `qwen4exp`. The active artifact is a community Unsloth dynamic Q3_K_XL quantization, not the official BF16 checkpoint.
+
+## Existing T5500 results
+
+The following values were extracted read-only from pre-existing user files under the T5500 model directory. They are candidate baselines, not runs performed or reproduced by this task. The source/build commit and complete measurement protocol are missing from these result files, and no Inkling or Qwen3 A/B comparison is included.
+
+- The prior two-GPU sweep labels its best 64K-slot result `195.16 aggregate_tps`, with parallel 12, Q3_K_XL active model symlinks, Q4_0 KV cache, no speculation, batch 512/ubatch 128, tensor split `1,1`, and per-device snapshots of 14,097/16,384 MiB and 14,391/16,384 MiB. Its mean latency is 17.69 seconds and the report's `acceptance` field is empty. The throughput label and prompt/timing method are not sufficiently described to treat this as a verified benchmark.
+- A one-megacontext run records 7.15 aggregate tokens/s, one slot and 32 GPU layers. It is a distinct workload and not comparable to the 64K/parallel-12 sweep.
+- Existing three-repeat fixed-prompt IQ4 runs report median decode rates of 58.87 tokens/s without MTP, 64.40 with MTP-1, and 65.63 with MTP-2. These are different files/configurations from the active Q3_K_XL model and have no complete build manifest in the result rows.
+- Existing 100-question MMLU-Pro files record 52/100 for IQ4+MTP-1 and 53/100 for BF16+MTP-1, using dataset revision `b189ec765aa7ed75c8acfea42df31fdae71f97be`, seed `20261205`. A one-point difference on 100 questions is not evidence of parity or superiority, and neither result compares against Inkling.
+
+At 2026-12-06 00:40 UTC, a passive T5500 inventory showed both V100-SXM2 devices at 0 MiB used, 0% utilization, 42 C/40 C. No model server or GPU workload was started by this audit. P0.7 remains blocked: PSU, carrier, slot wiring, chassis fit and cooling still have not passed the physical safety review.
+
+Machine-readable evidence: [read-only audit](../history/evidence/2026-12-05-qwen4-t5500-audit.json). Reproduce the metadata/result extraction with `ssh t5500 python3 - --root /data/models/qwen4-test < scripts/audit_qwen4_t5500.py`. The script excludes raw prompt/completion text and does not read model weights.
+
+## Architecture and implementation implications
+
+The official Qwen4 model card describes a multimodal MoE with about 35B main parameters and about 3B active per token, plus a large per-layer n-gram/PLE table and MTP weights. It uses a repeated hybrid attention design (Gated DeltaNet and Qwen Sparse Attention), 256 routed experts, four residual streams with learned gates, and image/video processing. These features differ substantially from this repository's fixed Qwen3 `.asmbin` loader and Qwen3 forward pass; the source currently names Qwen3 directly in loader, tokenizer, RoPE, bare-metal and PTX paths.
+
+Qwen's public repository describes the hybrid architecture and links local-run formats. Upstream llama.cpp merged Qwen4 model support in PR #33626 (merge commit `74e7f44`) on 2026-12-03. That upstream milestone proves only that a newer llama.cpp tree added its own implementation; it does not provide Qwen4 support to this fork. [Qwen model card](https://huggingface.co/Qwen/Qwen4-35B-A3B), [Qwen4 source repository](https://github.com/QwenLM/Qwen4), [upstream llama.cpp Qwen4 merge](https://github.com/ggml-org/llama.cpp/pull/33626).
+
+The kernel priorities for this target should be derived from profiling its actual graph and data placement:
+
+1. Preserve expert-weight and PLE residency where possible; the PLE table is large and lookups are sparse/random, so placement and batching may dominate shared-memory tiling.
+2. Profile QSA indexer scoring, top-k selection, and selected-token gathers separately. Optimize coalescing and reuse only for accesses with demonstrated locality.
+3. Fuse recurrent DeltaNet state updates and gated four-stream residual operations where parity and launch/traffic measurements show a benefit.
+4. Keep quantized MoE projection kernels architecture-specific; establish baseline and Volta-compatible instructions before considering hand-written SIMD or tiling changes.
+5. Measure MTP as a separate serving configuration. The historical speed difference is not enough to select a default until output quality, acceptance rate, target workload and complete build provenance are pinned.
+
+These are research priorities, not implemented features or measured optimizations. No CUDA kernel or GPU execution path was changed here.
+
+## Target selection and acceptance
+
+Treat Qwen4 as the primary candidate for future support and matched evaluation per the user's explicit preference. Keep Qwen3 as the current validated `llm.asm` CPU baseline and Inkling as a pinned upstream reference/workstream until their task records are complete. Do not assert that Qwen4 beats Inkling on every intelligence, speed, memory, latency, or quality measure. Compare the same hardware, quantization, tokenizer/template, context, prompt/output lengths, concurrency, reasoning mode and draft settings; report both quality and resource use.
+
+The next Qwen4 baseline task must pin active model shard content hashes, PLE/MTP/mmproj pairing, serving-engine commit/build, prompt set, generation controls, source dataset revisions and raw timing methodology. New T5500 GPU work remains behind P0.7; RTX work remains behind P0.10 and the repository lock.

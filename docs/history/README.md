@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [Qwen4 target inventory and T5500 results, 2026-12-05](2026-12-05-qwen4-target-inventory.md)
+- [AI-assisted P0.19a work record](2026-12-05-ai-work-p0-19a.md)
 - [AI-assisted P2.15 GPU optimization research, 2026-12-05](2026-12-05-p2-15-ai-work.md)
 
 - [P1.222 layer-11 FFN state stack validation, 2026-12-05](2026-12-05-p1-222-ffn-stack-validation.md)

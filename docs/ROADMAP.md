@@ -35,6 +35,12 @@ R1–R15 remain tracked in the prior roadmap history: agent-aware KV, Responses 
 | Fedora workstation | Intel i5-13600K, RTX 5060 Ti 16GB, 32GB RAM | AVX2 CPU and CC12.0 GPU |
 | Dell Precision T5500 | Intel Xeon X5675, 2× V100 16GB, 96GB RAM reported | SSE4.2-safe CPU, CC7.0 Volta and multi-GPU research |
 
+### Primary candidate workload: Qwen4-35B-A3B
+
+The user selected Qwen4-35B-A3B as the primary future support and comparison target for Infra. The T5500 contains an active Unsloth UD-Q3_K_XL two-shard model candidate, PLE/MTP/vision assets, and previous two-V100 benchmark outputs. These are inventoried in [Qwen4 research](research/2026-12-05-qwen4-model-target.md) and [P0.19a evidence](history/evidence/2026-12-05-qwen4-t5500-audit.json). Existing runs are not a matched, fully pinned baseline. No Qwen4 path exists in this fork, and expected superiority over Inkling on every metric remains a hypothesis. Keep Qwen3 and Inkling evidence as references while support is planned and tested.
+
+Upstream llama.cpp added its own Qwen4 model implementation in December 2026, but that does not make this repository's Qwen3-specific assembly loader/forward path Qwen4-compatible. Future optimization should target the measured Qwen4 dataflow: PLE residency and sparse lookups, Gated DeltaNet state updates, Qwen Sparse Attention index/gather, four-stream gated residuals, and routed expert projections. No kernel rewrite or GPU run is authorized by the model-target preference alone; P0.7/P0.10 safety gates still apply.
+
 Critical gates: no AVX2 assumption on X5675; current PTX guide's CC8.0+ path does not imply V100 CC7.0 compatibility; verify T5500 power, cabling, cooling and slots before stress testing. CPU dispatch of VRAM-resident expert work does not mean CPU computes against VRAM. Host-mapped table reads still cross the interconnect.
 
 | Phase | Focus | Checklist |
@@ -69,6 +75,8 @@ The initial handset is a feasibility target, not a support claim. Virtual RAM is
 ## Open questions
 
 - Exact Inkling checkpoint, adapter, tensor types and model execution semantics?
+- Which Qwen4 PLE/MTP/vision sidecars and serving configuration are paired with the active T5500 GGUF shards?
+- Which source/build, prompts, timing window and quality protocol produced the existing T5500 Qwen4 results, and can they be compared with Inkling under matched conditions?
 - Does the checkpoint contain PLE/Engram, runtime n-gram cache, or both?
 - Is the T5500 dual-V100 configuration physically safe and what PCIe/P2P topology is negotiated?
 - Can a Volta subset run the target model or is V100 only a research target?
@@ -83,6 +91,7 @@ The initial handset is a feasibility target, not a support claim. Virtual RAM is
 ## Progress log
 
 Newest first; one line per meaningful step, with commit.
+- 2026-12-05 — P0.19a: inventoried the T5500 Qwen4 target and existing user benchmark files through a read-only script. The active target is Unsloth UD-Q3_K_XL at a cached revision; historical sweeps include roughly 195 aggregate tokens/s at 12-way/64K settings, but lack complete build/protocol provenance. Current V100s were idle; P0.7 remains closed. Qwen4 is now the requested target preference, not an `llm.asm` capability or proven all-metric winner.
 - 2026-12-04 — P0 follow-up: T5500 telemetry recovered (NVML/module versions match), P0.8 topology is complete, and P0.13 cross-checked all 724 GGUF tensors through Python and ggml C API readers. P0.7 physical V100 safety and P0.10 RTX idle/lock gates remain closed; no GPU workload was started. See the [P0 follow-up record](history/2026-12-04-p0-followup.md).
 - 2026-12-04 — P2.1: statically mapped all 30 current PTX entries, host dispatch paths, instruction floors and driver requirements. The normal module is CC8.0+, so V100 CC7.0 requires a separate kernel path; PDL is CC9.0+. No kernels were loaded or run. See the [capability matrix](knowledge/gpu-kernel-capability.md).
 - 2026-12-04 — P2.2: added lock-protected read-only GPU inventory reports for both hosts, including PCI sysfs link state, BAR1, static architecture eligibility and explicit no-backend-selected status. RTX remains busy and the V100 is below the current PTX target; no CUDA context or kernel was used.

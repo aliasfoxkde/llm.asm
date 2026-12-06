@@ -4,6 +4,7 @@ This folder contains source-backed investigations, technical analysis, compatibi
 
 ## Current research
 
+- [Qwen4-35B-A3B target model and implementation readiness](2026-12-05-qwen4-model-target.md)
 - [GPU kernel memory and throughput strategy](2026-12-05-gpu-kernel-memory-throughput-strategy.md)
 - [CPU quantization and hybrid CPU/GPU inference](2026-12-03-cpu-quant-hybrid.md)
 - [Heterogeneous memory, expert residency and two-system hardware](2026-12-03-heterogeneous-memory-residency.md)

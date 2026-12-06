@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 Qwen4 target update
+
+- User selected Qwen4-35B-A3B as the primary future target. T5500 `/data/models/qwen4-test/active` resolves to Unsloth UD-Q3_K_XL shards at cached revision `85a51187d937d87d799be9a10fa30732ee31432c`. A read-only audit captured existing user runs, including two-V100 sweeps, IQ4 MTP decode experiments and 100-question MMLU-Pro snapshots. They are preliminary external-engine results, not `llm.asm` benchmarks or matched Qwen4-vs-Inkling evidence. No Qwen4 support exists in this fork. P0.19b remains gated by P0.7 and incomplete benchmark provenance. See [research](../research/2026-12-05-qwen4-model-target.md) and [audit](../history/evidence/2026-12-05-qwen4-t5500-audit.json).
+
 ## 2026-12-05 P1.222 update
 
 - P1.222 validates the three layer-11 RMS-normalized mix states against an independent F64 reference; stack order, P1.218 residual input and P1.221 downstream stack match bitwise. Candidate tensors are snapshotted at evaluation callbacks to avoid ggml buffer reuse. Next is P1.223 loop-control validation. This remains upstream CPU reference evidence, not Inkling runtime functionality. See the [P1.222 report](../history/2026-12-05-p1-222-ffn-stack-validation.md).
