@@ -832,6 +832,10 @@
   **Evidence:** [P1.222 report](../history/2026-12-05-p1-222-ffn-stack-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-222-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-222-stack.tsv.gz), [build record](../history/evidence/2026-12-05-p1-222-build.txt), capture source, verifier, and AI work record.
   **Boundary:** layer-11 RMS and stack construction only; loop-control, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
   **Next atomic work:** P1.223 — trace and independently validate the loop-control wrapper around the mix output at state slots 29 and 41.
+- [x] **P1.223 — Validate later-pass FFN loop-control arithmetic.** At state slots 29 and 41, execution-time snapshots of the mixed state, tanh gates, message, intermediate products, subtraction and control output match the source-ordered F32 multiply/subtract/add formula bitwise across 18,432 elements per tensor. The independent F64 formula differs by at most `3.152e-6`.
+  **Prerequisites:** P1.219 callback mapping, P1.220 graph ancestry, P1.221 mix output and P1.222 RMS/state stack. **Acceptance:** pinned model/source; exact later-pass callback slots; expected op/type/shape contracts; all captured intermediates match independent F32 evaluation and output is within `2e-5` of F64 expression. **Met.**
+  **Evidence:** [P1.223 report](../history/2026-12-05-p1-223-control-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-223-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-223-control.tsv.gz), [build record](../history/evidence/2026-12-05-p1-223-build.txt), capture source, verifier, and AI work record.
+  **Boundary:** upstream CPU reference arithmetic only; this does not validate the llm.asm runtime, FFN/MoE execution, full generation, quality, performance, GPU, or hybrid scheduling. **Next atomic work:** P1.224 — audit the post-control FFN normalization callback and operand ancestry at slots 11/29/41.
 
 ## References
 

@@ -1,0 +1,199 @@
+/* Capture the later-pass FFN loop-control arithmetic at source evaluation time. */
+#include "llama.h"
+#include "ggml.h"
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+static const char * SLOTS[2] = {"29", "41"};
+static const char * ROLES[8] = {
+    "mixed_cur", "forget_gate", "gain_gate", "message", "forget_times_cur",
+    "cur_minus_forget_cur", "gain_times_message", "control_output"
+};
+
+struct Capture {
+    ggml_tensor * ffn_input[2] = {};
+    ggml_tensor * norm_callback[2] = {};
+    ggml_tensor * targets[2][8] = {};
+    size_t norm_asked[2] = {};
+    bool seen[2] = {};
+    std::ofstream * out = nullptr;
+    std::unordered_map<const ggml_tensor *, std::vector<float>> snapshots;
+};
+
+static void fail(const std::string & message) {
+    std::cerr << message << '\n';
+    std::exit(2);
+}
+
+static int slot_index(const ggml_tensor * node, const char * prefix) {
+    if (!node->name) return -1;
+    for (int i = 0; i < 2; ++i) {
+        if (std::string(node->name) == std::string(prefix) + "-" + SLOTS[i]) return i;
+    }
+    return -1;
+}
+
+static bool depends_on(const ggml_tensor * node, const ggml_tensor * target, int depth = 0) {
+    if (!node || depth > 64) return false;
+    if (node == target) return true;
+    for (int i = 0; i < GGML_MAX_SRC; ++i) {
+        if (depends_on(node->src[i], target, depth + 1)) return true;
+    }
+    return false;
+}
+
+static bool snapshot_candidate(const ggml_tensor * node) {
+    return node->type == GGML_TYPE_F32 && node->ne[0] == 2304 && node->ne[1] == 8 &&
+           node->ne[2] == 1 && node->ne[3] == 1;
+}
+
+static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
+    ggml_tensor * output = norm->src[0];
+    if (!output || output->op != GGML_OP_ADD || !output->src[0] || !output->src[1])
+        fail("later-pass control output is not ADD");
+    ggml_tensor * subtract = output->src[0];
+    ggml_tensor * gain_product = output->src[1];
+    if (subtract->op != GGML_OP_SUB || !subtract->src[0] || !subtract->src[1] ||
+        gain_product->op != GGML_OP_MUL || !gain_product->src[0] || !gain_product->src[1])
+        fail("control ADD does not contain the expected SUB and gain product");
+    ggml_tensor * cur = subtract->src[0];
+    ggml_tensor * forget_product = subtract->src[1];
+    if (cur->op != GGML_OP_RESHAPE || forget_product->op != GGML_OP_MUL ||
+        !forget_product->src[0] || !forget_product->src[1])
+        fail("control SUB does not contain mixed state and forget product");
+    ggml_tensor * forget = forget_product->src[0];
+    ggml_tensor * forget_cur = forget_product->src[1];
+    if (forget_cur != cur) {
+        if (forget_product->src[1] == cur) fail("unreachable source-order validation failure");
+        if (forget_product->src[0] == cur) {
+            forget = forget_product->src[1];
+            forget_cur = forget_product->src[0];
+        } else {
+            fail("forget multiplication does not reuse the mixed state");
+        }
+    }
+    ggml_tensor * gain = gain_product->src[0];
+    ggml_tensor * message = gain_product->src[1];
+    if (gain->op != GGML_OP_UNARY || message->op != GGML_OP_RESHAPE ||
+        ggml_get_unary_op(forget) != GGML_UNARY_OP_TANH ||
+        ggml_get_unary_op(gain) != GGML_UNARY_OP_TANH)
+        fail("control gates are not the expected tanh outputs");
+    if (forget->type != GGML_TYPE_F32 || gain->type != GGML_TYPE_F32 ||
+        message->type != GGML_TYPE_F32 || cur->type != GGML_TYPE_F32 ||
+        output->type != GGML_TYPE_F32)
+        fail("control operands must be F32");
+    for (ggml_tensor * tensor : {cur, forget, gain, message, forget_product, subtract, gain_product, output}) {
+        if (tensor->ne[0] != 2304 || tensor->ne[1] != 8 || tensor->ne[2] != 1 || tensor->ne[3] != 1)
+            fail("control tensor shape differs from [2304,8,1,1]");
+    }
+    if (!capture.ffn_input[slot] || !depends_on(cur, capture.ffn_input[slot]))
+        fail("mixed state does not depend on matching slot FFN input");
+    capture.targets[slot][0] = cur;
+    capture.targets[slot][1] = forget;
+    capture.targets[slot][2] = gain;
+    capture.targets[slot][3] = message;
+    capture.targets[slot][4] = forget_product;
+    capture.targets[slot][5] = subtract;
+    capture.targets[slot][6] = gain_product;
+    capture.targets[slot][7] = output;
+    capture.norm_callback[slot] = norm;
+}
+
+static const std::vector<float> & saved_values(Capture & capture, const ggml_tensor * tensor) {
+    auto found = capture.snapshots.find(tensor);
+    if (found == capture.snapshots.end()) fail("missing tensor snapshot at its evaluation callback");
+    return found->second;
+}
+
+static void emit_tensor(Capture & capture, const char * role, const ggml_tensor * tensor) {
+    const auto & values = saved_values(capture, tensor);
+    if (values.size() != static_cast<size_t>(ggml_nelements(tensor))) fail("snapshot element count differs");
+    *capture.out << "role\t" << role << "\nnode_name\t" << (tensor->name ? tensor->name : "")
+                 << "\nop\t" << ggml_op_name(tensor->op) << "\ntype\t" << ggml_type_name(tensor->type)
+                 << "\nunary_op\t" << (tensor->op == GGML_OP_UNARY ? ggml_unary_op_name(ggml_get_unary_op(tensor)) : "none")
+                 << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ',' << tensor->ne[2] << ',' << tensor->ne[3]
+                 << "\nvalues_hex\t";
+    for (size_t i = 0; i < values.size(); ++i) {
+        if (i) *capture.out << ',';
+        *capture.out << std::hexfloat << values[i];
+    }
+    *capture.out << std::defaultfloat << '\n';
+}
+
+static bool callback(ggml_tensor * node, bool ask, void * user_data) {
+    auto & capture = *static_cast<Capture *>(user_data);
+    const bool candidate = snapshot_candidate(node);
+    const int ffn_slot = slot_index(node, "ffn_inp");
+    const int norm_slot = slot_index(node, "norm");
+    if (ask) {
+        if (ffn_slot >= 0) return true;
+        if (norm_slot >= 0) {
+            ++capture.norm_asked[norm_slot];
+            if (capture.norm_asked[norm_slot] == 4) set_targets(capture, norm_slot, node);
+            return true;
+        }
+        return candidate;
+    }
+    if (candidate) {
+        std::vector<float> values(static_cast<size_t>(ggml_nelements(node)));
+        for (int64_t i = 0; i < ggml_nelements(node); ++i)
+            values[static_cast<size_t>(i)] = ggml_get_f32_1d(node, i);
+        capture.snapshots[node] = std::move(values);
+    }
+    if (ffn_slot >= 0) {
+        capture.ffn_input[ffn_slot] = node;
+        return true;
+    }
+    if (norm_slot >= 0 && node == capture.norm_callback[norm_slot]) {
+        if (capture.seen[norm_slot]) fail("duplicate later-pass control capture");
+        *capture.out << "visit\t" << SLOTS[norm_slot] << "\nnorm_node\t" << node->name << '\n';
+        for (size_t i = 0; i < 8; ++i) emit_tensor(capture, ROLES[i], capture.targets[norm_slot][i]);
+        *capture.out << "visit_end\n";
+        capture.seen[norm_slot] = true;
+        return true;
+    }
+    return candidate || norm_slot >= 0;
+}
+
+int main(int argc, char ** argv) {
+    if (argc != 3) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv");
+    std::ofstream out(argv[2], std::ios::trunc);
+    if (!out) fail("cannot open control capture output");
+    out << "format\tinkling-ffn-control-capture-v1\nsource_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
+        << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
+    Capture capture;
+    capture.out = &out;
+    llama_backend_init();
+    auto model_params = llama_model_default_params();
+    model_params.n_gpu_layers = 0;
+    auto * model = llama_model_load_from_file(argv[1], model_params);
+    if (!model) fail("model load failed");
+    auto params = llama_context_default_params();
+    params.n_ctx = 128;
+    params.n_batch = 16;
+    params.n_threads = 1;
+    params.n_threads_batch = 1;
+    params.cb_eval = callback;
+    params.cb_eval_user_data = &capture;
+    auto * context = llama_init_from_model(model, params);
+    if (!context) fail("context creation failed");
+    auto * vocab = llama_model_get_vocab(model);
+    llama_token tokens[32];
+    const std::string prompt = "What is 1 + 1?";
+    const int count = llama_tokenize(vocab, prompt.c_str(), prompt.size(), tokens, 32, true, false);
+    if (count != 8) fail("prompt token count differs");
+    auto batch = llama_batch_get_one(tokens, count);
+    if (llama_decode(context, batch) != 0) fail("prompt decode failed");
+    for (int slot = 0; slot < 2; ++slot) {
+        if (capture.norm_asked[slot] != 4 || !capture.seen[slot]) fail("expected one captured fourth norm callback per target slot");
+    }
+    llama_free(context);
+    llama_model_free(model);
+    llama_backend_free();
+    if (!out) fail("control capture write failed");
+    return 0;
+}
