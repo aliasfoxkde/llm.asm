@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-06 Inkling router-weight normalization reference
+
+- P1.233 validates selected-weight row sums, epsilon (`1e-20`) and normalized outputs at slots 11/29/41. F64 row-sum error is at most `1.20e-7`; denominator matches F32(sum + epsilon) exactly; normalized outputs match F64 division rounded to F32 bitwise. Next: P1.234 pre-expert activation weighting. See [report](../history/2026-12-06-p1-233-router-weight-normalization.md).
+
 ## 2026-12-06 Inkling router-weight gather reference
 
 - P1.232 confirms the upstream `GET_ROWS` router-weight operation gathers all 8 selected sigmoid probabilities exactly for each of eight tokens at slots 11/29/41. It links P1.229 probability captures and P1.231 expert IDs bitwise. Weight normalization and expert execution remain unvalidated. Next: P1.233 selected-weight normalization. See [report](../history/2026-12-06-p1-232-router-weight-gather.md).
