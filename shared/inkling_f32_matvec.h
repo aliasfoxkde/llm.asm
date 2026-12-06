@@ -16,6 +16,9 @@ int inkling_f32_matvec_apply(const float *matrix, const float *vector,
                              uint64_t row_count, uint64_t column_count,
                              float *output);
 
+/* Report whether the AVX2/FMA row-dot helper can be safely dispatched. */
+int inkling_f32_matvec_avx2_available(void);
+
 #ifdef __cplusplus
 }
 #endif

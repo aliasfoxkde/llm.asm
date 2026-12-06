@@ -1,0 +1,13 @@
+P1.284 build/backend evidence
+
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Build cache: GGML_NATIVE=ON, GGML_LLAMAFILE=ON, GGML_BLAS=OFF, Release -O3, capture configured with one thread.
+
+The reference source dispatches contiguous F32 batched matrix multiplication to llamafile_sgemm when enabled. The pinned llamafile_sgemm selects the AVX tinyBLAS F32 kernel for this host and eight-token batch. That kernel keeps one AVX vector accumulator across sequential 8-wide K chunks, uses FMA, then horizontally reduces.
+
+Baseline dispatcher compile:
+cc -std=c11 -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fPIC -c shared/inkling_f32_matvec.c -o /tmp/inkling_f32_matvec_dispatch.o
+python3 scripts/audit_isa.py --no-avx /tmp/inkling_f32_matvec_dispatch.o
+PASS: no VEX/AVX instructions found.
+
+Isolated AVX2/FMA helper object includes vfmadd231ps. Runtime dispatch reports AVX2/FMA available on the AMD Ryzen 7 5700U capture host; a forced-scalar build reports unavailable.

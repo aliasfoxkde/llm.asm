@@ -33,6 +33,7 @@ def sha256(path: Path) -> str:
 def compile_operator(root: Path, output: Path):
     subprocess.run([
         "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+        "-DINKLING_FORCE_SCALAR",
         "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
         "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
         "-shared", str(root / "shared/inkling_f32_matvec.c"), "-lm", "-o",
