@@ -1,3 +1,7 @@
+## 2026-12-06 P1.253 update
+
+- P1.253 confirms the validated C SITU output feeds the existing IQ4_NL indexed dispatcher directly: F32 activations are quantized to pinned Q8_0, then projected/scattered with token-major route slots. P1.242 already proves activation and expert-ID continuity across slots 11/29/41. Next: P1.254 compose actual GGUF layer-11 down weights with the P1.252 operator output. No runtime or performance claim.
+
 ## 2026-12-06 P1.252 update
 
 - P1.252 composes indexed IQ3_XXS projection and scalar C SITU across 192 routes and 3 visits. The 221,184 activation outputs match P1.240 within `1.91e-6`; no loader or graph integration is claimed. Next: P1.253 audit SITU-to-IQ4_NL down-projection input/route contracts. T5500 SSH to `192.168.0.203` timed out; GPU1 evidence remains pre-reboot. See [P1.252 report](../history/2026-12-06-p1-252-iq3-situ-composition.md).

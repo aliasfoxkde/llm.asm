@@ -1,0 +1,7 @@
+P1.253 source and evidence audit
+- P1.242 bridge: SITU activation, selected IDs, and down projection connect bitwise across slots 11/29/41.
+- P1.179 pinned CPU MUL_MAT_ID activation type: Q8_0.
+- shared/inkling_iq4_nl_dispatch.h: rank-3 IQ4_NL dispatcher consumes token-major F32 activations and route IDs.
+- shared/inkling_iq4_nl_dispatch.c: per-route Q8_0 quantization, expert grouping, bounded row projection, token/selection scatter; inactive routes remain zero.
+- model inventory P1.122: blk.11.ffn_down_exps.weight type 20 IQ4_NL, dimensions [1152,2304,128], payload 191102976 bytes.
+Conclusion: contract supports direct C composition; runtime graph integration remains absent.
