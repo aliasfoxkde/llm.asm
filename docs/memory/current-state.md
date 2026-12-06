@@ -12,6 +12,10 @@
 
 - P1.223 validates later-pass FFN mix control arithmetic at state slots 29 and 41. Captured F32 intermediates and outputs match the source operation sequence bitwise; the independent F64 expression differs by at most `3.152e-6`. This is pinned upstream CPU reference evidence only. Next: P1.224 post-control FFN normalization ancestry audit. See the [P1.223 report](../history/2026-12-05-p1-223-control-validation.md).
 
+## 2026-12-05 P1.224 update
+
+- P1.224 bridges the P1.220 normalization-input graph and P1.223 control capture: later control node labels match the graph roots at slots 29/41; slot 11 is the unwrapped mix reshape. This is a cross-run graph label check, not pointer identity. Next: P1.225 RMS arithmetic capture. See the [P1.224 report](../history/2026-12-05-p1-224-control-norm-bridge.md).
+
 ## 2026-12-05 P1.190 update
 
 - P1.190 adds a baseline-safe C owner for F32 recurrent R state with checked allocation dimensions, zero initialization, row/slot/full reset, bounds checks and destruction. The pinned 48×19968 allocation is 3,833,856 bytes; the Make target and no-AVX audit pass. It remains disconnected from KV storage and model inference. See the [P1.190 report](../history/2026-12-05-p1-190-recurrent-state-buffer.md).

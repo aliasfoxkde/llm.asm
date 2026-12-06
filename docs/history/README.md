@@ -20,6 +20,10 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.224 control-to-FFN-normalization bridge, 2026-12-05](2026-12-05-p1-224-control-norm-bridge.md)
+- [AI-assisted P1.224 work record, 2026-12-05](2026-12-05-ai-work-p1-224.md)
+- [P1.224 control-to-FFN-normalization bridge, 2026-12-05](2026-12-05-p1-224-control-norm-bridge.md)
+- [AI-assisted P1.224 work record, 2026-12-05](2026-12-05-ai-work-p1-224.md)
 - [P1.223 later-pass FFN control validation, 2026-12-05](2026-12-05-p1-223-control-validation.md)
 - [AI-assisted P1.223 work record, 2026-12-05](2026-12-05-ai-work-p1-223.md)
 - [Qwen4 target inventory and T5500 results, 2026-12-05](2026-12-05-qwen4-target-inventory.md)
