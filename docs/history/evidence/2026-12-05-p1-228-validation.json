@@ -1,0 +1,35 @@
+{
+  "task": "P1.228",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "F64 dense dot product using captured F32 router weights and activations",
+  "visits": [
+    {
+      "state_slot": 11,
+      "logits": 1024,
+      "input_elements": 18432,
+      "router_weight_elements": 294912,
+      "max_abs_error_vs_f64_dot": 1.596684219506983e-06,
+      "tolerance": 1e-05
+    },
+    {
+      "state_slot": 29,
+      "logits": 1024,
+      "input_elements": 18432,
+      "router_weight_elements": 294912,
+      "max_abs_error_vs_f64_dot": 1.4163461408145395e-06,
+      "tolerance": 1e-05
+    },
+    {
+      "state_slot": 41,
+      "logits": 1024,
+      "input_elements": 18432,
+      "router_weight_elements": 294912,
+      "max_abs_error_vs_f64_dot": 1.3400112877093306e-06,
+      "tolerance": 1e-05
+    }
+  ],
+  "expert_selection_validated": false,
+  "expert_ffn_validated": false,
+  "full_runtime_claim": false
+}

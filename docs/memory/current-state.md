@@ -28,6 +28,10 @@
 
 - P1.227 confirms by same-run pointer identity that the weighted FFN norm output feeds `blk.11.ffn_gate_inp.weight` router MUL_MAT at slots 11/29/41 (128×8 logits). Next: P1.228 router logit arithmetic. See the [P1.227 report](../history/2026-12-05-p1-227-ffn-router-input-audit.md).
 
+## 2026-12-05 P1.228 update
+
+- P1.228 validates all 3,072 layer-11 router logits at slots 11/29/41 against F64 dense projection; worst error is `1.597e-6` with `1e-5` tolerance. Next: P1.229 gating function/probabilities. See the [P1.228 report](../history/2026-12-05-p1-228-router-logits-validation.md).
+
 ## 2026-12-05 P1.190 update
 
 - P1.190 adds a baseline-safe C owner for F32 recurrent R state with checked allocation dimensions, zero initialization, row/slot/full reset, bounds checks and destruction. The pinned 48×19968 allocation is 3,833,856 bytes; the Make target and no-AVX audit pass. It remains disconnected from KV storage and model inference. See the [P1.190 report](../history/2026-12-05-p1-190-recurrent-state-buffer.md).

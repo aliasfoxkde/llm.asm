@@ -852,6 +852,10 @@
   **Prerequisites:** P1.226 learned norm-weight multiplication. **Acceptance:** pinned source/model; same-run pointer identity from weighted norm output into router matmul; exact weight tensor name and F32 activation/logit shapes; P1.226 node label bridge. **Met.**
   **Evidence:** [P1.227 report](../history/2026-12-05-p1-227-ffn-router-input-audit.md), [validation JSON](../history/evidence/2026-12-05-p1-227-validation.json), raw callback trace, build record, capture source, verifier, and AI work record.
   **Boundary:** router input ancestry only; logits arithmetic, expert selection and expert execution remain unvalidated. **Next atomic work:** P1.228 — capture and independently validate all router logits at slots 11/29/41.
+- [x] **P1.228 — Validate all layer-11 MoE router logits.** Captured F32 router weights `[2304,128]`, activations `[2304,8]` and all 1,024 logits per slot at slots 11/29/41. Independent F64 dense dot-product maximum error is `1.597e-6` across 3,072 logits, below `1e-5`.
+  **Prerequisites:** P1.227 normalized activation-to-router mapping. **Acceptance:** pinned model/source; weight/activation/logit contracts; cross-task activation bridge; every logit passes the independent F64 projection tolerance. **Met.**
+  **Evidence:** [P1.228 report](../history/2026-12-05-p1-228-router-logits-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-228-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-228-router.tsv.gz), build record, capture source, verifier, and AI work record.
+  **Boundary:** router projection only; gating, expert selection, expert FFN, full generation, quality, performance, GPU and hybrid remain unvalidated. **Next atomic work:** P1.229 — capture gate probabilities and validate the configured gating function at slots 11/29/41.
 
 ## References
 
