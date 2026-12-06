@@ -1,5 +1,9 @@
 # Current project state
 
+## 2026-12-05 P1.222 update
+
+- P1.222 validates the three layer-11 RMS-normalized mix states against an independent F64 reference; stack order, P1.218 residual input and P1.221 downstream stack match bitwise. Candidate tensors are snapshotted at evaluation callbacks to avoid ggml buffer reuse. Next is P1.223 loop-control validation. This remains upstream CPU reference evidence, not Inkling runtime functionality. See the [P1.222 report](../history/2026-12-05-p1-222-ffn-stack-validation.md).
+
 ## 2026-12-05 P1.190 update
 
 - P1.190 adds a baseline-safe C owner for F32 recurrent R state with checked allocation dimensions, zero initialization, row/slot/full reset, bounds checks and destruction. The pinned 48×19968 allocation is 3,833,856 bytes; the Make target and no-AVX audit pass. It remains disconnected from KV storage and model inference. See the [P1.190 report](../history/2026-12-05-p1-190-recurrent-state-buffer.md).

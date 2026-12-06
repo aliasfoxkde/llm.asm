@@ -827,6 +827,11 @@
   **Evidence:** [P1.221 report](../history/2026-12-05-p1-221-ffn-mix-arithmetic.md), [validation JSON](../history/evidence/2026-12-05-p1-221-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-221-mix.tsv.gz), build record, and `scripts/verify_inkling_ffn_mix_capture.py`.
   **Boundary:** slot-11 score/softmax probabilities and weighted mix conditioned on captured normalized states; normalization, later control, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
   **Next atomic work:** P1.222 — validate the RMS-normalized state stack and concatenation feeding this mix.
+- [x] **P1.222 — Validate the layer-11 RMS-normalized state stack and concatenation.** Each of three 18,432-element states matches independent F64 RMS normalization (maximum error `1.76e-6`); the 55,296-element concat is bitwise source ordered and agrees bitwise with the P1.218 residual input and P1.221 downstream stack.
+  **Prerequisites:** P1.218 residual validation and P1.221 mix capture. **Acceptance:** exact model/source pins; three raw/normalized F32 state captures; independently verified RMS outputs; bitwise concat order and cross-task bridges. **Met.**
+  **Evidence:** [P1.222 report](../history/2026-12-05-p1-222-ffn-stack-validation.md), [validation JSON](../history/evidence/2026-12-05-p1-222-validation.json), [compressed capture](../history/evidence/2026-12-05-p1-222-stack.tsv.gz), [build record](../history/evidence/2026-12-05-p1-222-build.txt), capture source, verifier, and AI work record.
+  **Boundary:** layer-11 RMS and stack construction only; loop-control, FFN/MoE, full runtime, quality, performance, GPU, and hybrid remain unvalidated.
+  **Next atomic work:** P1.223 — trace and independently validate the loop-control wrapper around the mix output at state slots 29 and 41.
 
 ## References
 
