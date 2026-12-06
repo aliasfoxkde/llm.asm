@@ -42,6 +42,7 @@ def validate(
     aggregate_trace: Path,
     topk_trace: Path,
     convolution_traces: list[Path],
+    normalized_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
@@ -64,9 +65,11 @@ def validate(
     if set(norm_visits) != set(SLOTS) or set(gate_visits) != set(SLOTS):
         raise ValueError("input bridge visits differ")
     bridge = []
+    overrides = normalized_overrides or {}
     for slot in SLOTS:
-        normalized = norm_visits[slot]["roles"]["weighted_output"]["values"]
+        captured_normalized = norm_visits[slot]["roles"]["weighted_output"]["values"]
         actual = gate_visits[slot]["roles"]["gate_up_activation_input"]["values"]
+        normalized = np.asarray(overrides.get(slot, captured_normalized), dtype=np.float32).reshape(-1)
         if (
             normalized.dtype != np.float32
             or actual.dtype != np.float32
@@ -86,6 +89,7 @@ def validate(
         aggregate_trace,
         topk_trace,
         convolution_traces,
+        activation_overrides=overrides,
     )
     return {
         "task": "P1.261",

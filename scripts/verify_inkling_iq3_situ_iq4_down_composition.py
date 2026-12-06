@@ -105,6 +105,7 @@ def validate(
     down_trace: Path,
     down_projection_consumer: Callable[[str, np.ndarray, np.ndarray], dict]
     | None = None,
+    activation_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
@@ -173,9 +174,19 @@ def validate(
             for slot in SLOTS:
                 roles = gate_visits[slot]["roles"]
                 situroles = situ_visits[slot]["roles"]
-                activation = roles["gate_up_activation_input"]["values"].reshape(
+                captured_activation = roles["gate_up_activation_input"]["values"].reshape(
                     TOKENS, INPUT_WIDTH
                 )
+                if activation_overrides is not None and slot in activation_overrides:
+                    activation = np.ascontiguousarray(
+                        activation_overrides[slot], dtype=np.float32
+                    ).reshape(TOKENS, INPUT_WIDTH)
+                    if activation.tobytes() != captured_activation.tobytes():
+                        raise ValueError(
+                            f"computed activation differs from pinned gate/up input at slot {slot}"
+                        )
+                else:
+                    activation = captured_activation
                 ids = np.ascontiguousarray(
                     roles["selected_experts"]["values"].reshape(TOKENS, TOP_K),
                     dtype=np.int32,

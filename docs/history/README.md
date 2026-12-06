@@ -65,6 +65,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.267 work record, 2026-12-06](2026-12-06-ai-work-p1-267.md)
 - [P1.268 checked C RMS and norm-weight operators, 2026-12-06](2026-12-06-p1-268-c-rms-weight-operators.md)
 - [AI-assisted P1.268 work record, 2026-12-06](2026-12-06-ai-work-p1-268.md)
+- [P1.269 C control/normalization to FFN composition, 2026-12-06](2026-12-06-p1-269-control-norm-ffn-composition.md)
+- [AI-assisted P1.269 work record, 2026-12-06](2026-12-06-ai-work-p1-269.md)
 - [AI-assisted P0.19d work record, 2026-12-06](2026-12-06-ai-work-p0-19d.md)
 - [P0.7c GPU1 power-limit recheck, 2026-12-06](evidence/2026-12-06-t5500-p0-7c-power-cap-recheck.txt)
 - [P1.231 layer-11 MoE top-k validation, 2026-12-06](2026-12-06-p1-231-router-topk-validation.md)

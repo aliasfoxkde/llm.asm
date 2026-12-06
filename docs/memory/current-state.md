@@ -1,6 +1,10 @@
+## 2026-12-06 P1.269 update
+
+- P1.269 computes later-pass controller/RMS/weight values in C and passes those arrays directly into the IQ3_XXS projection path after exact capture parity. All 192 routes and recurrent checks pass. Remaining model weights/routes/gates/state references are capture-driven. Next P1.270 audits ownership/offsets and visit scheduling for a minimal executable layer connector.
+
 ## 2026-12-06 P1.268 update
 
-- P1.268 now runs captured P1.263 operands through C control → RMS → learned norm weight; all RMS/weighted values match P1.225/P1.226 bitwise across slots 29/41. Next P1.269 feeds the computed normalized values into the C FFN branch. No full runtime/performance/GPU claim.
+- P1.268 now runs captured P1.263 operands through C control → RMS → learned norm weight; all RMS/weighted values match P1.225/P1.226 bitwise across slots 29/41. P1.269 passes computed normalized arrays into the C FFN projection and validates through recurrent convolution; next P1.270 audits model payload/state scheduling. No full runtime/performance/GPU claim.
 
 ## 2026-12-06 P1.267 update
 

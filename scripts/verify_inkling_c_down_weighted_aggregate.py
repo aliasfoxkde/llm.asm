@@ -98,6 +98,7 @@ def validate(
     topk_trace: Path,
     conv_traces: list[Path],
     convolution_consumer: Callable[[str, np.ndarray, np.ndarray], dict] | None = None,
+    activation_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
     if sha256(aggregate_trace) != P237_SHA256 or sha256(topk_trace) != P231_SHA256:
         raise ValueError("P1.237/P1.231 trace hash mismatch")
@@ -194,6 +195,7 @@ def validate(
             situ_trace,
             down_trace,
             down_projection_consumer=consume,
+            activation_overrides=activation_overrides,
         )
         return {
             "task": "P1.257",
