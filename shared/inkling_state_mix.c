@@ -33,13 +33,15 @@ static int output_ranges_overlap(const void *left, size_t left_bytes,
            right_start < left_start + left_bytes;
 }
 
-int inkling_state_mix_apply(const float *normalized_stack, const float *query,
-                            uint64_t token_count, uint64_t state_count,
-                            uint64_t embedding_width, float *scaled_scores,
-                            float *probabilities, float *mixed_output) {
+static int state_mix_apply(const float *normalized_stack, const float *query,
+                           uint64_t token_count, uint64_t state_count,
+                           uint64_t embedding_width, float *scaled_scores,
+                           float *probabilities, float *mixed_output,
+                           int pairwise_output) {
     if (!normalized_stack || !query || !scaled_scores || !probabilities ||
         !mixed_output || token_count == 0 || state_count == 0 ||
-        embedding_width == 0 || state_count > UINT64_MAX / token_count ||
+        embedding_width == 0 || (pairwise_output && state_count != 2) ||
+        state_count > UINT64_MAX / token_count ||
         token_count * state_count > SIZE_MAX / sizeof(float) ||
         embedding_width > UINT64_MAX / state_count ||
         token_count > UINT64_MAX / (state_count * embedding_width) ||
@@ -131,7 +133,18 @@ int inkling_state_mix_apply(const float *normalized_stack, const float *query,
     for (uint64_t token = 0; token < token_count; ++token) {
         for (uint64_t lane = 0; lane < embedding_width; ++lane) {
             float result;
-            if (use_avx2_fma) {
+            if (pairwise_output) {
+                const uint64_t first_stack =
+                    (token * state_count) * embedding_width + lane;
+                const uint64_t second_stack = first_stack + embedding_width;
+                volatile float first_product =
+                    temporary_probabilities[token * state_count] *
+                    normalized_stack[first_stack];
+                volatile float second_product =
+                    temporary_probabilities[token * state_count + 1] *
+                    normalized_stack[second_stack];
+                result = first_product + second_product;
+            } else if (use_avx2_fma) {
                 float sum = 0.0f;
                 for (uint64_t state = 0; state < state_count; ++state) {
                     const uint64_t stack_index =
@@ -169,4 +182,24 @@ int inkling_state_mix_apply(const float *normalized_stack, const float *query,
     free(temporary_probabilities);
     free(temporary_output);
     return 0;
+}
+
+int inkling_state_mix_apply(const float *normalized_stack, const float *query,
+                            uint64_t token_count, uint64_t state_count,
+                            uint64_t embedding_width, float *scaled_scores,
+                            float *probabilities, float *mixed_output) {
+    return state_mix_apply(normalized_stack, query, token_count, state_count,
+                           embedding_width, scaled_scores, probabilities,
+                           mixed_output, 0);
+}
+
+int inkling_state_mix_apply_pairwise(const float *normalized_stack,
+                                     const float *query, uint64_t token_count,
+                                     uint64_t state_count,
+                                     uint64_t embedding_width,
+                                     float *scaled_scores, float *probabilities,
+                                     float *mixed_output) {
+    return state_mix_apply(normalized_stack, query, token_count, state_count,
+                           embedding_width, scaled_scores, probabilities,
+                           mixed_output, 1);
 }

@@ -28,6 +28,7 @@ CONTROL_TRACE_SHA256 = "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88
 RMS_TRACE_SHA256 = "e5912b72b7e2a6abb15297d695c4d56b40f5ef5a053dd2b8deb18a815891c1ca"
 WEIGHT_TRACE_SHA256 = "61ffd8c58dc276b0d037617042470892751977cb21759d9cde83b2901b06f359"
 CONTROLLER_PROJECTION_SHA256 = "0e115b2a4aae7922f913033ddfc42b981092c07427ada3c7ff1252cb4ddb640c"
+LOOP_MESSAGE_SHA256 = "ab9e24d9d2f0da08beb755e06b1629f483a2dabd842c9af1c5265c3cde7c93bf"
 ELEMENTS = 2304 * 8
 EPSILON = 1e-6
 
@@ -81,6 +82,11 @@ def build_control_norm(directory: Path) -> ctypes.CDLL:
         fptr, fptr, fptr,
     ]
     library.inkling_state_mix_apply.restype = ctypes.c_int
+    library.inkling_state_mix_apply_pairwise.argtypes = [
+        fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64,
+        fptr, fptr, fptr,
+    ]
+    library.inkling_state_mix_apply_pairwise.restype = ctypes.c_int
     library.inkling_f32_matvec_apply.argtypes = [
         fptr, fptr, ctypes.c_uint64, ctypes.c_uint64, fptr,
     ]
@@ -103,6 +109,7 @@ def validate(
     topk_trace: Path,
     convolution_traces: list[Path],
     controller_projection_trace: Path | None = None,
+    loop_message_trace: Path | None = None,
 ) -> dict:
     for path, expected in (
         (control_trace, CONTROL_TRACE_SHA256),
@@ -115,6 +122,18 @@ def validate(
     mix_meta, mix_visits = parse_mix(control_trace, "inkling-ffn-control-capture-v2")
     rms_meta, rms_visits = parse_rms(rms_trace, "inkling-ffn-norm-capture-v1")
     weight_meta, weight_visits = parse_weight(weight_trace, "inkling-ffn-norm-weight-capture-v1")
+    if loop_message_trace and sha256(loop_message_trace) != LOOP_MESSAGE_SHA256:
+        raise ValueError("pinned loop-message sidecar hash mismatch")
+    if loop_message_trace:
+        message_meta, message_visits = parse_controller_projection(loop_message_trace)
+        if (message_meta.get("format") != "inkling-ffn-loop-message-v1" or
+            message_meta.get("source_revision") != REVISION or
+            message_meta.get("prompt_token_count") != "8" or
+            message_meta.get("state_slots") != "29,41" or
+            set(message_visits) != {"29", "41"}):
+            raise ValueError("pinned loop-message sidecar identity differs")
+    else:
+        message_meta, message_visits = {}, {}
     for metadata in (mix_meta, rms_meta, weight_meta):
         if metadata.get("source_revision") != REVISION or metadata.get("prompt_token_count") != "8":
             raise ValueError("controller/RMS source or prompt mismatch")
@@ -132,9 +151,18 @@ def validate(
             "blk.11.loop_ffn_ctrl_gain.weight": (64, 2304),
             "blk.11.loop_ffn_ctrl_forget.weight": (64, 2304),
         })
+    if loop_message_trace:
+        controller_tensors["blk.11.loop_msg_query.weight"] = (2304, 4)
     catalog_tensors = load_catalog_payloads(model, controller_tensors)
     catalog_weight, weight_descriptor = catalog_tensors["blk.11.ffn_norm.weight"]
     catalog_query, query_descriptor = catalog_tensors["blk.11.ffn_res_query.weight"]
+    if loop_message_trace:
+        loop_query_matrix, loop_query_descriptor = catalog_tensors[
+            "blk.11.loop_msg_query.weight"
+        ]
+        loop_query = loop_query_matrix[3].copy()
+    else:
+        loop_query = loop_query_descriptor = None
     if controller_projection_trace:
         projection_meta, projection_visits = parse_controller_projection(
             controller_projection_trace
@@ -178,6 +206,32 @@ def validate(
             if mixed_cur.tobytes() != visit["mix_output"]["values"].tobytes():
                 raise AssertionError(f"C weighted state mix differs at slot {slot}")
             message = visit["message"]["values"].copy()
+            if loop_message_trace:
+                message_record = message_visits[slot]["normalized_message_state_stack"]
+                if (message_record.get("op") != "CONCAT" or
+                    message_record.get("type") != "f32" or
+                    message_record.get("shape") != "2304,2,8,1" or
+                    message_record.get("query_tensor") != "blk.11.loop_msg_query.weight" or
+                    message_record.get("query_index") != "3"):
+                    raise ValueError(f"loop-message stack/query ancestry differs at slot {slot}")
+                message_stack = np.fromiter(
+                    (float.fromhex(value) for value in str(
+                        message_record["values_hex"]
+                    ).split(",")), dtype=np.float32,
+                    count=8 * 2 * 2304,
+                ).reshape(8, 2, 2304)
+                message_scores = np.empty(16, dtype=np.float32)
+                message_probabilities = np.empty_like(message_scores)
+                computed_message = np.empty((8, 2304), dtype=np.float32)
+                if lib.inkling_state_mix_apply_pairwise(
+                    ptr(message_stack), ptr(loop_query), 8, 2, 2304,
+                    ptr(message_scores), ptr(message_probabilities),
+                    ptr(computed_message),
+                ):
+                    raise ValueError(f"computed loop message rejected slot {slot}")
+                if computed_message.tobytes() != message.tobytes():
+                    raise AssertionError(f"computed loop message differs at slot {slot}")
+                message = computed_message.reshape(-1)
             if controller_projection_trace:
                 if not lib.inkling_f32_matvec_avx2_available():
                     raise RuntimeError("computed controller path requires AVX2/FMA dispatch")
@@ -272,6 +326,7 @@ def validate(
                 "weighted_bitwise": True,
                 "catalog_query_bitwise": True,
                 "computed_controller_gates": controller_projection_trace is not None,
+                "computed_loop_message_bitwise": loop_message_trace is not None,
             })
 
     # The first visit has no loop-control transition; retain its independently pinned P1.226 input.
@@ -290,11 +345,12 @@ def validate(
         model_identity_verified=True,
     )
     return {
-        "task": "P1.285" if controller_projection_trace else "P1.279",
+        "task": "P1.288" if loop_message_trace else ("P1.285" if controller_projection_trace else "P1.279"),
         "model_sha256": MODEL_SHA256,
         "c_control_rms_weight_visits": stage_results,
         "catalog_bound_norm_weight": weight_descriptor,
         "catalog_bound_state_mix_query": query_descriptor,
+        "catalog_bound_loop_message_query": loop_query_descriptor,
         "catalog_bound_controller_weights": {
             "ctrl_down": down_descriptor,
             "ctrl_gain": gain_descriptor,
@@ -308,6 +364,7 @@ def validate(
         "performance_claim": False,
         "gpu_claim": False,
         "computed_controller_path": controller_projection_trace is not None,
+        "computed_loop_message_path": loop_message_trace is not None,
     }
 
 
@@ -326,6 +383,7 @@ def main() -> None:
     parser.add_argument("--topk-trace", type=Path, required=True)
     parser.add_argument("--convolution-traces", type=Path, nargs=3, required=True)
     parser.add_argument("--controller-projection-trace", type=Path)
+    parser.add_argument("--loop-message-trace", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = validate(
@@ -333,6 +391,7 @@ def main() -> None:
         args.convolution_library, args.normalized_trace, args.gate_trace,
         args.situ_trace, args.down_trace, args.aggregate_trace, args.topk_trace,
         args.convolution_traces, args.controller_projection_trace,
+        args.loop_message_trace,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")

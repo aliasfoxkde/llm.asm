@@ -1,0 +1,13 @@
+P1.288 quality record
+
+Passed:
+- `make test-inkling-controller-loop-message INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`: computed message at slots 29/41; controller output; controller RMS; norm weighting; 55,296-value input bridge; route/projection/aggregation; convolution and recurrent replay gates.
+- C baseline ISA audit: no VEX/AVX instructions in baseline state-mix object.
+- `python3 -m ruff check scripts/verify_inkling_control_norm_ffn_branch.py`
+- `python3 -m py_compile scripts/verify_inkling_control_norm_ffn_branch.py`
+- `make test-inkling-loop-message INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`
+- `make test-inkling-state-mix`
+- `make docs-check`
+- `git diff --check`
+
+Limits: CPU branch evidence only. SSH to T5500 IP `192.168.0.203` failed with `No route to host`; no GPU1 or Qwen4 baseline was produced.

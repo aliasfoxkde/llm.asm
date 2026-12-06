@@ -2,6 +2,7 @@
 #include "llama.h"
 #include "ggml.h"
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -20,6 +21,10 @@ static const char * MIX_ROLES[5] = {
 static const char * PROJECTION_ROLES[2] = {
     "normalized_controller_input", "controller_down_output"
 };
+static const char * MESSAGE_ROLES[4] = {
+    "normalized_message_state_stack", "message_score_output",
+    "message_probabilities", "message_mix_output"
+};
 
 struct Capture {
     ggml_tensor * ffn_input[2] = {};
@@ -27,12 +32,17 @@ struct Capture {
     ggml_tensor * targets[2][8] = {};
     ggml_tensor * mix_targets[2][5] = {};
     ggml_tensor * projection_targets[2][2] = {};
+    ggml_tensor * message_targets[2][4] = {};
+    ggml_tensor * message_stack_targets[2] = {};
+    ggml_tensor * message_query_targets[2] = {};
+    int message_query_index[2] = {-1, -1};
     size_t norm_asked[2] = {};
     bool seen[2] = {};
     std::ofstream * out = nullptr;
     std::unordered_map<const ggml_tensor *, std::vector<float>> snapshots;
     std::unordered_map<const ggml_tensor *, std::vector<float>> mix_snapshots;
     std::ofstream * projection_out = nullptr;
+    std::ofstream * message_out = nullptr;
 };
 
 static void fail(const std::string & message) {
@@ -41,7 +51,7 @@ static void fail(const std::string & message) {
 }
 
 static int slot_index(const ggml_tensor * node, const char * prefix) {
-    if (!node->name) return -1;
+    if (node->name[0] == '\0') return -1;
     for (int i = 0; i < 2; ++i) {
         if (std::string(node->name) == std::string(prefix) + "-" + SLOTS[i]) return i;
     }
@@ -61,10 +71,13 @@ static bool snapshot_candidate(const ggml_tensor * node) {
     return node->type == GGML_TYPE_F32 &&
            ((node->ne[0] == 2304 && node->ne[1] == 8 && node->ne[2] == 1 && node->ne[3] == 1) ||
             (node->ne[0] == 2304 && node->ne[1] == 3 && node->ne[2] == 8 && node->ne[3] == 1) ||
+            (node->ne[0] == 2304 && node->ne[1] >= 1 && node->ne[1] <= 16 && node->ne[2] == 8 && node->ne[3] == 1) ||
             (node->ne[0] == 3 && node->ne[1] == 1 && node->ne[2] == 8 && node->ne[3] == 1) ||
             (node->ne[0] == 1 && node->ne[1] == 2304 && node->ne[2] == 8 && node->ne[3] == 1) ||
             (node->ne[0] == 4608 && node->ne[1] == 8 && node->ne[2] == 1 && node->ne[3] == 1) ||
-            (node->ne[0] == 64 && node->ne[1] == 8 && node->ne[2] == 1 && node->ne[3] == 1));
+            (node->ne[0] == 64 && node->ne[1] == 8 && node->ne[2] == 1 && node->ne[3] == 1) ||
+            (node->ne[0] == 2 && node->ne[1] == 4 && node->ne[2] == 8 && node->ne[3] == 1) ||
+            (node->ne[0] == 4 && node->ne[1] == 2304 && node->ne[2] == 8 && node->ne[3] == 1));
 }
 
 static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
@@ -128,7 +141,7 @@ static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
     ggml_tensor * stack = score->src[0];
     ggml_tensor * repeat = score->src[1];
     if (stack->op != GGML_OP_CONCAT || repeat->op != GGML_OP_REPEAT || !repeat->src[0] ||
-        !repeat->src[0]->name || std::string(repeat->src[0]->name) != "blk.11.ffn_res_query.weight")
+        repeat->src[0]->name[0] == '\0' || std::string(repeat->src[0]->name) != "blk.11.ffn_res_query.weight")
         fail("later-pass score inputs differ from the expected state stack and learned query");
     if (stack->type != GGML_TYPE_F32 || repeat->src[0]->type != GGML_TYPE_F32 ||
         probabilities->type != GGML_TYPE_F32 || mix->type != GGML_TYPE_F32)
@@ -147,7 +160,7 @@ static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
         !forget_projection->src[0] || !gain_projection->src[0] ||
         !forget_projection->src[1] || !gain_projection->src[1] ||
         forget_projection->src[1] != gain_projection->src[1] ||
-        !forget_projection->src[0]->name || !gain_projection->src[0]->name ||
+        forget_projection->src[0]->name[0] == '\0' || gain_projection->src[0]->name[0] == '\0' ||
         std::string(forget_projection->src[0]->name) != "blk.11.loop_ffn_ctrl_forget.weight" ||
         std::string(gain_projection->src[0]->name) != "blk.11.loop_ffn_ctrl_gain.weight")
         fail("forget/gain projections do not share the expected ctrl_down output");
@@ -158,7 +171,7 @@ static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
     ggml_tensor * normalized_input = down_output->src[1];
     ggml_tensor * normalized_concat = normalized_input->src[0];
     ggml_tensor * concat_input = normalized_concat ? normalized_concat->src[0] : nullptr;
-    if (!down_output->src[0]->name ||
+    if (down_output->src[0]->name[0] == '\0' ||
         std::string(down_output->src[0]->name) != "blk.11.loop_ffn_ctrl_down.weight" ||
         normalized_input->op != GGML_OP_RESHAPE || !normalized_concat ||
         normalized_concat->op != GGML_OP_RMS_NORM || !concat_input ||
@@ -172,6 +185,52 @@ static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
         fail("loop controller projection input/output shape or type differs");
     capture.projection_targets[slot][0] = normalized_input;
     capture.projection_targets[slot][1] = down_output;
+
+    ggml_tensor * message_view = message;
+    if (message_view->op != GGML_OP_RESHAPE || !message_view->src[0] ||
+        message_view->src[0]->op != GGML_OP_CONT || !message_view->src[0]->src[0] ||
+        message_view->src[0]->src[0]->op != GGML_OP_VIEW ||
+        !message_view->src[0]->src[0]->src[0])
+        fail("FFN loop message does not preserve the expected view/contiguous ancestry");
+    ggml_tensor * message_output = message_view->src[0]->src[0]->src[0];
+    if (message_output->op != GGML_OP_MUL_MAT || !message_output->src[0] ||
+        !message_output->src[1] || message_output->ne[0] != 4 ||
+        message_output->ne[1] != 2304 || message_output->ne[2] != 8 ||
+        message_output->ne[3] != 1)
+        fail("FFN loop message mix output shape/op differs");
+    size_t message_offset = 0;
+    std::memcpy(&message_offset,
+                message_view->src[0]->src[0]->op_params,
+                sizeof(message_offset));
+    if (message_offset % sizeof(float) != 0 ||
+        message_offset / sizeof(float) >= static_cast<size_t>(message_output->ne[0]))
+        fail("FFN loop message query view offset is invalid");
+    ggml_tensor * message_probabilities = message_output->src[0];
+    if (message_probabilities->op != GGML_OP_SOFT_MAX ||
+        !message_probabilities->src[0])
+        fail("FFN loop message output lacks a softmax state mix");
+    ggml_tensor * message_scores = message_probabilities->src[0];
+    if (message_scores->op != GGML_OP_MUL_MAT || !message_scores->src[0] ||
+        !message_scores->src[1] || message_scores->src[0]->op != GGML_OP_CONCAT ||
+        message_scores->src[0]->type != GGML_TYPE_F32 ||
+        message_scores->src[0]->ne[0] != 2304 ||
+        message_scores->src[0]->ne[2] != 8 ||
+        message_scores->src[0]->ne[3] != 1)
+        fail("FFN loop message mix stack dimensions/op differ");
+    ggml_tensor * repeated_query = message_scores->src[1];
+    if (repeated_query->op != GGML_OP_REPEAT || !repeated_query->src[0] ||
+        repeated_query->src[0]->name[0] == '\0' ||
+        std::string(repeated_query->src[0]->name) != "blk.11.loop_msg_query.weight" ||
+        repeated_query->src[0]->ne[0] != 2304 ||
+        repeated_query->src[0]->ne[1] != 4 ||
+        repeated_query->src[0]->type != GGML_TYPE_F32)
+        fail("FFN loop message query tensor differs from the catalog role");
+    capture.message_stack_targets[slot] = message_scores->src[0];
+    capture.message_targets[slot][0] = message_scores;
+    capture.message_targets[slot][1] = message_probabilities;
+    capture.message_targets[slot][2] = message_output;
+    capture.message_query_targets[slot] = repeated_query->src[0];
+    capture.message_query_index[slot] = static_cast<int>(message_offset / sizeof(float));
     capture.norm_callback[slot] = norm;
 }
 
@@ -184,7 +243,7 @@ static const std::vector<float> & saved_values(Capture & capture, const ggml_ten
 static void emit_tensor(Capture & capture, const char * role, const ggml_tensor * tensor) {
     const auto & values = saved_values(capture, tensor);
     if (values.size() != static_cast<size_t>(ggml_nelements(tensor))) fail("snapshot element count differs");
-    *capture.out << "role\t" << role << "\nnode_name\t" << (tensor->name ? tensor->name : "")
+    *capture.out << "role\t" << role << "\nnode_name\t" << tensor->name
                  << "\nop\t" << ggml_op_name(tensor->op) << "\ntype\t" << ggml_type_name(tensor->type)
                  << "\nunary_op\t" << (tensor->op == GGML_OP_UNARY ? ggml_unary_op_name(ggml_get_unary_op(tensor)) : "none")
                  << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ',' << tensor->ne[2] << ',' << tensor->ne[3]
@@ -200,7 +259,7 @@ static void emit_mix_tensor(Capture & capture, int slot, size_t role) {
     ggml_tensor * tensor = capture.mix_targets[slot][role];
     if (!tensor || tensor->type != GGML_TYPE_F32 || !tensor->data)
         fail(std::string("later-pass mix tensor is not materialized F32: ") + MIX_ROLES[role]);
-    *capture.out << "role\t" << MIX_ROLES[role] << "\nnode_name\t" << (tensor->name ? tensor->name : "")
+    *capture.out << "role\t" << MIX_ROLES[role] << "\nnode_name\t" << tensor->name
                  << "\nop\t" << ggml_op_name(tensor->op) << "\ntype\t" << ggml_type_name(tensor->type)
                  << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ',' << tensor->ne[2] << ',' << tensor->ne[3]
                  << "\nvalues_hex\t";
@@ -225,7 +284,7 @@ static void emit_projection_tensor(Capture & capture, int slot, size_t role) {
         saved->second.size() != static_cast<size_t>(ggml_nelements(tensor)))
         fail(std::string("missing controller projection snapshot: ") + PROJECTION_ROLES[role]);
     *capture.projection_out << "role\t" << PROJECTION_ROLES[role]
-        << "\nnode_name\t" << (tensor->name ? tensor->name : "")
+        << "\nnode_name\t" << tensor->name
         << "\nop\t" << ggml_op_name(tensor->op)
         << "\ntype\t" << ggml_type_name(tensor->type)
         << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ','
@@ -235,6 +294,31 @@ static void emit_projection_tensor(Capture & capture, int slot, size_t role) {
         *capture.projection_out << std::hexfloat << saved->second[index];
     }
     *capture.projection_out << std::defaultfloat << '\n';
+}
+
+static void emit_message_tensor(Capture & capture, int slot) {
+    for (size_t role = 0; role < 4; ++role) {
+        ggml_tensor * tensor = role == 0 ? capture.message_stack_targets[slot] : capture.message_targets[slot][role - 1];
+        auto saved = capture.snapshots.find(tensor);
+        if (!tensor || tensor->type != GGML_TYPE_F32 ||
+            saved == capture.snapshots.end() ||
+            saved->second.size() != static_cast<size_t>(ggml_nelements(tensor)))
+            fail(std::string("missing loop-message snapshot: ") + MESSAGE_ROLES[role]);
+        *capture.message_out << "role\t" << MESSAGE_ROLES[role]
+            << "\nnode_name\t" << tensor->name
+            << "\nop\t" << ggml_op_name(tensor->op)
+            << "\ntype\t" << ggml_type_name(tensor->type)
+            << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ','
+            << tensor->ne[2] << ',' << tensor->ne[3]
+            << "\nquery_tensor\t" << capture.message_query_targets[slot]->name
+            << "\nquery_index\t" << capture.message_query_index[slot]
+            << "\nvalues_hex\t";
+        for (size_t index = 0; index < saved->second.size(); ++index) {
+            if (index) *capture.message_out << ',';
+            *capture.message_out << std::hexfloat << saved->second[index];
+        }
+        *capture.message_out << std::defaultfloat << '\n';
+    }
 }
 
 static bool callback(ggml_tensor * node, bool ask, void * user_data) {
@@ -250,6 +334,9 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
         for (int slot = 0; slot < 2; ++slot)
             for (size_t role = 0; role < 2; ++role)
                 if (node == capture.projection_targets[slot][role]) return true;
+        for (int slot = 0; slot < 2; ++slot)
+            for (size_t role = 0; role < 3; ++role)
+                if (node == capture.message_targets[slot][role]) return true;
         if (norm_slot >= 0) {
             ++capture.norm_asked[norm_slot];
             if (capture.norm_asked[norm_slot] == 4) set_targets(capture, norm_slot, node);
@@ -294,13 +381,18 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
                 emit_projection_tensor(capture, norm_slot, role);
             *capture.projection_out << "visit_end\n";
         }
+        if (capture.message_out) {
+            *capture.message_out << "visit\t" << SLOTS[norm_slot] << '\n';
+            emit_message_tensor(capture, norm_slot);
+            *capture.message_out << "visit_end\n";
+        }
         return true;
     }
     return candidate || norm_slot >= 0;
 }
 
 int main(int argc, char ** argv) {
-    if (argc != 3 && argc != 4) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv [PROJECTION.tsv]");
+    if (argc < 3 || argc > 5) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv [PROJECTION.tsv [MESSAGE.tsv]]");
     std::ofstream out(argv[2], std::ios::trunc);
     if (!out) fail("cannot open control capture output");
     out << "format\tinkling-ffn-control-capture-v2\nsource_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
@@ -315,6 +407,21 @@ int main(int argc, char ** argv) {
             << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
             << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
         capture.projection_out = &projection_out;
+    }
+    std::ofstream message_out;
+    if (argc == 5) {
+        projection_out.open(argv[3], std::ios::trunc);
+        if (!projection_out) fail("cannot open controller projection capture output");
+        projection_out << "format\tinkling-ffn-controller-projection-v1\n"
+            << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
+            << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
+        capture.projection_out = &projection_out;
+        message_out.open(argv[4], std::ios::trunc);
+        if (!message_out) fail("cannot open loop message capture output");
+        message_out << "format\tinkling-ffn-loop-message-v1\n"
+            << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
+            << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
+        capture.message_out = &message_out;
     }
     llama_backend_init();
     auto model_params = llama_model_default_params();
@@ -345,5 +452,6 @@ int main(int argc, char ** argv) {
     llama_backend_free();
     if (!out) fail("control capture write failed");
     if (capture.projection_out && !projection_out) fail("controller projection capture write failed");
+    if (capture.message_out && !message_out) fail("loop message capture write failed");
     return 0;
 }
