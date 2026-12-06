@@ -1,0 +1,55 @@
+{
+  "task": "P1.289",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_files": {
+    "inkling2.cpp": {
+      "sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
+    },
+    "inkling2-loop.cpp": {
+      "sha256": "7748399851dee0aa5c17e8748c42e2325937fd4cf9e61347cb991f4b611f3154"
+    }
+  },
+  "message_sidecar_sha256": "ab9e24d9d2f0da08beb755e06b1629f483a2dabd842c9af1c5265c3cde7c93bf",
+  "visits": {
+    "29": {
+      "normalized_state_count": 2,
+      "state_0_source": "the single prior-pass bank block output",
+      "state_1_source": "the prior-pass bank_out final core output",
+      "normalization": "RMSNorm(epsilon=1e-6) per state before concatenation",
+      "raw_source_capture_missing": true
+    },
+    "41": {
+      "normalized_state_count": 2,
+      "state_0_source": "the single prior-pass bank block output",
+      "state_1_source": "the prior-pass bank_out final core output",
+      "normalization": "RMSNorm(epsilon=1e-6) per state before concatenation",
+      "raw_source_capture_missing": true
+    }
+  },
+  "catalog_bound_query": {
+    "name": "blk.11.loop_msg_query.weight",
+    "ggml_type_id": 0,
+    "rank": 2,
+    "shape": [
+      2304,
+      4
+    ],
+    "byte_size": 36864,
+    "offset": 6010208384
+  },
+  "raw_state_connector": {
+    "state_0": "capture the sole tensor in bank before mix_stack RMS normalization",
+    "state_1": "capture bank_out before mix_stack RMS normalization",
+    "target_shape": [
+      2304,
+      1,
+      8,
+      1
+    ],
+    "epsilon": 1e-06,
+    "next_task": "P1.290 capture both raw message-mix source states and validate C RMS normalization"
+  },
+  "full_runtime_claim": false,
+  "gpu_claim": false
+}

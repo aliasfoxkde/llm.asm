@@ -1,7 +1,8 @@
-## 2026-12-06 P1.288 update
+## 2026-12-06 P1.289 update
 
 - P1.287 captures the normalized prior-pass bank stack, message scores/probabilities, and four-query output at slots 29/41. The catalog-bound `blk.11.loop_msg_query.weight` query 3 and separate pairwise C state-mix API reproduce the selected message bytewise; the original C reduction remains unchanged.
 - P1.288 feeds that computed message into the existing controller/FFN CPU branch. Message/controller/RMS/weighted bridge results match bytewise; 55,296 input values and existing route/projection/aggregation/convolution/replay gates pass.
+- P1.289 source audit maps the normalized two-state message stack to one prior-pass bank tensor and `bank_out`, each independently RMS-normalized at epsilon `1e-6`. P1.290 should capture those two raw tensors and validate C RMS reconstruction.
 - P1.285 computes layer-11 state mix, controller concat, gates and controller output, then passes C RMS/catalog weight into the established FFN branch. Controller/RMS/weighted arrays match bytewise; 192-route projection/aggregation/convolution and replay checks pass for 55,296 inputs.
 - T5500 at `192.168.0.203` remains unreachable (`No route to host`); no fresh Qwen4/GPU1 baseline can be captured. Do not use a hostname alias.
-- P1.289 should audit the remaining captured route/recurrent inputs and select the next source-backed connector. The current result is still not full Inkling inference or a performance baseline.
+- The current result is still not full Inkling inference or a performance baseline. The immediate source-backed boundary is the raw message-stack input capture for P1.290; later routing and recurrent values remain captured.
