@@ -45,6 +45,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI-assisted P1.257 work record, 2026-12-06](2026-12-06-ai-work-p1-257.md)
 - [P1.258 down/aggregate/convolution composition, 2026-12-06](2026-12-06-p1-258-down-aggregate-convolution.md)
 - [AI-assisted P1.258 work record, 2026-12-06](2026-12-06-ai-work-p1-258.md)
+- [P1.259 Stage D coverage audit, 2026-12-06](2026-12-06-p1-259-stage-d-coverage-audit.md)
+- [AI-assisted P1.259 work record, 2026-12-06](2026-12-06-ai-work-p1-259.md)
 - [AI-assisted P0.19d work record, 2026-12-06](2026-12-06-ai-work-p0-19d.md)
 - [P0.7c GPU1 power-limit recheck, 2026-12-06](evidence/2026-12-06-t5500-p0-7c-power-cap-recheck.txt)
 - [P1.231 layer-11 MoE top-k validation, 2026-12-06](2026-12-06-p1-231-router-topk-validation.md)
