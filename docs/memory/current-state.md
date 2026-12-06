@@ -9,13 +9,13 @@
 - P1.293 captures the three raw main FFN states; baseline-safe C RMS reconstructs the P1.263 stack bytewise for both slots. P1.294 should compute the main state mix directly from these raw states and use it in the connected FFN branch.
 - P1.294 computes both main FFN and loop-message state mixes from raw captures, feeds them into the controller/FFN branch, and passes bytewise controller/RMS/norm/55,296-value bridge plus route/projection/aggregation/convolution/replay gates.
 - P1.285 computes layer-11 state mix, controller concat, gates and controller output, then passes C RMS/catalog weight into the established FFN branch. Controller/RMS/weighted arrays match bytewise; 192-route projection/aggregation/convolution and replay checks pass for 55,296 inputs.
-- T5500 at `192.168.0.203` remains unreachable (`No route to host`); no fresh Qwen4/GPU1 baseline can be captured. Do not use a hostname alias.
+- T5500 is reachable over SSH at `192.168.0.203` after its 2026-12-06 reboot. Its active Qwen4 shards still point to UD-Q3_K_XL; GPU1 is idle and passed a small CUDA availability smoke. See the P0.19e artifact. Do not use a hostname alias. The earlier measured upstream Qwen4 baseline remains the latest throughput result; P0.7 still blocks expanded load due to the unresolved 188 W sample.
 - The current result is still not full Inkling inference or a performance baseline. Later route and recurrent values remain captured; P1.295 should audit the next remaining input.
 ## 2026-12-06 P1.295 update
 
 - P1.295 traced the remaining router selection boundary to descending `ggml_argsort_top_k` over biased F32 scores. All 24 captured token rows have finite, distinct values, and top-8 results reproduce the reference IDs.
 - Next atomic task P1.296: implement baseline-safe CPU top-k from score rows and compare exact IDs. The router-score producer, raw activations, expert math, and recurrent updates remain capture-fed; no full runtime or performance baseline is established.
-- T5500 direct-IP SSH at `192.168.0.203` remains unreachable (`No route to host`), so no fresh GPU/model baseline was run.
+- The 2026-12-06 T5500 reboot temporarily interrupted SSH; the host recovered at `192.168.0.203`. The post-reboot hardware and GPU1 smoke is recorded under P0.19e. No new model throughput benchmark was run.
 
 ## 2026-12-06 P1.296 update
 
