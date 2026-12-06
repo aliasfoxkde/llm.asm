@@ -83,7 +83,7 @@ def ptr(values: np.ndarray):
     return values.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
 
 
-def load_down_payload(model: Path) -> tuple[np.ndarray, dict]:
+def load_catalog_payloads(model: Path, expected: dict[str, tuple[int, ...]]) -> dict[str, tuple[np.ndarray, dict]]:
     root = Path(__file__).resolve().parents[1]
     evidence = root / "docs/history/evidence"
     catalog = InklingTensorCatalog.from_evidence(
@@ -92,23 +92,47 @@ def load_down_payload(model: Path) -> tuple[np.ndarray, dict]:
         json.loads((evidence / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text()),
         json.loads((evidence / "2026-12-05-p1-122-inkling-tensor-role-map.json").read_text()),
     )
-    view = catalog.get("blk.11.loop_ffn_ctrl_down.weight")
-    if (view.ggml_type_id, view.rank, view.shape, view.byte_size) != (0, 2, (4608, 64), 4608 * 64 * 4):
-        raise ValueError("loop ctrl_down catalog descriptor mismatch")
+    views = {name: catalog.get(name) for name in expected}
+    for name, view in views.items():
+        expected_shape = expected[name]
+        expected_bytes = math.prod(expected_shape) * 4
+        if (view.ggml_type_id, view.rank, view.shape, view.byte_size) != (
+            0, len(expected_shape), expected_shape, expected_bytes
+        ):
+            raise ValueError(f"{name} catalog descriptor mismatch")
     with VerifiedTensorPayloads(catalog, str(model)) as reader:
-        payload = reader.read_range(view.name, 0, view.byte_size)
-    if len(payload) != view.byte_size:
-        raise ValueError("loop ctrl_down payload length mismatch")
-    matrix = np.frombuffer(payload, dtype="<f4").reshape(64, 4608).copy()
-    return matrix, {
-        "name": view.name,
-        "ggml_type_id": view.ggml_type_id,
-        "rank": view.rank,
-        "shape": list(view.shape),
-        "byte_size": view.byte_size,
-        "offset": view.offset,
-        "payload_sha256": hashlib.sha256(payload).hexdigest(),
-    }
+        payloads = {
+            name: reader.read_range(name, 0, view.byte_size)
+            for name, view in views.items()
+        }
+    results = {}
+    for name, view in views.items():
+        payload = payloads[name]
+        if len(payload) != view.byte_size:
+            raise ValueError(f"{name} payload length mismatch")
+        matrix = np.frombuffer(payload, dtype="<f4").reshape(
+            tuple(reversed(expected[name]))
+        ).copy()
+        results[name] = (matrix, {
+            "name": view.name,
+            "ggml_type_id": view.ggml_type_id,
+            "rank": view.rank,
+            "shape": list(view.shape),
+            "byte_size": view.byte_size,
+            "offset": view.offset,
+            "payload_sha256": hashlib.sha256(payload).hexdigest(),
+        })
+    return results
+
+
+def load_catalog_payload(model: Path, name: str,
+                         expected_shape: tuple[int, ...]) -> tuple[np.ndarray, dict]:
+    return load_catalog_payloads(model, {name: expected_shape})[name]
+
+
+def load_down_payload(model: Path) -> tuple[np.ndarray, dict]:
+    return load_catalog_payload(model, "blk.11.loop_ffn_ctrl_down.weight",
+                                (4608, 64))
 
 
 def validate(model: Path, sidecar: Path, control_trace: Path,
