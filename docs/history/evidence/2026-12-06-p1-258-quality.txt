@@ -1,0 +1,9 @@
+P1.258 validation
+- C IQ3_XXS + SITU + IQ4_NL down + weighted aggregation + role/visit-bound C recurrent convolution: PASS for slots 11/29/41.
+- 192 routes; 55,296 aggregate values; 55,296 convolution/residual outputs checked.
+- Independent scalar convolution-reference max errors: slot 11 2.8404216e-6; slot 29 2.6256247e-6; slot 41 2.1012299e-6; tolerance 1e-4.
+- State tail equals composed input tail; slice isolation, other-slot isolation, bulk/chunk parity and reset/replay all pass.
+- `make test-inkling-conv`: PASS; compiled test binary contains no VEX/AVX instructions.
+- `python3 scripts/test_inkling_conv_reference.py -v`: PASS (6 tests).
+- Ruff, Python compilation and documentation checks: PASS.
+- No end-to-end generation, performance or GPU claim.

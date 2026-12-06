@@ -9,6 +9,7 @@ import hashlib
 import json
 import subprocess
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -96,6 +97,7 @@ def validate(
     aggregate_trace: Path,
     topk_trace: Path,
     conv_traces: list[Path],
+    convolution_consumer: Callable[[str, np.ndarray], dict] | None = None,
 ) -> dict:
     if sha256(aggregate_trace) != P237_SHA256 or sha256(topk_trace) != P231_SHA256:
         raise ValueError("P1.237/P1.231 trace hash mismatch")
@@ -176,6 +178,8 @@ def validate(
                 "conv_input_max_absolute_error": float(conv_errors.max()),
                 "selection_order": "top-k position 0 through 7",
             }
+            if convolution_consumer is not None:
+                result["convolution"] = convolution_consumer(slot, actual)
             results[slot] = result
             return result
 

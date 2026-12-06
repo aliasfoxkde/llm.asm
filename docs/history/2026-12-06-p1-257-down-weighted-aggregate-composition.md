@@ -16,4 +16,4 @@ All 55,296 aggregated output values pass against the upstream aggregate and matc
 
 ## Boundary
 
-This validates the full down-projection and weighted aggregation edge against the captured recurrent convolution input. The C recurrent convolution has not yet consumed this newly composed tensor; P1.258 will pass it through the checked C convolution API and compare with an independent scalar reference. No graph runtime, generation or performance claim.
+This validates the full down-projection and weighted aggregation edge against the captured recurrent convolution input. P1.258 subsequently passes this composed tensor through the checked C convolution API and compares with an independent scalar reference. No graph runtime, generation or performance claim.

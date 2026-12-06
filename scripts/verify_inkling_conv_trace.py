@@ -109,14 +109,16 @@ def f32(value: float) -> float:
     return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
-def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
+def verify(trace_path: Path, model: Path, library_path: Path,
+           current_override: list[float] | None = None,
+           comparison_tolerance: float = 1e-5) -> dict:
     record = parse_trace(trace_path)
     catalog, view, visit, layout, state_slice = validate_binding(record)
     channels = int(record["channels"])
     history_len = int(record["history_len"])
     token_count = int(record["token_count"])
     history = values(record, "history_hex")
-    current = values(record, "current_hex")
+    current = values(record, "current_hex") if current_override is None else current_override
     kernel = values(record, "kernel_hex")
     upstream_conv = values(record, "convolution_hex")
     if (len(history) != channels * history_len or len(current) != token_count * channels or
@@ -198,10 +200,24 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
             raise ValueError(f"scalar convolution rejected captured tensors ({code})")
         actual = list(output_buf)
         scale = f32(1.0 / math.sqrt((history_len + 1) + 1))
-        expected = [f32(f32(cur + conv) * scale) for cur, conv in zip(current, upstream_conv)]
+        if current_override is None:
+            expected = [f32(f32(cur + conv) * scale) for cur, conv in zip(current, upstream_conv)]
+            comparison_reference = "pinned upstream convolution and residual"
+        else:
+            from inkling_conv_reference import causal_conv1d_trace
+            expected = [0.0] * len(current)
+            taps = history_len + 1
+            for channel in range(channels):
+                channel_history = history[channel * history_len:(channel + 1) * history_len]
+                channel_current = [current[token * channels + channel] for token in range(token_count)]
+                channel_kernel = kernel[channel * taps:(channel + 1) * taps]
+                reference = causal_conv1d_trace(channel_history, channel_current, channel_kernel)
+                for token, value in enumerate(reference["output"]):
+                    expected[token * channels + channel] = value
+            comparison_reference = "independent scalar causal-convolution reference"
         errors = [abs(a - e) for a, e in zip(actual, expected)]
         maximum_error = max(errors, default=0.0)
-        tolerance = 1e-5
+        tolerance = comparison_tolerance
         if maximum_error > tolerance:
             raise ValueError(f"model-backed convolution mismatch {maximum_error:.8g} > {tolerance}")
         expected_tail = []
@@ -275,7 +291,10 @@ def verify(trace_path: Path, model: Path, library_path: Path) -> dict:
             "prompt": record["prompt"], "prompt_token_count": int(record["prompt_token_count"]),
             "tokens_captured": token_count, "channels": channels, "history_len": history_len,
             "source_kernel_bytes_match": True,
-            "scalar_vs_upstream_convolution_residual_max_abs_error": maximum_error,
+            **({"scalar_vs_upstream_convolution_residual_max_abs_error": maximum_error}
+               if current_override is None else
+               {"scalar_vs_independent_reference_max_abs_error": maximum_error}),
+            "comparison_reference": comparison_reference,
             "tolerance": tolerance, "updated_history_matches_source_tail": True,
             "state_outside_selected_slice_unchanged": True,
             "bulk_and_two_chunk_outputs_exact": True,

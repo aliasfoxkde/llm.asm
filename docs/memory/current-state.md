@@ -1,3 +1,7 @@
+## 2026-12-06 P1.258 update
+
+- P1.258 feeds the actual C down/weighted aggregate into the role/visit-bound recurrent convolution at layer-11 slots 11/29/41. All 55,296 outputs match the independent scalar reference within `2.8404e-6` (`1e-4` tolerance); recurrent history, slice/slot isolation, chunk parity and reset replay pass. Next P1.259 audits remaining Stage D graph integration. See [report](../history/2026-12-06-p1-258-down-aggregate-convolution.md). Full inference/performance/GPU remain unvalidated; T5500 SSH to `192.168.0.203` is unavailable.
+
 ## 2026-12-06 P1.257 update
 
 - P1.257 composes actual layer-11 C IQ3_XXS→SITU→IQ4_NL down outputs through C weighted top-k aggregation across slots 11/29/41. 192 routes and 55,296 aggregate values match the upstream aggregate/recurrent input within `3.8267e-4` max (`0.005` tolerance). The recurrent C convolution has not yet consumed this composed tensor. Next: P1.258. See [report](../history/2026-12-06-p1-257-down-weighted-aggregate-composition.md).
