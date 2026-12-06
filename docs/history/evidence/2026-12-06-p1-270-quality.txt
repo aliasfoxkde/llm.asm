@@ -1,0 +1,9 @@
+P1.270 source and documentation audit
+
+PASS: reviewed InklingTensorCatalog descriptor validation and VerifiedTensorPayloads file hash/range/mutation checks.
+PASS: reviewed C operator raw-view ownership contracts and generic recurrent state allocation.
+PASS: cross-checked P1.198/P1.203 visit-slot and cross-pass state evidence.
+PASS: make docs-check.
+PASS: git diff --check.
+
+Correction: P1.266 had described the missing layer too broadly. A Python verified payload reader exists; the gap is C/runtime binding and graph scheduling. P1.266 history was corrected and this finding is documented here. No code/model/GPU workload was run for this audit.

@@ -1,3 +1,7 @@
+## 2026-12-06 P1.270 update
+
+- P1.270 clarifies that a validated Python catalog/raw payload reader exists for all 704 GGUF tensors, but no C/runtime binding connects these descriptors and buffer lifetimes to operator views; recurrent slot APIs have no full graph scheduler. P1.266 wording was corrected. Next P1.271 binds the actual layer-11 IQ3_XXS/IQ4_NL payload pair through the validated reader.
+
 ## 2026-12-06 P1.269 update
 
 - P1.269 computes later-pass controller/RMS/weight values in C and passes those arrays directly into the IQ3_XXS projection path after exact capture parity. All 192 routes and recurrent checks pass. Remaining model weights/routes/gates/state references are capture-driven. Next P1.270 audits ownership/offsets and visit scheduling for a minimal executable layer connector.

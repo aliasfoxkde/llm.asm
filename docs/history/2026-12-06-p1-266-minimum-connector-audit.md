@@ -6,7 +6,7 @@ P1.265 now validates the captured state-mix/control/RMS chain alongside the C ex
 
 The existing C APIs are operator-level boundaries. For example, the IQ3_XXS indexed projection and IQ4_NL row projection accept raw payload pointers and caller-provided dimensions; their headers explicitly require the caller to validate model identity and parent tensor offsets. Dispatch and aggregation accept arrays, and the recurrent convolution API accepts caller-owned state/role slices. These APIs do not open GGUF records, resolve names into payloads, allocate Inkling graph state, or schedule layer visits.
 
-The root runtime plan still marks the tensor catalog `runtime_executable=false`, with no GGUF/sidecar loader binding payloads to operators. The existing `.asmbin` path remains Qwen3-specific. The repository has Python reference/orchestration for loop control and RMS validation but no matching checked C control or RMS operator in `shared/`.
+Correction from P1.270: the repository does have a Python `InklingTensorCatalog` and `VerifiedTensorPayloads` reader. It validates the complete 704-record metadata chain, full-file SHA256, file identity/mutation, and bounded raw ranges. The accurate remaining gap is that this Python reader is deliberately non-executable and no C/runtime binder connects its descriptors and payload lifetimes to the operator APIs. The existing `.asmbin` path remains Qwen3-specific. At the time of this audit, the repository also had Python reference/orchestration for loop control and RMS but no matching checked C operators in `shared/`.
 
 ## Minimum next code slice
 
