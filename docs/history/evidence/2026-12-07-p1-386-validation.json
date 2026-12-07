@@ -1,0 +1,68 @@
+{
+  "task": "P1.386",
+  "result": "PASS layer-1 mixer and FFN normalization against source-ordered references",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "272ddc1641c229d3e2d7b02542bfa3496d6985cd82263e06c33109d820fadea9",
+  "capture_source_sha256": "9c7e56b080bb539d83ddc1d7f0c855c51b0bf79892fb575f8f239b466943e528",
+  "capture_binary_sha256": "6382297152cd092b90a28f8a0101f3399d1d845ed7f432fba614b16b6a02cb8a",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "callback_counts": {
+    "score": {
+      "requests": 1,
+      "observations": 1
+    },
+    "probability": {
+      "requests": 1,
+      "observations": 1
+    },
+    "mix": {
+      "requests": 1,
+      "observations": 1
+    },
+    "reshape": {
+      "requests": 1,
+      "observations": 1
+    },
+    "norm": {
+      "requests": 1,
+      "observations": 1
+    },
+    "norm_scaled": {
+      "requests": 1,
+      "observations": 1
+    },
+    "state_norm": {
+      "requests": 2,
+      "observations": 2
+    }
+  },
+  "max_absolute_errors": {
+    "state_rms": 1.8162694246370847e-06,
+    "raw_scores": 4.689377973932096e-06,
+    "softmax": 2.249671571252776e-08,
+    "weighted_mix": 1.2451968984805717e-06,
+    "ffn_norm_and_weight": 3.0894427949235137e-07
+  },
+  "tolerances": {
+    "state_rms": 3e-05,
+    "raw_scores": 2e-05,
+    "softmax": 2e-06,
+    "weighted_mix": 3e-05,
+    "ffn_norm_and_weight": 3e-05
+  },
+  "reshape_and_norm_input_bitwise_equal": true,
+  "full_generation_claim": false,
+  "gpu_claim": false,
+  "performance_claim": false
+}
