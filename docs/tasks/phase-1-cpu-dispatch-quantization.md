@@ -1124,7 +1124,8 @@
   **Boundary:** pinned CPU capture only; no Q5_K operator parity, graph runtime, GPU or performance claim. P1.339 subsequently validates the projection operator.
 - [x] **P1.339 — Validate the raw layer-0 V projection through baseline-safe CPU kernels.** The assembly Q8_K packer and Q5_K row-range matvec compose across all eight pinned inputs and 1,024 rows each. All 8,192 outputs match upstream within `8.106231689453125e-6`; assembly and independent C outputs match exactly. Q8_K packing matches the independent Python packer byte-for-byte; final-token activation, Q8 hash and upstream projection are cross-checked against P1.174. **Met.** Evidence: [validation JSON](../history/evidence/2026-12-07-p1-339-validation.json), [capture verifier](../../scripts/verify_inkling_layer0_v_projection_capture.py), [projection verifier](../../scripts/verify_inkling_layer0_v_projection_runtime.py), and [Make target](../../Makefile).
   **Boundary:** bounded V projection CPU parity only; no graph scheduler, full runtime, GPU or performance claim. **Next atomic work:** P1.340 — audit the layer-0 relative-position projection source and callback contract.
-- [ ] **P1.340 — Audit the layer-0 relative-position projection contract.** Pin `attn_rel` input ancestry, BF16 tensor dimensions, projection output dimensions, reshape/clip/tau order and the `Rcur-0` callback. Verify the exact first-pass SWA branch and catalog tensor metadata before capturing or running another kernel.
+- [x] **P1.340 — Audit the layer-0 relative-position projection contract.** Pinned source and model inventory establish the shared normalized F32 `[2304,8]` input, BF16 `blk.0.attn_rel.weight` `[2304,384]`, F32 `[384,8]` projection, `[16,24,8]` reshape, clip threshold 8, `Rcur-0` callback, and SWA branch that skips tau. **Met.** Evidence: [audit report](../history/2026-12-07-p1-340-layer0-relative-projection-audit.md), [audit JSON](../history/evidence/2026-12-07-p1-340-audit.json), [audit script](../../scripts/audit_inkling_layer0_relative_projection.py), and [Make target](../../Makefile).
+  **Boundary:** source and inventory audit only; no captured values or arithmetic parity. **Next atomic work:** P1.341 — capture the exact input, raw BF16 projection and `Rcur-0` callback from the pinned one-thread CPU reference.
 
 
 ## References
@@ -1133,3 +1134,5 @@
 - [Hardware architecture](../research/2026-12-03-heterogeneous-memory-residency.md)
 - [Benchmark protocol](../benchmarks/README.md)
 - [Feature matrix](../FEATURES.md)
+
+- [ ] **P1.341 — Capture layer-0 relative-position projection operands.** Extend the pinned upstream CPU callback capture to emit the normalized F32 `[2304,8]` input, raw BF16 `MUL_MAT` output `[384,8]`, and post-clip `Rcur-0` `[16,24,8]`. Pin model/source/program/capture hashes and validate the trace against the P1.340 tensor and ancestry contract. No arithmetic parity or performance claim.

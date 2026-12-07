@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.340 layer-0 relative projection audit, 2026-12-07](2026-12-07-p1-340-layer0-relative-projection-audit.md)
+- [AI-assisted P1.340 work record, 2026-12-07](2026-12-07-ai-work-p1-340.md)
+
 - [AI-assisted P0.19f work record, 2026-12-07](2026-12-07-ai-work-p0-19f.md)
 - [AI-assisted P0.19g tool-call validation, 2026-12-07](2026-12-07-ai-work-p0-19g.md)
 - [P0.19g raw Qwen4 Pi-Agent tool-call smoke evidence](evidence/2026-12-07-qwen4-ista-pi-tool-smoke.txt)
