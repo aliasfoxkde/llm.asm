@@ -790,6 +790,36 @@ test-inkling-layer1-relative-logits: capture-inkling-layer1-relative-logits
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_REL_LOGITS_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER1_REL_LOGITS_OUT)"
 
+.PHONY: build-inkling-layer1-flash-attn capture-inkling-layer1-flash-attn test-inkling-layer1-flash-attn
+INKLING_LAYER1_FLASH_SRC ?= scripts/reference/inkling_layer1_flash_attn_capture.cpp
+INKLING_LAYER1_FLASH_REMOTE_BIN ?= /tmp/p1-381-flash-attn
+INKLING_LAYER1_FLASH_TRACE ?= $(BUILD)/p1-381-flash-attn.tsv
+INKLING_LAYER1_FLASH_OUT ?= build/p1-381-validation.json
+
+build-inkling-layer1-flash-attn: $(INKLING_LAYER1_FLASH_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-381-flash-attn.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-381-flash-attn.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER1_FLASH_REMOTE_BIN)'
+
+capture-inkling-layer1-flash-attn: build-inkling-layer1-flash-attn
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER1_FLASH_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-381-flash-attn.tsv >/tmp/p1-381-run.log 2>&1; tail -n 3 /tmp/p1-381-run.log'
+	mkdir -p $(dir $(INKLING_LAYER1_FLASH_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-381-flash-attn.tsv $(INKLING_LAYER1_FLASH_TRACE)
+
+test-inkling-layer1-flash-attn: capture-inkling-layer1-flash-attn
+	python3 scripts/verify_inkling_layer1_flash_attn.py \
+		--capture "$(INKLING_LAYER1_FLASH_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER1_FLASH_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_FLASH_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER1_FLASH_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 
