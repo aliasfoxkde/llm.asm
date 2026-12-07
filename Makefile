@@ -920,6 +920,38 @@ test-inkling-layer1-post-conv: capture-inkling-layer1-post-conv
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_POST_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER1_POST_CONV_OUT)"
 
+.PHONY: build-inkling-layer1-ffn-input-join capture-inkling-layer1-ffn-input-join test-inkling-layer1-ffn-input-join
+INKLING_LAYER1_FFN_JOIN_SRC ?= scripts/reference/inkling_layer1_ffn_input_join_capture.cpp
+INKLING_LAYER1_FFN_JOIN_REMOTE_BIN ?= /tmp/p1-385-ffn-input-join
+INKLING_LAYER1_FFN_JOIN_TRACE ?= $(BUILD)/p1-385-ffn-input-join.tsv
+INKLING_LAYER1_FFN_JOIN_OUT ?= build/p1-385-validation.json
+INKLING_LAYER1_FFN_JOIN_POST_CONV ?= docs/history/evidence/2026-12-07-p1-384-layer1-post-conv.tsv.gz
+
+build-inkling-layer1-ffn-input-join: $(INKLING_LAYER1_FFN_JOIN_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-385-ffn-input-join.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-385-ffn-input-join.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER1_FFN_JOIN_REMOTE_BIN)'
+
+capture-inkling-layer1-ffn-input-join: build-inkling-layer1-ffn-input-join
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER1_FFN_JOIN_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-385-ffn-input-join.tsv >/tmp/p1-385-run.log 2>&1; tail -n 3 /tmp/p1-385-run.log'
+	mkdir -p $(dir $(INKLING_LAYER1_FFN_JOIN_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-385-ffn-input-join.tsv $(INKLING_LAYER1_FFN_JOIN_TRACE)
+
+test-inkling-layer1-ffn-input-join: capture-inkling-layer1-ffn-input-join
+	python3 scripts/verify_inkling_layer1_ffn_input_join.py \
+		--capture "$(INKLING_LAYER1_FFN_JOIN_TRACE)" \
+		--post-conv-capture "$(INKLING_LAYER1_FFN_JOIN_POST_CONV)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER1_FFN_JOIN_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_FFN_JOIN_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER1_FFN_JOIN_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 

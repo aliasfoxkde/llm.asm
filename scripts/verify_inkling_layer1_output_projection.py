@@ -88,6 +88,13 @@ def parse_capture_stages(
                 "residual_node",
                 "attn_out_node",
                 "attn_out_scale_hex",
+                "residual_add_node",
+                "block_input_node",
+                "ffn_inp_node",
+                "attn_out_callback_requests",
+                "attn_out_callback_observations",
+                "ffn_inp_callback_requests",
+                "ffn_inp_callback_observations",
             }:
                 if key in metadata:
                     raise ValueError(f"duplicate projection metadata {key}")

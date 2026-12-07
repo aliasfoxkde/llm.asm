@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.385 layer-1 FFN input residual join, 2026-12-07](2026-12-07-p1-385-layer1-ffn-input-join.md)
+- [AI-assisted P1.385 work record, 2026-12-07](2026-12-07-ai-work-p1-385.md)
 - [P1.384 layer-1 attention post-convolution, 2026-12-07](2026-12-07-p1-384-layer1-post-conv.md)
 - [AI-assisted P1.384 work record, 2026-12-07](2026-12-07-ai-work-p1-384.md)
 - [P1.383 layer-1 attention output projection, 2026-12-07](2026-12-07-p1-383-layer1-output-projection.md)
