@@ -748,6 +748,40 @@ test-inkling-layer0-ffn-post-conv: capture-inkling-layer0-ffn-post-conv
 		--capture-binary-sha256 "$$(sha256sum $(INKLING_FFN_POST_CONV_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_FFN_POST_CONV_OUT)"
 
+.PHONY: build-inkling-layer1-ffn-post-conv capture-inkling-layer1-ffn-post-conv test-inkling-layer1-ffn-post-conv
+INKLING_LAYER1_FFN_POST_CONV_SRC ?= scripts/reference/inkling_layer1_ffn_post_conv_capture.cpp
+INKLING_LAYER1_FFN_POST_CONV_REMOTE_BIN ?= /tmp/p1-389-ffn-post-conv
+INKLING_LAYER1_FFN_POST_CONV_TRACE ?= $(BUILD)/p1-389-ffn-post-conv.tsv
+INKLING_LAYER1_FFN_POST_CONV_OUT ?= build/p1-389-validation.json
+INKLING_LAYER1_MOE_FFN_CAPTURE ?= docs/history/evidence/2026-12-07-p1-388-layer1-moe-ffn.tsv.gz
+INKLING_LAYER1_FFN_INPUT_JOIN_CAPTURE ?= docs/history/evidence/2026-12-07-p1-385-layer1-ffn-input-join.tsv.gz
+
+build-inkling-layer1-ffn-post-conv: $(INKLING_LAYER1_FFN_POST_CONV_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-389-ffn-post-conv.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-389-ffn-post-conv.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER1_FFN_POST_CONV_REMOTE_BIN)'
+
+capture-inkling-layer1-ffn-post-conv: build-inkling-layer1-ffn-post-conv
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER1_FFN_POST_CONV_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-389-ffn-post-conv.tsv >/tmp/p1-389-run.log 2>&1; tail -n 3 /tmp/p1-389-run.log'
+	mkdir -p $(dir $(INKLING_LAYER1_FFN_POST_CONV_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-389-ffn-post-conv.tsv $(INKLING_LAYER1_FFN_POST_CONV_TRACE)
+
+test-inkling-layer1-ffn-post-conv: capture-inkling-layer1-ffn-post-conv
+	python3 scripts/verify_inkling_layer1_ffn_post_conv.py \
+		--capture "$(INKLING_LAYER1_FFN_POST_CONV_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--moe-ffn-capture "$(INKLING_LAYER1_MOE_FFN_CAPTURE)" \
+		--ffn-input-join-capture "$(INKLING_LAYER1_FFN_INPUT_JOIN_CAPTURE)" \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER1_FFN_POST_CONV_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_FFN_POST_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER1_FFN_POST_CONV_OUT)"
+
 .PHONY: build-inkling-layer1-attention-bridge capture-inkling-layer1-attention-bridge test-inkling-layer1-attention-bridge
 INKLING_LAYER1_BRIDGE_SRC ?= scripts/reference/inkling_layer1_attention_bridge_capture.cpp
 INKLING_LAYER1_BRIDGE_HOST ?= mkinney@192.168.0.203
