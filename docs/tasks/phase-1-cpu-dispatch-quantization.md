@@ -1133,6 +1133,12 @@
   **Boundary:** independent CPU reference parity only; no assembly kernel or attention graph integration. Python is harness-only. **Next atomic work:** P1.343 — implement baseline-safe assembly BF16×F32 projection arithmetic and prove parity against an independent C oracle and this fixture.
 
 
+- [x] **P1.343 — Implement baseline-safe BF16 relative projection assembly.** Added a checked BF16 tensor-range API, baseline x86-64 NASM matvec and independent ordered C oracle. Across eight model-backed layer-0 inputs, all 3,072 assembly outputs match C exactly and upstream within `1.239776611328125e-5`; clipped output max error is `4.76837158203125e-6`. Invalid views, bounded row selection/guards and no-AVX audits pass. Same binary passed on the Ryzen 7 5700U and T5500 Xeon X5675. **Met.** Evidence: [report](../history/2026-12-07-p1-343-bf16-assembly-projection.md), [validation](../history/evidence/2026-12-07-p1-343-validation.json), [T5500 state](../history/evidence/2026-12-07-p1-343-t5500-state.json), [API](../../shared/inkling_bf16_runtime.h), [NASM operator](../../shared/inkling_bf16_matmul.asm), and [Make target](../../Makefile).
+  **Boundary:** isolated scalar CPU operator only; no graph integration, GPU execution or performance claim. Python remains test/extraction tooling. **Next atomic work:** P1.344 — establish repeated fixed-fixture latency and throughput for this operator and its independent C oracle on both CPUs, recording compiler, affinity, warmup, median and spread.
+- [ ] **P1.344 — Benchmark the BF16 projection scalar baseline.** Use the fixed 384×2304 matrix and eight captured activations, one thread, warm the exact runtime, then run repeated interleaved assembly/C measurements on Ryzen 7 5700U and T5500 X5675. Record median, spread, cycles or elapsed time, host/compiler/binary hashes and validate output parity during timing. This is an isolated operator microbenchmark, not end-to-end model throughput.
+- [ ] **P1.345 — Add a baseline-safe SSE2 BF16 projection candidate.** Vectorize BF16 activation rounding, widening and FP32 accumulation with SSE2 only; retain scalar tails and a callable scalar baseline. Compare against P1.344 with repeated interleaved measurements on both CPUs and require exact C-oracle parity plus the existing upstream tolerance before accepting a performance claim.
+
+
 ## References
 
 - [CPU quantization research](../research/2026-12-03-cpu-quant-hybrid.md)

@@ -1,0 +1,31 @@
+{
+  "observed_utc": "2026-12-07T11:34:32Z",
+  "host_address": "192.168.0.203",
+  "cpu": "Intel Xeon X5675",
+  "runtime_binary_sha256": "03470c229c41641f4455e528cbcb74dbb35a9f2eb8c97ca5bef4c6fb410cc007",
+  "runtime_binary_isa": "x86-64 baseline; no AVX/VEX found",
+  "test_execution": {
+    "cpu_threads": 1,
+    "cuda_visible_devices": "",
+    "gpu_compute_used": false
+  },
+  "gpus": [
+    {
+      "index": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "memory_used_mib": 14855,
+      "utilization_percent": 0,
+      "power_watts": 44.46,
+      "status": "pre-existing user workload; untouched"
+    },
+    {
+      "index": 1,
+      "name": "Tesla V100-SXM2-16GB",
+      "memory_used_mib": 0,
+      "utilization_percent": 0,
+      "power_watts": 25.46,
+      "status": "idle"
+    }
+  ],
+  "claim_boundary": "hardware inventory after CPU parity test; not a performance measurement"
+}

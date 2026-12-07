@@ -151,6 +151,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: audit-inkling-layer0-v-projection
 .PHONY: audit-inkling-layer0-relative-projection test-inkling-layer0-relative-projection-capture
 .PHONY: extract-inkling-layer0-relative-payloads test-inkling-layer0-relative-projection
+.PHONY: test-inkling-layer0-relative-projection-assembly
 .PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
 .PHONY: capture-inkling-layer0-v-projection test-inkling-layer0-v-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
@@ -423,6 +424,21 @@ extract-inkling-layer0-relative-payloads:
 test-inkling-layer0-relative-projection:
 	@test -f "$(INKLING_R_WEIGHT_PAYLOAD)" -a -f "$(INKLING_R_CLIP_PAYLOAD)" || { echo 'run extract-inkling-layer0-relative-payloads first' >&2; exit 2; }
 	python3 scripts/verify_inkling_layer0_relative_projection.py --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --clip-payload "$(INKLING_R_CLIP_PAYLOAD)" --payload-manifest "$(INKLING_R_PAYLOAD_MANIFEST)" --out "$(INKLING_R_PROJECTION_OUT)"
+
+INKLING_BF16_ASM_TEST := $(BUILD)/libinkling_bf16_matvec_test.so
+INKLING_BF16_ASM_OBJECT := $(BUILD)/inkling_bf16_matmul.o
+INKLING_BF16_ASM_OUT ?= docs/history/evidence/2026-12-07-p1-343-validation.json
+
+$(INKLING_BF16_ASM_OBJECT): shared/inkling_bf16_matmul.asm | $(BUILD)
+	$(NASM) -f elf64 -Ishared/ $< -o $@
+
+$(INKLING_BF16_ASM_TEST): shared/inkling_bf16_runtime.c shared/inkling_bf16_runtime.h scripts/reference/bf16_matvec_oracle.c $(INKLING_BF16_ASM_OBJECT) | $(BUILD)
+	$(CC) -shared -fPIC -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared shared/inkling_bf16_runtime.c scripts/reference/bf16_matvec_oracle.c $(INKLING_BF16_ASM_OBJECT) -o $@
+
+test-inkling-layer0-relative-projection-assembly: $(INKLING_BF16_ASM_TEST)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_ASM_OBJECT)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_ASM_TEST)
+	python3 scripts/verify_inkling_layer0_relative_projection_runtime.py --runtime $(INKLING_BF16_ASM_TEST) --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --clip-payload "$(INKLING_R_CLIP_PAYLOAD)" --payload-manifest "$(INKLING_R_PAYLOAD_MANIFEST)" --out "$(INKLING_BF16_ASM_OUT)"
 
 INKLING_UPSTREAM_SOURCE ?= build/p1-165-upstream
 INKLING_UPSTREAM_BUILD ?= build/p1-165-upstream-build

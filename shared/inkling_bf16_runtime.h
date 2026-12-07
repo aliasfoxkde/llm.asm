@@ -1,0 +1,32 @@
+#ifndef LLMA_INKLLING_BF16_RUNTIME_H
+#define LLMA_INKLLING_BF16_RUNTIME_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+enum { INKLING_GGML_TYPE_BF16 = 30 };
+
+typedef struct {
+    uint32_t ggml_type_id;
+    uint32_t rank;
+    uint64_t dimensions[2]; /* GGUF order: input width, output rows */
+    uint64_t tensor_byte_size;
+    uint64_t first_row;
+    uint64_t row_count;
+    uint64_t payload_byte_size;
+    const uint16_t *row_payload;
+} inkling_bf16_tensor_range;
+
+/* Apply baseline-safe BF16 x BF16 dot products to bounded matrix rows. */
+int inkling_bf16_project_range(const inkling_bf16_tensor_range *view,
+                               const float *activation, uint64_t activation_count,
+                               float *output);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
