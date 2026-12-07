@@ -31,6 +31,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--warmups", type=int, default=5)
     parser.add_argument("--samples", type=int, default=31)
+    parser.add_argument("--task", default="P1.349")
     parser.add_argument("--build-flags", default="unknown")
     parser.add_argument("--source-commit")
     parser.add_argument("--dirty-tree", choices=("true", "false"))
@@ -53,8 +54,8 @@ def main() -> int:
         (float.fromhex(value) for value in records["relative_projection_output"]["values_hex"].split(",")),
         dtype=np.float32,
     ).reshape(8, 384)
-    activations = np.concatenate((activations, activations[:1]), axis=0)
-    expected = np.concatenate((expected, expected[:1]), axis=0)
+    activations = np.tile(activations, (3, 1))[:17]
+    expected = np.tile(expected, (3, 1))[:17]
 
     args.work_dir.mkdir(parents=True, exist_ok=True)
     activation_path = args.work_dir / "activations-9.f32"
@@ -77,10 +78,10 @@ def main() -> int:
                 "repeated_single_ns": int(row[3]), "repeated_single_cpu_ns": int(row[4]),
                 "variable_batch_ns": int(row[5]), "variable_batch_cpu_ns": int(row[6])}
                for row in rows[1:]]
-    if len(samples) != 9 * args.samples:
+    if len(samples) != 17 * args.samples:
         raise ValueError("benchmark sample count differs")
     per_count = {}
-    for tokens in range(1, 10):
+    for tokens in range(1, 18):
         count_samples = [sample for sample in samples if sample["tokens"] == tokens]
         operations = 2 * 2304 * 384 * tokens
         repeated = summary(count_samples, "repeated_single_ns", operations)
@@ -111,8 +112,8 @@ def main() -> int:
         ROOT / "shared/inkling_bf16_runtime.h",
     )
     result = {
-        "task": "P1.349",
-        "run_id": f"p1-349-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+        "task": args.task,
+        "run_id": f"{args.task.lower()}-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "source_commit": commit, "dirty_tree": dirty,
         "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in source_paths},
@@ -123,7 +124,7 @@ def main() -> int:
         "fixture": {"model_sha256": MODEL_SHA256, "weight_payload_sha256": WEIGHT_SHA256,
                     "capture_sha256": CAPTURE_SHA256, "input_width": 2304,
                     "output_rows": 384, "matrix_bytes": len(weight),
-                    "tokens": "1 through 9; ninth repeats the first captured token",
+                    "tokens": "1 through 17; captured tokens repeated cyclically after token 8",
                     "matrix_residency_policy": "warm cache; no cache flush"},
         "execution": {"threads": 1, "gpu_compute_used": False,
                       "warmups_per_backend_per_count": args.warmups,
@@ -137,9 +138,9 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS P1.349 " + platform.node() + ": " + ", ".join(
+    print(f"PASS {args.task} {platform.node()}: " + ", ".join(
         f"{tokens}={per_count[str(tokens)]['speedup_over_repeated_single']:.3f}x"
-        for tokens in range(1, 10)
+        for tokens in range(1, 18)
     ))
     return 0
 

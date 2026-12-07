@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.351 variable-batch8 integration, 2026-12-07](2026-12-07-p1-351-variable-batch8-integration.md)
+- [AI-assisted P1.351 work record, 2026-12-07](2026-12-07-ai-work-p1-351.md)
+
 - [P1.350 BF16 batch8 weight reuse, 2026-12-07](2026-12-07-p1-350-batch8-weight-reuse.md)
 - [AI-assisted P1.350 work record, 2026-12-07](2026-12-07-ai-work-p1-350.md)
 

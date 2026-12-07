@@ -93,6 +93,15 @@ int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
         return 1;
 
     uint64_t token = 0;
+    for (; token_count - token >= 8; token += 8) {
+        const float *batch_input = (const float *)((const uint8_t *)activations +
+                                                    token * activation_stride);
+        float *batch_output = (float *)((uint8_t *)outputs + token * output_stride);
+        if (bf16_f32_matvec_batch8_sse2_safe(view->row_payload, batch_input,
+                                             view->dimensions[0], view->row_count,
+                                             batch_output) != 0)
+            return 1;
+    }
     for (; token_count - token >= 4; token += 4) {
         const float *batch_input = (const float *)((const uint8_t *)activations +
                                                     token * activation_stride);

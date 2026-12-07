@@ -316,19 +316,19 @@ def main() -> int:
                 not np.array_equal(batch8_matrix[token], reference):
             raise AssertionError(f"eight-token SSE2/grouped-C parity failed at token {token}")
 
-    nine_activations = np.concatenate((activations, activations[:1]), axis=0)
-    nine_expected = np.concatenate((np.stack(default_rows), np.stack(default_rows[:1])), axis=0)
-    variable_counts = list(range(1, 10))
+    variable_activations = np.tile(activations, (3, 1))[:17]
+    variable_expected = np.tile(np.stack(default_rows), (3, 1))[:17]
+    variable_counts = list(range(1, 18))
     for token_count in variable_counts:
         guarded = np.full(token_count * 384 + 2, np.float32(123.0), dtype=np.float32)
         if variable_api(ctypes.byref(descriptor),
-                        np.ascontiguousarray(nine_activations[:token_count]).ctypes.data_as(
+                        np.ascontiguousarray(variable_activations[:token_count]).ctypes.data_as(
                             ctypes.POINTER(ctypes.c_float)),
                         2304, token_count,
                         guarded.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
             raise AssertionError(f"variable-token projection rejected count {token_count}")
         if not np.array_equal(guarded[:token_count * 384],
-                              nine_expected[:token_count].reshape(-1)) or \
+                              variable_expected[:token_count].reshape(-1)) or \
                 not np.all(guarded[-2:] == np.float32(123.0)):
             raise AssertionError(f"variable-token projection mismatch or guard overwrite at {token_count}")
     valid_activation = np.ascontiguousarray(activations[0])

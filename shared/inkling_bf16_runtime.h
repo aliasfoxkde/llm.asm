@@ -44,7 +44,7 @@ int inkling_bf16_project_batch8_sse2(const inkling_bf16_tensor_range *view,
                                      const float *activations, uint64_t activation_count,
                                      float *outputs);
 
-/* Project any positive token count, using batch4 groups and SSE2 remainder rows. */
+/* Project any positive token count, using batch8, batch4, then SSE2 remainder groups. */
 int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
                                     const float *activations, uint64_t activation_count,
                                     uint64_t token_count, float *outputs);

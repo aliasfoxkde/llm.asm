@@ -233,3 +233,8 @@
 
 - An experimental eight-token SSE2 projection reuses each BF16 weight vector across eight activations and passes exact grouped-C parity, upstream tolerance, tail widths 1–9 and guard checks on both CPU hosts. P1.350 evidence is indexed at `docs/history/2026-12-07-p1-350-batch8-weight-reuse.md`.
 - In paired 31-sample warm-cache runs, batch8 was 1.096× faster than two batch4 calls on Ryzen and 1.108× faster on T5500. Keep it experimental until P1.351 routes it through the variable-token API and mixed batch sizes are revalidated. This remains operator-only, not model throughput.
+
+## 2026-12-07 P1.351 update
+
+- Variable-token projection now uses batch8 groups, then batch4 groups, then single-token SSE2 remainder. Exact model fixture parity and counts 1–17 pass on both CPU hosts. The integrated eight-token path measures 1.503× repeated-single speed on Ryzen and 1.388× on T5500. See `docs/history/2026-12-07-p1-351-variable-batch8-integration.md` for complete crossover results and evidence.
+- This remains an operator-only measurement. P1.352 will characterize cache state before additional tiling changes; complete model graph/runtime remains unsupported.

@@ -12,7 +12,7 @@ extern int bf16_f32_project_range_grouped_oracle(const uint16_t *matrix,
                                                   uint64_t input_width, uint64_t row_count,
                                                   float *output);
 
-enum { INPUT_WIDTH = 2304, ROWS = 384, MAX_TOKENS = 9 };
+enum { INPUT_WIDTH = 2304, ROWS = 384, MAX_TOKENS = 17 };
 
 static void fail(const char *message) {
     fprintf(stderr, "%s\n", message);
