@@ -150,6 +150,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: audit-inkling-layer0-k-projection
 .PHONY: audit-inkling-layer0-v-projection
 .PHONY: audit-inkling-layer0-relative-projection test-inkling-layer0-relative-projection-capture
+.PHONY: extract-inkling-layer0-relative-payloads test-inkling-layer0-relative-projection
 .PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
 .PHONY: capture-inkling-layer0-v-projection test-inkling-layer0-v-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
@@ -409,6 +410,19 @@ INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validati
 
 test-inkling-layer0-relative-projection-capture:
 	python3 scripts/verify_inkling_layer0_relative_projection_capture.py --capture "$(INKLING_R_CAPTURE)" --model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb --capture-source-sha256 a0b53622f8cf279aceabc91b5d16701cecc4503f87658a641dab745e41e2c33c --capture-binary-sha256 eddab5c6e34ec2cf6c4f0e23a85e773836688d463261137c20d9bc7dea1dd130 --out "$(INKLING_R_CAPTURE_VALIDATION)"
+
+INKLING_R_WEIGHT_PAYLOAD ?= build/p1-342-relative-weight.bin
+INKLING_R_CLIP_PAYLOAD ?= build/p1-342-relative-clip.bin
+INKLING_R_PAYLOAD_MANIFEST ?= docs/history/evidence/2026-12-07-p1-342-payload-manifest.json
+INKLING_R_PROJECTION_OUT ?= docs/history/evidence/2026-12-07-p1-342-validation.json
+
+extract-inkling-layer0-relative-payloads:
+	@test -n "$(INKLING_MODEL)" || { echo 'set INKLING_MODEL to the pinned IQ3_S GGUF path' >&2; exit 2; }
+	python3 scripts/extract_inkling_layer0_relative_payloads.py --model "$(INKLING_MODEL)" --out-dir build --evidence-dir docs/history/evidence --manifest "$(INKLING_R_PAYLOAD_MANIFEST)"
+
+test-inkling-layer0-relative-projection:
+	@test -f "$(INKLING_R_WEIGHT_PAYLOAD)" -a -f "$(INKLING_R_CLIP_PAYLOAD)" || { echo 'run extract-inkling-layer0-relative-payloads first' >&2; exit 2; }
+	python3 scripts/verify_inkling_layer0_relative_projection.py --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --clip-payload "$(INKLING_R_CLIP_PAYLOAD)" --payload-manifest "$(INKLING_R_PAYLOAD_MANIFEST)" --out "$(INKLING_R_PROJECTION_OUT)"
 
 INKLING_UPSTREAM_SOURCE ?= build/p1-165-upstream
 INKLING_UPSTREAM_BUILD ?= build/p1-165-upstream-build

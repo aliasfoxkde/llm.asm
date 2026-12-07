@@ -1,0 +1,17 @@
+{
+  "task": "P1.342",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+  "shared_input_matches_p1_332_bitwise": true,
+  "weight_payload_sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e",
+  "clip_payload_sha256": "cb6821d41d271b25d517209e12934c8291f1435555bc00c35681ecc231ab7ce9",
+  "projection_outputs": 3072,
+  "projection_max_absolute_error": 0.0,
+  "projection_tolerance": 0.0002,
+  "clipped_outputs": 3072,
+  "clip_max_absolute_error": 9.5367431640625e-07,
+  "clip_tolerance": 5e-05,
+  "all_eight_tokens_validated": true,
+  "assembly_parity_claim": false,
+  "full_attention_or_performance_claim": false
+}
