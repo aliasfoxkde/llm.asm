@@ -19,4 +19,4 @@ Embedding, layer-0 attention and FFN execution, full model inference, GPU execut
 
 ## Next task
 
-P1.331: audit layer-0 attention and FFN input/output ancestry to identify the next source-verified compute boundary.
+P1.331 completed the layer-0 attention/FFN source audit. P1.332 should reconnect the token embedding validation to layer-0 attention input and identify one source-pinned projection to compute independently.

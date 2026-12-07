@@ -189,3 +189,8 @@
 
 - Computed `l_out-0` now feeds the connected layers 1–5 CPU branch. All six layer outputs match captures bitwise at slots 29/41; downstream router, expert, aggregate, convolution and replay checks pass. See `docs/history/evidence/2026-12-06-p1-330-validation.json`.
 - Embedding and layer-0 attention/FFN compute, full inference, Qwen4, GPU execution and throughput remain unvalidated. P1.331 should audit layer-0 operator ancestry.
+
+## 2026-12-06 P1.331 update
+
+- Pinned source and inventory audit verifies layer-0 attention/FFN operator order and all 20 layer-0 tensor contracts. Attention and FFN outputs remain capture-backed. See `docs/history/evidence/2026-12-06-p1-331-audit.json`.
+- P1.332 should connect the existing token-embedding check to layer-0 attention input and identify a bounded projection to compute. Full runtime, GPU and performance remain unvalidated.
