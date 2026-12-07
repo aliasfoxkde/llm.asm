@@ -629,6 +629,39 @@ test-inkling-layer0-moe-router: capture-inkling-layer0-moe-router
 		--capture-binary-sha256 "$$(sha256sum $(INKLING_MOE_ROUTER_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_MOE_ROUTER_OUT)"
 
+.PHONY: build-inkling-layer1-moe-router capture-inkling-layer1-moe-router test-inkling-layer1-moe-router
+INKLING_LAYER1_MOE_ROUTER_SRC ?= scripts/reference/inkling_layer1_moe_router_capture.cpp
+INKLING_LAYER1_MOE_ROUTER_REMOTE_BIN ?= /tmp/p1-387-moe-router
+INKLING_LAYER1_MOE_ROUTER_TRACE ?= $(BUILD)/p1-387-moe-router.tsv
+INKLING_LAYER1_MOE_ROUTER_OUT ?= build/p1-387-validation.json
+INKLING_LAYER1_MOE_ROUTER_FFN_MIX_CAPTURE ?= docs/history/evidence/2026-12-07-p1-386-layer1-ffn-mix.tsv.gz
+
+build-inkling-layer1-moe-router: $(INKLING_LAYER1_MOE_ROUTER_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-387-moe-router.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-387-moe-router.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER1_MOE_ROUTER_REMOTE_BIN)'
+
+capture-inkling-layer1-moe-router: build-inkling-layer1-moe-router
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER1_MOE_ROUTER_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-387-moe-router.tsv >/tmp/p1-387-run.log 2>&1; tail -n 3 /tmp/p1-387-run.log'
+	mkdir -p $(dir $(INKLING_LAYER1_MOE_ROUTER_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-387-moe-router.tsv $(INKLING_LAYER1_MOE_ROUTER_TRACE)
+
+test-inkling-layer1-moe-router: capture-inkling-layer1-moe-router
+	python3 scripts/verify_inkling_layer1_moe_router.py \
+		--capture "$(INKLING_LAYER1_MOE_ROUTER_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--moe-source $(INKLING_UPSTREAM)/src/llama-graph.cpp \
+		--ffn-mix-capture "$(INKLING_LAYER1_MOE_ROUTER_FFN_MIX_CAPTURE)" \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER1_MOE_ROUTER_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_MOE_ROUTER_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER1_MOE_ROUTER_OUT)"
+
 .PHONY: build-inkling-layer0-moe-ffn capture-inkling-layer0-moe-ffn test-inkling-layer0-moe-ffn
 INKLING_MOE_FFN_BIN ?= $(BUILD)/inkling_layer0_moe_ffn_capture
 INKLING_MOE_FFN_TRACE ?= $(BUILD)/p1-375-moe-ffn.tsv
