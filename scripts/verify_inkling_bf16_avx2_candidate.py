@@ -78,6 +78,7 @@ def main() -> None:
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--weight-payload", type=Path, required=True)
     parser.add_argument("--runtime", type=Path)
+    parser.add_argument("--task", default="P1.354")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     from verify_inkling_layer0_relative_projection_capture import parse
@@ -109,6 +110,9 @@ def main() -> None:
         sse2 = library.inkling_bf16_project_batch8_sse2
         sse2.argtypes = candidate.argtypes
         sse2.restype = ctypes.c_int
+        staged = library.inkling_bf16_project_batch8_avx2_staged
+        staged.argtypes = candidate.argtypes
+        staged.restype = ctypes.c_int
         oracle = library.bf16_f32_project_range_grouped_oracle
         oracle.argtypes = [ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(ctypes.c_float),
                           ctypes.c_uint64, ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
@@ -120,9 +124,11 @@ def main() -> None:
         sse2_output = np.full((8, 384), np.nan, dtype=np.float32)
         result = candidate(ctypes.byref(descriptor), pointer(activations), 2304,
                            pointer(np.full(8 * 384 + 2, 91, dtype=np.float32)))
+        staged_result = staged(ctypes.byref(descriptor), pointer(activations), 2304,
+                               pointer(np.full(8 * 384 + 2, 91, dtype=np.float32)))
         if not can_run:
-            if result != 2:
-                raise AssertionError(f"unsupported AVX2 candidate returned {result}, expected 2")
+            if result != 2 or staged_result != 2:
+                raise AssertionError("unsupported AVX2 candidate did not return status 2")
             if sse2(ctypes.byref(descriptor), pointer(activations), 2304,
                     pointer(sse2_output)) != 0:
                 raise AssertionError("SSE2 fallback failed on an AVX2-unsupported host")
@@ -131,8 +137,9 @@ def main() -> None:
             fallback_error = float(np.max(np.abs(sse2_output - upstream)))
             if fallback_error > 2e-4:
                 raise AssertionError("SSE2 fallback exceeded upstream tolerance")
-            report = {"task": "P1.354", "avx2_available": False,
+            report = {"task": args.task, "avx2_available": False,
                       "unsupported_candidate_status": result,
+                      "unsupported_staged_candidate_status": staged_result,
                       "sse2_fallback_passed": True, "candidate_executed": False,
                       "outputs": int(sse2_output.size),
                       "max_abs_error_vs_upstream": fallback_error}
@@ -154,13 +161,29 @@ def main() -> None:
             if max_reference_error > 2e-4 or max_sse2_error > 2e-4:
                 raise AssertionError("AVX2 candidate exceeded the projection tolerance")
             tail_widths = validate_tail_widths(candidate, oracle)
-            report = {"task": "P1.354", "avx2_available": True,
+            staged_guarded = np.full(8 * 384 + 2, np.float32(91), dtype=np.float32)
+            if staged(ctypes.byref(descriptor), pointer(activations), 2304,
+                      pointer(staged_guarded)) != 0:
+                raise AssertionError("staged AVX2 candidate rejected pinned capture")
+            staged_actual = staged_guarded[:-2].reshape(8, 384)
+            staged_reference_error = float(np.max(np.abs(staged_actual - upstream)))
+            staged_sse2_error = float(np.max(np.abs(staged_actual - sse2_output)))
+            if staged_reference_error > 2e-4 or staged_sse2_error > 2e-4:
+                raise AssertionError("staged AVX2 candidate exceeded projection tolerance")
+            if not np.array_equal(staged_guarded[-2:], np.array([91, 91], dtype=np.float32)):
+                raise AssertionError("staged AVX2 candidate overwrote output guards")
+            staged_tail_widths = validate_tail_widths(staged, oracle)
+            report = {"task": args.task, "avx2_available": True,
                       "candidate_executed": True, "outputs": int(actual.size),
                       "max_abs_error_vs_upstream": max_reference_error,
                       "max_abs_error_vs_sse2": max_sse2_error,
                       "guard_values_preserved": True,
                       "synthetic_tail_widths": tail_widths,
-                      "synthetic_oracle_tolerance": 2e-5}
+                      "synthetic_oracle_tolerance": 2e-5,
+                      "staged_max_abs_error_vs_upstream": staged_reference_error,
+                      "staged_max_abs_error_vs_sse2": staged_sse2_error,
+                      "staged_guard_values_preserved": True,
+                      "staged_synthetic_tail_widths": staged_tail_widths}
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report, indent=2))

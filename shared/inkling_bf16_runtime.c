@@ -22,6 +22,10 @@ extern int bf16_f32_matvec_batch8_avx2_candidate(const uint16_t *matrix,
                                                   const float *activations,
                                                   uint64_t input_width, uint64_t row_count,
                                                   float *outputs) __attribute__((weak));
+extern int bf16_f32_matvec_batch8_avx2_staged_candidate(const uint16_t *matrix,
+                                                        const float *activations,
+                                                        uint64_t input_width, uint64_t row_count,
+                                                        float *outputs) __attribute__((weak));
 
 int inkling_bf16_project_batch8_avx2_available(void) {
 #if defined(__x86_64__) || defined(__i386__)
@@ -100,6 +104,17 @@ int inkling_bf16_project_batch8_avx2(const inkling_bf16_tensor_range *view,
     return bf16_f32_matvec_batch8_avx2_candidate(view->row_payload, activations,
                                                   view->dimensions[0], view->row_count,
                                                   outputs);
+}
+
+int inkling_bf16_project_batch8_avx2_staged(const inkling_bf16_tensor_range *view,
+                                            const float *activations,
+                                            uint64_t activation_count,
+                                            float *outputs) {
+    if (!valid_view(view, activations, activation_count, outputs)) return 1;
+    if (!bf16_f32_matvec_batch8_avx2_staged_candidate ||
+        !inkling_bf16_project_batch8_avx2_available()) return 2;
+    return bf16_f32_matvec_batch8_avx2_staged_candidate(
+        view->row_payload, activations, view->dimensions[0], view->row_count, outputs);
 }
 
 int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,

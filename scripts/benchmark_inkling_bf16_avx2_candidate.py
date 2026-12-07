@@ -24,6 +24,7 @@ def main() -> None:
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--weight-payload", type=Path, required=True)
     parser.add_argument("--runtime", type=Path, required=True)
+    parser.add_argument("--task", default="P1.354")
     parser.add_argument("--raw", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--warmups", type=int, default=5)
@@ -48,6 +49,8 @@ def main() -> None:
     candidate.argtypes, candidate.restype = signature, ctypes.c_int
     sse2 = library.inkling_bf16_project_batch8_sse2
     sse2.argtypes, sse2.restype = signature, ctypes.c_int
+    staged = library.inkling_bf16_project_batch8_avx2_staged
+    staged.argtypes, staged.restype = signature, ctypes.c_int
     if not library.inkling_bf16_project_batch8_avx2_available():
         raise RuntimeError("AVX2 benchmark requested on an unsupported host")
 
@@ -59,27 +62,37 @@ def main() -> None:
         elapsed = time.perf_counter_ns() - start
         return elapsed, time.process_time_ns() - cpu_start
 
+    backends = {"sse2": sse2, "avx2_gather": candidate, "avx2_staged": staged}
     for _ in range(args.warmups):
-        measure(sse2)
-        measure(candidate)
+        for api in backends.values():
+            measure(api)
     rows = []
     for sample in range(args.samples):
-        order = ("sse2", "avx2") if sample % 2 == 0 else ("avx2", "sse2")
+        orders = (
+            ("sse2", "avx2_gather", "avx2_staged"),
+            ("avx2_gather", "avx2_staged", "sse2"),
+            ("avx2_staged", "sse2", "avx2_gather"),
+        )
+        order = orders[sample % len(orders)]
         pair = {"sample": sample, "order": "-".join(order)}
         for name in order:
-            wall, cpu = measure(candidate if name == "avx2" else sse2)
+            wall, cpu = measure(backends[name])
             pair[f"{name}_ns"], pair[f"{name}_cpu_ns"] = wall, cpu
         rows.append(pair)
 
     args.raw.parent.mkdir(parents=True, exist_ok=True)
-    args.raw.write_text("sample\torder\tsse2_ns\tsse2_cpu_ns\tavx2_ns\tavx2_cpu_ns\n" +
-                        "".join(f"{r['sample']}\t{r['order']}\t{r['sse2_ns']}\t{r['sse2_cpu_ns']}\t{r['avx2_ns']}\t{r['avx2_cpu_ns']}\n" for r in rows))
+    args.raw.write_text(
+        "sample\torder\tsse2_ns\tsse2_cpu_ns\tavx2_gather_ns\tavx2_gather_cpu_ns\t"
+        "avx2_staged_ns\tavx2_staged_cpu_ns\n" + "".join(
+            f"{r['sample']}\t{r['order']}\t{r['sse2_ns']}\t{r['sse2_cpu_ns']}\t"
+            f"{r['avx2_gather_ns']}\t{r['avx2_gather_cpu_ns']}\t"
+            f"{r['avx2_staged_ns']}\t{r['avx2_staged_cpu_ns']}\n" for r in rows))
     sse2_median = statistics.median(r["sse2_ns"] for r in rows)
-    avx2_median = statistics.median(r["avx2_ns"] for r in rows)
+    avx2_median = statistics.median(r["avx2_gather_ns"] for r in rows)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], check=True,
                             capture_output=True, text=True).stdout.strip()
     report = {
-        "task": "P1.354", "run_id": f"p1-354-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+        "task": args.task, "run_id": f"{args.task.lower()}-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(), "source_commit": commit,
         "dirty_tree": bool(subprocess.run(["git", "status", "--porcelain"], check=True,
                                           capture_output=True, text=True).stdout.strip()),
@@ -101,16 +114,21 @@ def main() -> None:
                       "scope": "CPU operator only; warm resident matrix",
                       "cpu_affinity": sorted(os.sched_getaffinity(0))},
         "sse2": summary(rows, "sse2_ns", 2 * 2304 * 384 * 8),
-        "avx2_candidate": summary(rows, "avx2_ns", 2 * 2304 * 384 * 8),
-        "candidate_speedup_vs_sse2": sse2_median / avx2_median,
+        "avx2_gather_candidate": summary(rows, "avx2_gather_ns", 2 * 2304 * 384 * 8),
+        "avx2_staged_candidate": summary(rows, "avx2_staged_ns", 2 * 2304 * 384 * 8),
+        "gather_speedup_vs_sse2": sse2_median / avx2_median,
+        "staged_speedup_vs_sse2": sse2_median / statistics.median(
+            r["avx2_staged_ns"] for r in rows),
         "raw_log_sha256": sha256(args.raw), "samples": rows,
         "end_to_end_model_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({"task": "P1.354", "sse2_median_ns": sse2_median,
-                      "avx2_median_ns": avx2_median,
-                      "candidate_speedup_vs_sse2": report["candidate_speedup_vs_sse2"]}, indent=2))
+    print(json.dumps({"task": args.task, "sse2_median_ns": sse2_median,
+                      "avx2_gather_median_ns": avx2_median,
+                      "avx2_staged_median_ns": statistics.median(
+                          r["avx2_staged_ns"] for r in rows),
+                      "staged_speedup_vs_sse2": report["staged_speedup_vs_sse2"]}, indent=2))
 
 
 if __name__ == "__main__":

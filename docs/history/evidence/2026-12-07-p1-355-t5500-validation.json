@@ -1,0 +1,10 @@
+{
+  "task": "P1.355",
+  "avx2_available": false,
+  "unsupported_candidate_status": 2,
+  "unsupported_staged_candidate_status": 2,
+  "sse2_fallback_passed": true,
+  "candidate_executed": false,
+  "outputs": 3072,
+  "max_abs_error_vs_upstream": 1.9073486328125e-06
+}

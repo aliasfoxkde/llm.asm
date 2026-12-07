@@ -49,6 +49,10 @@ int inkling_bf16_project_batch8_avx2(const inkling_bf16_tensor_range *view,
                                      const float *activations, uint64_t activation_count,
                                      float *outputs);
 int inkling_bf16_project_batch8_avx2_available(void);
+int inkling_bf16_project_batch8_avx2_staged(const inkling_bf16_tensor_range *view,
+                                            const float *activations,
+                                            uint64_t activation_count,
+                                            float *outputs);
 
 /* Project any positive token count, using batch8, batch4, then SSE2 remainder groups. */
 int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
