@@ -148,6 +148,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: capture-inkling-layer0-q-projection
 .PHONY: test-inkling-layer0-q-projection
 .PHONY: audit-inkling-layer0-k-projection
+.PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
 .PHONY: capture-inkling-ffn-layer2-operands test-inkling-ffn-layer2-operands
 .PHONY: capture-inkling-ffn-layer1-operands test-inkling-ffn-layer1-operands
@@ -393,6 +394,23 @@ test-inkling-layer0-q-projection: $(Q4K_RUNTIME_TEST) $(Q5K_KERNEL_TEST)
 
 audit-inkling-layer0-k-projection:
 	python3 scripts/audit_inkling_layer0_k_projection.py --out docs/history/evidence/2026-12-07-p1-334-audit.json
+
+INKLING_UPSTREAM_SOURCE ?= build/p1-165-upstream
+INKLING_UPSTREAM_BUILD ?= build/p1-165-upstream-build
+INKLING_K_CAPTURE ?= docs/history/evidence/2026-12-07-p1-335-layer0-k-projection.tsv.gz
+INKLING_K_WEIGHT_PAYLOAD ?= build/p1-336-attn-k-weight.bin
+INKLING_K_PROJECTION_OUT ?= docs/history/evidence/2026-12-07-p1-336-validation.json
+
+capture-inkling-layer0-k-projection:
+	@test -n "$(INKLING_MODEL)" || { echo 'set INKLING_MODEL to the pinned IQ3_S GGUF path' >&2; exit 2; }
+	g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations -I$(INKLING_UPSTREAM_SOURCE)/include -I$(INKLING_UPSTREAM_SOURCE)/ggml/include scripts/reference/inkling_layer0_k_projection_capture.cpp -L$(INKLING_UPSTREAM_BUILD)/bin -Wl,-rpath,$(CURDIR)/$(INKLING_UPSTREAM_BUILD)/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_layer0_k_projection_capture_p1_335
+	CUDA_VISIBLE_DEVICES= build/inkling_layer0_k_projection_capture_p1_335 "$(INKLING_MODEL)" build/p1-335-layer0-k-projection.tsv
+	gzip -n -c build/p1-335-layer0-k-projection.tsv > "$(INKLING_K_CAPTURE)"
+	python3 scripts/verify_inkling_layer0_k_projection_capture.py --capture "$(INKLING_K_CAPTURE)" --out docs/history/evidence/2026-12-07-p1-335-validation.json
+
+test-inkling-layer0-k-projection: $(Q5K_KERNEL_TEST)
+	@test -f "$(INKLING_K_WEIGHT_PAYLOAD)" || { echo 'set INKLING_K_WEIGHT_PAYLOAD to exact blk.0.attn_k.weight payload bytes' >&2; exit 2; }
+	python3 scripts/verify_inkling_layer0_k_projection_runtime.py --weight-payload "$(INKLING_K_WEIGHT_PAYLOAD)" --capture "$(INKLING_K_CAPTURE)" --runtime $(Q5K_KERNEL_TEST) --quantizer $(Q5K_KERNEL_TEST) --out "$(INKLING_K_PROJECTION_OUT)"
 
 capture-inkling-ffn-layer5-operands:
 	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)

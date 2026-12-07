@@ -22,7 +22,9 @@
       2304,
       8
     ],
-    "producer": "RMSNorm(layer.attn_k_inp_norm)"
+    "producer_for_layer0_swa_without_messages": "RMSNorm(layer.attn_norm); K input aliases Q input",
+    "producer_for_layer0_swa_with_messages": "RMSNorm(layer.attn_norm) applied to the distinct K control input",
+    "producer_for_non_swa_layers": "RMSNorm(layer.attn_k_inp_norm)"
   },
   "projection_output_before_convolution": {
     "type": "F32",
@@ -50,7 +52,8 @@
   "q5_k_block_bytes": 176,
   "derived_tensor_bytes": 1622016,
   "projection_precedes_convolution_and_kcur_callback": true,
-  "next_capture_contract": "capture RMS-normalized K input and raw blk.0.attn_k.weight MUL_MAT output before K convolution",
+  "layer0_is_sliding_window": true,
+  "next_capture_contract": "capture actual K matrix input and raw blk.0.attn_k.weight MUL_MAT output before K convolution; verify which SWA normalization branch produced input",
   "full_runtime_claim": false,
   "gpu_or_performance_claim": false
 }

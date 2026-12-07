@@ -47,6 +47,10 @@ def audit(upstream: Path, evidence: Path) -> dict:
     end = source.index("void llama_model_inkling2::graph::build_output", start)
     layer = source[start:end]
     required = (
+        "if (is_swa && messages) {",
+        "inputs[j] = build_norm(inputs[j], layer.attn_norm, nullptr, LLM_NORM_RMS, il);",
+        "} else if (is_swa) {",
+        "inputs[1] = inputs[2] = inputs[0];",
         "inputs[1] = build_norm(inputs[1], layer.attn_k_inp_norm, nullptr, LLM_NORM_RMS, il);",
         "ggml_tensor * Kcur = convolve(build_lora_mm(layer.wk, inputs[1]), layer.attn_k_conv,",
         "is_swa ? nullptr : build_lora_mm(layer.attn_k_conv_proj, inputs[1]), state, history, recr, 0);",
@@ -58,7 +62,7 @@ def audit(upstream: Path, evidence: Path) -> dict:
         raise AssertionError("layer-0 K projection/convolution/clip/callback source order differs")
     # The Q projection callback is before the standalone K matmul in the graph.
     q_position = layer.index("ggml_tensor * Qcur = build_lora_mm(layer.wq, inputs[0]);")
-    k_position = layer.index(required[1])
+    k_position = layer.index("ggml_tensor * Kcur = convolve(build_lora_mm(layer.wk, inputs[1]), layer.attn_k_conv,")
     if q_position >= k_position:
         raise AssertionError("layer-0 Q/K projection ordering differs")
 
@@ -74,6 +78,9 @@ def audit(upstream: Path, evidence: Path) -> dict:
             or set(metadata.get("inkling2_loop.attention.head_count_kv", [])) != {8}
             or metadata.get("inkling2_loop.attention.key_length") != 128):
         raise ValueError("model dimensions do not support the expected K reshape contract")
+    swa_pattern = metadata.get("inkling2_loop.attention.sliding_window_pattern", [])
+    if not swa_pattern or swa_pattern[0] is not True:
+        raise ValueError("the pinned model no longer identifies layer 0 as sliding-window attention")
 
     blocks_per_row = 2304 // 256
     q5_k_block_bytes = 176
@@ -88,7 +95,13 @@ def audit(upstream: Path, evidence: Path) -> dict:
         "inventory_sha256": INVENTORY_SHA256,
         "source_expression": "convolve(build_lora_mm(layer.wk, inputs[1]), layer.attn_k_conv, ...)",
         "projection_tensor": TENSOR,
-        "projection_input": {"type": "F32", "shape": [2304, 8], "producer": "RMSNorm(layer.attn_k_inp_norm)"},
+        "projection_input": {
+            "type": "F32",
+            "shape": [2304, 8],
+            "producer_for_layer0_swa_without_messages": "RMSNorm(layer.attn_norm); K input aliases Q input",
+            "producer_for_layer0_swa_with_messages": "RMSNorm(layer.attn_norm) applied to the distinct K control input",
+            "producer_for_non_swa_layers": "RMSNorm(layer.attn_k_inp_norm)",
+        },
         "projection_output_before_convolution": {"type": "F32", "shape": [1024, 8]},
         "kcur_after_convolution_before_reshape": {"type": "F32", "shape": [1024, 8]},
         "kcur_callback_after_reshape": {"type": "F32", "shape": [128, 8, 8]},
@@ -96,7 +109,8 @@ def audit(upstream: Path, evidence: Path) -> dict:
         "q5_k_block_bytes": q5_k_block_bytes,
         "derived_tensor_bytes": derived_bytes,
         "projection_precedes_convolution_and_kcur_callback": True,
-        "next_capture_contract": "capture RMS-normalized K input and raw blk.0.attn_k.weight MUL_MAT output before K convolution",
+        "layer0_is_sliding_window": True,
+        "next_capture_contract": "capture actual K matrix input and raw blk.0.attn_k.weight MUL_MAT output before K convolution; verify which SWA normalization branch produced input",
         "full_runtime_claim": False,
         "gpu_or_performance_claim": False,
     }

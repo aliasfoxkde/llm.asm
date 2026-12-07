@@ -193,7 +193,7 @@
 ## 2026-12-06 P1.331 update
 
 - Pinned source and inventory audit verifies layer-0 attention/FFN operator order and all 20 layer-0 tensor contracts. Attention and FFN outputs remain capture-backed. See `docs/history/evidence/2026-12-06-p1-331-audit.json`.
-- P1.333 composes the existing baseline-safe Q8_K packer and typed Q4_K row API across the P1.332 eight-token layer-0 Q fixture: 24,576 outputs match upstream within 9.54e-6, assembly/C exactly, and final-token input/Q8 hashes match P1.178. P1.334 pins layer-0 K source order and exact Q5_K `[2304,1024]` tensor contract; K matmul precedes convolution and the `Kcur` callback follows reshape/clip. Next P1.335 captures normalized input and raw projection output. Graph dispatch, complete runtime, GPU execution and performance remain unvalidated.
+- P1.333 composes the existing baseline-safe Q8_K packer and typed Q4_K row API across the P1.332 eight-token layer-0 Q fixture: 24,576 outputs match upstream within 9.54e-6, assembly/C exactly, and final-token input/Q8 hashes match P1.178. P1.334/P1.335/P1.336 pin, capture and validate the layer-0 K path: this is SWA using `attn_norm.weight` on the initial prompt; raw Q5_K `[2304,1024]` projection precedes convolution. All 8,192 outputs match upstream within 9.54e-6 and assembly/C exactly. Next P1.337 audits V. Graph dispatch, complete runtime, GPU execution and performance remain unvalidated.
 
 ## 2026-12-07 requested Qwen4 target update
 

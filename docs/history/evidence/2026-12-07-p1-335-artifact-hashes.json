@@ -1,0 +1,15 @@
+{
+  "task": "P1.335",
+  "host_address": "192.168.0.203",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_source_sha256": "c29266979790745e1e69e58d48ccc205612aef3a4e70264b8739969f621b4ccf",
+  "capture_binary_sha256": "0ee626255e80abed6a7e37ea6b291cbc0ebd49a3f5aad9dc74a7689ae10d29a9",
+  "raw_capture_sha256": "800a0b6ab74212882fc23392358f59f90b769c89ca09306aca503a0da66b9797",
+  "compressed_capture_sha256": "efe6b2cea052804e96bccb9a08b9e59a00e3f61b1280c7a2d0eaec1c325781d7",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "upstream_k_tensor_payload_sha256": "d31e2abb8838e2cc34ad248fd05886667c488c244cab4512acc4aaaae6ae6639",
+  "compiler": "g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations",
+  "runtime": "pinned upstream CPU capture, one thread, CUDA_VISIBLE_DEVICES empty",
+  "capture_prompt": "What is 1 + 1?"
+}
