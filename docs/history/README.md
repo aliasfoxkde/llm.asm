@@ -25,6 +25,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.362 mapped BF16 projection, 2026-12-07](2026-12-07-p1-362-mapped-bf16-projection.md)
 - [P1.363 mapped Rcur callback, 2026-12-07](2026-12-07-p1-363-mapped-rcur-callback.md)
 - [P1.364 layer-0 attention join audit, 2026-12-07](2026-12-07-p1-364-layer0-attention-join-audit.md)
+- [AI-assisted P1.364 work record, 2026-12-07](2026-12-07-ai-work-p1-364.md)
 - [AI-assisted P1.363 work record, 2026-12-07](2026-12-07-ai-work-p1-363.md)
 - [AI-assisted P1.362 work record, 2026-12-07](2026-12-07-ai-work-p1-362.md)
 - [AI-assisted P1.361 work record, 2026-12-07](2026-12-07-ai-work-p1-361.md)
