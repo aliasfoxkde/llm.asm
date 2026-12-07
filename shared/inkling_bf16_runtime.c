@@ -65,3 +65,38 @@ int inkling_bf16_project_batch4_sse2(const inkling_bf16_tensor_range *view,
     return bf16_f32_matvec_batch4_sse2_safe(view->row_payload, activations,
                                              view->dimensions[0], view->row_count, outputs);
 }
+
+int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
+                                    const float *activations, uint64_t activation_count,
+                                    uint64_t token_count, float *outputs) {
+    if (!token_count || !valid_view(view, activations, activation_count, outputs) ||
+        activation_count > UINT64_MAX / sizeof(float) ||
+        view->row_count > UINT64_MAX / sizeof(float))
+        return 1;
+
+    const uint64_t activation_stride = activation_count * sizeof(float);
+    const uint64_t output_stride = view->row_count * sizeof(float);
+    if (token_count > UINT64_MAX / activation_stride ||
+        token_count > UINT64_MAX / output_stride)
+        return 1;
+
+    uint64_t token = 0;
+    for (; token_count - token >= 4; token += 4) {
+        const float *batch_input = (const float *)((const uint8_t *)activations +
+                                                    token * activation_stride);
+        float *batch_output = (float *)((uint8_t *)outputs + token * output_stride);
+        if (bf16_f32_matvec_batch4_sse2_safe(view->row_payload, batch_input,
+                                             view->dimensions[0], view->row_count,
+                                             batch_output) != 0)
+            return 1;
+    }
+    for (; token < token_count; ++token) {
+        const float *activation = (const float *)((const uint8_t *)activations +
+                                                   token * activation_stride);
+        float *output = (float *)((uint8_t *)outputs + token * output_stride);
+        if (bf16_f32_matvec_sse2_safe(view->row_payload, activation, view->dimensions[0],
+                                      view->row_count, 0, view->row_count, output) != 0)
+            return 1;
+    }
+    return 0;
+}

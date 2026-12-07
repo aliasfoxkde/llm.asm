@@ -218,3 +218,8 @@
 - The SSE2 batch4 projection API processes four token-major inputs together while reusing BF16 weights. Exact grouped-C parity, upstream tolerance, guards and synthetic tail widths 1–9 pass on both target CPUs. P1.347 evidence is in `docs/history/2026-12-07-p1-347-bf16-batch4-weight-reuse.md`.
 - Paired 31-sample medians for eight projections were 1.262 ms batch4 versus 1.715 ms repeated single-token on Ryzen 7 5700U (1.359×), and 3.016 ms versus 3.772 ms on T5500 Xeon X5675 (1.251×). This is operator-only performance. T5500 GPU0 remained allocated at 14,855 MiB/0%; GPU1 stayed unused.
 - P1.348 should provide a checked arbitrary-token-count API using batch4 groups and the SSE2 single-token remainder path. Full Inkling graph/runtime support remains unimplemented.
+
+## 2026-12-07 P1.348 update
+
+- Added a checked variable-token BF16 API that uses four-token weight-reuse groups and the SSE2 single-token path for the remainder. It rejects zero token counts and overflowing input/output byte offsets. Counts 1–9 pass exact fixture parity and output guards on both CPU hosts.
+- Validation evidence and implementation limits are in `docs/history/2026-12-07-p1-348-variable-batch-api.md`. This remains a low-level operator API, not full graph/model runtime support. P1.349 will measure batch sizes 1–9 to confirm where grouping improves latency.

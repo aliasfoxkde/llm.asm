@@ -179,6 +179,11 @@ def main() -> int:
     batch4_api.argtypes = [ctypes.POINTER(TensorRange), ctypes.POINTER(ctypes.c_float),
                            ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
     batch4_api.restype = ctypes.c_int
+    variable_api = library.inkling_bf16_project_batch_sse2
+    variable_api.argtypes = [ctypes.POINTER(TensorRange), ctypes.POINTER(ctypes.c_float),
+                             ctypes.c_uint64, ctypes.c_uint64,
+                             ctypes.POINTER(ctypes.c_float)]
+    variable_api.restype = ctypes.c_int
     oracle = library.bf16_f32_project_range_oracle
     oracle.argtypes = [ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(ctypes.c_float),
                        ctypes.c_uint64, ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
@@ -255,6 +260,33 @@ def main() -> int:
                 raise AssertionError(f"four-token SSE2/grouped-C parity failed at token {token}")
             batch4_rows.append(block[offset])
 
+    nine_activations = np.concatenate((activations, activations[:1]), axis=0)
+    nine_expected = np.concatenate((np.stack(default_rows), np.stack(default_rows[:1])), axis=0)
+    variable_counts = list(range(1, 10))
+    for token_count in variable_counts:
+        guarded = np.full(token_count * 384 + 2, np.float32(123.0), dtype=np.float32)
+        if variable_api(ctypes.byref(descriptor),
+                        np.ascontiguousarray(nine_activations[:token_count]).ctypes.data_as(
+                            ctypes.POINTER(ctypes.c_float)),
+                        2304, token_count,
+                        guarded.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+            raise AssertionError(f"variable-token projection rejected count {token_count}")
+        if not np.array_equal(guarded[:token_count * 384],
+                              nine_expected[:token_count].reshape(-1)) or \
+                not np.all(guarded[-2:] == np.float32(123.0)):
+            raise AssertionError(f"variable-token projection mismatch or guard overwrite at {token_count}")
+    valid_activation = np.ascontiguousarray(activations[0])
+    valid_activation_pointer = valid_activation.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+    if variable_api(ctypes.byref(descriptor), valid_activation_pointer, 2304, 0,
+                    np.empty(384, dtype=np.float32).ctypes.data_as(
+                        ctypes.POINTER(ctypes.c_float))) != 1:
+        raise AssertionError("zero-token projection was accepted")
+    if variable_api(ctypes.byref(descriptor), valid_activation_pointer, 2304,
+                    np.iinfo(np.uint64).max,
+                    np.empty(384, dtype=np.float32).ctypes.data_as(
+                        ctypes.POINTER(ctypes.c_float))) != 1:
+        raise AssertionError("overflowing token count was accepted")
+
     scales = np.frombuffer(clip_payload, dtype="<f4").reshape(24, 16)
     source_clip = callback.reshape(8, 24, 16)
     clipped = []
@@ -327,6 +359,8 @@ def main() -> int:
         "sse2_tail_widths_validated": tail_widths,
         "batch4_tail_widths_validated": batch4_tail_widths,
         "batch4_grouped_c_mismatches": 0,
+        "variable_batch_token_counts_validated": variable_counts,
+        "variable_batch_exact_mismatches": 0,
         "default_api_callback_validated": True,
         "full_runtime_or_performance_claim": False,
     }
