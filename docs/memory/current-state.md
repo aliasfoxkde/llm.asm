@@ -248,3 +248,8 @@
 
 - Linux perf hardware CPU events are blocked on the local system (`perf_event_paranoid=3`) and T5500 (`=4`). No system policy was changed. The deterministic source analyzer verifies vector-loop weight loads; its model shows one BF16 matrix operand pass per batch group and an 8× requested-load reduction for eight tokens. This is not physical traffic. See `docs/history/2026-12-07-p1-353-weight-load-analysis.md`.
 - P1.354 rejected an isolated AVX2 BF16 batch8 candidate (0.852× SSE2 speed); P1.355 feature-major staging measured 1.359×/1.370× gains. P1.356 added checked generic dispatch; P1.357 ported the staged winner to NASM and measured 1.387×/1.391× direct-kernel speedups, with integrated dispatch at 1.339×/1.346× on Ryzen. P1.358's CLFLUSH-controlled profile measures 1.400× warm and 1.374× cold dispatch speedup on Ryzen; T5500 X5675 lacks AVX2 and matches SSE2 within 0.03%. P1.359 audits the only generic API call site: the benchmark harness; no production model path links or calls it. Full Inkling graph/runtime and model throughput remain unsupported.
+
+
+## 2026-12-07 P1.361 update
+
+- P1.358 measured the generic NASM dispatch at 1.400× warm and 1.374× CLFLUSH-cold vs explicit SSE2 on Ryzen; T5500 X5675 remains SSE2-only and matches within 0.03%. P1.359 proved the API is not reachable from supported inference. P1.360 recorded the typed loader/view/callback integration contract. P1.361 adds a read-only C BF16 range mapper with device/inode/size, descriptor, range and lifetime checks; strict synthetic mapping tests pass on Ryzen 7 5700U and T5500 X5675. P1.362 will join one pinned payload to the mapper and generic API. No model payload or GPU compute was used.

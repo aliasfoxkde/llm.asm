@@ -488,6 +488,15 @@ INKLING_BF16_AVX2_TEST := $(BUILD)/libinkling_bf16_avx2_candidate.so
 INKLING_BF16_AVX2_OUT ?= docs/history/evidence/2026-12-07-p1-354-validation.json
 INKLING_BF16_AVX2_NASM_OBJECT := $(BUILD)/inkling_bf16_batch8_avx2_nasm.o
 
+.PHONY: test-inkling-bf16-mapping
+INKLING_BF16_MAPPING_TEST := $(BUILD)/inkling_bf16_mapping_test
+
+$(INKLING_BF16_MAPPING_TEST): shared/inkling_bf16_mapping.c shared/inkling_bf16_mapping.h shared/inkling_bf16_runtime.h scripts/reference/inkling_bf16_mapping_test.c | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Ishared shared/inkling_bf16_mapping.c scripts/reference/inkling_bf16_mapping_test.c -o $@
+
+test-inkling-bf16-mapping: $(INKLING_BF16_MAPPING_TEST)
+	$(INKLING_BF16_MAPPING_TEST)
+
 $(INKLING_BF16_AVX2_NASM_OBJECT): shared/inkling_bf16_batch8_avx2_nasm.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@
 

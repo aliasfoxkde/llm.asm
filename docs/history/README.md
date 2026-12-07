@@ -21,6 +21,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 ## Index
 
 - [P1.358 dispatched AVX2/SSE2 cache profile, 2026-12-07](2026-12-07-p1-358-dispatch-cache-profile.md)
+- [P1.361 read-only BF16 tensor range mapping, 2026-12-07](2026-12-07-p1-361-bf16-readonly-mapping.md)
 - [P1.359 BF16 batch API production reachability audit, 2026-12-07](2026-12-07-p1-359-bf16-production-reachability.md)
 - [P1.360 typed GGUF-to-BF16 integration contract, 2026-12-07](../planning/2026-12-05-inkling-cpu-runtime-boundary.md#p1360-typed-tensor-to-operator-integration-contract--2026-12-07)
 - [P1.357 NASM AVX2 BF16 kernel, 2026-12-07](2026-12-07-p1-357-avx2-nasm-port.md)
