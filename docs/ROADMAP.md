@@ -52,6 +52,8 @@ Critical gates: no AVX2 assumption on X5675; current PTX guide's CC8.0+ path doe
 | P4 | Autotuning and persistent profiles | [P4](tasks/phase-4-autotuning-profiles.md) |
 | P5 | Configuration, CLI and dashboard | [P5](tasks/phase-5-configuration-ux.md) |
 | P6 | ARM64, Android and low-power mobile/edge inference | [P6](tasks/phase-6-arm64-android-mobile.md) |
+| P7 | Inkling CPU runtime integration and end-to-end validation | [P7](tasks/phase-7-inkling-runtime-integration.md) | Current owner-authorized Phase 1 scope complete or explicitly checkpointed |
+| P8 | Engineering quality, regression automation and maintainability | [P8](tasks/phase-8-engineering-quality-ci.md) | Current-scope handoff gate; deterministic CPU CI precedes runtime refactors |
 
 Recommended sequence: P0 -> P1/P2 baselines -> P3 -> P4 -> P5. P6 is future/stretch, downstream and optional. See the [full implementation plan](planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md), [heterogeneous memory research](research/2026-12-03-heterogeneous-memory-residency.md), [CPU quantization research](research/2026-12-03-cpu-quant-hybrid.md), [benchmark protocol](benchmarks/README.md), and [feature matrix](FEATURES.md).
 
