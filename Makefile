@@ -917,6 +917,40 @@ test-inkling-layer2-attention-bridge: capture-inkling-layer2-attention-bridge
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_BRIDGE_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER2_BRIDGE_OUT)"
 
+.PHONY: build-inkling-layer3-attention-bridge capture-inkling-layer3-attention-bridge test-inkling-layer3-attention-bridge
+INKLING_LAYER3_BRIDGE_SRC ?= scripts/reference/inkling_layer3_attention_bridge_capture.cpp
+INKLING_LAYER3_BRIDGE_REMOTE_BIN ?= /tmp/p1-404-attention-bridge
+INKLING_LAYER3_BRIDGE_TRACE ?= $(BUILD)/p1-404-attention-bridge.tsv
+INKLING_LAYER3_BRIDGE_OUT ?= build/p1-404-validation.json
+INKLING_LAYER3_BRIDGE_PRIOR_CAPTURE ?= docs/history/evidence/2026-12-07-p1-403-ffn-post-conv.tsv.gz
+
+build-inkling-layer3-attention-bridge: $(INKLING_LAYER3_BRIDGE_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-404-attention-bridge.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-404-attention-bridge.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_BRIDGE_REMOTE_BIN)'
+
+capture-inkling-layer3-attention-bridge: build-inkling-layer3-attention-bridge
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER3_BRIDGE_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-404-attention-bridge.tsv >/tmp/p1-404-run.log 2>&1; tail -n 3 /tmp/p1-404-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_BRIDGE_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-404-attention-bridge.tsv $(INKLING_LAYER3_BRIDGE_TRACE)
+
+test-inkling-layer3-attention-bridge: capture-inkling-layer3-attention-bridge
+	python3 scripts/verify_inkling_layer3_attention_bridge.py \
+		--capture "$(INKLING_LAYER3_BRIDGE_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--llama-graph-source $(INKLING_UPSTREAM)/src/llama-graph.cpp \
+		--layer2-ffn-capture "$(INKLING_LAYER3_BRIDGE_PRIOR_CAPTURE)" \
+		--layer2-ffn-validation docs/history/evidence/2026-12-07-p1-403-validation.json \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_BRIDGE_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_BRIDGE_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER3_BRIDGE_OUT)"
+
 .PHONY: build-inkling-layer2-qkv-projection capture-inkling-layer2-qkv-projection test-inkling-layer2-qkv-projection
 INKLING_LAYER2_QKV_SRC ?= scripts/reference/inkling_layer2_qkv_projection_capture.cpp
 INKLING_LAYER2_QKV_REMOTE_BIN ?= /tmp/p1-391-qkv-projection
@@ -958,6 +992,48 @@ test-inkling-layer2-qkv-projection: capture-inkling-layer2-qkv-projection $(BUIL
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_QKV_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_QKV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-391-validation.json
+
+.PHONY: build-inkling-layer3-qkv-projection capture-inkling-layer3-qkv-projection test-inkling-layer3-qkv-projection
+INKLING_LAYER3_QKV_SRC ?= scripts/reference/inkling_layer3_qkv_projection_capture.cpp
+INKLING_LAYER3_QKV_REMOTE_BIN ?= /tmp/p1-405-qkv-projection
+INKLING_LAYER3_QKV_TRACE ?= $(BUILD)/p1-405-qkv-projection.tsv
+INKLING_LAYER3_QKV_WEIGHTS ?= $(BUILD)/p1-405-qkv-weights
+
+build-inkling-layer3-qkv-projection: $(INKLING_LAYER3_QKV_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-405-qkv-projection.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-405-qkv-projection.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_QKV_REMOTE_BIN)'
+
+capture-inkling-layer3-qkv-projection: build-inkling-layer3-qkv-projection
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; rm -rf /tmp/p1-405-qkv-weights; \
+		CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_LAYER3_QKV_REMOTE_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" /tmp/p1-405-qkv-projection.tsv \
+		/tmp/p1-405-qkv-weights >/tmp/p1-405-run.log 2>&1; tail -n 3 /tmp/p1-405-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_QKV_TRACE)) $(INKLING_LAYER3_QKV_WEIGHTS)
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-405-qkv-projection.tsv $(INKLING_LAYER3_QKV_TRACE)
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-405-qkv-weights/*.bin $(INKLING_LAYER3_QKV_WEIGHTS)/
+
+$(BUILD)/test_inkling_layer3_qkv_projection: \
+		01-qwen3-inference/test_inkling_layer3_qkv_projection.c \
+		shared/inkling_q4_k_runtime.c shared/inkling_q4_k_runtime.h \
+		$(BUILD)/q4_k_matmul.o $(BUILD)/q5_k_matmul.o $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -o $@
+
+test-inkling-layer3-qkv-projection: capture-inkling-layer3-qkv-projection $(BUILD)/test_inkling_layer3_qkv_projection test-q4-k-q8-k test-q4-k-runtime
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/test_inkling_layer3_qkv_projection
+	python3 scripts/verify_inkling_layer3_qkv_projection.py \
+		--capture "$(INKLING_LAYER3_QKV_TRACE)" --weights "$(INKLING_LAYER3_QKV_WEIGHTS)" \
+		--upstream-bridge docs/history/evidence/2026-12-07-p1-404-attention-bridge.tsv.gz \
+		--upstream-bridge-validation docs/history/evidence/2026-12-07-p1-404-validation.json \
+		--runner "$(BUILD)/test_inkling_layer3_qkv_projection" \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_QKV_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_QKV_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-405-validation.json
 
 .PHONY: build-inkling-layer2-kv-conv capture-inkling-layer2-kv-conv test-inkling-layer2-kv-conv
 INKLING_LAYER2_KV_CONV_SRC ?= scripts/reference/inkling_layer2_kv_conv_capture.cpp
