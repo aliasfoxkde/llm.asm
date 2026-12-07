@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.437 layer-4 CPU baseline, 2026-12-07](2026-12-07-p1-437-layer4-moe-cpu-baseline.md)
+- [AI-assisted P1.437 work record, 2026-12-07](2026-12-07-ai-work-p1-437.md)
 - [P1.436 composed layer-4 expert FFN, 2026-12-07](2026-12-07-p1-436-layer4-moe-project.md)
 - [AI-assisted P1.436 work record, 2026-12-07](2026-12-07-ai-work-p1-436.md)
 - [P1.435 layer-4 IQ2_XXS gate/up projections, 2026-12-07](2026-12-07-p1-435-iq2-xxs-gate-up.md)

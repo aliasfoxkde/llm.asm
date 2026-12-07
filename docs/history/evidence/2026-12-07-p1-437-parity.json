@@ -1,0 +1,29 @@
+{
+  "exact_manifest_fields": [
+    "model.sha256",
+    "model.source_revision",
+    "source.commit",
+    "source.native_binary_sha256",
+    "source.bundle_sha256",
+    "source.capture_sha256",
+    "source.gate_input_sha256",
+    "source.gate_weights_sha256",
+    "source.down_weights_sha256",
+    "source.build_flags",
+    "execution.backend",
+    "execution.affinity",
+    "execution.worker_threads",
+    "execution.openmp_openblas_mkl_threads",
+    "execution.cuda_visible_devices",
+    "execution.warmups",
+    "execution.repetitions",
+    "execution.tokens_per_iteration",
+    "execution.routes_per_iteration",
+    "execution.unique_expert_slices"
+  ],
+  "local_max_abs": 2.86102295e-06,
+  "parity_tolerance": 0.001,
+  "result": "PASS matched P1.437 CPU benchmark inputs and parity gates",
+  "t5500_max_abs": 1.43051147e-06,
+  "throughput_is_host_specific": true
+}

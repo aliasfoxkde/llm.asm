@@ -31,6 +31,19 @@ The commit notes report bit-exact token/RNG parity across the tested cases and e
 
 The root README historically recorded Qwen3-0.6B Q8_0 decode on AMD EPYC 7642, with a 40-thread FAST_Q8=1 result of approximately 125.86 tok/s (peak reported 126.81), versus llama.cpp approximately 105.08 tok/s in that benchmark. This is a separate system and workload; it is not evidence of AVX2 performance on the i5-13600K or SSE4.2 performance on the X5675.
 
+## 2026-12-07 — Inkling layer-4 expert FFN CPU slice
+
+Native C/NASM composition baseline for the pinned Inkling-2-Mini-GSQ-RCO-IQ3_S fixture, model SHA-256 `8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb`, source revision `171527522610996f5f0acf12334e185156ca8f44`, and P1.437 commit `f9f8629`. The benchmark processes eight captured positions and 64 routes through layer 4, not complete model inference or generated tokens.
+
+| Host | CPU | Median chain latency (MAD) | Routes/s | Graph positions/s | One-core utilization | Peak RSS |
+|---|---|---:|---:|---:|---:|---:|
+| SWARMONE | AMD Ryzen 7 5700U, 8C/16T | 3.5171 s (21.44 ms) | 18.20 | 2.275 | 99.98% | 98,804 KiB |
+| T5500 | Intel Xeon X5675, 6C/12T | 2.7974 s (2.03 ms) | 22.88 | 2.860 | 99.83% | 98,944 KiB |
+
+Both use one worker pinned to CPU0, 3 warm-ups and 11 measured iterations. Gate/up is the dominant stage at 3.161 s on SWARMONE and 2.410 s on T5500. Maximum output errors are `2.86103e-6` and `1.43051e-6` in SiTU; other checked stages are exact. SWARMONE's pre-run load average was 10.21 on 16 logical CPUs versus 0.23 on T5500, and the systems are different platforms; do not interpret these as a general CPU ranking. No GPU computation occurred. T5500 V100s both reported 0% utilization; GPU0 held 14,855 MiB, GPU1 was free. CPU temperature telemetry was unavailable; observed CPU0 frequency values are pre-run snapshots only.
+
+Evidence and raw data: [report](../history/2026-12-07-p1-437-layer4-moe-cpu-baseline.md), [SWARMONE manifest](../history/evidence/2026-12-07-p1-437-swarmone-manifest.json), [T5500 manifest](../history/evidence/2026-12-07-p1-437-t5500-manifest.json), [SWARMONE samples](../history/evidence/2026-12-07-p1-437-swarmone-raw.csv), [T5500 samples](../history/evidence/2026-12-07-p1-437-t5500-raw.csv), and [parity comparison](../history/evidence/2026-12-07-p1-437-parity.json).
+
 ## Provenance and usage
 
 The above values were transcribed from repository README/roadmap/commit records during the documentation restructuring on 2026-12-03. The original task's raw run manifests may not all be present in this repository.
