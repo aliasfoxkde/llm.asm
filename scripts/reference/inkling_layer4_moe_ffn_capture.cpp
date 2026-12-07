@@ -4,6 +4,8 @@
 #include "ggml-cpu.h"
 
 #include <cstdlib>
+#include <cmath>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -28,6 +30,8 @@ struct Capture {
     size_t observations[11] = {};
     std::vector<int32_t> selected_expert_ids;
     std::ofstream * out = nullptr;
+    std::ofstream * gate_up_input_out = nullptr;
+    bool gate_up_input_exported = false;
 };
 
 static bool depends_on(const ggml_tensor * node, const ggml_tensor * target,
@@ -111,6 +115,23 @@ static bool eval_callback(ggml_tensor * node, bool ask, void * data) {
                 if (node == capture.gate_up && !depends_on(node, capture.topk))
                     throw std::runtime_error("gate/up projection does not depend on captured expert IDs");
                 write_tensor(*capture.out, stage_names[i], node);
+                if (node == capture.gate_up && !capture.gate_up_input_exported) {
+                    const ggml_tensor * input = node->src[1];
+                    if (!input || input->type != GGML_TYPE_F32 || input->ne[0] != 2304 ||
+                        input->ne[1] != 1 || input->ne[2] != 8 || input->ne[3] != 1 ||
+                        ggml_nelements(input) != 18432 || !capture.gate_up_input_out)
+                        throw std::runtime_error("layer-4 gate/up input layout differs from contract: type=" +
+                            std::string(input ? ggml_type_name(input->type) : "null") +
+                            " shape=" + (input ? std::to_string(input->ne[0]) + "," +
+                            std::to_string(input->ne[1]) + "," + std::to_string(input->ne[2]) + "," +
+                            std::to_string(input->ne[3]) : "null"));
+                    for (int64_t j = 0; j < ggml_nelements(input); ++j) {
+                        const float value = ggml_get_f32_1d(input, static_cast<int>(j));
+                        if (!std::isfinite(value)) throw std::runtime_error("non-finite gate/up input");
+                        capture.gate_up_input_out->write(reinterpret_cast<const char *>(&value), sizeof(value));
+                    }
+                    capture.gate_up_input_exported = true;
+                }
                 if (node == capture.topk) {
                     capture.selected_expert_ids.clear();
                     for (int64_t j = 0; j < ggml_nelements(node); ++j)
@@ -139,7 +160,7 @@ static void fail(const std::string & message) {
 }
 
 int main(int argc, char ** argv) {
-    if (argc != 4) fail("usage: inkling_layer4_moe_ffn_capture MODEL.gguf OUTPUT.tsv IQ4_NL_WEIGHTS.bin");
+    if (argc != 6) fail("usage: inkling_layer4_moe_ffn_capture MODEL.gguf OUTPUT.tsv IQ4_NL_WEIGHTS.bin GATE_UP_INPUT.f32 IQ2_XXS_WEIGHTS.bin");
     std::ofstream out(argv[2], std::ios::trunc);
     if (!out) fail("cannot open output trace");
     out << "format\tinkling-layer4-moe-ffn-v1\n"
@@ -148,6 +169,9 @@ int main(int argc, char ** argv) {
         << "position_ids\t0,1,2,3,4,5,6,7\nvisit\t0\nslot\t0\n";
     Capture capture;
     capture.out = &out;
+    std::ofstream gate_up_input(argv[4], std::ios::binary | std::ios::trunc);
+    if (!gate_up_input) fail("cannot open gate/up input export");
+    capture.gate_up_input_out = &gate_up_input;
     llama_backend_init();
     auto model_params = llama_model_default_params();
     model_params.n_gpu_layers = 0;
@@ -191,6 +215,7 @@ int main(int argc, char ** argv) {
         !capture.weights || !capture.normalized_weights || !capture.scaled_weights ||
         !capture.down || !capture.weighted || !capture.moe_out)
         fail("layer-4 selected-expert FFN graph mapping was not found");
+    if (!capture.gate_up_input_exported) fail("gate/up input was not exported during callback");
     for (size_t i = 0; i < 11; ++i)
         if (capture.requests[i] == 0 || capture.requests[i] != capture.observations[i])
             fail("layer-4 expert FFN callback request/observation counts differ");
@@ -224,6 +249,27 @@ int main(int argc, char ** argv) {
     }
     weights.close();
     if (!weights) fail("failed writing IQ4_NL expert weight export");
+    const ggml_tensor * gate_up_weights = capture.gate_up->src[0];
+    if (!gate_up_weights || gate_up_weights->type != GGML_TYPE_IQ2_XXS ||
+        gate_up_weights->ne[0] != 2304 || gate_up_weights->ne[1] != 2304 ||
+        gate_up_weights->ne[2] != 128 || gate_up_weights->nb[2] != 1368576 ||
+        !gate_up_weights->data)
+        fail("layer-4 IQ2_XXS expert tensor layout differs from the pinned contract");
+    std::ofstream iq2_weights(argv[5], std::ios::binary | std::ios::trunc);
+    if (!iq2_weights) fail("cannot open IQ2_XXS expert weight export");
+    const uint32_t iq2_magic = 0x32514949; // "IIQ2" in little-endian.
+    iq2_weights.write(reinterpret_cast<const char *>(&iq2_magic), sizeof(iq2_magic));
+    iq2_weights.write(reinterpret_cast<const char *>(&expert_count), sizeof(expert_count));
+    for (const int32_t id : selected) {
+        const uint64_t bytes = gate_up_weights->nb[2];
+        iq2_weights.write(reinterpret_cast<const char *>(&id), sizeof(id));
+        iq2_weights.write(reinterpret_cast<const char *>(&bytes), sizeof(bytes));
+        const auto * payload = static_cast<const uint8_t *>(gate_up_weights->data) +
+            static_cast<uint64_t>(id) * gate_up_weights->nb[2];
+        iq2_weights.write(reinterpret_cast<const char *>(payload), static_cast<std::streamsize>(bytes));
+    }
+    iq2_weights.close();
+    if (!iq2_weights) fail("failed writing IQ2_XXS expert weight export");
     out << "situ_beta\t" << beta << "\nsitu_linear_beta\t" << linear_beta
         << "\nexpert_weights_scale\t" << expert_weights_scale
         << "\ngate_up_weight_name\t" << capture.gate_up->src[0]->name

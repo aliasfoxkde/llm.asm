@@ -15,7 +15,7 @@
 | P5 | Configuration modes, CLI and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) | Runtime controls stable |
 | P6 | ARM64, Android and low-power edge inference (future/stretch) | [Phase 6](tasks/phase-6-arm64-android-mobile.md) | P0–P5 stable; explicit go/no-go |
 
-**Active atomic item:** P1.435 verifies selected layer-4 IQ2_XXS gate/up expert projections. P1.433 composition and P1.434 IQ4_NL down projections are complete; the IQ2_XXS gate/up matrix product remains open. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for evidence and limits.
+**Active atomic item:** P1.436 composes the validated IQ2_XXS gate/up, SiTU, IQ4_NL down, and route aggregation CPU operators for layer 4. P1.433–P1.435 now independently validate routing composition and both active expert matrix formats, but the project-owned operator chain has not yet been composed. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for evidence and limits.
 
 DOC can proceed alongside P0. P6 is downstream, not a prerequisite for the current x86/NVIDIA workstream. Feasibility research may be refined earlier, but implementation must not displace P0–P5 without explicit reprioritization.
 

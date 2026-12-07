@@ -1773,6 +1773,10 @@ INKLING_LAYER4_MOE_FFN_REMOTE_BIN ?= /tmp/p1-433-moe-ffn
 INKLING_LAYER4_MOE_FFN_TRACE ?= $(BUILD)/p1-433-moe-ffn.tsv
 INKLING_LAYER4_MOE_FFN_WEIGHTS ?= $(BUILD)/p1-434-iq4-nl-down-weights.bin
 INKLING_LAYER4_MOE_FFN_REMOTE_WEIGHTS ?= /tmp/p1-434-iq4-nl-down-weights.bin
+INKLING_LAYER4_MOE_FFN_GATE_INPUT ?= $(BUILD)/p1-435-gate-up-input.f32
+INKLING_LAYER4_MOE_FFN_REMOTE_GATE_INPUT ?= /tmp/p1-435-gate-up-input.f32
+INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS ?= $(BUILD)/p1-435-iq2-xxs-gate-up-weights.bin
+INKLING_LAYER4_MOE_FFN_REMOTE_IQ2_WEIGHTS ?= /tmp/p1-435-iq2-xxs-gate-up-weights.bin
 
 build-inkling-layer4-moe-ffn: $(INKLING_LAYER4_MOE_FFN_SRC)
 	scp -o ConnectTimeout=10 $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-433-moe-ffn.cpp
@@ -1786,10 +1790,13 @@ capture-inkling-layer4-moe-ffn: build-inkling-layer4-moe-ffn
 	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
 		$(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
 		/tmp/p1-433-moe-ffn.tsv $(INKLING_LAYER4_MOE_FFN_REMOTE_WEIGHTS) \
+		$(INKLING_LAYER4_MOE_FFN_REMOTE_GATE_INPUT) $(INKLING_LAYER4_MOE_FFN_REMOTE_IQ2_WEIGHTS) \
 		>/tmp/p1-433-run.log 2>&1; tail -n 3 /tmp/p1-433-run.log'
 	mkdir -p $(dir $(INKLING_LAYER4_MOE_FFN_TRACE))
 	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-433-moe-ffn.tsv $(INKLING_LAYER4_MOE_FFN_TRACE)
 	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_MOE_FFN_REMOTE_WEIGHTS) $(INKLING_LAYER4_MOE_FFN_WEIGHTS)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_MOE_FFN_REMOTE_GATE_INPUT) $(INKLING_LAYER4_MOE_FFN_GATE_INPUT)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_MOE_FFN_REMOTE_IQ2_WEIGHTS) $(INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS)
 
 test-inkling-layer4-moe-ffn: capture-inkling-layer4-moe-ffn
 	python3 scripts/verify_inkling_layer4_moe_ffn.py \
@@ -1814,6 +1821,72 @@ test-inkling-layer4-iq4-nl-down: capture-inkling-layer4-moe-ffn $(IQ4NL_DISPATCH
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-434-validation.json
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'mkdir -p /tmp/p1-layer4-verify/scripts'
+	scp scripts/verify_inkling_layer4_iq4_nl_down.py scripts/verify_inkling_layer4_moe_ffn.py \
+		scripts/ggml_q8_0.py scripts/gguf_iq4_nl.py $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-layer4-verify/scripts/
+	scp $(INKLING_LAYER4_MOE_FFN_TRACE) $(INKLING_LAYER4_MOE_FFN_WEIGHTS) $(IQ4NL_DISPATCH_LIB) \
+		$(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-layer4-verify/
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd /tmp/p1-layer4-verify; \
+		CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 0 \
+		python3 scripts/verify_inkling_layer4_iq4_nl_down.py --capture p1-433-moe-ffn.tsv \
+		--weights p1-434-iq4-nl-down-weights.bin --runtime /tmp/p1-layer4-verify/libinkling_iq4_nl_dispatch.so \
+		--capture-source-sha256 $(shell sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1) \
+		--capture-binary-sha256 $(shell ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1) \
+		--out p1-434-t5500-validation.json'
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-layer4-verify/p1-434-t5500-validation.json build/p1-434-t5500-validation.json
+	cmp build/p1-434-validation.json build/p1-434-t5500-validation.json
+
+INKLING_IQ2_XXS_LIB := $(BUILD)/libinkling_iq2_xxs_q8_k.so
+INKLING_IQ2_XXS_OBJ := $(BUILD)/iq2_xxs_matmul.o
+
+$(INKLING_IQ2_XXS_OBJ): shared/iq2_xxs_matmul.asm shared/iq2_xxs_tables.inc | $(BUILD)
+	$(NASM) -f elf64 -Ishared/ $< -o $@
+
+$(INKLING_IQ2_XXS_LIB): shared/inkling_iq2_xxs_q8_k_runtime.c shared/inkling_iq2_xxs_q8_k_runtime.h $(INKLING_IQ2_XXS_OBJ) $(BUILD)/math_scalar.o
+	$(CC) -std=gnu11 -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-fPIC -shared -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c \
+		shared/inkling_iq2_xxs_q8_k_runtime.c $(INKLING_IQ2_XXS_OBJ) \
+		$(BUILD)/math_scalar.o -lm -o $@
+
+.PHONY: test-inkling-iq2-xxs-kernel test-inkling-layer4-iq2-xxs-gate-up
+test-inkling-iq2-xxs-kernel: $(INKLING_IQ2_XXS_LIB)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_IQ2_XXS_LIB)
+	python3 scripts/test_inkling_iq2_xxs_q8_k_runtime.py --runtime $(INKLING_IQ2_XXS_LIB)
+
+test-inkling-layer4-iq2-xxs-gate-up: capture-inkling-layer4-moe-ffn $(INKLING_IQ2_XXS_LIB)
+	$(MAKE) test-inkling-iq2-xxs-kernel
+	python3 scripts/verify_inkling_layer4_iq2_xxs_gate_up.py \
+		--capture $(INKLING_LAYER4_MOE_FFN_TRACE) \
+		--activations $(INKLING_LAYER4_MOE_FFN_GATE_INPUT) \
+		--weights $(INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS) \
+		--router-capture docs/history/evidence/2026-12-07-p1-432-moe-router.tsv.gz \
+		--runtime $(INKLING_IQ2_XXS_LIB) \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-435-validation.json
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'mkdir -p /tmp/p1-layer4-verify/scripts'
+	scp scripts/verify_inkling_layer4_iq2_xxs_gate_up.py scripts/verify_inkling_layer4_moe_ffn.py \
+		scripts/test_inkling_iq2_xxs_q8_k_runtime.py scripts/ggml_q8_k.py scripts/gguf_iq2_xxs.py \
+		$(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-layer4-verify/scripts/
+	scp docs/history/evidence/2026-12-07-p1-432-moe-router.tsv.gz \
+		$(INKLING_LAYER4_MOE_FFN_TRACE) $(INKLING_LAYER4_MOE_FFN_GATE_INPUT) \
+		$(INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS) $(INKLING_IQ2_XXS_LIB) \
+		$(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-layer4-verify/
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd /tmp/p1-layer4-verify; \
+		CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 0 \
+		python3 scripts/verify_inkling_layer4_iq2_xxs_gate_up.py --capture p1-433-moe-ffn.tsv \
+		--activations p1-435-gate-up-input.f32 --weights p1-435-iq2-xxs-gate-up-weights.bin \
+		--router-capture 2026-12-07-p1-432-moe-router.tsv.gz \
+		--runtime /tmp/p1-layer4-verify/libinkling_iq2_xxs_q8_k.so \
+		--capture-source-sha256 $(shell sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1) \
+		--capture-binary-sha256 $(shell ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1) \
+		--out p1-435-t5500-validation.json'
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'cd /tmp/p1-layer4-verify; \
+		CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 0 \
+		python3 scripts/test_inkling_iq2_xxs_q8_k_runtime.py \
+		--runtime /tmp/p1-layer4-verify/libinkling_iq2_xxs_q8_k.so'
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-layer4-verify/p1-435-t5500-validation.json build/p1-435-t5500-validation.json
+	cmp build/p1-435-validation.json build/p1-435-t5500-validation.json
 
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
