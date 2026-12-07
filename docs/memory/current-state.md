@@ -93,3 +93,8 @@
 
 - P1.311 added an SSE2 assembly gather/widen path for BF16 token rows and computed token RMSNorm plus learned norm weighting with the existing baseline-safe C operators. For the pinned eight-token fixture, all 18,432 results match `block_previous_raw_state` at slots 29/41 bitwise. Full local and T5500 model SHA-256 checks match the pinned artifact.
 - P1.312 should feed that computed initial state into the downstream FFN mix instead of the capture. GPU1 remains idle; P0.7 and the current PTX/CC7.0 mismatch still prohibit project GPU kernels.
+
+## 2026-12-06 P1.312 update
+
+- P1.312 replaces the captured initial token block state with the SSE2-gathered BF16 embedding → RMSNorm → norm-weight result and also keeps P1.309's computed current residual. At slots 29/41, the state mix, controller path, computed routing and expert branch through aggregation/convolution/replay all pass. Evidence is in `docs/history/evidence/2026-12-06-p1-312-validation.json`.
+- P1.312 took about 16.5 minutes and reported roughly 68 GB process read volume for the 11.4 GB model, due to nested full-file checks/range reads. Share a verified model reader before adding more stages. Next: audit `l_out-5` for P1.313. GPU1 remains idle; no V100 kernel run because of P0.7 and CC7.0 incompatibility.

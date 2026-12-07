@@ -80,35 +80,24 @@ def build_operators(root: Path, directory: Path) -> tuple[ctypes.CDLL, ctypes.CD
     return gather, norm
 
 
-def verify(model: Path, evidence: Path, root: Path) -> dict:
-    raw_path = evidence / "2026-12-06-p1-293-main-ffn-mix-raw.tsv.gz"
+def compute_from_verified_model(
+    model: Path, gather: ctypes.CDLL, norm: ctypes.CDLL, evidence: Path,
+) -> tuple[np.ndarray, list[int]]:
     token_path = evidence / "2026-12-05-p1-124-tokenizer-fixture-validation.json"
     inventory_path = evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
-    expected_hashes = (
-        (raw_path, RAW_TRACE_SHA256),
-        (token_path, TOKEN_FIXTURE_SHA256),
-        (inventory_path, INVENTORY_SHA256),
-    )
-    for path, expected in expected_hashes:
-        if sha256(path) != expected:
-            raise ValueError(f"pinned evidence hash mismatch: {path}")
-    if sha256(model) != MODEL_SHA256:
-        raise ValueError("pinned IQ3_S model SHA-256 mismatch")
-
-    raw_meta, visits = parse_raw(raw_path)
+    if (sha256(token_path) != TOKEN_FIXTURE_SHA256 or
+        sha256(inventory_path) != INVENTORY_SHA256):
+        raise ValueError("pinned token/inventory evidence hash mismatch")
     fixture = json.loads(token_path.read_text())
     inventory = json.loads(inventory_path.read_text())
     tokens = fixture.get("token_ids")
     tensors = {item["name"]: item for item in inventory["tensors"]}
     embedding = tensors.get("token_embd.weight", {})
     norm_weight = tensors.get("token_embd_norm.weight", {})
-    if (raw_meta.get("source_revision") != NORM_SOURCE_REVISION or
-        raw_meta.get("prompt_token_count") != "8" or
-        raw_meta.get("state_slots") != ",".join(SLOTS) or
-        fixture.get("matches_upstream_fixture") is not True or
+    if (fixture.get("matches_upstream_fixture") is not True or
         not isinstance(tokens, list) or len(tokens) != 8 or
-        fixture.get("gguf_sha256") not in (None, MODEL_SHA256)):
-        raise ValueError("prompt/capture source identity mismatch")
+        any(token < 0 or token >= VOCABULARY for token in tokens)):
+        raise ValueError("pinned tokenizer fixture identity differs")
     if (embedding.get("type_name") != "BF16" or
         embedding.get("shape") != [WIDTH, VOCABULARY] or
         embedding.get("offset") != 330418304 or
@@ -119,8 +108,66 @@ def verify(model: Path, evidence: Path, root: Path) -> dict:
         norm_weight.get("byte_size") != WIDTH * 4 or
         inventory.get("file_size") != model.stat().st_size):
         raise ValueError("pinned GGUF tensor descriptors or file size differ")
-    if any(token < 0 or token >= VOCABULARY for token in tokens):
-        raise ValueError("token fixture contains an out-of-vocabulary ID")
+
+    ids = np.ascontiguousarray(tokens, dtype=np.uint32)
+    embeddings = np.empty((len(tokens), WIDTH), dtype=np.float32)
+    with model.open("rb") as stream:
+        mapped = mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_COPY)
+        base = ctypes.c_char.from_buffer(mapped)
+        source_address = ctypes.addressof(base) + embedding["offset"]
+        source = ctypes.cast(source_address, ctypes.POINTER(ctypes.c_uint16))
+        gather_function = gather.inkling_bf16_gather_rows
+        if not gather_function.argtypes:
+            gather_function.argtypes = [
+                ctypes.POINTER(ctypes.c_uint16), ctypes.c_uint64, ctypes.c_uint64,
+                ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint64,
+                ctypes.POINTER(ctypes.c_float),
+            ]
+            gather_function.restype = ctypes.c_int
+        status = gather_function(
+            source, VOCABULARY, WIDTH,
+            ids.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)),
+            len(tokens), pointer(embeddings.reshape(-1)),
+        )
+        del source
+        del base
+        mapped.close()
+    if status:
+        raise ValueError(f"assembly BF16 gather rejected pinned inputs: {status}")
+
+    with model.open("rb") as stream:
+        stream.seek(norm_weight["offset"])
+        weight_bytes = stream.read(norm_weight["byte_size"])
+    if len(weight_bytes) != norm_weight["byte_size"]:
+        raise ValueError("truncated token norm weight")
+    weights = np.frombuffer(weight_bytes, dtype="<f4").astype(np.float32, copy=True)
+    normalized = np.empty_like(embeddings)
+    output = np.empty_like(embeddings)
+    if norm.inkling_rms_norm_apply(
+        pointer(embeddings.reshape(-1)), len(tokens), WIDTH,
+        float(EPSILON), pointer(normalized.reshape(-1)),
+    ):
+        raise ValueError("baseline RMSNorm rejected token embedding rows")
+    if norm.inkling_norm_weight_apply(
+        pointer(normalized.reshape(-1)), pointer(weights), embeddings.size,
+        WIDTH, pointer(output.reshape(-1)),
+    ):
+        raise ValueError("baseline token norm weighting rejected inputs")
+    return output, tokens
+
+
+def verify(model: Path, evidence: Path, root: Path) -> dict:
+    raw_path = evidence / "2026-12-06-p1-293-main-ffn-mix-raw.tsv.gz"
+    if sha256(raw_path) != RAW_TRACE_SHA256:
+        raise ValueError(f"pinned raw FFN trace hash mismatch: {raw_path}")
+    if sha256(model) != MODEL_SHA256:
+        raise ValueError("pinned IQ3_S model SHA-256 mismatch")
+
+    raw_meta, visits = parse_raw(raw_path)
+    if (raw_meta.get("source_revision") != NORM_SOURCE_REVISION or
+        raw_meta.get("prompt_token_count") != "8" or
+        raw_meta.get("state_slots") != ",".join(SLOTS)):
+        raise ValueError("prompt/capture source identity mismatch")
 
     expected_records = {}
     for slot in SLOTS:
@@ -131,7 +178,7 @@ def verify(model: Path, evidence: Path, root: Path) -> dict:
         expected_records[slot] = np.fromiter(
             (float.fromhex(value) for value in record["values_hex"].split(",")),
             dtype=np.float32,
-            count=WIDTH * len(tokens),
+            count=WIDTH * 8,
         )
     if expected_records[SLOTS[0]].tobytes() != expected_records[SLOTS[1]].tobytes():
         raise ValueError("initial block state differs across recurrent visits")
@@ -139,41 +186,7 @@ def verify(model: Path, evidence: Path, root: Path) -> dict:
     root = root.resolve()
     with tempfile.TemporaryDirectory(prefix="inkling-token-embedding-") as temp:
         gather, norm = build_operators(root, Path(temp))
-        ids = np.ascontiguousarray(tokens, dtype=np.uint32)
-        embeddings = np.empty((len(tokens), WIDTH), dtype=np.float32)
-        with model.open("rb") as stream:
-            mapped = mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_COPY)
-            base = ctypes.c_char.from_buffer(mapped)
-            source_address = ctypes.addressof(base) + embedding["offset"]
-            source = ctypes.cast(source_address, ctypes.POINTER(ctypes.c_uint16))
-            status = gather.inkling_bf16_gather_rows(
-                source, VOCABULARY, WIDTH, ids.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)),
-                len(tokens), pointer(embeddings.reshape(-1)),
-            )
-            del source
-            del base
-            mapped.close()
-        if status:
-            raise ValueError(f"assembly BF16 gather rejected pinned inputs: {status}")
-
-        with model.open("rb") as stream:
-            stream.seek(norm_weight["offset"])
-            weight_bytes = stream.read(norm_weight["byte_size"])
-        if len(weight_bytes) != norm_weight["byte_size"]:
-            raise ValueError("truncated token norm weight")
-        weights = np.frombuffer(weight_bytes, dtype="<f4").astype(np.float32, copy=True)
-        normalized = np.empty_like(embeddings)
-        output = np.empty_like(embeddings)
-        if norm.inkling_rms_norm_apply(
-            pointer(embeddings.reshape(-1)), len(tokens), WIDTH,
-            float(EPSILON), pointer(normalized.reshape(-1)),
-        ):
-            raise ValueError("baseline RMSNorm rejected token embedding rows")
-        if norm.inkling_norm_weight_apply(
-            pointer(normalized.reshape(-1)), pointer(weights), embeddings.size,
-            WIDTH, pointer(output.reshape(-1)),
-        ):
-            raise ValueError("baseline token norm weighting rejected inputs")
+        output, tokens = compute_from_verified_model(model, gather, norm, evidence)
 
     expected = expected_records[SLOTS[0]]
     if output.reshape(-1).tobytes() != expected.tobytes():
@@ -194,7 +207,7 @@ def verify(model: Path, evidence: Path, root: Path) -> dict:
         "token_ids": tokens,
         "embedding_rows": len(tokens),
         "embedding_width": WIDTH,
-        "bf16_values_gathered_by_sse2_assembly": int(embeddings.size),
+        "bf16_values_gathered_by_sse2_assembly": int(output.size),
         "rms_epsilon": float(EPSILON),
         "norm_and_weight_values": int(output.size),
         "matches_initial_block_state_slots_29_41_bitwise": True,
