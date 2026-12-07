@@ -21,6 +21,13 @@ Each phase file is authoritative for task status, prerequisites, evidence and ac
 
 P6 does not gate P0–P5. Keep it visible as a deliberate expansion target without fragmenting the current delivery sequence.
 
+## Queued post-current-scope phases
+
+- [P7 — Inkling CPU runtime integration and end-to-end validation](phase-7-inkling-runtime-integration.md) — queued behind the current owner-authorized Phase 1 scope.
+- [P8 — Engineering quality, regression automation and maintainability](phase-8-engineering-quality-ci.md) — queued follow-on; preserve current Phase 1 work.
+
+P7/P8 must not interrupt the active Phase 1 scope. Begin only after the project owner closes or explicitly checkpoints that scope and the handoff gate passes.
+
 ## Checklist format
 
-Every task has a stable ID, status, prerequisite, single primary action, expected artifact and explicit acceptance criteria. Subtasks may use suffixes when independently verifiable. Check an item only after evidence is linked. Record commit/PR and concise completion notes. If blocked, record the blocker and unblock condition.
+Every task has a stable ID, status, prerequisite, single primary action, expected artifact and explicit acceptance criteria. Check an item only after evidence is linked. Record commit/PR and concise completion notes. If blocked, record the blocker and unblock condition.
