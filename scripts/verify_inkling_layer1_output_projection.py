@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import math
@@ -49,17 +50,15 @@ def sha256_file(path: Path) -> str:
 
 
 def parse_capture_stages(
-    path: Path,
+    path: Path, expected_format: str = "inkling-layer1-output-projection-v1"
 ) -> tuple[dict[str, str], dict[str, dict[str, object]]]:
     metadata: dict[str, str] = {}
     stages: dict[str, dict[str, object]] = {}
     current: dict[str, str] | None = None
-    with path.open(encoding="utf-8") as stream:
-        if (
-            next(stream, "").rstrip("\n")
-            != "format\tinkling-layer1-output-projection-v1"
-        ):
-            raise ValueError("unsupported layer-1 output-projection trace format")
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as stream:
+        if next(stream, "").rstrip("\n") != f"format\t{expected_format}":
+            raise ValueError(f"unsupported capture format; expected {expected_format}")
         for line_number, line in enumerate(stream, 2):
             key, separator, value = line.rstrip("\n").partition("\t")
             if not separator:
@@ -81,6 +80,14 @@ def parse_capture_stages(
                 "output_weight_type",
                 "output_weight_shape",
                 "output_projection_node",
+                "convolution_node",
+                "convolution_weight_name",
+                "convolution_weight_shape",
+                "convolution_window_shape",
+                "convolution_raw_shape",
+                "residual_node",
+                "attn_out_node",
+                "attn_out_scale_hex",
             }:
                 if key in metadata:
                     raise ValueError(f"duplicate projection metadata {key}")
