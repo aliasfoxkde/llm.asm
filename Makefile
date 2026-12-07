@@ -422,6 +422,7 @@ INKLING_ATTENTION_CAPTURE_TRACE ?= $(BUILD)/p1-365-layer0-attention.tsv
 INKLING_ATTENTION_CAPTURE_OUT ?= $(BUILD)/p1-365-validation.json
 
 .PHONY: build-inkling-layer0-attention-capture capture-inkling-layer0-attention test-inkling-layer0-attention-capture
+.PHONY: build-inkling-layer0-flash-attn-capture capture-inkling-layer0-flash-attn test-inkling-layer0-flash-attn
 build-inkling-layer0-attention-capture: $(INKLING_ATTENTION_CAPTURE_BIN)
 
 $(INKLING_ATTENTION_CAPTURE_BIN): scripts/reference/inkling_layer0_attention_capture.cpp
@@ -440,6 +441,29 @@ test-inkling-layer0-attention-capture: capture-inkling-layer0-attention
 		--model "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
 		--source-file "$(INKLING_UPSTREAM)/src/models/inkling2.cpp" \
 		--out "$(INKLING_ATTENTION_CAPTURE_OUT)"
+
+INKLING_FLASH_CAPTURE_BIN ?= $(BUILD)/inkling_layer0_flash_attn_capture
+INKLING_FLASH_CAPTURE_TRACE ?= $(BUILD)/p1-366-layer0-flash-attn.tsv
+INKLING_FLASH_CAPTURE_OUT ?= $(BUILD)/p1-366-validation.json
+
+build-inkling-layer0-flash-attn-capture: $(INKLING_FLASH_CAPTURE_BIN)
+
+$(INKLING_FLASH_CAPTURE_BIN): scripts/reference/inkling_layer0_flash_attn_capture.cpp
+	$(CXX) -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-I$(INKLING_UPSTREAM)/include -I$(INKLING_UPSTREAM)/ggml/include $< \
+		-L$(INKLING_UPSTREAM_BUILD)/bin -Wl,-rpath,$(abspath $(INKLING_UPSTREAM_BUILD)/bin) \
+		-lllama -lggml -lggml-cpu -lggml-base -o $@
+
+capture-inkling-layer0-flash-attn: $(INKLING_FLASH_CAPTURE_BIN)
+	CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_FLASH_CAPTURE_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" "$(INKLING_FLASH_CAPTURE_TRACE)"
+
+test-inkling-layer0-flash-attn: capture-inkling-layer0-flash-attn
+	python3 scripts/verify_inkling_layer0_flash_attn.py \
+		--capture "$(INKLING_FLASH_CAPTURE_TRACE)" \
+		--model "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		--source-file "$(INKLING_UPSTREAM)/src/models/inkling2.cpp" \
+		--out "$(INKLING_FLASH_CAPTURE_OUT)"
 
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
