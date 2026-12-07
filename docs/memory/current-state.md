@@ -103,3 +103,8 @@
 
 - P1.313 pins the layer-5 source equation to `l_out-5 = (l_out-4 + attn_out-5) + ffn_out-5`, with sequential F32 additions. The source audit and existing evidence hash checks pass; report and manifest are in the P1.313 history entry.
 - P1.314 should capture those three raw operands at the existing graph visits, then reconstruct `l_out-5` and compare it with P1.293. This remains source-connector work, not full model execution. GPU1 stays idle under the unresolved P0.7 physical and CC7.0 compatibility gates.
+
+## 2026-12-06 P1.314 update
+
+- The optional reference capture now emits the layer-5 operands and source ancestry at slots 29/41. Two baseline-safe C residual additions reconstruct the P1.293 `l_out-5` oracle bitwise, and the five established sidecars remain unchanged. See `docs/history/evidence/2026-12-06-p1-314-validation.json`.
+- P1.315 should supply that computed `l_out-5` to the existing CPU FFN state mix instead of its capture. This is still a connected branch, not full Inkling inference. GPU1 remains idle under the P0.7 and V100 compute-capability gates.
