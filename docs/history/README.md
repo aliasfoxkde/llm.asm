@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.434 layer-4 IQ4_NL expert down projections, 2026-12-07](2026-12-07-p1-434-iq4-nl-down.md)
+- [AI-assisted P1.434 work record, 2026-12-07](2026-12-07-ai-work-p1-434.md)
 - [P1.433 layer-4 expert FFN composition, 2026-12-07](2026-12-07-p1-433-layer4-moe-ffn.md)
 - [AI-assisted P1.433 work record, 2026-12-07](2026-12-07-ai-work-p1-433.md)
 - [P1.432 layer-4 MoE router, 2026-12-07](2026-12-07-p1-432-layer4-moe-router.md)

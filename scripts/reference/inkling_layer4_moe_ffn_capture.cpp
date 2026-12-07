@@ -6,9 +6,11 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <string>
 #include <stdexcept>
 #include <unordered_set>
+#include <vector>
 
 struct Capture {
     ggml_tensor * gate_up = nullptr;
@@ -24,6 +26,7 @@ struct Capture {
     ggml_tensor * moe_out = nullptr;
     size_t requests[11] = {};
     size_t observations[11] = {};
+    std::vector<int32_t> selected_expert_ids;
     std::ofstream * out = nullptr;
 };
 
@@ -108,6 +111,11 @@ static bool eval_callback(ggml_tensor * node, bool ask, void * data) {
                 if (node == capture.gate_up && !depends_on(node, capture.topk))
                     throw std::runtime_error("gate/up projection does not depend on captured expert IDs");
                 write_tensor(*capture.out, stage_names[i], node);
+                if (node == capture.topk) {
+                    capture.selected_expert_ids.clear();
+                    for (int64_t j = 0; j < ggml_nelements(node); ++j)
+                        capture.selected_expert_ids.push_back(ggml_get_i32_1d(node, static_cast<int>(j)));
+                }
             }
         }
     } catch (const std::exception & error) {
@@ -131,7 +139,7 @@ static void fail(const std::string & message) {
 }
 
 int main(int argc, char ** argv) {
-    if (argc != 3) fail("usage: inkling_layer4_moe_ffn_capture MODEL.gguf OUTPUT.tsv");
+    if (argc != 4) fail("usage: inkling_layer4_moe_ffn_capture MODEL.gguf OUTPUT.tsv IQ4_NL_WEIGHTS.bin");
     std::ofstream out(argv[2], std::ios::trunc);
     if (!out) fail("cannot open output trace");
     out << "format\tinkling-layer4-moe-ffn-v1\n"
@@ -186,6 +194,36 @@ int main(int argc, char ** argv) {
     for (size_t i = 0; i < 11; ++i)
         if (capture.requests[i] == 0 || capture.requests[i] != capture.observations[i])
             fail("layer-4 expert FFN callback request/observation counts differ");
+    const ggml_tensor * down_weights = capture.down->src[0];
+    if (!down_weights || down_weights->type != GGML_TYPE_IQ4_NL ||
+        down_weights->ne[0] != 1152 || down_weights->ne[1] != 2304 ||
+        down_weights->ne[2] != 128 || down_weights->nb[2] != 1492992 ||
+        !down_weights->data)
+        fail("layer-4 IQ4_NL expert tensor layout differs from the pinned contract");
+    std::set<int32_t> selected;
+    if (capture.selected_expert_ids.size() != 64) fail("captured selected expert ID count differs");
+    for (const int32_t id : capture.selected_expert_ids) {
+        if (id < 0 || id >= down_weights->ne[2])
+            fail("selected down expert ID out of range: " + std::to_string(id) +
+                 " expert_count=" + std::to_string(down_weights->ne[2]));
+        selected.insert(id);
+    }
+    std::ofstream weights(argv[3], std::ios::binary | std::ios::trunc);
+    if (!weights) fail("cannot open IQ4_NL expert weight export");
+    const uint32_t magic = 0x314e4c49; // "ILN1" in little-endian.
+    const uint32_t expert_count = static_cast<uint32_t>(selected.size());
+    weights.write(reinterpret_cast<const char *>(&magic), sizeof(magic));
+    weights.write(reinterpret_cast<const char *>(&expert_count), sizeof(expert_count));
+    for (const int32_t id : selected) {
+        const uint64_t bytes = down_weights->nb[2];
+        weights.write(reinterpret_cast<const char *>(&id), sizeof(id));
+        weights.write(reinterpret_cast<const char *>(&bytes), sizeof(bytes));
+        const auto * payload = static_cast<const uint8_t *>(down_weights->data) +
+            static_cast<uint64_t>(id) * down_weights->nb[2];
+        weights.write(reinterpret_cast<const char *>(payload), static_cast<std::streamsize>(bytes));
+    }
+    weights.close();
+    if (!weights) fail("failed writing IQ4_NL expert weight export");
     out << "situ_beta\t" << beta << "\nsitu_linear_beta\t" << linear_beta
         << "\nexpert_weights_scale\t" << expert_weights_scale
         << "\ngate_up_weight_name\t" << capture.gate_up->src[0]->name

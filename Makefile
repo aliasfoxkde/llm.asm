@@ -1771,6 +1771,8 @@ test-inkling-layer4-moe-router: capture-inkling-layer4-moe-router
 INKLING_LAYER4_MOE_FFN_SRC ?= scripts/reference/inkling_layer4_moe_ffn_capture.cpp
 INKLING_LAYER4_MOE_FFN_REMOTE_BIN ?= /tmp/p1-433-moe-ffn
 INKLING_LAYER4_MOE_FFN_TRACE ?= $(BUILD)/p1-433-moe-ffn.tsv
+INKLING_LAYER4_MOE_FFN_WEIGHTS ?= $(BUILD)/p1-434-iq4-nl-down-weights.bin
+INKLING_LAYER4_MOE_FFN_REMOTE_WEIGHTS ?= /tmp/p1-434-iq4-nl-down-weights.bin
 
 build-inkling-layer4-moe-ffn: $(INKLING_LAYER4_MOE_FFN_SRC)
 	scp -o ConnectTimeout=10 $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-433-moe-ffn.cpp
@@ -1783,9 +1785,11 @@ build-inkling-layer4-moe-ffn: $(INKLING_LAYER4_MOE_FFN_SRC)
 capture-inkling-layer4-moe-ffn: build-inkling-layer4-moe-ffn
 	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
 		$(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
-		/tmp/p1-433-moe-ffn.tsv >/tmp/p1-433-run.log 2>&1; tail -n 3 /tmp/p1-433-run.log'
+		/tmp/p1-433-moe-ffn.tsv $(INKLING_LAYER4_MOE_FFN_REMOTE_WEIGHTS) \
+		>/tmp/p1-433-run.log 2>&1; tail -n 3 /tmp/p1-433-run.log'
 	mkdir -p $(dir $(INKLING_LAYER4_MOE_FFN_TRACE))
 	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-433-moe-ffn.tsv $(INKLING_LAYER4_MOE_FFN_TRACE)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_MOE_FFN_REMOTE_WEIGHTS) $(INKLING_LAYER4_MOE_FFN_WEIGHTS)
 
 test-inkling-layer4-moe-ffn: capture-inkling-layer4-moe-ffn
 	python3 scripts/verify_inkling_layer4_moe_ffn.py \
@@ -1798,6 +1802,18 @@ test-inkling-layer4-moe-ffn: capture-inkling-layer4-moe-ffn
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-433-validation.json
+
+.PHONY: test-inkling-layer4-iq4-nl-down
+test-inkling-layer4-iq4-nl-down: capture-inkling-layer4-moe-ffn $(IQ4NL_DISPATCH_LIB)
+	python3 scripts/audit_isa.py --no-avx $(IQ4NL_DISPATCH_LIB)
+	$(MAKE) test-iq4-nl-dispatch
+	python3 scripts/verify_inkling_layer4_iq4_nl_down.py \
+		--capture $(INKLING_LAYER4_MOE_FFN_TRACE) \
+		--weights $(INKLING_LAYER4_MOE_FFN_WEIGHTS) \
+		--runtime $(IQ4NL_DISPATCH_LIB) \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-434-validation.json
 
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
