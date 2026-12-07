@@ -67,6 +67,9 @@
 - [ ] **P0.19b — Complete matched Qwen4 model/quality comparison — blocked.** P0.19c/d now provide pinned upstream CPU and GPU1 performance references. No matched quality set, sidecar pairing, long-context evaluation, or Qwen4-vs-Inkling/Qwen3 comparison exists. The 32-layer GPU power reading also needs reconciliation before further expanded load.
   **Unblock:** pin exact model/sidecar/generation settings and quality datasets; reconcile the 188 W reading and physical PSU/carrier records; then perform lock-held matched tests. Do not infer all-metric superiority from model family or vendor charts.
   **Evidence:** [Qwen4 readiness research](../research/2026-12-05-qwen4-model-target.md), [historical T5500 audit](../history/evidence/2026-12-05-qwen4-t5500-audit.json), [CPU reference](../history/2026-12-05-qwen4-t5500-cpu-baseline.md), and [GPU1 reference](../history/2026-12-06-qwen4-t5500-gpu1-baseline.md).
+- [ ] **P0.19f — Stage and validate the exact user-selected GSQ-RCO Qwen4 + Pi-Agent v2 artifacts — doing.** Public Hub metadata pins IQ3_XXS, its shared BF16 n-gram shard, and the v2 F16 GGUF LoRA. The configured T5500 Qwen4 tree currently uses a different Unsloth quantization, so this task stages the requested artifacts separately and checks the resulting local hashes and upstream adapter load path before producing a matched baseline.
+  **Acceptance:** the downloaded base, n-gram table and adapter match the immutable Hub revisions, sizes and SHA-256 values in [Qwen4 target research](../research/2026-12-05-qwen4-model-target.md); the model shard-2 link resolves to the pinned table; upstream CPU base and adapter runs both load and complete the same fixed request; results include a machine-readable manifest and preserve GPU safety gates. A short response is a load/smoke check, not a quality comparison.
+  **Evidence:** research pins current source metadata; local payload and execution evidence are pending.
 
 ## Required report structure
 

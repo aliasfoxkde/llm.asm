@@ -194,3 +194,9 @@
 
 - Pinned source and inventory audit verifies layer-0 attention/FFN operator order and all 20 layer-0 tensor contracts. Attention and FFN outputs remain capture-backed. See `docs/history/evidence/2026-12-06-p1-331-audit.json`.
 - P1.332 should connect the existing token-embedding check to layer-0 attention input and identify a bounded projection to compute. Full runtime, GPU and performance remain unvalidated.
+
+## 2026-12-07 requested Qwen4 target update
+
+- User's exact target is ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF plus jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA. Hub revisions and hashes for IQ3_XXS, its shared BF16 n-gram shard, and the default v2 F16 GGUF LoRA are pinned in [Qwen4 target research](../research/2026-12-05-qwen4-model-target.md). T5500's active server uses a different Unsloth UD-Q3_K_XL; the requested files were absent from `/data/models/qwen4-test` and the standard Hugging Face cache paths.
+- P0.19f is staging and validating the exact files and upstream reference path. The inspected llama.cpp binary is commit `72a780e6a6b5e64aee96379f67765760003d7948`, tag description `b12974`; adapter card recommends b12992+, so compatibility must be tested.
+- T5500 is reachable at `192.168.0.203`; GPU0 is occupied by the hosted `llama-server` and GPU1 is idle. The unresolved 188 W sample and physical power/carrier records still gate expanded/sustained GPU load. Do not use a hostname alias.

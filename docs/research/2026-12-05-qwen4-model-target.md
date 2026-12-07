@@ -15,6 +15,24 @@ The model tree also has `mmproj-F16.gguf` (899,283,200 bytes), a separate BF16 E
 
 The local HF config says `Qwen4MoeForConditionalGeneration` / `qwen4_moe`, with text config `qwen4_moe_text`, 40 layers, hidden size 2048, 256 experts and top-8 routing, plus a vision config. The GGUF-compat config uses `Qwen4ExpForCausalLM` / `qwen4exp`. The active artifact is a community Unsloth dynamic Q3_K_XL quantization, not the official BF16 checkpoint.
 
+## User-selected GSQ-RCO model and Pi-Agent adapter
+
+On 2026-12-07, read-only Hugging Face Hub API requests from the T5500 pinned the exact repositories:
+
+| Artifact | Repository revision | File | Bytes | SHA-256 |
+|---|---|---|---:|---|
+| Base model | `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `59927ab1c064e8e822557d052bc92023ec7e26c3` | `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 15,537,914,144 | `187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d` |
+| Shared n-gram table | same revision | `ngram/Qwen4-35B-A3B-ngram-BF16.gguf` | 40,960,917,696 | `7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49` |
+| Pi-Agent v2 adapter | `jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` `4cff14407f436e697b65262d7918591f6a84996f` | `Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf` | 88,738,080 | `60e8210a52ea7fb179b1a6449bf54a0f45d83e1d7344539887be03f1e584826e` |
+
+The model repository exposes the second GGUF shard as the shared n-gram artifact; its model card instructs users to link that table as `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf`. The card reports the IQ3_XXS variant at 3.25 bpw, 14.03 GB of model weights placed on GPU, and a 76.08 five-task average versus 75.91 for BF16. These are publisher-reported results, not measurements reproduced here. IQ3_XXS is the initial candidate because its reported average is higher and its GPU weight footprint is lower than IQ3_S; a matched local comparison may change that choice.
+
+The adapter repository labels `Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf` as its default v2.0 GGUF LoRA. Its card says Qwen4 fused `attn_qkv_gate` weights require block-diagonal fusion and recommends llama.cpp b12992 or newer. T5500's inspected reference binary is llama.cpp `1.1.0-dev`, source commit `72a780e6a6b5e64aee96379f67765760003d7948` (tag description `b12974`), so adapter compatibility is not assumed from the card's minimum and must be tested directly.
+
+The P0.19a audit inventory listed Unsloth quantizations in `/data/models/qwen4-test`, not this ISTA repository. On 2026-12-07, the exact ISTA/adapter Hugging Face cache directories were absent, and a filename search under `/data/models` found no `GSQ` or `Pi-Agent` GGUF. The requested artifacts are being staged separately from the active Unsloth model. This narrows, rather than contradicts, the earlier inventory of a different Qwen4 quantization on the same host.
+
+**Evidence class:** source-verified repository metadata and runtime-observed file/cache inventory. Local payload hashes, successful adapter loading, generation, quality, and performance remain pending until the staged files are independently checked and run.
+
 ## Existing T5500 results
 
 The following values were extracted read-only from pre-existing user files under the T5500 model directory. They are candidate baselines, not runs performed or reproduced by this task. The source/build commit and complete measurement protocol are missing from these result files, and no Inkling or Qwen3 A/B comparison is included.
