@@ -1717,6 +1717,56 @@ test-inkling-layer4-ffn-mix: capture-inkling-layer4-ffn-mix
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_FFN_MIX_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-431-validation.json
 
+.PHONY: build-inkling-layer4-moe-router capture-inkling-layer4-moe-router test-inkling-layer4-moe-router
+INKLING_LAYER4_MOE_ROUTER_SRC ?= scripts/reference/inkling_layer4_moe_router_capture.cpp
+INKLING_LAYER4_MOE_ROUTER_REMOTE_BIN ?= /tmp/p1-432-moe-router
+INKLING_LAYER4_MOE_ROUTER_REMOTE_WEIGHT ?= /tmp/p1-432-router-weight.bin
+INKLING_LAYER4_MOE_ROUTER_TRACE ?= $(BUILD)/p1-432-moe-router.tsv
+INKLING_LAYER4_MOE_ROUTER_WEIGHT ?= $(BUILD)/p1-432-router-weight.bin
+INKLING_LAYER4_MOE_ROUTER_RUNNER ?= $(BUILD)/p1-432-f32-runner
+INKLING_LAYER4_MOE_ROUTER_REMOTE_RUNNER ?= /tmp/p1-432-f32-runner
+
+$(INKLING_LAYER4_MOE_ROUTER_RUNNER): scripts/reference/f32_matvec_projection_runner.c \
+		shared/inkling_f32_matvec.c shared/inkling_f32_matvec.h
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-DINKLING_FORCE_SCALAR -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c \
+		-Ishared $^ -lm -o $@
+
+build-inkling-layer4-moe-router: $(INKLING_LAYER4_MOE_ROUTER_SRC)
+	scp -o ConnectTimeout=10 $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-432-moe-router.cpp
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-432-moe-router.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER4_MOE_ROUTER_REMOTE_BIN)'
+
+capture-inkling-layer4-moe-router: build-inkling-layer4-moe-router $(INKLING_LAYER4_MOE_ROUTER_RUNNER)
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER4_MOE_ROUTER_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-432-moe-router.tsv $(INKLING_LAYER4_MOE_ROUTER_REMOTE_WEIGHT) \
+		>/tmp/p1-432-run.log 2>&1; tail -n 3 /tmp/p1-432-run.log'
+	mkdir -p $(dir $(INKLING_LAYER4_MOE_ROUTER_TRACE))
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-432-moe-router.tsv $(INKLING_LAYER4_MOE_ROUTER_TRACE)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_MOE_ROUTER_REMOTE_WEIGHT) $(INKLING_LAYER4_MOE_ROUTER_WEIGHT)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER4_MOE_ROUTER_RUNNER) $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_MOE_ROUTER_REMOTE_RUNNER)
+
+test-inkling-layer4-moe-router: capture-inkling-layer4-moe-router
+	python3 scripts/audit_isa.py --no-avx $(INKLING_LAYER4_MOE_ROUTER_RUNNER)
+	python3 scripts/verify_inkling_layer4_moe_router.py \
+		--capture "$(INKLING_LAYER4_MOE_ROUTER_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--moe-source $(INKLING_UPSTREAM)/src/llama-graph.cpp \
+		--ffn-mix-capture docs/history/evidence/2026-12-07-p1-431-ffn-mix.tsv.gz \
+		--ffn-mix-validation docs/history/evidence/2026-12-07-p1-431-validation.json \
+		--router-weight "$(INKLING_LAYER4_MOE_ROUTER_WEIGHT)" \
+		--runner "$(INKLING_LAYER4_MOE_ROUTER_RUNNER)" \
+		--remote-runner "$(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_MOE_ROUTER_REMOTE_RUNNER)" \
+		--remote-runner-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_ROUTER_REMOTE_RUNNER) | cut -d' ' -f1)" \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_MOE_ROUTER_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_ROUTER_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-432-validation.json
+
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
 INKLING_LAYER2_WO_REMOTE_BIN ?= /tmp/p1-397-output-projection
