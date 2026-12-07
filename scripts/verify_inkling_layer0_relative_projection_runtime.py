@@ -75,6 +75,41 @@ def validate_sse2_tail_widths(default_api, sse2_api, grouped_oracle) -> list[int
     return widths
 
 
+def validate_batch4_tail_widths(batch4_api, grouped_oracle) -> list[int]:
+    widths = [1, 2, 3, 4, 5, 7, 8, 9]
+    pattern = np.asarray([1.00390625, -2.0078125, 0.33325195, -0.125, 3.5,
+                          0.0000612736, -0.75, 5.25, -1.125], dtype=np.float32)
+    for width in widths:
+        rows = 3
+        weight_values = np.resize(
+            np.asarray([0x3F80, 0xBF80, 0x4000, 0x0080, 0x4040, 0x0001], dtype=np.uint16),
+            rows * width,
+        )
+        activations = np.resize(pattern, 4 * width).reshape(4, width)
+        storage = (ctypes.c_uint16 * (rows * width)).from_buffer_copy(weight_values.tobytes())
+        matrix = ctypes.cast(storage, ctypes.POINTER(ctypes.c_uint16))
+        descriptor = TensorRange(30, 2, (ctypes.c_uint64 * 2)(width, rows),
+                                 rows * width * 2, 0, rows, rows * width * 2, matrix)
+        guarded = np.full(4 * rows + 2, np.float32(123.0), dtype=np.float32)
+        output = guarded.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+        if batch4_api(ctypes.byref(descriptor),
+                      activations.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                      width, output) != 0:
+            raise AssertionError(f"four-token SSE2 batch rejected width {width}")
+        for token in range(4):
+            expected = np.empty(rows, dtype=np.float32)
+            activation = activations[token].ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+            if grouped_oracle(matrix, activation, width, rows,
+                              expected.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+                raise AssertionError(f"grouped oracle rejected batch tail width {width}")
+            start = token * rows
+            if not np.array_equal(guarded[start:start + rows], expected):
+                raise AssertionError(f"four-token SSE2/C tail parity failed at width {width}")
+        if not np.all(guarded[-2:] == np.float32(123.0)):
+            raise AssertionError(f"four-token SSE2 batch overwrote guards at width {width}")
+    return widths
+
+
 def check_invalid_contract(api, descriptor: TensorRange, activation, output) -> None:
     pointer = ctypes.POINTER(ctypes.c_float)
     if api(None, activation.ctypes.data_as(pointer), 2304, output.ctypes.data_as(pointer)) != 1:
@@ -140,6 +175,10 @@ def main() -> int:
     sse2_api = library.inkling_bf16_project_range_sse2
     sse2_api.argtypes = api.argtypes
     sse2_api.restype = ctypes.c_int
+    batch4_api = library.inkling_bf16_project_batch4_sse2
+    batch4_api.argtypes = [ctypes.POINTER(TensorRange), ctypes.POINTER(ctypes.c_float),
+                           ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
+    batch4_api.restype = ctypes.c_int
     oracle = library.bf16_f32_project_range_oracle
     oracle.argtypes = [ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(ctypes.c_float),
                        ctypes.c_uint64, ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
@@ -149,12 +188,14 @@ def main() -> int:
     grouped_oracle.restype = ctypes.c_int
 
     tail_widths = validate_sse2_tail_widths(api, sse2_api, grouped_oracle)
+    batch4_tail_widths = validate_batch4_tail_widths(batch4_api, grouped_oracle)
     row_bytes = 2304 * 2
     descriptor = TensorRange(30, 2, (ctypes.c_uint64 * 2)(2304, 384), len(weight),
                              0, 384, len(weight), matrix_pointer)
     assembly_rows: list[np.ndarray] = []
     default_rows: list[np.ndarray] = []
     sse2_rows: list[np.ndarray] = []
+    batch4_rows: list[np.ndarray] = []
     for token in range(8):
         activation = np.ascontiguousarray(activations[token], dtype=np.float32)
         activation_pointer = activation.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
@@ -194,6 +235,26 @@ def main() -> int:
         default_rows.append(default)
         sse2_rows.append(vector)
 
+    for first_token in (0, 4):
+        token_block = np.ascontiguousarray(activations[first_token:first_token + 4], dtype=np.float32)
+        batch_output = np.full(4 * 384, np.nan, dtype=np.float32)
+        if batch4_api(ctypes.byref(descriptor),
+                      token_block.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 2304,
+                      batch_output.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+            raise AssertionError(f"four-token projection rejected block starting at {first_token}")
+        block = batch_output.reshape(4, 384)
+        if not np.isfinite(block).all() or not np.array_equal(
+                block, np.stack(default_rows[first_token:first_token + 4])):
+            raise AssertionError(f"four-token projection differs from the default path at {first_token}")
+        for offset, token in enumerate(range(first_token, first_token + 4)):
+            reference = np.empty(384, dtype=np.float32)
+            activation_pointer = token_block[offset].ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+            if grouped_oracle(matrix_pointer, activation_pointer, 2304, 384,
+                              reference.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0 or \
+                    not np.array_equal(block[offset], reference):
+                raise AssertionError(f"four-token SSE2/grouped-C parity failed at token {token}")
+            batch4_rows.append(block[offset])
+
     scales = np.frombuffer(clip_payload, dtype="<f4").reshape(24, 16)
     source_clip = callback.reshape(8, 24, 16)
     clipped = []
@@ -215,6 +276,8 @@ def main() -> int:
                            np.empty(384, dtype=np.float32))
     check_invalid_contract(sse2_api, descriptor, np.ascontiguousarray(activations[0]),
                            np.empty(384, dtype=np.float32))
+    check_invalid_contract(batch4_api, descriptor, np.ascontiguousarray(activations[:4]),
+                           np.empty(4 * 384, dtype=np.float32))
     row_start, row_count = 19, 7
     ranged = TensorRange(30, 2, (ctypes.c_uint64 * 2)(2304, 384), len(weight),
                          row_start, row_count, row_count * row_bytes,
@@ -262,6 +325,8 @@ def main() -> int:
         "bounded_row_range_and_guard_passed": True,
         "invalid_contract_cases_passed": True,
         "sse2_tail_widths_validated": tail_widths,
+        "batch4_tail_widths_validated": batch4_tail_widths,
+        "batch4_grouped_c_mismatches": 0,
         "default_api_callback_validated": True,
         "full_runtime_or_performance_claim": False,
     }

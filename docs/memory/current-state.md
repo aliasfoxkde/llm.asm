@@ -212,3 +212,9 @@
 - The default `inkling_bf16_project_range` C entry point now routes to baseline x86-64 SSE2. The scalar NASM path remains available through `inkling_bf16_project_range_scalar`, and historic scalar benchmark harnesses use it explicitly. No feature detection is needed for SSE2 on the repository's x86-64 target.
 - Local and T5500 validation used identical runtime library hashes. Default output matches explicit SSE2 across the 3,072 model-backed projection values; clipped callback error is at most `1.430512e-6`. See `docs/history/2026-12-07-p1-346-default-sse2-integration.md` and its evidence.
 - This is an operator API route, not complete graph/runtime integration. P1.347 will test whether multiple activations can reuse each BF16 weight and improve throughput without sacrificing exact kernel/oracle parity.
+
+## 2026-12-07 P1.347 update
+
+- The SSE2 batch4 projection API processes four token-major inputs together while reusing BF16 weights. Exact grouped-C parity, upstream tolerance, guards and synthetic tail widths 1–9 pass on both target CPUs. P1.347 evidence is in `docs/history/2026-12-07-p1-347-bf16-batch4-weight-reuse.md`.
+- Paired 31-sample medians for eight projections were 1.262 ms batch4 versus 1.715 ms repeated single-token on Ryzen 7 5700U (1.359×), and 3.016 ms versus 3.772 ms on T5500 Xeon X5675 (1.251×). This is operator-only performance. T5500 GPU0 remained allocated at 14,855 MiB/0%; GPU1 stayed unused.
+- P1.348 should provide a checked arbitrary-token-count API using batch4 groups and the SSE2 single-token remainder path. Full Inkling graph/runtime support remains unimplemented.

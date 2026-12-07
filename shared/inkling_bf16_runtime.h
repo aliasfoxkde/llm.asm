@@ -34,6 +34,11 @@ int inkling_bf16_project_range_sse2(const inkling_bf16_tensor_range *view,
                                     const float *activation, uint64_t activation_count,
                                     float *output);
 
+/* Project four token-major activation rows while reusing each BF16 weight. */
+int inkling_bf16_project_batch4_sse2(const inkling_bf16_tensor_range *view,
+                                     const float *activations, uint64_t activation_count,
+                                     float *outputs);
+
 #ifdef __cplusplus
 }
 #endif

@@ -8,6 +8,7 @@ global bf16_f32_dot_scalar_safe
 global bf16_f32_matvec_scalar_safe
 global bf16_f32_dot_sse2_safe
 global bf16_f32_matvec_sse2_safe
+global bf16_f32_matvec_batch4_sse2_safe
 
 section .text
 
@@ -321,6 +322,194 @@ bf16_f32_matvec_sse2_safe:
     mov     eax, 1
 .sse2_matvec_return:
     add     rsp, 40
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    pop     rbp
+    ret
+
+; Process four token-major activation rows while each group of four weights stays
+; in registers. Output is token-major [4, row_count].
+%macro BATCH4_ACCUMULATE_TAIL 2
+    movss   xmm1, [%1 + rbx*4]
+    movd    eax, xmm1
+    mov     edx, eax
+    shr     edx, 16
+    and     edx, 1
+    add     eax, 0x7fff
+    add     eax, edx
+    and     eax, 0xffff0000
+    movd    xmm1, eax
+    mulss   xmm1, xmm8
+    mov     eax, ebx
+    and     eax, 3
+    movss   xmm2, [rsp + %2 + rax*4]
+    addss   xmm2, xmm1
+    movss   [rsp + %2 + rax*4], xmm2
+%endmacro
+
+%macro BATCH4_REDUCE_STORE 2
+    movss   xmm0, [rsp + %1]
+    movss   xmm1, [rsp + %1 + 8]
+    addss   xmm0, xmm1
+    movss   xmm1, [rsp + %1 + 4]
+    movss   xmm2, [rsp + %1 + 12]
+    addss   xmm1, xmm2
+    addss   xmm0, xmm1
+    movss   [%2], xmm0
+%endmacro
+
+%macro BATCH4_ROUND_ACTIVATION 0
+    movdqa  xmm2, xmm1
+    psrld   xmm2, 16
+    pand    xmm2, [rel bf16_lsb_mask]
+    paddd   xmm1, [rel bf16_rne_bias]
+    paddd   xmm1, xmm2
+    pand    xmm1, [rel bf16_high_mask]
+%endmacro
+
+; int bf16_f32_matvec_batch4_sse2_safe(const uint16_t *matrix,
+;                                      const float *activations,
+;                                      uint64_t input_width, uint64_t row_count,
+;                                      float *outputs)
+; Activations and outputs are token-major arrays with exactly four tokens.
+bf16_f32_matvec_batch4_sse2_safe:
+    push    rbp
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 72
+
+    test    rdi, rdi
+    jz      .batch4_invalid
+    test    rsi, rsi
+    jz      .batch4_invalid
+    test    rdx, rdx
+    jz      .batch4_invalid
+    mov     rax, 0xffffffff
+    cmp     rdx, rax
+    ja      .batch4_invalid
+    test    rcx, rcx
+    jz      .batch4_invalid
+    cmp     rcx, rax
+    ja      .batch4_invalid
+    test    r8, r8
+    jz      .batch4_invalid
+
+    mov     r12, rdi                    ; current matrix row
+    mov     r13, rsi                    ; token 0 activations
+    mov     r14, rdx                    ; input width
+    mov     r15, rcx                    ; rows remaining
+    mov     rbp, r8                     ; token 0 output base
+
+    mov     rax, r14
+    shl     rax, 1
+    jc      .batch4_invalid
+    mov     [rsp + 64], rax             ; matrix row stride
+    mul     r15                         ; validate matrix extent
+    test    rdx, rdx
+    jnz     .batch4_invalid
+
+    mov     r10, r14
+    shl     r10, 2                      ; activation stride
+    mov     r8, r13
+    add     r8, r10                     ; token 1
+    lea     rdi, [r13 + r10*2]          ; token 2
+    lea     rsi, [rdi + r10]            ; token 3
+    mov     r9, r15
+    shl     r9, 2                      ; output token stride
+    mov     r10, r9
+    shl     r10, 1                     ; output token 2 stride
+    xor     r11d, r11d                  ; output row index
+
+.batch4_row_loop:
+    pxor    xmm4, xmm4
+    pxor    xmm5, xmm5
+    pxor    xmm6, xmm6
+    pxor    xmm7, xmm7
+    xor     ebx, ebx
+
+.batch4_vector_loop:
+    lea     rax, [rbx + 4]
+    cmp     rax, r14
+    ja      .batch4_vector_done
+    movq    xmm0, [r12 + rbx*2]         ; load each BF16 weight once
+    pxor    xmm3, xmm3
+    punpcklwd xmm0, xmm3
+    pslld   xmm0, 16
+    movaps  xmm8, xmm0
+
+    movups  xmm1, [r13 + rbx*4]
+    BATCH4_ROUND_ACTIVATION
+    movaps  xmm2, xmm8
+    mulps   xmm2, xmm1
+    addps   xmm4, xmm2
+
+    movups  xmm1, [r8 + rbx*4]
+    BATCH4_ROUND_ACTIVATION
+    movaps  xmm2, xmm8
+    mulps   xmm2, xmm1
+    addps   xmm5, xmm2
+
+    movups  xmm1, [rdi + rbx*4]
+    BATCH4_ROUND_ACTIVATION
+    movaps  xmm2, xmm8
+    mulps   xmm2, xmm1
+    addps   xmm6, xmm2
+
+    movups  xmm1, [rsi + rbx*4]
+    BATCH4_ROUND_ACTIVATION
+    movaps  xmm2, xmm8
+    mulps   xmm2, xmm1
+    addps   xmm7, xmm2
+
+    add     rbx, 4
+    jmp     .batch4_vector_loop
+
+.batch4_vector_done:
+    movups  [rsp], xmm4
+    movups  [rsp + 16], xmm5
+    movups  [rsp + 32], xmm6
+    movups  [rsp + 48], xmm7
+
+.batch4_tail_loop:
+    cmp     rbx, r14
+    jae     .batch4_reduce
+    movzx   eax, word [r12 + rbx*2]
+    shl     eax, 16
+    movd    xmm8, eax
+    BATCH4_ACCUMULATE_TAIL r13, 0
+    BATCH4_ACCUMULATE_TAIL r8, 16
+    BATCH4_ACCUMULATE_TAIL rdi, 32
+    BATCH4_ACCUMULATE_TAIL rsi, 48
+    inc     rbx
+    jmp     .batch4_tail_loop
+
+.batch4_reduce:
+    lea     rax, [rbp + r11*4]
+    BATCH4_REDUCE_STORE 0, rax
+    lea     rdx, [rax + r9]
+    BATCH4_REDUCE_STORE 16, rdx
+    lea     rdx, [rax + r10]
+    BATCH4_REDUCE_STORE 32, rdx
+    add     rdx, r9
+    BATCH4_REDUCE_STORE 48, rdx
+
+    add     r12, [rsp + 64]
+    inc     r11
+    dec     r15
+    jnz     .batch4_row_loop
+    xor     eax, eax
+    jmp     .batch4_return
+
+.batch4_invalid:
+    mov     eax, 1
+.batch4_return:
+    add     rsp, 72
     pop     r15
     pop     r14
     pop     r13
