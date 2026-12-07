@@ -14,6 +14,8 @@
 | P4 | Discovery, autotuning and profile persistence | [Phase 4](tasks/phase-4-autotuning-profiles.md) | Stable backend measurements |
 | P5 | Configuration modes, CLI and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) | Runtime controls stable |
 | P6 | ARM64, Android and low-power edge inference (future/stretch) | [Phase 6](tasks/phase-6-arm64-android-mobile.md) | P0–P5 stable; explicit go/no-go |
+| P7 | Inkling CPU runtime integration and end-to-end validation | [Phase 7](tasks/phase-7-inkling-runtime-integration.md) | Current owner-authorized Phase 1 scope complete or explicitly checkpointed |
+| P8 | Engineering quality, regression automation and maintainability | [Phase 8](tasks/phase-8-engineering-quality-ci.md) | Current-scope handoff gate; deterministic CPU CI precedes runtime refactors |
 
 **Active atomic item:** P1.435 verifies selected layer-4 IQ2_XXS gate/up expert projections. P1.433 composition and P1.434 IQ4_NL down projections are complete; the IQ2_XXS gate/up matrix product remains open. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for evidence and limits.
 
