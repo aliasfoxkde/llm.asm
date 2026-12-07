@@ -1,0 +1,33 @@
+{
+  "task": "P1.325",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_sha256": "040ec9f4c59227a9012562c88fbaf5ed55f566b4af2fef26ead5f2d58734ec32",
+  "layer_index": 1,
+  "attention_is_sliding_window": true,
+  "attn_res_block_size": 6,
+  "captured_l_out_1": {
+    "node": "l_out-1",
+    "op": "ADD",
+    "source0": "ffn_inp-1",
+    "source1": "ffn_out-1",
+    "slots": [
+      29,
+      41
+    ],
+    "bitwise_static_across_slots": true
+  },
+  "source_equation": {
+    "ffn_inp_1": "l_out-0 + attn_out-1",
+    "l_out_1": "ffn_inp-1 + ffn_out-1",
+    "sequential_f32_reconstruction": "(l_out-0 + attn_out-1) + ffn_out-1"
+  },
+  "next_minimal_capture": [
+    "l_out-0",
+    "attn_out-1",
+    "ffn_out-1"
+  ],
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

@@ -140,6 +140,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: test-inkling-layer2-state-mix
 .PHONY: audit-inkling-ffn-layer3-state-source
 .PHONY: audit-inkling-ffn-layer2-state-source
+.PHONY: audit-inkling-ffn-layer1-state-source
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
 .PHONY: capture-inkling-ffn-layer2-operands test-inkling-ffn-layer2-operands
 
@@ -351,6 +352,9 @@ audit-inkling-ffn-layer3-state-source:
 
 audit-inkling-ffn-layer2-state-source:
 	python3 scripts/audit_inkling_ffn_layer2_state_source.py --out docs/history/evidence/2026-12-06-p1-322-audit.json
+
+audit-inkling-ffn-layer1-state-source:
+	python3 scripts/audit_inkling_ffn_layer1_state_source.py --out docs/history/evidence/2026-12-06-p1-325-audit.json
 
 capture-inkling-ffn-layer5-operands:
 	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)

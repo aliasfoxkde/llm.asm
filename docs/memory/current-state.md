@@ -159,3 +159,8 @@
 - The verifier now reconstructs layer-2 state and feeds it through computed layers 3–5 into the connected CPU FFN path. All four states match their captured boundaries bitwise at slots 29/41; CPU router, expert, aggregate, convolution and replay checks pass. See `docs/history/evidence/2026-12-06-p1-324-validation.json`.
 - This remains deterministic CPU validation, not a throughput benchmark or full inference result. Layer-1 and earlier compute, full runtime, Qwen4 support and GPU execution remain unvalidated.
 - P1.325 should audit `l_out-1` ancestry and layer metadata before any further chain extension.
+
+## 2026-12-06 P1.325 update
+
+- Pinned source and P1.323 capture lineage confirm `l_out-1 = (l_out-0 + attn_out-1) + ffn_out-1`; layer 1 is sliding-window attention. See `docs/history/evidence/2026-12-06-p1-325-audit.json`.
+- P1.326 should capture `l_out-0`, `attn_out-1`, and `ffn_out-1`, then reconstruct `l_out-1`. Full runtime, GPU and performance remain unvalidated.

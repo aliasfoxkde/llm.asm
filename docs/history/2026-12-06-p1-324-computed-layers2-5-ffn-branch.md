@@ -19,4 +19,4 @@ Layer-1 and earlier computation and several attention/FFN operands remain refere
 
 ## Next task
 
-P1.325: audit `l_out-1` ancestry and layer metadata to determine the next valid connector.
+P1.325 completed the `l_out-1` source and metadata audit. P1.326 should capture `l_out-0`, `attn_out-1`, and `ffn_out-1`, then reconstruct `l_out-1` against the P1.323 capture.
