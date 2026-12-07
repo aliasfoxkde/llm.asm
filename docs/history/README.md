@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.414 layer-3 FFN state mixing, 2026-12-07](2026-12-07-p1-414-layer3-ffn-mix.md)
+- [AI-assisted P1.414 work record, 2026-12-07](2026-12-07-ai-work-p1-414.md)
 - [P1.413 layer-3 attention residual bridge, 2026-12-07](2026-12-07-p1-413-layer3-ffn-input-join.md)
 - [AI-assisted P1.413 work record, 2026-12-07](2026-12-07-ai-work-p1-413.md)
 - [P1.412 layer-3 attention post-convolution, 2026-12-07](2026-12-07-p1-412-layer3-post-conv.md)
