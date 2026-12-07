@@ -1223,6 +1223,16 @@ test-inkling-layer4-kv-conv: capture-inkling-layer4-kv-conv
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_KV_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-422-validation.json
 
+.PHONY: test-inkling-layer4-kv-norm
+test-inkling-layer4-kv-norm:
+	python3 scripts/verify_inkling_layer4_kv_norm.py \
+		--capture docs/history/evidence/2026-12-07-p1-422-kv-conv.tsv.gz \
+		--p1422-validation docs/history/evidence/2026-12-07-p1-422-validation.json \
+		--model-graph-source docs/history/evidence/2026-12-07-p1-422-pinned-inkling2.cpp \
+		--cpu-ops-source docs/history/evidence/2026-12-07-p1-423-pinned-ggml-cpu-ops.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--out build/p1-423-validation.json
+
 .PHONY: test-inkling-layer2-kv-norm
 test-inkling-layer2-kv-norm:
 	python3 scripts/verify_inkling_layer2_kv_norm.py \
