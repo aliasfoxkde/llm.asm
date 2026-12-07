@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.426 layer-4 fused attention, 2026-12-07](2026-12-07-p1-426-layer4-flash-attn.md)
+- [AI-assisted P1.426 work record, 2026-12-07](2026-12-07-ai-work-p1-426.md)
 - [P1.425 layer-4 BF16 R/sink projections, 2026-12-07](2026-12-07-p1-425-layer4-bf16-projections.md)
 - [AI-assisted P1.425 work record, 2026-12-07](2026-12-07-ai-work-p1-425.md)
 - [P1.424 layer-4 relative-logit inputs, 2026-12-07](2026-12-07-p1-424-layer4-relative-logits.md)

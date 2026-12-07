@@ -53,6 +53,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                     ["format", "inkling-layer1-flash-attn-capture-v1"],
                     ["format", "inkling-layer2-flash-attn-capture-v1"],
                     ["format", "inkling-layer3-flash-attn-capture-v1"],
+                    ["format", "inkling-layer4-flash-attn-capture-v1"],
                 ):
                     raise ValueError("unsupported flash-attention trace format")
                 metadata["format"] = fields[1]
