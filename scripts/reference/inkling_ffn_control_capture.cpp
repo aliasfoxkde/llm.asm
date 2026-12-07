@@ -38,6 +38,7 @@ struct Capture {
     ggml_tensor * message_raw_state_targets[2][2] = {};
     ggml_tensor * main_raw_state_targets[2][3] = {};
     ggml_tensor * layer5_raw_state_targets[2][3] = {};
+    ggml_tensor * layer4_raw_state_targets[2][3] = {};
     int message_query_index[2] = {-1, -1};
     size_t norm_asked[2] = {};
     bool seen[2] = {};
@@ -49,6 +50,7 @@ struct Capture {
     std::ofstream * raw_message_out = nullptr;
     std::ofstream * raw_main_mix_out = nullptr;
     std::ofstream * raw_layer5_out = nullptr;
+    std::ofstream * raw_layer4_out = nullptr;
 };
 
 static void fail(const std::string & message) {
@@ -202,6 +204,29 @@ static void set_targets(Capture & capture, int slot, ggml_tensor * norm) {
         if (tensor->type != GGML_TYPE_F32 || tensor->ne[0] != 2304 ||
             tensor->ne[1] != 8 || tensor->ne[2] != 1 || tensor->ne[3] != 1)
             fail("layer-5 raw operand must be F32 [2304,8,1,1]");
+    }
+
+    ggml_tensor * layer4_output = capture.layer5_raw_state_targets[slot][0];
+    if (std::string(layer4_output->name) != "l_out-4" ||
+        layer4_output->op != GGML_OP_ADD || !layer4_output->src[0] ||
+        !layer4_output->src[1])
+        fail("layer-4 state does not match the expected l_out ADD");
+    ggml_tensor * layer4_ffn_input = layer4_output->src[0];
+    ggml_tensor * layer4_ffn_output = layer4_output->src[1];
+    if (std::string(layer4_ffn_input->name) != "ffn_inp-4" ||
+        std::string(layer4_ffn_output->name) != "ffn_out-4" ||
+        layer4_ffn_input->op != GGML_OP_ADD ||
+        !layer4_ffn_input->src[0] || !layer4_ffn_input->src[1] ||
+        std::string(layer4_ffn_input->src[0]->name) != "l_out-3" ||
+        std::string(layer4_ffn_input->src[1]->name) != "attn_out-4")
+        fail("layer-4 FFN residual ancestry differs from pinned source");
+    capture.layer4_raw_state_targets[slot][0] = layer4_ffn_input->src[0];
+    capture.layer4_raw_state_targets[slot][1] = layer4_ffn_input->src[1];
+    capture.layer4_raw_state_targets[slot][2] = layer4_ffn_output;
+    for (ggml_tensor * tensor : capture.layer4_raw_state_targets[slot]) {
+        if (tensor->type != GGML_TYPE_F32 || tensor->ne[0] != 2304 ||
+            tensor->ne[1] != 8 || tensor->ne[2] != 1 || tensor->ne[3] != 1)
+            fail("layer-4 raw operand must be F32 [2304,8,1,1]");
     }
 
     ggml_tensor * forget_projection = forget->src[0];
@@ -479,6 +504,45 @@ static void emit_raw_layer5_operands(Capture & capture, int slot) {
     }
 }
 
+static void emit_raw_layer4_operands(Capture & capture, int slot) {
+    static const char * roles[3] = {
+        "prior_l_out", "attention_output", "ffn_output"
+    };
+    ggml_tensor * output = capture.layer5_raw_state_targets[slot][0];
+    ggml_tensor * ffn_input = output->src[0];
+    *capture.raw_layer4_out << "role\tlayer4_output_contract"
+        << "\nnode_name\t" << output->name
+        << "\nop\t" << ggml_op_name(output->op)
+        << "\ntype\t" << ggml_type_name(output->type)
+        << "\nshape\t" << output->ne[0] << ',' << output->ne[1] << ','
+        << output->ne[2] << ',' << output->ne[3]
+        << "\nsource0_name\t" << output->src[0]->name
+        << "\nsource1_name\t" << output->src[1]->name
+        << "\nffn_input_source0_name\t" << ffn_input->src[0]->name
+        << "\nffn_input_source1_name\t" << ffn_input->src[1]->name << '\n';
+    for (size_t state = 0; state < 3; ++state) {
+        ggml_tensor * tensor = capture.layer4_raw_state_targets[slot][state];
+        auto saved = capture.snapshots.find(tensor);
+        if (!tensor || saved == capture.snapshots.end() ||
+            saved->second.size() != static_cast<size_t>(ggml_nelements(tensor)))
+            fail(std::string("missing layer-4 raw operand snapshot: ") + roles[state]);
+        *capture.raw_layer4_out << "role\t" << roles[state]
+            << "\nnode_name\t" << tensor->name
+            << "\nop\t" << ggml_op_name(tensor->op)
+            << "\ntype\t" << ggml_type_name(tensor->type)
+            << "\nshape\t" << tensor->ne[0] << ',' << tensor->ne[1] << ','
+            << tensor->ne[2] << ',' << tensor->ne[3]
+            << "\nsource0_name\t" << (tensor->src[0] ? tensor->src[0]->name : "")
+            << "\nsource1_name\t" << (tensor->src[1] ? tensor->src[1]->name : "")
+            << "\nvalues_hex\t";
+        for (size_t index = 0; index < saved->second.size(); ++index) {
+            if (index) *capture.raw_layer4_out << ',';
+            *capture.raw_layer4_out << std::hexfloat << saved->second[index];
+        }
+        *capture.raw_layer4_out << std::defaultfloat << '\n';
+    }
+}
+
 static bool callback(ggml_tensor * node, bool ask, void * user_data) {
     auto & capture = *static_cast<Capture *>(user_data);
     const bool candidate = snapshot_candidate(node);
@@ -565,13 +629,18 @@ static bool callback(ggml_tensor * node, bool ask, void * user_data) {
             emit_raw_layer5_operands(capture, norm_slot);
             *capture.raw_layer5_out << "visit_end\n";
         }
+        if (capture.raw_layer4_out) {
+            *capture.raw_layer4_out << "visit\t" << SLOTS[norm_slot] << '\n';
+            emit_raw_layer4_operands(capture, norm_slot);
+            *capture.raw_layer4_out << "visit_end\n";
+        }
         return true;
     }
     return candidate || norm_slot >= 0;
 }
 
 int main(int argc, char ** argv) {
-    if (argc < 3 || argc > 8) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv [PROJECTION.tsv [MESSAGE.tsv [RAW_MESSAGE.tsv [RAW_MAIN_MIX.tsv [RAW_LAYER5.tsv]]]]]");
+    if (argc < 3 || argc > 9) fail("usage: inkling_ffn_control_capture MODEL.gguf OUTPUT.tsv [PROJECTION.tsv [MESSAGE.tsv [RAW_MESSAGE.tsv [RAW_MAIN_MIX.tsv [RAW_LAYER5.tsv [RAW_LAYER4.tsv]]]]]]");
     std::ofstream out(argv[2], std::ios::trunc);
     if (!out) fail("cannot open control capture output");
     out << "format\tinkling-ffn-control-capture-v2\nsource_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
@@ -615,13 +684,22 @@ int main(int argc, char ** argv) {
         capture.raw_main_mix_out = &raw_main_mix_out;
     }
     std::ofstream raw_layer5_out;
-    if (argc == 8) {
+    if (argc >= 8) {
         raw_layer5_out.open(argv[7], std::ios::trunc);
         if (!raw_layer5_out) fail("cannot open raw layer-5 capture output");
         raw_layer5_out << "format\tinkling-ffn-layer5-raw-operands-v1\n"
             << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
             << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
         capture.raw_layer5_out = &raw_layer5_out;
+    }
+    std::ofstream raw_layer4_out;
+    if (argc == 9) {
+        raw_layer4_out.open(argv[8], std::ios::trunc);
+        if (!raw_layer4_out) fail("cannot open raw layer-4 capture output");
+        raw_layer4_out << "format\tinkling-ffn-layer4-raw-operands-v1\n"
+            << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
+            << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nstate_slots\t29,41\n";
+        capture.raw_layer4_out = &raw_layer4_out;
     }
     llama_backend_init();
     auto model_params = llama_model_default_params();
@@ -656,5 +734,6 @@ int main(int argc, char ** argv) {
     if (capture.raw_message_out && !raw_message_out) fail("raw loop message capture write failed");
     if (capture.raw_main_mix_out && !raw_main_mix_out) fail("raw main FFN mix capture write failed");
     if (capture.raw_layer5_out && !raw_layer5_out) fail("raw layer-5 capture write failed");
+    if (capture.raw_layer4_out && !raw_layer4_out) fail("raw layer-4 capture write failed");
     return 0;
 }

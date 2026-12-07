@@ -118,3 +118,8 @@
 
 - P1.316 confirms `l_out-4 = (l_out-3 + attn_out-4) + ffn_out-4`; the layer-4 captured output is static across slots 29/41. Layer 4 is sliding-window attention. See the P1.316 audit manifest.
 - P1.317 should capture those operands and reconstruct `l_out-4` bitwise. No GPU or performance work was run.
+
+## 2026-12-06 P1.317 update
+
+- The pinned capture now emits layer-4 operands and ancestry at slots 29/41. Sequential C residual additions reconstruct P1.314's `l_out-4` bitwise; existing sidecars remain unchanged. See `docs/history/evidence/2026-12-06-p1-317-validation.json`.
+- P1.318 should substitute computed `l_out-4` into layer-5 reconstruction, then rerun downstream CPU branch gates. This remains short of full inference or GPU work.
