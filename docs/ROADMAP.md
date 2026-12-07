@@ -135,3 +135,14 @@ The cloud figures are aggregate across eight concurrent sessions, not per-sessio
 The user expects one RTX 5060 Ti 16GB in Fedora to potentially approach the T5500's roughly 200 tok/s local llama.cpp aggregate result from two V100 16GB cards. This is a reasonable test hypothesis, not a guaranteed outcome. The 5060 Ti is a newer single GPU but has 16GB rather than the T5500's aggregate 32GB VRAM; two V100s can offer substantially more aggregate memory bandwidth, while model sharding, inter-GPU transfers, kernel quality, batch/concurrency, context and model fit can materially change the result.
 
 Do not infer throughput from GPU generation or nominal bandwidth alone. Compare identical model/checkpoint, quantization, context, prompt/output lengths, concurrency, sampling, build revision and quality checks. Report per-session and aggregate decode, prefill, TTFT, latency percentiles, memory and power. A single-GPU run with all weights resident is a different execution regime from a two-GPU sharded run. Measure Fedora before adding a baseline.
+
+
+## Post-current-scope follow-on program
+
+The current Phase 1 checklist remains active and authoritative. At the 2026-12-07 refreshed snapshot, P1.435 (layer-4 IQ2_XXS expert gate/up projection verification) is open. The task number may change while the current agent progresses. Do not start P7/P8 implementation merely because this planning branch exists; use the [explicit start gate](handoffs/2026-12-07-post-current-scope-agent-handoff.md).
+
+- **P7 — CPU runtime integration:** bind validated model artifacts and tensor views to a runtime-owned model/context/workspace; add a minimal source-faithful executor; connect attention, FFN/MoE, recurrent state, prompt handling and decode; then prove end-to-end correctness, quality and performance.
+- **P8 — engineering quality:** reconcile tracker state; classify test/build targets; establish a deterministic hardware-free CPU regression target and PR CI; then modularize the Makefile, reuse validation helpers and harden workspace/mapping/API contracts.
+- **After P7:** resume P2 GPU work only under the existing RTX occupancy, GPU-lock, CC and T5500 physical-safety gates. P3 memory residency and P4 autotuning require independently validated CPU and GPU paths. P5 UX follows a stable runtime/configuration contract; P6 remains future/stretch.
+
+See the [implementation-quality audit](audits/2026-12-07-implementation-quality-audit.md) and [post-current-scope plan](planning/2026-12-07-post-current-scope-runtime-integration-and-quality-plan.md). These documents define proposed future work; they do not change the status of existing features.
