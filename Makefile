@@ -151,7 +151,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: audit-inkling-layer0-v-projection
 .PHONY: audit-inkling-layer0-relative-projection test-inkling-layer0-relative-projection-capture
 .PHONY: extract-inkling-layer0-relative-payloads test-inkling-layer0-relative-projection
-.PHONY: test-inkling-layer0-relative-projection-assembly test-inkling-layer0-relative-projection-sse2 test-inkling-layer0-relative-projection-dispatch test-inkling-layer0-relative-projection-batch4 test-inkling-layer0-relative-projection-batch8 test-inkling-layer0-relative-projection-batch-variable test-inkling-layer0-relative-projection-batch-variable-8 test-inkling-layer0-relative-projection-avx2 test-inkling-layer0-relative-projection-avx2-staged benchmark-inkling-bf16-projection-avx2 benchmark-inkling-bf16-projection-avx2-staged analyze-inkling-bf16-weight-loads benchmark-inkling-bf16-projection benchmark-inkling-bf16-projection-sse2 benchmark-inkling-bf16-projection-batch4 benchmark-inkling-bf16-projection-batch8 benchmark-inkling-bf16-projection-batch-sizes benchmark-inkling-bf16-projection-cache
+.PHONY: test-inkling-layer0-relative-projection-assembly test-inkling-layer0-relative-projection-sse2 test-inkling-layer0-relative-projection-dispatch test-inkling-layer0-relative-projection-batch4 test-inkling-layer0-relative-projection-batch8 test-inkling-layer0-relative-projection-batch-variable test-inkling-layer0-relative-projection-batch-variable-8 test-inkling-layer0-relative-projection-avx2 test-inkling-layer0-relative-projection-avx2-staged test-inkling-bf16-generic-dispatch benchmark-inkling-bf16-generic-dispatch benchmark-inkling-bf16-projection-avx2 benchmark-inkling-bf16-projection-avx2-staged analyze-inkling-bf16-weight-loads benchmark-inkling-bf16-projection benchmark-inkling-bf16-projection-sse2 benchmark-inkling-bf16-projection-batch4 benchmark-inkling-bf16-projection-batch8 benchmark-inkling-bf16-projection-batch-sizes benchmark-inkling-bf16-projection-cache
 .PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
 .PHONY: capture-inkling-layer0-v-projection test-inkling-layer0-v-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
@@ -507,6 +507,19 @@ INKLING_BF16_AVX2_STAGED_BENCH_RAW ?= docs/history/evidence/2026-12-07-p1-355-$(
 
 benchmark-inkling-bf16-projection-avx2-staged: $(INKLING_BF16_AVX2_TEST)
 	python3 scripts/benchmark_inkling_bf16_avx2_candidate.py --task P1.355 --runtime "$(INKLING_BF16_AVX2_TEST)" --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --raw "$(INKLING_BF16_AVX2_STAGED_BENCH_RAW)" --out "$(INKLING_BF16_AVX2_STAGED_BENCH_JSON)" --warmups 5 --samples 31
+
+INKLING_BF16_GENERIC_DISPATCH_OUT ?= docs/history/evidence/2026-12-07-p1-356-local-validation.json
+INKLING_BF16_GENERIC_BASELINE_OUT ?= docs/history/evidence/2026-12-07-p1-356-local-baseline-validation.json
+
+test-inkling-bf16-generic-dispatch: $(INKLING_BF16_AVX2_TEST) $(INKLING_BF16_ASM_TEST)
+	python3 scripts/test_inkling_bf16_generic_dispatch.py --runtime "$(INKLING_BF16_AVX2_TEST)" --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --out "$(INKLING_BF16_GENERIC_DISPATCH_OUT)"
+	python3 scripts/test_inkling_bf16_generic_dispatch.py --runtime "$(INKLING_BF16_ASM_TEST)" --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --out "$(INKLING_BF16_GENERIC_BASELINE_OUT)"
+
+INKLING_BF16_GENERIC_BENCH_JSON ?= docs/history/evidence/2026-12-07-p1-356-local.json
+INKLING_BF16_GENERIC_BENCH_RAW ?= docs/history/evidence/2026-12-07-p1-356-local-raw.tsv
+
+benchmark-inkling-bf16-generic-dispatch: $(INKLING_BF16_AVX2_TEST)
+	python3 scripts/benchmark_inkling_bf16_generic_dispatch.py --runtime "$(INKLING_BF16_AVX2_TEST)" --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --raw "$(INKLING_BF16_GENERIC_BENCH_RAW)" --out "$(INKLING_BF16_GENERIC_BENCH_JSON)" --warmups 5 --samples 31
 
 INKLING_BF16_BENCH := $(BUILD)/inkling_bf16_projection_bench
 INKLING_BF16_BENCH_LABEL ?= local

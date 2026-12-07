@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.356 AVX2 batch runtime dispatch, 2026-12-07](2026-12-07-p1-356-avx2-runtime-dispatch.md)
+- [AI-assisted P1.356 work record, 2026-12-07](2026-12-07-ai-work-p1-356.md)
 - [P1.355 AVX2 feature-major staging, 2026-12-07](2026-12-07-p1-355-avx2-feature-staging.md)
 - [AI-assisted P1.355 work record, 2026-12-07](2026-12-07-ai-work-p1-355.md)
 - [P1.354 AVX2 BF16 candidate evaluation, 2026-12-07](2026-12-07-p1-354-avx2-candidate.md)

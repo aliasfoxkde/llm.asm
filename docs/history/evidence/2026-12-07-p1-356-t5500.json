@@ -1,0 +1,503 @@
+{
+  "task": "P1.356",
+  "run_id": "p1-356-t5500-20261207T130207Z",
+  "timestamp_utc": "2026-12-07T13:02:07.017627+00:00",
+  "source_commit": "b95de16",
+  "dirty_tree": null,
+  "host": {
+    "node": "t5500",
+    "system": "Linux",
+    "release": "6.8.0-151-generic",
+    "machine": "x86_64",
+    "cpu": {
+      "model": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+      "family": "6",
+      "model_number": "44",
+      "stepping": "2",
+      "microcode": "0x1f",
+      "flags": [
+        "fpu",
+        "vme",
+        "de",
+        "pse",
+        "tsc",
+        "msr",
+        "pae",
+        "mce",
+        "cx8",
+        "apic",
+        "sep",
+        "mtrr",
+        "pge",
+        "mca",
+        "cmov",
+        "pat",
+        "pse36",
+        "clflush",
+        "dts",
+        "acpi",
+        "mmx",
+        "fxsr",
+        "sse",
+        "sse2",
+        "ht",
+        "tm",
+        "pbe",
+        "syscall",
+        "nx",
+        "pdpe1gb",
+        "rdtscp",
+        "lm",
+        "constant_tsc",
+        "arch_perfmon",
+        "pebs",
+        "bts",
+        "rep_good",
+        "nopl",
+        "xtopology",
+        "nonstop_tsc",
+        "cpuid",
+        "aperfmperf",
+        "pni",
+        "pclmulqdq",
+        "dtes64",
+        "monitor",
+        "ds_cpl",
+        "smx",
+        "est",
+        "tm2",
+        "ssse3",
+        "cx16",
+        "xtpr",
+        "pdcm",
+        "pcid",
+        "dca",
+        "sse4_1",
+        "sse4_2",
+        "popcnt",
+        "aes",
+        "lahf_lm",
+        "epb",
+        "pti",
+        "ssbd",
+        "ibrs",
+        "ibpb",
+        "stibp",
+        "dtherm",
+        "ida",
+        "arat",
+        "flush_l1d"
+      ],
+      "allowed_cpus": [
+        0
+      ],
+      "process_affinity": [
+        0
+      ],
+      "logical_cpus_online": 12,
+      "cpu_cores_reported": "6",
+      "siblings_reported": "12",
+      "thread_count": 1,
+      "core_id": "0",
+      "package_id": "0",
+      "thread_siblings": "0,6",
+      "numa_nodes": [
+        "node0"
+      ],
+      "memory": {
+        "MemTotal": "98873832 kB",
+        "MemAvailable": "94483324 kB"
+      },
+      "cgroup_limits": {},
+      "cache_hierarchy": [
+        {
+          "index": "index0",
+          "level": "1",
+          "type": "Data",
+          "size": "32K",
+          "shared_cpu_list": "0,6"
+        },
+        {
+          "index": "index1",
+          "level": "1",
+          "type": "Instruction",
+          "size": "32K",
+          "shared_cpu_list": "0,6"
+        },
+        {
+          "index": "index2",
+          "level": "2",
+          "type": "Unified",
+          "size": "256K",
+          "shared_cpu_list": "0,6"
+        },
+        {
+          "index": "index3",
+          "level": "3",
+          "type": "Unified",
+          "size": "12288K",
+          "shared_cpu_list": "0-11"
+        }
+      ],
+      "thermal_zones": [],
+      "sampled_mhz": "3457.968",
+      "governor": "ondemand",
+      "min_frequency_khz": "1596000",
+      "max_frequency_khz": "3060000"
+    }
+  },
+  "runtime_binary_sha256": "2d5bd9a8f016a8b870501ce2059ed169ea705f9f9cd0be48b1b7052fda4ab183",
+  "source_sha256": {
+    "shared/inkling_bf16_runtime.c": "97db0644096f0c5df2275c7c0639f89228431327d15c42a887573ede51c7c8e7",
+    "shared/inkling_bf16_runtime.h": "192e9d4fe9b4ec1c543075a4b7c0cc72712c83294dfde1989413ac92513f47f5",
+    "shared/inkling_bf16_batch8_avx2.c": "7356afa7d0073ad2b482ae4d5298274b26db7a089a12de55474d68cc1a3062bc",
+    "scripts/benchmark_inkling_bf16_generic_dispatch.py": "6fdf1d518755a675e28562867b80ec617027cf2e31991904538b6c24508401f9"
+  },
+  "fixture": {
+    "weight_sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e",
+    "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+    "input_width": 2304,
+    "output_rows": 384,
+    "token_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ]
+  },
+  "execution": {
+    "threads": 1,
+    "cpu_affinity": [
+      0
+    ],
+    "warmups_per_backend": 5,
+    "paired_samples_per_count": 31,
+    "pairing": "alternating backend order",
+    "scope": "CPU operator only"
+  },
+  "runtime_avx2_available": false,
+  "staged_candidate_linked_and_runtime_available": false,
+  "raw_sha256": "507f079dc0fea445381e35e6fad2203f7df0633108963e77cc7075dbd10a8cbe",
+  "results": [
+    {
+      "tokens": 1,
+      "sse2": {
+        "median_ns": 498074,
+        "p10_ns": 491552,
+        "p90_ns": 502893,
+        "min_ns": 491469,
+        "max_ns": 508558
+      },
+      "runtime_dispatch": {
+        "median_ns": 498292,
+        "p10_ns": 491742,
+        "p90_ns": 499922,
+        "min_ns": 491667,
+        "max_ns": 509622
+      },
+      "dispatch_speedup": 0.9995625055188524
+    },
+    {
+      "tokens": 2,
+      "sse2": {
+        "median_ns": 967943,
+        "p10_ns": 967529,
+        "p90_ns": 971869,
+        "min_ns": 967443,
+        "max_ns": 2081283
+      },
+      "runtime_dispatch": {
+        "median_ns": 967904,
+        "p10_ns": 967551,
+        "p90_ns": 972473,
+        "min_ns": 960614,
+        "max_ns": 977302
+      },
+      "dispatch_speedup": 1.0000402932522234
+    },
+    {
+      "tokens": 3,
+      "sse2": {
+        "median_ns": 1440937,
+        "p10_ns": 1436408,
+        "p90_ns": 1452752,
+        "min_ns": 1435631,
+        "max_ns": 1476344
+      },
+      "runtime_dispatch": {
+        "median_ns": 1439857,
+        "p10_ns": 1436447,
+        "p90_ns": 1445447,
+        "min_ns": 1436112,
+        "max_ns": 1459669
+      },
+      "dispatch_speedup": 1.0007500744865636
+    },
+    {
+      "tokens": 4,
+      "sse2": {
+        "median_ns": 1533405,
+        "p10_ns": 1530041,
+        "p90_ns": 1538919,
+        "min_ns": 1529695,
+        "max_ns": 1544257
+      },
+      "runtime_dispatch": {
+        "median_ns": 1534229,
+        "p10_ns": 1530537,
+        "p90_ns": 1539051,
+        "min_ns": 1529750,
+        "max_ns": 1543937
+      },
+      "dispatch_speedup": 0.999462922419013
+    },
+    {
+      "tokens": 5,
+      "sse2": {
+        "median_ns": 2005298,
+        "p10_ns": 2003863,
+        "p90_ns": 2013899,
+        "min_ns": 2002911,
+        "max_ns": 2018106
+      },
+      "runtime_dispatch": {
+        "median_ns": 2005427,
+        "p10_ns": 2003831,
+        "p90_ns": 2020507,
+        "min_ns": 2003427,
+        "max_ns": 2136166
+      },
+      "dispatch_speedup": 0.9999356745471164
+    },
+    {
+      "tokens": 6,
+      "sse2": {
+        "median_ns": 2477753,
+        "p10_ns": 2473705,
+        "p90_ns": 2489001,
+        "min_ns": 2472850,
+        "max_ns": 2496618
+      },
+      "runtime_dispatch": {
+        "median_ns": 2477239,
+        "p10_ns": 2474051,
+        "p90_ns": 2483607,
+        "min_ns": 2473378,
+        "max_ns": 2488539
+      },
+      "dispatch_speedup": 1.0002074890634292
+    },
+    {
+      "tokens": 7,
+      "sse2": {
+        "median_ns": 2947718,
+        "p10_ns": 2946201,
+        "p90_ns": 2956818,
+        "min_ns": 2945578,
+        "max_ns": 2971955
+      },
+      "runtime_dispatch": {
+        "median_ns": 2947607,
+        "p10_ns": 2945886,
+        "p90_ns": 2956965,
+        "min_ns": 2942748,
+        "max_ns": 2958902
+      },
+      "dispatch_speedup": 1.0000376576660321
+    },
+    {
+      "tokens": 8,
+      "sse2": {
+        "median_ns": 2748952,
+        "p10_ns": 2745012,
+        "p90_ns": 2757374,
+        "min_ns": 2743970,
+        "max_ns": 2760379
+      },
+      "runtime_dispatch": {
+        "median_ns": 2748453,
+        "p10_ns": 2744745,
+        "p90_ns": 2757740,
+        "min_ns": 2743712,
+        "max_ns": 2763289
+      },
+      "dispatch_speedup": 1.0001815566793393
+    },
+    {
+      "tokens": 9,
+      "sse2": {
+        "median_ns": 3223286,
+        "p10_ns": 3218475,
+        "p90_ns": 3233323,
+        "min_ns": 3216930,
+        "max_ns": 11017667
+      },
+      "runtime_dispatch": {
+        "median_ns": 3224517,
+        "p10_ns": 3218845,
+        "p90_ns": 3243220,
+        "min_ns": 3218449,
+        "max_ns": 8075010
+      },
+      "dispatch_speedup": 0.9996182373980351
+    },
+    {
+      "tokens": 10,
+      "sse2": {
+        "median_ns": 3692416,
+        "p10_ns": 3687826,
+        "p90_ns": 3701403,
+        "min_ns": 3686987,
+        "max_ns": 3706550
+      },
+      "runtime_dispatch": {
+        "median_ns": 3692197,
+        "p10_ns": 3687521,
+        "p90_ns": 3703437,
+        "min_ns": 3686761,
+        "max_ns": 3831176
+      },
+      "dispatch_speedup": 1.0000593142781926
+    },
+    {
+      "tokens": 11,
+      "sse2": {
+        "median_ns": 4168460,
+        "p10_ns": 4160152,
+        "p90_ns": 4174474,
+        "min_ns": 4159537,
+        "max_ns": 4189983
+      },
+      "runtime_dispatch": {
+        "median_ns": 4164036,
+        "p10_ns": 4160087,
+        "p90_ns": 4173092,
+        "min_ns": 4159451,
+        "max_ns": 4189608
+      },
+      "dispatch_speedup": 1.001062430776295
+    },
+    {
+      "tokens": 12,
+      "sse2": {
+        "median_ns": 3766963,
+        "p10_ns": 3763726,
+        "p90_ns": 3776259,
+        "min_ns": 3762324,
+        "max_ns": 3800496
+      },
+      "runtime_dispatch": {
+        "median_ns": 3767546,
+        "p10_ns": 3765743,
+        "p90_ns": 3775995,
+        "min_ns": 3762801,
+        "max_ns": 3779170
+      },
+      "dispatch_speedup": 0.9998452573638119
+    },
+    {
+      "tokens": 13,
+      "sse2": {
+        "median_ns": 4186288,
+        "p10_ns": 4182443,
+        "p90_ns": 4201738,
+        "min_ns": 4181925,
+        "max_ns": 4207810
+      },
+      "runtime_dispatch": {
+        "median_ns": 4190964,
+        "p10_ns": 4182810,
+        "p90_ns": 4200444,
+        "min_ns": 4181515,
+        "max_ns": 4310258
+      },
+      "dispatch_speedup": 0.9988842662451884
+    },
+    {
+      "tokens": 14,
+      "sse2": {
+        "median_ns": 4603744,
+        "p10_ns": 4599124,
+        "p90_ns": 4611565,
+        "min_ns": 4597326,
+        "max_ns": 4618144
+      },
+      "runtime_dispatch": {
+        "median_ns": 4604125,
+        "p10_ns": 4598327,
+        "p90_ns": 4612311,
+        "min_ns": 4597472,
+        "max_ns": 4616427
+      },
+      "dispatch_speedup": 0.9999172481198925
+    },
+    {
+      "tokens": 15,
+      "sse2": {
+        "median_ns": 5024930,
+        "p10_ns": 5017833,
+        "p90_ns": 5030188,
+        "min_ns": 5016690,
+        "max_ns": 5059547
+      },
+      "runtime_dispatch": {
+        "median_ns": 5025214,
+        "p10_ns": 5016886,
+        "p90_ns": 5034887,
+        "min_ns": 5015610,
+        "max_ns": 5044044
+      },
+      "dispatch_speedup": 0.9999434849938729
+    },
+    {
+      "tokens": 16,
+      "sse2": {
+        "median_ns": 4844265,
+        "p10_ns": 4838069,
+        "p90_ns": 4850360,
+        "min_ns": 4837042,
+        "max_ns": 4861450
+      },
+      "runtime_dispatch": {
+        "median_ns": 4845845,
+        "p10_ns": 4840204,
+        "p90_ns": 4852260,
+        "min_ns": 4836772,
+        "max_ns": 4853217
+      },
+      "dispatch_speedup": 0.999673947474589
+    },
+    {
+      "tokens": 17,
+      "sse2": {
+        "median_ns": 5266333,
+        "p10_ns": 5256513,
+        "p90_ns": 5279833,
+        "min_ns": 5255930,
+        "max_ns": 5312691
+      },
+      "runtime_dispatch": {
+        "median_ns": 5264557,
+        "p10_ns": 5256260,
+        "p90_ns": 5270916,
+        "min_ns": 5255712,
+        "max_ns": 5292569
+      },
+      "dispatch_speedup": 1.0003373503221638
+    }
+  ],
+  "end_to_end_model_performance_claim": false
+}

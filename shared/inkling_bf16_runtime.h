@@ -49,6 +49,7 @@ int inkling_bf16_project_batch8_avx2(const inkling_bf16_tensor_range *view,
                                      const float *activations, uint64_t activation_count,
                                      float *outputs);
 int inkling_bf16_project_batch8_avx2_available(void);
+int inkling_bf16_project_batch8_avx2_staged_available(void);
 int inkling_bf16_project_batch8_avx2_staged(const inkling_bf16_tensor_range *view,
                                             const float *activations,
                                             uint64_t activation_count,
@@ -58,6 +59,11 @@ int inkling_bf16_project_batch8_avx2_staged(const inkling_bf16_tensor_range *vie
 int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
                                     const float *activations, uint64_t activation_count,
                                     uint64_t token_count, float *outputs);
+
+/* Runtime-dispatched variable batch: staged AVX2 batch8 when safe, then SSE2. */
+int inkling_bf16_project_batch(const inkling_bf16_tensor_range *view,
+                               const float *activations, uint64_t activation_count,
+                               uint64_t token_count, float *outputs);
 
 #ifdef __cplusplus
 }
