@@ -746,6 +746,20 @@ test-inkling-layer1-kv-conv: capture-inkling-layer1-kv-conv
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_KV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER1_KV_OUT)"
 
+.PHONY: test-inkling-layer1-kv-norm
+INKLING_LAYER1_KV_ARCHIVE ?= docs/history/evidence/2026-12-07-p1-378-layer1-kv-conv.tsv.gz
+INKLING_LAYER1_KV_VALIDATION ?= docs/history/evidence/2026-12-07-p1-378-validation.json
+INKLING_LAYER1_KV_NORM_OUT ?= docs/history/evidence/2026-12-07-p1-379-validation.json
+
+test-inkling-layer1-kv-norm:
+	python3 scripts/verify_inkling_layer1_kv_norm.py \
+		--capture "$(INKLING_LAYER1_KV_ARCHIVE)" \
+		--p1378-validation "$(INKLING_LAYER1_KV_VALIDATION)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--cpu-ops-source $(INKLING_UPSTREAM)/ggml/src/ggml-cpu/ops.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--out "$(INKLING_LAYER1_KV_NORM_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 
