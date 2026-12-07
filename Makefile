@@ -153,6 +153,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: extract-inkling-layer0-relative-payloads test-inkling-layer0-relative-projection
 .PHONY: test-inkling-layer0-relative-projection-assembly test-inkling-layer0-relative-projection-sse2 test-inkling-layer0-relative-projection-dispatch test-inkling-layer0-relative-projection-batch4 test-inkling-layer0-relative-projection-batch8 test-inkling-layer0-relative-projection-batch-variable test-inkling-layer0-relative-projection-batch-variable-8 test-inkling-layer0-relative-projection-avx2 test-inkling-layer0-relative-projection-avx2-staged test-inkling-layer0-relative-projection-avx2-nasm test-inkling-bf16-generic-dispatch benchmark-inkling-bf16-generic-dispatch benchmark-inkling-bf16-projection-avx2 benchmark-inkling-bf16-projection-avx2-staged benchmark-inkling-bf16-projection-avx2-nasm analyze-inkling-bf16-weight-loads benchmark-inkling-bf16-projection benchmark-inkling-bf16-projection-sse2 benchmark-inkling-bf16-projection-batch4 benchmark-inkling-bf16-projection-batch8 benchmark-inkling-bf16-projection-batch-sizes benchmark-inkling-bf16-projection-cache
 .PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
+.PHONY: benchmark-inkling-bf16-cache-dispatch
 .PHONY: test-inkling-bf16-generic-dispatch-nasm benchmark-inkling-bf16-generic-dispatch-nasm
 .PHONY: capture-inkling-layer0-v-projection test-inkling-layer0-v-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
@@ -617,6 +618,17 @@ $(INKLING_BF16_CACHE_BENCH): scripts/reference/inkling_bf16_projection_cache_ben
 benchmark-inkling-bf16-projection-cache: $(INKLING_BF16_CACHE_BENCH)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_CACHE_BENCH)
 	python3 scripts/benchmark_inkling_bf16_projection_cache.py --bench $(INKLING_BF16_CACHE_BENCH) --runtime $(INKLING_BF16_ASM_TEST) --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --payload-manifest "$(INKLING_R_PAYLOAD_MANIFEST)" --work-dir build/p1-352-$(INKLING_BF16_BENCH_LABEL) --raw-log "$(INKLING_BF16_CACHE_RAW)" --out "$(INKLING_BF16_CACHE_JSON)" --warmups 5 --samples 31 --build-flags '-O2 -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c'
+
+INKLING_BF16_CACHE_DISPATCH_BENCH := $(BUILD)/inkling_bf16_cache_dispatch_bench
+INKLING_BF16_CACHE_DISPATCH_JSON ?= docs/history/evidence/2026-12-07-p1-358-local.json
+INKLING_BF16_CACHE_DISPATCH_RAW ?= docs/history/evidence/2026-12-07-p1-358-local-raw.tsv
+
+$(INKLING_BF16_CACHE_DISPATCH_BENCH): scripts/reference/inkling_bf16_projection_cache_bench.c shared/inkling_bf16_runtime.h $(INKLING_BF16_AVX2_TEST)
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared $< -L$(BUILD) -Wl,-rpath,'$$ORIGIN' -l:libinkling_bf16_avx2_candidate.so -o $@
+
+benchmark-inkling-bf16-cache-dispatch: $(INKLING_BF16_CACHE_DISPATCH_BENCH)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_CACHE_DISPATCH_BENCH)
+	python3 scripts/benchmark_inkling_bf16_projection_cache.py --task P1.358 --bench $(INKLING_BF16_CACHE_DISPATCH_BENCH) --runtime $(INKLING_BF16_AVX2_TEST) --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --payload-manifest "$(INKLING_R_PAYLOAD_MANIFEST)" --work-dir build/p1-358-$(INKLING_BF16_BENCH_LABEL) --raw-log "$(INKLING_BF16_CACHE_DISPATCH_RAW)" --out "$(INKLING_BF16_CACHE_DISPATCH_JSON)" --warmups 5 --samples 31 --build-flags '-O2 -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c'
 
 analyze-inkling-bf16-weight-loads:
 	python3 scripts/analyze_inkling_bf16_weight_loads.py --assembly shared/inkling_bf16_matmul.asm --out docs/history/evidence/2026-12-07-p1-353-static-weight-load-model.json

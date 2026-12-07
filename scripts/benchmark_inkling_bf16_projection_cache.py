@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Compare batch and repeated SSE2 projection with warm and evicted weights."""
+"""Compare generic runtime dispatch with explicit SSE2 under warm/cold weights."""
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,6 +19,33 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 CAPTURE_SHA256 = "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713"
 WEIGHT_SHA256 = "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e"
+
+
+def gpu_state() -> dict[str, object]:
+    executable = shutil.which("nvidia-smi")
+    if executable is None:
+        return {"available": False, "reason": "nvidia-smi not installed"}
+    completed = subprocess.run(
+        [executable, "--query-gpu=index,name,utilization.gpu,memory.used,temperature.gpu,clocks.sm,power.draw",
+         "--format=csv,noheader,nounits"],
+        check=False, capture_output=True, text=True,
+    )
+    return {"available": completed.returncode == 0,
+            "query": "index,name,utilization.gpu,memory.used,temperature.gpu,clocks.sm,power.draw",
+            "raw": completed.stdout.strip(),
+            "error": completed.stderr.strip() if completed.returncode else None}
+
+
+def thermal_state() -> list[dict[str, str]]:
+    zones = []
+    for path in sorted(Path("/sys/class/thermal").glob("thermal_zone*")):
+        try:
+            raw = int((path / "temp").read_text().strip())
+            zones.append({"zone": path.name, "type": (path / "type").read_text().strip(),
+                          "temperature_c": f"{raw / 1000:.1f}"})
+        except (OSError, ValueError):
+            continue
+    return zones
 
 
 def main() -> int:
@@ -34,6 +63,7 @@ def main() -> int:
     parser.add_argument("--build-flags", default="unknown")
     parser.add_argument("--source-commit")
     parser.add_argument("--dirty-tree", choices=("true", "false"))
+    parser.add_argument("--task", default="P1.352")
     args = parser.parse_args()
     if args.warmups < 1 or args.samples < 3:
         raise ValueError("benchmark requires warmups and at least three samples")
@@ -66,16 +96,16 @@ def main() -> int:
     args.raw_log.parent.mkdir(parents=True, exist_ok=True)
     args.raw_log.write_text(completed.stdout)
     rows = [line.split("\t") for line in completed.stdout.splitlines()]
-    header = ["sample", "warm_single_ns", "warm_single_cpu_ns", "warm_batch_ns",
-              "warm_batch_cpu_ns", "cold_single_ns", "cold_single_cpu_ns",
-              "cold_batch_ns", "cold_batch_cpu_ns"]
+    header = ["sample", "warm_sse2_ns", "warm_sse2_cpu_ns", "warm_dispatch_ns",
+              "warm_dispatch_cpu_ns", "cold_sse2_ns", "cold_sse2_cpu_ns",
+              "cold_dispatch_ns", "cold_dispatch_cpu_ns"]
     if not rows or rows[0] != header:
         raise ValueError("benchmark emitted an unknown sample schema")
     samples = [{"sample": int(row[0]),
-                "warm_single_ns": int(row[1]), "warm_single_cpu_ns": int(row[2]),
-                "warm_batch_ns": int(row[3]), "warm_batch_cpu_ns": int(row[4]),
-                "cold_single_ns": int(row[5]), "cold_single_cpu_ns": int(row[6]),
-                "cold_batch_ns": int(row[7]), "cold_batch_cpu_ns": int(row[8])}
+                "warm_sse2_ns": int(row[1]), "warm_sse2_cpu_ns": int(row[2]),
+                "warm_dispatch_ns": int(row[3]), "warm_dispatch_cpu_ns": int(row[4]),
+                "cold_sse2_ns": int(row[5]), "cold_sse2_cpu_ns": int(row[6]),
+                "cold_dispatch_ns": int(row[7]), "cold_dispatch_cpu_ns": int(row[8])}
                for row in rows[1:]]
     if len(samples) != args.samples:
         raise ValueError("benchmark sample count differs")
@@ -95,47 +125,53 @@ def main() -> int:
         ROOT / "shared/inkling_bf16_matmul.asm",
         ROOT / "shared/inkling_bf16_runtime.c",
         ROOT / "shared/inkling_bf16_runtime.h",
+        ROOT / "shared/inkling_bf16_batch8_avx2_nasm.asm",
+        ROOT / "shared/inkling_bf16_batch8_avx2_nasm.c",
     )
     operations = 2 * 2304 * 384 * 8
     summaries = {
-        "warm_single_token": summary(samples, "warm_single_ns", operations),
-        "warm_variable_batch": summary(samples, "warm_batch_ns", operations),
-        "cold_single_token": summary(samples, "cold_single_ns", operations),
-        "cold_variable_batch": summary(samples, "cold_batch_ns", operations),
+        "warm_explicit_sse2": summary(samples, "warm_sse2_ns", operations),
+        "warm_runtime_dispatch": summary(samples, "warm_dispatch_ns", operations),
+        "cold_explicit_sse2": summary(samples, "cold_sse2_ns", operations),
+        "cold_runtime_dispatch": summary(samples, "cold_dispatch_ns", operations),
     }
     result = {
-        "task": "P1.352",
-        "run_id": f"p1-352-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+        "task": args.task,
+        "run_id": f"{args.task.lower()}-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "source_commit": commit, "dirty_tree": dirty,
         "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in source_paths},
         "host": {"node": platform.node(), "system": platform.system(),
                  "release": platform.release(), "machine": platform.machine(), "cpu": cpu_info()},
+        "host_thermal_zones": thermal_state(),
+        "gpu_state": gpu_state(),
         "runtime_binary_sha256": sha256(args.runtime), "benchmark_binary_sha256": sha256(args.bench),
         "build_flags": args.build_flags,
         "fixture": {"model_sha256": MODEL_SHA256, "weight_payload_sha256": WEIGHT_SHA256,
                     "capture_sha256": CAPTURE_SHA256, "tokens": 8, "input_width": 2304,
                     "output_rows": 384, "matrix_bytes": len(weight),
-                    "matrix_residency_policy": "warm mode pre-runs selected backend; cold mode CLFLUSHes all matrix cache lines before timer"},
-        "execution": {"threads": 1, "gpu_compute_used": False,
+                    "matrix_residency_policy": "warm mode pre-runs selected API; cold mode CLFLUSHes all matrix cache lines before timer"},
+        "execution": {"threads": 1, "cpu_affinity": sorted(os.sched_getaffinity(0)),
+                      "gpu_compute_used": False,
                       "warmups_per_backend_cache_mode": args.warmups,
                       "paired_samples": args.samples,
                       "pairing": "four variants rotated in order across samples",
-                      "quality_check": "both paths exact grouped-C parity and upstream tolerance",
+                      "quality_check": "both APIs within 2e-4 of grouped-C and pinned upstream outputs",
                       "timing_clock": "CLOCK_MONOTONIC_RAW",
                       "cold_flush": "CPUID-reported CLFLUSH line size; CLFLUSH each matrix line; MFENCE; flush excluded from timed interval"},
         "raw_log_sha256": sha256(args.raw_log), "samples": samples,
         "summaries": summaries,
-        "batch_speedup_warm": summaries["warm_single_token"]["median_ns"] /
-                              summaries["warm_variable_batch"]["median_ns"],
-        "batch_speedup_cold": summaries["cold_single_token"]["median_ns"] /
-                              summaries["cold_variable_batch"]["median_ns"],
+        "dispatch_speedup_warm": summaries["warm_explicit_sse2"]["median_ns"] /
+                                 summaries["warm_runtime_dispatch"]["median_ns"],
+        "dispatch_speedup_cold": summaries["cold_explicit_sse2"]["median_ns"] /
+                                 summaries["cold_runtime_dispatch"]["median_ns"],
         "end_to_end_model_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS P1.352 {platform.node()}: warm {result['batch_speedup_warm']:.3f}x, "
-          f"cold {result['batch_speedup_cold']:.3f}x batch speedup")
+    print(f"PASS {args.task} {platform.node()}: warm dispatch "
+          f"{result['dispatch_speedup_warm']:.3f}x, cold dispatch "
+          f"{result['dispatch_speedup_cold']:.3f}x vs SSE2")
     return 0
 
 

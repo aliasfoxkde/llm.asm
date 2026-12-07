@@ -14,7 +14,7 @@ extern int bf16_f32_project_range_grouped_oracle(const uint16_t *matrix,
                                                   float *output);
 
 enum { INPUT_WIDTH = 2304, ROWS = 384, TOKENS = 8 };
-enum backend { REPEATED_SINGLE, VARIABLE_BATCH };
+enum backend { EXPLICIT_SSE2_BATCH, RUNTIME_DISPATCH_BATCH };
 enum cache_state { WARM_CACHE, COLD_WEIGHTS };
 
 enum { CPUID_FEAT_EDX_CLFLUSH = 1u << 19 };
@@ -57,17 +57,10 @@ static void flush_weights(void) {
 
 static void execute(const inkling_bf16_tensor_range *view, const float *activations,
                     float *outputs, enum backend selected) {
-    if (selected == VARIABLE_BATCH) {
-        if (inkling_bf16_project_batch_sse2(view, activations, INPUT_WIDTH,
-                                            TOKENS, outputs) != 0)
-            fail("variable-batch projection rejected inputs");
-        return;
-    }
-    for (uint64_t token = 0; token < TOKENS; ++token) {
-        if (inkling_bf16_project_range(view, activations + token * INPUT_WIDTH,
-                                       INPUT_WIDTH, outputs + token * ROWS) != 0)
-            fail("single-token projection rejected inputs");
-    }
+    const int status = selected == RUNTIME_DISPATCH_BATCH
+        ? inkling_bf16_project_batch(view, activations, INPUT_WIDTH, TOKENS, outputs)
+        : inkling_bf16_project_batch_sse2(view, activations, INPUT_WIDTH, TOKENS, outputs);
+    if (status != 0) fail("variable-batch projection rejected inputs");
 }
 
 static uint64_t measure(const inkling_bf16_tensor_range *view, const float *activations,
@@ -119,33 +112,35 @@ int main(int argc, char **argv) {
         .payload_byte_size = matrix_bytes,
         .row_payload = matrix,
     };
-    execute(&view, activations, outputs, VARIABLE_BATCH);
-    for (uint64_t token = 0; token < TOKENS; ++token) {
-        const float *activation = activations + token * INPUT_WIDTH;
-        const float *actual = outputs + token * ROWS;
+    for (unsigned backend = 0; backend < 2; ++backend) {
+        execute(&view, activations, outputs, (enum backend)backend);
+        for (uint64_t token = 0; token < TOKENS; ++token) {
+            const float *activation = activations + token * INPUT_WIDTH;
+            const float *actual = outputs + token * ROWS;
         if (bf16_f32_project_range_grouped_oracle(matrix, activation, INPUT_WIDTH, ROWS,
                                                   reference) != 0)
             fail("grouped C oracle failed");
         for (uint64_t row = 0; row < ROWS; ++row) {
-            if (!isfinite(actual[row]) || actual[row] != reference[row] ||
+            if (!isfinite(actual[row]) || fabsf(actual[row] - reference[row]) > 2e-4f ||
                 fabsf(actual[row] - expected[token * ROWS + row]) > 2e-4f)
                 fail("cache benchmark preflight parity failed");
+        }
         }
     }
 
     for (uint32_t i = 0; i < warmups; ++i) {
         uint64_t ignored;
-        (void)measure(&view, activations, outputs, REPEATED_SINGLE, WARM_CACHE, &ignored);
-        (void)measure(&view, activations, outputs, VARIABLE_BATCH, WARM_CACHE, &ignored);
-        (void)measure(&view, activations, outputs, REPEATED_SINGLE, COLD_WEIGHTS, &ignored);
-        (void)measure(&view, activations, outputs, VARIABLE_BATCH, COLD_WEIGHTS, &ignored);
+        (void)measure(&view, activations, outputs, EXPLICIT_SSE2_BATCH, WARM_CACHE, &ignored);
+        (void)measure(&view, activations, outputs, RUNTIME_DISPATCH_BATCH, WARM_CACHE, &ignored);
+        (void)measure(&view, activations, outputs, EXPLICIT_SSE2_BATCH, COLD_WEIGHTS, &ignored);
+        (void)measure(&view, activations, outputs, RUNTIME_DISPATCH_BATCH, COLD_WEIGHTS, &ignored);
     }
 
-    puts("sample\twarm_single_ns\twarm_single_cpu_ns\twarm_batch_ns\twarm_batch_cpu_ns\tcold_single_ns\tcold_single_cpu_ns\tcold_batch_ns\tcold_batch_cpu_ns");
+    puts("sample\twarm_sse2_ns\twarm_sse2_cpu_ns\twarm_dispatch_ns\twarm_dispatch_cpu_ns\tcold_sse2_ns\tcold_sse2_cpu_ns\tcold_dispatch_ns\tcold_dispatch_cpu_ns");
     for (uint32_t sample = 0; sample < samples; ++sample) {
         uint64_t wall[4], cpu[4];
-        enum backend backends[4] = {REPEATED_SINGLE, VARIABLE_BATCH,
-                                    REPEATED_SINGLE, VARIABLE_BATCH};
+        enum backend backends[4] = {EXPLICIT_SSE2_BATCH, RUNTIME_DISPATCH_BATCH,
+                                    EXPLICIT_SSE2_BATCH, RUNTIME_DISPATCH_BATCH};
         enum cache_state caches[4] = {WARM_CACHE, WARM_CACHE,
                                       COLD_WEIGHTS, COLD_WEIGHTS};
         const uint32_t rotate = sample % 4;
