@@ -9,6 +9,7 @@ global bf16_f32_matvec_scalar_safe
 global bf16_f32_dot_sse2_safe
 global bf16_f32_matvec_sse2_safe
 global bf16_f32_matvec_batch4_sse2_safe
+global bf16_f32_matvec_batch8_sse2_safe
 
 section .text
 
@@ -370,6 +371,44 @@ bf16_f32_matvec_sse2_safe:
     pand    xmm1, [rel bf16_high_mask]
 %endmacro
 
+%macro BATCH8_ACCUMULATE_TAIL 2
+    movss   xmm0, [%1 + rbx*4]
+    movd    eax, xmm0
+    mov     edx, eax
+    shr     edx, 16
+    and     edx, 1
+    add     eax, 0x7fff
+    add     eax, edx
+    and     eax, 0xffff0000
+    movd    xmm0, eax
+    mulss   xmm0, xmm12
+    mov     eax, ebx
+    and     eax, 3
+    movss   xmm1, [rsp + %2 + rax*4]
+    addss   xmm1, xmm0
+    movss   [rsp + %2 + rax*4], xmm1
+%endmacro
+
+%macro BATCH8_REDUCE_STORE 2
+    movss   xmm0, [rsp + %1]
+    movss   xmm1, [rsp + %1 + 8]
+    addss   xmm0, xmm1
+    movss   xmm1, [rsp + %1 + 4]
+    movss   xmm2, [rsp + %1 + 12]
+    addss   xmm1, xmm2
+    addss   xmm0, xmm1
+    movss   [%2], xmm0
+%endmacro
+
+%macro BATCH8_ROUND_ACTIVATION 0
+    movdqa  xmm1, xmm0
+    psrld   xmm1, 16
+    pand    xmm1, [rel bf16_lsb_mask]
+    paddd   xmm0, [rel bf16_rne_bias]
+    paddd   xmm0, xmm1
+    pand    xmm0, [rel bf16_high_mask]
+%endmacro
+
 ; int bf16_f32_matvec_batch4_sse2_safe(const uint16_t *matrix,
 ;                                      const float *activations,
 ;                                      uint64_t input_width, uint64_t row_count,
@@ -510,6 +549,216 @@ bf16_f32_matvec_batch4_sse2_safe:
     mov     eax, 1
 .batch4_return:
     add     rsp, 72
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    pop     rbp
+    ret
+
+; int bf16_f32_matvec_batch8_sse2_safe(const uint16_t *matrix,
+;                                      const float *activations,
+;                                      uint64_t input_width, uint64_t row_count,
+;                                      float *outputs)
+; Process eight token-major rows in one matrix pass, reusing each weight vector.
+bf16_f32_matvec_batch8_sse2_safe:
+    push    rbp
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 200
+
+    test    rdi, rdi
+    jz      .batch8_invalid
+    test    rsi, rsi
+    jz      .batch8_invalid
+    test    rdx, rdx
+    jz      .batch8_invalid
+    mov     rax, 0xffffffff
+    cmp     rdx, rax
+    ja      .batch8_invalid
+    test    rcx, rcx
+    jz      .batch8_invalid
+    cmp     rcx, rax
+    ja      .batch8_invalid
+    test    r8, r8
+    jz      .batch8_invalid
+
+    mov     r12, rdi                    ; current matrix row
+    mov     r13, rsi                    ; token 0 activations
+    mov     r14, rdx                    ; input width
+    mov     r15, rcx                    ; rows remaining
+    mov     rbp, r8                     ; token 0 output base
+
+    mov     rax, r14
+    shl     rax, 1
+    jc      .batch8_invalid
+    mov     [rsp + 192], rax            ; matrix row stride
+    mul     r15                         ; validate matrix extent
+    test    rdx, rdx
+    jnz     .batch8_invalid
+
+    mov     r10, r14
+    shl     r10, 2                      ; activation stride
+    lea     r8, [r13 + r10]             ; token 1
+    lea     rdi, [r13 + r10*2]          ; token 2
+    lea     rsi, [rdi + r10]            ; token 3
+    lea     rdx, [rdi + r10*2]          ; token 4
+    lea     rcx, [rdx + r10]            ; token 5
+    lea     r9, [rdx + r10*2]           ; token 6
+    lea     r10, [r9 + r10]             ; token 7
+
+    mov     r11, r15
+    shl     r11, 2                      ; output token stride
+    mov     rax, rbp
+    mov     [rsp + 128], rax
+    add     rax, r11
+    mov     [rsp + 136], rax
+    add     rax, r11
+    mov     [rsp + 144], rax
+    add     rax, r11
+    mov     [rsp + 152], rax
+    add     rax, r11
+    mov     [rsp + 160], rax
+    add     rax, r11
+    mov     [rsp + 168], rax
+    add     rax, r11
+    mov     [rsp + 176], rax
+    add     rax, r11
+    mov     [rsp + 184], rax
+    mov     r11, rdx                    ; token 4; output addresses are already saved
+    xor     ebx, ebx
+
+.batch8_row_loop:
+    pxor    xmm4, xmm4
+    pxor    xmm5, xmm5
+    pxor    xmm6, xmm6
+    pxor    xmm7, xmm7
+    pxor    xmm8, xmm8
+    pxor    xmm9, xmm9
+    pxor    xmm10, xmm10
+    pxor    xmm11, xmm11
+    xor     ebx, ebx
+
+.batch8_vector_loop:
+    lea     rax, [rbx + 4]
+    cmp     rax, r14
+    ja      .batch8_vector_done
+    movq    xmm0, [r12 + rbx*2]         ; each weight vector loaded once
+    pxor    xmm3, xmm3
+    punpcklwd xmm0, xmm3
+    pslld   xmm0, 16
+    movaps  xmm12, xmm0
+
+    movups  xmm0, [r13 + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm4, xmm2
+    movups  xmm0, [r8 + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm5, xmm2
+    movups  xmm0, [rdi + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm6, xmm2
+    movups  xmm0, [rsi + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm7, xmm2
+    movups  xmm0, [r11 + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm8, xmm2
+    movups  xmm0, [rcx + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm9, xmm2
+    movups  xmm0, [r9 + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm10, xmm2
+    movups  xmm0, [r10 + rbx*4]
+    BATCH8_ROUND_ACTIVATION
+    movaps  xmm2, xmm12
+    mulps   xmm2, xmm0
+    addps   xmm11, xmm2
+    add     rbx, 4
+    jmp     .batch8_vector_loop
+
+.batch8_vector_done:
+    movups  [rsp], xmm4
+    movups  [rsp + 16], xmm5
+    movups  [rsp + 32], xmm6
+    movups  [rsp + 48], xmm7
+    movups  [rsp + 64], xmm8
+    movups  [rsp + 80], xmm9
+    movups  [rsp + 96], xmm10
+    movups  [rsp + 112], xmm11
+
+.batch8_tail_loop:
+    cmp     rbx, r14
+    jae     .batch8_reduce
+    movzx   eax, word [r12 + rbx*2]
+    shl     eax, 16
+    movd    xmm12, eax
+    BATCH8_ACCUMULATE_TAIL r13, 0
+    BATCH8_ACCUMULATE_TAIL r8, 16
+    BATCH8_ACCUMULATE_TAIL rdi, 32
+    BATCH8_ACCUMULATE_TAIL rsi, 48
+    BATCH8_ACCUMULATE_TAIL r11, 64
+    BATCH8_ACCUMULATE_TAIL rcx, 80
+    BATCH8_ACCUMULATE_TAIL r9, 96
+    BATCH8_ACCUMULATE_TAIL r10, 112
+    inc     rbx
+    jmp     .batch8_tail_loop
+
+.batch8_reduce:
+    mov     rax, [rsp + 128]
+    BATCH8_REDUCE_STORE 0, rax
+    mov     rax, [rsp + 136]
+    BATCH8_REDUCE_STORE 16, rax
+    mov     rax, [rsp + 144]
+    BATCH8_REDUCE_STORE 32, rax
+    mov     rax, [rsp + 152]
+    BATCH8_REDUCE_STORE 48, rax
+    mov     rax, [rsp + 160]
+    BATCH8_REDUCE_STORE 64, rax
+    mov     rax, [rsp + 168]
+    BATCH8_REDUCE_STORE 80, rax
+    mov     rax, [rsp + 176]
+    BATCH8_REDUCE_STORE 96, rax
+    mov     rax, [rsp + 184]
+    BATCH8_REDUCE_STORE 112, rax
+
+    add     r12, [rsp + 192]
+    add     qword [rsp + 128], 4
+    add     qword [rsp + 136], 4
+    add     qword [rsp + 144], 4
+    add     qword [rsp + 152], 4
+    add     qword [rsp + 160], 4
+    add     qword [rsp + 168], 4
+    add     qword [rsp + 176], 4
+    add     qword [rsp + 184], 4
+    dec     r15
+    jnz     .batch8_row_loop
+    xor     eax, eax
+    jmp     .batch8_return
+
+.batch8_invalid:
+    mov     eax, 1
+.batch8_return:
+    add     rsp, 200
     pop     r15
     pop     r14
     pop     r13

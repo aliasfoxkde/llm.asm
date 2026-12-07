@@ -228,3 +228,8 @@
 
 - Batch-size sweeps on Ryzen 7 5700U and T5500 Xeon X5675 confirm that group-of-four weight reuse has no meaningful gain for 1–3 tokens and improves the 4–9 token workloads. The current policy keeps single-token SSE2 for 1–3 and groups of four thereafter. Per-count manifests/raw samples are in `docs/history/2026-12-07-p1-349-batch-size-crossover.md`.
 - The sweep is warm-cache CPU microbenchmarking only. P1.350 will test whether reusing weights across eight activations improves over two four-token batches. Full model runtime remains unsupported.
+
+## 2026-12-07 P1.350 update
+
+- An experimental eight-token SSE2 projection reuses each BF16 weight vector across eight activations and passes exact grouped-C parity, upstream tolerance, tail widths 1–9 and guard checks on both CPU hosts. P1.350 evidence is indexed at `docs/history/2026-12-07-p1-350-batch8-weight-reuse.md`.
+- In paired 31-sample warm-cache runs, batch8 was 1.096× faster than two batch4 calls on Ryzen and 1.108× faster on T5500. Keep it experimental until P1.351 routes it through the variable-token API and mixed batch sizes are revalidated. This remains operator-only, not model throughput.

@@ -39,6 +39,11 @@ int inkling_bf16_project_batch4_sse2(const inkling_bf16_tensor_range *view,
                                      const float *activations, uint64_t activation_count,
                                      float *outputs);
 
+/* Experimental eight-token variant for direct parity and performance evaluation. */
+int inkling_bf16_project_batch8_sse2(const inkling_bf16_tensor_range *view,
+                                     const float *activations, uint64_t activation_count,
+                                     float *outputs);
+
 /* Project any positive token count, using batch4 groups and SSE2 remainder rows. */
 int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
                                     const float *activations, uint64_t activation_count,
