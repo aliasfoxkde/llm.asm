@@ -414,6 +414,33 @@ INKLING_LAYER0_ATTENTION_JOIN_OUT ?= docs/history/evidence/2026-12-07-p1-364-aud
 audit-inkling-layer0-attention-join:
 	python3 scripts/audit_inkling_layer0_attention_join.py --out "$(INKLING_LAYER0_ATTENTION_JOIN_OUT)"
 
+INKLING_UPSTREAM ?= build/p1-165-upstream
+INKLING_UPSTREAM_BUILD ?= build/p1-165-upstream-build
+INKLING_ATTENTION_CAPTURE_BIN ?= $(BUILD)/inkling_layer0_attention_capture
+INKLING_ATTENTION_CAPTURE_MODEL ?= /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+INKLING_ATTENTION_CAPTURE_TRACE ?= $(BUILD)/p1-365-layer0-attention.tsv
+INKLING_ATTENTION_CAPTURE_OUT ?= $(BUILD)/p1-365-validation.json
+
+.PHONY: build-inkling-layer0-attention-capture capture-inkling-layer0-attention test-inkling-layer0-attention-capture
+build-inkling-layer0-attention-capture: $(INKLING_ATTENTION_CAPTURE_BIN)
+
+$(INKLING_ATTENTION_CAPTURE_BIN): scripts/reference/inkling_layer0_attention_capture.cpp
+	$(CXX) -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-I$(INKLING_UPSTREAM)/include -I$(INKLING_UPSTREAM)/ggml/include $< \
+		-L$(INKLING_UPSTREAM_BUILD)/bin -Wl,-rpath,$(abspath $(INKLING_UPSTREAM_BUILD)/bin) \
+		-lllama -lggml -lggml-cpu -lggml-base -o $@
+
+capture-inkling-layer0-attention: $(INKLING_ATTENTION_CAPTURE_BIN)
+	CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_ATTENTION_CAPTURE_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" "$(INKLING_ATTENTION_CAPTURE_TRACE)"
+
+test-inkling-layer0-attention-capture: capture-inkling-layer0-attention
+	python3 scripts/verify_inkling_layer0_attention_capture.py \
+		--trace "$(INKLING_ATTENTION_CAPTURE_TRACE)" \
+		--model "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		--source-file "$(INKLING_UPSTREAM)/src/models/inkling2.cpp" \
+		--out "$(INKLING_ATTENTION_CAPTURE_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 

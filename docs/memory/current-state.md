@@ -258,4 +258,4 @@
 
 - P1.363 composes the mapped layer-0 BF16 projection with the learned clip/Rcur callback; all 3,072 outputs pass on Ryzen (max `4.77e-6`) and T5500 (max `1.43e-6`). Failure atomicity, explicit lengths, finite checks, aliases and guards have synthetic C coverage. P1.364 audits the remaining join to attention output. This is still an operator callback, not a model graph.
 
-- P1.364 confirms the layer-0 Q/K/V/R captures share the same normalized input bitwise across 18,432 values. The remaining gap is one same-run layer-0 capture joining sink, padded relative table, SUB, indexed fused attention, gate and `attn_out`; the P1.211 tracer targets layer 11 only. P1.365 extends that capture.
+- P1.364 confirms the layer-0 Q/K/V/R captures share the same normalized input bitwise across 18,432 values. P1.365 captures 21 graph roles from one pinned CPU run and validates source links, shapes, all 48 fused-attention callback visits, finite selected values and the exact zero sink. It does not validate attention arithmetic. P1.366 will compare raw same-run layer-0 attention operands/output to the existing dense F64 oracle.
