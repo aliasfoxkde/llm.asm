@@ -148,6 +148,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: capture-inkling-layer0-q-projection
 .PHONY: test-inkling-layer0-q-projection
 .PHONY: audit-inkling-layer0-k-projection
+.PHONY: audit-inkling-layer0-v-projection
 .PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
 .PHONY: capture-inkling-ffn-layer2-operands test-inkling-ffn-layer2-operands
@@ -394,6 +395,9 @@ test-inkling-layer0-q-projection: $(Q4K_RUNTIME_TEST) $(Q5K_KERNEL_TEST)
 
 audit-inkling-layer0-k-projection:
 	python3 scripts/audit_inkling_layer0_k_projection.py --out docs/history/evidence/2026-12-07-p1-334-audit.json
+
+audit-inkling-layer0-v-projection:
+	python3 scripts/audit_inkling_layer0_v_projection.py --out docs/history/evidence/2026-12-07-p1-337-audit.json
 
 INKLING_UPSTREAM_SOURCE ?= build/p1-165-upstream
 INKLING_UPSTREAM_BUILD ?= build/p1-165-upstream-build

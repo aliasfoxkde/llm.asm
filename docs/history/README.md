@@ -35,6 +35,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.335 layer-0 K capture, 2026-12-07](2026-12-07-p1-335-layer0-k-projection.md)
 - [P1.336 layer-0 K CPU parity, 2026-12-07](2026-12-07-p1-336-layer0-k-projection-runtime.md)
 - [AI-assisted P1.335–P1.336 work record, 2026-12-07](2026-12-07-ai-work-p1-335-336.md)
+- [P1.337 layer-0 V projection audit, 2026-12-07](2026-12-07-p1-337-layer0-v-projection-audit.md)
+- [AI-assisted P1.337 work record, 2026-12-07](2026-12-07-ai-work-p1-337.md)
 - [P1.330 computed layers 0–5 through CPU FFN, 2026-12-06](2026-12-06-p1-330-computed-layers0-5-ffn-branch.md)
 - [AI-assisted P1.330 work record, 2026-12-06](2026-12-06-ai-work-p1-330.md)
 - [P1.329 captured and reconstructed layer-0 state, 2026-12-06](2026-12-06-p1-329-layer0-state.md)
