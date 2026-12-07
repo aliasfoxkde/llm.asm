@@ -179,3 +179,8 @@
 
 - Pinned source confirms layer 0 begins a residual block: initial token embedding is added to the block-state list, `ffn_inp-0` aliases attention output, and `l_out-0` is the FFN residual add. Token embeddings are BF16 `[2304,201024]`; see `docs/history/evidence/2026-12-06-p1-328-audit.json`.
 - P1.329 should capture `ffn_inp-0` and `ffn_out-0` and reconstruct `l_out-0`. Full runtime, GPU and performance remain unvalidated.
+
+## 2026-12-06 P1.329 update
+
+- Captured the layer-0 FFN input/output and reproduced `l_out-0` with one baseline-safe C addition, bitwise at slots 29/41. Existing sidecars are unchanged; see `docs/history/evidence/2026-12-06-p1-329-validation.json`.
+- P1.330 should substitute computed `l_out-0` into the connected layer-1/2/3/4/5 branch. No full runtime, GPU or throughput benchmark is established.

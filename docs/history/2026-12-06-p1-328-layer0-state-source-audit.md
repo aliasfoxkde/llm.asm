@@ -20,4 +20,4 @@ This is a source and capture-lineage audit only. It does not reconstruct `l_out-
 
 ## Next task
 
-P1.329: capture `ffn_inp-0` and `ffn_out-0` and reconstruct `l_out-0` against P1.326's oracle.
+P1.329 completed the layer-0 operand capture and bitwise reconstruction. P1.330 should feed computed `l_out-0` into the existing layer-1/2/3/4/5 CPU branch.
