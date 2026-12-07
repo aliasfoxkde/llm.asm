@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.422 layer-4 K/V short convolution, 2026-12-07](2026-12-07-p1-422-layer4-kv-conv.md)
+- [AI-assisted P1.422 work record, 2026-12-07](2026-12-07-ai-work-p1-422.md)
 - [P1.421 X5675 SIMD IQ4_XS projection, 2026-12-07](2026-12-07-p1-421-iq4-xs-simd.md)
 - [AI-assisted P1.421 work record, 2026-12-07](2026-12-07-ai-work-p1-421.md)
 - [P1.420 project IQ4_XS × Q8_K runtime, 2026-12-07](2026-12-07-p1-420-iq4-xs-runtime.md)

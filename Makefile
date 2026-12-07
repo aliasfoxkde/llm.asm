@@ -1192,6 +1192,37 @@ test-inkling-layer3-kv-conv: capture-inkling-layer3-kv-conv
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_KV_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-406-validation.json
 
+.PHONY: build-inkling-layer4-kv-conv capture-inkling-layer4-kv-conv test-inkling-layer4-kv-conv
+INKLING_LAYER4_KV_CONV_SRC ?= scripts/reference/inkling_layer4_kv_conv_capture.cpp
+INKLING_LAYER4_KV_CONV_REMOTE_BIN ?= /tmp/p1-422-kv-conv
+INKLING_LAYER4_KV_CONV_TRACE ?= $(BUILD)/p1-422-kv-conv.tsv
+
+build-inkling-layer4-kv-conv: $(INKLING_LAYER4_KV_CONV_SRC)
+	scp -o ConnectTimeout=10 $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-422-kv-conv.cpp
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-422-kv-conv.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER4_KV_CONV_REMOTE_BIN)'
+
+capture-inkling-layer4-kv-conv: build-inkling-layer4-kv-conv
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER4_KV_CONV_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-422-kv-conv.tsv >/tmp/p1-422-run.log 2>&1; tail -n 3 /tmp/p1-422-run.log'
+	mkdir -p $(dir $(INKLING_LAYER4_KV_CONV_TRACE))
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-422-kv-conv.tsv $(INKLING_LAYER4_KV_CONV_TRACE)
+
+test-inkling-layer4-kv-conv: capture-inkling-layer4-kv-conv
+	python3 scripts/verify_inkling_layer4_kv_conv.py \
+		--capture "$(INKLING_LAYER4_KV_CONV_TRACE)" \
+		--qkv-capture docs/history/evidence/2026-12-07-p1-419-qkv-projection.tsv.gz \
+		--qkv-validation docs/history/evidence/2026-12-07-p1-420-validation.json \
+		--model-graph-source docs/history/evidence/2026-12-07-p1-422-pinned-inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_KV_CONV_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_KV_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-422-validation.json
+
 .PHONY: test-inkling-layer2-kv-norm
 test-inkling-layer2-kv-norm:
 	python3 scripts/verify_inkling_layer2_kv_norm.py \
