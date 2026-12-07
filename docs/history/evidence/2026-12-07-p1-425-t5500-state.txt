@@ -1,0 +1,13 @@
+P1.425 project BF16 projection validation state
+Captured: 2026-12-07 UTC; target 192.168.0.203 (t5500)
+Execution: CUDA_VISIBLE_DEVICES empty; CPU0 pinned; one host thread; model graph capture uses n_threads=1 and n_threads_batch=1
+CPU: Intel Xeon X5675 @ 3.07 GHz, 1 socket, 6 cores, 12 logical CPUs; no AVX/AVX2
+OS: Ubuntu host, Linux 6.8.0-151-generic x86_64
+Compiler: GCC 13.3.0; BF16 runtime compiled with -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c
+Project runtime: /tmp/p1-425-bf16/libbf16.so SHA-256 575580704c30cd8113394d8e7c1997c45904c5797c99e4c106efa561e8f60bd2
+NASM BF16 object ISA audit: no VEX/AVX instructions
+ELF GNU_STACK: RW (not executable)
+GPU0 Tesla V100 SXM2 16 GB: 14855 MiB used, 0% utilization, 44.94 W, 51 C (user workload)
+GPU1 Tesla V100 SXM2 16 GB: 0 MiB used, 0% utilization, 25.46 W, 40 C
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Validation compares the captured R/sink projections at positions 0-7 against generic runtime dispatch, explicit SSE2 batch, and scalar project reference. No generation, cache writeback, GPU execution, full-model runtime, or benchmark was performed.

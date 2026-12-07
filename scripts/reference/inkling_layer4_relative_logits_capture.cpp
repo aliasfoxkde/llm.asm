@@ -4,6 +4,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -173,8 +174,8 @@ static void fail(const std::string & message) {
 }
 
 int main(int argc, char ** argv) {
-    if (argc != 3)
-        fail("usage: inkling_layer4_relative_logits_capture MODEL.gguf OUTPUT.tsv");
+    if (argc != 4)
+        fail("usage: inkling_layer4_relative_logits_capture MODEL.gguf OUTPUT.tsv WEIGHT_DIR");
     std::ofstream out(argv[2], std::ios::trunc);
     if (!out) fail("cannot open output trace");
     out << "format\tinkling-layer4-relative-logits-v1\n"
@@ -239,6 +240,18 @@ int main(int argc, char ** argv) {
             << ',' << weight->ne[2] << ',' << weight->ne[3] << "\n"
             << weight_keys[index] << "_weight_bytes\t" << ggml_nbytes(weight)
             << '\n';
+    }
+    std::filesystem::create_directories(argv[3]);
+    for (size_t index = 1; index <= 2; ++index) {
+        const std::string payload_path = std::string(argv[3]) + "/" +
+                                         weight_keys[index] + ".bin";
+        std::ofstream payload(payload_path, std::ios::binary | std::ios::trunc);
+        if (!payload) fail("cannot open BF16 projection payload output");
+        payload.write(static_cast<const char *>(weights[index]->data),
+                      static_cast<std::streamsize>(ggml_nbytes(weights[index])));
+        if (!payload) fail("failed writing BF16 projection payload");
+        out << weight_keys[index] << "_weight_payload_file\t"
+            << weight_keys[index] << ".bin\n";
     }
     out << "q_weight_name\t" << capture.q_projection->src[0]->name
         << "\nr_weight_name\t" << capture.r_projection->src[0]->name

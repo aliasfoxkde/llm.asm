@@ -11,8 +11,6 @@ import math
 import struct
 from pathlib import Path
 
-from verify_inkling_layer4_qkv_projections import read_trace as read_qkv_trace
-
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
 MODEL_SOURCE_SHA256 = "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
@@ -57,6 +55,8 @@ TRAILING_METADATA_KEYS = {
     "relative_bias_weight_type",
     "relative_bias_weight_shape",
     "relative_bias_weight_bytes",
+    "r_weight_payload_file",
+    "sink_weight_payload_file",
     "q_weight_name",
     "r_weight_name",
     "sink_weight_name",
@@ -258,13 +258,17 @@ def main() -> int:
             qkv_validation.get("capture_sha256") != capture_content_sha256(args.qkv_capture) or
             qkv_validation.get("model_sha256") != args.model_sha256):
         raise ValueError("P1.420 Q/K/V projection identity differs")
-    qkv_metadata, qkv_stages = read_qkv_trace(args.qkv_capture)
+    qkv_metadata, qkv_fields = read_capture(args.qkv_capture)
     if qkv_metadata.get("format") != "inkling-layer4-qkv-projection-v1":
         raise ValueError("P1.420 Q/K/V capture format differs")
-    prior_q = qkv_stages.get("layer4_q_projection_output")
-    if (prior_q is None or prior_q["type"] != "f32" or
-            tuple(prior_q["shape"]) != STAGE_SHAPES["layer4_q_projection_output"] or
-            prior_q["values"].tolist() != stages["layer4_q_projection_output"]):
+    prior_q = qkv_fields.get("layer4_q_projection_output")
+    if prior_q is None:
+        raise ValueError("P1.420 Q projection output is missing")
+    prior_q_shape = tuple(int(value) for value in prior_q["shape"].split(","))
+    prior_q_values = [float.fromhex(value) for value in prior_q["values_hex"].split(",")]
+    if (prior_q.get("type") != "f32" or
+            prior_q_shape != STAGE_SHAPES["layer4_q_projection_output"] or
+            prior_q_values != stages["layer4_q_projection_output"]):
         raise ValueError("layer-4 Q raw projection differs from validated P1.420 output")
 
     q_epsilon = float.fromhex(metadata["q_l2_norm_epsilon_hex"])

@@ -1317,6 +1317,7 @@ test-inkling-layer3-relative-logits: capture-inkling-layer3-relative-logits
 INKLING_LAYER4_RELATIVE_SRC ?= scripts/reference/inkling_layer4_relative_logits_capture.cpp
 INKLING_LAYER4_RELATIVE_REMOTE_BIN ?= /tmp/p1-424-relative-logits
 INKLING_LAYER4_RELATIVE_TRACE ?= $(BUILD)/p1-424-relative-logits.tsv
+INKLING_LAYER4_RELATIVE_WEIGHTS ?= $(BUILD)/p1-424-relative-logits-weights
 
 build-inkling-layer4-relative-logits: $(INKLING_LAYER4_RELATIVE_SRC)
 	scp -o ConnectTimeout=10 $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-424-relative-logits.cpp
@@ -1327,11 +1328,12 @@ build-inkling-layer4-relative-logits: $(INKLING_LAYER4_RELATIVE_SRC)
 		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER4_RELATIVE_REMOTE_BIN)'
 
 capture-inkling-layer4-relative-logits: build-inkling-layer4-relative-logits
-	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; rm -rf /tmp/p1-424-relative-logits-weights; CUDA_VISIBLE_DEVICES= taskset -c 0 \
 		$(INKLING_LAYER4_RELATIVE_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
-		/tmp/p1-424-relative-logits.tsv >/tmp/p1-424-run.log 2>&1; tail -n 3 /tmp/p1-424-run.log'
-	mkdir -p $(dir $(INKLING_LAYER4_RELATIVE_TRACE))
+		/tmp/p1-424-relative-logits.tsv /tmp/p1-424-relative-logits-weights >/tmp/p1-424-run.log 2>&1; tail -n 3 /tmp/p1-424-run.log'
+	mkdir -p $(dir $(INKLING_LAYER4_RELATIVE_TRACE)) $(INKLING_LAYER4_RELATIVE_WEIGHTS)
 	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-424-relative-logits.tsv $(INKLING_LAYER4_RELATIVE_TRACE)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-424-relative-logits-weights/*.bin $(INKLING_LAYER4_RELATIVE_WEIGHTS)/
 
 test-inkling-layer4-relative-logits: capture-inkling-layer4-relative-logits
 	python3 scripts/verify_inkling_layer4_relative_logits.py \
@@ -1345,6 +1347,39 @@ test-inkling-layer4-relative-logits: capture-inkling-layer4-relative-logits
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_RELATIVE_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_RELATIVE_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-424-validation.json
+
+.PHONY: test-inkling-layer4-bf16-projections
+INKLING_LAYER4_BF16_REMOTE_DIR ?= /tmp/p1-425-bf16
+INKLING_LAYER4_BF16_REMOTE_RUNTIME ?= $(INKLING_LAYER4_BF16_REMOTE_DIR)/libbf16.so
+
+
+$(BUILD)/p1-425-bf16-runtime.stamp: $(BUILD)/inkling_bf16_matmul.o
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'mkdir -p $(INKLING_LAYER4_BF16_REMOTE_DIR)'
+	scp shared/inkling_bf16_runtime.c shared/inkling_bf16_runtime.h \
+		scripts/reference/bf16_matvec_oracle.c $(INKLING_BF16_ASM_OBJECT) \
+		$(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_BF16_REMOTE_DIR)/
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER4_BF16_REMOTE_DIR); \
+		gcc -shared -fPIC -O2 -Wall -Wextra -Werror -ffp-contract=off \
+		-fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c \
+		-I. inkling_bf16_runtime.c bf16_matvec_oracle.c inkling_bf16_matmul.o \
+		-o libbf16.so'
+	touch $@
+
+test-inkling-layer4-bf16-projections: test-inkling-layer4-relative-logits $(BUILD)/p1-425-bf16-runtime.stamp
+	scp scripts/verify_inkling_layer4_bf16_projections.py \
+		scripts/verify_inkling_layer4_relative_logits.py \
+		$(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_BF16_REMOTE_DIR)/
+	scp build/p1-424-validation.json \
+		$(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_BF16_REMOTE_DIR)/p1-424-validation.json
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		python3 $(INKLING_LAYER4_BF16_REMOTE_DIR)/verify_inkling_layer4_bf16_projections.py \
+		--capture /tmp/p1-424-relative-logits.tsv \
+		--capture-validation $(INKLING_LAYER4_BF16_REMOTE_DIR)/p1-424-validation.json \
+		--weights /tmp/p1-424-relative-logits-weights \
+		--runtime $(INKLING_LAYER4_BF16_REMOTE_RUNTIME) \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--out /tmp/p1-425-validation.json'
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-425-validation.json build/p1-425-validation.json
 
 .PHONY: build-inkling-layer2-flash-attn capture-inkling-layer2-flash-attn test-inkling-layer2-flash-attn
 INKLING_LAYER2_FLASH_SRC ?= scripts/reference/inkling_layer2_flash_attn_capture.cpp
