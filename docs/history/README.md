@@ -26,6 +26,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P0.19f requested Qwen4 + Pi-Agent v2 baseline, 2026-12-07](2026-12-07-qwen4-ista-pi-baseline.md)
 - [P1.331 layer-0 attention/FFN source audit, 2026-12-06](2026-12-06-p1-331-layer0-operator-source-audit.md)
 - [AI-assisted P1.331 work record, 2026-12-06](2026-12-06-ai-work-p1-331.md)
+- [P1.332 layer-0 Q projection fixture, 2026-12-07](2026-12-07-p1-332-layer0-q-projection-fixture.md)
+- [AI-assisted P1.332 work record, 2026-12-07](2026-12-07-ai-work-p1-332.md)
 - [P1.330 computed layers 0–5 through CPU FFN, 2026-12-06](2026-12-06-p1-330-computed-layers0-5-ffn-branch.md)
 - [AI-assisted P1.330 work record, 2026-12-06](2026-12-06-ai-work-p1-330.md)
 - [P1.329 captured and reconstructed layer-0 state, 2026-12-06](2026-12-06-p1-329-layer0-state.md)

@@ -145,6 +145,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: audit-inkling-ffn-layer1-state-source
 .PHONY: audit-inkling-ffn-layer0-state-source
 .PHONY: audit-inkling-layer0-operator-sources
+.PHONY: capture-inkling-layer0-q-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
 .PHONY: capture-inkling-ffn-layer2-operands test-inkling-ffn-layer2-operands
 .PHONY: capture-inkling-ffn-layer1-operands test-inkling-ffn-layer1-operands
@@ -373,6 +374,13 @@ audit-inkling-ffn-layer0-state-source:
 
 audit-inkling-layer0-operator-sources:
 	python3 scripts/audit_inkling_layer0_operator_sources.py --out docs/history/evidence/2026-12-06-p1-331-audit.json
+
+capture-inkling-layer0-q-projection:
+	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to the pinned IQ3_S GGUF path" >&2; exit 2)
+	g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_layer0_q_projection_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$(CURDIR)/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_layer0_q_projection_capture_p1_332
+	CUDA_VISIBLE_DEVICES= build/inkling_layer0_q_projection_capture_p1_332 "$(INKLING_MODEL)" build/p1-332-layer0-q-projection.tsv
+	gzip -n -c build/p1-332-layer0-q-projection.tsv > docs/history/evidence/2026-12-07-p1-332-layer0-q-projection.tsv.gz
+	python3 scripts/verify_inkling_layer0_q_projection_capture.py --model "$(INKLING_MODEL)" --capture docs/history/evidence/2026-12-07-p1-332-layer0-q-projection.tsv.gz --out docs/history/evidence/2026-12-07-p1-332-validation.json
 
 capture-inkling-ffn-layer5-operands:
 	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)

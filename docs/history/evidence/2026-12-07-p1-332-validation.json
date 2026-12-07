@@ -1,0 +1,59 @@
+{
+  "task": "P1.332",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "model_hash_verified_on_capture_host": true,
+  "capture_sha256": "a67564fcd7b3566dd2e1ee107c6c46b6db6d824f011e384b800e47fb67b53aa4",
+  "capture_binary_sha256": "a6d8d159bd152085c5be4b41b7b363afb9a790c8e50c7747a7733f176091cb70",
+  "libllama_sha256": "dc8d2cb1f7c22a91e8c90fca3cbb5d7b52a1a7211311d9400ea5439673a65e1f",
+  "libggml_cpu_sha256": "1a496ce1f5a9bb46e1692693f6c0652e3e3d268ab780253235dba16539f40844",
+  "token_fixture_sha256": "383c10da306a247c7de2cce6a7bd9626e0ccf8c6943ca8cd2689285550582234",
+  "inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+  "token_ids": [
+    1775,
+    149884,
+    220,
+    16,
+    196986,
+    220,
+    16,
+    30
+  ],
+  "layer_input_shape": [
+    2304,
+    8,
+    1,
+    1
+  ],
+  "matches_computed_token_state_and_slots_29_41_bitwise": true,
+  "attention_rms_output_shape": [
+    2304,
+    8,
+    1,
+    1
+  ],
+  "q_projection": {
+    "source_expression": "build_lora_mm(layer.wq, inputs[0])",
+    "weight": "blk.0.attn_q.weight",
+    "weight_type": "Q4_K",
+    "weight_shape": [
+      2304,
+      3072
+    ],
+    "input_shape": [
+      2304,
+      8,
+      1,
+      1
+    ],
+    "output_shape": [
+      3072,
+      8,
+      1,
+      1
+    ]
+  },
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

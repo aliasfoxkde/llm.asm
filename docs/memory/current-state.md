@@ -193,10 +193,10 @@
 ## 2026-12-06 P1.331 update
 
 - Pinned source and inventory audit verifies layer-0 attention/FFN operator order and all 20 layer-0 tensor contracts. Attention and FFN outputs remain capture-backed. See `docs/history/evidence/2026-12-06-p1-331-audit.json`.
-- P1.332 should connect the existing token-embedding check to layer-0 attention input and identify a bounded projection to compute. Full runtime, GPU and performance remain unvalidated.
+- P1.332 captures the exact pinned layer-0 Q4_K projection. Its 18,432-value input matches the P1.311 computed token state and both reference visits bitwise. Next is P1.333, a baseline-safe Q4_K projection against the captured input/output fixture; this does not establish full runtime, GPU or performance support.
 
 ## 2026-12-07 requested Qwen4 target update
 
 - User's exact target is ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF plus jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA. Hub revisions and hashes for IQ3_XXS, its shared BF16 n-gram shard, and the default v2 F16 GGUF LoRA are pinned in [Qwen4 target research](../research/2026-12-05-qwen4-model-target.md). T5500's active server uses a different Unsloth UD-Q3_K_XL; the requested files were absent from `/data/models/qwen4-test` and the standard Hugging Face cache paths.
-- P0.19f is complete: all three payload hashes and the model's second-shard n-gram link match pinned Hub metadata. Upstream llama.cpp `72a780e6a6b5e64aee96379f67765760003d7948` (`b12974`) completed CPU base/adapter request smokes and one eight-layer GPU1 request; details and raw logs are in [P0.19f baseline](../history/2026-12-07-qwen4-ista-pi-baseline.md). The adapter card recommends b12992+, but the short test passed on b12974.
+- P0.19f/g are complete: all three payload hashes and the model's second-shard n-gram link match pinned Hub metadata. Upstream llama.cpp `72a780e6a6b5e64aee96379f67765760003d7948` (`b12974`) completed CPU base/adapter request smokes, one bounded eight-layer GPU1 request, and a CPU-only OpenAI-compatible required function call. Details and raw logs are in [P0.19f/g baseline](../history/2026-12-07-qwen4-ista-pi-baseline.md). The adapter card recommends b12992+, but these bounded tests passed on b12974.
 - The six-thread CPU-only baseline measured 2.516 tok/s prefill and 1.992 tok/s decode. The bounded GPU1 request peaked at 61 W/47 °C and returned to 0 MiB. The unresolved prior 188 W sample and physical power/carrier records still gate expanded/sustained GPU load. GPU0's hosted server was not touched; use only `192.168.0.203`, never a hostname alias.
