@@ -1,0 +1,41 @@
+{
+  "task": "P1.368",
+  "host": "T5500",
+  "cpu": "Intel Xeon X5675 @ 3.07 GHz",
+  "logical_cpus": 12,
+  "capture_cpu_affinity": "CPU 0",
+  "capture_threads": 1,
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "compile_flags": "-O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror",
+  "upstream_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_source_sha256": "59466e1a574ee1bc44f8aff21dad61d27be4f94e7d486277070e251f8ca439a0",
+  "capture_binary_sha256": "7b5d5f154c010581b6db80fbe2b9f515a4e4b5c1daf5af9b757c216c5a0af1d7",
+  "capture_sha256": "e077bc13783c8788370e6e0d6d6c653fd6dbb6cac12c67607370f3b2d845ebc7",
+  "active_weight": "blk.0.attn_output.weight",
+  "active_weight_type": "Q6_K",
+  "active_weight_shape_gguf": [
+    3072,
+    2304
+  ],
+  "active_weight_payload_sha256": "ee7409ddb20414d4a383f06f572c61a90f215f1df5c56df2ef250d9ae05e72c8",
+  "cpu_only": true,
+  "n_gpu_layers": 0,
+  "cuda_visible_devices": "",
+  "gpu_snapshot_after_capture": [
+    {
+      "index": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "gpu_utilization_percent": 0,
+      "memory_used_mib": 14855
+    },
+    {
+      "index": 1,
+      "name": "Tesla V100-SXM2-16GB",
+      "gpu_utilization_percent": 0,
+      "memory_used_mib": 0
+    }
+  ],
+  "benchmark_claim": false
+}

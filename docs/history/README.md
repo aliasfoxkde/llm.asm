@@ -23,6 +23,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.365 layer-0 attention join capture, 2026-12-07](2026-12-07-p1-365-layer0-attention-capture.md)
 - [P1.366 layer-0 fused-attention validation, 2026-12-07](2026-12-07-p1-366-layer0-flash-attention.md)
 - [P1.367 layer-0 attention gate validation, 2026-12-07](2026-12-07-p1-367-layer0-attention-gate.md)
+- [P1.368 layer-0 Q6_K output projection validation, 2026-12-07](2026-12-07-p1-368-layer0-output-projection.md)
+- [AI-assisted P1.367 work record, 2026-12-07](2026-12-07-ai-work-p1-367.md)
+- [AI-assisted P1.368 work record, 2026-12-07](2026-12-07-ai-work-p1-368.md)
 - [AI-assisted P1.366 work record, 2026-12-07](2026-12-07-ai-work-p1-366.md)
 - [AI-assisted P1.365 work record, 2026-12-07](2026-12-07-ai-work-p1-365.md)
 - [P1.358 dispatched AVX2/SSE2 cache profile, 2026-12-07](2026-12-07-p1-358-dispatch-cache-profile.md)
@@ -738,5 +741,3 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.218 post-attention residual validation, 2026-12-05](2026-12-05-p1-218-residual-validation.md)
 - [AI-assisted P1.218 work record, 2026-12-05](2026-12-05-ai-work-p1-218.md)
-- [P1.367 layer-0 gate and gated-attention validation, 2026-12-07](2026-12-07-p1-367-layer0-attention-gate.md)
-- [AI-assisted P1.367 work record, 2026-12-07](2026-12-07-ai-work-p1-367.md)
