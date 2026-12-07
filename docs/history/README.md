@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.383 layer-1 attention output projection, 2026-12-07](2026-12-07-p1-383-layer1-output-projection.md)
+- [AI-assisted P1.383 work record, 2026-12-07](2026-12-07-ai-work-p1-383.md)
 - [P1.382 layer-1 gated-attention validation, 2026-12-07](2026-12-07-p1-382-layer1-attn-gate.md)
 - [AI-assisted P1.382 work record, 2026-12-07](2026-12-07-ai-work-p1-382.md)
 - [P1.381 layer-1 fused-attention validation, 2026-12-07](2026-12-07-p1-381-layer1-flash-attn.md)

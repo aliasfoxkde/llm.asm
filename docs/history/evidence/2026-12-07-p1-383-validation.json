@@ -1,0 +1,29 @@
+{
+  "task": "P1.383",
+  "result": "PASS same-run layer-1 Q6_K output projection",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "c4ae9e7c0054ef2d87a95d948e9d45861b62a8fd540d550f58970cc57c6e0aa2",
+  "capture_source_sha256": "1802f3aa1a55a61d45a96f924c24645f725a09bb4fc90582d585dea8ad6523dd",
+  "capture_binary_sha256": "a60f66a4f841b7212085d5c439e0a5d21a0c9b367b503cd64045bee5dd47b631",
+  "gate_capture_sha256": "a289dbc51201662f0eec8d39ac508ad686313750160d86d3e2b328cc8e080710",
+  "weight": "blk.1.attn_output.weight",
+  "weight_type": "Q6_K (GGML type 14)",
+  "weight_shape_gguf": [
+    3072,
+    2304
+  ],
+  "weight_payload_bytes": 5806080,
+  "weight_payload_sha256": "07af79f6dc41fe1df5f28e5963129fc93c9fc4a2305d7029af47c27cacd6b08f",
+  "projection_input_equals_p1_382_gated_output_bitwise": true,
+  "projection_input_sha256": "840d4b66920cc3a906e3482975990b3aaa7b37f88ff525972f734a62f786995c",
+  "q8_k_activation_sha256": "a1276df55998b68cf29ac780be7bdd9022eeac6f827e623a85a709e51b963400",
+  "dense_q6_k_q8_k_max_absolute_error": 1.1672042643517955e-07,
+  "dense_q6_k_q8_k_mean_absolute_error": 9.989488540235385e-09,
+  "absolute_tolerance": 0.005,
+  "projection_elements": 18432,
+  "cpu_only": true,
+  "performance_claim": false,
+  "full_runtime_claim": false
+}
