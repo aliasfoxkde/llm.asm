@@ -7,9 +7,11 @@ import argparse
 import hashlib
 import json
 import os
+from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
-from typing import Iterator
+from typing import Self
 
 PINNED_MODEL_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
 PINNED_IQ3S_INVENTORY_SHA256 = "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39"
@@ -46,7 +48,7 @@ class InklingTensorCatalog:
         self.payloads_read = False
 
     @classmethod
-    def from_evidence(cls, manifest: dict, inventory: dict, sidecar: dict, role_map: dict) -> "InklingTensorCatalog":
+    def from_evidence(cls, manifest: dict, inventory: dict, sidecar: dict, role_map: dict) -> InklingTensorCatalog:
         model = manifest.get("base_model", {})
         candidate = next((item for item in manifest.get("gguf_candidates", [])
                           if item.get("file") == inventory.get("file")), None)
@@ -140,7 +142,7 @@ class InklingTensorCatalog:
                 alignment=record["alignment"], role=role.get("source_role", "unassigned"),
             ))
         ranges.sort()
-        if any(cur[0] < prior[1] for prior, cur in zip(ranges, ranges[1:])):
+        if any(cur[0] < prior[1] for prior, cur in pairwise(ranges)):
             raise ValueError("tensor payload ranges overlap")
         canonical = lambda value: json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
         return cls(source, sidecar["architecture"], views, inv_hash, hashlib.sha256(canonical(sidecar)).hexdigest())
@@ -207,15 +209,24 @@ class VerifiedTensorPayloads:
                 or relative_offset < 0 or length <= 0
                 or relative_offset > view.byte_size or length > view.byte_size - relative_offset):
             raise ValueError("requested byte range is outside the validated tensor view")
-        stat = os.fstat(self._file.fileno())
-        if (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns) != self._stat_identity:
-            raise ValueError("verified GGUF source changed after identity check")
+        self.verify_identity()
         self._file.seek(view.offset + relative_offset)
         data = self._file.read(length)
         if len(data) != length:
             raise ValueError("source tensor range is truncated")
         self.catalog.payloads_read = True
         return data
+
+    def fileno(self) -> int:
+        """Return the open descriptor whose source hash and stat identity were verified."""
+        return self._file.fileno()
+
+    def verify_identity(self) -> os.stat_result:
+        """Recheck descriptor identity captured during full-source hashing."""
+        stat = os.fstat(self._file.fileno())
+        if (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns) != self._stat_identity:
+            raise ValueError("verified GGUF source changed after identity check")
+        return stat
 
     def iter_chunks(self, name: str, chunk_bytes: int = 1 << 20) -> Iterator[bytes]:
         view = self.catalog.get(name)
@@ -230,7 +241,7 @@ class VerifiedTensorPayloads:
     def close(self) -> None:
         self._file.close()
 
-    def __enter__(self) -> "VerifiedTensorPayloads":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type, exc, traceback) -> None:

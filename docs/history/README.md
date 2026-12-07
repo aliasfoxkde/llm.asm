@@ -22,6 +22,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.358 dispatched AVX2/SSE2 cache profile, 2026-12-07](2026-12-07-p1-358-dispatch-cache-profile.md)
 - [AI-assisted P1.358–P1.360 work record, 2026-12-07](2026-12-07-ai-work-p1-358-360.md)
+- [P1.362 mapped BF16 projection, 2026-12-07](2026-12-07-p1-362-mapped-bf16-projection.md)
 - [AI-assisted P1.361 work record, 2026-12-07](2026-12-07-ai-work-p1-361.md)
 - [P1.361 read-only BF16 tensor range mapping, 2026-12-07](2026-12-07-p1-361-bf16-readonly-mapping.md)
 - [P1.359 BF16 batch API production reachability audit, 2026-12-07](2026-12-07-p1-359-bf16-production-reachability.md)

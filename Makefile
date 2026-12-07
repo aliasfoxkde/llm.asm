@@ -490,9 +490,13 @@ INKLING_BF16_AVX2_NASM_OBJECT := $(BUILD)/inkling_bf16_batch8_avx2_nasm.o
 
 .PHONY: test-inkling-bf16-mapping
 INKLING_BF16_MAPPING_TEST := $(BUILD)/inkling_bf16_mapping_test
+INKLING_BF16_MAPPING_LIBRARY := $(BUILD)/libinkling_bf16_mapping_test.so
 
 $(INKLING_BF16_MAPPING_TEST): shared/inkling_bf16_mapping.c shared/inkling_bf16_mapping.h shared/inkling_bf16_runtime.h scripts/reference/inkling_bf16_mapping_test.c | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Ishared shared/inkling_bf16_mapping.c scripts/reference/inkling_bf16_mapping_test.c -o $@
+
+$(INKLING_BF16_MAPPING_LIBRARY): shared/inkling_bf16_mapping.c shared/inkling_bf16_mapping.h shared/inkling_bf16_runtime.h | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wsign-conversion -fPIC -shared -Ishared shared/inkling_bf16_mapping.c -o $@
 
 test-inkling-bf16-mapping: $(INKLING_BF16_MAPPING_TEST)
 	$(INKLING_BF16_MAPPING_TEST)
@@ -502,6 +506,18 @@ $(INKLING_BF16_AVX2_NASM_OBJECT): shared/inkling_bf16_batch8_avx2_nasm.asm | $(B
 
 $(INKLING_BF16_AVX2_TEST): shared/inkling_bf16_runtime.c shared/inkling_bf16_runtime.h shared/inkling_bf16_batch8_avx2.c shared/inkling_bf16_batch8_avx2_nasm.c scripts/reference/bf16_matvec_oracle.c $(INKLING_BF16_ASM_OBJECT) $(INKLING_BF16_AVX2_NASM_OBJECT) | $(BUILD)
 	$(CC) -shared -fPIC -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared shared/inkling_bf16_runtime.c shared/inkling_bf16_batch8_avx2.c shared/inkling_bf16_batch8_avx2_nasm.c scripts/reference/bf16_matvec_oracle.c $(INKLING_BF16_ASM_OBJECT) $(INKLING_BF16_AVX2_NASM_OBJECT) -lm -o $@
+
+.PHONY: test-inkling-bf16-mapped-projection test-inkling-bf16-mapped-model
+INKLING_BF16_MAPPED_OUT ?= docs/history/evidence/2026-12-07-p1-362-local-validation.json
+INKLING_BF16_MAPPED_MODEL_OUT ?= docs/history/evidence/2026-12-07-p1-362-t5500-validation.json
+
+test-inkling-bf16-mapped-projection: $(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST)
+	@test -f "$(INKLING_R_WEIGHT_PAYLOAD)" || { echo 'run extract-inkling-layer0-relative-payloads first' >&2; exit 2; }
+	python3 scripts/verify_inkling_bf16_mapped_projection.py --mapping-library "$(INKLING_BF16_MAPPING_LIBRARY)" --runtime-library "$(INKLING_BF16_AVX2_TEST)" --capture "$(INKLING_R_CAPTURE)" --payload "$(INKLING_R_WEIGHT_PAYLOAD)" --out "$(INKLING_BF16_MAPPED_OUT)"
+
+test-inkling-bf16-mapped-model: $(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST)
+	@test -n "$(INKLING_MODEL)" || { echo 'set INKLING_MODEL to the pinned IQ3_S GGUF path' >&2; exit 2; }
+	python3 scripts/verify_inkling_bf16_mapped_projection.py --mapping-library "$(INKLING_BF16_MAPPING_LIBRARY)" --runtime-library "$(INKLING_BF16_AVX2_TEST)" --capture "$(INKLING_R_CAPTURE)" --model "$(INKLING_MODEL)" --manifest docs/history/evidence/2026-12-04-inkling-model-manifest.json --inventory docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json --sidecar docs/history/evidence/2026-12-05-p1-132-inkling-sidecar-v1.json --role-map docs/history/evidence/2026-12-05-p1-122-inkling-tensor-role-map.json --out "$(INKLING_BF16_MAPPED_MODEL_OUT)"
 
 test-inkling-layer0-relative-projection-avx2: $(INKLING_BF16_AVX2_TEST)
 	python3 scripts/verify_inkling_bf16_avx2_candidate.py --runtime "$(INKLING_BF16_AVX2_TEST)" --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --out "$(INKLING_BF16_AVX2_OUT)"

@@ -5,9 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from inkling_tensor_views import InklingTensorCatalog, TensorView, VerifiedTensorPayloads
+from inkling_tensor_views import (
+    InklingTensorCatalog,
+    TensorView,
+    VerifiedTensorPayloads,
+)
 from verify_inkling_payload_range import sample_tensor
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
@@ -103,6 +106,8 @@ class InklingTensorViewTests(unittest.TestCase):
             file.write(bytes(32) + payload)
             file.flush()
             with VerifiedTensorPayloads(catalog, file.name, hash_block_bytes=7) as reader:
+                self.assertGreaterEqual(reader.fileno(), 0)
+                self.assertEqual(reader.verify_identity().st_size, 32 + len(payload))
                 self.assertEqual(reader.read_range("test.weight", 3, 11), payload[3:14])
                 self.assertEqual(b"".join(reader.iter_chunks("test.weight", 8)), payload)
         self.assertTrue(catalog.payloads_read)

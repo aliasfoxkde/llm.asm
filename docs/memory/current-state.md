@@ -253,3 +253,5 @@
 ## 2026-12-07 P1.361 update
 
 - P1.358 measured the generic NASM dispatch at 1.400× warm and 1.374× CLFLUSH-cold vs explicit SSE2 on Ryzen; T5500 X5675 remains SSE2-only and matches within 0.03%. P1.359 proved the API is not reachable from supported inference. P1.360 recorded the typed loader/view/callback integration contract. P1.361 adds a read-only C BF16 range mapper with device/inode/size, descriptor, range and lifetime checks; strict synthetic mapping tests pass on Ryzen 7 5700U and T5500 X5675. P1.362 will join one pinned payload to the mapper and generic API. No model payload or GPU compute was used.
+
+- P1.362 validated the mapped BF16 batch API on Ryzen and T5500 against all 3,072 pinned projection outputs. The T5500 run hashed the full model via the catalog reader and used that same fd; local used the verified extracted tensor artifact. Generic dispatch errors are `1.24e-5` (AVX2 Ryzen) and `1.91e-6` (SSE2 X5675). P1.363 will compose the layer-0 clipping callback; this remains an operator fixture, not model graph support.
