@@ -729,6 +729,40 @@ test-inkling-layer1-moe-ffn: capture-inkling-layer1-moe-ffn
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER1_MOE_FFN_OUT)"
 
+.PHONY: build-inkling-layer2-moe-ffn capture-inkling-layer2-moe-ffn test-inkling-layer2-moe-ffn
+INKLING_LAYER2_MOE_FFN_SRC ?= scripts/reference/inkling_layer2_moe_ffn_capture.cpp
+INKLING_LAYER2_MOE_FFN_REMOTE_BIN ?= /tmp/p1-402-moe-ffn
+INKLING_LAYER2_MOE_FFN_TRACE ?= $(BUILD)/p1-402-moe-ffn.tsv
+INKLING_LAYER2_MOE_FFN_OUT ?= build/p1-402-validation.json
+INKLING_LAYER2_MOE_ROUTER_CAPTURE ?= docs/history/evidence/2026-12-07-p1-401-moe-router.tsv.gz
+
+build-inkling-layer2-moe-ffn: $(INKLING_LAYER2_MOE_FFN_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-402-moe-ffn.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-402-moe-ffn.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER2_MOE_FFN_REMOTE_BIN)'
+
+capture-inkling-layer2-moe-ffn: build-inkling-layer2-moe-ffn
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER2_MOE_FFN_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-402-moe-ffn.tsv >/tmp/p1-402-run.log 2>&1; tail -n 3 /tmp/p1-402-run.log'
+	mkdir -p $(dir $(INKLING_LAYER2_MOE_FFN_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-402-moe-ffn.tsv $(INKLING_LAYER2_MOE_FFN_TRACE)
+
+test-inkling-layer2-moe-ffn: capture-inkling-layer2-moe-ffn
+	python3 scripts/verify_inkling_layer2_moe_ffn.py \
+		--capture "$(INKLING_LAYER2_MOE_FFN_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--moe-source $(INKLING_UPSTREAM)/src/llama-graph.cpp \
+		--router-capture "$(INKLING_LAYER2_MOE_ROUTER_CAPTURE)" \
+		--router-validation docs/history/evidence/2026-12-07-p1-401-validation.json \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_MOE_FFN_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER2_MOE_FFN_OUT)"
+
 .PHONY: build-inkling-layer0-moe-ffn capture-inkling-layer0-moe-ffn test-inkling-layer0-moe-ffn
 INKLING_MOE_FFN_BIN ?= $(BUILD)/inkling_layer0_moe_ffn_capture
 INKLING_MOE_FFN_TRACE ?= $(BUILD)/p1-375-moe-ffn.tsv
@@ -815,6 +849,42 @@ test-inkling-layer1-ffn-post-conv: capture-inkling-layer1-ffn-post-conv
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER1_FFN_POST_CONV_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_FFN_POST_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER1_FFN_POST_CONV_OUT)"
+
+.PHONY: build-inkling-layer2-ffn-post-conv capture-inkling-layer2-ffn-post-conv test-inkling-layer2-ffn-post-conv
+INKLING_LAYER2_FFN_POST_CONV_SRC ?= scripts/reference/inkling_layer2_ffn_post_conv_capture.cpp
+INKLING_LAYER2_FFN_POST_CONV_REMOTE_BIN ?= /tmp/p1-403-ffn-post-conv
+INKLING_LAYER2_FFN_POST_CONV_TRACE ?= $(BUILD)/p1-403-ffn-post-conv.tsv
+INKLING_LAYER2_FFN_POST_CONV_OUT ?= build/p1-403-validation.json
+INKLING_LAYER2_MOE_FFN_CAPTURE ?= docs/history/evidence/2026-12-07-p1-402-moe-ffn.tsv.gz
+INKLING_LAYER2_FFN_INPUT_JOIN_CAPTURE ?= docs/history/evidence/2026-12-07-p1-399-ffn-input-join.tsv.gz
+
+build-inkling-layer2-ffn-post-conv: $(INKLING_LAYER2_FFN_POST_CONV_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-403-ffn-post-conv.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-403-ffn-post-conv.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER2_FFN_POST_CONV_REMOTE_BIN)'
+
+capture-inkling-layer2-ffn-post-conv: build-inkling-layer2-ffn-post-conv
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER2_FFN_POST_CONV_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-403-ffn-post-conv.tsv >/tmp/p1-403-run.log 2>&1; tail -n 3 /tmp/p1-403-run.log'
+	mkdir -p $(dir $(INKLING_LAYER2_FFN_POST_CONV_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-403-ffn-post-conv.tsv $(INKLING_LAYER2_FFN_POST_CONV_TRACE)
+
+test-inkling-layer2-ffn-post-conv: capture-inkling-layer2-ffn-post-conv
+	python3 scripts/verify_inkling_layer2_ffn_post_conv.py \
+		--capture "$(INKLING_LAYER2_FFN_POST_CONV_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--moe-ffn-capture "$(INKLING_LAYER2_MOE_FFN_CAPTURE)" \
+		--moe-ffn-validation docs/history/evidence/2026-12-07-p1-402-validation.json \
+		--ffn-input-join-capture "$(INKLING_LAYER2_FFN_INPUT_JOIN_CAPTURE)" \
+		--ffn-input-join-validation docs/history/evidence/2026-12-07-p1-399-validation.json \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_FFN_POST_CONV_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_FFN_POST_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER2_FFN_POST_CONV_OUT)"
 
 .PHONY: build-inkling-layer2-attention-bridge capture-inkling-layer2-attention-bridge test-inkling-layer2-attention-bridge
 INKLING_LAYER2_BRIDGE_SRC ?= scripts/reference/inkling_layer2_attention_bridge_capture.cpp
