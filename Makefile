@@ -782,6 +782,37 @@ test-inkling-layer1-ffn-post-conv: capture-inkling-layer1-ffn-post-conv
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_FFN_POST_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER1_FFN_POST_CONV_OUT)"
 
+.PHONY: build-inkling-layer2-attention-bridge capture-inkling-layer2-attention-bridge test-inkling-layer2-attention-bridge
+INKLING_LAYER2_BRIDGE_SRC ?= scripts/reference/inkling_layer2_attention_bridge_capture.cpp
+INKLING_LAYER2_BRIDGE_REMOTE_BIN ?= /tmp/p1-390-attention-bridge
+INKLING_LAYER2_BRIDGE_TRACE ?= $(BUILD)/p1-390-attention-bridge.tsv
+INKLING_LAYER2_BRIDGE_OUT ?= build/p1-390-validation.json
+build-inkling-layer2-attention-bridge: $(INKLING_LAYER2_BRIDGE_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-390-attention-bridge.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-390-attention-bridge.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER2_BRIDGE_REMOTE_BIN)'
+
+capture-inkling-layer2-attention-bridge: build-inkling-layer2-attention-bridge
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER2_BRIDGE_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-390-attention-bridge.tsv >/tmp/p1-390-run.log 2>&1; tail -n 3 /tmp/p1-390-run.log'
+	mkdir -p $(dir $(INKLING_LAYER2_BRIDGE_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-390-attention-bridge.tsv $(INKLING_LAYER2_BRIDGE_TRACE)
+
+test-inkling-layer2-attention-bridge: capture-inkling-layer2-attention-bridge
+	python3 scripts/verify_inkling_layer2_attention_bridge.py \
+		--capture "$(INKLING_LAYER2_BRIDGE_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--llama-graph-source $(INKLING_UPSTREAM)/src/llama-graph.cpp \
+		--layer1-ffn-capture docs/history/evidence/2026-12-07-p1-389-layer1-ffn-post-conv.tsv.gz \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_BRIDGE_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_BRIDGE_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER2_BRIDGE_OUT)"
+
 .PHONY: build-inkling-layer1-attention-bridge capture-inkling-layer1-attention-bridge test-inkling-layer1-attention-bridge
 INKLING_LAYER1_BRIDGE_SRC ?= scripts/reference/inkling_layer1_attention_bridge_capture.cpp
 INKLING_LAYER1_BRIDGE_HOST ?= mkinney@192.168.0.203
