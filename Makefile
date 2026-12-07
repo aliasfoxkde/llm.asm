@@ -133,6 +133,7 @@ TRAIN_OBJS := \
 
 PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-f32-matvec test-inkling-controller-gates test-inkling-controller-output test-inkling-loop-message test-inkling-controller-loop-message test-inkling-controller-loop-message-raw test-inkling-loop-message-raw capture-inkling-loop-message-raw audit-inkling-loop-message-sources audit-inkling-ffn-mix-sources capture-inkling-ffn-mix-raw test-inkling-ffn-mix-raw test-inkling-controller-ffn-mix-raw test-inkling-controller-ffn-mix-raw-computed-topk test-inkling-controller-ffn-router-logits test-inkling-router-probabilities test-inkling-router-bias test-inkling-computed-router-ffn test-inkling-router-gather test-inkling-router-gather-kernel test-inkling-router-normalize-kernel test-inkling-router-normalize test-inkling-router-normalize-aggregate test-inkling-current-residual-mix test-inkling-initial-token-state-mix test-inkling-layer5-state-mix audit-inkling-router-weight-normalization audit-inkling-ffn-raw-state-sources audit-inkling-ffn-block-state-sources audit-inkling-ffn-layer5-state-source capture-inkling-ffn-layer5-operands test-inkling-ffn-layer5-operands test-inkling-bf16-gather verify-inkling-token-embedding test-inkling-residual-add-kernel test-inkling-residual-add audit-inkling-controller-message audit-inkling-control-connector audit-inkling-remaining-router-inputs audit-inkling-router-score-sources test-audit-inkling-remaining-router-inputs test-inkling-topk test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
+.PHONY: audit-inkling-ffn-layer4-state-source
 
 all: inference $(TEST) os train
 
@@ -324,6 +325,9 @@ audit-inkling-ffn-block-state-sources:
 
 audit-inkling-ffn-layer5-state-source:
 	python3 scripts/audit_inkling_ffn_layer5_state_source.py --out docs/history/evidence/2026-12-06-p1-313-audit.json
+
+audit-inkling-ffn-layer4-state-source:
+	python3 scripts/audit_inkling_ffn_layer4_state_source.py --out docs/history/evidence/2026-12-06-p1-316-audit.json
 
 capture-inkling-ffn-layer5-operands:
 	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)

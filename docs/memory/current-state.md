@@ -113,3 +113,8 @@
 
 - P1.315 replaces `block_last_raw_state` with the computed two-add `l_out-5` in the integrated CPU branch. The initial state, current residual, layer-5 state, downstream controller/router/expert path, aggregation, convolution and replay pass at the recorded visits. Evidence is in `docs/history/evidence/2026-12-06-p1-315-validation.json`.
 - Next: audit the source of `l_out-4` in P1.316. This branch is not full inference or a benchmark; GPU1 remains gated and idle.
+
+## 2026-12-06 P1.316 update
+
+- P1.316 confirms `l_out-4 = (l_out-3 + attn_out-4) + ffn_out-4`; the layer-4 captured output is static across slots 29/41. Layer 4 is sliding-window attention. See the P1.316 audit manifest.
+- P1.317 should capture those operands and reconstruct `l_out-4` bitwise. No GPU or performance work was run.
