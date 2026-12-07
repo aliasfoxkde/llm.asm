@@ -22,6 +22,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.365 layer-0 attention join capture, 2026-12-07](2026-12-07-p1-365-layer0-attention-capture.md)
 - [P1.366 layer-0 fused-attention validation, 2026-12-07](2026-12-07-p1-366-layer0-flash-attention.md)
+- [AI-assisted P1.366 work record, 2026-12-07](2026-12-07-ai-work-p1-366.md)
 - [AI-assisted P1.365 work record, 2026-12-07](2026-12-07-ai-work-p1-365.md)
 - [P1.358 dispatched AVX2/SSE2 cache profile, 2026-12-07](2026-12-07-p1-358-dispatch-cache-profile.md)
 - [AI-assisted P1.358–P1.360 work record, 2026-12-07](2026-12-07-ai-work-p1-358-360.md)
