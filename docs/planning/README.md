@@ -8,6 +8,8 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 - [Decision log](decision-log.md) — durable decisions, rejected alternatives, rationale and evidence.
 - [P1.12 mixed Q4_0/Q8_0 integration](2026-12-04-p1-12-mixed-q4-integration.md) — staged metadata, reference-reader, runtime and dispatch gates.
 - [Inkling CPU runtime boundary](2026-12-05-inkling-cpu-runtime-boundary.md) — isolated architecture boundary and staged correctness gates for future CPU implementation.
+- [Post-current-scope runtime integration and engineering-quality plan](2026-12-07-post-current-scope-runtime-integration-and-quality-plan.md) — queued plan to turn validated CPU operators into a complete runtime and strengthen CI/build maintainability.
+- [Implementation quality audit](../audits/2026-12-07-implementation-quality-audit.md) — evidence-backed findings and remediation priorities.
 
 ## Rules
 
