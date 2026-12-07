@@ -1,0 +1,101 @@
+{
+  "task": "P1.373",
+  "result": "PASS positioned layer-0 FFN mixer capture and reshape boundary",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "7ecfda3f1fb8abdac1496ea832047e52e707b67b18d720a33056fc34a754fb15",
+  "capture_source_sha256": "b082cb1e7e5a70e40761f24ceabc6348790815e93f1b8d5a53743a6266ac27a7",
+  "capture_binary_sha256": "e2526e7f124626b61694512287a2a1fd92c9bfb4fb2b79886171119d76323846",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit_index": 0,
+  "state_slot": 0,
+  "stages": {
+    "mix_scores": {
+      "shape": [
+        2,
+        1,
+        8,
+        1
+      ],
+      "elements": 16,
+      "finite": true,
+      "max_abs": 57.039485931396484,
+      "node": "node_92"
+    },
+    "mix_states": {
+      "shape": [
+        2304,
+        2,
+        8,
+        1
+      ],
+      "elements": 36864,
+      "finite": true,
+      "max_abs": 31.25961685180664,
+      "node": "node_90"
+    },
+    "mix_queries": {
+      "shape": [
+        2304,
+        1,
+        8,
+        1
+      ],
+      "elements": 18432,
+      "finite": true,
+      "max_abs": 1.8779711723327637,
+      "node": "node_91"
+    },
+    "mix_output": {
+      "shape": [
+        1,
+        2304,
+        8,
+        1
+      ],
+      "elements": 18432,
+      "finite": true,
+      "max_abs": 17.751039505004883,
+      "node": "node_96"
+    },
+    "mix_reshaped": {
+      "shape": [
+        2304,
+        8,
+        1,
+        1
+      ],
+      "elements": 18432,
+      "finite": true,
+      "max_abs": 17.751039505004883,
+      "node": " (reshaped)"
+    },
+    "ffn_norm_output": {
+      "shape": [
+        2304,
+        1,
+        8,
+        1
+      ],
+      "elements": 18432,
+      "finite": true,
+      "max_abs": 24.615171432495117,
+      "node": "node_166"
+    }
+  },
+  "query_repeat_bitwise_equal_across_tokens": true,
+  "mix_to_reshape_bitwise_equal": true,
+  "numerical_mixer_oracle": false,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

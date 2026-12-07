@@ -575,6 +575,33 @@ test-inkling-layer0-ffn-input-join:
 		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
 		--out "$(INKLING_FFN_JOIN_OUT)"
 
+.PHONY: build-inkling-layer0-ffn-mix capture-inkling-layer0-ffn-mix test-inkling-layer0-ffn-mix
+
+INKLING_FFN_MIX_BIN ?= $(BUILD)/inkling_layer0_ffn_mix_capture
+INKLING_FFN_MIX_TRACE ?= $(BUILD)/p1-373-ffn-mix.tsv
+INKLING_FFN_MIX_OUT ?= build/p1-373-validation.json
+
+build-inkling-layer0-ffn-mix: $(INKLING_FFN_MIX_BIN)
+
+$(INKLING_FFN_MIX_BIN): scripts/reference/inkling_layer0_ffn_mix_capture.cpp
+	$(CXX) -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-I$(INKLING_UPSTREAM)/include -I$(INKLING_UPSTREAM)/ggml/include $< \
+		-L$(INKLING_UPSTREAM_BUILD)/bin -Wl,-rpath,$(abspath $(INKLING_UPSTREAM_BUILD)/bin) \
+		-lllama -lggml -lggml-cpu -lggml-base -o $@
+
+capture-inkling-layer0-ffn-mix: $(INKLING_FFN_MIX_BIN)
+	CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_FFN_MIX_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" "$(INKLING_FFN_MIX_TRACE)"
+
+test-inkling-layer0-ffn-mix: capture-inkling-layer0-ffn-mix
+	python3 scripts/verify_inkling_layer0_ffn_mix.py \
+		--capture "$(INKLING_FFN_MIX_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum scripts/reference/inkling_layer0_ffn_mix_capture.cpp | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(sha256sum $(INKLING_FFN_MIX_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_FFN_MIX_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 
