@@ -1938,6 +1938,57 @@ test-inkling-layer4-moe-ffn-project: capture-inkling-layer4-moe-ffn \
 	python3 scripts/compare_inkling_layer4_moe_ffn_validation.py \
 		build/p1-436-validation.json build/p1-436-t5500-validation.json
 
+INKLING_MOE_PROJECT_BENCH := $(BUILD)/inkling_layer4_moe_project_bench
+INKLING_MOE_PROJECT_BUNDLE := $(BUILD)/p1-437-bench.bundle
+INKLING_WORKTREE_DIRTY := $(shell if test -z "$$(git status --porcelain)"; then echo false; else echo true; fi)
+
+$(INKLING_MOE_PROJECT_BENCH): scripts/reference/inkling_layer4_moe_project_bench.c \
+		$(INKLING_IQ2_XXS_LIB) $(IQ4NL_DISPATCH_LIB) $(INKLING_SITU_LIB) $(INKLING_MOE_AGGREGATE_LIB)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared $< \
+		-L$(BUILD) -Wl,-rpath,'$$ORIGIN' -linkling_iq2_xxs_q8_k \
+		-linkling_iq4_nl_dispatch -linkling_situ -linkling_moe_aggregate -lm -o $@
+
+.PHONY: test-inkling-layer4-moe-ffn-benchmark
+test-inkling-layer4-moe-ffn-benchmark: test-inkling-layer4-moe-ffn-project \
+		$(INKLING_MOE_PROJECT_BENCH)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
+	PYTHONPATH=scripts python3 scripts/prepare_inkling_layer4_moe_bench.py \
+		--capture $(INKLING_LAYER4_MOE_FFN_TRACE) \
+		--gate-input $(INKLING_LAYER4_MOE_FFN_GATE_INPUT) \
+		--gate-weights $(INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS) \
+		--down-weights $(INKLING_LAYER4_MOE_FFN_WEIGHTS) --out $(INKLING_MOE_PROJECT_BUNDLE)
+	python3 scripts/benchmark_inkling_layer4_moe_project.py \
+		--runner $(INKLING_MOE_PROJECT_BENCH) --bundle $(INKLING_MOE_PROJECT_BUNDLE) \
+		--raw-csv build/p1-437-local.csv --log build/p1-437-local.log --out build/p1-437-local.json \
+		--capture $(INKLING_LAYER4_MOE_FFN_TRACE) \
+		--gate-input $(INKLING_LAYER4_MOE_FFN_GATE_INPUT) \
+		--gate-weights $(INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS) \
+		--down-weights $(INKLING_LAYER4_MOE_FFN_WEIGHTS) \
+		--source-commit $(shell git rev-parse HEAD) --dirty-tree $(INKLING_WORKTREE_DIRTY) \
+		--build-flags '$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c' \
+		--cpu 0 --warmups 3 --repeats 11
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'mkdir -p /tmp/p1-437-bench'
+	scp $(INKLING_MOE_PROJECT_BENCH) $(INKLING_MOE_PROJECT_BUNDLE) \
+		$(INKLING_IQ2_XXS_LIB) $(IQ4NL_DISPATCH_LIB) $(INKLING_SITU_LIB) $(INKLING_MOE_AGGREGATE_LIB) \
+		$(INKLING_LAYER4_MOE_FFN_TRACE) $(INKLING_LAYER4_MOE_FFN_GATE_INPUT) \
+		$(INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS) $(INKLING_LAYER4_MOE_FFN_WEIGHTS) \
+		scripts/benchmark_inkling_layer4_moe_project.py $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'cd /tmp/p1-437-bench && \
+		python3 benchmark_inkling_layer4_moe_project.py --runner ./inkling_layer4_moe_project_bench \
+		--bundle ./p1-437-bench.bundle --raw-csv p1-437-t5500.csv --log p1-437-t5500.log \
+		--out p1-437-t5500.json --capture p1-433-moe-ffn.tsv \
+		--gate-input p1-435-gate-up-input.f32 --gate-weights p1-435-iq2-xxs-gate-up-weights.bin \
+		--down-weights p1-434-iq4-nl-down-weights.bin --source-commit $(shell git rev-parse HEAD) \
+		--dirty-tree $(INKLING_WORKTREE_DIRTY) \
+		--build-flags "$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c" \
+		--cpu 0 --warmups 3 --repeats 11'
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.csv build/p1-437-t5500.csv
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.log build/p1-437-t5500.log
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.json build/p1-437-t5500.json
+	python3 scripts/compare_inkling_layer4_moe_benchmarks.py build/p1-437-local.json \
+		build/p1-437-t5500.json --out build/p1-437-parity.json
+
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
 INKLING_LAYER2_WO_REMOTE_BIN ?= /tmp/p1-397-output-projection
