@@ -223,3 +223,8 @@
 
 - Added a checked variable-token BF16 API that uses four-token weight-reuse groups and the SSE2 single-token path for the remainder. It rejects zero token counts and overflowing input/output byte offsets. Counts 1–9 pass exact fixture parity and output guards on both CPU hosts.
 - Validation evidence and implementation limits are in `docs/history/2026-12-07-p1-348-variable-batch-api.md`. This remains a low-level operator API, not full graph/model runtime support. P1.349 will measure batch sizes 1–9 to confirm where grouping improves latency.
+
+## 2026-12-07 P1.349 update
+
+- Batch-size sweeps on Ryzen 7 5700U and T5500 Xeon X5675 confirm that group-of-four weight reuse has no meaningful gain for 1–3 tokens and improves the 4–9 token workloads. The current policy keeps single-token SSE2 for 1–3 and groups of four thereafter. Per-count manifests/raw samples are in `docs/history/2026-12-07-p1-349-batch-size-crossover.md`.
+- The sweep is warm-cache CPU microbenchmarking only. P1.350 will test whether reusing weights across eight activations improves over two four-token batches. Full model runtime remains unsupported.
