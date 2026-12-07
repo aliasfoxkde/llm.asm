@@ -146,6 +146,8 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: audit-inkling-ffn-layer0-state-source
 .PHONY: audit-inkling-layer0-operator-sources
 .PHONY: capture-inkling-layer0-q-projection
+.PHONY: test-inkling-layer0-q-projection
+.PHONY: audit-inkling-layer0-k-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
 .PHONY: capture-inkling-ffn-layer2-operands test-inkling-ffn-layer2-operands
 .PHONY: capture-inkling-ffn-layer1-operands test-inkling-ffn-layer1-operands
@@ -381,6 +383,16 @@ capture-inkling-layer0-q-projection:
 	CUDA_VISIBLE_DEVICES= build/inkling_layer0_q_projection_capture_p1_332 "$(INKLING_MODEL)" build/p1-332-layer0-q-projection.tsv
 	gzip -n -c build/p1-332-layer0-q-projection.tsv > docs/history/evidence/2026-12-07-p1-332-layer0-q-projection.tsv.gz
 	python3 scripts/verify_inkling_layer0_q_projection_capture.py --model "$(INKLING_MODEL)" --capture docs/history/evidence/2026-12-07-p1-332-layer0-q-projection.tsv.gz --out docs/history/evidence/2026-12-07-p1-332-validation.json
+
+INKLING_Q4_WEIGHT_PAYLOAD ?= build/p1-333-attn-q-weight.bin
+INKLING_Q_PROJECTION_OUT ?= docs/history/evidence/2026-12-07-p1-333-validation.json
+
+test-inkling-layer0-q-projection: $(Q4K_RUNTIME_TEST) $(Q5K_KERNEL_TEST)
+	@test -f "$(INKLING_Q4_WEIGHT_PAYLOAD)" || { echo 'set INKLING_Q4_WEIGHT_PAYLOAD to exact blk.0.attn_q.weight payload bytes' >&2; exit 2; }
+	python3 scripts/verify_inkling_layer0_q_projection_runtime.py --weight-payload "$(INKLING_Q4_WEIGHT_PAYLOAD)" --model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb --capture docs/history/evidence/2026-12-07-p1-332-layer0-q-projection.tsv.gz --upstream-trace docs/history/evidence/2026-12-05-p1-178-upstream-all-q4-projections.tsv --runtime $(Q4K_RUNTIME_TEST) --quantizer $(Q5K_KERNEL_TEST) --out "$(INKLING_Q_PROJECTION_OUT)"
+
+audit-inkling-layer0-k-projection:
+	python3 scripts/audit_inkling_layer0_k_projection.py --out docs/history/evidence/2026-12-07-p1-334-audit.json
 
 capture-inkling-ffn-layer5-operands:
 	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)
