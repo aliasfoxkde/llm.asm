@@ -138,3 +138,8 @@
 
 - The reference capture now emits layer-3 operands and ancestry at slots 29/41. Sequential C residual additions reconstruct P1.317's `l_out-3` oracle bitwise; earlier sidecars remain unchanged. See `docs/history/evidence/2026-12-06-p1-320-validation.json`.
 - P1.321 should substitute computed `l_out-3` into the layer-4 and layer-5 reconstruction and rerun CPU branch gates. Full inference and GPU work remain unvalidated.
+
+## 2026-12-06 P1.321 update
+
+- P1.321 now computes layers 3, 4, and 5 as a connected residual chain and feeds `l_out-5` into the CPU FFN mix. Each layer output matches its capture boundary bitwise, and all existing downstream CPU branch gates pass. See `docs/history/evidence/2026-12-06-p1-321-validation.json`.
+- P1.322 should audit `l_out-2`. Layer-0-to-2 execution, full runtime, GPU and performance remain unvalidated.
