@@ -174,3 +174,8 @@
 
 - Computed `l_out-1` now feeds the connected layer-2/3/4/5 CPU branch. All five layer outputs match captures bitwise at slots 29/41; downstream router, expert, aggregate, convolution and replay gates pass. See `docs/history/evidence/2026-12-06-p1-327-validation.json`.
 - Layer-0 computation, full inference, Qwen4 support, GPU execution and throughput remain unvalidated. P1.328 should audit `l_out-0` and its input ancestry.
+
+## 2026-12-06 P1.328 update
+
+- Pinned source confirms layer 0 begins a residual block: initial token embedding is added to the block-state list, `ffn_inp-0` aliases attention output, and `l_out-0` is the FFN residual add. Token embeddings are BF16 `[2304,201024]`; see `docs/history/evidence/2026-12-06-p1-328-audit.json`.
+- P1.329 should capture `ffn_inp-0` and `ffn_out-0` and reconstruct `l_out-0`. Full runtime, GPU and performance remain unvalidated.

@@ -19,4 +19,4 @@ Layer 0 and earlier graph computation and some operands remain uncomputed or ref
 
 ## Next task
 
-P1.328: audit `l_out-0` and input embedding/residual ancestry before extending computation.
+P1.328 completed the `l_out-0` and embedding/residual ancestry audit. P1.329 should capture `ffn_inp-0` and `ffn_out-0`, then reconstruct `l_out-0` against P1.326.

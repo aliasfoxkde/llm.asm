@@ -1,0 +1,47 @@
+{
+  "task": "P1.328",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_sha256": "fce6a2daad09858ececc7e011290b25494db233d5fbefce4d8db5b45944ba1eb",
+  "layer_index": 0,
+  "attention_is_sliding_window": true,
+  "attn_res_block_size": 6,
+  "token_embedding": {
+    "tensor": "token_embd.weight",
+    "type": "BF16",
+    "shape": [
+      2304,
+      201024
+    ],
+    "normalized_for_token_input": true
+  },
+  "block_boundary": {
+    "attention_residual_add": false,
+    "initial_attention_input_pushed_to_block_state": true,
+    "ffn_input_is_attention_output": true
+  },
+  "captured_l_out_0": {
+    "node": "l_out-0",
+    "op": "ADD",
+    "source0": "ffn_inp-0",
+    "source1": "ffn_out-0",
+    "slots": [
+      29,
+      41
+    ],
+    "bitwise_static_across_slots": true
+  },
+  "source_equation": {
+    "ffn_inp_0": "attn_out-0 (new residual-block boundary)",
+    "l_out_0": "ffn_inp-0 + ffn_out-0",
+    "sequential_f32_reconstruction": "attn_out-0 + ffn_out-0",
+    "embedding_path": "token_embd.weight -> build_inp_embd -> optional token RMSNorm -> layer-0 attention input and block-state list"
+  },
+  "next_minimal_capture": [
+    "ffn_inp-0",
+    "ffn_out-0"
+  ],
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}
