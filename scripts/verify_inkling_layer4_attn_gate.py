@@ -94,6 +94,14 @@ def parse_gate_capture(
                     "output_weight_shape",
                     "output_weight_bytes",
                     "output_projection_node",
+                    "convolution_node",
+                    "convolution_weight_name",
+                    "convolution_weight_shape",
+                    "convolution_window_shape",
+                    "convolution_raw_shape",
+                    "residual_node",
+                    "attn_out_node",
+                    "attn_out_scale_hex",
                 }
             ):
                 if key in metadata:
