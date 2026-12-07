@@ -128,3 +128,8 @@
 
 - P1.318 computes both layer-4 and layer-5 residual states, validates the layer-4 result against the layer-5 captured operand, and feeds computed layer-5 state into the FFN mix. All existing connected CPU router/expert/convolution/replay gates pass. See `docs/history/evidence/2026-12-06-p1-318-validation.json`.
 - P1.319 should audit `l_out-3` and its layer metadata. Full inference, GPU and performance remain unvalidated.
+
+## 2026-12-06 P1.319 update
+
+- P1.319 confirms `l_out-3 = (l_out-2 + attn_out-3) + ffn_out-3`; layer 3 is sliding-window attention and the captured state is static across slots 29/41. See the P1.319 audit manifest.
+- P1.320 should capture those operands and reconstruct `l_out-3` bitwise. No GPU or performance work was run.

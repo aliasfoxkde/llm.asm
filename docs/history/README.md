@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.319 layer-3 raw block-state source audit, 2026-12-06](2026-12-06-p1-319-layer3-state-source-audit.md)
+- [AI-assisted P1.319 work record, 2026-12-06](2026-12-06-ai-work-p1-319.md)
 - [P1.318 computed layer-4 and layer-5 states through CPU FFN, 2026-12-06](2026-12-06-p1-318-computed-layers4-5-ffn-branch.md)
 - [AI-assisted P1.318 work record, 2026-12-06](2026-12-06-ai-work-p1-318.md)
 - [P1.317 captured and reconstructed layer-4 state, 2026-12-06](2026-12-06-p1-317-layer4-state.md)
