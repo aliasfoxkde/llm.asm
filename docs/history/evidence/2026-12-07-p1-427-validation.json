@@ -1,0 +1,67 @@
+{
+  "task": "P1.427",
+  "result": "PASS layer-4 gate sigmoid and gated-attention composition",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "8d3bd87d0712182846ff2ba3703265762482f4db03f96297a0bde951d9e3b3cc",
+  "capture_source_sha256": "a84054719447653c050d77d3fe55e28326b5edae9ddb65f4ed842c5a3b08f566",
+  "capture_binary_sha256": "b144e20e0d78141265e35ac20662158bb0416d458503f5b23f1afae44deacde3",
+  "flash_reference_capture_sha256": "e0a3c01734668a05faed2c02bae32a166f56fb0bda4f40ac95aa2ff2278c2c83",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit": 0,
+  "slot": 0,
+  "graph_nodes": {
+    "flash_node": "node_718",
+    "flash_bias_source": "node_717",
+    "gate_projection_node": "node_721",
+    "sigmoid_node": "node_722",
+    "gated_node": "node_723"
+  },
+  "flash_callback_requests": 48,
+  "flash_callback_observations": 48,
+  "gate_elements": 24576,
+  "gate_weight_metadata": {
+    "name": "blk.4.attn_gate.weight",
+    "type_id": 13,
+    "type": "q5_K",
+    "shape": [
+      2304,
+      3072,
+      1,
+      1
+    ],
+    "bytes": 4866048
+  },
+  "sigmoid_max_absolute_error": 5.960464477539063e-08,
+  "sigmoid_absolute_tolerance": 1e-07,
+  "gated_product_max_absolute_error": 0.0,
+  "gated_product_bitwise_exact": true,
+  "flash_matches_p1_426_bitwise": true,
+  "gate_weight_payload_sha256": "3dd7367bf9ab92359b7e3091e6552faf5e25ba0046ea99e76f44d15f7052da96",
+  "quantized_gate_projection_oracle": true,
+  "quantized_gate_projection_output_count": 24576,
+  "quantized_gate_projection_max_absolute_error": 1.33514404296875e-05,
+  "quantized_gate_projection_reference_max_absolute_error": 1.343744322568341e-05,
+  "quantized_gate_projection_q8_k_sha256_by_token": [
+    "19b2a4d6b662964da2ab949ae203379e6c9439edc55016563fd3443cfe938b45",
+    "714e84aff96d7a94282d4a57d6fd9b8f7f964671b1c852ef947ca832d2238357",
+    "0b0d4ba0e01dcded7840413d40e3972b759ced7ef1c4620f48cddec6e5c55355",
+    "37f42527ce52631bda8b321611142cc07933ba852ee930dc347ee68237cf971a",
+    "04ef0a906540b17784902871489fa2eeaf737adc43b9cc12fa11e40be2cc7ef6",
+    "8e503f4839e32491afcd840380cfd1cd9bb919e7b9b418910828258b52bf563a",
+    "62c2e791c40d70049cbfe7ff67c6a425e2bca56655281f5d7465dbcda95b02fe",
+    "969a0e28054490e76ba70a066963ccf21fb79a8bc7f52bd71ef9b35875f98d1d"
+  ],
+  "full_runtime_claim": false,
+  "performance_claim": false
+}
