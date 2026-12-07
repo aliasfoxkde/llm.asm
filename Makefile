@@ -1655,6 +1655,37 @@ test-inkling-layer4-post-conv: capture-inkling-layer4-post-conv
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_POST_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-429-validation.json
 
+.PHONY: build-inkling-layer4-ffn-input-join capture-inkling-layer4-ffn-input-join test-inkling-layer4-ffn-input-join
+INKLING_LAYER4_FFN_JOIN_SRC ?= scripts/reference/inkling_layer4_ffn_input_join_capture.cpp
+INKLING_LAYER4_FFN_JOIN_REMOTE_BIN ?= /tmp/p1-430-ffn-input-join
+INKLING_LAYER4_FFN_JOIN_TRACE ?= $(BUILD)/p1-430-ffn-input-join.tsv
+
+build-inkling-layer4-ffn-input-join: $(INKLING_LAYER4_FFN_JOIN_SRC)
+	scp -o ConnectTimeout=10 $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-430-ffn-input-join.cpp
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-430-ffn-input-join.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER4_FFN_JOIN_REMOTE_BIN)'
+
+capture-inkling-layer4-ffn-input-join: build-inkling-layer4-ffn-input-join
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER4_FFN_JOIN_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-430-ffn-input-join.tsv >/tmp/p1-430-run.log 2>&1; tail -n 3 /tmp/p1-430-run.log'
+	mkdir -p $(dir $(INKLING_LAYER4_FFN_JOIN_TRACE))
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-430-ffn-input-join.tsv $(INKLING_LAYER4_FFN_JOIN_TRACE)
+
+test-inkling-layer4-ffn-input-join: capture-inkling-layer4-ffn-input-join
+	python3 scripts/verify_inkling_layer4_ffn_input_join.py \
+		--capture "$(INKLING_LAYER4_FFN_JOIN_TRACE)" \
+		--post-conv-capture docs/history/evidence/2026-12-07-p1-429-post-conv.tsv.gz \
+		--post-conv-validation docs/history/evidence/2026-12-07-p1-429-validation.json \
+		--model-graph-source docs/history/evidence/2026-12-07-p1-422-pinned-inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_FFN_JOIN_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_FFN_JOIN_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-430-validation.json
+
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
 INKLING_LAYER2_WO_REMOTE_BIN ?= /tmp/p1-397-output-projection
