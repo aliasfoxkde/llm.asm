@@ -20,6 +20,15 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.412 layer-3 attention post-convolution, 2026-12-07](2026-12-07-p1-412-layer3-post-conv.md)
+- [AI-assisted P1.412 work record, 2026-12-07](2026-12-07-ai-work-p1-412.md)
+- [P1.411 layer-3 attention output projection, 2026-12-07](2026-12-07-p1-411-layer3-output-projection.md)
+- [AI-assisted P1.411 work record, 2026-12-07](2026-12-07-ai-work-p1-411.md)
+- [P1.410 layer-3 attention gate, 2026-12-07](2026-12-07-p1-410-layer3-attn-gate.md)
+- [P1.409 layer-3 fused attention, 2026-12-07](2026-12-07-p1-409-layer3-flash-attn.md)
+- [P1.408 layer-3 relative logits, 2026-12-07](2026-12-07-p1-408-layer3-relative-logits.md)
+- [P1.407 layer-3 K/V normalization, 2026-12-07](2026-12-07-p1-407-layer3-kv-norm.md)
+- [P1.406 layer-3 K/V convolution, 2026-12-07](2026-12-07-p1-406-layer3-kv-conv.md)
 - [P1.392 layer-2 K/V short-convolution outputs, 2026-12-07](2026-12-07-p1-392-layer2-kv-conv.md)
 - [AI-assisted P1.392 work record, 2026-12-07](2026-12-07-ai-work-p1-392.md)
 - [P1.391 layer-2 Q/K/V quantized projections, 2026-12-07](2026-12-07-p1-391-layer2-qkv-projection.md)

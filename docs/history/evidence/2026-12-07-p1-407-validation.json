@@ -1,0 +1,21 @@
+{
+  "task": "P1.407",
+  "result": "PASS layer-3 residual convolution, K clip and V RMSNorm",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "cpu_ops_source_sha256": "15e3bf98d71c38a6485eea4531544b20820961c509525452baa4ac31d05a8ec9",
+  "capture_sha256": "dda355277b5714c2ef237359cfefd5b55964cf15bb02197586aeeb48d3295551",
+  "p1406_validation_sha256": "2471f0e58aad987e4e7d8a3b04d39b6ae2412d285f8220d1ade669730f975c60",
+  "static_convolution_residual_scale": 0.4472135901451111,
+  "k_clip_threshold": 22.627416610717773,
+  "v_rms_norm_epsilon": 9.999999974752427e-07,
+  "k_clip_head_rows_checked": 64,
+  "k_clip_head_rows_above_threshold": 24,
+  "k_l2_clip_max_absolute_error": 1.9073486328125e-06,
+  "v_rms_norm_max_absolute_error": 0.0,
+  "callback_values_checked": 16384,
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "cache_writeback_claim": false
+}

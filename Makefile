@@ -1065,6 +1065,38 @@ test-inkling-layer2-kv-conv: capture-inkling-layer2-kv-conv
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_KV_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-392-validation.json
 
+.PHONY: build-inkling-layer3-kv-conv capture-inkling-layer3-kv-conv test-inkling-layer3-kv-conv
+INKLING_LAYER3_KV_CONV_SRC ?= scripts/reference/inkling_layer3_kv_conv_capture.cpp
+INKLING_LAYER3_KV_CONV_REMOTE_BIN ?= /tmp/p1-406-kv-conv
+INKLING_LAYER3_KV_CONV_TRACE ?= $(BUILD)/p1-406-kv-conv.tsv
+INKLING_LAYER3_QKV_CAPTURE ?= docs/history/evidence/2026-12-07-p1-405-qkv-projection.tsv.gz
+
+build-inkling-layer3-kv-conv: $(INKLING_LAYER3_KV_CONV_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-406-kv-conv.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-406-kv-conv.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_KV_CONV_REMOTE_BIN)'
+
+capture-inkling-layer3-kv-conv: build-inkling-layer3-kv-conv
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER3_KV_CONV_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-406-kv-conv.tsv >/tmp/p1-406-run.log 2>&1; tail -n 3 /tmp/p1-406-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_KV_CONV_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-406-kv-conv.tsv $(INKLING_LAYER3_KV_CONV_TRACE)
+
+test-inkling-layer3-kv-conv: capture-inkling-layer3-kv-conv
+	python3 scripts/verify_inkling_layer3_kv_conv.py \
+		--capture "$(INKLING_LAYER3_KV_CONV_TRACE)" \
+		--qkv-capture "$(INKLING_LAYER3_QKV_CAPTURE)" \
+		--qkv-validation docs/history/evidence/2026-12-07-p1-405-validation.json \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_KV_CONV_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_KV_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-406-validation.json
+
 .PHONY: test-inkling-layer2-kv-norm
 test-inkling-layer2-kv-norm:
 	python3 scripts/verify_inkling_layer2_kv_norm.py \
@@ -1074,6 +1106,16 @@ test-inkling-layer2-kv-norm:
 		--cpu-ops-source $(INKLING_UPSTREAM)/ggml/src/ggml-cpu/ops.cpp \
 		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
 		--out build/p1-393-validation.json
+
+.PHONY: test-inkling-layer3-kv-norm
+test-inkling-layer3-kv-norm:
+	python3 scripts/verify_inkling_layer3_kv_norm.py \
+		--capture docs/history/evidence/2026-12-07-p1-406-kv-conv.tsv.gz \
+		--p1406-validation docs/history/evidence/2026-12-07-p1-406-validation.json \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--cpu-ops-source $(INKLING_UPSTREAM)/ggml/src/ggml-cpu/ops.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--out build/p1-407-validation.json
 
 .PHONY: build-inkling-layer2-relative-logits capture-inkling-layer2-relative-logits test-inkling-layer2-relative-logits
 INKLING_LAYER2_RELATIVE_SRC ?= scripts/reference/inkling_layer2_relative_logits_capture.cpp
@@ -1104,6 +1146,37 @@ test-inkling-layer2-relative-logits: capture-inkling-layer2-relative-logits
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_RELATIVE_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-394-validation.json
 
+.PHONY: build-inkling-layer3-relative-logits capture-inkling-layer3-relative-logits test-inkling-layer3-relative-logits
+INKLING_LAYER3_RELATIVE_SRC ?= scripts/reference/inkling_layer3_relative_logits_capture.cpp
+INKLING_LAYER3_RELATIVE_REMOTE_BIN ?= /tmp/p1-408-relative-logits
+INKLING_LAYER3_RELATIVE_TRACE ?= $(BUILD)/p1-408-relative-logits.tsv
+
+build-inkling-layer3-relative-logits: $(INKLING_LAYER3_RELATIVE_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-408-relative-logits.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-408-relative-logits.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_RELATIVE_REMOTE_BIN)'
+
+capture-inkling-layer3-relative-logits: build-inkling-layer3-relative-logits
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER3_RELATIVE_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-408-relative-logits.tsv >/tmp/p1-408-run.log 2>&1; tail -n 3 /tmp/p1-408-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_RELATIVE_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-408-relative-logits.tsv $(INKLING_LAYER3_RELATIVE_TRACE)
+
+test-inkling-layer3-relative-logits: capture-inkling-layer3-relative-logits
+	python3 scripts/verify_inkling_layer3_relative_logits.py \
+		--capture "$(INKLING_LAYER3_RELATIVE_TRACE)" \
+		--bridge-capture docs/history/evidence/2026-12-07-p1-404-attention-bridge.tsv.gz \
+		--bridge-validation docs/history/evidence/2026-12-07-p1-404-validation.json \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_RELATIVE_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_RELATIVE_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-408-validation.json
+
 .PHONY: build-inkling-layer2-flash-attn capture-inkling-layer2-flash-attn test-inkling-layer2-flash-attn
 INKLING_LAYER2_FLASH_SRC ?= scripts/reference/inkling_layer2_flash_attn_capture.cpp
 INKLING_LAYER2_FLASH_REMOTE_BIN ?= /tmp/p1-395-flash-attn
@@ -1132,6 +1205,37 @@ test-inkling-layer2-flash-attn: capture-inkling-layer2-flash-attn
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_FLASH_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_FLASH_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-395-validation.json
+
+.PHONY: build-inkling-layer3-flash-attn capture-inkling-layer3-flash-attn test-inkling-layer3-flash-attn
+INKLING_LAYER3_FLASH_SRC ?= scripts/reference/inkling_layer3_flash_attn_capture.cpp
+INKLING_LAYER3_FLASH_REMOTE_BIN ?= /tmp/p1-409-flash-attn
+INKLING_LAYER3_FLASH_TRACE ?= $(BUILD)/p1-409-flash-attn.tsv
+
+build-inkling-layer3-flash-attn: $(INKLING_LAYER3_FLASH_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-409-flash-attn.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-409-flash-attn.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_FLASH_REMOTE_BIN)'
+
+capture-inkling-layer3-flash-attn: build-inkling-layer3-flash-attn
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER3_FLASH_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-409-flash-attn.tsv >/tmp/p1-409-run.log 2>&1; tail -n 3 /tmp/p1-409-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_FLASH_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-409-flash-attn.tsv $(INKLING_LAYER3_FLASH_TRACE)
+
+test-inkling-layer3-flash-attn: capture-inkling-layer3-flash-attn
+	python3 scripts/verify_inkling_layer3_flash_attn.py \
+		--capture "$(INKLING_LAYER3_FLASH_TRACE)" \
+		--relative-capture docs/history/evidence/2026-12-07-p1-408-relative-logits.tsv.gz \
+		--relative-validation docs/history/evidence/2026-12-07-p1-408-validation.json \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_FLASH_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_FLASH_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-409-validation.json
 
 .PHONY: build-inkling-layer2-attn-gate capture-inkling-layer2-attn-gate test-inkling-layer2-attn-gate
 INKLING_LAYER2_GATE_SRC ?= scripts/reference/inkling_layer2_attn_gate_capture.cpp
@@ -1163,6 +1267,37 @@ test-inkling-layer2-attn-gate: capture-inkling-layer2-attn-gate
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_GATE_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_GATE_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-396-validation.json
+
+.PHONY: build-inkling-layer3-attn-gate capture-inkling-layer3-attn-gate test-inkling-layer3-attn-gate
+INKLING_LAYER3_GATE_SRC ?= scripts/reference/inkling_layer3_attn_gate_capture.cpp
+INKLING_LAYER3_GATE_REMOTE_BIN ?= /tmp/p1-410-attn-gate
+INKLING_LAYER3_GATE_TRACE ?= $(BUILD)/p1-410-attn-gate.tsv
+
+build-inkling-layer3-attn-gate: $(INKLING_LAYER3_GATE_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-410-attn-gate.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-410-attn-gate.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_GATE_REMOTE_BIN)'
+
+capture-inkling-layer3-attn-gate: build-inkling-layer3-attn-gate
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER3_GATE_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-410-attn-gate.tsv >/tmp/p1-410-run.log 2>&1; tail -n 3 /tmp/p1-410-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_GATE_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-410-attn-gate.tsv $(INKLING_LAYER3_GATE_TRACE)
+
+test-inkling-layer3-attn-gate: capture-inkling-layer3-attn-gate
+	python3 scripts/verify_inkling_layer3_attn_gate.py \
+		--capture "$(INKLING_LAYER3_GATE_TRACE)" \
+		--flash-capture docs/history/evidence/2026-12-07-p1-409-flash-attn.tsv.gz \
+		--flash-validation docs/history/evidence/2026-12-07-p1-409-validation.json \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_GATE_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_GATE_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-410-validation.json
 
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
@@ -1229,6 +1364,87 @@ test-inkling-layer2-output-projection: capture-inkling-layer2-output-projection 
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_WO_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_WO_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-397-validation.json
+
+.PHONY: build-inkling-layer3-output-projection capture-inkling-layer3-output-projection test-inkling-layer3-output-projection
+INKLING_LAYER3_WO_SRC ?= scripts/reference/inkling_layer3_output_projection_capture.cpp
+INKLING_LAYER3_WO_REMOTE_BIN ?= /tmp/p1-411-output-projection
+INKLING_LAYER3_WO_REMOTE_WEIGHT ?= /tmp/p1-411-wo.bin
+INKLING_LAYER3_WO_TRACE ?= $(BUILD)/p1-411-output-projection.tsv
+INKLING_LAYER3_WO_WEIGHT ?= $(BUILD)/p1-411-wo.bin
+INKLING_LAYER3_WO_RUNNER ?= $(BUILD)/p1-411-q4-runner
+INKLING_LAYER3_WO_REMOTE_RUNNER ?= /tmp/p1-411-q4-runner
+
+$(INKLING_LAYER3_WO_RUNNER): scripts/reference/q4_k_runtime_projection_runner.c \
+		shared/inkling_q4_k_runtime.c shared/inkling_q4_k_runtime.h \
+		$(BUILD)/q4_k_matmul.o $(BUILD)/q5_k_matmul.o $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared $^ -o $@
+
+build-inkling-layer3-output-projection: $(INKLING_LAYER3_WO_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-411-output-projection.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-411-output-projection.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_WO_REMOTE_BIN)'
+
+capture-inkling-layer3-output-projection: build-inkling-layer3-output-projection $(INKLING_LAYER3_WO_RUNNER)
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER3_WO_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-411-output-projection.tsv $(INKLING_LAYER3_WO_REMOTE_WEIGHT) \
+		>/tmp/p1-411-run.log 2>&1; tail -n 3 /tmp/p1-411-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_WO_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-411-output-projection.tsv $(INKLING_LAYER3_WO_TRACE)
+	scp $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER3_WO_REMOTE_WEIGHT) $(INKLING_LAYER3_WO_WEIGHT)
+	scp $(INKLING_LAYER3_WO_RUNNER) $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER3_WO_REMOTE_RUNNER)
+
+test-inkling-layer3-output-projection: capture-inkling-layer3-output-projection
+	python3 scripts/audit_isa.py --no-avx $(INKLING_LAYER3_WO_RUNNER)
+	python3 scripts/verify_inkling_layer3_output_projection.py \
+		--capture "$(INKLING_LAYER3_WO_TRACE)" \
+		--gate-capture docs/history/evidence/2026-12-07-p1-410-attn-gate.tsv.gz \
+		--gate-validation docs/history/evidence/2026-12-07-p1-410-validation.json \
+		--weight-payload "$(INKLING_LAYER3_WO_WEIGHT)" \
+		--runner "$(INKLING_LAYER3_WO_RUNNER)" \
+		--remote-runner "$(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER3_WO_REMOTE_RUNNER)" \
+		--remote-runner-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_WO_REMOTE_RUNNER) | cut -d' ' -f1)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_WO_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_WO_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-411-validation.json
+
+.PHONY: build-inkling-layer3-post-conv capture-inkling-layer3-post-conv test-inkling-layer3-post-conv
+INKLING_LAYER3_POST_CONV_SRC ?= scripts/reference/inkling_layer3_post_conv_capture.cpp
+INKLING_LAYER3_POST_CONV_REMOTE_BIN ?= /tmp/p1-412-post-conv
+INKLING_LAYER3_POST_CONV_TRACE ?= $(BUILD)/p1-412-post-conv.tsv
+
+build-inkling-layer3-post-conv: $(INKLING_LAYER3_POST_CONV_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-412-post-conv.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-412-post-conv.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER3_POST_CONV_REMOTE_BIN)'
+
+capture-inkling-layer3-post-conv: build-inkling-layer3-post-conv
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER3_POST_CONV_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-412-post-conv.tsv >/tmp/p1-412-run.log 2>&1; tail -n 3 /tmp/p1-412-run.log'
+	mkdir -p $(dir $(INKLING_LAYER3_POST_CONV_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-412-post-conv.tsv $(INKLING_LAYER3_POST_CONV_TRACE)
+
+test-inkling-layer3-post-conv: capture-inkling-layer3-post-conv
+	python3 scripts/verify_inkling_layer3_post_conv.py \
+		--capture "$(INKLING_LAYER3_POST_CONV_TRACE)" \
+		--projection-capture docs/history/evidence/2026-12-07-p1-411-output-projection.tsv.gz \
+		--projection-validation docs/history/evidence/2026-12-07-p1-411-validation.json \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--cpu-ops-source $(INKLING_UPSTREAM)/ggml/src/ggml-cpu/ops.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER3_POST_CONV_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER3_POST_CONV_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-412-validation.json
 
 .PHONY: build-inkling-layer2-post-conv capture-inkling-layer2-post-conv test-inkling-layer2-post-conv
 INKLING_LAYER2_POST_CONV_SRC ?= scripts/reference/inkling_layer2_post_conv_capture.cpp
