@@ -52,14 +52,15 @@ def capture_content_sha256(path: Path) -> str:
 
 def parse_gate_capture(
     path: Path,
+    expected_format: str = "inkling-layer4-attn-gate-v1",
 ) -> tuple[dict[str, str], dict[str, dict[str, object]]]:
     opener = gzip.open if path.suffix == ".gz" else open
     metadata: dict[str, str] = {}
     stages: dict[str, dict[str, object]] = {}
     current: dict[str, str] | None = None
     with opener(path, "rt", encoding="utf-8") as stream:
-        if next(stream, "").rstrip("\n") != "format\tinkling-layer4-attn-gate-v1":
-            raise ValueError("unsupported layer-4 attention gate capture format")
+        if next(stream, "").rstrip("\n") != f"format\t{expected_format}":
+            raise ValueError(f"unsupported capture format; expected {expected_format}")
         for line_number, line in enumerate(stream, 2):
             key, separator, value = line.rstrip("\n").partition("\t")
             if not separator:
@@ -87,6 +88,12 @@ def parse_gate_capture(
                     "gate_projection_node",
                     "sigmoid_node",
                     "gated_node",
+                    "output_weight_name",
+                    "output_weight_type_id",
+                    "output_weight_type",
+                    "output_weight_shape",
+                    "output_weight_bytes",
+                    "output_projection_node",
                 }
             ):
                 if key in metadata:

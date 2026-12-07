@@ -1571,6 +1571,58 @@ test-inkling-layer4-attn-gate: capture-inkling-layer4-attn-gate $(BUILD)/test_in
 		--runner "$(BUILD)/test_inkling_layer4_qkv_projection" \
 		--out build/p1-427-validation.json
 
+.PHONY: build-inkling-layer4-output-projection capture-inkling-layer4-output-projection test-inkling-layer4-output-projection
+INKLING_LAYER4_WO_SRC ?= scripts/reference/inkling_layer4_output_projection_capture.cpp
+INKLING_LAYER4_WO_REMOTE_BIN ?= /tmp/p1-428-output-projection
+INKLING_LAYER4_WO_REMOTE_WEIGHT ?= /tmp/p1-428-output-weight.bin
+INKLING_LAYER4_WO_TRACE ?= $(BUILD)/p1-428-output-projection.tsv
+INKLING_LAYER4_WO_WEIGHT ?= $(BUILD)/p1-428-output-weight.bin
+INKLING_LAYER4_WO_RUNNER ?= $(BUILD)/p1-428-qk-runner
+INKLING_LAYER4_WO_REMOTE_RUNNER ?= /tmp/p1-428-qk-runner
+
+$(INKLING_LAYER4_WO_RUNNER): scripts/reference/qk_runtime_projection_runner.c \
+		shared/inkling_q4_k_runtime.c shared/inkling_q4_k_runtime.h \
+		shared/inkling_q5_k_runtime.c shared/inkling_q5_k_runtime.h \
+		shared/inkling_q6_k_runtime.c shared/inkling_q6_k_runtime.h \
+		$(BUILD)/q4_k_matmul.o $(BUILD)/q5_k_matmul.o \
+		$(BUILD)/q6_k_matmul.o $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared $^ -o $@
+
+build-inkling-layer4-output-projection: $(INKLING_LAYER4_WO_SRC)
+	scp -o ConnectTimeout=10 $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-428-output-projection.cpp
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-428-output-projection.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER4_WO_REMOTE_BIN)'
+
+capture-inkling-layer4-output-projection: build-inkling-layer4-output-projection $(INKLING_LAYER4_WO_RUNNER)
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER4_WO_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-428-output-projection.tsv $(INKLING_LAYER4_WO_REMOTE_WEIGHT) \
+		>/tmp/p1-428-run.log 2>&1; tail -n 3 /tmp/p1-428-run.log'
+	mkdir -p $(dir $(INKLING_LAYER4_WO_TRACE))
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-428-output-projection.tsv $(INKLING_LAYER4_WO_TRACE)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_WO_REMOTE_WEIGHT) $(INKLING_LAYER4_WO_WEIGHT)
+	scp -o ConnectTimeout=10 $(INKLING_LAYER4_WO_RUNNER) $(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_WO_REMOTE_RUNNER)
+
+test-inkling-layer4-output-projection: capture-inkling-layer4-output-projection
+	python3 scripts/audit_isa.py --no-avx $(INKLING_LAYER4_WO_RUNNER)
+	python3 scripts/verify_inkling_layer4_output_projection.py \
+		--capture "$(INKLING_LAYER4_WO_TRACE)" \
+		--gate-capture docs/history/evidence/2026-12-07-p1-427-attn-gate.tsv.gz \
+		--gate-validation docs/history/evidence/2026-12-07-p1-427-validation.json \
+		--weight-payload "$(INKLING_LAYER4_WO_WEIGHT)" \
+		--runner "$(INKLING_LAYER4_WO_RUNNER)" \
+		--remote-runner "$(INKLING_LAYER1_BRIDGE_HOST):$(INKLING_LAYER4_WO_REMOTE_RUNNER)" \
+		--remote-runner-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_WO_REMOTE_RUNNER) | cut -d' ' -f1)" \
+		--model-graph-source docs/history/evidence/2026-12-07-p1-422-pinned-inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_WO_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_WO_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-428-validation.json
+
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
 INKLING_LAYER2_WO_REMOTE_BIN ?= /tmp/p1-397-output-projection
