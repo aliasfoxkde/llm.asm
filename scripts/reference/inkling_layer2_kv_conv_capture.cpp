@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <unordered_set>
 
 struct Capture {
     ggml_tensor * q_projection = nullptr;
@@ -18,6 +19,22 @@ struct Capture {
     ggml_tensor * v_output = nullptr;
     std::ofstream * out = nullptr;
 };
+
+static bool depends_on(const ggml_tensor * node, const ggml_tensor * target,
+                       std::unordered_set<const ggml_tensor *> & visited) {
+    if (!node || !target) return false;
+    if (node == target) return true;
+    if (!visited.insert(node).second) return false;
+    for (const ggml_tensor * source : node->src) {
+        if (depends_on(source, target, visited)) return true;
+    }
+    return false;
+}
+
+static bool depends_on(const ggml_tensor * node, const ggml_tensor * target) {
+    std::unordered_set<const ggml_tensor *> visited;
+    return depends_on(node, target, visited);
+}
 
 static std::string tensor_name(const ggml_tensor * tensor) {
     return tensor ? tensor->name : "";
@@ -52,8 +69,13 @@ static bool eval_callback(ggml_tensor * node, bool ask, void * data) {
             if (weight_name == "blk.2.attn_k_conv.weight") capture.k_convolution = node;
             if (weight_name == "blk.2.attn_v_conv.weight") capture.v_convolution = node;
         }
-        if (std::string(node->name) == "Kcur-1") capture.k_output = node;
-        if (std::string(node->name) == "Vcur-1") capture.v_output = node;
+        if (node->op == GGML_OP_SCALE && node->src[0] &&
+            node->src[0]->op == GGML_OP_L2_NORM &&
+            depends_on(node, capture.k_convolution) &&
+            depends_on(node, capture.k_projection)) capture.k_output = node;
+        if (node->op == GGML_OP_RMS_NORM &&
+            depends_on(node, capture.v_convolution) &&
+            depends_on(node, capture.v_projection)) capture.v_output = node;
         return node == capture.q_projection || node == capture.k_projection ||
                node == capture.v_projection || node == capture.k_convolution ||
                node == capture.v_convolution || node == capture.k_output ||
@@ -167,6 +189,8 @@ int main(int argc, char ** argv) {
         << "k_conv_weight_name\t" << capture.k_convolution->src[1]->name
         << "\nv_conv_weight_name\t" << capture.v_convolution->src[1]->name
         << "\nconv_taps\t" << taps << "\nconv_channels\t" << channels
+        << "\nk_output_depends_on_layer2_projection_and_convolution\ttrue"
+        << "\nv_output_depends_on_layer2_projection_and_convolution\ttrue"
         << "\nk_clip_epsilon_hex\t" << std::hexfloat << k_clip_epsilon
         << "\nk_clip_scale_hex\t" << k_clip_scale
         << "\nv_rms_epsilon_hex\t" << v_rms_epsilon << std::defaultfloat

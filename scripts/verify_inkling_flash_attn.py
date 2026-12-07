@@ -51,6 +51,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                 if fields not in (
                     ["format", "inkling-flash-attn-capture-v1"],
                     ["format", "inkling-layer1-flash-attn-capture-v1"],
+                    ["format", "inkling-layer2-flash-attn-capture-v1"],
                 ):
                     raise ValueError("unsupported flash-attention trace format")
                 metadata["format"] = fields[1]

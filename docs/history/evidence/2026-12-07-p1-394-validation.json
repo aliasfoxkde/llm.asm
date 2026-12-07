@@ -1,0 +1,31 @@
+{
+  "task": "P1.394",
+  "result": "PASS layer-2 Q/R transforms and relative-logit input",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "b72aca9124363de4cd77924634011f4969e90f6c882b4df376f644e2474d7da5",
+  "capture_source_sha256": "72a30249d50c343d9ff48585ccb8a1cfc8e20ceb84131ee91142a62a443fab8b",
+  "capture_binary_sha256": "f6c6c77f65502e02dc0c89f7a1ffb928b550bd7110f4c425cf201fbaa27afeef",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit_index": 0,
+  "state_slot": 0,
+  "q_clip_max_absolute_error": 3.814697265625e-06,
+  "r_clip_max_absolute_error": 9.5367431640625e-07,
+  "relative_table_dot_max_absolute_error": 0.0,
+  "table_minus_sink_max_absolute_error": 0.0,
+  "relative_table_values_checked": 196800,
+  "relative_logits_before_fused_attention": true,
+  "fused_attention_claim": false,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

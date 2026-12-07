@@ -1031,3 +1031,5 @@ safe_yarn_2pi32: dq 201.06192982974676
 safe_yarn_2pi: dq 6.283185307179586
 safe_yarn_eps: dq 0.001
 safe_yarn_0p1: dq 0.1
+
+section .note.GNU-stack noalloc noexec nowrite progbits

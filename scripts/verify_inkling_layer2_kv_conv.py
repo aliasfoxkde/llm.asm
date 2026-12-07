@@ -28,6 +28,8 @@ TRAILING_METADATA_KEYS = {
     "k_clip_epsilon_hex",
     "k_clip_scale_hex",
     "v_rms_epsilon_hex",
+    "k_output_depends_on_layer2_projection_and_convolution",
+    "v_output_depends_on_layer2_projection_and_convolution",
 }
 SOURCE_FRAGMENTS = (
     "ggml_tensor * Kcur = convolve(build_lora_mm(layer.wk, inputs[1]), layer.attn_k_conv,",
@@ -162,6 +164,8 @@ def main() -> int:
         "v_conv_weight_name": "blk.2.attn_v_conv.weight",
         "conv_taps": "4",
         "conv_channels": "1024",
+        "k_output_depends_on_layer2_projection_and_convolution": "true",
+        "v_output_depends_on_layer2_projection_and_convolution": "true",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
         raise ValueError(

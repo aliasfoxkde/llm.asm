@@ -382,3 +382,5 @@ quantize_q8_k_scalar_safe:
     pop     rbx
     pop     rbp
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
