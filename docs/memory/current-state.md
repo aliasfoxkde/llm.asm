@@ -276,3 +276,13 @@
 - P1.390 validates the layer-1 to layer-2 bridge: archived P1.389 `l_out` links bitwise; mixer state norm max error is `1.91e-6`, score dot max error `9.92e-5`, softmax max error `2.98e-8`, weighted mix exact, and Q/K/V normalized weighted inputs exact. Fixed-prompt CPU capture only; Q/K/V projection arithmetic and later graph stages remain open. P1.391 audits and validates layer-2 Q/K/V quantized projections.
 - P1.391 validates layer-2 Q6_K Q and Q5_K K projections against upstream and independent F64 references (max errors `1.01e-5`/`1.15e-5` upstream); Q8_0 V baseline-safe F32 and upstream quantized paths each match independent references below `3.35e-6`, with activation quantization accounting for their `0.0278` difference. Active Q/K/V payload hashes and the compressed capture are archived. P1.392 audits layer-2 Q clipping and K/V causal convolution. No generation or performance result.
 - P1.392 ties layer-2 K/V projections to P1.391 bitwise; both initial-state causal four-tap F32 convolutions match exactly with zero history and bitwise projection suffixes. K clipping and V RMSNorm remain the next P1.393 transforms. Capture is fixed-prompt CPU only; no cache writeback, generation, GPU or performance result.
+
+
+## 2026-12-07 follow-on handoff snapshot
+
+- Refreshed against `planning/inkling-cpu-quant-hybrid-autotune` head `8584fd350f6d92b305b9d4aa35b49388cf77e347`. The detailed Phase 1 checklist has advanced beyond the previous memory entry at P1.392.
+- Current open Phase 1 item at this snapshot: P1.435 — verify layer-4 IQ2_XXS expert gate/up projections. P1.434 records selected layer-4 IQ4_NL down-projection parity. See `docs/tasks/phase-1-cpu-dispatch-quantization.md` for the full current sequence and limitations.
+- This remains fixed-prompt/model-backed reference validation, not full Inkling graph execution, cache writeback, autoregressive generation, GPU execution or model-level performance.
+- The follow-on branch `planning/post-p1-runtime-integration-quality-2026-12` is based on this head. It contains queued P7 runtime integration and P8 engineering-quality/CI tasks. Do not start until the project owner's current Phase 1 scope is complete or explicitly checkpointed.
+- The implementation branch was 684 commits ahead of `main`, 0 behind, with 300 changed files at this snapshot. The Makefile was 3,387 lines / 246,308 bytes with 330 unique phony targets. These are review/maintainability concerns, not a reason to interrupt the active scope.
+- The 2026-12-07 implementation audit and post-current-scope handoff record the refreshed baseline, findings, start gate and non-goals. Refresh this memory again when the active branch changes.
