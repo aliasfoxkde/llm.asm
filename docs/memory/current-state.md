@@ -123,3 +123,8 @@
 
 - The pinned capture now emits layer-4 operands and ancestry at slots 29/41. Sequential C residual additions reconstruct P1.314's `l_out-4` bitwise; existing sidecars remain unchanged. See `docs/history/evidence/2026-12-06-p1-317-validation.json`.
 - P1.318 should substitute computed `l_out-4` into layer-5 reconstruction, then rerun downstream CPU branch gates. This remains short of full inference or GPU work.
+
+## 2026-12-06 P1.318 update
+
+- P1.318 computes both layer-4 and layer-5 residual states, validates the layer-4 result against the layer-5 captured operand, and feeds computed layer-5 state into the FFN mix. All existing connected CPU router/expert/convolution/replay gates pass. See `docs/history/evidence/2026-12-06-p1-318-validation.json`.
+- P1.319 should audit `l_out-3` and its layer metadata. Full inference, GPU and performance remain unvalidated.
