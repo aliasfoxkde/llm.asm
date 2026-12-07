@@ -1097,6 +1097,39 @@ test-iq4-xs-runtime: $(BUILD)/test_iq4_xs_runtime
 	$(BUILD)/test_iq4_xs_runtime
 	$(BUILD)/test_iq4_xs_runtime --invalid
 
+.PHONY: benchmark-inkling-layer4-iq4-xs
+$(BUILD)/bench_iq4_xs_matmul: 01-qwen3-inference/bench_iq4_xs_matmul.c \
+		$(BUILD)/iq4_xs_matmul.o $(BUILD)/q5_k_matmul.o $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -lm -o $@
+
+benchmark-inkling-layer4-iq4-xs: $(BUILD)/bench_iq4_xs_matmul
+	python3 scripts/prepare_iq4_xs_benchmark_fixture.py \
+		--capture docs/history/evidence/2026-12-07-p1-419-qkv-projection.tsv.gz \
+		--weights build/p1-419-qkv-weights --out build/p1-421-fixture.bin
+	scp -o ConnectTimeout=10 01-qwen3-inference/bench_iq4_xs_matmul.c \
+		$(BUILD)/iq4_xs_matmul.o $(BUILD)/q5_k_matmul.o $(BUILD)/math_scalar.o \
+		build/p1-421-fixture.bin $(INKLING_LAYER1_BRIDGE_HOST):/tmp/
+	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; \
+		gcc -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c \
+		/tmp/bench_iq4_xs_matmul.c /tmp/iq4_xs_matmul.o /tmp/q5_k_matmul.o \
+		/tmp/math_scalar.o -lm -o /tmp/p1-421-bench; \
+		{ date -u +timestamp=%Y-%m-%dT%H:%M:%SZ; lscpu | grep -E "Model name|CPU\\(s\\)|Thread|Core|Socket|NUMA"; \
+		grep -m1 "^flags" /proc/cpuinfo; cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor; \
+		cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq; \
+		nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu,temperature.gpu,clocks.current.sm,power.draw,power.limit --format=csv,noheader; } > /tmp/p1-421-hardware.txt; \
+		sha256sum /tmp/p1-421-bench >> /tmp/p1-421-hardware.txt; \
+		CUDA_VISIBLE_DEVICES= taskset -c 0 /tmp/p1-421-bench < /tmp/p1-421-fixture.bin > /tmp/p1-421-raw.tsv; \
+		{ date -u +timestamp=%Y-%m-%dT%H:%M:%SZ; \
+		nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu,temperature.gpu,clocks.current.sm,power.draw,power.limit --format=csv,noheader; } >> /tmp/p1-421-hardware.txt'
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-421-raw.tsv \
+		$(BUILD)/p1-421-raw.tsv
+	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-421-hardware.txt \
+		$(BUILD)/p1-421-hardware.txt
+	python3 scripts/summarize_iq4_xs_benchmark.py \
+		--raw $(BUILD)/p1-421-raw.tsv --out $(BUILD)/p1-421-summary.json
+
 .PHONY: build-inkling-layer2-kv-conv capture-inkling-layer2-kv-conv test-inkling-layer2-kv-conv
 INKLING_LAYER2_KV_CONV_SRC ?= scripts/reference/inkling_layer2_kv_conv_capture.cpp
 INKLING_LAYER2_KV_CONV_REMOTE_BIN ?= /tmp/p1-392-kv-conv

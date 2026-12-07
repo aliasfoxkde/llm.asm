@@ -1,5 +1,6 @@
 #include "../shared/inkling_iq4_xs_runtime.h"
 
+#include <cpuid.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -8,8 +9,19 @@
 
 extern int iq4_xs_q8_k_projection_reference(const uint8_t *, const uint8_t *,
                                              uint64_t, double *);
+extern int iq4_xs_dot_q8_k_scalar_safe(const void *, const void *, uint64_t, float *);
+extern int iq4_xs_dot_q8_k_sse41_safe(const void *, const void *, uint64_t, float *);
 
 static uint32_t rng_state = UINT32_C(0x5a17c39d);
+
+static int supports_sse41(void) {
+    unsigned int eax = 0;
+    unsigned int ebx = 0;
+    unsigned int ecx = 0;
+    unsigned int edx = 0;
+    const unsigned int required = bit_SSSE3 | bit_SSE4_1;
+    return __get_cpuid(1, &eax, &ebx, &ecx, &edx) && (ecx & required) == required;
+}
 
 static uint32_t next_random(void) {
     rng_state ^= rng_state << 13;
@@ -51,13 +63,34 @@ static int test_blocks(uint64_t blocks) {
             row, 1, row_bytes, weights + row * row_bytes,
         };
         float actual = 0.0f;
+        float scalar = 0.0f;
+        float vector = 0.0f;
         double expected = 0.0;
         if (inkling_iq4_xs_project_range(&view, activation, blocks, &actual) != 0 ||
+            iq4_xs_dot_q8_k_scalar_safe(weights + row * row_bytes, activation,
+                                        blocks, &scalar) != 0 ||
             iq4_xs_q8_k_projection_reference(weights + row * row_bytes, activation,
                                               blocks, &expected) != 0) {
             free(activation);
             free(weights);
             return 2;
+        }
+        vector = scalar;
+        if (supports_sse41() &&
+            iq4_xs_dot_q8_k_sse41_safe(weights + row * row_bytes, activation,
+                                       blocks, &vector) != 0) {
+            free(activation);
+            free(weights);
+            return 2;
+        }
+        if (fabs((double)scalar - (double)vector) > 0.02 + fabs((double)scalar) * 2e-5 ||
+            fabs((double)actual - (double)vector) > 0.02 + fabs((double)vector) * 2e-5) {
+            fprintf(stderr, "blocks=%llu row=%llu scalar=%.9g vector=%.9g dispatch=%.9g\n",
+                    (unsigned long long)blocks, (unsigned long long)row,
+                    scalar, vector, actual);
+            free(activation);
+            free(weights);
+            return 4;
         }
         const double error = fabs((double)actual - expected);
         const double tolerance = 0.02 + fabs(expected) * 2e-5;
