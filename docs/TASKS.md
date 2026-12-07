@@ -15,7 +15,7 @@
 | P5 | Configuration modes, CLI and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) | Runtime controls stable |
 | P6 | ARM64, Android and low-power edge inference (future/stretch) | [Phase 6](tasks/phase-6-arm64-android-mobile.md) | P0–P5 stable; explicit go/no-go |
 
-**Active atomic item:** P1.436 composes the validated IQ2_XXS gate/up, SiTU, IQ4_NL down, and route aggregation CPU operators for layer 4. P1.433–P1.435 now independently validate routing composition and both active expert matrix formats, but the project-owned operator chain has not yet been composed. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for evidence and limits.
+**Active atomic item:** P1.437 establishes a reproducible CPU throughput baseline for the composed P1.436 layer-4 expert FFN on Ryzen and T5500. The composed CPU branch has deterministic parity with the pinned capture; no performance baseline or full runtime is claimed yet. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for evidence and limits.
 
 DOC can proceed alongside P0. P6 is downstream, not a prerequisite for the current x86/NVIDIA workstream. Feasibility research may be refined earlier, but implementation must not displace P0–P5 without explicit reprioritization.
 
