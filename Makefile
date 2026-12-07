@@ -423,6 +423,7 @@ INKLING_ATTENTION_CAPTURE_OUT ?= $(BUILD)/p1-365-validation.json
 
 .PHONY: build-inkling-layer0-attention-capture capture-inkling-layer0-attention test-inkling-layer0-attention-capture
 .PHONY: build-inkling-layer0-flash-attn-capture capture-inkling-layer0-flash-attn test-inkling-layer0-flash-attn
+.PHONY: build-inkling-layer0-attn-gate-capture capture-inkling-layer0-attn-gate test-inkling-layer0-attn-gate
 build-inkling-layer0-attention-capture: $(INKLING_ATTENTION_CAPTURE_BIN)
 
 $(INKLING_ATTENTION_CAPTURE_BIN): scripts/reference/inkling_layer0_attention_capture.cpp
@@ -464,6 +465,37 @@ test-inkling-layer0-flash-attn: capture-inkling-layer0-flash-attn
 		--model "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
 		--source-file "$(INKLING_UPSTREAM)/src/models/inkling2.cpp" \
 		--out "$(INKLING_FLASH_CAPTURE_OUT)"
+
+INKLING_GATE_CAPTURE_BIN ?= $(BUILD)/inkling_layer0_attn_gate_capture
+INKLING_GATE_CAPTURE_TRACE ?= $(BUILD)/p1-367-layer0-attn-gate.tsv
+INKLING_GATE_CAPTURE_OUT ?= $(BUILD)/p1-367-validation.json
+INKLING_GATE_Q5_TRACE ?= docs/history/evidence/2026-12-05-p1-174-upstream-all-q5-projections.tsv
+INKLING_GATE_Q5_VALIDATION ?= docs/history/evidence/2026-12-05-p1-174-all-q5-projections.json
+INKLING_GATE_FLASH_TRACE ?= docs/history/evidence/2026-12-07-p1-366-layer0-flash-attn.tsv.gz
+INKLING_GATE_FLASH_VALIDATION ?= docs/history/evidence/2026-12-07-p1-366-validation.json
+
+build-inkling-layer0-attn-gate-capture: $(INKLING_GATE_CAPTURE_BIN)
+
+$(INKLING_GATE_CAPTURE_BIN): scripts/reference/inkling_layer0_attn_gate_capture.cpp
+	$(CXX) -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-I$(INKLING_UPSTREAM)/include -I$(INKLING_UPSTREAM)/ggml/include $< \
+		-L$(INKLING_UPSTREAM_BUILD)/bin -Wl,-rpath,$(abspath $(INKLING_UPSTREAM_BUILD)/bin) \
+		-lllama -lggml -lggml-cpu -lggml-base -o $@
+
+capture-inkling-layer0-attn-gate: $(INKLING_GATE_CAPTURE_BIN)
+	CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_GATE_CAPTURE_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" "$(INKLING_GATE_CAPTURE_TRACE)"
+
+test-inkling-layer0-attn-gate: capture-inkling-layer0-attn-gate
+	python3 scripts/verify_inkling_layer0_attn_gate.py \
+		--capture "$(INKLING_GATE_CAPTURE_TRACE)" \
+		--flash-capture "$(INKLING_GATE_FLASH_TRACE)" \
+		--flash-validation "$(INKLING_GATE_FLASH_VALIDATION)" \
+		--q5-trace "$(INKLING_GATE_Q5_TRACE)" \
+		--q5-validation "$(INKLING_GATE_Q5_VALIDATION)" \
+		--model "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		--source-file "$(INKLING_UPSTREAM)/src/models/inkling2.cpp" \
+		--out "$(INKLING_GATE_CAPTURE_OUT)"
 
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
