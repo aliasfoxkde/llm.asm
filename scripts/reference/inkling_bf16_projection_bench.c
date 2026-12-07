@@ -51,7 +51,8 @@ static uint64_t run_backend(workload *work, int use_assembly, uint64_t *cpu_elap
     for (uint64_t token = 0; token < TOKENS; ++token) {
         const float *activation = work->activations + token * INPUT_WIDTH;
         int status = use_assembly
-            ? inkling_bf16_project_range(&work->view, activation, INPUT_WIDTH, work->output)
+            ? inkling_bf16_project_range_scalar(&work->view, activation, INPUT_WIDTH,
+                                                work->output)
             : bf16_f32_project_range_oracle(work->matrix, activation, INPUT_WIDTH, ROWS, work->output);
         if (status != 0) fail("projection rejected fixed benchmark inputs");
         sink += work->output[token % ROWS];
@@ -94,7 +95,7 @@ int main(int argc, char **argv) {
     for (uint64_t token = 0; token < TOKENS; ++token) {
         const float *activation = activations + token * INPUT_WIDTH;
         float *reference = expected + token * ROWS;
-        if (inkling_bf16_project_range(&work.view, activation, INPUT_WIDTH, assembly) != 0 ||
+        if (inkling_bf16_project_range_scalar(&work.view, activation, INPUT_WIDTH, assembly) != 0 ||
             bf16_f32_project_range_oracle(matrix, activation, INPUT_WIDTH, ROWS, output) != 0)
             fail("preflight projection failed");
         for (uint64_t row = 0; row < ROWS; ++row) {

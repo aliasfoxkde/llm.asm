@@ -20,10 +20,15 @@ typedef struct {
     const uint16_t *row_payload;
 } inkling_bf16_tensor_range;
 
-/* Apply baseline-safe BF16 x BF16 dot products to bounded matrix rows. */
+/* Apply the baseline x86-64 SSE2 BF16 x BF16 projection to bounded matrix rows. */
 int inkling_bf16_project_range(const inkling_bf16_tensor_range *view,
                                const float *activation, uint64_t activation_count,
                                float *output);
+
+/* Scalar reference implementation, available for fallback and parity checks. */
+int inkling_bf16_project_range_scalar(const inkling_bf16_tensor_range *view,
+                                     const float *activation, uint64_t activation_count,
+                                     float *output);
 
 int inkling_bf16_project_range_sse2(const inkling_bf16_tensor_range *view,
                                     const float *activation, uint64_t activation_count,

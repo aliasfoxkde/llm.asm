@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.346 default SSE2 BF16 projection integration, 2026-12-07](2026-12-07-p1-346-default-sse2-integration.md)
+- [AI-assisted P1.346 work record, 2026-12-07](2026-12-07-ai-work-p1-346.md)
+
 - [P1.345 BF16 SSE2 projection benchmark, 2026-12-07](2026-12-07-p1-345-bf16-sse2-benchmark.md)
 - [AI-assisted P1.345 work record, 2026-12-07](2026-12-07-ai-work-p1-345.md)
 

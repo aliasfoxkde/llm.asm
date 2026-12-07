@@ -33,6 +33,12 @@ static int valid_view(const inkling_bf16_tensor_range *view, const float *activa
 int inkling_bf16_project_range(const inkling_bf16_tensor_range *view,
                                const float *activation, uint64_t activation_count,
                                float *output) {
+    return inkling_bf16_project_range_sse2(view, activation, activation_count, output);
+}
+
+int inkling_bf16_project_range_scalar(const inkling_bf16_tensor_range *view,
+                                      const float *activation, uint64_t activation_count,
+                                      float *output) {
     if (!valid_view(view, activation, activation_count, output)) return 1;
     return bf16_f32_matvec_scalar_safe(view->row_payload, activation,
                                         view->dimensions[0], view->row_count,

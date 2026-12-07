@@ -151,7 +151,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: audit-inkling-layer0-v-projection
 .PHONY: audit-inkling-layer0-relative-projection test-inkling-layer0-relative-projection-capture
 .PHONY: extract-inkling-layer0-relative-payloads test-inkling-layer0-relative-projection
-.PHONY: test-inkling-layer0-relative-projection-assembly test-inkling-layer0-relative-projection-sse2 benchmark-inkling-bf16-projection benchmark-inkling-bf16-projection-sse2
+.PHONY: test-inkling-layer0-relative-projection-assembly test-inkling-layer0-relative-projection-sse2 test-inkling-layer0-relative-projection-dispatch benchmark-inkling-bf16-projection benchmark-inkling-bf16-projection-sse2
 .PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
 .PHONY: capture-inkling-layer0-v-projection test-inkling-layer0-v-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
@@ -446,6 +446,13 @@ test-inkling-layer0-relative-projection-sse2: $(INKLING_BF16_ASM_TEST)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_ASM_OBJECT)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_ASM_TEST)
 	python3 scripts/verify_inkling_layer0_relative_projection_runtime.py --task P1.345 --runtime $(INKLING_BF16_ASM_TEST) --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --clip-payload "$(INKLING_R_CLIP_PAYLOAD)" --payload-manifest "$(INKLING_R_PAYLOAD_MANIFEST)" --out "$(INKLING_BF16_SSE2_OUT)"
+
+INKLING_BF16_DISPATCH_OUT ?= docs/history/evidence/2026-12-07-p1-346-validation.json
+
+test-inkling-layer0-relative-projection-dispatch: $(INKLING_BF16_ASM_TEST)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_ASM_OBJECT)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_BF16_ASM_TEST)
+	python3 scripts/verify_inkling_layer0_relative_projection_runtime.py --task P1.346 --runtime $(INKLING_BF16_ASM_TEST) --capture "$(INKLING_R_CAPTURE)" --weight-payload "$(INKLING_R_WEIGHT_PAYLOAD)" --clip-payload "$(INKLING_R_CLIP_PAYLOAD)" --payload-manifest "$(INKLING_R_PAYLOAD_MANIFEST)" --out "$(INKLING_BF16_DISPATCH_OUT)"
 
 INKLING_BF16_BENCH := $(BUILD)/inkling_bf16_projection_bench
 INKLING_BF16_BENCH_LABEL ?= local

@@ -206,3 +206,9 @@
 - P1.345 adds a baseline-safe SSE2 BF16 relative projection operator and retains callable scalar NASM. Across the captured layer-0 fixture, SSE2 matches the grouped C oracle exactly, stays within `1.907349e-6` of upstream, and passes guard/range/tail tests. Scalar oracle parity and upstream checks remain intact. No AVX instructions are present.
 - Five warmups and 31 rotating paired samples on one CPU thread measured the SSE2 path at 1.696 ms per eight projection set on Ryzen 7 5700U and 3.773 ms on T5500 Xeon X5675; speedups over scalar NASM were 3.752× and 4.087×. These are isolated operator results, not model tok/s. Evidence and raw samples are indexed in `docs/history/2026-12-07-p1-345-bf16-sse2-benchmark.md`.
 - T5500 GPU0 remained at 14,855 MiB/0% during the CPU benchmark; GPU1 remained unused. P1.346 is to integrate the validated operator behind the layer-0 projection runtime entry point with scalar reference/fallback and validate the complete callback. Full graph dispatch/model runtime/GPU execution remain unvalidated.
+
+## 2026-12-07 P1.346 update
+
+- The default `inkling_bf16_project_range` C entry point now routes to baseline x86-64 SSE2. The scalar NASM path remains available through `inkling_bf16_project_range_scalar`, and historic scalar benchmark harnesses use it explicitly. No feature detection is needed for SSE2 on the repository's x86-64 target.
+- Local and T5500 validation used identical runtime library hashes. Default output matches explicit SSE2 across the 3,072 model-backed projection values; clipped callback error is at most `1.430512e-6`. See `docs/history/2026-12-07-p1-346-default-sse2-integration.md` and its evidence.
+- This is an operator API route, not complete graph/runtime integration. P1.347 will test whether multiple activations can reuse each BF16 weight and improve throughput without sacrificing exact kernel/oracle parity.

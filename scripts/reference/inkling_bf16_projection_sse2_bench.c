@@ -51,7 +51,8 @@ static uint64_t run_backend(workload *work, enum backend selected, uint64_t *cpu
         const float *activation = work->activations + token * INPUT_WIDTH;
         int status;
         if (selected == SCALAR_ASM) {
-            status = inkling_bf16_project_range(&work->view, activation, INPUT_WIDTH, work->output);
+            status = inkling_bf16_project_range_scalar(&work->view, activation, INPUT_WIDTH,
+                                                       work->output);
         } else if (selected == SSE2_ASM) {
             status = inkling_bf16_project_range_sse2(&work->view, activation, INPUT_WIDTH,
                                                      work->output);
@@ -102,7 +103,7 @@ int main(int argc, char **argv) {
         const float *reference = expected + token * ROWS;
         float *grouped = (float *)malloc((size_t)ROWS * sizeof(float));
         if (!grouped) fail("preflight allocation failed");
-        if (inkling_bf16_project_range(&work.view, activation, INPUT_WIDTH, scalar) != 0 ||
+        if (inkling_bf16_project_range_scalar(&work.view, activation, INPUT_WIDTH, scalar) != 0 ||
             inkling_bf16_project_range_sse2(&work.view, activation, INPUT_WIDTH, output) != 0 ||
             bf16_f32_project_range_grouped_oracle(matrix, activation, INPUT_WIDTH, ROWS,
                                                   grouped) != 0)
