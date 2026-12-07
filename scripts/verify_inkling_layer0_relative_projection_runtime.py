@@ -39,6 +39,37 @@ def float_values(record: dict[str, str]) -> np.ndarray:
                        dtype=np.float32)
 
 
+def validate_sse2_tail_widths(sse2_api, grouped_oracle) -> list[int]:
+    widths = [1, 2, 3, 4, 5, 7, 8, 9]
+    for width in widths:
+        rows = 3
+        weight_values = np.resize(
+            np.asarray([0x3F80, 0xBF80, 0x4000, 0x0080, 0x4040, 0x0001], dtype=np.uint16),
+            rows * width,
+        )
+        activation = np.resize(
+            np.asarray([1.00390625, -2.0078125, 0.33325195, -0.125, 3.5,
+                        0.0000612736, -0.75, 5.25, -1.125], dtype=np.float32), width,
+        )
+        storage = (ctypes.c_uint16 * (rows * width)).from_buffer_copy(weight_values.tobytes())
+        pointer = ctypes.cast(storage, ctypes.POINTER(ctypes.c_uint16))
+        descriptor = TensorRange(30, 2, (ctypes.c_uint64 * 2)(width, rows),
+                                 rows * width * 2, 0, rows, rows * width * 2, pointer)
+        actual = np.empty(rows, dtype=np.float32)
+        expected = np.empty(rows, dtype=np.float32)
+        activation_ptr = activation.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+        if sse2_api(ctypes.byref(descriptor), activation_ptr, width,
+                    actual.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+            raise AssertionError(f"SSE2 tail projection rejected width {width}")
+        if grouped_oracle(pointer, activation_ptr, width, rows,
+                          expected.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+            raise AssertionError(f"grouped C oracle rejected width {width}")
+        if not np.isfinite(actual).all() or not np.isfinite(expected).all() or \
+                not np.array_equal(actual, expected):
+            raise AssertionError(f"SSE2/C tail parity failed at width {width}")
+    return widths
+
+
 def check_invalid_contract(api, descriptor: TensorRange, activation, output) -> None:
     pointer = ctypes.POINTER(ctypes.c_float)
     if api(None, activation.ctypes.data_as(pointer), 2304, output.ctypes.data_as(pointer)) != 1:
@@ -66,6 +97,7 @@ def main() -> int:
     parser.add_argument("--clip-payload", type=Path, required=True)
     parser.add_argument("--payload-manifest", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--task", default="P1.343")
     args = parser.parse_args()
 
     weight = args.weight_payload.read_bytes()
@@ -97,40 +129,58 @@ def main() -> int:
     api.argtypes = [ctypes.POINTER(TensorRange), ctypes.POINTER(ctypes.c_float), ctypes.c_uint64,
                     ctypes.POINTER(ctypes.c_float)]
     api.restype = ctypes.c_int
+    sse2_api = library.inkling_bf16_project_range_sse2
+    sse2_api.argtypes = api.argtypes
+    sse2_api.restype = ctypes.c_int
     oracle = library.bf16_f32_project_range_oracle
     oracle.argtypes = [ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(ctypes.c_float),
                        ctypes.c_uint64, ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
     oracle.restype = ctypes.c_int
+    grouped_oracle = library.bf16_f32_project_range_grouped_oracle
+    grouped_oracle.argtypes = oracle.argtypes
+    grouped_oracle.restype = ctypes.c_int
 
+    tail_widths = validate_sse2_tail_widths(sse2_api, grouped_oracle)
     row_bytes = 2304 * 2
     descriptor = TensorRange(30, 2, (ctypes.c_uint64 * 2)(2304, 384), len(weight),
                              0, 384, len(weight), matrix_pointer)
     assembly_rows: list[np.ndarray] = []
-    oracle_rows: list[np.ndarray] = []
+    sse2_rows: list[np.ndarray] = []
     for token in range(8):
         activation = np.ascontiguousarray(activations[token], dtype=np.float32)
         activation_pointer = activation.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
         assembly = np.full(384, np.nan, dtype=np.float32)
-        reference = np.full(384, np.nan, dtype=np.float32)
+        scalar_reference = np.full(384, np.nan, dtype=np.float32)
+        vector = np.full(384, np.nan, dtype=np.float32)
+        vector_reference = np.full(384, np.nan, dtype=np.float32)
         if api(ctypes.byref(descriptor), activation_pointer, 2304,
                assembly.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
-            raise AssertionError(f"assembly BF16 projection rejected token {token}")
+            raise AssertionError(f"scalar assembly projection rejected token {token}")
+        if sse2_api(ctypes.byref(descriptor), activation_pointer, 2304,
+                    vector.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+            raise AssertionError(f"SSE2 assembly projection rejected token {token}")
         if oracle(matrix_pointer, activation_pointer, 2304, 384,
-                  reference.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
-            raise AssertionError(f"C BF16 oracle rejected token {token}")
-        if not np.isfinite(assembly).all() or not np.isfinite(reference).all():
+                  scalar_reference.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+            raise AssertionError(f"scalar C oracle rejected token {token}")
+        if grouped_oracle(matrix_pointer, activation_pointer, 2304, 384,
+                          vector_reference.ctypes.data_as(ctypes.POINTER(ctypes.c_float))) != 0:
+            raise AssertionError(f"grouped C oracle rejected token {token}")
+        if not all(np.isfinite(output).all() for output in
+                   (assembly, vector, scalar_reference, vector_reference)):
             raise AssertionError(f"BF16 projection produced non-finite output for token {token}")
-        if not np.array_equal(assembly, reference):
-            raise AssertionError(f"assembly and C BF16 projection differ at token {token}")
-        if np.any(np.abs(assembly - upstream[token]) > PROJECTION_TOLERANCE):
+        if not np.array_equal(assembly, scalar_reference):
+            raise AssertionError(f"scalar assembly and C projection differ at token {token}")
+        if not np.array_equal(vector, vector_reference):
+            raise AssertionError(f"SSE2 assembly and grouped C projection differ at token {token}")
+        if np.any(np.abs(assembly - upstream[token]) > PROJECTION_TOLERANCE) or                 np.any(np.abs(vector - upstream[token]) > PROJECTION_TOLERANCE):
             raise AssertionError(f"assembly projection differs from upstream at token {token}")
         assembly_rows.append(assembly)
-        oracle_rows.append(reference)
+        sse2_rows.append(vector)
 
     scales = np.frombuffer(clip_payload, dtype="<f4").reshape(24, 16)
     source_clip = callback.reshape(8, 24, 16)
     clipped = []
-    for rows in assembly_rows:
+    for rows in sse2_rows:
         scaled = np.asarray(rows.reshape(24, 16) * scales, dtype=np.float32)
         norms = np.sqrt(np.sum(scaled.astype(np.float64) ** 2, axis=1, dtype=np.float64)).astype(np.float32)
         denoms = np.maximum(norms, np.float32(8.0))
@@ -144,6 +194,8 @@ def main() -> int:
 
     check_invalid_contract(api, descriptor, np.ascontiguousarray(activations[0]),
                            np.empty(384, dtype=np.float32))
+    check_invalid_contract(sse2_api, descriptor, np.ascontiguousarray(activations[0]),
+                           np.empty(384, dtype=np.float32))
     row_start, row_count = 19, 7
     ranged = TensorRange(30, 2, (ctypes.c_uint64 * 2)(2304, 384), len(weight),
                          row_start, row_count, row_count * row_bytes,
@@ -154,30 +206,41 @@ def main() -> int:
     activation = np.ascontiguousarray(activations[-1], dtype=np.float32)
     if api(ctypes.byref(ranged), activation.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 2304,
            range_pointer) != 0:
-        raise AssertionError("valid bounded BF16 row range was rejected")
+        raise AssertionError("valid scalar bounded BF16 row range was rejected")
     if not np.array_equal(range_output[:row_count], assembly_rows[-1][row_start:row_start + row_count]) or \
             not np.all(range_output[row_count:] == np.float32(123.0)):
-        raise AssertionError("bounded BF16 row-range output or guard values differ")
+        raise AssertionError("scalar bounded BF16 row-range output or guard values differ")
+    range_output.fill(np.float32(123.0))
+    if sse2_api(ctypes.byref(ranged), activation.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 2304,
+                range_pointer) != 0:
+        raise AssertionError("valid SSE2 bounded BF16 row range was rejected")
+    if not np.array_equal(range_output[:row_count], sse2_rows[-1][row_start:row_start + row_count]) or \
+            not np.all(range_output[row_count:] == np.float32(123.0)):
+        raise AssertionError("SSE2 bounded BF16 row-range output or guard values differ")
 
     result = {
-        "task": "P1.343", "model_sha256": MODEL_SHA256,
+        "task": args.task, "model_sha256": MODEL_SHA256,
         "weight_payload_sha256": hashlib.sha256(weight).hexdigest(),
         "capture_sha256": CAPTURE_SHA256,
         "projection_values": 8 * 384,
         "assembly_c_mismatches": 0,
+        "sse2_grouped_c_mismatches": 0,
         "assembly_upstream_max_absolute_error": float(np.max(np.abs(np.stack(assembly_rows) - upstream))),
+        "sse2_upstream_max_absolute_error": float(np.max(np.abs(np.stack(sse2_rows) - upstream))),
         "projection_tolerance": PROJECTION_TOLERANCE,
         "clipped_values": 8 * 24 * 16,
         "clipping_max_absolute_error": float(clip_error.max()),
         "clip_tolerance": CLIP_TOLERANCE,
         "bounded_row_range_and_guard_passed": True,
         "invalid_contract_cases_passed": True,
+        "sse2_tail_widths_validated": tail_widths,
         "full_runtime_or_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS P1.343 BF16 assembly: {result['projection_values']} values, exact C parity, "
-          f"upstream max error {result['assembly_upstream_max_absolute_error']:.7g}")
+    print(f"PASS {args.task} BF16 assembly scalar/SSE2: {result['projection_values']} values, exact C parity, "
+          f"upstream max errors {result['assembly_upstream_max_absolute_error']:.7g}/"
+          f"{result['sse2_upstream_max_absolute_error']:.7g}")
     return 0
 
 
