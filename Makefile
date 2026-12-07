@@ -149,7 +149,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: test-inkling-layer0-q-projection
 .PHONY: audit-inkling-layer0-k-projection
 .PHONY: audit-inkling-layer0-v-projection
-.PHONY: audit-inkling-layer0-relative-projection
+.PHONY: audit-inkling-layer0-relative-projection test-inkling-layer0-relative-projection-capture
 .PHONY: capture-inkling-layer0-k-projection test-inkling-layer0-k-projection
 .PHONY: capture-inkling-layer0-v-projection test-inkling-layer0-v-projection
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
@@ -403,6 +403,12 @@ audit-inkling-layer0-v-projection:
 
 audit-inkling-layer0-relative-projection:
 	python3 scripts/audit_inkling_layer0_relative_projection.py --out docs/history/evidence/2026-12-07-p1-340-audit.json
+
+INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
+INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
+
+test-inkling-layer0-relative-projection-capture:
+	python3 scripts/verify_inkling_layer0_relative_projection_capture.py --capture "$(INKLING_R_CAPTURE)" --model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb --capture-source-sha256 a0b53622f8cf279aceabc91b5d16701cecc4503f87658a641dab745e41e2c33c --capture-binary-sha256 eddab5c6e34ec2cf6c4f0e23a85e773836688d463261137c20d9bc7dea1dd130 --out "$(INKLING_R_CAPTURE_VALIDATION)"
 
 INKLING_UPSTREAM_SOURCE ?= build/p1-165-upstream
 INKLING_UPSTREAM_BUILD ?= build/p1-165-upstream-build

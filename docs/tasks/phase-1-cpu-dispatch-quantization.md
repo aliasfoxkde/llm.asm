@@ -1127,6 +1127,10 @@
 - [x] **P1.340 — Audit the layer-0 relative-position projection contract.** Pinned source and model inventory establish the shared normalized F32 `[2304,8]` input, BF16 `blk.0.attn_rel.weight` `[2304,384]`, F32 `[384,8]` projection, `[16,24,8]` reshape, clip threshold 8, `Rcur-0` callback, and SWA branch that skips tau. **Met.** Evidence: [audit report](../history/2026-12-07-p1-340-layer0-relative-projection-audit.md), [audit JSON](../history/evidence/2026-12-07-p1-340-audit.json), [audit script](../../scripts/audit_inkling_layer0_relative_projection.py), and [Make target](../../Makefile).
   **Boundary:** source and inventory audit only; no captured values or arithmetic parity. **Next atomic work:** P1.341 — capture the exact input, raw BF16 projection and `Rcur-0` callback from the pinned one-thread CPU reference.
 
+- [x] **P1.341 — Capture layer-0 relative-position projection operands.** T5500's pinned host-native CPU reference captured the shared normalized F32 `[2304,8]` input, BF16-weight `MUL_MAT` output `[384,8]`, and post-clip `Rcur-0` `[16,24,8]`. Model, source, capture source/binary and data hashes are pinned; the verifier confirms exact roles, dimensions, weight ancestry and finite values. The workstation-native binary SIGILLed on X5675 and was discarded; the accepted binary was compiled on T5500. **Met.** Evidence: [capture report](../history/2026-12-07-p1-341-layer0-relative-projection-capture.md), [validation](../history/evidence/2026-12-07-p1-341-validation.json), [T5500 state](../history/evidence/2026-12-07-p1-341-t5500-state.json), [trace](../history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz), [capture source](../../scripts/reference/inkling_layer0_relative_projection_capture.cpp), and [verifier](../../scripts/verify_inkling_layer0_relative_projection_capture.py).
+  **Boundary:** reference capture only; no arithmetic parity or kernel implementation. GPU0 was untouched and GPU1 remained idle. **Next atomic work:** P1.342 — compare all eight raw BF16 projection outputs against an independent source-compatible reference and reconstruct the post-clip callback.
+- [ ] **P1.342 — Validate the layer-0 BF16 relative projection and clipping.** Extract the exact `blk.0.attn_rel.weight` and clip-scale payloads from the pinned model. Round each captured F32 activation to BF16 using source-compatible RNE, evaluate all 384×8 projection outputs independently, and reproduce the clip over all heads, positions and tokens. Record maximum errors and tolerances against the capture; do not claim assembly parity or full attention.
+
 
 ## References
 
@@ -1134,5 +1138,3 @@
 - [Hardware architecture](../research/2026-12-03-heterogeneous-memory-residency.md)
 - [Benchmark protocol](../benchmarks/README.md)
 - [Feature matrix](../FEATURES.md)
-
-- [ ] **P1.341 — Capture layer-0 relative-position projection operands.** Extend the pinned upstream CPU callback capture to emit the normalized F32 `[2304,8]` input, raw BF16 `MUL_MAT` output `[384,8]`, and post-clip `Rcur-0` `[16,24,8]`. Pin model/source/program/capture hashes and validate the trace against the P1.340 tensor and ancestry contract. No arithmetic parity or performance claim.

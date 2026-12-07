@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.341 layer-0 relative projection capture, 2026-12-07](2026-12-07-p1-341-layer0-relative-projection-capture.md)
+- [AI-assisted P1.341 work record, 2026-12-07](2026-12-07-ai-work-p1-341.md)
+
 - [P1.340 layer-0 relative projection audit, 2026-12-07](2026-12-07-p1-340-layer0-relative-projection-audit.md)
 - [AI-assisted P1.340 work record, 2026-12-07](2026-12-07-ai-work-p1-340.md)
 
