@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.388 layer-1 selected-expert FFN, 2026-12-07](2026-12-07-p1-388-layer1-moe-ffn.md)
+- [AI-assisted P1.388 work record, 2026-12-07](2026-12-07-ai-work-p1-388.md)
 - [P1.387 layer-1 MoE router, 2026-12-07](2026-12-07-p1-387-layer1-moe-router.md)
 - [AI-assisted P1.387 work record, 2026-12-07](2026-12-07-ai-work-p1-387.md)
 - [P1.386 layer-1 FFN state mixer and normalization, 2026-12-07](2026-12-07-p1-386-layer1-ffn-mix.md)
