@@ -57,8 +57,8 @@ def compare(local_path: Path, remote_path: Path) -> dict:
     ):
         raise ValueError("benchmark did not execute with exactly one worker")
     if (
-        local["execution"]["cuda_visible_devices"]
-        or remote["execution"]["cuda_visible_devices"]
+        local["execution"]["cuda_visible_devices"] != "empty"
+        or remote["execution"]["cuda_visible_devices"] != "empty"
     ):
         raise ValueError("GPU visibility was not disabled for CPU baseline")
     for host, result in (("local", local), ("T5500", remote)):
