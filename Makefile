@@ -525,6 +525,32 @@ test-inkling-layer0-output-projection: capture-inkling-layer0-output-projection
 		--capture-binary-sha256 "$$(sha256sum $(INKLING_OUTPUT_PROJECTION_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_OUTPUT_PROJECTION_OUT)"
 
+INKLING_POST_CONV_BIN ?= $(BUILD)/inkling_layer0_post_conv_capture
+INKLING_POST_CONV_TRACE ?= $(BUILD)/p1-369-post-conv.tsv
+INKLING_POST_CONV_CAPTURE ?= docs/history/evidence/2026-12-07-p1-369-post-conv.tsv.gz
+INKLING_POST_CONV_OUT ?= build/p1-369-validation.json
+
+build-inkling-layer0-post-conv: $(INKLING_POST_CONV_BIN)
+
+$(INKLING_POST_CONV_BIN): scripts/reference/inkling_layer0_post_conv_capture.cpp
+	$(CXX) -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-I$(INKLING_UPSTREAM)/include -I$(INKLING_UPSTREAM)/ggml/include $< \
+		-L$(INKLING_UPSTREAM_BUILD)/bin -Wl,-rpath,$(abspath $(INKLING_UPSTREAM_BUILD)/bin) \
+		-lllama -lggml -lggml-cpu -lggml-base -o $@
+
+capture-inkling-layer0-post-conv: $(INKLING_POST_CONV_BIN)
+	CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_POST_CONV_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" "$(INKLING_POST_CONV_TRACE)"
+
+test-inkling-layer0-post-conv: capture-inkling-layer0-post-conv
+	python3 scripts/verify_inkling_layer0_post_conv.py \
+		--capture "$(INKLING_POST_CONV_TRACE)" \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum scripts/reference/inkling_layer0_post_conv_capture.cpp | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(sha256sum $(INKLING_POST_CONV_BIN) | cut -d' ' -f1)" \
+		--upstream-source-sha256 "$$(sha256sum $(INKLING_UPSTREAM)/src/models/inkling2.cpp | cut -d' ' -f1)" \
+		--out "$(INKLING_POST_CONV_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 

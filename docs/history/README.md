@@ -24,6 +24,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P1.366 layer-0 fused-attention validation, 2026-12-07](2026-12-07-p1-366-layer0-flash-attention.md)
 - [P1.367 layer-0 attention gate validation, 2026-12-07](2026-12-07-p1-367-layer0-attention-gate.md)
 - [P1.368 layer-0 Q6_K output projection validation, 2026-12-07](2026-12-07-p1-368-layer0-output-projection.md)
+- [P1.369 layer-0 post-convolution validation, 2026-12-07](2026-12-07-p1-369-layer0-post-convolution.md)
+- [AI-assisted P1.369 work record, 2026-12-07](2026-12-07-ai-work-p1-369.md)
 - [AI-assisted P1.367 work record, 2026-12-07](2026-12-07-ai-work-p1-367.md)
 - [AI-assisted P1.368 work record, 2026-12-07](2026-12-07-ai-work-p1-368.md)
 - [AI-assisted P1.366 work record, 2026-12-07](2026-12-07-ai-work-p1-366.md)
