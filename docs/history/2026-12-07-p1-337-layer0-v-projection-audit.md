@@ -18,6 +18,4 @@ Pinned source and inventory establish the exact layer-0 V path. Layer 0 is slidi
 
 This is a source and metadata audit. No V capture, Q5_K operator parity, graph runtime, GPU execution or performance claim is included.
 
-## Next task
-
-P1.338 — capture the layer-0 V input, raw projection output and post-convolution callback.
+P1.338 and P1.339 subsequently captured and validated this path; see the linked phase checklist and V reports.
