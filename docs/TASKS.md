@@ -15,7 +15,7 @@
 | P5 | Configuration modes, CLI and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) | Runtime controls stable |
 | P6 | ARM64, Android and low-power edge inference (future/stretch) | [Phase 6](tasks/phase-6-arm64-android-mobile.md) | P0–P5 stable; explicit go/no-go |
 
-**Active atomic item:** P1.391 audits and validates layer-2 Q/K/V quantized projections. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for acceptance evidence and blockers.
+**Active atomic item:** P1.392 audits layer-2 post-projection Q clipping and K/V causal convolution. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for acceptance evidence and blockers.
 
 DOC can proceed alongside P0. P6 is downstream, not a prerequisite for the current x86/NVIDIA workstream. Feasibility research may be refined earlier, but implementation must not displace P0–P5 without explicit reprioritization.
 

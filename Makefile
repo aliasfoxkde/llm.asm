@@ -813,6 +813,48 @@ test-inkling-layer2-attention-bridge: capture-inkling-layer2-attention-bridge
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_BRIDGE_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER2_BRIDGE_OUT)"
 
+.PHONY: build-inkling-layer2-qkv-projection capture-inkling-layer2-qkv-projection test-inkling-layer2-qkv-projection
+INKLING_LAYER2_QKV_SRC ?= scripts/reference/inkling_layer2_qkv_projection_capture.cpp
+INKLING_LAYER2_QKV_REMOTE_BIN ?= /tmp/p1-391-qkv-projection
+INKLING_LAYER2_QKV_TRACE ?= $(BUILD)/p1-391-qkv-projection.tsv
+INKLING_LAYER2_QKV_WEIGHTS ?= $(BUILD)/p1-391-qkv-weights
+
+build-inkling-layer2-qkv-projection: $(INKLING_LAYER2_QKV_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-391-qkv-projection.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-391-qkv-projection.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER2_QKV_REMOTE_BIN)'
+
+capture-inkling-layer2-qkv-projection: build-inkling-layer2-qkv-projection
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; rm -rf /tmp/p1-391-qkv-weights; \
+		CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_LAYER2_QKV_REMOTE_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" /tmp/p1-391-qkv-projection.tsv \
+		/tmp/p1-391-qkv-weights >/tmp/p1-391-run.log 2>&1; tail -n 3 /tmp/p1-391-run.log'
+	mkdir -p $(dir $(INKLING_LAYER2_QKV_TRACE)) $(INKLING_LAYER2_QKV_WEIGHTS)
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-391-qkv-projection.tsv $(INKLING_LAYER2_QKV_TRACE)
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-391-qkv-weights/*.bin $(INKLING_LAYER2_QKV_WEIGHTS)/
+
+$(BUILD)/test_inkling_layer2_qkv_projection: \
+		01-qwen3-inference/test_inkling_layer2_qkv_projection.c \
+		shared/inkling_q5_k_runtime.c shared/inkling_q5_k_runtime.h \
+		shared/inkling_q6_k_runtime.c shared/inkling_q6_k_runtime.h \
+		$(BUILD)/q5_k_matmul.o $(BUILD)/q6_k_matmul.o $(BUILD)/math_scalar.o
+	$(CC) -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -o $@
+
+test-inkling-layer2-qkv-projection: capture-inkling-layer2-qkv-projection $(BUILD)/test_inkling_layer2_qkv_projection test-q5-matvec test-q6-runtime
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/test_inkling_layer2_qkv_projection
+	python3 scripts/verify_inkling_layer2_qkv_projection.py \
+		--capture "$(INKLING_LAYER2_QKV_TRACE)" --weights "$(INKLING_LAYER2_QKV_WEIGHTS)" \
+		--upstream-bridge docs/history/evidence/2026-12-07-p1-390-layer1-layer2-attention-bridge.tsv.gz \
+		--runner "$(BUILD)/test_inkling_layer2_qkv_projection" \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER2_QKV_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER2_QKV_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out build/p1-391-validation.json
+
 .PHONY: build-inkling-layer1-attention-bridge capture-inkling-layer1-attention-bridge test-inkling-layer1-attention-bridge
 INKLING_LAYER1_BRIDGE_SRC ?= scripts/reference/inkling_layer1_attention_bridge_capture.cpp
 INKLING_LAYER1_BRIDGE_HOST ?= mkinney@192.168.0.203
