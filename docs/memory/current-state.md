@@ -108,3 +108,8 @@
 
 - The optional reference capture now emits the layer-5 operands and source ancestry at slots 29/41. Two baseline-safe C residual additions reconstruct the P1.293 `l_out-5` oracle bitwise, and the five established sidecars remain unchanged. See `docs/history/evidence/2026-12-06-p1-314-validation.json`.
 - P1.315 should supply that computed `l_out-5` to the existing CPU FFN state mix instead of its capture. This is still a connected branch, not full Inkling inference. GPU1 remains idle under the P0.7 and V100 compute-capability gates.
+
+## 2026-12-06 P1.315 update
+
+- P1.315 replaces `block_last_raw_state` with the computed two-add `l_out-5` in the integrated CPU branch. The initial state, current residual, layer-5 state, downstream controller/router/expert path, aggregation, convolution and replay pass at the recorded visits. Evidence is in `docs/history/evidence/2026-12-06-p1-315-validation.json`.
+- Next: audit the source of `l_out-4` in P1.316. This branch is not full inference or a benchmark; GPU1 remains gated and idle.
