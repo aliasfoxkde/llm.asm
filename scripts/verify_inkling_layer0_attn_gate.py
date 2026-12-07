@@ -140,6 +140,7 @@ def main() -> int:
         raise ValueError("pinned model/source hash differs")
     metadata, tensors = parse_gate(args.capture)
     if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8" or \
+            metadata.get("position_ids") != "0,1,2,3,4,5,6,7" or \
             metadata.get("visit") != "0" or metadata.get("slot") != "0" or \
             metadata.get("flash_callback_requests") != "48" or \
             metadata.get("flash_callback_observations") != "48":
@@ -212,6 +213,7 @@ def main() -> int:
         "result": "PASS layer-0 gate and gated attention same-run composition",
         "model_sha256": model_hash,
         "source_revision": SOURCE_REVISION,
+        "position_ids": [0, 1, 2, 3, 4, 5, 6, 7],
         "source_file_sha256": source_hash,
         "p174_q5_trace_sha256": P174_Q5_TRACE_SHA256,
         "gate_capture_sha256": digest(args.capture),

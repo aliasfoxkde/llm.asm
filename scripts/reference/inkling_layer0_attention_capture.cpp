@@ -174,9 +174,12 @@ int main(int argc, char ** argv) {
     if (count != 8) fail("fixed prompt token count differs from pinned fixture");
     auto * batch = llama_batch_ext_init(context);
     if (!batch) fail("extended prompt batch allocation failed");
-    for (int32_t i = 0; i < count; ++i)
-        if (llama_batch_ext_add_token(batch, 0, tokens[i]) < 0)
-            fail("failed to append a fixed-prompt token");
+    for (int32_t i = 0; i < count; ++i) {
+        const int32_t index = llama_batch_ext_add_token(batch, 0, tokens[i]);
+        const llama_pos position = i;
+        if (index < 0 || !llama_batch_ext_set_pos(batch, index, &position))
+            fail("failed to append a fixed-prompt token with its position");
+    }
     if (llama_process(context, LLAMA_PROCESS_TYPE_DECODE, batch) != 0)
         fail("CPU prompt decode failed");
     llama_batch_ext_free(batch);
@@ -199,7 +202,7 @@ int main(int argc, char ** argv) {
     if (!c.requested.empty()) fail("one or more requested callback observations were not delivered");
     out << "format\tinkling-layer0-attention-capture-v1\n"
         << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
-        << "prompt_token_count\t" << count << "\nthread_count\t1\n"
+        << "prompt_token_count\t" << count << "\nposition_ids\t0,1,2,3,4,5,6,7\nthread_count\t1\n"
         << "flash_callback_observations\t" << c.flash_observed.size() << '\n';
     emit(out, "relative_table", c.table);
     emit(out, "padded_relative_bias", c.table->src[0]);

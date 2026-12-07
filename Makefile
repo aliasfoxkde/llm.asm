@@ -551,6 +551,19 @@ test-inkling-layer0-post-conv: capture-inkling-layer0-post-conv
 		--upstream-source-sha256 "$$(sha256sum $(INKLING_UPSTREAM)/src/models/inkling2.cpp | cut -d' ' -f1)" \
 		--out "$(INKLING_POST_CONV_OUT)"
 
+INKLING_POSITION_AUDIT_OUT ?= build/p1-370-validation.json
+
+test-inkling-layer0-batch-positions:
+	python3 scripts/verify_inkling_layer0_batch_positions.py \
+		--prior-trace docs/history/evidence/2026-12-05-p1-177-upstream-all-q6-projections.tsv \
+		--prior-validation docs/history/evidence/2026-12-05-p1-177-all-q6-projections.json \
+		--legacy-replay docs/history/evidence/2026-12-07-p1-370-replay-q6.tsv \
+		--zero-position-capture docs/history/evidence/2026-12-07-p1-368-layer0-output-projection-zero-position-superseded.tsv.gz \
+		--positioned-capture docs/history/evidence/2026-12-07-p1-368-layer0-output-projection.tsv.gz \
+		--batch-source $(INKLING_UPSTREAM)/src/llama-batch.cpp \
+		--batch-header $(INKLING_UPSTREAM)/src/llama-batch.h \
+		--out "$(INKLING_POSITION_AUDIT_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 

@@ -92,6 +92,7 @@ def main() -> int:
         raise ValueError("pinned model/source identity differs")
     metadata, stages = parse_capture(args.capture)
     if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8" or \
+            metadata.get("position_ids") != "0,1,2,3,4,5,6,7" or \
             metadata.get("visit") != "0" or metadata.get("slot") != "0" or \
             metadata.get("flash_callback_requests") != "48" or metadata.get("flash_callback_observations") != "48":
         raise ValueError("fixed-prompt or flash callback contract differs")
@@ -134,6 +135,7 @@ def main() -> int:
     result = {
         "task": "P1.368", "result": "PASS same-run layer-0 Q6_K output projection",
         "model_sha256": args.model_sha256, "source_revision": SOURCE_REVISION,
+        "position_ids": [0, 1, 2, 3, 4, 5, 6, 7],
         "capture_source_sha256": args.capture_source_sha256,
         "capture_binary_sha256": args.capture_binary_sha256,
         "capture_sha256": sha256_file(args.capture),

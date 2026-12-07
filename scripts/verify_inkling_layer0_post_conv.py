@@ -109,7 +109,8 @@ def main() -> int:
     for name, (shape, _) in STAGES.items():
         tensor(stages, name, shape)
     required_metadata = {
-        "source_revision": SOURCE_REVISION, "prompt_token_count": "8", "visit": "0", "slot": "0",
+        "source_revision": SOURCE_REVISION, "prompt_token_count": "8", "position_ids": "0,1,2,3,4,5,6,7",
+        "visit": "0", "slot": "0",
         "flash_callback_requests": "48", "flash_callback_observations": "48",
         "gate_weight_name": "blk.0.attn_gate.weight", "flash_node": "node_69", "flash_bias_source": "node_68",
         "gate_projection_node": "node_72", "sigmoid_node": "node_73", "gated_node": "node_74",
@@ -157,6 +158,7 @@ def main() -> int:
     result = {
         "task": "P1.369", "result": "PASS layer-0 causal convolution and attn_out bridge",
         "model_sha256": args.model_sha256, "source_revision": SOURCE_REVISION,
+        "position_ids": [0, 1, 2, 3, 4, 5, 6, 7],
         "capture_source_sha256": args.capture_source_sha256,
         "capture_binary_sha256": args.capture_binary_sha256,
         "upstream_inkling2_cpp_sha256": args.upstream_source_sha256,

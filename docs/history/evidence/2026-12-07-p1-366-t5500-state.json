@@ -12,14 +12,35 @@
   "upstream_inkling2_cpp_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
   "model": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
   "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
-  "capture_binary_sha256": "f7130f71b1a2a7b77e924d055e94b8667b187b74943450785ef3aa4ee3a8d2b4",
-  "capture_sha256": "0fe86e1672e181fd15f41b7a1e38f87d994d09a4670276072cdf588b55493a1d",
+  "capture_binary_sha256": "ebd89191b1f36c3beac304495289554d38a08c72f8fa2877e7f6987622bda36e",
+  "capture_sha256": "34dbc1a70211620ef6dd6090d767f28cc4a8c7ce3fafd3a9b9845e4106d0044f",
   "cpu_only": true,
   "n_gpu_layers": 0,
   "cuda_visible_devices": "",
   "gpu_snapshot_after_capture": [
-    {"index": 0, "name": "Tesla V100-SXM2-16GB", "gpu_utilization_percent": 0, "memory_used_mib": 14855},
-    {"index": 1, "name": "Tesla V100-SXM2-16GB", "gpu_utilization_percent": 0, "memory_used_mib": 0}
+    {
+      "index": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "gpu_utilization_percent": 0,
+      "memory_used_mib": 14855
+    },
+    {
+      "index": 1,
+      "name": "Tesla V100-SXM2-16GB",
+      "gpu_utilization_percent": 0,
+      "memory_used_mib": 0
+    }
   ],
-  "benchmark_claim": false
+  "benchmark_claim": false,
+  "capture_source_sha256": "1a3efa07c063a572116bc2bf72169b61704358a6b0cc43516c893d4ceaebc8c8",
+  "input_position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
 }

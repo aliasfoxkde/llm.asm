@@ -43,7 +43,8 @@ def validate(metadata: dict[str, str], visits: list[dict[str, object]], model_ha
              source_hash: str, atol: float) -> dict[str, object]:
     if model_hash != MODEL_SHA256 or source_hash != SOURCE_FILE_SHA256:
         raise ValueError("pinned model or source file SHA256 differs")
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8" or \
+            metadata.get("position_ids") != "0,1,2,3,4,5,6,7":
         raise ValueError("pinned source or fixed-prompt contract differs")
     if len(visits) != 1:
         raise ValueError(f"expected one layer-0 attention visit, found {len(visits)}")
@@ -98,6 +99,7 @@ def validate(metadata: dict[str, str], visits: list[dict[str, object]], model_ha
         "task": "P1.366",
         "result": "PASS layer-0 FLASH_ATTN_EXT vs independent dense F64 reference",
         "source_revision": SOURCE_REVISION,
+        "position_ids": [0, 1, 2, 3, 4, 5, 6, 7],
         "source_file_sha256": source_hash,
         "model_sha256": model_hash,
         "visit_index": 0,

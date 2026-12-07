@@ -10,9 +10,9 @@
   "upstream_revision": "171527522610996f5f0acf12334e185156ca8f44",
   "model": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
   "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
-  "capture_source_sha256": "59466e1a574ee1bc44f8aff21dad61d27be4f94e7d486277070e251f8ca439a0",
-  "capture_binary_sha256": "7b5d5f154c010581b6db80fbe2b9f515a4e4b5c1daf5af9b757c216c5a0af1d7",
-  "capture_sha256": "e077bc13783c8788370e6e0d6d6c653fd6dbb6cac12c67607370f3b2d845ebc7",
+  "capture_source_sha256": "01bb16827f3e2774ee8f9139df97eecbfbf92a07fbabbf4dda6a1dfdf876296e",
+  "capture_binary_sha256": "6c619757321f8a9ffe9e4da76f25c1378da592aad97e9c68b8963cf210da87cd",
+  "capture_sha256": "943981bb25e61352c07a41f454b9ada7ecbf12817f6d7293f080a9f068f3de20",
   "active_weight": "blk.0.attn_output.weight",
   "active_weight_type": "Q6_K",
   "active_weight_shape_gguf": [
@@ -37,5 +37,15 @@
       "memory_used_mib": 0
     }
   ],
-  "benchmark_claim": false
+  "benchmark_claim": false,
+  "input_position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
 }

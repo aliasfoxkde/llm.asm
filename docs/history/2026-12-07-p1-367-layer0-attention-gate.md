@@ -1,8 +1,8 @@
 # P1.367 — Layer-0 gate and gated-attention validation
 
-Captured the layer-0 Q5_K gate input and preactivation, sigmoid, fused attention and gated product from one fixed-prompt CPU run. The final-token gate input matches the accepted P1.174 activation bitwise (SHA-256 `d4ea6aa9348b27dc47aa11a276e2f3bdcdebf2a70c18dac5921c15f9563ef924`). The gate projection matches the prior accepted Q5_K projection within `1.430511e-6`; the sigmoid matches an independent F64 formula within `5.960464e-8`.
+The corrected capture explicitly sets token positions 0–7; the zero-position predecessor is preserved as [superseded evidence](evidence/2026-12-07-p1-367-layer0-attn-gate-zero-position-superseded.tsv.gz). Captured the layer-0 Q5_K gate input and preactivation, sigmoid, fused attention and gated product from one fixed-prompt CPU run. The final-token gate input matches the accepted P1.174 activation bitwise (SHA-256 `d4ea6aa9348b27dc47aa11a276e2f3bdcdebf2a70c18dac5921c15f9563ef924`). The gate projection matches the prior accepted Q5_K projection within `1.430511e-6`; the sigmoid matches an independent F64 formula within `5.960464e-8`.
 
-The same-run flash output matches the P1.366 dense F64 reference within `1.907349e-6`. Multiplying that dense reference by the independently reconstructed sigmoid matches the captured gated product across 24,576 values with max error `3.576279e-7` (limit `2e-5`).
+The same-run flash output matches the P1.366 dense F64 reference within `1.907349e-6`. Multiplying that dense reference by the independently reconstructed sigmoid matches the captured gated product across 24,576 values with max error `7.152557e-7` (limit `2e-5`).
 
 - [Validation JSON](evidence/2026-12-07-p1-367-validation.json)
 - [T5500 hardware/tool/model state](evidence/2026-12-07-p1-367-t5500-state.json)

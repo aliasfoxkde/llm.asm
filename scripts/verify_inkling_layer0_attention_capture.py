@@ -105,7 +105,8 @@ def main() -> None:
         raise ValueError("model SHA256 differs from the pinned IQ3_S artifact")
     if source_hash != SOURCE_FILE_SHA256:
         raise ValueError("pinned Inkling source file SHA256 differs")
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8" or \
+            metadata.get("position_ids") != "0,1,2,3,4,5,6,7":
         raise ValueError("pinned source or fixed prompt metadata differs")
     if metadata.get("thread_count") != "1" or metadata.get("flash_callback_observations") != "48":
         raise ValueError("one-thread execution or full decode callback coverage differs")
@@ -171,6 +172,7 @@ def main() -> None:
         "model_sha256": model_hash,
         "trace_sha256": digest(args.trace),
         "prompt_token_count": 8,
+        "position_ids": [0, 1, 2, 3, 4, 5, 6, 7],
         "cpu_threads": 1,
         "flash_callback_observations": 48,
         "node_roles": sorted(nodes),

@@ -11,9 +11,9 @@
   "upstream_inkling2_cpp_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
   "model": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
   "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
-  "capture_source_sha256": "a9202aa93d717999ea6d666b4ab04f2f958f99d8bd27104bda29e36598815663",
-  "capture_binary_sha256": "6ea2e9bd40180c9460cc56f68939685e148932d852619cb9e881b25cde5354a3",
-  "capture_sha256": "8cb5fb0f5a75a3a45301ea7fecfa1b778cb329082f89d61bf94cf70eadb69869",
+  "capture_source_sha256": "f9684b74001ac9ba2158b7fa32a7ee494b36e7c69817ebb55a94b2a4b4a619a3",
+  "capture_binary_sha256": "fb70247af593eda0502f51ee802afac5d8addbcb0d9c51b1fd2ed3cd981021af",
+  "capture_sha256": "a9dba1085f7de5426892fac057482d162ed00631694775ca007efc9c71e677d6",
   "cpu_only": true,
   "n_gpu_layers": 0,
   "cuda_visible_devices": "",
@@ -31,5 +31,15 @@
       "memory_used_mib": 0
     }
   ],
-  "benchmark_claim": false
+  "benchmark_claim": false,
+  "input_position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
 }

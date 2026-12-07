@@ -2,7 +2,7 @@
 
 The pinned CPU callback tracer now records the physical layer-0 relative-bias table and padded weight, `Rcur`, learned sink projection and reshape, table-minus-sink result, zero sink, indexed `FLASH_ATTN_EXT` bindings, gate projection/sigmoid/product, output projection and final post-convolution `attn_out` node. It also records `Qcur`, `Kcur` and `Vcur` callbacks from the same fixed-prompt decode.
 
-The deterministic validator passes 21 graph roles, all expected tensor types/shapes and source edges, 48 fused-attention callback observations, the exact model and source hashes, and finite-value coverage for the selected tensors. The zero-sink values are all exactly zero. The one-thread CPU run used the fixed eight-token prompt `What is 1 + 1?` on T5500 CPU 0. The capture is structural and finite-value evidence; it does not validate attention arithmetic or runtime behavior.
+The corrected capture explicitly assigns sequential token positions 0–7; the prior trace with every position implicitly zero is preserved as [superseded evidence](evidence/2026-12-07-p1-365-layer0-capture-zero-position-superseded.tsv). The deterministic validator passes 21 graph roles, all expected tensor types/shapes and source edges, 48 fused-attention callback observations, the exact model and source hashes, and finite-value coverage for the selected tensors. The zero-sink values are all exactly zero. The one-thread CPU run used the fixed eight-token prompt `What is 1 + 1?` on T5500 CPU 0. The capture is structural and finite-value evidence; it does not validate attention arithmetic or runtime behavior.
 
 - [Capture validation](evidence/2026-12-07-p1-365-validation.json)
 - [T5500 hardware/tool/model state](evidence/2026-12-07-p1-365-t5500-state.json)

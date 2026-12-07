@@ -146,7 +146,7 @@ int main(int argc, char ** argv) {
     if (!out) fail("cannot open output trace");
     out << "format\tinkling-layer0-output-projection-v1\n"
         << "source_revision\t171527522610996f5f0acf12334e185156ca8f44\n"
-        << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nvisit\t0\nslot\t0\n";
+        << "prompt\tWhat is 1 + 1?\nprompt_token_count\t8\nposition_ids\t0,1,2,3,4,5,6,7\nvisit\t0\nslot\t0\n";
     Capture capture;
     capture.out = &out;
     llama_backend_init();
@@ -170,8 +170,12 @@ int main(int argc, char ** argv) {
     if (token_count != 8) fail("fixed prompt token count differs from pinned fixture");
     auto * batch = llama_batch_ext_init(context);
     if (!batch) fail("extended prompt batch allocation failed");
-    for (int32_t i = 0; i < token_count; ++i)
-        if (llama_batch_ext_add_token(batch, 0, tokens[i]) < 0) fail("failed to append prompt token");
+    for (int32_t i = 0; i < token_count; ++i) {
+        const int32_t index = llama_batch_ext_add_token(batch, 0, tokens[i]);
+        const llama_pos position = i;
+        if (index < 0 || !llama_batch_ext_set_pos(batch, index, &position))
+            fail("failed to append prompt token with its position");
+    }
     if (llama_process(context, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) fail("CPU prompt decode failed");
     llama_batch_ext_free(batch);
     if (!capture.table || !capture.sub || !capture.flash || !capture.gate_projection ||
