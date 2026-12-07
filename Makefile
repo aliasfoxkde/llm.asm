@@ -143,6 +143,7 @@ PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test
 .PHONY: audit-inkling-ffn-layer1-state-source
 .PHONY: capture-inkling-ffn-layer3-operands test-inkling-ffn-layer3-operands
 .PHONY: capture-inkling-ffn-layer2-operands test-inkling-ffn-layer2-operands
+.PHONY: capture-inkling-ffn-layer1-operands test-inkling-ffn-layer1-operands
 
 all: inference $(TEST) os train
 
@@ -429,6 +430,31 @@ test-inkling-ffn-layer2-operands:
 	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)
 	@test -f docs/history/evidence/2026-12-06-p1-323-layer2-operands.tsv.gz || (echo "run capture-inkling-ffn-layer2-operands first" >&2; exit 2)
 	python3 scripts/verify_inkling_ffn_layer2_operands.py --model "$(INKLING_MODEL)" --trace docs/history/evidence/2026-12-06-p1-323-layer2-operands.tsv.gz --oracle docs/history/evidence/2026-12-06-p1-320-layer3-operands.tsv.gz --out docs/history/evidence/2026-12-06-p1-323-validation.json
+
+
+capture-inkling-ffn-layer1-operands:
+	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)
+	g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_control_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$(CURDIR)/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_control_capture_p1_326
+	build/inkling_ffn_control_capture_p1_326 "$(INKLING_MODEL)" build/p1-326-control.tsv build/p1-326-projection.tsv build/p1-326-message.tsv build/p1-326-raw-message.tsv build/p1-326-raw-main-mix.tsv build/p1-326-layer5-operands.tsv build/p1-326-layer4-operands.tsv build/p1-326-layer3-operands.tsv build/p1-326-layer2-operands.tsv build/p1-326-layer1-operands.tsv
+	gzip -n -c build/p1-326-layer1-operands.tsv > docs/history/evidence/2026-12-06-p1-326-layer1-operands.tsv.gz
+	gzip -n -c build/p1-326-layer2-operands.tsv > build/p1-326-layer2-operands.tsv.gz
+	gzip -n -c build/p1-326-layer3-operands.tsv > build/p1-326-layer3-operands.tsv.gz
+	gzip -n -c build/p1-326-layer4-operands.tsv > build/p1-326-layer4-operands.tsv.gz
+	gzip -n -c build/p1-326-layer5-operands.tsv > build/p1-326-layer5-operands.tsv.gz
+	gzip -cd docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz | cmp - build/p1-326-control.tsv
+	gzip -cd docs/history/evidence/2026-12-06-p1-281-controller-projection.tsv.gz | cmp - build/p1-326-projection.tsv
+	gzip -cd docs/history/evidence/2026-12-06-p1-287-loop-message.tsv.gz | cmp - build/p1-326-message.tsv
+	gzip -cd docs/history/evidence/2026-12-06-p1-290-loop-message-raw.tsv.gz | cmp - build/p1-326-raw-message.tsv
+	gzip -cd docs/history/evidence/2026-12-06-p1-293-main-ffn-mix-raw.tsv.gz | cmp - build/p1-326-raw-main-mix.tsv
+	cmp docs/history/evidence/2026-12-06-p1-314-layer5-operands.tsv.gz build/p1-326-layer5-operands.tsv.gz
+	cmp docs/history/evidence/2026-12-06-p1-317-layer4-operands.tsv.gz build/p1-326-layer4-operands.tsv.gz
+	cmp docs/history/evidence/2026-12-06-p1-320-layer3-operands.tsv.gz build/p1-326-layer3-operands.tsv.gz
+	cmp docs/history/evidence/2026-12-06-p1-323-layer2-operands.tsv.gz build/p1-326-layer2-operands.tsv.gz
+
+test-inkling-ffn-layer1-operands:
+	@test -n "$(INKLING_MODEL)" || (echo "set INKLING_MODEL to a local Inkling GGUF path" >&2; exit 2)
+	@test -f docs/history/evidence/2026-12-06-p1-326-layer1-operands.tsv.gz || (echo "run capture-inkling-ffn-layer1-operands first" >&2; exit 2)
+	python3 scripts/verify_inkling_ffn_layer1_operands.py --model "$(INKLING_MODEL)" --trace docs/history/evidence/2026-12-06-p1-326-layer1-operands.tsv.gz --oracle docs/history/evidence/2026-12-06-p1-323-layer2-operands.tsv.gz --out docs/history/evidence/2026-12-06-p1-326-validation.json
 
 test-inkling-bf16-gather:
 	python3 scripts/test_inkling_bf16_gather.py -v

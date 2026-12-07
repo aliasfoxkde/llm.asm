@@ -164,3 +164,8 @@
 
 - Pinned source and P1.323 capture lineage confirm `l_out-1 = (l_out-0 + attn_out-1) + ffn_out-1`; layer 1 is sliding-window attention. See `docs/history/evidence/2026-12-06-p1-325-audit.json`.
 - P1.326 should capture `l_out-0`, `attn_out-1`, and `ffn_out-1`, then reconstruct `l_out-1`. Full runtime, GPU and performance remain unvalidated.
+
+## 2026-12-06 P1.326 update
+
+- Captured and reconstructed `l_out-1` using two sequential C residual additions; both 18,432-element visits match P1.323 bitwise, and all earlier sidecars are unchanged. See `docs/history/evidence/2026-12-06-p1-326-validation.json`.
+- P1.327 should substitute computed `l_out-1` into the layer-2/3/4/5 CPU chain. No full inference, GPU execution or throughput benchmark has been established.

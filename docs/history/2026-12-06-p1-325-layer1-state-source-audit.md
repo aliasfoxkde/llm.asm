@@ -20,4 +20,4 @@ This is source and capture-lineage verification only. It does not compute layer-
 
 ## Next task
 
-P1.326: capture `l_out-0`, `attn_out-1`, and `ffn_out-1` and reconstruct `l_out-1` against P1.323's captured oracle.
+P1.326 completed the layer-1 capture and bitwise reconstruction. P1.327 should feed computed `l_out-1` into the established layer-2/3/4/5 chain and connected CPU branch.
