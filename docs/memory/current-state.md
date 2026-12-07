@@ -169,3 +169,8 @@
 
 - Captured and reconstructed `l_out-1` using two sequential C residual additions; both 18,432-element visits match P1.323 bitwise, and all earlier sidecars are unchanged. See `docs/history/evidence/2026-12-06-p1-326-validation.json`.
 - P1.327 should substitute computed `l_out-1` into the layer-2/3/4/5 CPU chain. No full inference, GPU execution or throughput benchmark has been established.
+
+## 2026-12-06 P1.327 update
+
+- Computed `l_out-1` now feeds the connected layer-2/3/4/5 CPU branch. All five layer outputs match captures bitwise at slots 29/41; downstream router, expert, aggregate, convolution and replay gates pass. See `docs/history/evidence/2026-12-06-p1-327-validation.json`.
+- Layer-0 computation, full inference, Qwen4 support, GPU execution and throughput remain unvalidated. P1.328 should audit `l_out-0` and its input ancestry.
