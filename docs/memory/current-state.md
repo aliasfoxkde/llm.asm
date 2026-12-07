@@ -238,3 +238,8 @@
 
 - Variable-token projection now uses batch8 groups, then batch4 groups, then single-token SSE2 remainder. Exact model fixture parity and counts 1–17 pass on both CPU hosts. The integrated eight-token path measures 1.503× repeated-single speed on Ryzen and 1.388× on T5500. See `docs/history/2026-12-07-p1-351-variable-batch8-integration.md` for complete crossover results and evidence.
 - This remains an operator-only measurement. P1.352 will characterize cache state before additional tiling changes; complete model graph/runtime remains unsupported.
+
+## 2026-12-07 P1.352 update
+
+- Controlled CLFLUSH runs compare the eight-token variable API with repeated single-token projections. Batch speedups stay 1.474–1.495× on Ryzen and 1.385× on T5500 in warm and cold-weight modes. The 1.77 MB weight matrix is above L2 but below the 4 MiB and 12 MiB L3 caches; cold-start impact is under 1% in this fixture. Details and raw samples: `docs/history/2026-12-07-p1-352-bf16-cache-profile.md`.
+- This is not evidence for matrices larger than LLC or sustained cache contention. P1.353 will inspect performance counter access and source-derived load counts.

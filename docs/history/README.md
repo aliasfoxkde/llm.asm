@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.352 BF16 warm/cold cache profile, 2026-12-07](2026-12-07-p1-352-bf16-cache-profile.md)
+- [AI-assisted P1.352 work record, 2026-12-07](2026-12-07-ai-work-p1-352.md)
+
 - [P1.351 variable-batch8 integration, 2026-12-07](2026-12-07-p1-351-variable-batch8-integration.md)
 - [AI-assisted P1.351 work record, 2026-12-07](2026-12-07-ai-work-p1-351.md)
 

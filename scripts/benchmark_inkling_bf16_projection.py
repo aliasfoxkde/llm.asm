@@ -60,6 +60,18 @@ def cpu_info() -> dict:
         if path.exists():
             cgroup[name] = path.read_text().strip()
     nodes = sorted(path.name for path in Path("/sys/devices/system/node").glob("node[0-9]*"))
+    cache_hierarchy = []
+    for cache in sorted(Path(f"/sys/devices/system/cpu/cpu{cpu_id}/cache").glob("index*")):
+        try:
+            cache_hierarchy.append({
+                "index": cache.name,
+                "level": (cache / "level").read_text().strip(),
+                "type": (cache / "type").read_text().strip(),
+                "size": (cache / "size").read_text().strip(),
+                "shared_cpu_list": (cache / "shared_cpu_list").read_text().strip(),
+            })
+        except OSError:
+            continue
     temperatures = []
     for path in Path("/sys/class/thermal").glob("thermal_zone*"):
         try:
@@ -80,6 +92,7 @@ def cpu_info() -> dict:
         "package_id": read_topology("physical_package_id"),
         "thread_siblings": read_topology("thread_siblings_list"),
         "numa_nodes": nodes, "memory": memory, "cgroup_limits": cgroup,
+        "cache_hierarchy": cache_hierarchy,
         "thermal_zones": temperatures, "sampled_mhz": info.get("cpu MHz"),
         "governor": read_optional("scaling_governor"),
         "min_frequency_khz": read_optional("scaling_min_freq"),
