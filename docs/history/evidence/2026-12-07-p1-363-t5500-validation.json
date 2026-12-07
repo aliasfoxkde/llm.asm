@@ -1,0 +1,23 @@
+{
+  "task": "P1.363",
+  "source_mode": "full_gguf_verified_catalog",
+  "source_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+  "tensor": "blk.0.attn_rel.weight",
+  "tensor_type_id": 30,
+  "shape": [
+    2304,
+    384
+  ],
+  "mapped_bytes": 1769472,
+  "tokens": 8,
+  "projection_values": 3072,
+  "dispatch_vs_upstream_max_absolute_error": 1.9073486328125e-06,
+  "sse2_vs_upstream_max_absolute_error": 1.9073486328125e-06,
+  "dispatch_sse2_exact_match": true,
+  "avx2_nasm_available": false,
+  "rcur_callback_values": 3072,
+  "rcur_callback_max_absolute_error": 1.430511474609375e-06,
+  "source_stat_stable_during_call": true,
+  "gpu_compute": false
+}

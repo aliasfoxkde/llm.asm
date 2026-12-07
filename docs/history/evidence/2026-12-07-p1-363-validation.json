@@ -1,0 +1,66 @@
+{
+  "task": "P1.363",
+  "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+  "tensor": "blk.0.attn_rel.weight",
+  "shape": [
+    2304,
+    384
+  ],
+  "mapped_bytes": 1769472,
+  "tokens": 8,
+  "projection_values": 3072,
+  "projection_tolerance": 0.0002,
+  "rcur_callback_values": 3072,
+  "rcur_tolerance": 5e-05,
+  "hosts": {
+    "Ryzen 7 5700U": {
+      "task": "P1.363",
+      "source_mode": "previously_verified_tensor_payload",
+      "source_sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e",
+      "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+      "tensor": "blk.0.attn_rel.weight",
+      "tensor_type_id": 30,
+      "shape": [
+        2304,
+        384
+      ],
+      "mapped_bytes": 1769472,
+      "tokens": 8,
+      "projection_values": 3072,
+      "dispatch_vs_upstream_max_absolute_error": 1.239776611328125e-05,
+      "sse2_vs_upstream_max_absolute_error": 1.9073486328125e-06,
+      "dispatch_sse2_exact_match": false,
+      "avx2_nasm_available": true,
+      "rcur_callback_values": 3072,
+      "rcur_callback_max_absolute_error": 4.76837158203125e-06,
+      "source_stat_stable_during_call": true,
+      "gpu_compute": false
+    },
+    "T5500 Xeon X5675 at 192.168.0.203": {
+      "task": "P1.363",
+      "source_mode": "full_gguf_verified_catalog",
+      "source_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+      "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+      "tensor": "blk.0.attn_rel.weight",
+      "tensor_type_id": 30,
+      "shape": [
+        2304,
+        384
+      ],
+      "mapped_bytes": 1769472,
+      "tokens": 8,
+      "projection_values": 3072,
+      "dispatch_vs_upstream_max_absolute_error": 1.9073486328125e-06,
+      "sse2_vs_upstream_max_absolute_error": 1.9073486328125e-06,
+      "dispatch_sse2_exact_match": true,
+      "avx2_nasm_available": false,
+      "rcur_callback_values": 3072,
+      "rcur_callback_max_absolute_error": 1.430511474609375e-06,
+      "source_stat_stable_during_call": true,
+      "gpu_compute": false
+    }
+  },
+  "synthetic_contract_test": "PASS: alias parity, guards, invalid counts, invalid threshold, non-finite rejection, failure atomicity",
+  "gpu_compute": false,
+  "full_model_inference_or_performance_claim": false
+}
