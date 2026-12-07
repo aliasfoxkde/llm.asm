@@ -38,6 +38,7 @@ def main() -> None:
     parser.add_argument("--warmups", type=int, default=5)
     parser.add_argument("--samples", type=int, default=31)
     parser.add_argument("--source-commit")
+    parser.add_argument("--task", default="P1.356")
     args = parser.parse_args()
     if args.warmups < 1 or args.samples < 3:
         raise ValueError("benchmark requires warmups and at least three samples")
@@ -61,6 +62,8 @@ def main() -> None:
     cpu_avx2.restype = ctypes.c_int
     staged_available = library.inkling_bf16_project_batch8_avx2_staged_available
     staged_available.restype = ctypes.c_int
+    nasm_available = library.inkling_bf16_project_batch8_avx2_nasm_available
+    nasm_available.restype = ctypes.c_int
 
     def measure(api, count: int) -> tuple[int, int]:
         cpu_start = time.process_time_ns()
@@ -104,9 +107,11 @@ def main() -> None:
                                    text=True, check=False)
     sources = ["shared/inkling_bf16_runtime.c", "shared/inkling_bf16_runtime.h",
                "shared/inkling_bf16_batch8_avx2.c",
+               "shared/inkling_bf16_batch8_avx2_nasm.c",
+               "shared/inkling_bf16_batch8_avx2_nasm.asm",
                "scripts/benchmark_inkling_bf16_generic_dispatch.py"]
     report = {
-        "task": "P1.356", "run_id": f"p1-356-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+        "task": args.task, "run_id": f"{args.task.lower()}-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(), "source_commit": commit,
         "dirty_tree": (bool(status_result.stdout.strip()) if status_result.returncode == 0
                        else None),
@@ -122,14 +127,17 @@ def main() -> None:
                       "pairing": "alternating backend order", "scope": "CPU operator only"},
         "runtime_avx2_available": bool(cpu_avx2()),
         "staged_candidate_linked_and_runtime_available": bool(staged_available()),
+        "nasm_candidate_linked_and_runtime_available": bool(nasm_available()),
         "raw_sha256": sha256(args.raw), "results": all_results,
         "end_to_end_model_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({"task": "P1.356",
+    print(json.dumps({"task": args.task,
                       "staged_candidate_available": report[
                           "staged_candidate_linked_and_runtime_available"],
+                      "nasm_candidate_available": report[
+                          "nasm_candidate_linked_and_runtime_available"],
                       "token_counts": 17,
                       "min_dispatch_speedup": min(row["dispatch_speedup"] for row in all_results),
                       "count8_speedup": all_results[7]["dispatch_speedup"]}, indent=2))

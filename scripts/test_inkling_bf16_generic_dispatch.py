@@ -22,6 +22,7 @@ def main() -> None:
     parser.add_argument("--weight-payload", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--source-commit")
+    parser.add_argument("--task", default="P1.356")
     args = parser.parse_args()
     _, records = parse(args.capture)
     source_activations = float_values(records["relative_projection_input"]).reshape(8, 2304)
@@ -48,6 +49,8 @@ def main() -> None:
     available.restype = ctypes.c_int
     staged_available = library.inkling_bf16_project_batch8_avx2_staged_available
     staged_available.restype = ctypes.c_int
+    nasm_available = library.inkling_bf16_project_batch8_avx2_nasm_available
+    nasm_available.restype = ctypes.c_int
     results = []
     for count in range(1, 18):
         expected_output = np.ascontiguousarray(expected[:count])
@@ -89,7 +92,7 @@ def main() -> None:
                     "shared/inkling_bf16_batch8_avx2.c",
                     "scripts/test_inkling_bf16_generic_dispatch.py"]
     report = {
-        "task": "P1.356", "source_commit": commit,
+        "task": args.task, "source_commit": commit,
         "dirty_tree": (bool(status_result.stdout.strip()) if status_result.returncode == 0
                        else None),
         "host": {"node": platform.node(), "system": platform.system(),
@@ -102,14 +105,17 @@ def main() -> None:
                     "tokens_tested": list(range(1, 18)), "output_rows": 384},
         "runtime_avx2_available": bool(available()),
         "staged_candidate_linked_and_runtime_available": bool(staged_available()),
+        "nasm_candidate_linked_and_runtime_available": bool(nasm_available()),
         "zero_count_and_mismatched_width_rejected_without_output_write": True,
         "results": results,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({"task": "P1.356", "runtime_avx2_available": report["runtime_avx2_available"],
+    print(json.dumps({"task": args.task, "runtime_avx2_available": report["runtime_avx2_available"],
                       "staged_candidate_available": report[
                           "staged_candidate_linked_and_runtime_available"],
+                      "nasm_candidate_available": report[
+                          "nasm_candidate_linked_and_runtime_available"],
                       "token_counts_passed": len(results),
                       "max_upstream_error": max(row["max_abs_error_vs_upstream"]
                                                  for row in results)}, indent=2))

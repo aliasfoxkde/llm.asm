@@ -1,0 +1,7 @@
+{
+  "task": "P1.357",
+  "avx2_available": false,
+  "nasm_candidate_status": 2,
+  "sse2_fallback_max_error": 1.9073486328125e-06,
+  "nasm_candidate_executed": false
+}

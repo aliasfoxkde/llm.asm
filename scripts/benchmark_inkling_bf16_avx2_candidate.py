@@ -51,6 +51,8 @@ def main() -> None:
     sse2.argtypes, sse2.restype = signature, ctypes.c_int
     staged = library.inkling_bf16_project_batch8_avx2_staged
     staged.argtypes, staged.restype = signature, ctypes.c_int
+    nasm = library.inkling_bf16_project_batch8_avx2_nasm
+    nasm.argtypes, nasm.restype = signature, ctypes.c_int
     if not library.inkling_bf16_project_batch8_avx2_available():
         raise RuntimeError("AVX2 benchmark requested on an unsupported host")
 
@@ -62,16 +64,18 @@ def main() -> None:
         elapsed = time.perf_counter_ns() - start
         return elapsed, time.process_time_ns() - cpu_start
 
-    backends = {"sse2": sse2, "avx2_gather": candidate, "avx2_staged": staged}
+    backends = {"sse2": sse2, "avx2_gather": candidate,
+                "avx2_staged": staged, "avx2_nasm": nasm}
     for _ in range(args.warmups):
         for api in backends.values():
             measure(api)
     rows = []
     for sample in range(args.samples):
         orders = (
-            ("sse2", "avx2_gather", "avx2_staged"),
-            ("avx2_gather", "avx2_staged", "sse2"),
-            ("avx2_staged", "sse2", "avx2_gather"),
+            ("sse2", "avx2_gather", "avx2_staged", "avx2_nasm"),
+            ("avx2_gather", "avx2_staged", "avx2_nasm", "sse2"),
+            ("avx2_staged", "avx2_nasm", "sse2", "avx2_gather"),
+            ("avx2_nasm", "sse2", "avx2_gather", "avx2_staged"),
         )
         order = orders[sample % len(orders)]
         pair = {"sample": sample, "order": "-".join(order)}
@@ -83,10 +87,11 @@ def main() -> None:
     args.raw.parent.mkdir(parents=True, exist_ok=True)
     args.raw.write_text(
         "sample\torder\tsse2_ns\tsse2_cpu_ns\tavx2_gather_ns\tavx2_gather_cpu_ns\t"
-        "avx2_staged_ns\tavx2_staged_cpu_ns\n" + "".join(
+        "avx2_staged_ns\tavx2_staged_cpu_ns\tavx2_nasm_ns\tavx2_nasm_cpu_ns\n" + "".join(
             f"{r['sample']}\t{r['order']}\t{r['sse2_ns']}\t{r['sse2_cpu_ns']}\t"
             f"{r['avx2_gather_ns']}\t{r['avx2_gather_cpu_ns']}\t"
-            f"{r['avx2_staged_ns']}\t{r['avx2_staged_cpu_ns']}\n" for r in rows))
+            f"{r['avx2_staged_ns']}\t{r['avx2_staged_cpu_ns']}\t"
+            f"{r['avx2_nasm_ns']}\t{r['avx2_nasm_cpu_ns']}\n" for r in rows))
     sse2_median = statistics.median(r["sse2_ns"] for r in rows)
     avx2_median = statistics.median(r["avx2_gather_ns"] for r in rows)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], check=True,
@@ -102,6 +107,8 @@ def main() -> None:
             path: sha256(Path(path)) for path in (
                 "shared/inkling_bf16_runtime.c", "shared/inkling_bf16_runtime.h",
                 "shared/inkling_bf16_batch8_avx2.c",
+                "shared/inkling_bf16_batch8_avx2_nasm.c",
+                "shared/inkling_bf16_batch8_avx2_nasm.asm",
                 "scripts/benchmark_inkling_bf16_avx2_candidate.py",
                 "scripts/verify_inkling_bf16_avx2_candidate.py",
             )
@@ -116,9 +123,12 @@ def main() -> None:
         "sse2": summary(rows, "sse2_ns", 2 * 2304 * 384 * 8),
         "avx2_gather_candidate": summary(rows, "avx2_gather_ns", 2 * 2304 * 384 * 8),
         "avx2_staged_candidate": summary(rows, "avx2_staged_ns", 2 * 2304 * 384 * 8),
+        "avx2_nasm_candidate": summary(rows, "avx2_nasm_ns", 2 * 2304 * 384 * 8),
         "gather_speedup_vs_sse2": sse2_median / avx2_median,
         "staged_speedup_vs_sse2": sse2_median / statistics.median(
             r["avx2_staged_ns"] for r in rows),
+        "nasm_speedup_vs_sse2": sse2_median / statistics.median(
+            r["avx2_nasm_ns"] for r in rows),
         "raw_log_sha256": sha256(args.raw), "samples": rows,
         "end_to_end_model_performance_claim": False,
     }
@@ -128,7 +138,10 @@ def main() -> None:
                       "avx2_gather_median_ns": avx2_median,
                       "avx2_staged_median_ns": statistics.median(
                           r["avx2_staged_ns"] for r in rows),
-                      "staged_speedup_vs_sse2": report["staged_speedup_vs_sse2"]}, indent=2))
+                      "avx2_nasm_median_ns": statistics.median(
+                          r["avx2_nasm_ns"] for r in rows),
+                      "staged_speedup_vs_sse2": report["staged_speedup_vs_sse2"],
+                      "nasm_speedup_vs_sse2": report["nasm_speedup_vs_sse2"]}, indent=2))
 
 
 if __name__ == "__main__":

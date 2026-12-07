@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.357 NASM AVX2 BF16 kernel, 2026-12-07](2026-12-07-p1-357-avx2-nasm-port.md)
+- [AI-assisted P1.357 work record, 2026-12-07](2026-12-07-ai-work-p1-357.md)
 - [P1.356 AVX2 batch runtime dispatch, 2026-12-07](2026-12-07-p1-356-avx2-runtime-dispatch.md)
 - [AI-assisted P1.356 work record, 2026-12-07](2026-12-07-ai-work-p1-356.md)
 - [P1.355 AVX2 feature-major staging, 2026-12-07](2026-12-07-p1-355-avx2-feature-staging.md)
