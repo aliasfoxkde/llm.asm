@@ -243,3 +243,8 @@
 
 - Controlled CLFLUSH runs compare the eight-token variable API with repeated single-token projections. Batch speedups stay 1.474–1.495× on Ryzen and 1.385× on T5500 in warm and cold-weight modes. The 1.77 MB weight matrix is above L2 but below the 4 MiB and 12 MiB L3 caches; cold-start impact is under 1% in this fixture. Details and raw samples: `docs/history/2026-12-07-p1-352-bf16-cache-profile.md`.
 - This is not evidence for matrices larger than LLC or sustained cache contention. P1.353 will inspect performance counter access and source-derived load counts.
+
+## 2026-12-07 P1.353 update
+
+- Linux perf hardware CPU events are blocked on the local system (`perf_event_paranoid=3`) and T5500 (`=4`). No system policy was changed. The deterministic source analyzer verifies vector-loop weight loads; its model shows one BF16 matrix operand pass per batch group and an 8× requested-load reduction for eight tokens. This is not physical traffic. See `docs/history/2026-12-07-p1-353-weight-load-analysis.md`.
+- P1.354 will evaluate a Ryzen AVX2 candidate while preserving baseline SSE2 for X5675. Complete model graph/runtime remains unsupported.
