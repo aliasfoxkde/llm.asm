@@ -98,3 +98,8 @@
 
 - P1.312 replaces the captured initial token block state with the SSE2-gathered BF16 embedding → RMSNorm → norm-weight result and also keeps P1.309's computed current residual. At slots 29/41, the state mix, controller path, computed routing and expert branch through aggregation/convolution/replay all pass. Evidence is in `docs/history/evidence/2026-12-06-p1-312-validation.json`.
 - P1.312 took about 16.5 minutes and reported roughly 68 GB process read volume for the 11.4 GB model, due to nested full-file checks/range reads. Share a verified model reader before adding more stages. Next: audit `l_out-5` for P1.313. GPU1 remains idle; no V100 kernel run because of P0.7 and CC7.0 incompatibility.
+
+## 2026-12-06 P1.313 update
+
+- P1.313 pins the layer-5 source equation to `l_out-5 = (l_out-4 + attn_out-5) + ffn_out-5`, with sequential F32 additions. The source audit and existing evidence hash checks pass; report and manifest are in the P1.313 history entry.
+- P1.314 should capture those three raw operands at the existing graph visits, then reconstruct `l_out-5` and compare it with P1.293. This remains source-connector work, not full model execution. GPU1 stays idle under the unresolved P0.7 physical and CC7.0 compatibility gates.
