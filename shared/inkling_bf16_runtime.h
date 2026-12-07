@@ -44,6 +44,12 @@ int inkling_bf16_project_batch8_sse2(const inkling_bf16_tensor_range *view,
                                      const float *activations, uint64_t activation_count,
                                      float *outputs);
 
+/* Experimental AVX2 path. Returns 2 when the host cannot execute AVX2. */
+int inkling_bf16_project_batch8_avx2(const inkling_bf16_tensor_range *view,
+                                     const float *activations, uint64_t activation_count,
+                                     float *outputs);
+int inkling_bf16_project_batch8_avx2_available(void);
+
 /* Project any positive token count, using batch8, batch4, then SSE2 remainder groups. */
 int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
                                     const float *activations, uint64_t activation_count,

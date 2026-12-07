@@ -247,4 +247,4 @@
 ## 2026-12-07 P1.353 update
 
 - Linux perf hardware CPU events are blocked on the local system (`perf_event_paranoid=3`) and T5500 (`=4`). No system policy was changed. The deterministic source analyzer verifies vector-loop weight loads; its model shows one BF16 matrix operand pass per batch group and an 8× requested-load reduction for eight tokens. This is not physical traffic. See `docs/history/2026-12-07-p1-353-weight-load-analysis.md`.
-- P1.354 will evaluate a Ryzen AVX2 candidate while preserving baseline SSE2 for X5675. Complete model graph/runtime remains unsupported.
+- P1.354 validated an isolated AVX2 BF16 batch8 candidate and rejected it for dispatch: it was 1.173× slower than SSE2 on Ryzen. The X5675 correctly rejected AVX2 and its SSE2 fallback matched all 3,072 outputs. P1.355 evaluates feature-major activation staging with a promotion threshold of at least 5% over SSE2. Complete model graph/runtime remains unsupported.

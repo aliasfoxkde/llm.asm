@@ -18,6 +18,19 @@ extern int bf16_f32_matvec_batch8_sse2_safe(const uint16_t *matrix,
                                              const float *activations,
                                              uint64_t input_width, uint64_t row_count,
                                              float *outputs);
+extern int bf16_f32_matvec_batch8_avx2_candidate(const uint16_t *matrix,
+                                                  const float *activations,
+                                                  uint64_t input_width, uint64_t row_count,
+                                                  float *outputs) __attribute__((weak));
+
+int inkling_bf16_project_batch8_avx2_available(void) {
+#if defined(__x86_64__) || defined(__i386__)
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("avx2") != 0;
+#else
+    return 0;
+#endif
+}
 
 static int valid_view(const inkling_bf16_tensor_range *view, const float *activation,
                       uint64_t activation_count, float *output) {
@@ -76,6 +89,17 @@ int inkling_bf16_project_batch8_sse2(const inkling_bf16_tensor_range *view,
     if (!valid_view(view, activations, activation_count, outputs)) return 1;
     return bf16_f32_matvec_batch8_sse2_safe(view->row_payload, activations,
                                              view->dimensions[0], view->row_count, outputs);
+}
+
+int inkling_bf16_project_batch8_avx2(const inkling_bf16_tensor_range *view,
+                                     const float *activations, uint64_t activation_count,
+                                     float *outputs) {
+    if (!valid_view(view, activations, activation_count, outputs)) return 1;
+    if (!bf16_f32_matvec_batch8_avx2_candidate ||
+        !inkling_bf16_project_batch8_avx2_available()) return 2;
+    return bf16_f32_matvec_batch8_avx2_candidate(view->row_payload, activations,
+                                                  view->dimensions[0], view->row_count,
+                                                  outputs);
 }
 
 int inkling_bf16_project_batch_sse2(const inkling_bf16_tensor_range *view,
