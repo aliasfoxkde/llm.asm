@@ -408,6 +408,12 @@ audit-inkling-layer0-v-projection:
 audit-inkling-layer0-relative-projection:
 	python3 scripts/audit_inkling_layer0_relative_projection.py --out docs/history/evidence/2026-12-07-p1-340-audit.json
 
+.PHONY: audit-inkling-layer0-attention-join
+INKLING_LAYER0_ATTENTION_JOIN_OUT ?= docs/history/evidence/2026-12-07-p1-364-audit.json
+
+audit-inkling-layer0-attention-join:
+	python3 scripts/audit_inkling_layer0_attention_join.py --out "$(INKLING_LAYER0_ATTENTION_JOIN_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 

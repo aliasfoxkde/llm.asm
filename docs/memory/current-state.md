@@ -257,3 +257,5 @@
 - P1.362 validated the mapped BF16 batch API on Ryzen and T5500 against all 3,072 pinned projection outputs. The T5500 run hashed the full model via the catalog reader and used that same fd; local used the verified extracted tensor artifact. Generic dispatch errors are `1.24e-5` (AVX2 Ryzen) and `1.91e-6` (SSE2 X5675). P1.363 will compose the layer-0 clipping callback; this remains an operator fixture, not model graph support.
 
 - P1.363 composes the mapped layer-0 BF16 projection with the learned clip/Rcur callback; all 3,072 outputs pass on Ryzen (max `4.77e-6`) and T5500 (max `1.43e-6`). Failure atomicity, explicit lengths, finite checks, aliases and guards have synthetic C coverage. P1.364 audits the remaining join to attention output. This is still an operator callback, not a model graph.
+
+- P1.364 confirms the layer-0 Q/K/V/R captures share the same normalized input bitwise across 18,432 values. The remaining gap is one same-run layer-0 capture joining sink, padded relative table, SUB, indexed fused attention, gate and `attn_out`; the P1.211 tracer targets layer 11 only. P1.365 extends that capture.
