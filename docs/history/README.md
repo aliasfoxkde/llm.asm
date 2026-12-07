@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.419 layer-4 Q/K/V projections, 2026-12-07](2026-12-07-p1-419-layer4-qkv-projections.md)
+- [AI-assisted P1.419 work record, 2026-12-07](2026-12-07-ai-work-p1-419.md)
 - [P1.418 layer-3 to layer-4 attention bridge, 2026-12-07](2026-12-07-p1-418-layer4-attention-bridge.md)
 - [AI-assisted P1.418 work record, 2026-12-07](2026-12-07-ai-work-p1-418.md)
 - [P1.417 layer-3 FFN post-convolution, 2026-12-07](2026-12-07-p1-417-layer3-ffn-post-conv.md)
