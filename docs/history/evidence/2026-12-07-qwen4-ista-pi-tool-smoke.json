@@ -1,0 +1,28 @@
+{
+  "task": "P0.19g",
+  "host": "Dell Precision T5500 at 192.168.0.203",
+  "model_revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+  "model_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+  "adapter_revision": "4cff14407f436e697b65262d7918591f6a84996f",
+  "adapter_sha256": "60e8210a52ea7fb179b1a6449bf54a0f45d83e1d7344539887be03f1e584826e",
+  "runtime_commit": "72a780e6a6b5e64aee96379f67765760003d7948",
+  "runtime_binary_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+  "device": "CPU only; CUDA_VISIBLE_DEVICES empty; GPU layers 0",
+  "threads": 6,
+  "affinity": "0-5",
+  "context_size": 8192,
+  "prompt_tokens": 200,
+  "completion_tokens": 54,
+  "prompt_tokens_per_second": 2.4906445475513173,
+  "decode_tokens_per_second": 1.9468802896370132,
+  "finish_reason": "tool_calls",
+  "function": "add",
+  "arguments": {
+    "a": 1,
+    "b": 1
+  },
+  "request_sha256": "af61c53452fcbd653d8d1e40ea7d5bed55ba1d24b8720a61931bcfed8c0700a2",
+  "response_sha256": "faca358ec499e2fa077479007d15c814cc56b74d177d29b0decb8d493c7604f2",
+  "tool_execution_tested": false,
+  "llm_asm_support_claim": false
+}

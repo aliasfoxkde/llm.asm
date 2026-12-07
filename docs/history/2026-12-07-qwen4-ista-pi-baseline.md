@@ -61,3 +61,9 @@ See the [GPU1 response](evidence/2026-12-07-qwen4-ista-pi-gpu1-smoke.jsonl), [te
 ## Next task
 
 P1.332 — bridge the computed token embedding to the layer-0 attention input and pin the first projection fixture. P0.19b remains blocked on a matched quality protocol and unresolved physical/power evidence.
+
+## P0.19g — OpenAI-compatible tool-call smoke
+
+The exact model and Pi-Agent v2 adapter also completed a CPU-only `/v1/chat/completions` request with `tool_choice=required`. The response had `finish_reason=tool_calls`, named the supplied `add` function, and returned parseable arguments `{"a":1,"b":1}`. On six X5675 threads pinned to CPUs 0–5, this one 200-token prompt and 54-token response measured 2.491 tok/s prompt processing and 1.947 tok/s decode. It validates the chat/template tool-call protocol in upstream llama.cpp; the function was not executed, and this does not validate a `llm.asm` adapter path or agent task completion. The test server exited cleanly; GPU0 remained on the user's server and GPU1 remained idle.
+
+Raw request, response, and validated summary are [here](evidence/2026-12-07-qwen4-ista-pi-tool-request.json), [here](evidence/2026-12-07-qwen4-ista-pi-tool-response.json), and [here](evidence/2026-12-07-qwen4-ista-pi-tool-smoke.json); the [run record](evidence/2026-12-07-qwen4-ista-pi-tool-smoke.txt) records settings and post-run device state.

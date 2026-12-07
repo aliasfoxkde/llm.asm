@@ -21,6 +21,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 ## Index
 
 - [AI-assisted P0.19f work record, 2026-12-07](2026-12-07-ai-work-p0-19f.md)
+- [AI-assisted P0.19g tool-call validation, 2026-12-07](2026-12-07-ai-work-p0-19g.md)
+- [P0.19g raw Qwen4 Pi-Agent tool-call smoke evidence](evidence/2026-12-07-qwen4-ista-pi-tool-smoke.txt)
 - [P0.19f requested Qwen4 + Pi-Agent v2 baseline, 2026-12-07](2026-12-07-qwen4-ista-pi-baseline.md)
 - [P1.331 layer-0 attention/FFN source audit, 2026-12-06](2026-12-06-p1-331-layer0-operator-source-audit.md)
 - [AI-assisted P1.331 work record, 2026-12-06](2026-12-06-ai-work-p1-331.md)

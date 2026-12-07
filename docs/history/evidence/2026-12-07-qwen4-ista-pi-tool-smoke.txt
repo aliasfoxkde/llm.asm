@@ -1,0 +1,16 @@
+P0.19g — OpenAI-compatible function-call smoke (2026-12-07)
+
+Host: Dell Precision T5500, SSH 192.168.0.203
+Runtime: upstream llama.cpp commit 72a780e6a6b5e64aee96379f67765760003d7948
+Runtime binary SHA-256: d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba
+Model: ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF, revision 59927ab1c064e8e822557d052bc92023ec7e26c3
+Adapter: jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA, revision 4cff14407f436e697b65262d7918591f6a84996f
+Execution: CPU-only (CUDA_VISIBLE_DEVICES empty, GPU layers 0), taskset CPUs 0-5, 6 threads, context 8192.
+Endpoint: POST /v1/chat/completions, tool_choice=required, temperature=0, seed=42.
+
+Result: HTTP success; finish_reason=tool_calls; function add; JSON arguments {"a":1,"b":1}.
+Prompt: 200 tokens at 2.491 tok/s. Completion: 54 tokens at 1.947 tok/s. This single tool-call exchange is a functional smoke, not a throughput benchmark. The tool itself was not executed.
+
+After shutdown: no test server process remained. GPU0: 14,855 MiB, 0% utilization (user's existing server); GPU1: 0 MiB, 0% utilization. Both cards were left untouched by this CPU-only run.
+
+Raw inputs: [request](2026-12-07-qwen4-ista-pi-tool-request.json), [response](2026-12-07-qwen4-ista-pi-tool-response.json), [validated summary](2026-12-07-qwen4-ista-pi-tool-smoke.json).
