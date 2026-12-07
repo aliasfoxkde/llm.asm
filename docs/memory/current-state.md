@@ -133,3 +133,8 @@
 
 - P1.319 confirms `l_out-3 = (l_out-2 + attn_out-3) + ffn_out-3`; layer 3 is sliding-window attention and the captured state is static across slots 29/41. See the P1.319 audit manifest.
 - P1.320 should capture those operands and reconstruct `l_out-3` bitwise. No GPU or performance work was run.
+
+## 2026-12-06 P1.320 update
+
+- The reference capture now emits layer-3 operands and ancestry at slots 29/41. Sequential C residual additions reconstruct P1.317's `l_out-3` oracle bitwise; earlier sidecars remain unchanged. See `docs/history/evidence/2026-12-06-p1-320-validation.json`.
+- P1.321 should substitute computed `l_out-3` into the layer-4 and layer-5 reconstruction and rerun CPU branch gates. Full inference and GPU work remain unvalidated.
