@@ -629,6 +629,33 @@ test-inkling-layer0-moe-router: capture-inkling-layer0-moe-router
 		--capture-binary-sha256 "$$(sha256sum $(INKLING_MOE_ROUTER_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_MOE_ROUTER_OUT)"
 
+.PHONY: build-inkling-layer0-moe-ffn capture-inkling-layer0-moe-ffn test-inkling-layer0-moe-ffn
+INKLING_MOE_FFN_BIN ?= $(BUILD)/inkling_layer0_moe_ffn_capture
+INKLING_MOE_FFN_TRACE ?= $(BUILD)/p1-375-moe-ffn.tsv
+INKLING_MOE_FFN_OUT ?= build/p1-375-validation.json
+
+build-inkling-layer0-moe-ffn: $(INKLING_MOE_FFN_BIN)
+
+$(INKLING_MOE_FFN_BIN): scripts/reference/inkling_layer0_moe_ffn_capture.cpp
+	$(CXX) -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-I$(INKLING_UPSTREAM)/include -I$(INKLING_UPSTREAM)/ggml/include $< \
+		-L$(INKLING_UPSTREAM_BUILD)/bin -Wl,-rpath,$(abspath $(INKLING_UPSTREAM_BUILD)/bin) \
+		-lllama -lggml -lggml-cpu -lggml-base -o $@
+
+capture-inkling-layer0-moe-ffn: $(INKLING_MOE_FFN_BIN)
+	CUDA_VISIBLE_DEVICES= taskset -c 0 $(INKLING_MOE_FFN_BIN) \
+		"$(INKLING_ATTENTION_CAPTURE_MODEL)" "$(INKLING_MOE_FFN_TRACE)"
+
+test-inkling-layer0-moe-ffn: capture-inkling-layer0-moe-ffn
+	python3 scripts/verify_inkling_layer0_moe_ffn.py \
+		--capture "$(INKLING_MOE_FFN_TRACE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--moe-source $(INKLING_UPSTREAM)/src/llama-graph.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum scripts/reference/inkling_layer0_moe_ffn_capture.cpp | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(sha256sum $(INKLING_MOE_FFN_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_MOE_FFN_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 
