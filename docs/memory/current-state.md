@@ -143,3 +143,8 @@
 
 - P1.321 now computes layers 3, 4, and 5 as a connected residual chain and feeds `l_out-5` into the CPU FFN mix. Each layer output matches its capture boundary bitwise, and all existing downstream CPU branch gates pass. See `docs/history/evidence/2026-12-06-p1-321-validation.json`.
 - P1.322 should audit `l_out-2`. Layer-0-to-2 execution, full runtime, GPU and performance remain unvalidated.
+
+## 2026-12-06 P1.322 update
+
+- P1.322 confirms `l_out-2 = (l_out-1 + attn_out-2) + ffn_out-2`; layer 2 is sliding-window attention and the captured state is static across slots 29/41. See the P1.322 audit manifest.
+- P1.323 should capture those operands and reconstruct `l_out-2` bitwise. No GPU or performance work was run.
