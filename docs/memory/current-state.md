@@ -184,3 +184,8 @@
 
 - Captured the layer-0 FFN input/output and reproduced `l_out-0` with one baseline-safe C addition, bitwise at slots 29/41. Existing sidecars are unchanged; see `docs/history/evidence/2026-12-06-p1-329-validation.json`.
 - P1.330 should substitute computed `l_out-0` into the connected layer-1/2/3/4/5 branch. No full runtime, GPU or throughput benchmark is established.
+
+## 2026-12-06 P1.330 update
+
+- Computed `l_out-0` now feeds the connected layers 1–5 CPU branch. All six layer outputs match captures bitwise at slots 29/41; downstream router, expert, aggregate, convolution and replay checks pass. See `docs/history/evidence/2026-12-06-p1-330-validation.json`.
+- Embedding and layer-0 attention/FFN compute, full inference, Qwen4, GPU execution and throughput remain unvalidated. P1.331 should audit layer-0 operator ancestry.

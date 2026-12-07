@@ -39,6 +39,7 @@ LAYER4_RAW_OPERANDS_SHA256 = "03750fa6120058a2b401bee1f712f9957b6e5b8b36cf59c750
 LAYER3_RAW_OPERANDS_SHA256 = "3ec608198f47bd1f9509f0248cd3f78d085535f6424f19158fdc31f1999eea09"
 LAYER2_RAW_OPERANDS_SHA256 = "040ec9f4c59227a9012562c88fbaf5ed55f566b4af2fef26ead5f2d58734ec32"
 LAYER1_RAW_OPERANDS_SHA256 = "fce6a2daad09858ececc7e011290b25494db233d5fbefce4d8db5b45944ba1eb"
+LAYER0_RAW_OPERANDS_SHA256 = "60ba7642133a1a737877bde76ffe0171f5f47d66dc0005fca30c984d4b8e5f2a"
 FFN_RESIDUAL_SHA256 = "6d0a02a4f7545f61ede92dbf8dc3ea968d5453ff776ca1c2a14aa8eec2ebfbd9"
 ELEMENTS = 2304 * 8
 EPSILON = 1e-6
@@ -152,6 +153,7 @@ def validate(
     layer3_raw_operands_trace: Path | None = None,
     layer2_raw_operands_trace: Path | None = None,
     layer1_raw_operands_trace: Path | None = None,
+    layer0_raw_operands_trace: Path | None = None,
 ) -> dict:
     for path, expected in (
         (control_trace, CONTROL_TRACE_SHA256),
@@ -183,6 +185,8 @@ def validate(
         raise ValueError("pinned layer-2 raw operand sidecar hash mismatch")
     if layer1_raw_operands_trace and sha256(layer1_raw_operands_trace) != LAYER1_RAW_OPERANDS_SHA256:
         raise ValueError("pinned layer-1 raw operand sidecar hash mismatch")
+    if layer0_raw_operands_trace and sha256(layer0_raw_operands_trace) != LAYER0_RAW_OPERANDS_SHA256:
+        raise ValueError("pinned layer-0 raw operand sidecar hash mismatch")
     if layer4_raw_operands_trace and not layer5_raw_operands_trace:
         raise ValueError("computed layer-4 state requires layer-5 reconstruction")
     if layer3_raw_operands_trace and not layer4_raw_operands_trace:
@@ -191,6 +195,8 @@ def validate(
         raise ValueError("computed layer-2 state requires layer-3 reconstruction")
     if layer1_raw_operands_trace and not layer2_raw_operands_trace:
         raise ValueError("computed layer-1 state requires layer-2 reconstruction")
+    if layer0_raw_operands_trace and not layer1_raw_operands_trace:
+        raise ValueError("computed layer-0 state requires layer-1 reconstruction")
     if (compute_current_raw_residual or compute_initial_token_state or
         layer5_raw_operands_trace) and not main_ffn_mix_raw_trace:
         raise ValueError("computed raw FFN states require the pinned raw FFN mix sidecar")
@@ -280,6 +286,16 @@ def validate(
             raise ValueError("layer-1 raw operand sidecar identity differs")
     else:
         layer1_meta, layer1_visits = {}, {}
+    if layer0_raw_operands_trace:
+        layer0_meta, layer0_visits = parse_controller_projection(layer0_raw_operands_trace)
+        if (layer0_meta.get("format") != "inkling-ffn-layer0-raw-operands-v1" or
+            layer0_meta.get("source_revision") != REVISION or
+            layer0_meta.get("prompt_token_count") != "8" or
+            layer0_meta.get("state_slots") != "29,41" or
+            set(layer0_visits) != {"29", "41"}):
+            raise ValueError("layer-0 raw operand sidecar identity differs")
+    else:
+        layer0_meta, layer0_visits = {}, {}
     for metadata in (mix_meta, rms_meta, weight_meta):
         if metadata.get("source_revision") != REVISION or metadata.get("prompt_token_count") != "8":
             raise ValueError("controller/RMS source or prompt mismatch")
@@ -348,6 +364,7 @@ def validate(
             computed_layer3_bitwise = False
             computed_layer2_bitwise = False
             computed_layer1_bitwise = False
+            computed_layer0_bitwise = False
             visit = mix_visits[slot]
             scores = np.empty(8 * 3, dtype=np.float32)
             probabilities = np.empty_like(scores)
@@ -569,6 +586,48 @@ def validate(
                                     if values.size != ELEMENTS or not np.isfinite(values).all():
                                         raise ValueError(f"invalid layer-1 operand values at slot {slot}: {role}")
                                     layer1_arrays.append(values)
+                            if layer0_raw_operands_trace:
+                                layer0_records = layer0_visits[slot]
+                                contract = layer0_records.get("layer0_output_contract", {})
+                                if (
+                                    contract.get("node_name") != "l_out-0"
+                                    or contract.get("op") != "ADD"
+                                    or contract.get("type") != "f32"
+                                    or contract.get("shape") != "2304,8,1,1"
+                                    or contract.get("source0_name") != "ffn_inp-0"
+                                    or contract.get("source1_name") != "ffn_out-0"
+                                ):
+                                    raise ValueError(f"layer-0 source ancestry differs at slot {slot}")
+                                layer0_arrays = []
+                                for role, node in (
+                                    ("ffn_input", "ffn_inp-0"),
+                                    ("ffn_output", "ffn_out-0"),
+                                ):
+                                    record = layer0_records.get(role, {})
+                                    if (record.get("node_name") != node or
+                                        record.get("op") != "SCALE" or
+                                        record.get("type") != "f32" or
+                                        record.get("shape") != "2304,8,1,1"):
+                                        raise ValueError(f"layer-0 operand lineage differs at slot {slot}: {role}")
+                                    values = np.fromiter(
+                                        (float.fromhex(value) for value in str(
+                                            record["values_hex"]
+                                        ).split(",")), dtype=np.float32, count=ELEMENTS,
+                                    )
+                                    if values.size != ELEMENTS or not np.isfinite(values).all():
+                                        raise ValueError(f"invalid layer-0 operand values at slot {slot}: {role}")
+                                    layer0_arrays.append(values)
+                                computed_layer0 = np.empty(ELEMENTS, dtype=np.float32)
+                                status = lib.inkling_residual_add_f32(
+                                    ptr(layer0_arrays[0]), ptr(layer0_arrays[1]),
+                                    ELEMENTS, ptr(computed_layer0),
+                                )
+                                if status:
+                                    raise ValueError(f"layer-0 residual add rejected slot {slot}: {status}")
+                                if computed_layer0.tobytes() != layer1_arrays[0].tobytes():
+                                    raise AssertionError(f"computed layer-0 state differs from layer-1 prior operand at slot {slot}")
+                                layer1_arrays[0] = computed_layer0
+                                computed_layer0_bitwise = True
                                 layer1_first_sum = np.empty(ELEMENTS, dtype=np.float32)
                                 computed_layer1 = np.empty(ELEMENTS, dtype=np.float32)
                                 status = lib.inkling_residual_add_f32(
@@ -663,6 +722,7 @@ def validate(
                     computed_layer3_bitwise = False
                     computed_layer2_bitwise = False
                     computed_layer1_bitwise = False
+                    computed_layer0_bitwise = False
                 raw_stack = np.stack(raw_states, axis=1).copy()
                 normalized_stack = np.empty_like(raw_stack)
                 if lib.inkling_rms_norm_apply(
@@ -838,6 +898,7 @@ def validate(
                 "computed_layer3_block_state_bitwise": computed_layer3_bitwise,
                 "computed_layer2_block_state_bitwise": computed_layer2_bitwise,
                 "computed_layer1_block_state_bitwise": computed_layer1_bitwise,
+                "computed_layer0_block_state_bitwise": computed_layer0_bitwise,
             })
 
     # The first visit has no loop-control transition; retain its independently pinned P1.226 input.
@@ -905,7 +966,9 @@ def validate(
         router_weight_scale=(router_result["router_weight_scale"]
                              if compute_router_normalization else 1.0),
     ))
-    if layer1_raw_operands_trace:
+    if layer0_raw_operands_trace:
+        task_id = "P1.330"
+    elif layer1_raw_operands_trace:
         task_id = "P1.327"
     elif layer2_raw_operands_trace:
         task_id = "P1.324"
@@ -973,6 +1036,7 @@ def validate(
         "computed_layer3_block_state_path": layer3_raw_operands_trace is not None,
         "computed_layer2_block_state_path": layer2_raw_operands_trace is not None,
         "computed_layer1_block_state_path": layer1_raw_operands_trace is not None,
+        "computed_layer0_block_state_path": layer0_raw_operands_trace is not None,
         "ffn_cpu_topk_path": compute_topk,
         "computed_router_logits_path": compute_router_logits,
         "computed_router_probabilities_path": compute_router_probabilities,
@@ -1007,6 +1071,7 @@ def main() -> None:
     parser.add_argument("--layer3-raw-operands-trace", type=Path)
     parser.add_argument("--layer2-raw-operands-trace", type=Path)
     parser.add_argument("--layer1-raw-operands-trace", type=Path)
+    parser.add_argument("--layer0-raw-operands-trace", type=Path)
     parser.add_argument("--compute-current-raw-residual", action="store_true")
     parser.add_argument("--compute-initial-token-state", action="store_true")
     parser.add_argument("--compute-topk", action="store_true")
@@ -1042,6 +1107,7 @@ def main() -> None:
         args.layer3_raw_operands_trace,
         args.layer2_raw_operands_trace,
         args.layer1_raw_operands_trace,
+        args.layer0_raw_operands_trace,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
