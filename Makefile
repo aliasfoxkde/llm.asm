@@ -564,6 +564,17 @@ test-inkling-layer0-batch-positions:
 		--batch-header $(INKLING_UPSTREAM)/src/llama-batch.h \
 		--out "$(INKLING_POSITION_AUDIT_OUT)"
 
+INKLING_FFN_JOIN_OUT ?= build/p1-372-validation.json
+
+test-inkling-layer0-ffn-input-join:
+	python3 scripts/verify_inkling_layer0_ffn_input_join.py \
+		--capture docs/history/evidence/2026-12-07-p1-369-post-conv.tsv.gz \
+		--post-conv-validation docs/history/evidence/2026-12-07-p1-369-validation.json \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--context-source $(INKLING_UPSTREAM)/src/llama-context.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--out "$(INKLING_FFN_JOIN_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 
