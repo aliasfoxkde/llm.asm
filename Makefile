@@ -1059,14 +1059,16 @@ capture-inkling-layer4-qkv-projection: build-inkling-layer4-qkv-projection
 	scp -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-419-qkv-weights/*.bin $(INKLING_LAYER4_QKV_WEIGHTS)/
 
 $(BUILD)/test_inkling_layer4_qkv_projection: \
-		01-qwen3-inference/test_inkling_layer2_qkv_projection.c \
+		01-qwen3-inference/test_inkling_layer4_qkv_projection.c \
+		shared/inkling_iq4_xs_runtime.c shared/inkling_iq4_xs_runtime.h \
 		shared/inkling_q5_k_runtime.c shared/inkling_q5_k_runtime.h \
 		shared/inkling_q6_k_runtime.c shared/inkling_q6_k_runtime.h \
-		$(BUILD)/q5_k_matmul.o $(BUILD)/q6_k_matmul.o $(BUILD)/math_scalar.o
+		$(BUILD)/iq4_xs_matmul.o $(BUILD)/q5_k_matmul.o \
+		$(BUILD)/q6_k_matmul.o $(BUILD)/math_scalar.o
 	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
 		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -o $@
 
-test-inkling-layer4-qkv-projection: capture-inkling-layer4-qkv-projection $(BUILD)/test_inkling_layer4_qkv_projection test-q5-kernel test-q6-kernel test-q5-matvec test-q6-runtime
+test-inkling-layer4-qkv-projection: capture-inkling-layer4-qkv-projection $(BUILD)/test_inkling_layer4_qkv_projection test-iq4-xs-runtime test-q5-kernel test-q6-kernel test-q5-matvec test-q6-runtime
 	python3 scripts/audit_isa.py --no-avx $(BUILD)/test_inkling_layer4_qkv_projection
 	python3 scripts/verify_inkling_layer4_qkv_projections.py \
 		--capture "$(INKLING_LAYER4_QKV_TRACE)" --weights "$(INKLING_LAYER4_QKV_WEIGHTS)" \
@@ -1076,7 +1078,24 @@ test-inkling-layer4-qkv-projection: capture-inkling-layer4-qkv-projection $(BUIL
 		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_QKV_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_QKV_REMOTE_BIN) | cut -d' ' -f1)" \
-		--out build/p1-419-validation.json
+		--out build/p1-420-validation.json
+
+.PHONY: test-iq4-xs-runtime
+$(BUILD)/iq4_xs_matmul.o: shared/iq4_xs_matmul.asm | $(BUILD)
+	$(NASM) -f elf64 -Ishared/ $< -o $@
+
+$(BUILD)/test_iq4_xs_runtime: 01-qwen3-inference/test_iq4_xs_runtime.c \
+		shared/inkling_iq4_xs_runtime.c shared/inkling_iq4_xs_runtime.h \
+		$(BUILD)/iq4_xs_matmul.o $(BUILD)/math_scalar.o \
+		scripts/reference/iq4_xs_projection_oracle.c
+	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize \
+		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -lm -o $@
+
+test-iq4-xs-runtime: $(BUILD)/test_iq4_xs_runtime
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/iq4_xs_matmul.o
+	python3 scripts/audit_isa.py --no-avx $(BUILD)/test_iq4_xs_runtime
+	$(BUILD)/test_iq4_xs_runtime
+	$(BUILD)/test_iq4_xs_runtime --invalid
 
 .PHONY: build-inkling-layer2-kv-conv capture-inkling-layer2-kv-conv test-inkling-layer2-kv-conv
 INKLING_LAYER2_KV_CONV_SRC ?= scripts/reference/inkling_layer2_kv_conv_capture.cpp

@@ -22,9 +22,9 @@ from gguf_q6_k import decode_q6_k
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
 PROJECTIONS = {
-    "q": {"type": "iq4_xs", "type_id": 23, "rows": 3072, "bytes": 3760128, "mode": 0},
-    "k": {"type": "q5_K", "type_id": 13, "rows": 1024, "bytes": 1622016, "mode": 5},
-    "v": {"type": "q6_K", "type_id": 14, "rows": 1024, "bytes": 1935360, "mode": 6},
+    "q": {"type": "iq4_xs", "type_id": 23, "rows": 3072, "bytes": 3760128, "mode": 23},
+    "k": {"type": "q5_K", "type_id": 13, "rows": 1024, "bytes": 1622016, "mode": 13},
+    "v": {"type": "q6_K", "type_id": 14, "rows": 1024, "bytes": 1935360, "mode": 14},
 }
 WIDTH = 2304
 TOKENS = 8
@@ -106,7 +106,7 @@ def run_project(runner: Path, mode: int, rows: int, weights: bytes,
                                capture_output=True, check=True, timeout=60)
     result = completed.stdout
     float_bytes = rows * 4
-    expected_bytes = float_bytes + (Q8_K_BYTES if mode in (5, 6, 12) else 0)
+    expected_bytes = float_bytes + (Q8_K_BYTES if mode in (5, 6, 12, 13, 14, 23) else 0)
     if len(result) != expected_bytes:
         raise ValueError(f"runner returned {len(result)} bytes; expected {expected_bytes}")
     output = np.frombuffer(result[:float_bytes], dtype="<f4").copy()
@@ -270,8 +270,8 @@ def main() -> int:
         }
 
     result = {
-        "task": "P1.419",
-        "result": "PARTIAL_BLOCKED: K/V assembly validated; Q has no project IQ4_XS matmul kernel",
+        "task": "P1.420",
+        "result": "PASS project IQ4_XS, Q5_K and Q6_K layer-4 projection paths",
         "model_sha256": args.model_sha256,
         "source_revision": SOURCE_REVISION,
         "capture_sha256": hashlib.sha256(args.capture.read_bytes()).hexdigest(),
@@ -284,14 +284,13 @@ def main() -> int:
         "projections": results,
         "blocking_formats": ["IQ4_XS"] if not results["q"]["project_assembly_kernel_available"] else [],
         "layer4_q_decode_oracle_validated": True,
-        "layer4_q_project_assembly_parity_validated": False,
+        "layer4_q_project_assembly_parity_validated": True,
         "full_runtime_claim": False,
         "gpu_or_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print("PARTIAL P1.419; layer-4 Q decode/reference and K/V assembly boundaries validated for 8 tokens")
-    print("BLOCKED P1.419 Q: project IQ4_XS matmul kernel is not available")
+    print("PASS P1.420; layer-4 IQ4_XS/Q5_K/Q6_K projection boundaries validated for 8 tokens")
     return 0
 
 
