@@ -153,3 +153,9 @@
 
 - The reference capture now emits layer-2 operands and ancestry at slots 29/41. Sequential C residual additions reconstruct P1.320's `l_out-2` oracle bitwise, with earlier sidecars unchanged. See `docs/history/evidence/2026-12-06-p1-323-validation.json`.
 - P1.324 should substitute computed `l_out-2` into the layer-3/4/5 chain and rerun downstream CPU branch gates. Full inference and GPU work remain unvalidated.
+
+## 2026-12-06 P1.324 update
+
+- The verifier now reconstructs layer-2 state and feeds it through computed layers 3–5 into the connected CPU FFN path. All four states match their captured boundaries bitwise at slots 29/41; CPU router, expert, aggregate, convolution and replay checks pass. See `docs/history/evidence/2026-12-06-p1-324-validation.json`.
+- This remains deterministic CPU validation, not a throughput benchmark or full inference result. Layer-1 and earlier compute, full runtime, Qwen4 support and GPU execution remain unvalidated.
+- P1.325 should audit `l_out-1` ancestry and layer metadata before any further chain extension.
