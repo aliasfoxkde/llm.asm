@@ -820,6 +820,38 @@ test-inkling-layer1-flash-attn: capture-inkling-layer1-flash-attn
 		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_FLASH_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out "$(INKLING_LAYER1_FLASH_OUT)"
 
+.PHONY: build-inkling-layer1-attn-gate capture-inkling-layer1-attn-gate test-inkling-layer1-attn-gate
+INKLING_LAYER1_GATE_SRC ?= scripts/reference/inkling_layer1_attn_gate_capture.cpp
+INKLING_LAYER1_GATE_REMOTE_BIN ?= /tmp/p1-382-attn-gate
+INKLING_LAYER1_GATE_TRACE ?= $(BUILD)/p1-382-attn-gate.tsv
+INKLING_LAYER1_GATE_OUT ?= build/p1-382-validation.json
+INKLING_LAYER1_GATE_FLASH_CAPTURE ?= docs/history/evidence/2026-12-07-p1-381-layer1-flash-attn.tsv.gz
+
+build-inkling-layer1-attn-gate: $(INKLING_LAYER1_GATE_SRC)
+	scp $< $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-382-attn-gate.cpp
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; cd $(INKLING_LAYER1_BRIDGE_UPSTREAM); \
+		g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+		-Iinclude -Iggml/include /tmp/p1-382-attn-gate.cpp \
+		-Lbuild-x5675/bin -Wl,-rpath,$(INKLING_LAYER1_BRIDGE_UPSTREAM)/build-x5675/bin \
+		-lllama -lggml -lggml-cpu -lggml-base -o $(INKLING_LAYER1_GATE_REMOTE_BIN)'
+
+capture-inkling-layer1-attn-gate: build-inkling-layer1-attn-gate
+	ssh $(INKLING_LAYER1_BRIDGE_HOST) 'set -e; CUDA_VISIBLE_DEVICES= taskset -c 0 \
+		$(INKLING_LAYER1_GATE_REMOTE_BIN) "$(INKLING_ATTENTION_CAPTURE_MODEL)" \
+		/tmp/p1-382-attn-gate.tsv >/tmp/p1-382-run.log 2>&1; tail -n 3 /tmp/p1-382-run.log'
+	mkdir -p $(dir $(INKLING_LAYER1_GATE_TRACE))
+	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-382-attn-gate.tsv $(INKLING_LAYER1_GATE_TRACE)
+
+test-inkling-layer1-attn-gate: capture-inkling-layer1-attn-gate
+	python3 scripts/verify_inkling_layer1_attn_gate.py \
+		--capture "$(INKLING_LAYER1_GATE_TRACE)" \
+		--flash-capture "$(INKLING_LAYER1_GATE_FLASH_CAPTURE)" \
+		--model-graph-source $(INKLING_UPSTREAM)/src/models/inkling2.cpp \
+		--model-sha256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb \
+		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER1_GATE_SRC) | cut -d' ' -f1)" \
+		--capture-binary-sha256 "$$(ssh $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER1_GATE_REMOTE_BIN) | cut -d' ' -f1)" \
+		--out "$(INKLING_LAYER1_GATE_OUT)"
+
 INKLING_R_CAPTURE ?= docs/history/evidence/2026-12-07-p1-341-layer0-relative-projection.tsv.gz
 INKLING_R_CAPTURE_VALIDATION ?= docs/history/evidence/2026-12-07-p1-341-validation.json
 

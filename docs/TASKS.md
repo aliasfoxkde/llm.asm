@@ -15,7 +15,7 @@
 | P5 | Configuration modes, CLI and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) | Runtime controls stable |
 | P6 | ARM64, Android and low-power edge inference (future/stretch) | [Phase 6](tasks/phase-6-arm64-android-mobile.md) | P0–P5 stable; explicit go/no-go |
 
-**Active atomic item:** P1.382 validates layer-1 attention gating after P1.381 established dense-reference parity for the layer-1 fused-attention output. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for acceptance evidence and blockers.
+**Active atomic item:** P1.383 validates the layer-1 attention output projection after P1.381–P1.382 established dense fused-attention and gate-composition parity. See the [Phase 1 checklist](tasks/phase-1-cpu-dispatch-quantization.md) for acceptance evidence and blockers.
 
 DOC can proceed alongside P0. P6 is downstream, not a prerequisite for the current x86/NVIDIA workstream. Feasibility research may be refined earlier, but implementation must not displace P0–P5 without explicit reprioritization.
 
