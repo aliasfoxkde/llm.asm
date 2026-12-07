@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.344 BF16 scalar projection benchmark, 2026-12-07](2026-12-07-p1-344-bf16-scalar-benchmark.md)
+- [AI-assisted P1.344 work record, 2026-12-07](2026-12-07-ai-work-p1-344.md)
+
 - [P1.343 BF16 assembly projection, 2026-12-07](2026-12-07-p1-343-bf16-assembly-projection.md)
 - [AI-assisted P1.343 work record, 2026-12-07](2026-12-07-ai-work-p1-343.md)
 
