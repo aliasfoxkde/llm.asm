@@ -11,3 +11,6 @@ The source-pinned validator confirms zero initial history, the convolution windo
 The C++ capture compiled using GCC 13.3 and `-O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror`. The post-run sample showed GPU0 at 0% utilization with 14,855 MiB allocated and GPU1 at 0% with 0 MiB allocated. This task makes no full-model or throughput claim.
 
 **Scope:** fixed prompt, initial cache and layer 0 only. It validates the CPU callback bridge from MoE output to `l_out`, not subsequent layers, recurrent state updates or full generation.
+
+
+P1.377 has since validated the fixed-prompt transition into layer 1; layer-1 K/V convolution is the next recorded boundary.
