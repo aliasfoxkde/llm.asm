@@ -1046,3 +1046,5 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.218 post-attention residual validation, 2026-12-05](2026-12-05-p1-218-residual-validation.md)
 - [AI-assisted P1.218 work record, 2026-12-05](2026-12-05-ai-work-p1-218.md)
+- [P4.2 model/runtime fingerprint schema and goldens, 2026-12-08](2026-12-08-p4-2-model-fingerprint.md)
+- [AI work record — P4.2 model fingerprints, 2026-12-08](2026-12-08-ai-work-p4-2.md)

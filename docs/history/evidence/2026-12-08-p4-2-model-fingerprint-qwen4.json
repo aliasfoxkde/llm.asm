@@ -1,0 +1,75 @@
+{
+  "format": "llm-asm-model-fingerprint-v1",
+  "generated_at_utc": "2026-12-08T00:00:00Z",
+  "model": {
+    "family": "Qwen4-35B-A3B",
+    "architecture": {
+      "name": "qwen4exp",
+      "reported_by": "upstream llama.cpp model description",
+      "layers": null,
+      "total_parameters": null,
+      "active_parameters": null,
+      "context_limit_tokens": null
+    },
+    "weights": [
+      {
+        "role": "base-shard-1",
+        "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+        "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+        "bytes": 15537914144,
+        "sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+        "quantization": "IQ3_XXS",
+        "tensor_count": null,
+        "tensor_type_counts": null
+      },
+      {
+        "role": "auxiliary-ngram",
+        "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+        "file": "ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
+        "bytes": 40960917696,
+        "sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+        "quantization": "BF16",
+        "tensor_count": null,
+        "tensor_type_counts": null
+      }
+    ],
+    "adapter": {
+      "artifact": {
+        "role": "lora-adapter",
+        "repository": "jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA",
+        "revision": "4cff14407f436e697b65262d7918591f6a84996f",
+        "file": "Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf",
+        "bytes": 88738080,
+        "sha256": "60e8210a52ea7fb179b1a6449bf54a0f45d83e1d7344539887be03f1e584826e",
+        "quantization": "F16",
+        "tensor_count": null,
+        "tensor_type_counts": null
+      },
+      "scale": 1.0
+    },
+    "lookup_table": null,
+    "tokenizer": null,
+    "chat_template": null
+  },
+  "runtime_contract": {
+    "context_tokens": null,
+    "kv_cache_key_type": "F16",
+    "kv_cache_value_type": "F16",
+    "batch_tokens": 512,
+    "microbatch_tokens": 128
+  },
+  "fingerprints": {
+    "model_sha256": "1a81b5a3a3336bb3881bad3137156ac279a61c2b9c303c4983f8ee5546aabbd1",
+    "runtime_contract_sha256": "2df30be98d6d01d66e29dc7073b973066cccf53a05e778206e49a73bd9ddb1f3"
+  },
+  "support_status": {
+    "llm_asm_model_runtime": "not_tested",
+    "evidence_class": "upstream llama.cpp CPU/GPU reference; llm.asm runtime not tested"
+  },
+  "source_evidence": [
+    "2026-12-07-qwen4-ista-pi-baseline.json",
+    "2026-12-06-qwen4-t5500-v100-gpu1-baseline.json"
+  ]
+}

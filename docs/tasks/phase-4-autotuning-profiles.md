@@ -1,14 +1,13 @@
 # P4 — First-run autotuning and persistent profiles
 
-**Phase status:** in progress (P4.1 schema and golden examples complete; calibration and tuning prerequisites remain open)
+**Phase status:** in progress (P4.1 hardware and P4.2 model/runtime fingerprint contracts and goldens complete; calibration and tuning prerequisites remain open)
 **Prerequisites:** stable, independently benchmarked CPU and supported GPU paths; defined memory/cache controls.  
 **Primary output:** safe calibration, bounded tuning, reusable profiles and evidence-backed runtime policy selection.
 
 ## Checklist
 
 - [x] **P4.1 — Define hardware fingerprint schema.** Version 1 separates stable hardware identity from OS/kernel, toolchain, backend, peer-access and project-build environment. It records usable CPU ISA/topology, memory/NUMA, each GPU's UUID/PCI identity/CC/VRAM/BAR1, separate device/host/negotiated PCIe evidence, NVLink and directional peer capability. Two canonical SHA-256 IDs allow hardware cache keys to remain stable while software/backend changes invalidate environment-specific profiles. Golden examples preserve the observed Fedora RTX 5060 Ti Gen4 x8 link and the T5500 V100 device-vs-host PCIe capability difference; unknown fields remain explicit. **Met for schema and pinned inventory examples; this does not clear any physical safety gate or validate a runtime backend.** Evidence: [schema and fingerprint rules](../formats/hardware-fingerprint-v1.md), [JSON Schema](../formats/hardware-fingerprint-v1.schema.json), [Fedora example](../history/evidence/2026-12-08-p4-1-hardware-fingerprint-fedora.json), [T5500 example](../history/evidence/2026-12-08-p4-1-hardware-fingerprint-t5500.json), and [deterministic tests](../../scripts/test_hardware_fingerprint.py).
-- [ ] **P4.2 — Define model fingerprint schema.** Include architecture, model hashes, tensor types, quantization, adapter, table hash/layout, KV/context and tokenizer/template.  
-  **Evidence:** stable fingerprint test and manifest.
+- [x] **P4.2 — Define model fingerprint schema.** Include architecture, model hashes, tensor types, quantization, adapter, table hash/layout, KV/context and tokenizer/template. Unknown fields remain explicit; model artifact identity and runtime-contract identity have separate digests. Goldens cover pinned Qwen4 ISTA IQ3_XXS plus BF16 n-gram and Pi adapter, and Inkling IQ3_S with source-verified tensor histogram and tokenizer/template hashes. **This fingerprints source evidence only; it does not claim llm.asm model support.** Evidence: [schema](../formats/model-fingerprint-v1.schema.json), [rules](../formats/model-fingerprint-v1.md), [Qwen4 manifest](../history/evidence/2026-12-08-p4-2-model-fingerprint-qwen4.json), [Inkling manifest](../history/evidence/2026-12-08-p4-2-model-fingerprint-inkling.json), [tests](../../scripts/test_model_fingerprint.py).
 - [ ] **P4.3 — Implement capability filtering.** Reject combinations that fail ISA, CC, memory, driver, model-shape or physical safety requirements before running benchmarks.  
   **Evidence:** negative tests for X5675 AVX2 and V100 CC8-only paths.
 - [ ] **P4.4 — Implement short first-run calibration.** Run smoke tests and bounded CPU/supported-GPU probes without exhaustive search.  
