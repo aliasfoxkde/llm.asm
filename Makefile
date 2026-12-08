@@ -3619,6 +3619,7 @@ docs-check:
 .PHONY: test-mmlu-pro-cpu-pilot
 test-mmlu-pro-cpu-pilot:
 	python3 scripts/test_mmlu_pro_cpu_pilot.py -v
+	python3 scripts/test_audit_mmlu_pro_cpu_pilot.py -v
 
 $(BUILD):
 	mkdir -p $(BUILD)
