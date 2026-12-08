@@ -30,7 +30,8 @@ typedef enum {
     EXPERT_RESIDENCY_LOADING = 2,
     EXPERT_RESIDENCY_READY = 3,
     EXPERT_RESIDENCY_EVICTING = 4,
-    EXPERT_RESIDENCY_FAILED = 5
+    EXPERT_RESIDENCY_FAILED = 5,
+    EXPERT_RESIDENCY_MOVING = 6
 } expert_residency_state;
 
 typedef struct {
@@ -85,6 +86,11 @@ expert_residency_result expert_residency_begin_load(
 /* On failure, the owner must clean any partial target allocation before
  * reporting failure. The registry then records FAILED at cold backing. */
 expert_residency_result expert_residency_finish_load(
+    expert_residency_registry *registry, expert_residency_id id, int success);
+expert_residency_result expert_residency_begin_move(
+    expert_residency_registry *registry, expert_residency_id id,
+    expert_residency_tier target_tier, uint64_t target_device_id);
+expert_residency_result expert_residency_finish_move(
     expert_residency_registry *registry, expert_residency_id id, int success);
 expert_residency_result expert_residency_acquire(
     expert_residency_registry *registry, expert_residency_id id,

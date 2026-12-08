@@ -16,6 +16,7 @@ static const char *state_name(expert_residency_state state) {
     case EXPERT_RESIDENCY_READY: return "READY";
     case EXPERT_RESIDENCY_EVICTING: return "EVICTING";
     case EXPERT_RESIDENCY_FAILED: return "FAILED";
+    case EXPERT_RESIDENCY_MOVING: return "MOVING";
     default: return "INVALID";
     }
 }
@@ -62,7 +63,9 @@ static int test_lifecycle_and_diagnostic(void) {
             EXPERT_RESIDENCY_OK ||
         expert_residency_acquire(&registry, id, &(expert_residency_lease){0}) !=
             EXPERT_RESIDENCY_BUSY ||
-        expert_residency_begin_evict(&registry, id) != EXPERT_RESIDENCY_BUSY)
+        expert_residency_begin_evict(&registry, id) != EXPERT_RESIDENCY_BUSY ||
+        expert_residency_begin_move(&registry, id, EXPERT_RESIDENCY_HOST_RAM,
+                                    0) != EXPERT_RESIDENCY_BUSY)
         return fail("bound leases and protect an active GPU expert");
     copied = first;
     if (expert_residency_release(&registry, &first) != EXPERT_RESIDENCY_OK ||
@@ -84,7 +87,35 @@ static int test_lifecycle_and_diagnostic(void) {
            snapshot.descriptor.byte_size, snapshot.descriptor.quant_type,
            snapshot.descriptor.eviction_priority,
            snapshot.in_flight_references);
-    if (expert_residency_begin_evict(&registry, id) != EXPERT_RESIDENCY_OK ||
+    if (expert_residency_begin_move(&registry, id, EXPERT_RESIDENCY_GPU_VRAM,
+                                    7) != EXPERT_RESIDENCY_STATE ||
+        expert_residency_begin_move(&registry, id, EXPERT_RESIDENCY_HOST_RAM,
+                                    0) != EXPERT_RESIDENCY_OK ||
+        expert_residency_get_snapshot(&registry, id, &snapshot) !=
+            EXPERT_RESIDENCY_OK ||
+        snapshot.state != EXPERT_RESIDENCY_MOVING ||
+        snapshot.tier != EXPERT_RESIDENCY_GPU_VRAM ||
+        snapshot.target_tier != EXPERT_RESIDENCY_HOST_RAM ||
+        expert_residency_acquire(&registry, id, &(expert_residency_lease){0}) !=
+            EXPERT_RESIDENCY_STATE ||
+        expert_residency_finish_move(&registry, id, 0) !=
+            EXPERT_RESIDENCY_OK ||
+        expert_residency_get_snapshot(&registry, id, &snapshot) !=
+            EXPERT_RESIDENCY_OK ||
+        snapshot.state != EXPERT_RESIDENCY_READY ||
+        snapshot.tier != EXPERT_RESIDENCY_GPU_VRAM || snapshot.device_id != 7 ||
+        expert_residency_begin_move(&registry, id, EXPERT_RESIDENCY_HOST_RAM,
+                                    0) != EXPERT_RESIDENCY_OK ||
+        expert_residency_finish_move(&registry, id, 1) !=
+            EXPERT_RESIDENCY_OK ||
+        expert_residency_begin_move(&registry, id, EXPERT_RESIDENCY_GPU_VRAM,
+                                    0) != EXPERT_RESIDENCY_OK ||
+        expert_residency_finish_move(&registry, id, 1) !=
+            EXPERT_RESIDENCY_OK ||
+        expert_residency_get_snapshot(&registry, id, &snapshot) !=
+            EXPERT_RESIDENCY_OK ||
+        snapshot.tier != EXPERT_RESIDENCY_GPU_VRAM || snapshot.device_id != 0 ||
+        expert_residency_begin_evict(&registry, id) != EXPERT_RESIDENCY_OK ||
         expert_residency_finish_evict(&registry, id, 0) !=
             EXPERT_RESIDENCY_OK ||
         expert_residency_get_snapshot(&registry, id, &snapshot) !=

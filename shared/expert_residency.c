@@ -209,6 +209,74 @@ expert_residency_result expert_residency_finish_load(
     return EXPERT_RESIDENCY_OK;
 }
 
+expert_residency_result expert_residency_begin_move(
+    expert_residency_registry *registry, expert_residency_id id,
+    expert_residency_tier target_tier, uint64_t target_device_id) {
+    expert_residency_impl *impl;
+    expert_residency_snapshot *snapshot;
+    size_t index;
+    if (!registry || !registry->implementation || !id.model_id ||
+        !valid_target(target_tier, target_device_id))
+        return EXPERT_RESIDENCY_INVALID;
+    impl = registry->implementation;
+    lock_registry(impl);
+    index = find_entry(impl, id);
+    if (index == SIZE_MAX) {
+        unlock_registry(impl);
+        return EXPERT_RESIDENCY_STATE;
+    }
+    snapshot = &impl->entries[index].snapshot;
+    if (snapshot->state != EXPERT_RESIDENCY_READY) {
+        unlock_registry(impl);
+        return EXPERT_RESIDENCY_STATE;
+    }
+    if (snapshot->in_flight_references) {
+        unlock_registry(impl);
+        return EXPERT_RESIDENCY_BUSY;
+    }
+    if (snapshot->tier == target_tier &&
+        snapshot->device_id == target_device_id) {
+        unlock_registry(impl);
+        return EXPERT_RESIDENCY_STATE;
+    }
+    snapshot->target_tier = target_tier;
+    snapshot->target_device_id = target_device_id;
+    snapshot->state = EXPERT_RESIDENCY_MOVING;
+    unlock_registry(impl);
+    return EXPERT_RESIDENCY_OK;
+}
+
+expert_residency_result expert_residency_finish_move(
+    expert_residency_registry *registry, expert_residency_id id, int success) {
+    expert_residency_impl *impl;
+    expert_residency_snapshot *snapshot;
+    size_t index;
+    if (!registry || !registry->implementation || !id.model_id ||
+        (success != 0 && success != 1))
+        return EXPERT_RESIDENCY_INVALID;
+    impl = registry->implementation;
+    lock_registry(impl);
+    index = find_entry(impl, id);
+    if (index == SIZE_MAX) {
+        unlock_registry(impl);
+        return EXPERT_RESIDENCY_STATE;
+    }
+    snapshot = &impl->entries[index].snapshot;
+    if (snapshot->state != EXPERT_RESIDENCY_MOVING) {
+        unlock_registry(impl);
+        return EXPERT_RESIDENCY_STATE;
+    }
+    if (success) {
+        snapshot->tier = snapshot->target_tier;
+        snapshot->device_id = snapshot->target_device_id;
+    }
+    snapshot->target_tier = EXPERT_RESIDENCY_COLD_FILE;
+    snapshot->target_device_id = 0;
+    snapshot->state = EXPERT_RESIDENCY_READY;
+    unlock_registry(impl);
+    return EXPERT_RESIDENCY_OK;
+}
+
 expert_residency_result expert_residency_acquire(
     expert_residency_registry *registry, expert_residency_id id,
     expert_residency_lease *lease) {
