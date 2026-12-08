@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.19b v5 reasoning-mode preflight diagnostic, 2026-12-08](2026-12-08-p0-19b-reasoning-mode-preflight-v5.md)
+- [AI-assisted P0.19b per-template zero-effort revision, 2026-12-08](2026-12-08-ai-work-p0-19b-zero-effort-v6.md)
 - [P0.19b v4 4096-token cap diagnostic, 2026-12-08](2026-12-08-p0-19b-4096-cap-diagnostic.md)
 - [AI-assisted P0.19b reasoning-mode protocol revision, 2026-12-08](2026-12-08-ai-work-p0-19b-reasoning-off-v5.md)
 - [P0.19b v4 completion-cap revision, 2026-12-08](2026-12-08-ai-work-p0-19b-cap-v4.md)

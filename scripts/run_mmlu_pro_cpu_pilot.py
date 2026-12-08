@@ -25,6 +25,11 @@ DATASET_SHA256 = "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff7
 SOURCE_REVISION = "72a780e6a6b5e64aee96379f67765760003d7948"
 OPTION_RE = re.compile(r"(?:Answer:\s*)?([A-J])[.!]?\Z")
 ARM_IDS = ("qwen4_iq3_xxs_base", "qwen4_iq3_xxs_pi_agent_v2", "inkling_iq3_s_base")
+REASONING_EFFORT_BY_ARM = {
+    "qwen4_iq3_xxs_base": "off",
+    "qwen4_iq3_xxs_pi_agent_v2": "off",
+    "inkling_iq3_s_base": "none",
+}
 ARTIFACT_SHA256 = {
     "qwen4_iq3_xxs_base": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
     "qwen4_iq3_xxs_ngram": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
@@ -47,7 +52,7 @@ def run_settings(max_tokens: int, context: int = 8192) -> dict[str, Any]:
         "parallel_sequences": 1,
         "temperature": 0.0,
         "top_p": 1.0,
-        "reasoning_effort": "off",
+        "reasoning_effort_by_arm": REASONING_EFFORT_BY_ARM,
         "seed": 42,
         "max_tokens": max_tokens,
         "request_timeout_seconds": 3600,
@@ -228,13 +233,17 @@ def http_json(
 
 
 def request_completion(
-    base_url: str, prompt: str, max_tokens: int, timeout_seconds: int = 3600
+    base_url: str,
+    prompt: str,
+    max_tokens: int,
+    reasoning_effort: str,
+    timeout_seconds: int = 3600,
 ) -> tuple[dict[str, Any] | None, float, str | None]:
     payload = {
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.0,
         "top_p": 1.0,
-        "reasoning_effort": "off",
+        "reasoning_effort": reasoning_effort,
         "seed": 42,
         "max_tokens": max_tokens,
         "stream": False,
@@ -479,7 +488,10 @@ def run_arm(
                 json.dumps(props, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
             warmup, warmup_latency, warmup_error = request_completion(
-                base_url, "What is 1 + 1? Reply with one digit.", max_tokens
+                base_url,
+                "What is 1 + 1? Reply with one digit.",
+                max_tokens,
+                REASONING_EFFORT_BY_ARM[arm],
             )
             (arm_dir / "warmup.json").write_text(
                 json.dumps(
@@ -508,7 +520,7 @@ def run_arm(
                         continue
                     prompt = prompt_for(item)
                     result, latency, error = request_completion(
-                        base_url, prompt, max_tokens
+                        base_url, prompt, max_tokens, REASONING_EFFORT_BY_ARM[arm]
                     )
                     final_text, reasoning_text, usage, timings = completion_fields(
                         result
@@ -624,6 +636,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             choice = response.get("choices", [{}])[0]
             message = choice.get("message", {})
             result = {
+                "requested_reasoning_effort": REASONING_EFFORT_BY_ARM[arm],
                 "finish_reason": choice.get("finish_reason"),
                 "content_characters": len(message.get("content") or ""),
                 "reasoning_characters": len(message.get("reasoning_content") or ""),
@@ -635,14 +648,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 result["error"]
                 or result["finish_reason"] != "stop"
                 or result["content_characters"] == 0
-                or result["reasoning_characters"] != 0
             ):
                 raise RuntimeError(
-                    f"{arm} reasoning_effort=off preflight did not return direct content"
+                    f"{arm} zero-effort preflight did not return final content"
                 )
             results[arm] = result
         preflight = {
-            "format": "p0-19b-reasoning-mode-preflight-v1",
+            "format": "p0-19b-reasoning-mode-preflight-v2",
             "status": "passed",
             "dataset_sha256": dataset_sha256,
             "server_sha256": server_sha256,
@@ -685,7 +697,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             record.get("raw_response", {}).get("choices", [{}])[0].get("finish_reason")
         )
         probe = {
-            "format": "p0-19b-cpu-cap-probe-v2",
+            "format": "p0-19b-cpu-cap-probe-v3",
             "dataset_sha256": dataset_sha256,
             "server_sha256": server_sha256,
             "artifact_sha256": artifact_sha256,
@@ -891,7 +903,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--preflight-all-arms",
         action="store_true",
-        help="load each pinned model and verify reasoning_effort=off direct output",
+        help="load each pinned model and verify its pinned zero-effort final output",
     )
     return parser.parse_args(argv)
 

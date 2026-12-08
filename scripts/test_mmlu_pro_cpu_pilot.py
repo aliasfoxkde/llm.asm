@@ -77,7 +77,7 @@ class ResumeManifestTests(unittest.TestCase):
 
     def test_v4_high_reasoning_run_cannot_resume_as_v5(self) -> None:
         old_settings = run_settings(4096, 8192)
-        old_settings.pop("reasoning_effort")
+        old_settings.pop("reasoning_effort_by_arm")
         old_manifest = {**self.manifest, "settings": old_settings}
         new_pins = {
             **self.expected_pins,
@@ -97,11 +97,20 @@ class RunnerConfigurationTests(unittest.TestCase):
         settings = run_settings(args.max_tokens, args.context)
         self.assertEqual(settings["context"], 8192)
         self.assertEqual(settings["request_timeout_seconds"], 3600)
-        self.assertEqual(settings["reasoning_effort"], "off")
+        self.assertEqual(
+            settings["reasoning_effort_by_arm"],
+            {
+                "qwen4_iq3_xxs_base": "off",
+                "qwen4_iq3_xxs_pi_agent_v2": "off",
+                "inkling_iq3_s_base": "none",
+            },
+        )
 
     def test_request_uses_declared_completion_cap(self) -> None:
         with patch("run_mmlu_pro_cpu_pilot.http_json", return_value={}) as mocked:
-            response, _, error = request_completion("http://localhost", "Q?", 4096)
+            response, _, error = request_completion(
+                "http://localhost", "Q?", 4096, "off"
+            )
         self.assertEqual(response, {})
         self.assertIsNone(error)
         self.assertEqual(mocked.call_args.args[1]["max_tokens"], 4096)

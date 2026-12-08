@@ -1,0 +1,44 @@
+{
+  "arms": {
+    "inkling_iq3_s_base": {
+      "completion_tokens": 52,
+      "final_content": "2",
+      "finish_reason": "stop",
+      "latency_seconds": 65.72805408701242,
+      "reasoning_characters": 131,
+      "requested_reasoning_effort": "off",
+      "server_props_sha256": "7ea02a951b3284c2cd2319e8c887239e58e4eef1a5c8a297d75e64533d0d2c36",
+      "warmup_sha256": "71e5072ca1d327c4cc8b2716559666011e47d63898bba6fa388a0a7ef6c2d747"
+    },
+    "qwen4_iq3_xxs_base": {
+      "completion_tokens": 2,
+      "final_content": "2",
+      "finish_reason": "stop",
+      "latency_seconds": 15.410909936996177,
+      "reasoning_characters": 0,
+      "requested_reasoning_effort": "off",
+      "server_props_sha256": "1d98ae84559a419d5d057da9f01fd148c1726b1ed254e377585e8db85564687a",
+      "warmup_sha256": "fd305c7a4adccfa30db9a22316c07a892abac6bbe1187d6aa2657e7862c4c74e"
+    },
+    "qwen4_iq3_xxs_pi_agent_v2": {
+      "completion_tokens": 2,
+      "final_content": "2",
+      "finish_reason": "stop",
+      "latency_seconds": 15.525931711003068,
+      "reasoning_characters": 0,
+      "requested_reasoning_effort": "off",
+      "server_props_sha256": "264d428a194d0321da9dbd0a500ca38cfaa6f376b63d89055ecf5a79f1d129c4",
+      "warmup_sha256": "b964334cffd573f373ba5890a1283caefb21110c8fd825779aed2c49435a0e88"
+    }
+  },
+  "format": "p0-19b-reasoning-mode-preflight-disposition-v1",
+  "gpu0_memory_mib": 14855,
+  "gpu0_utilization_percent": 0,
+  "gpu1_memory_mib": 0,
+  "gpu1_utilization_percent": 0,
+  "reason": "The v5 preflight asserted that all reasoning fields be empty. Both Qwen4 templates returned direct content with no reasoning, but the Inkling template ignored reasoning_effort=off and used its default effort. No cap probe or scored run was started.",
+  "recorded_utc": "2026-12-08T05:24:00Z",
+  "score_permitted": false,
+  "server_source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+  "status": "v5_preflight_failed_template_specific_effort_handling"
+}
