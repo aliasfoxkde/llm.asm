@@ -15,6 +15,7 @@ class CoverageAuditTests(unittest.TestCase):
   r=audit();self.assertTrue(all(a['all_actual_tensor_parity_complete'] for a in r['artifacts']))
   self.assertTrue(all(a['all_reader_actual_parity_complete'] for a in r['artifacts']))
   self.assertTrue(any('No full Inkling2Loop' in x for x in r['remaining_gates']))
+  self.assertFalse(any('P1.61' in x for x in r['remaining_gates']))
  def test_q2_0_actual_reader_parity_is_complete_for_both_variants(self):
   r=audit();a,b=r['artifacts']
   self.assertEqual((sum(x['reader_actual_parity_tensors'] for x in a['types']),sum(x['reader_actual_parity_tensors'] for x in b['types'])),(704,704))
