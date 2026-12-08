@@ -14,6 +14,7 @@ This workstream defines and prototypes an explicit single-session coordinator ar
 | [Implementation and performance roadmap](planning/2026-12-08-single-agent-session-roadmap.md) | Phases, gates, architecture, benchmarks and eventual integration |
 | [Atomic task register](tasks/phase-sa-single-agent-session.md) | SA0–SA8 checklists and acceptance conditions |
 | [Parallel-agent handoff](handoffs/2026-12-08-single-agent-session-handoff.md) | Copy/paste instructions and no-overlap boundaries |
+| [Source lock](source-lock.json) | Exact source revisions and audit identities |
 
 ## Goal
 
