@@ -170,6 +170,8 @@ P3.5a now verifies direct device reads from one read-only 4 KiB file mapping on 
 
 P3.6a adds a warmed, parity-checked V100 microbenchmark for hot, sequential and random rows from a synthetic 8 MiB read-only mapped file. In this one T5500 session, direct mapped reads were 2.16–2.58× faster than CPU gather plus synchronous H2D. The active CPU pilot shared physical cores with the benchmark process, so these are exploratory measurements, not a quiet-host baseline; the synthetic trace does not choose a production policy. P3.6b remains open for quiet-host repeats and model-derived query traces; RTX measurements are gated by P0.10. See the [P3.6a report](history/2026-12-08-p3-6a-v100-mapped-read-benchmark.md) and [raw evidence](history/evidence/2026-12-08-p3-6a-v100-mapped-read-benchmark/).
 
+P3.7a validates a test-only two-slot async staging pipeline on V100: four 1 MiB gathered batches were submitted over non-blocking streams, each pinned lease remained active through its completion event, and exact row-byte plus checksum parity passed. Peak pinned bytes were 2 MiB and GPU1 returned to 0 MiB. This establishes queue/fence correctness only; no temporal-overlap or throughput result is claimed. P3.7b remains open for runtime integration, fault/backpressure coverage and quiet-host model-path evaluation. See the [P3.7 pipeline plan](planning/2026-12-08-async-staging-pipeline.md), [P3.7a report](history/2026-12-08-p3-7a-v100-async-staging.md), and [raw evidence](history/evidence/2026-12-08-p3-7a-v100-async-staging/).
+
 
 ## 2026-12-08 GPU test-target selector correction
 

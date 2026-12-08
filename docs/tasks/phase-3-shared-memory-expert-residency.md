@@ -1,6 +1,6 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6a exploratory V100 microbenchmark complete; P3.5b, P3.6b and P3.7–P3.16 remain open)
+**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6a exploratory V100 microbenchmark complete; P3.7a test-only async staging pipeline complete; P3.5b, P3.6b, P3.7b and P3.8–P3.16 remain open)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
@@ -24,8 +24,10 @@
   **Evidence:** [P3.6a report](../history/2026-12-08-p3-6a-v100-mapped-read-benchmark.md), [raw transcript and manifest](../history/evidence/2026-12-08-p3-6a-v100-mapped-read-benchmark/), plus the still-open P3.6b repeat.
   - [x] **P3.6a — Establish exploratory V100 microbenchmark and parity checks.** Three deterministic access patterns, raw samples, mapped and gather-plus-H2D output parity, warm-up, UUID/lock isolation and bounded 8 MiB table. Results are provisional because the CPU pilot shares physical cores; synthetic throughput is not a model baseline.
   - [ ] **P3.6b — Repeat under a quiet host and compare supported target devices.** Wait for the T5500 CPU pilot to release CPUs 0–5; RTX measurements also require P0.10. Preserve raw per-run measurements and compare against representative model-derived query traces before making policy decisions.
-- [ ] **P3.7 — Implement CPU gather plus async batched H2D.** Reuse pinned buffers, bounded queues and explicit completion fences.  
-  **Evidence:** row-parity test, transfer telemetry and overlap correctness.
+- [ ] **P3.7 — Implement CPU gather plus async batched H2D.** Partial: P3.7a validates a bounded test-only double-buffered V100 pipeline; runtime integration and measured overlap remain open.
+  **Evidence:** [P3.7a report](../history/2026-12-08-p3-7a-v100-async-staging.md), [raw transcript and manifest](../history/evidence/2026-12-08-p3-7a-v100-async-staging/), and the still-open P3.7b integration task.
+  - [x] **P3.7a — Validate bounded asynchronous staging lifetime and parity on V100.** Two registered slots and non-blocking streams submit four H2D batches before waiting for the corresponding completion event; a lease remains active through its fence. Exact staged row bytes and kernel checksums match the CPU source. This proves bounded queue/lifetime correctness, not measured copy/compute overlap.
+  - [ ] **P3.7b — Integrate async staging with the inference/runtime path.** Keep leases until transfer completion, provide backpressure and cancellation cleanup, and validate representative table rows plus repeated end-to-end parity. Measure overlap only after the CPU pilot ends; do not enable automatically without a repeated workload win.
 - [ ] **P3.8 — Implement per-GPU hot-row cache.** Track key, row, version, frequency, hit/miss, eviction and in-flight use.  
   **Evidence:** cache tests for collision, eviction, concurrency and correctness.
 - [ ] **P3.9 — Compare table access policies.** Direct mapped reads vs gather/stage vs cache, with workload-specific hit-rate and batch sweeps.  

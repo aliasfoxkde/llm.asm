@@ -19,6 +19,8 @@ typedef void *CUcontext;
 typedef uint64_t CUdeviceptr;
 typedef void *CUmodule;
 typedef void *CUfunction;
+typedef void *CUstream;
+typedef void *CUevent;
 
 enum {
     CUDA_DRIVER_ATTRIBUTE_CAN_MAP_HOST_MEMORY = 19,
@@ -47,6 +49,7 @@ typedef struct {
     CUresult (*mem_alloc)(CUdeviceptr *, size_t);
     CUresult (*mem_free)(CUdeviceptr);
     CUresult (*copy_h_to_d)(CUdeviceptr, const void *, size_t);
+    CUresult (*copy_h_to_d_async)(CUdeviceptr, const void *, size_t, CUstream);
     CUresult (*copy_d_to_h)(void *, CUdeviceptr, size_t);
     CUresult (*host_get_device_pointer)(CUdeviceptr *, CUdeviceptr,
                                         unsigned int);
@@ -57,6 +60,12 @@ typedef struct {
                               unsigned int, unsigned int, unsigned int,
                               unsigned int, unsigned int, void *, void **,
                               void **);
+    CUresult (*stream_create)(CUstream *, unsigned int);
+    CUresult (*stream_destroy)(CUstream);
+    CUresult (*event_create)(CUevent *, unsigned int);
+    CUresult (*event_record)(CUevent, CUstream);
+    CUresult (*event_synchronize)(CUevent);
+    CUresult (*event_destroy)(CUevent);
     CUresult (*context_synchronize)(void);
     CUresult (*get_error_name)(CUresult, const char **);
     CUresult (*get_error_string)(CUresult, const char **);
@@ -87,6 +96,7 @@ static int load_driver(cuda_driver *driver) {
     LOAD_DRIVER_SYMBOL(driver, mem_alloc, "cuMemAlloc_v2");
     LOAD_DRIVER_SYMBOL(driver, mem_free, "cuMemFree_v2");
     LOAD_DRIVER_SYMBOL(driver, copy_h_to_d, "cuMemcpyHtoD_v2");
+    LOAD_DRIVER_SYMBOL(driver, copy_h_to_d_async, "cuMemcpyHtoDAsync_v2");
     LOAD_DRIVER_SYMBOL(driver, copy_d_to_h, "cuMemcpyDtoH_v2");
     LOAD_DRIVER_SYMBOL(driver, host_get_device_pointer,
                        "cuMemHostGetDevicePointer_v2");
@@ -94,6 +104,12 @@ static int load_driver(cuda_driver *driver) {
     LOAD_DRIVER_SYMBOL(driver, module_get_function, "cuModuleGetFunction");
     LOAD_DRIVER_SYMBOL(driver, module_unload, "cuModuleUnload");
     LOAD_DRIVER_SYMBOL(driver, launch_kernel, "cuLaunchKernel");
+    LOAD_DRIVER_SYMBOL(driver, stream_create, "cuStreamCreate");
+    LOAD_DRIVER_SYMBOL(driver, stream_destroy, "cuStreamDestroy_v2");
+    LOAD_DRIVER_SYMBOL(driver, event_create, "cuEventCreate");
+    LOAD_DRIVER_SYMBOL(driver, event_record, "cuEventRecord");
+    LOAD_DRIVER_SYMBOL(driver, event_synchronize, "cuEventSynchronize");
+    LOAD_DRIVER_SYMBOL(driver, event_destroy, "cuEventDestroy_v2");
     LOAD_DRIVER_SYMBOL(driver, context_synchronize, "cuCtxSynchronize");
     LOAD_DRIVER_SYMBOL(driver, get_error_name, "cuGetErrorName");
     LOAD_DRIVER_SYMBOL(driver, get_error_string, "cuGetErrorString");
@@ -414,7 +430,8 @@ cleanup:
 
 static int launch_row_xor(cuda_driver *driver, CUfunction function,
                           CUdeviceptr source, CUdeviceptr indices,
-                          CUdeviceptr output, unsigned int row_count) {
+                          CUdeviceptr output, unsigned int row_count,
+                          CUstream stream) {
     CUdeviceptr source_argument = source;
     CUdeviceptr indices_argument = indices;
     CUdeviceptr output_argument = output;
@@ -426,7 +443,7 @@ static int launch_row_xor(cuda_driver *driver, CUfunction function,
     return driver_check(driver,
                         driver->launch_kernel(
                             function, row_count / WARPS_PER_BLOCK, 1, 1,
-                            THREADS, 1, 1, 0, NULL, parameters, NULL),
+                            THREADS, 1, 1, 0, stream, parameters, NULL),
                         "cuLaunchKernel(gather_row_xor)");
 }
 
@@ -672,7 +689,8 @@ static int run_mapped_read_benchmark(cuda_driver *driver,
                                               QUERY_BYTES),
                           "cuMemcpyHtoD(benchmark indices)") ||
             !launch_row_xor(driver, gather_function, device_alias,
-                            device_indices, device_output, QUERY_COUNT) ||
+                            device_indices, device_output, QUERY_COUNT,
+                            NULL) ||
             !driver_check(driver, driver->context_synchronize(),
                           "cuCtxSynchronize(benchmark warmup)"))
             goto cleanup;
@@ -685,7 +703,8 @@ static int run_mapped_read_benchmark(cuda_driver *driver,
             kernel_active = 1;
             kernel_complete = 0;
             if (!launch_row_xor(driver, gather_function, device_alias,
-                                device_indices, device_output, QUERY_COUNT) ||
+                                device_indices, device_output, QUERY_COUNT,
+                                NULL) ||
                 !driver_check(driver, driver->context_synchronize(),
                               "cuCtxSynchronize(direct benchmark)"))
                 goto cleanup;
@@ -723,7 +742,8 @@ static int run_mapped_read_benchmark(cuda_driver *driver,
         kernel_active = 1;
         kernel_complete = 0;
         if (!launch_row_xor(driver, gather_function, device_staged_rows,
-                            device_indices, device_output, QUERY_COUNT) ||
+                            device_indices, device_output, QUERY_COUNT,
+                            NULL) ||
             !driver_check(driver, driver->context_synchronize(),
                           "cuCtxSynchronize(staged warmup)"))
             goto cleanup;
@@ -749,7 +769,8 @@ static int run_mapped_read_benchmark(cuda_driver *driver,
             kernel_active = 1;
             kernel_complete = 0;
             if (!launch_row_xor(driver, gather_function, device_staged_rows,
-                                device_indices, device_output, QUERY_COUNT) ||
+                                device_indices, device_output, QUERY_COUNT,
+                                NULL) ||
                 !driver_check(driver, driver->context_synchronize(),
                               "cuCtxSynchronize(staged benchmark)"))
                 goto cleanup;
@@ -855,6 +876,244 @@ cleanup:
     return result;
 }
 
+static int run_async_staging_pipeline(cuda_driver *driver,
+                                     cuda_host_backend *host_backend) {
+    enum {
+        TABLE_BYTES = 8 * 1024 * 1024,
+        ROW_BYTES = 256,
+        TABLE_ROWS = TABLE_BYTES / ROW_BYTES,
+        ROWS_PER_BATCH = 4096,
+        BATCH_BYTES = ROWS_PER_BATCH * ROW_BYTES,
+        BATCH_COUNT = 4,
+        QUEUE_DEPTH = 2,
+        INDEX_BYTES = ROWS_PER_BATCH * (int)sizeof(uint32_t),
+        PAGE_BYTES = 4096,
+        STREAM_NON_BLOCKING = 1
+    };
+    uint8_t *table = NULL;
+    uint32_t *indices = NULL;
+    uint32_t *expected = NULL;
+    uint32_t *actual = NULL;
+    uint8_t *actual_rows = NULL;
+    pinned_staging_backend pool_backend = {
+        host_backend, host_allocate, host_register, host_unregister,
+        host_deallocate};
+    pinned_staging_pool pool = {0};
+    pinned_staging_lease leases[QUEUE_DEPTH] = {{0}};
+    CUstream streams[QUEUE_DEPTH] = {NULL};
+    CUevent completions[QUEUE_DEPTH] = {NULL};
+    CUdeviceptr device_indices = 0;
+    CUdeviceptr device_rows[QUEUE_DEPTH] = {0};
+    CUdeviceptr device_outputs[QUEUE_DEPTH] = {0};
+    int pending_batch[QUEUE_DEPTH] = {-1, -1};
+    CUmodule module = NULL;
+    CUfunction kernel = NULL;
+    int context_synchronized = 0;
+    int result = 1;
+    size_t i;
+    unsigned int batch;
+
+    table = malloc(TABLE_BYTES);
+    indices = malloc(INDEX_BYTES);
+    expected = malloc((size_t)BATCH_COUNT * INDEX_BYTES);
+    actual = malloc(INDEX_BYTES);
+    actual_rows = malloc(BATCH_BYTES);
+    if (!table || !indices || !expected || !actual || !actual_rows) {
+        fprintf(stderr, "async pipeline host allocation failed\n");
+        goto cleanup;
+    }
+    for (i = 0; i < TABLE_BYTES; ++i)
+        table[i] = (uint8_t)((i * 29u + (i >> 7) * 11u) & 0xffu);
+    for (i = 0; i < ROWS_PER_BATCH; ++i) indices[i] = (uint32_t)i;
+
+    if (pinned_staging_pool_init(&pool, &pool_backend,
+                                 (size_t)QUEUE_DEPTH * BATCH_BYTES,
+                                 QUEUE_DEPTH, PAGE_BYTES) != PINNED_STAGING_OK ||
+        !driver_check(driver, driver->mem_alloc(&device_indices, INDEX_BYTES),
+                      "cuMemAlloc(async indices)") ||
+        !driver_check(driver, driver->copy_h_to_d(device_indices, indices,
+                                                  INDEX_BYTES),
+                      "cuMemcpyHtoD(async indices)"))
+        goto cleanup;
+    if (!driver_check(driver,
+                      driver->module_load_data(&module, benchmark_kernel_ptx),
+                      "cuModuleLoadData(async staging)") ||
+        !driver_check(driver,
+                      driver->module_get_function(&kernel, module,
+                                                  "gather_row_xor"),
+                      "cuModuleGetFunction(async staging)"))
+        goto cleanup;
+    for (i = 0; i < QUEUE_DEPTH; ++i) {
+        if (!driver_check(driver,
+                          driver->stream_create(&streams[i],
+                                               STREAM_NON_BLOCKING),
+                          "cuStreamCreate(async staging)") ||
+            !driver_check(driver, driver->event_create(&completions[i], 0),
+                          "cuEventCreate(async staging)") ||
+            !driver_check(driver,
+                          driver->mem_alloc(&device_rows[i], BATCH_BYTES),
+                          "cuMemAlloc(async rows)") ||
+            !driver_check(driver,
+                          driver->mem_alloc(&device_outputs[i], INDEX_BYTES),
+                          "cuMemAlloc(async outputs)"))
+            goto cleanup;
+    }
+
+    for (batch = 0; batch < BATCH_COUNT; ++batch) {
+        unsigned int slot = batch % QUEUE_DEPTH;
+        size_t row;
+        uint32_t *batch_expected = expected + (size_t)batch * ROWS_PER_BATCH;
+
+        if (pending_batch[slot] >= 0) {
+            unsigned int completed = (unsigned int)pending_batch[slot];
+            if (!driver_check(driver,
+                              driver->event_synchronize(completions[slot]),
+                              "cuEventSynchronize(async batch reuse)") ||
+                !driver_check(driver,
+                              driver->copy_d_to_h(actual, device_outputs[slot],
+                                                  INDEX_BYTES),
+                              "cuMemcpyDtoH(async batch output)") ||
+                !driver_check(driver,
+                              driver->copy_d_to_h(actual_rows,
+                                                  device_rows[slot],
+                                                  BATCH_BYTES),
+                              "cuMemcpyDtoH(async batch rows)"))
+                goto cleanup;
+            if (memcmp(actual_rows, leases[slot].address, BATCH_BYTES) != 0) {
+                fprintf(stderr, "async batch %u row-byte parity failed\n",
+                        completed);
+                goto cleanup;
+            }
+            if (memcmp(actual, expected + (size_t)completed * ROWS_PER_BATCH,
+                       INDEX_BYTES) != 0) {
+                fprintf(stderr, "async batch %u checksum parity failed\n",
+                        completed);
+                goto cleanup;
+            }
+            if (pinned_staging_release(&pool, &leases[slot]) !=
+                PINNED_STAGING_OK) {
+                fprintf(stderr, "async batch lease release failed\n");
+                goto cleanup;
+            }
+            pending_batch[slot] = -1;
+        }
+        if (pinned_staging_acquire(&pool, BATCH_BYTES, &leases[slot]) !=
+                PINNED_STAGING_OK ||
+            leases[slot].slot_index != slot) {
+            fprintf(stderr, "async queue could not acquire expected slot\n");
+            goto cleanup;
+        }
+        for (row = 0; row < ROWS_PER_BATCH; ++row) {
+            uint32_t table_row =
+                (batch * 101u + (uint32_t)row * 37u +
+                 (uint32_t)(row >> 4) * 13u) & (TABLE_ROWS - 1u);
+            const uint8_t *source = table + (size_t)table_row * ROW_BYTES;
+            memcpy((uint8_t *)leases[slot].address + row * ROW_BYTES, source,
+                   ROW_BYTES);
+            batch_expected[row] = row_xor_checksum(source);
+        }
+        if (!driver_check(driver,
+                          driver->copy_h_to_d_async(
+                              device_rows[slot], leases[slot].address,
+                              BATCH_BYTES, streams[slot]),
+                          "cuMemcpyHtoDAsync(staged batch)"))
+            goto cleanup;
+        context_synchronized = 0;
+        if (!launch_row_xor(driver, kernel, device_rows[slot], device_indices,
+                            device_outputs[slot], ROWS_PER_BATCH,
+                            streams[slot]) ||
+            !driver_check(driver,
+                          driver->event_record(completions[slot],
+                                               streams[slot]),
+                          "cuEventRecord(async batch completion)"))
+            goto cleanup;
+        pending_batch[slot] = (int)batch;
+    }
+
+    for (i = 0; i < QUEUE_DEPTH; ++i) {
+        if (pending_batch[i] < 0) continue;
+        batch = (unsigned int)pending_batch[i];
+        if (!driver_check(driver, driver->event_synchronize(completions[i]),
+                          "cuEventSynchronize(async batch drain)") ||
+            !driver_check(driver,
+                          driver->copy_d_to_h(actual, device_outputs[i],
+                                              INDEX_BYTES),
+                          "cuMemcpyDtoH(async batch drain output)") ||
+            !driver_check(driver,
+                          driver->copy_d_to_h(actual_rows, device_rows[i],
+                                              BATCH_BYTES),
+                          "cuMemcpyDtoH(async batch drain rows)"))
+            goto cleanup;
+        if (memcmp(actual_rows, leases[i].address, BATCH_BYTES) != 0) {
+            fprintf(stderr, "async batch %u row-byte parity failed\n", batch);
+            goto cleanup;
+        }
+        if (memcmp(actual, expected + (size_t)batch * ROWS_PER_BATCH,
+                   INDEX_BYTES) != 0) {
+            fprintf(stderr, "async batch %u checksum parity failed\n", batch);
+            goto cleanup;
+        }
+        if (pinned_staging_release(&pool, &leases[i]) != PINNED_STAGING_OK) {
+            fprintf(stderr, "async batch lease release failed\n");
+            goto cleanup;
+        }
+        pending_batch[i] = -1;
+    }
+    context_synchronized = 1;
+    printf("async_batches=%d queue_depth=%d rows_per_batch=%d h2d_bytes=%d "
+           "peak_pinned_bytes=%zu completion_events=%d parity=PASS\n",
+           BATCH_COUNT, QUEUE_DEPTH, ROWS_PER_BATCH,
+           BATCH_COUNT * BATCH_BYTES, pool.peak_pinned_bytes, BATCH_COUNT);
+    result = 0;
+
+cleanup:
+    if (!context_synchronized &&
+        driver_check(driver, driver->context_synchronize(),
+                     "cuCtxSynchronize(async pipeline cleanup)"))
+        context_synchronized = 1;
+    if (context_synchronized) {
+        for (i = 0; i < QUEUE_DEPTH; ++i) {
+            if (leases[i].address &&
+                pinned_staging_release(&pool, &leases[i]) != PINNED_STAGING_OK)
+                result = 1;
+            if (completions[i] &&
+                !driver_check(driver, driver->event_destroy(completions[i]),
+                              "cuEventDestroy(async staging)"))
+                result = 1;
+            if (streams[i] &&
+                !driver_check(driver, driver->stream_destroy(streams[i]),
+                              "cuStreamDestroy(async staging)"))
+                result = 1;
+            if (device_outputs[i] &&
+                !driver_check(driver, driver->mem_free(device_outputs[i]),
+                              "cuMemFree(async outputs)"))
+                result = 1;
+            if (device_rows[i] &&
+                !driver_check(driver, driver->mem_free(device_rows[i]),
+                              "cuMemFree(async rows)"))
+                result = 1;
+        }
+        if (pool.slots &&
+            pinned_staging_pool_destroy(&pool) != PINNED_STAGING_OK)
+            result = 1;
+        if (device_indices &&
+            !driver_check(driver, driver->mem_free(device_indices),
+                          "cuMemFree(async indices)"))
+            result = 1;
+        if (module &&
+            !driver_check(driver, driver->module_unload(module),
+                          "cuModuleUnload(async staging)"))
+            result = 1;
+    }
+    free(actual);
+    free(actual_rows);
+    free(expected);
+    free(indices);
+    free(table);
+    if (result == 0) puts("Bounded asynchronous staging pipeline: PASS");
+    return result;
+}
+
 int main(int argc, char **argv) {
     enum { COPY_BYTES = 512, PAGE_BYTES = 4096 };
     const int attribute_cc_major = 75;
@@ -871,6 +1130,7 @@ int main(int argc, char **argv) {
     int cc_minor = 0;
     int mapped_read_mode = 0;
     int benchmark_mode = 0;
+    int async_staging_mode = 0;
     uint8_t expected[COPY_BYTES];
     uint8_t actual[COPY_BYTES];
     int result = 1;
@@ -880,8 +1140,10 @@ int main(int argc, char **argv) {
         mapped_read_mode = 1;
     else if (argc == 2 && strcmp(argv[1], "--benchmark-mapped-read") == 0)
         benchmark_mode = 1;
+    else if (argc == 2 && strcmp(argv[1], "--async-staging-pipeline") == 0)
+        async_staging_mode = 1;
     else if (argc != 1) {
-        fprintf(stderr, "usage: test_pinned_staging_cuda [--mapped-read | --benchmark-mapped-read]\n");
+        fprintf(stderr, "usage: test_pinned_staging_cuda [--mapped-read | --benchmark-mapped-read | --async-staging-pipeline]\n");
         return 2;
     }
     memset(&host_backend, 0, sizeof(host_backend));
@@ -927,6 +1189,12 @@ int main(int argc, char **argv) {
     pool_backend.deallocate = host_deallocate;
     if (benchmark_mode) {
         if (run_mapped_read_benchmark(&driver, &host_backend, device) != 0)
+            goto cleanup;
+        result = 0;
+        goto cleanup;
+    }
+    if (async_staging_mode) {
+        if (run_async_staging_pipeline(&driver, &host_backend) != 0)
             goto cleanup;
         result = 0;
         goto cleanup;

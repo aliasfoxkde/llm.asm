@@ -25,6 +25,10 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P3.7a bounded V100 async staging pipeline, 2026-12-08](2026-12-08-p3-7a-v100-async-staging.md)
+- [AI work record — P3.7a async staging, 2026-12-08](2026-12-08-ai-work-p3-7a-v100-async-staging.md)
+- [P3.7a raw transcript and manifest](evidence/2026-12-08-p3-7a-v100-async-staging/)
+
 - [P3.6a exploratory V100 mapped-read benchmark, 2026-12-08](2026-12-08-p3-6a-v100-mapped-read-benchmark.md)
 - [AI work record — P3.6a mapped-read benchmark, 2026-12-08](2026-12-08-ai-work-p3-6a-v100-mapped-read-benchmark.md)
 - [P3.6a raw transcript and manifest](evidence/2026-12-08-p3-6a-v100-mapped-read-benchmark/)
