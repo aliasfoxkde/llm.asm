@@ -54,7 +54,7 @@ typedef struct {
     uint64_t generation;
 } pinned_staging_lease;
 
-/* Callers serialize pool operations and zero-initialize pool before init. */
+/* Callers serialize pool operations and zero-initialize pool and leases. */
 pinned_staging_result pinned_staging_pool_init(
     pinned_staging_pool *pool, const pinned_staging_backend *backend,
     size_t max_pinned_bytes, size_t max_slots, size_t alignment);

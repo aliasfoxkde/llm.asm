@@ -1,12 +1,12 @@
-# P3.4a — Bounded staging pool contract
+# P3.4 — Bounded staging pool contract
 
-**Status:** generic host-side allocator and injectable registration lifecycle implemented; CUDA Driver API backend and live device registration remain unvalidated.
+**Status:** bounded host pool and a test-only CUDA Driver API backend passed a one-page T5500 GPU1 registration/copy/unregister validation. Runtime integration and broader device mapping remain open.
 
 ## Contract
 
 The pool allocates aligned chunks only on demand, registers each chunk through a supplied backend, and reuses released chunks. It bounds both total registered capacity and slot count, records current and peak registered bytes, and uses generation-tagged leases to reject stale releases. All pool operations are externally serialized. A failed registration frees the candidate allocation. Unregistration failure preserves registered state so cleanup can be retried. Destroy refuses active leases and can be retried after backend cleanup failure.
 
-The implementation deliberately has no CUDA link dependency. Backend callbacks provide allocation, host registration, unregister and deallocation. The deterministic test uses fake callbacks and does not pin pages or prove CUDA behavior. A real backend must bind to the repository's selected CUDA Driver API route, select the intended device/context, and implement the correct host registration flags. It must also handle the driver rule that registration can map pages for selected devices and may require per-device mapping/alias handling.
+The pool implementation deliberately has no CUDA link dependency. Backend callbacks provide allocation, host registration, unregister and deallocation. Deterministic fake-backend tests cover reuse, limits, stale leases and failure cleanup. A separate test-only backend dynamically loads CUDA Driver API registration symbols, selects the V100 context through the UUID-filtered visible device, registers one 4 KiB page, performs 512-byte H2D/D2H copy parity, and unregisters before context teardown. This validates the backend contract on that device, but does not add the callback implementation to the inference runtime.
 
 ## CUDA constraints from NVIDIA documentation
 
@@ -14,7 +14,7 @@ NVIDIA describes `cuMemHostRegister` as page-locking and mapping the specified r
 
 ## Gate
 
-P3.4a is complete only as the backend-neutral pool and fake-backend lifecycle. P3.4 is not complete until a real CUDA backend is validated on the authorized V100 GPU1 route with a very small bounded allocation, registration/copy parity, synchronization, unregister and failure cleanup. This remains subject to P0.7's physical/power evidence conditions and the repository's GPU lock/UUID rules. No GPU action was part of P3.4a.
+P3.4's allocator acceptance is complete for a reusable host component: fake-backend tests prove pool limits/reuse/failures, and the test-only CUDA backend proves bounded V100 registration, copy parity and unregister. The production inference path does not yet use the pool. The GPU test ran only under the existing authorized bounded single-GPU1 allowance, with the exclusive lock and exact UUID; it was not a stress test. P0.7 still blocks sustained and multi-GPU testing. Direct mapped-host kernel access and per-device mapping are P3.5, not validated by this staging copy.
 
 ## References
 
