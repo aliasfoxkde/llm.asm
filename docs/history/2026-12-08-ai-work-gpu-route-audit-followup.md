@@ -36,3 +36,6 @@ At 2026-12-08 08:55:29 UTC, read-only validation covered 56/56 saved responses: 
 
 
 At 2026-12-08 08:57:54 UTC, the first v7 pilot arm was still running and had 58/100 response rows. GPU1 remained idle at 0 MiB; GPU0 remained unchanged.
+
+
+At 2026-12-08 09:01:01 UTC, the first v7 arm had 61/100 rows; pinned-runner integrity validation passed for all 61 (unique IDs, available answers, normal stops, zero request errors, exact runner hash). No score was calculated. The server remained active on CPUs 0–5 at six threads, reporting 593% accumulated process CPU. GPU1 was idle at 0 MiB and GPU0 unchanged. Snapshot: [live audit](evidence/2026-12-08-p0-19b-live-audit-090101Z.json).
