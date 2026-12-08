@@ -14,6 +14,8 @@
 - [AI work record — P5.1 runtime configuration, 2026-12-08](2026-12-08-ai-work-p5-1.md)
 - [P5.2 offline runtime configuration CLI, 2026-12-08](2026-12-08-p5-2-runtime-config-cli.md)
 - [AI work record — P5.2 runtime configuration CLI, 2026-12-08](2026-12-08-ai-work-p5-2.md)
+- [P5.7a workload profile evidence audit, 2026-12-08](2026-12-08-p5-7a-workload-evidence-audit.md)
+- [AI work record — P5.7a workload audit, 2026-12-08](2026-12-08-ai-work-p5-7a-workload-audit.md)
 - [P5.6 allowlisted Expert config editor, 2026-12-08](2026-12-08-p5-6-expert-mode.md)
 - [AI work record — P5.6 Expert mode, 2026-12-08](2026-12-08-ai-work-p5-6-expert-mode.md)
 - [P5.5 Custom objective preferences, 2026-12-08](2026-12-08-p5-5-custom-preferences.md)

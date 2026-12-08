@@ -39,3 +39,5 @@ For authoritative priorities and support claims use [tasks](../TASKS.md), [featu
 - **P5.5:** Custom objective-weight CLI accepts the four requested dimensions. The speed-only T5500 replay selected the recorded GPU1 profile; mixed weights returned `needs_measurements` for intelligence/quality, concurrency and latency. No inference ran. See [report](../history/2026-12-08-p5-5-custom-preferences.md).
 
 - **P5.6:** T5500 validated the reversible Expert path (5 threads, context reset to 256) and safely rejected `runtime.cpu_isa`; no inference was launched. See [report](../history/2026-12-08-p5-6-expert-mode.md).
+
+- **P5.7a:** profile evidence audit found no class-matched batch/concurrency or long-context data and no supported-runtime coding/reasoning profile evidence. P5.7b remains open; no benchmark ran. See [audit](../history/2026-12-08-p5-7a-workload-evidence-audit.md).
