@@ -61,6 +61,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P3.3 Qwen4 PLE CPU row lookup, 2026-12-08](2026-12-08-p3-3-qwen4-ple.md)
 - [AI work record — P3.3 Qwen4 PLE CPU row lookup, 2026-12-08](2026-12-08-ai-work-p3-3-qwen4-ple.md)
 - [P3.3 bounded validation transcript](evidence/2026-12-08-p3-3-qwen4-ple/validation.txt)
+- [AI work record — P3.4a bounded staging pool, 2026-12-08](2026-12-08-ai-work-p3-4a-pinned-staging-pool.md)
+- [P3.4a bounded staging pool validation evidence](evidence/2026-12-08-p3-4a-pinned-staging-pool/validation.txt)
 - [P0.19b live response integrity snapshot — 42/100, no score, 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-111757Z.json)
 - [AI work record — P0.19b live integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-integrity-1117.md)
 - [P0.19b live response integrity snapshot (79/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-093756Z.json)

@@ -11,6 +11,7 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 - [P3.1 memory-region contract](2026-12-08-memory-region-contract.md) — canonical backing, per-device mappings, pin state, in-flight references and retirement lifecycle.
 - [P3.2 read-only file region](2026-12-08-readonly-file-region.md) — file-backed immutable host mapping, identity metadata, lifecycle integration, tests and limits.
 - [P3.3 Qwen4 PLE lookup contract](../research/2026-12-08-qwen4-ple-lookup-contract.md) — pinned upstream formula, selected metadata and CPU row lookup boundary.
+- [P3.4a bounded staging pool](2026-12-08-pinned-staging-pool.md) — backend-neutral pool lifecycle and gated CUDA registration boundary.
 
 ## Rules
 

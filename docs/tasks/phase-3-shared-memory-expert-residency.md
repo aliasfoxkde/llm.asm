@@ -1,6 +1,6 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** in progress (P3.1–P3.3 host lifecycle, file mapping and CPU PLE lookup primitives complete; P3.4–P3.16 remain todo)
+**Phase status:** in progress (P3.1–P3.3 complete; P3.4a backend-neutral staging pool complete; CUDA registration and P3.4b onward remain open)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
@@ -12,8 +12,10 @@
   **Evidence:** [P3.2 design/boundary](../planning/2026-12-08-readonly-file-region.md), [API](../../shared/readonly_file_region.h), [implementation](../../shared/readonly_file_region.c), [tests](../../01-qwen3-inference/test_readonly_file_region.c), and `make test-readonly-file-region`.
 - [x] **P3.3 — Prototype CPU row lookup.** Implemented caller-supplied Qwen4 PLE metadata validation, exact unsigned hash/index calculation, EOS/missing-history normalization, and const raw-row extraction against the canonical file mapping. The selected Qwen4-35B-A3B GGUF metadata and source formula are pinned; the implementation does not parse GGUF or decode BF16. Synthetic tests and an independent Python formula oracle pass. A bounded read of one actual 256-byte row matched an independent `gguf-py` checksum.
   **Evidence:** [source/formula/metadata research](../research/2026-12-08-qwen4-ple-lookup-contract.md), [API](../../shared/qwen4_ple.h), [implementation](../../shared/qwen4_ple.c), [tests](../../01-qwen3-inference/test_qwen4_ple.c), [validation transcript](../history/evidence/2026-12-08-p3-3-qwen4-ple/validation.txt), and `make test-qwen4-ple`.
-- [ ] **P3.4 — Add bounded pinned staging allocator.** Handle alignment, registration limits, pool reuse, failure and cleanup.  
-  **Evidence:** allocation/registration tests and peak pinned-byte telemetry.
+- [ ] **P3.4 — Add bounded pinned staging allocator.** Partial: P3.4a adds a bounded, aligned, reusable pool with an injectable registration backend, byte/slot limits, generation-tagged leases, peak registered-byte telemetry and retryable cleanup. Fake-backend tests cover reuse, caps, stale handles, registration failure, active-lease refusal and unregister retry. It does not pin memory. P3.4b must implement and validate the real CUDA Driver API backend and actual pinned-byte telemetry under P0.7/GPU route gates.
+  **Evidence:** [pool design and CUDA constraints](../planning/2026-12-08-pinned-staging-pool.md), [API](../../shared/pinned_staging_pool.h), [implementation](../../shared/pinned_staging_pool.c), [tests](../../01-qwen3-inference/test_pinned_staging_pool.c), and `make test-pinned-staging-pool`.
+  - [x] **P3.4a — Implement backend-neutral bounded pool lifecycle.** Fake backend only; no real registration or GPU acceptance.
+  - [ ] **P3.4b — Add and validate the CUDA Driver API registration backend.** Requires bounded real-device registration/copy parity and cleanup validation, plus the physical/safety gate.
 - [ ] **P3.5 — Map host backing to each supported GPU.** Verify CPU plus each device reads identical immutable test data through that device's own mapping.  
   **Evidence:** multi-GPU mapping/parity test and capability fallback.
 - [ ] **P3.6 — Benchmark direct mapped-host reads.** Use representative lookup randomness and locality; measure per-GPU remote-read latency and bandwidth.  
