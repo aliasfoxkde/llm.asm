@@ -10,6 +10,7 @@ from run_mmlu_pro_cpu_pilot import (
     bootstrap_difference,
     comparison,
     load_items,
+    load_saved_records,
     parse_answer,
     prompt_for,
     sha256_file,
@@ -57,6 +58,35 @@ class AnswerParserTests(unittest.TestCase):
             self.assertEqual(load_items(path, sha256_file(path)), items)
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
                 load_items(path, "0" * 64)
+
+    def test_resume_loader_accepts_matching_saved_records_and_rejects_duplicates(
+        self,
+    ) -> None:
+        items = [
+            {
+                "id": index,
+                "category": "test",
+                "question": "Pick one",
+                "options": ["a", "b", "c", "d"],
+                "answer": "A",
+            }
+            for index in range(100)
+        ]
+        item = items[0]
+        record = {
+            "arm": "test-arm",
+            "id": item["id"],
+            "prompt": prompt_for(item),
+            "gold": item["answer"],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "responses.jsonl"
+            encoded = json.dumps(record) + "\n"
+            path.write_text(encoded, encoding="utf-8")
+            self.assertEqual(load_saved_records(path, "test-arm", items), [record])
+            path.write_text(encoded + encoded, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                load_saved_records(path, "test-arm", items)
 
 
 class StatisticsTests(unittest.TestCase):

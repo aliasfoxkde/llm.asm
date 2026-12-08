@@ -57,6 +57,34 @@ def load_items(path: Path, expected_sha256: str) -> list[dict[str, Any]]:
     return items
 
 
+def load_saved_records(
+    path: Path, arm: str, items: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    expected = {item["id"]: item for item in items}
+    records = []
+    seen = set()
+    for line_number, line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(), 1
+    ):
+        record = json.loads(line)
+        item = expected.get(record.get("id"))
+        if (
+            item is None
+            or record.get("arm") != arm
+            or record.get("id") in seen
+            or record.get("prompt") != prompt_for(item)
+            or record.get("gold") != item["answer"]
+        ):
+            raise ValueError(
+                f"invalid or duplicate saved response at {path}:{line_number}"
+            )
+        seen.add(record["id"])
+        records.append(record)
+    return records
+
+
 def prompt_for(item: dict[str, Any]) -> str:
     options = "\n".join(
         f"{chr(ord('A') + index)}. {option}"
@@ -325,6 +353,7 @@ def run_arm(
     extra_args: list[str],
     server: Path,
     items: list[dict[str, Any]],
+    previous_records: list[dict[str, Any]],
     output: Path,
     port: int,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -381,7 +410,7 @@ def run_arm(
         }
     )
     started = time.perf_counter()
-    with log_path.open("w", encoding="utf-8") as log:
+    with log_path.open("a" if previous_records else "w", encoding="utf-8") as log:
         process = subprocess.Popen(
             command, env=env, stdout=log, stderr=subprocess.STDOUT
         )
@@ -429,10 +458,14 @@ def run_arm(
                 raise RuntimeError(f"{arm} warm-up request failed: {warmup_error}")
             cpu_start, _ = read_proc_stat(process.pid)
             inference_started = time.perf_counter()
-            records = []
+            records = list(previous_records)
+            previous_ids = {record["id"] for record in records}
             response_path = arm_dir / "responses.jsonl"
-            with response_path.open("w", encoding="utf-8", buffering=1) as responses:
+            mode = "a" if previous_records else "w"
+            with response_path.open(mode, encoding="utf-8", buffering=1) as responses:
                 for index, item in enumerate(items, start=1):
+                    if item["id"] in previous_ids:
+                        continue
                     prompt = prompt_for(item)
                     result, latency, error = request_completion(base_url, prompt, 128)
                     final_text, reasoning_text, usage, timings = completion_fields(
@@ -460,8 +493,8 @@ def run_arm(
                         json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
                     )
                     records.append(record)
-                    if index % 10 == 0:
-                        print(f"{arm}: {index}/100 completed", flush=True)
+                    if len(records) % 10 == 0:
+                        print(f"{arm}: {len(records)}/100 completed", flush=True)
             inference_elapsed = time.perf_counter() - inference_started
             cpu_end, peak_rss_kib = read_proc_stat(process.pid)
             process_cpu_seconds = cpu_end - cpu_start
@@ -473,6 +506,10 @@ def run_arm(
                 "server_pid": process.pid,
                 "model_load_seconds": load_seconds,
                 "scored_wall_seconds": inference_elapsed,
+                "total_scored_wall_seconds": inference_elapsed
+                + sum(record["latency_seconds"] for record in previous_records),
+                "prior_item_count": len(previous_records),
+                "resource_metrics_cover_full_arm": not previous_records,
                 "server_process_cpu_seconds_scored": process_cpu_seconds,
                 "server_cpu_percent_of_one_core": process_cpu_seconds
                 / inference_elapsed
@@ -516,17 +553,45 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise FileNotFoundError(f"llama-server not found: {server}")
     arm_order = list(ARM_IDS)
     random.Random(42).shuffle(arm_order)
+    dataset_sha256 = sha256_file(dataset)
+    server_sha256 = sha256_file(server)
+    artifact_sha256 = verify_artifacts(configs)
+    manifest_path = output / "run_manifest.json"
+    previous_manifest: dict[str, Any] = {}
+    if args.resume and manifest_path.exists():
+        previous_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected_pins = {
+            "dataset_sha256": dataset_sha256,
+            "server_sha256": server_sha256,
+            "artifact_sha256": artifact_sha256,
+            "arm_order": arm_order,
+        }
+        for key, value in expected_pins.items():
+            prior_value = previous_manifest.get(key)
+            if prior_value is not None and prior_value != value:
+                raise ValueError(f"resume pin mismatch for {key}")
+    elif not args.resume:
+        existing = []
+        for arm in ARM_IDS:
+            response_path = output / arm / "responses.jsonl"
+            if response_path.exists() and response_path.stat().st_size:
+                existing.append(response_path)
+        if existing:
+            raise FileExistsError(
+                "output contains responses; pass --resume to continue safely"
+            )
     manifest: dict[str, Any] = {
         "format": "p0-19b-cpu-mmlu-pro-run-v1",
         "recorded_utc": datetime.now(UTC).isoformat(),
         "dataset_path": str(dataset),
-        "dataset_sha256": sha256_file(dataset),
+        "dataset_sha256": dataset_sha256,
         "items": len(items),
         "arm_order_seed": 42,
         "arm_order": arm_order,
         "server_path": str(server),
-        "server_sha256": sha256_file(server),
-        "artifact_sha256": verify_artifacts(configs),
+        "server_sha256": server_sha256,
+        "artifact_sha256": artifact_sha256,
+        "runner_sha256": sha256_file(Path(__file__)),
         "source_revision": SOURCE_REVISION,
         "cpu_affinity": "0-5",
         "cuda_visible_devices": "empty",
@@ -550,8 +615,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         },
         "status": "running",
     }
-    manifest["host_before"] = host_snapshot()
-    (output / "run_manifest.json").write_text(
+    if previous_manifest:
+        manifest.update(previous_manifest)
+        manifest["resume_started_utc"] = datetime.now(UTC).isoformat()
+        manifest["runner_sha256"] = sha256_file(Path(__file__))
+        manifest["status"] = "running"
+    else:
+        manifest["host_before"] = host_snapshot()
+    manifest_path.write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     all_records: dict[str, list[dict[str, Any]]] = {}
@@ -560,16 +631,51 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         model, extra_args = configs[arm]
         if not model.is_file():
             raise FileNotFoundError(f"model file not found for {arm}: {model}")
+        response_path = output / arm / "responses.jsonl"
+        previous_records = (
+            load_saved_records(response_path, arm, items) if args.resume else []
+        )
+        if len(previous_records) == len(items):
+            metadata_path = output / arm / "run_metadata.json"
+            metadata = (
+                json.loads(metadata_path.read_text(encoding="utf-8"))
+                if metadata_path.exists()
+                else {
+                    "arm": arm,
+                    "resource_metrics_cover_full_arm": False,
+                    "total_scored_wall_seconds": sum(
+                        record["latency_seconds"] for record in previous_records
+                    ),
+                }
+            )
+            metadata.setdefault(
+                "total_scored_wall_seconds", metadata.get("scored_wall_seconds")
+            )
+            if metadata["total_scored_wall_seconds"] is None:
+                metadata["total_scored_wall_seconds"] = sum(
+                    record["latency_seconds"] for record in previous_records
+                )
+            print(f"Reusing complete saved arm {arm}", flush=True)
+            all_records[arm] = previous_records
+            all_metadata[arm] = metadata
+            continue
         manifest.setdefault("host_before_each_arm", {})[arm] = host_snapshot()
         print(f"Starting {arm} ({index + 1}/3)", flush=True)
         records, metadata = run_arm(
-            arm, model, extra_args, server, items, output, args.port
+            arm,
+            model,
+            extra_args,
+            server,
+            items,
+            previous_records,
+            output,
+            args.port,
         )
         all_records[arm] = records
         all_metadata[arm] = metadata
         manifest.setdefault("host_after_each_arm", {})[arm] = host_snapshot()
     scores = {
-        arm: score_arm(all_records[arm], all_metadata[arm]["scored_wall_seconds"])
+        arm: score_arm(all_records[arm], all_metadata[arm]["total_scored_wall_seconds"])
         for arm in ARM_IDS
     }
     comparisons = {
@@ -618,6 +724,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--dataset-sha256", default=DATASET_SHA256)
     parser.add_argument("--port", type=int, default=18080)
+    parser.add_argument(
+        "--resume", action="store_true", help="resume validated saved responses"
+    )
     return parser.parse_args(argv)
 
 
