@@ -1,11 +1,11 @@
 # Current project state
 
-Updated 2026-12-08 23:19 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-08 23:24 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `2ad48b0` — P5.7b.5 natural-text CPU/Volta retrieval evidence.
+- Latest pushed commit: `fde550a` — T5500 passive PSU/PCIe capability refresh for P0.7.
 - The current worktree was clean when this handoff was refreshed.
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
@@ -28,7 +28,7 @@ Updated 2026-12-08 23:19 UTC. This is a compact handoff, not a second task track
 ## Recent validated work
 
 - **P5.7b.1–.5:** Qwen3 CPU/GPU1 profiles cover repeated general-chat, simple coding and arithmetic prompts; CPU/GPU outputs match, and a 128-token reasoning probe returned the correct answer. A 1,024-token synthetic prefill at context 2,048 measured 516.85 tok/s on GPU1 (147 W/54 C sampled, then 0 MiB). A CPU-only two-request probe measured 1.99× aggregate throughput vs serial on separate physical cores. P5.7b.4 measured three serial/concurrent GPU1 pairs: 0.859 s vs 0.714 s median pair time, 1.204× aggregate throughput, with per-request median rising from 0.420 s to 0.690 s. P5.7b.5 compared a 567-token natural-text retrieval task: CPU five-thread medians 4.63/2.91 prefill/decode tok/s and GPU1 525.57/370.67; all six runs returned the expected label. GPU1 sampled 138 W/49 C and returned to 0 MiB; GPU0 PID 1164 remained at 14,889 MiB. Fixed 32-token reasoning output was incomplete; broader quality and server batching/scheduling remain open. GPU0 was untouched. See [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md).
-- **P5.8/P5.10:** provenance-bound profile bundles revalidate evidence without applying settings; the new [runtime configuration guide](../user-guides/runtime-configuration.md) documents supported workflows and limits. `make docs-check` and its six tests pass. Inkling has not run on GPU0. A fresh passive query found GPU0 occupied by user-hosted llama-server PID 1164 (14,889 MiB, 0% utilization, 44.46 W, 50 C); GPU1 was free (0 MiB, 0%, 25.46 W, 40 C). No process was stopped and no Inkling workload was started.
+- **P5.8/P5.10:** provenance-bound profile bundles revalidate evidence without applying settings; the new [runtime configuration guide](../user-guides/runtime-configuration.md) documents supported workflows and limits. `make docs-check` and its six tests pass. Inkling has not run on GPU0. A fresh passive query found GPU0 occupied by user-hosted llama-server PID 1164 (14,889 MiB, 0% utilization). GPU1 idle at that instant. Passive DMI has no Type 39 PSU record; GPU1 PCIe advertises a 225 W slot-power capability while NVIDIA reports current/requested 150 W and default/max 300 W. This does not identify/qualify the physical PSU, carrier or wiring and does not resolve P0.7. No process was stopped and no Inkling GPU0 workload was started.
 
 - **P5.3a, commit `57df4ff`:** deterministic offline profile recommendation. GPU-visible input selected Volta GPU1; GPU-hidden input selected unpinned CPU with five threads. The replay hashes existing calibration artifacts and does not run inference. `make test-runtime-config`, `make docs-check`, bytecode compilation and `git diff --check` passed. Evidence: [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md).
 - **P1.439:** project-owned SSSE3 IQ4_NL×Q8_0 expert down-projection validated and enabled on T5500 for the fixed layer-4 CPU slice. It does not establish full Inkling inference. See [T5500 report](../history/2026-12-08-p1-439-t5500-validation.md).
