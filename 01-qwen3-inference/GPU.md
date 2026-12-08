@@ -42,8 +42,22 @@ make gpu-volta-module-test     # JIT-load the combined module and resolve its ho
 ```
 
 This build uses SSE2/scalar host control routines because the T5500 Xeon X5675 has no AVX. On the
-T5500, select GPU1 explicitly with `CUDA_VISIBLE_DEVICES=1` and use the shared GPU lock. See the
-[P2.9 report](../../docs/history/2026-12-08-p2-9-volta-model.md) for tested flags, model hash,
+T5500, select the GPU1 UUID (currently `GPU-027a17b6-6c89-5218-6011-b90f4980362d`) and hold the
+shared GPU lock for every run:
+
+```bash
+flock -xn ~/LLM/.gpu.lock env \
+  CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d \
+  build/asm-llm-gpu-volta -m models/qwen3-0.6b-q8_0.asmbin -p "Hello" -n 8
+```
+
+The host calls `cuDeviceGet` with visible ordinal 0. CUDA remaps a single UUID selected through
+`CUDA_VISIBLE_DEVICES` to visible ordinal 0, so this pins the route to physical GPU1 while hiding
+GPU0 from the process. Confirm the UUID and PCI bus ID with `nvidia-smi -L` after hardware changes.
+Do not launch this binary without a device filter on the dual-V100 host. The module and operator
+regression were revalidated through this UUID route; see the [P2.13a route report](../../docs/history/2026-12-08-p2-13a-gpu-uuid-route.md).
+
+See the [P2.9 report](../../docs/history/2026-12-08-p2-9-volta-model.md) for tested model hash,
 performance, parity, power samples and limitations. Its throughput repeats overlapped the CPU
 pilot's SMT sibling cores and are provisional pending a quiet-host rerun.
 

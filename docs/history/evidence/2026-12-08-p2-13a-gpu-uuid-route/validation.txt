@@ -1,0 +1,33 @@
+Remote target: 192.168.0.203 (T5500)
+Exclusive lock: /home/mkinney/LLM/.gpu.lock
+Selector: CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d
+
+Artifact hashes:
+3550c15dea4eec734bfd89a2f77d17b01ee71d8aff48465c2cf3e5e1a271c0  asm-llm-gpu-volta
+093cf5ba5f83e66fd26489fef214f034679ff4be17d308eae2d53fab121a6397  kernels_volta.ptx
+20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8  qwen3-0.6b-q8_0.asmbin
+
+Module check:
+PASS: JIT loaded Volta module and resolved 23 host exports
+
+Operator checks (each under the exclusive lock):
+selected visible device 0: CC7.0 PCI 0000:04:00.0
+max_abs_error=1.1097636e-06; max_rel_error=7.6224842e-07; rows=37; K=2048
+PASS: canonical Q8_0 x FP32 matvec matched independent F64 oracle
+selected visible device 0: CC7.0 PCI 0000:04:00.0
+max_abs_error=0.00012207031; rows=37; K=2048; tail_rows=5
+PASS: canonical DP4A matvec matched independent ternary/Q8 oracle
+selected visible device 0: CC7.0 PCI 0000:04:00.0
+max_abs_error=0.00012207031; tokens=3; rows=37; K=2048; tail_rows=5
+PASS: canonical DP4A batched matmul matched independent ternary/Q8 oracle
+
+Bounded model route:
+PROMPT_TOKENS:151644,872,198,840,20772,3170,20579,14324,7269,6172,65192,44378,13,151645,198,151644,77091,198,151667,271,151668,271
+GEN_TOKENS:70293
+[asm-llm] prefill: 22 tok in 41.74 ms (527.08 tok/s)
+[asm-llm] decode : 1 tok in 0.03 ms (33954.70 tok/s, threads=1)
+Decode timing is one token and is discarded. Prefill timing is smoke metadata, not a throughput result.
+
+GPU inventory after 10 second cooldown:
+GPU0 00000000:03:00.0: 14855 MiB, 0%, 51 C, 44.94 W
+GPU1 00000000:04:00.0: 0 MiB, 0%, 42 C, 150.00 W configured limit, 25.92 W
