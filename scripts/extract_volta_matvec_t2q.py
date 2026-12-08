@@ -3,10 +3,12 @@
 
 from pathlib import Path
 import argparse
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "shared/kernels_t2.ptx.inc"
+VOLTA_INCOMPATIBLE = re.compile(r"\b(?:mma\.sync|ldmatrix|griddepcontrol)\b")
 
 
 def extract_entry(source: str, name: str) -> str:
@@ -24,7 +26,14 @@ def extract_entry(source: str, name: str) -> str:
         elif source[offset] == "}":
             depth -= 1
             if depth == 0:
-                return source[start:offset + 1]
+                entry = source[start:offset + 1]
+                incompatible = VOLTA_INCOMPATIBLE.search(entry)
+                if incompatible:
+                    raise ValueError(
+                        f"entry {name} contains CC7.0-incompatible instruction "
+                        f"{incompatible.group(0)}"
+                    )
+                return entry
     raise ValueError(f"unterminated PTX entry {name}")
 
 

@@ -224,8 +224,12 @@ gpu-test:
 GPU_VOLTA_DEVICE ?= 1
 GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
 
-$(BUILD)/gpu-volta/matvec_t2q.ptx: shared/kernels_t2.ptx.inc scripts/extract_volta_matvec_t2q.py
+$(BUILD)/gpu-volta/matvec_t2q.ptx: shared/kernels_t2.ptx.inc scripts/extract_volta_matvec_t2q.py scripts/test_extract_volta_matvec_t2q.py | test-volta-ptx-extraction
 	python3 scripts/extract_volta_matvec_t2q.py $@
+
+.PHONY: test-volta-ptx-extraction
+test-volta-ptx-extraction:
+	python3 scripts/test_extract_volta_matvec_t2q.py
 
 gpu-volta-matvec-test: $(BUILD)/gpu-volta/matvec_t2q.ptx
 	flock -s $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_t2q.py $<
