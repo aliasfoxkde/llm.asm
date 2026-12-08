@@ -19,7 +19,8 @@ typedef enum {
     EXPERT_DEVICE_PROMOTION_RESIDENCY = 5
 } expert_device_promotion_result;
 
-/* address is an opaque backend device address, not host-dereferenceable. */
+/* address is an opaque backend device address, not host-dereferenceable.
+ * allocate returning failure must leave no allocation owned by the caller. */
 typedef struct {
     void *context;
     int (*allocate)(void *context, size_t byte_count, uint64_t *address);
@@ -55,7 +56,10 @@ typedef struct {
  * The source host copy remains as a private rollback replica until eviction.
  * Backend addresses are opaque. A failed synchronize callback must guarantee
  * that no backend operation can still access the destination; release must not
- * fail. Backend callbacks must not reenter this promoter. Destroy is externally
+ * fail. A copy callback may fail after starting work; synchronize is still
+ * called after every attempted copy and must make the destination quiescent,
+ * even when it reports failure. Callbacks may run concurrently and must be
+ * thread-safe; they must not reenter this promoter. Destroy is externally
  * serialized after eviction. */
 expert_device_promotion_result expert_device_promoter_init(
     expert_device_promoter *promoter,

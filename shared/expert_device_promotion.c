@@ -124,16 +124,26 @@ expert_device_promotion_result expert_device_promoter_init(
 expert_device_promotion_result expert_device_promoter_promote(
     expert_device_promoter *promoter, expert_residency_id id) {
     promoter_impl *impl;
+    expert_residency_snapshot snapshot;
     expert_host_staging_lease source = {0};
     expert_host_staging_result host_status;
     expert_residency_result resident_status;
     size_t index;
     uint64_t address = 0;
-    size_t byte_count = 0;
+    size_t byte_count;
     int allocated = 0;
+    int copy_succeeded;
+    int synchronization_succeeded;
     if (!promoter || !promoter->implementation || !id.model_id)
         return EXPERT_DEVICE_PROMOTION_INVALID;
     impl = promoter->implementation;
+    resident_status = expert_residency_get_snapshot(impl->registry, id,
+                                                      &snapshot);
+    if (resident_status != EXPERT_RESIDENCY_OK)
+        return residency_result(resident_status);
+    byte_count = snapshot.descriptor.byte_size;
+    if (!byte_count || byte_count > impl->byte_capacity)
+        return EXPERT_DEVICE_PROMOTION_CAPACITY;
     lock_promoter(impl);
     if (find_slot(impl, id) != SIZE_MAX) {
         unlock_promoter(impl);
@@ -144,14 +154,7 @@ expert_device_promotion_result expert_device_promoter_promote(
         unlock_promoter(impl);
         return EXPERT_DEVICE_PROMOTION_CAPACITY;
     }
-    host_status = expert_host_stager_acquire(impl->host_stager, id, &source);
-    if (host_status != EXPERT_HOST_STAGING_OK) {
-        unlock_promoter(impl);
-        return host_result(host_status);
-    }
-    byte_count = source.byte_count;
-    if (!byte_count || byte_count > impl->byte_capacity - impl->bytes_reserved) {
-        (void)expert_host_stager_release(impl->host_stager, &source);
+    if (byte_count > impl->byte_capacity - impl->bytes_reserved) {
         unlock_promoter(impl);
         return EXPERT_DEVICE_PROMOTION_CAPACITY;
     }
@@ -161,30 +164,35 @@ expert_device_promotion_result expert_device_promoter_promote(
     impl->bytes_reserved += byte_count;
     if (impl->bytes_reserved > impl->peak_bytes_reserved)
         impl->peak_bytes_reserved = impl->bytes_reserved;
+    unlock_promoter(impl);
 
+    host_status = expert_host_stager_acquire(impl->host_stager, id, &source);
+    if (host_status != EXPERT_HOST_STAGING_OK) goto promotion_failure;
+    if (source.byte_count != byte_count) {
+        host_status = EXPERT_HOST_STAGING_INVALID;
+        goto promotion_failure;
+    }
     if (!impl->backend.allocate(impl->backend.context, byte_count, &address)) {
         host_status = expert_host_stager_release(impl->host_stager, &source);
-        goto backend_failure;
+        goto promotion_failure;
     }
     allocated = 1;
-    if (!impl->backend.copy_from_host(impl->backend.context, address,
-                                      source.bytes, byte_count) ||
-        !impl->backend.synchronize(impl->backend.context)) {
+    copy_succeeded = impl->backend.copy_from_host(
+        impl->backend.context, address, source.bytes, byte_count);
+    synchronization_succeeded =
+        impl->backend.synchronize(impl->backend.context);
+    if (!copy_succeeded || !synchronization_succeeded) {
         host_status = expert_host_stager_release(impl->host_stager, &source);
-        goto backend_failure;
+        goto promotion_failure;
     }
     host_status = expert_host_stager_release(impl->host_stager, &source);
-    if (host_status != EXPERT_HOST_STAGING_OK) goto backend_failure;
+    if (host_status != EXPERT_HOST_STAGING_OK) goto promotion_failure;
 
     resident_status = expert_residency_begin_move(
         impl->registry, id, EXPERT_RESIDENCY_GPU_VRAM, impl->device_id);
     if (resident_status != EXPERT_RESIDENCY_OK) {
-        if (allocated)
-            impl->backend.release(impl->backend.context, address, byte_count);
-        memset(&impl->slots[index], 0, sizeof(impl->slots[index]));
-        impl->bytes_reserved -= byte_count;
-        unlock_promoter(impl);
-        return residency_result(resident_status);
+        host_status = EXPERT_HOST_STAGING_RESIDENCY;
+        goto promotion_failure;
     }
     resident_status = expert_residency_finish_move(impl->registry, id, 1);
     if (resident_status != EXPERT_RESIDENCY_OK ||
@@ -194,12 +202,10 @@ expert_device_promotion_result expert_device_promoter_promote(
         (void)expert_residency_begin_move(impl->registry, id,
                                          EXPERT_RESIDENCY_HOST_RAM, 0);
         (void)expert_residency_finish_move(impl->registry, id, 1);
-        impl->backend.release(impl->backend.context, address, byte_count);
-        memset(&impl->slots[index], 0, sizeof(impl->slots[index]));
-        impl->bytes_reserved -= byte_count;
-        unlock_promoter(impl);
-        return EXPERT_DEVICE_PROMOTION_RESIDENCY;
+        host_status = EXPERT_HOST_STAGING_RESIDENCY;
+        goto promotion_failure;
     }
+    lock_promoter(impl);
     impl->slots[index].address = address;
     impl->slots[index].state = DEVICE_SLOT_READY;
     if (impl->successful_promotions != UINT64_MAX)
@@ -207,11 +213,12 @@ expert_device_promotion_result expert_device_promoter_promote(
     unlock_promoter(impl);
     return EXPERT_DEVICE_PROMOTION_OK;
 
-backend_failure:
+promotion_failure:
     if (source.residency.lease_id)
         (void)expert_host_stager_release(impl->host_stager, &source);
     if (allocated)
         impl->backend.release(impl->backend.context, address, byte_count);
+    lock_promoter(impl);
     memset(&impl->slots[index], 0, sizeof(impl->slots[index]));
     impl->bytes_reserved -= byte_count;
     unlock_promoter(impl);
@@ -285,27 +292,31 @@ expert_device_promotion_result expert_device_promoter_evict(
         unlock_promoter(impl);
         return EXPERT_DEVICE_PROMOTION_RESIDENCY;
     }
+    impl->slots[index].state = DEVICE_SLOT_EVICTING;
+    address = impl->slots[index].address;
+    byte_count = impl->slots[index].byte_count;
+    unlock_promoter(impl);
+
     resident_status = expert_residency_begin_evict(impl->registry, id);
     if (resident_status != EXPERT_RESIDENCY_OK) {
+        lock_promoter(impl);
+        impl->slots[index].state = DEVICE_SLOT_READY;
         unlock_promoter(impl);
         return residency_result(resident_status);
     }
-    impl->slots[index].state = DEVICE_SLOT_EVICTING;
     host_status = expert_host_stager_discard_replica(impl->host_stager, id);
     if (host_status != EXPERT_HOST_STAGING_OK) {
         (void)expert_residency_finish_evict(impl->registry, id, 0);
+        lock_promoter(impl);
         impl->slots[index].state = DEVICE_SLOT_READY;
         unlock_promoter(impl);
         return host_result(host_status);
     }
-    address = impl->slots[index].address;
-    byte_count = impl->slots[index].byte_count;
     impl->backend.release(impl->backend.context, address, byte_count);
     resident_status = expert_residency_finish_evict(impl->registry, id, 1);
-    if (resident_status != EXPERT_RESIDENCY_OK) {
-        unlock_promoter(impl);
+    if (resident_status != EXPERT_RESIDENCY_OK)
         return EXPERT_DEVICE_PROMOTION_RESIDENCY;
-    }
+    lock_promoter(impl);
     memset(&impl->slots[index], 0, sizeof(impl->slots[index]));
     impl->bytes_reserved -= byte_count;
     if (impl->evictions != UINT64_MAX) ++impl->evictions;
