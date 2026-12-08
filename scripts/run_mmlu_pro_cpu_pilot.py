@@ -47,6 +47,7 @@ def run_settings(max_tokens: int, context: int = 8192) -> dict[str, Any]:
         "parallel_sequences": 1,
         "temperature": 0.0,
         "top_p": 1.0,
+        "reasoning_effort": "off",
         "seed": 42,
         "max_tokens": max_tokens,
         "request_timeout_seconds": 3600,
@@ -233,6 +234,7 @@ def request_completion(
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.0,
         "top_p": 1.0,
+        "reasoning_effort": "off",
         "seed": 42,
         "max_tokens": max_tokens,
         "stream": False,
@@ -596,6 +598,65 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     dataset_sha256 = sha256_file(dataset)
     server_sha256 = sha256_file(server)
     artifact_sha256 = verify_artifacts(configs)
+    if args.preflight_all_arms:
+        if args.resume or args.probe_id is not None:
+            raise ValueError("all-arm preflight uses a fresh output directory")
+        if any(output.iterdir()):
+            raise FileExistsError("all-arm preflight output directory must be empty")
+        results = {}
+        for arm in ARM_IDS:
+            model, extra_args = configs[arm]
+            _, metadata = run_arm(
+                arm,
+                model,
+                extra_args,
+                server,
+                [],
+                [],
+                output,
+                args.port,
+                args.max_tokens,
+                args.context,
+            )
+            warmup_path = output / arm / "warmup.json"
+            warmup = json.loads(warmup_path.read_text(encoding="utf-8"))
+            response = warmup.get("response") or {}
+            choice = response.get("choices", [{}])[0]
+            message = choice.get("message", {})
+            result = {
+                "finish_reason": choice.get("finish_reason"),
+                "content_characters": len(message.get("content") or ""),
+                "reasoning_characters": len(message.get("reasoning_content") or ""),
+                "latency_seconds": warmup.get("latency_seconds"),
+                "error": warmup.get("error"),
+                "resource_metrics": metadata,
+            }
+            if (
+                result["error"]
+                or result["finish_reason"] != "stop"
+                or result["content_characters"] == 0
+                or result["reasoning_characters"] != 0
+            ):
+                raise RuntimeError(
+                    f"{arm} reasoning_effort=off preflight did not return direct content"
+                )
+            results[arm] = result
+        preflight = {
+            "format": "p0-19b-reasoning-mode-preflight-v1",
+            "status": "passed",
+            "dataset_sha256": dataset_sha256,
+            "server_sha256": server_sha256,
+            "artifact_sha256": artifact_sha256,
+            "runner_sha256": sha256_file(Path(__file__)),
+            "source_revision": SOURCE_REVISION,
+            "settings": run_settings(args.max_tokens, args.context),
+            "arms": results,
+        }
+        (output / "preflight_manifest.json").write_text(
+            json.dumps(preflight, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        print(json.dumps(preflight, indent=2, sort_keys=True), flush=True)
+        return preflight
     if args.probe_id is not None:
         if args.probe_arm is None:
             raise ValueError("--probe-id requires --probe-arm")
@@ -624,7 +685,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             record.get("raw_response", {}).get("choices", [{}])[0].get("finish_reason")
         )
         probe = {
-            "format": "p0-19b-cpu-cap-probe-v1",
+            "format": "p0-19b-cpu-cap-probe-v2",
             "dataset_sha256": dataset_sha256,
             "server_sha256": server_sha256,
             "artifact_sha256": artifact_sha256,
@@ -827,6 +888,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--probe-arm", choices=ARM_IDS, help="model arm required with --probe-id"
     )
+    parser.add_argument(
+        "--preflight-all-arms",
+        action="store_true",
+        help="load each pinned model and verify reasoning_effort=off direct output",
+    )
     return parser.parse_args(argv)
 
 
@@ -841,6 +907,8 @@ def main(argv: list[str] | None = None) -> int:
             )
         if (args.probe_id is None) != (args.probe_arm is None):
             raise ValueError("--probe-id and --probe-arm must be supplied together")
+        if args.preflight_all_arms and args.probe_id is not None:
+            raise ValueError("all-arm preflight and cap probe are separate runs")
         run(args)
     except (
         FileNotFoundError,

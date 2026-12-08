@@ -75,8 +75,10 @@ class ResumeManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "status 'running'"):
             validate_resume_manifest(completed, self.expected_pins)
 
-    def test_2048_token_4096_context_run_cannot_resume_as_v4(self) -> None:
-        old_manifest = {**self.manifest, "settings": run_settings(2048, 4096)}
+    def test_v4_high_reasoning_run_cannot_resume_as_v5(self) -> None:
+        old_settings = run_settings(4096, 8192)
+        old_settings.pop("reasoning_effort")
+        old_manifest = {**self.manifest, "settings": old_settings}
         new_pins = {
             **self.expected_pins,
             "settings": run_settings(4096, 8192),
@@ -95,6 +97,7 @@ class RunnerConfigurationTests(unittest.TestCase):
         settings = run_settings(args.max_tokens, args.context)
         self.assertEqual(settings["context"], 8192)
         self.assertEqual(settings["request_timeout_seconds"], 3600)
+        self.assertEqual(settings["reasoning_effort"], "off")
 
     def test_request_uses_declared_completion_cap(self) -> None:
         with patch("run_mmlu_pro_cpu_pilot.http_json", return_value={}) as mocked:
@@ -102,6 +105,7 @@ class RunnerConfigurationTests(unittest.TestCase):
         self.assertEqual(response, {})
         self.assertIsNone(error)
         self.assertEqual(mocked.call_args.args[1]["max_tokens"], 4096)
+        self.assertEqual(mocked.call_args.args[1]["reasoning_effort"], "off")
         self.assertEqual(mocked.call_args.kwargs["timeout"], 3600)
 
     def test_single_item_cap_probe_requires_explicit_arm_and_id(self) -> None:
@@ -121,6 +125,21 @@ class RunnerConfigurationTests(unittest.TestCase):
         )
         self.assertEqual(args.probe_id, 8533)
         self.assertEqual(args.probe_arm, "qwen4_iq3_xxs_pi_agent_v2")
+
+    def test_reasoning_mode_preflight_is_explicit(self) -> None:
+        args = parse_args(
+            [
+                "--dataset",
+                "dataset.json",
+                "--server",
+                "llama-server",
+                "--output",
+                "out",
+                "--preflight-all-arms",
+            ]
+        )
+        self.assertTrue(args.preflight_all_arms)
+        self.assertIsNone(args.probe_id)
 
     def test_prompt_contains_only_supplied_choices(self) -> None:
         prompt = prompt_for(

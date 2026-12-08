@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.19b v4 4096-token cap diagnostic, 2026-12-08](2026-12-08-p0-19b-4096-cap-diagnostic.md)
+- [AI-assisted P0.19b reasoning-mode protocol revision, 2026-12-08](2026-12-08-ai-work-p0-19b-reasoning-off-v5.md)
+- [P0.19b v4 completion-cap revision, 2026-12-08](2026-12-08-ai-work-p0-19b-cap-v4.md)
 - [P1.439 IQ4_NL SSSE3 candidate, 2026-12-08](2026-12-08-p1-439-iq4-nl-ssse3.md)
 - [AI-assisted P1.439 work record, 2026-12-08](2026-12-08-ai-work-p1-439.md)
 - [P0.7 V100 power-sample audit, 2026-12-08](2026-12-08-p0-7-power-sample-audit.md)
