@@ -15,7 +15,7 @@
 | P5 | Configuration modes, CLI and dashboard | [Phase 5](tasks/phase-5-configuration-ux.md) | Runtime controls stable |
 | P6 | ARM64, Android and low-power edge inference (future/stretch) | [Phase 6](tasks/phase-6-arm64-android-mobile.md) | P0–P5 stable; explicit go/no-go |
 
-**Active atomic item:** P0.19b.1 — define a matched CPU-only Qwen4 quality protocol and fixed evaluation set. P1.438 is complete; expanded GPU comparison remains gated by P0.7 and P0.10. See the [Phase 0 checklist](tasks/phase-0-source-hardware-model-baseline.md) and [P1.438 report](history/2026-12-07-p1-438-ssse3-iq2-xxs.md).
+**Active atomic item:** P0.19b.2 — preflight and execute the pinned CPU-only Qwen4/Inkling quality pilot. P0.19b.1 pinned the MMLU-Pro set and matched protocol; expanded GPU comparison remains gated by P0.7 and P0.10. See the [Phase 0 checklist](tasks/phase-0-source-hardware-model-baseline.md), [quality protocol](research/2026-12-07-mmlu-pro-cpu-comparison-protocol.md), and [P1.438 report](history/2026-12-07-p1-438-ssse3-iq2-xxs.md).
 
 DOC can proceed alongside P0. P6 is downstream, not a prerequisite for the current x86/NVIDIA workstream. Feasibility research may be refined earlier, but implementation must not displace P0–P5 without explicit reprioritization.
 

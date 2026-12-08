@@ -1,0 +1,121 @@
+{
+  "format": "p0-19b-cpu-quality-protocol-v1",
+  "recorded_utc": "2026-12-08T00:36:20Z",
+  "status": "protocol pinned and remote dataset hashes/structure verified; evaluation not run",
+  "dataset": {
+    "repository": "TIGER-Lab/MMLU-Pro",
+    "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+    "split": "test",
+    "source_file": "data/test-00000-of-00001.parquet",
+    "source_file_sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+    "evaluation_set": "/data/models/qwen4-test/tuning-20261205/mmlu-pro-100.json",
+    "evaluation_set_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+    "selection_script_sha256": "12520d0c1daa36409dd4d8c61f8ae68efe0ec4c369e1bb92955b728d7f9552f9",
+    "remote_sha256_verification": "matched all three recorded hashes via sha256sum on 192.168.0.203",
+    "items": 100,
+    "selection": "category-balanced round-robin after per-category shuffle",
+    "selection_seed": 20261205,
+    "validation": {
+      "unique_question_ids": 100,
+      "all_answer_letters_in_A_to_J": true,
+      "option_count_distribution": {
+        "4": 8,
+        "6": 2,
+        "7": 3,
+        "8": 3,
+        "9": 6,
+        "10": 78
+      },
+      "every_gold_letter_indexes_an_available_option": true
+    }
+  },
+  "arms": [
+    {
+      "id": "qwen4_iq3_xxs_base",
+      "role": "primary base-model comparison",
+      "model_revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+      "model_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+      "ngram_sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+      "adapter": null
+    },
+    {
+      "id": "qwen4_iq3_xxs_pi_agent_v2",
+      "role": "separate adapter-effect arm",
+      "model_revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+      "model_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+      "ngram_sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+      "adapter_revision": "4cff14407f436e697b65262d7918591f6a84996f",
+      "adapter_sha256": "60e8210a52ea7fb179b1a6449bf54a0f45d83e1d7344539887be03f1e584826e",
+      "adapter_scale": 1.0
+    },
+    {
+      "id": "inkling_iq3_s_base",
+      "role": "primary base-model comparison",
+      "model_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+      "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+      "model_path": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "adapter": null
+    }
+  ],
+  "runtime": {
+    "kind": "upstream llama.cpp reference only",
+    "source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "tag_description": "b12974",
+    "llama_server_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+    "llama_server_path": "/home/mkinney/repos/llama-qwen4-test/build/bin/llama-server",
+    "preflight_required": "load Qwen4 base, Qwen4 plus adapter, and Inkling on this exact binary before evaluating"
+  },
+  "hardware": {
+    "host": "Dell Precision T5500",
+    "ssh_ip": "192.168.0.203",
+    "cpu": "Intel Xeon X5675",
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "threads": 6,
+    "cpu_affinity": "0-5",
+    "cuda_visible_devices": "empty",
+    "gpu_layers": 0,
+    "mtp": false,
+    "parallel_sequences": 1
+  },
+  "request": {
+    "api": "/v1/chat/completions",
+    "prompt_mode": "zero-shot; GGUF chat template per model",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 42,
+    "max_tokens": 8,
+    "stream": false,
+    "cache_prompt": false,
+    "context_tokens": 4096,
+    "kv_type": "f16",
+    "batch": 512,
+    "ubatch": 128,
+    "flash_attention": false,
+    "warmup_requests_per_arm": 1,
+    "warmup_in_scored_set": false
+  },
+  "scoring": {
+    "parse": "full response must be one A-J letter, optionally Answer: X or one trailing punctuation mark",
+    "invalid_response_is_incorrect": true,
+    "raw_response_required": true,
+    "primary_statistics": [
+      "accuracy and Wilson 95% interval per arm",
+      "valid-answer rate",
+      "category accuracy",
+      "paired win/loss and exact McNemar test",
+      "paired-bootstrap 95% interval for accuracy difference"
+    ],
+    "performance_statistics": [
+      "per-question latency and TTFT",
+      "prompt/completion tokens and generated tokens per second",
+      "questions per second",
+      "one-core utilization, process CPU time, peak RSS, load time"
+    ]
+  },
+  "limitations": [
+    "This is a 100-item zero-shot pilot, not the official few-shot/chain-of-thought benchmark protocol.",
+    "It cannot establish broad intelligence, instruction-following, coding, long-context, or all-metric superiority.",
+    "P0.7 blocks expanded T5500 GPU comparison; P0.10 blocks RTX runtime comparison."
+  ]
+}
