@@ -8,6 +8,7 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 - [Decision log](decision-log.md) — durable decisions, rejected alternatives, rationale and evidence.
 - [P1.12 mixed Q4_0/Q8_0 integration](2026-12-04-p1-12-mixed-q4-integration.md) — staged metadata, reference-reader, runtime and dispatch gates.
 - [Inkling CPU runtime boundary](2026-12-05-inkling-cpu-runtime-boundary.md) — isolated architecture boundary and staged correctness gates for future CPU implementation.
+- [P3.1 memory-region contract](2026-12-08-memory-region-contract.md) — canonical backing, per-device mappings, pin state, in-flight references and retirement lifecycle.
 
 ## Rules
 

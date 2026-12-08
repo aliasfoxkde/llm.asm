@@ -1,13 +1,13 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** todo  
+**Phase status:** in progress (P3.1 contract prototype complete; P3.2–P3.16 remain todo)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
 ## Checklist
 
-- [ ] **P3.1 — Define memory-region contract.** Specify backing, owner, device mappings, size, alignment, mutability, lifetime, references, pin state and error behavior.  
-  **Evidence:** architecture/API note and unit tests for lifecycle transitions.
+- [x] **P3.1 — Define memory-region contract.** Added a non-owning descriptor and serialized lifecycle API for backing, owner, per-device mappings, size, alignment, mutability, generation, pin state, in-flight references, retirement and typed errors. Deterministic C tests cover normal and rejected lifecycle transitions; the module does not allocate/map real memory or claim runtime integration.
+  **Evidence:** [contract and boundary](../planning/2026-12-08-memory-region-contract.md), [API](../../shared/memory_region.h), [implementation](../../shared/memory_region.c), [tests](../../01-qwen3-inference/test_memory_region.c), and `make test-memory-region`.
 - [ ] **P3.2 — Define one canonical immutable table source.** Support a file-backed mapping or equivalent host allocation; avoid full heap copies and duplicate canonical tables.  
   **Evidence:** open/close/reopen tests and data identity checks.
 - [ ] **P3.3 — Prototype CPU row lookup.** Implement the exact model's hash/index and row extraction against the canonical source.  
