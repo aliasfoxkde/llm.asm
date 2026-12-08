@@ -18,3 +18,5 @@ kernels_t2.ptx.inc            f73dc4b9023a04149da1945eeffbea1b874e31a9607b62aa02
 generated PTX                 d06f46d2c07980113024cb2ff602867d53a88602bd950a981410a4f0a40f785d
 
 The first attempt failed at Python import because the temporary staging area lacked scripts/asmbin_metadata.py. It failed before CUDA initialization. After copying that source dependency, the command above passed. No timing result was collected.
+
+The documented `make -f Makefile gpu-volta-matvec-test` target was also run on T5500 from a temporary fixture. Its first attempt used a stale staged copy of the extractor and the new fail-closed unit test correctly rejected it before CUDA initialization. After synchronizing the current extractor source, the three extraction tests, deterministic PTX generation, and the locked GPU1 parity harness all passed with the same result above. The temporary fixture is not a git checkout, so Make printed a nonfatal `git status` diagnostic while parsing; repository builds do not have that condition.
