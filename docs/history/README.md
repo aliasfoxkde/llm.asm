@@ -25,6 +25,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.19b live response integrity snapshot (70/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-092006Z.json)
 - [P0.19b live response integrity snapshot (64/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-090937Z.json)
 - [P0.19b live response integrity snapshot (63/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-090526Z.json)
 - [P0.19b live response integrity snapshot (61/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-090101Z.json)

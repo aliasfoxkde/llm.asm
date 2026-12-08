@@ -54,3 +54,6 @@ At 2026-12-08 09:05:26 UTC, pinned-runner integrity validation passed for 63/63 
 
 
 At 2026-12-08 09:09:37 UTC, pinned-runner validation passed for 64/64 first-arm rows (unique IDs, valid available answers, normal stops, zero request errors, exact runner hash). Six threads remained pinned to CPUs 0–5; sampled cores were 68–76°C against an 80°C sensor high. GPU1 was idle and GPU0 remained user-owned. No partial score was calculated. Snapshot: [live audit](evidence/2026-12-08-p0-19b-live-audit-090937Z.json).
+
+
+At 2026-12-08 09:20:06 UTC, read-only validation passed for 70/70 rows in the first v7 arm: unique IDs, valid available letters, `finish_reason=stop`, zero request errors, and exact runner hash. The six-thread T5500 server remained pinned to CPUs 0–5; sampled cores were 66–75°C against the 80°C sensor high. GPU1 remained idle and GPU0 stayed at 14,855 MiB / 0%. No score or aggregate was calculated. Snapshot: [live audit](evidence/2026-12-08-p0-19b-live-audit-092006Z.json).
