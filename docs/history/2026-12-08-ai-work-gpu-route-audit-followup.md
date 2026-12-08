@@ -24,3 +24,6 @@ The local execution client was separately inventoried as Debian 13.7 on an AMD R
 
 
 At 2026-12-08 08:50:08 UTC, a passive check found 52/100 response rows in the first arm, the runner and llama-server still active with server affinity 0–5, GPU1 idle at 0 MiB, and GPU0 unchanged. The new scan also confirmed T5500 does not have `rg`, while the Codex worker container is Debian 13.7 on a Ryzen 7 5700U and lacks `nvidia-smi`/`libcuda.so.1`; see the refreshed [tool inventory](../tools/inventory.md).
+
+
+A passive check at 2026-12-08 08:52:59 UTC found the v7 first arm at 54/100 rows with the pilot and server still active. GPU1 remained idle at 0 MiB and GPU0 remained at 14,855 MiB / 0% utilization. No score was calculated.
