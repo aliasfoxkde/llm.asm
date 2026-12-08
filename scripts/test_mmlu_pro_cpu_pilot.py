@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Deterministic tests for the local MMLU-Pro pilot scorer."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from run_mmlu_pro_cpu_pilot import (
+    bootstrap_difference,
+    comparison,
+    load_items,
+    parse_answer,
+    prompt_for,
+    sha256_file,
+    wilson_interval,
+)
+
+
+class AnswerParserTests(unittest.TestCase):
+    def test_accepts_only_complete_answer_forms(self) -> None:
+        for text, expected in (
+            ("A", "A"),
+            ("Answer: J", "J"),
+            ("B.", "B"),
+            ("C!", "C"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(parse_answer(text), expected)
+
+    def test_rejects_reasoning_and_multiple_letters(self) -> None:
+        for text in ("The answer is A", "A because ...", "AB", "a", "", "Answer: AA"):
+            with self.subTest(text=text):
+                self.assertIsNone(parse_answer(text))
+
+    def test_prompt_contains_only_supplied_choices(self) -> None:
+        prompt = prompt_for(
+            {"question": "Pick", "options": ["one", "two", "three", "four"]}
+        )
+        self.assertIn("D. four", prompt)
+        self.assertNotIn("E.", prompt)
+
+    def test_dataset_loader_checks_hash_and_unique_item_shape(self) -> None:
+        items = [
+            {
+                "id": index,
+                "category": "test",
+                "question": "Pick one",
+                "options": ["a", "b", "c", "d"],
+                "answer": "A",
+            }
+            for index in range(100)
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "items.json"
+            path.write_text(json.dumps({"items": items}), encoding="utf-8")
+            self.assertEqual(load_items(path, sha256_file(path)), items)
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                load_items(path, "0" * 64)
+
+
+class StatisticsTests(unittest.TestCase):
+    def test_wilson_interval_for_perfect_score(self) -> None:
+        low, high = wilson_interval(100, 100)
+        self.assertAlmostEqual(low, 0.9630065, places=6)
+        self.assertEqual(high, 1.0)
+
+    def test_exact_mcnemar_comparison_and_bootstrap_are_paired(self) -> None:
+        left = [
+            {"id": 1, "arm": "left", "correct": True},
+            {"id": 2, "arm": "left", "correct": False},
+            {"id": 3, "arm": "left", "correct": True},
+        ]
+        right = [
+            {"id": 1, "arm": "right", "correct": False},
+            {"id": 2, "arm": "right", "correct": True},
+            {"id": 3, "arm": "right", "correct": True},
+        ]
+        result = comparison(left, right)
+        self.assertEqual(
+            (result["left_wins"], result["right_wins"], result["ties"]), (1, 1, 1)
+        )
+        self.assertEqual(result["mcnemar_exact_two_sided_p"], 1.0)
+        values = [True, False, True]
+        self.assertEqual(
+            bootstrap_difference(values, [False, True, True]),
+            bootstrap_difference(values, [False, True, True]),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -84,7 +84,7 @@
     "temperature": 0.0,
     "top_p": 1.0,
     "seed": 42,
-    "max_tokens": 8,
+    "max_tokens": 128,
     "stream": false,
     "cache_prompt": false,
     "context_tokens": 4096,
@@ -107,7 +107,7 @@
       "paired-bootstrap 95% interval for accuracy difference"
     ],
     "performance_statistics": [
-      "per-question latency and TTFT",
+      "per-question wall latency and server prompt-evaluation duration (TTFT not measured with stream=false)",
       "prompt/completion tokens and generated tokens per second",
       "questions per second",
       "one-core utilization, process CPU time, peak RSS, load time"
