@@ -1,0 +1,49 @@
+Pinned runner SHA-256: 338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d
+
+Relevant response writer (lines 538–581):
+```python
+            response_path = arm_dir / "responses.jsonl"
+            mode = "a" if previous_records else "w"
+            with response_path.open(mode, encoding="utf-8", buffering=1) as responses:
+                for index, item in enumerate(items, start=1):
+                    if item["id"] in previous_ids:
+                        continue
+                    prompt = prompt_for(item)
+                    result, latency, error = request_completion(
+                        base_url,
+                        prompt,
+                        max_tokens,
+                        REASONING_EFFORT_BY_ARM[arm],
+                        grammar_for_option_count(len(item["options"])),
+                    )
+                    final_text, reasoning_text, usage, timings = completion_fields(
+                        result
+                    )
+                    prediction = parse_answer(final_text)
+                    valid_prediction = prediction_is_available(
+                        prediction, len(item["options"])
+                    )
+                    record = {
+                        "arm": arm,
+                        "id": item["id"],
+                        "category": item["category"],
+                        "prompt": prompt,
+                        "gold": item["answer"],
+                        "prediction": prediction,
+                        "valid": valid_prediction,
+                        "correct": valid_prediction and prediction == item["answer"],
+                        "raw_final_text": final_text,
+                        "raw_reasoning_text": reasoning_text,
+                        "usage": usage,
+                        "timings": timings,
+                        "latency_seconds": latency,
+                        "request_error": error,
+                        "raw_response": result,
+                    }
+                    responses.write(
+                        json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                    )
+                    records.append(record)
+                    if len(records) % 10 == 0:
+                        print(f"{arm}: {len(records)}/100 completed", flush=True)
+```

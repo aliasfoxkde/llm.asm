@@ -1,5 +1,10 @@
 # History and work ledger
 
+- [P0.19b live integrity, performance sample and discrepancy follow-up, 2026-12-08](2026-12-08-p0-19b-live-integrity-1516.md)
+- [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1516.md)
+- [P0.19b audit snapshot discrepancy investigation, 2026-12-08](2026-12-08-p0-19b-audit-snapshot-discrepancy.md)
+- [AI work record — P0.19b snapshot investigation, 2026-12-08](2026-12-08-ai-work-p0-19b-audit-snapshot-investigation.md)
+
 - [P2.13f GPU route guard code review, 2026-12-08](2026-12-08-p2-13f-gpu-route-code-review.md)
 - [AI work record — P2.13f route guard review, 2026-12-08](2026-12-08-ai-work-p2-13f-route-code-review.md)
 

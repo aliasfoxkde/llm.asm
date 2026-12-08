@@ -1,0 +1,1 @@
+{"category": "computer science", "completion_tokens": 2, "correct": true, "decode_ms": 976.453, "decode_tps": 1.0241148319478768, "id": 10769, "latency_seconds": 408.9950549870264, "prefill_ms": 407975.398, "prefill_tps": 1.2672332756692355, "prompt_tokens": 517, "request_error": null, "valid": true}
