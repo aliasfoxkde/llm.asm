@@ -42,3 +42,6 @@ At 2026-12-08 09:01:01 UTC, the first v7 arm had 61/100 rows; pinned-runner inte
 
 
 For P0.7, I checked NVIDIA’s official legacy GPU device list after the passive PCI refresh; it maps PCI device `10DE:1DB1` to Tesla V100-SXM2-16GB. It provides no carrier/baseboard identification, so physical carrier and power-path qualification remains unresolved. No third-party PCI database claim was used to identify the carrier.
+
+
+At 2026-12-08 09:05:26 UTC, pinned-runner integrity validation passed for 63/63 rows in the first v7 arm (unique IDs, valid available answers, normal stops, zero request errors; no score). The six-thread server remained pinned to CPUs 0–5. Sampled CPU core temperatures were 66–75°C with the sensor high threshold at 80°C. GPU1 was idle at 0 MiB; GPU0 remained at 14,855 MiB / 0%. See the [snapshot](evidence/2026-12-08-p0-19b-live-audit-090526Z.json).
