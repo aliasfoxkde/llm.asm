@@ -21,3 +21,6 @@ A read-only P0.19b audit at 2026-12-08 08:46:11 UTC validated 50/50 saved rows i
 
 
 The local execution client was separately inventoried as Debian 13.7 on an AMD Ryzen 7 5700U (8 cores / 16 threads, AVX2), with NASM 2.16.03, GCC 14.2.0, make 4.4.1, Python 3.13.5, and Git 2.47.3; `nvidia-smi` and `libcuda.so.1` are absent. This is a Codex worker container, not the Fedora or T5500 target. A remote `rg` invocation confirmed ripgrep is absent on T5500; subsequent searches use standard utilities. The P1.439 local `make test-iq4-nl-runtime` check also passed scalar/SSSE3/automatic bitwise parity, the `-128` fallback and the independent oracle (1/36/288 blocks).
+
+
+At 2026-12-08 08:50:08 UTC, a passive check found 52/100 response rows in the first arm, the runner and llama-server still active with server affinity 0–5, GPU1 idle at 0 MiB, and GPU0 unchanged. The new scan also confirmed T5500 does not have `rg`, while the Codex worker container is Debian 13.7 on a Ryzen 7 5700U and lacks `nvidia-smi`/`libcuda.so.1`; see the refreshed [tool inventory](../tools/inventory.md).
