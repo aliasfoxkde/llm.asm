@@ -17,9 +17,9 @@ TriAttention is a promising KV-cache retention strategy for longer-running reaso
 
 The scripts/triattention_reference.py file independently expresses the core score, GQA aggregation, deterministic token selection, and compact-to-prefix reference operation. It is intended as a mathematical/test oracle, not a performance implementation.
 
-Run:
+Run from the repository root:
 
-    python -m unittest -v scripts/test_triattention_reference.py
+    python -m unittest -v scripts.test_triattention_reference
 
 The reference uses NumPy and float64 so the scoring and selection logic can be checked independently of CUDA, PTX, or a model download.
 
