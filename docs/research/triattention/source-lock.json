@@ -1,0 +1,48 @@
+{
+  "created": "2026-12-08",
+  "repository": "aliasfoxkde/llm.asm",
+  "branch": "research/triattention-kv-compression-2026-12",
+  "base_branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "base_commit": "b7737f81494216603201bb1301a3b328aa7ed73b",
+  "base_tree": "dddbaa4558d74cf7f3bff2832880ad32944c3bfa",
+  "upstream": {
+    "repository": "WeianMao/triattention",
+    "ref": "main",
+    "commit": "ee5e2f853489fa8139ec3ad75e4f1ef2e11e6ce8",
+    "commit_date": "2026-11-25T07:22:57Z",
+    "license": "Apache-2.0",
+    "audited_files": {
+      "docs/calibration.md": "627314be915832ac55994ce417fc9bda566a1b1b",
+      "docs/reproduction.md": "ac228ccb35542acace3382313854dacc4da00bb8",
+      "docs/results.md": "e8b6c7fc80bde710e1b5ec806de50894c490299e",
+      "triattention/vllm/core/scoring.py": "1c4eb5c5a87ca99d80ccaf160eae860f4ebc2ebc",
+      "triattention/vllm/core/compressor.py": "11c7ed5f34edfb743a84484d6395a155ac741a90",
+      "triattention/vllm/core/config.py": "54c235f457859d0179bb54abf4c1924ce0e3f2c6",
+      "triattention/vllm/core/state.py": "ba57ca64abfc0eb6f9595582b5c40157692a846f",
+      "triattention/vllm/core/kernels/triton_scoring.py": "d3fd270f2c2b673d277d4746a10583d7119411b1",
+      "triattention/vllm/runtime/kv_compaction.py": "298dbee4b6596eeb1265d4d398725df16e5bfb3b",
+      "triattention/vllm/runtime/config.py": "63e4089f76efdbfa9ea81cf7f9f94c31e0d14867",
+      "scripts/calibrate.py": "79fdcce3861c446eb3537dd4e03543123f366028",
+      "LICENSE": "02616374e9f0ed4bd8e7297187c377d724450378"
+    }
+  },
+  "llm_asm_audited_files": {
+    "01-qwen3-inference/main.asm": "cca9924a1dab2f9aa8a8994bcd5432ecc50ad9c9",
+    "01-qwen3-inference/serve.asm": "172810e16438af602ea12e1d66f3cf79fc4a0f52",
+    "01-qwen3-inference/GPU.md": "198de835a1f3fbc169bda63104a27cdcbd5be023",
+    "shared/transformer.asm": "ca1f3d8336696565a427fc403d018a037ed65413",
+    "shared/gpu.asm": "44da1dbaeb832f863cfe055fd8633b40e977212e",
+    "shared/kernels.ptx": "a06500a802cdb432bf3577df2860ad453a5127fd",
+    "shared/constants.inc": "2907264acf8dfb5c439a31b5f12037cda52ac7f"
+  },
+  "paper": {
+    "title": "TriAttention: Efficient Long Reasoning with Trigonometric KV Compression",
+    "authors": "Weian Mao et al.",
+    "venue": "ICML 2026, PMLR 306, pages 86458-86477",
+    "official_url": "https://proceedings.mlr.press/v306/mao26e.html",
+    "arxiv": "https://arxiv.org/abs/2604.04921",
+    "project": "https://weianmao.github.io/tri-attention-project-page/",
+    "github": "https://github.com/WeianMao/triattention"
+  },
+  "status": "research_only_reference_prototype_no_production_inference_changes"
+}
