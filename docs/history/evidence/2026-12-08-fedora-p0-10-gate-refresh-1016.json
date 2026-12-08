@@ -1,0 +1,26 @@
+{
+  "host": "fedora",
+  "observed_at_utc": "2026-12-08T10:16:55Z",
+  "collection": "passive nvidia-smi and process query while repository GPU lock was held; no CUDA context, module load, or kernel launch",
+  "lock": "exclusive ~/LLM/.gpu.lock",
+  "gpu": {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "compute_capability": "12.0",
+    "driver_version": "615.71.09",
+    "pci_bus_id": "00000000:01:00.0",
+    "memory_used_mib": 15126,
+    "memory_total_mib": 16311,
+    "utilization_pct": 0,
+    "temperature_c": 36,
+    "configured_power_limit_w": 180
+  },
+  "compute_process": {
+    "pid": 3632761,
+    "process_name": "basalt",
+    "state": "running",
+    "gpu_memory_used_mib": 15046
+  },
+  "p0_10_gate": "blocked; running user process retains most VRAM despite zero utilization",
+  "p2_3_gate": "blocked; no benchmark or runtime test performed"
+}

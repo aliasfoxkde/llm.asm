@@ -25,6 +25,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.10/P2.3 RTX gate refresh — retained user allocation, 2026-12-08](2026-12-08-p0-10-live-gate-refresh-1016.md)
 - [P0.19b first-arm integrity complete (100/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-100-first-arm.json)
 - [P0.19b first-arm integrity note, 2026-12-08](2026-12-08-p0-19b-first-arm-integrity.md)
 - [P0.10/P2.3 live RTX gate refresh, 2026-12-08](2026-12-08-p0-10-live-gate-refresh.md)
