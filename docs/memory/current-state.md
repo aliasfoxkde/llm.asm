@@ -14,7 +14,7 @@ Updated 2026-12-08 20:50 UTC. This is a compact handoff, not a second task track
 - P0 remains accepted with explicit blockers. The active atomic item is **P0.7**, T5500 V100 platform and power qualification. The exact carrier, PSU, cabling and auxiliary-power routing remain unknown, and the historical 188 W `dmon` sample versus the configured 150 W limit is unreconciled. Bounded single-GPU1 tests are user-authorized; sustained stress and dual-GPU tests remain gated. Do not change the cap or touch GPU0.
 - P0.10 RTX runtime remains blocked by the retained allocation on the Fedora RTX 5060 Ti.
 - `llm.asm` still has no complete Inkling or Qwen4 inference runtime. P1 contains many validated CPU graph/operator slices, not full-model generation.
-- P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3b/c validate bounded Qwen3 application on T5500, and P5.4 adds an offline constrained profile selector and P5.5 captures Custom weights while declining to score unsupported dimensions; neither implies Inkling/Qwen4 runtime support or applies profiles automatically.
+- P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3b/c validate bounded Qwen3 application on T5500, and P5.4 adds an offline constrained profile selector P5.5 captures Custom weights while declining to score unsupported dimensions, and P5.6 exposes reversible allowlisted Expert edits; neither implies Inkling/Qwen4 runtime support or applies profiles automatically.
 
 ## Verified model and GPU facts
 
@@ -37,3 +37,5 @@ For authoritative priorities and support claims use [tasks](../TASKS.md), [featu
 - **P5.4:** deterministic Pareto selector replays the archived T5500 calibration with GPU1-selected and CPU-only constrained results; offline only. Committed with the P5.4 report/evidence. See [report](../history/2026-12-08-p5-4-optimal-profile.md).
 
 - **P5.5:** Custom objective-weight CLI accepts the four requested dimensions. The speed-only T5500 replay selected the recorded GPU1 profile; mixed weights returned `needs_measurements` for intelligence/quality, concurrency and latency. No inference ran. See [report](../history/2026-12-08-p5-5-custom-preferences.md).
+
+- **P5.6:** T5500 validated the reversible Expert path (5 threads, context reset to 256) and safely rejected `runtime.cpu_isa`; no inference was launched. See [report](../history/2026-12-08-p5-6-expert-mode.md).

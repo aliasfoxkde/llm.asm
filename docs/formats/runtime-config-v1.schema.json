@@ -7,7 +7,7 @@
   "required": ["schema_version", "policy", "model", "selection", "runtime", "sampling"],
   "properties": {
     "schema_version": {"const": 1},
-    "policy": {"type": "object", "additionalProperties": false, "required": ["mode"], "properties": {"mode": {"const": "manual", "default": "manual", "x-scope": "global", "x-ownership": "manual", "description": "Automatic, Optimal, Custom and Expert policies are not implemented in v1."}}},
+    "policy": {"type": "object", "additionalProperties": false, "required": ["mode"], "properties": {"mode": {"const": "manual", "default": "manual", "x-scope": "global", "x-ownership": "manual", "description": "Runtime selection remains manual; the Expert CLI edits only allowlisted manual fields and does not apply configuration to inference."}}},
     "model": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1, "x-scope": "model", "x-ownership": "manual", "x-default": null}, "sha256": {"$ref": "#/$defs/hash", "x-scope": "model", "x-ownership": "manual", "x-default": null}}},
     "selection": {
       "type": "object", "additionalProperties": false, "required": ["backend", "device_uuid"],

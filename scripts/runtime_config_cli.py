@@ -608,6 +608,84 @@ def optimal_profile(*, max_threads: int | None = None, allowed_backends: list[st
     return result
 
 
+EXPERT_SUPPORTED_PATHS = frozenset({
+    "selection.backend",
+    "selection.device_uuid",
+    "runtime.threads",
+    "runtime.context_tokens",
+    "runtime.max_new_tokens",
+    "sampling.temperature",
+    "sampling.top_p",
+    "sampling.seed",
+    "sampling.think",
+})
+EXPERT_UNSUPPORTED_CONTROLS = (
+    "cpu_isa",
+    "cpu_affinity",
+    "gpu_batch",
+    "quantization",
+    "kv_cache",
+    "dflash2",
+    "table_cache",
+    "expert_placement",
+)
+
+
+def apply_expert_overrides(
+    config: dict[str, Any],
+    defaults: dict[str, Any],
+    override_specs: list[str],
+    reset_paths: list[str],
+) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+    """Apply allowlisted v1 CLI controls and reset paths to their supplied defaults."""
+    for label, candidate in (("config", config), ("defaults", defaults)):
+        errors = validate_runtime_config(candidate)
+        if errors:
+            raise RecommendationError(f"{label}_invalid:" + ";".join(errors))
+    if config["model"] != defaults["model"]:
+        raise RecommendationError("defaults_model_identity_mismatch")
+
+    overrides: dict[str, Any] = {}
+    for spec in override_specs:
+        path, separator, raw_value = spec.partition("=")
+        if not separator or not raw_value:
+            raise RecommendationError("override_must_be_path_equals_json_value")
+        if path not in EXPERT_SUPPORTED_PATHS:
+            raise RecommendationError(f"unsupported_expert_option:{path}")
+        if path in overrides:
+            raise RecommendationError(f"duplicate_expert_override:{path}")
+        try:
+            overrides[path] = json.loads(raw_value)
+        except json.JSONDecodeError as exc:
+            raise RecommendationError(f"override_value_must_be_json:{path}") from exc
+
+    if len(set(reset_paths)) != len(reset_paths):
+        raise RecommendationError("duplicate_expert_reset")
+    for path in reset_paths:
+        if path not in EXPERT_SUPPORTED_PATHS:
+            raise RecommendationError(f"unsupported_expert_option:{path}")
+        if path in overrides:
+            raise RecommendationError(f"expert_override_reset_conflict:{path}")
+
+    result = copy.deepcopy(config)
+    for path, value in overrides.items():
+        section, key = path.split(".", maxsplit=1)
+        result[section][key] = value
+    for path in reset_paths:
+        section, key = path.split(".", maxsplit=1)
+        result[section][key] = copy.deepcopy(defaults[section][key])
+
+    errors = validate_runtime_config(result)
+    if errors:
+        raise RecommendationError("expert_config_invalid:" + ";".join(errors))
+    active_overrides = {}
+    for path in sorted(EXPERT_SUPPORTED_PATHS):
+        section, key = path.split(".", maxsplit=1)
+        if result[section][key] != defaults[section][key]:
+            active_overrides[path] = result[section][key]
+    return result, active_overrides, list(reset_paths)
+
+
 CUSTOM_OBJECTIVES = ("speed", "intelligence_quality", "concurrency", "latency")
 
 
@@ -705,6 +783,15 @@ def main(argv: list[str] | None = None) -> int:
     optimal.add_argument("--visible-gpu-uuid", action="append", default=[], help="UUID declared visible to the eventual runtime; repeat to declare multiple devices")
     optimal.add_argument("--max-threads", type=int, help="exclude candidates above this worker-thread count")
     optimal.add_argument("--allowed-backend", action="append", choices=sorted(BACKENDS), help="restrict the candidate set; repeat to allow multiple backends")
+    expert = commands.add_parser("expert", help="edit allowlisted supported manual controls")
+    expert.add_argument("--config", required=True, type=Path, help="current runtime config")
+    expert.add_argument("--defaults", required=True, type=Path, help="validated base config used by --reset")
+    expert.add_argument("--hardware", required=True, type=Path)
+    expert.add_argument("--model-fingerprint", required=True, type=Path)
+    expert.add_argument("--override", action="append", default=[], metavar="PATH=JSON", help="set one supported dotted config path; repeatable")
+    expert.add_argument("--reset", action="append", default=[], metavar="PATH", help="restore a supported path from --defaults; repeatable")
+    expert.add_argument("--physical-gates", type=Path, help="JSON object mapping named safety gates to booleans")
+    expert.add_argument("--visible-gpu-uuid", action="append", default=[], help="UUID declared visible to the eventual runtime; repeat to declare multiple devices")
     custom = commands.add_parser("custom", help="apply explicit objective weights only to measured dimensions")
     custom.add_argument("--config", required=True, type=Path, help="manual config template defining the measured workload")
     custom.add_argument("--hardware", required=True, type=Path)
@@ -727,6 +814,42 @@ def main(argv: list[str] | None = None) -> int:
             result = {"schema_version": config.get("schema_version"), "valid": not syntax_errors, "unsupported_options": unsupported, "errors": syntax_errors, "config": config}
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if not syntax_errors else 2
+        if args.command == "expert":
+            defaults = read_json(args.defaults)
+            edited_config, active_overrides, reset = apply_expert_overrides(config, defaults, args.override, args.reset)
+            hardware = read_json(args.hardware)
+            model = read_json(args.model_fingerprint)
+            gates = read_json(args.physical_gates) if args.physical_gates else {}
+            if any(not isinstance(value, bool) for value in gates.values()):
+                raise ValueError("physical gate values must be booleans")
+            model_path = Path(edited_config["model"]["path"])
+            if not model_path.is_absolute():
+                model_path = Path.cwd() / model_path
+            visible = args.visible_gpu_uuid or None
+            if visible is None and "CUDA_VISIBLE_DEVICES" in os.environ:
+                visible = [item for item in os.environ["CUDA_VISIBLE_DEVICES"].split(",") if item]
+            validation = validate_config(
+                edited_config,
+                hardware,
+                model,
+                gates,
+                file_sha256(model_path) if model_path.is_file() else None,
+                visible,
+            )
+            result = {
+                "schema": "llm.asm.expert-config-result-v1",
+                "mode": "expert",
+                "status": validation["status"],
+                "config": edited_config,
+                "active_overrides": active_overrides,
+                "reset_paths": reset,
+                "supported_override_paths": sorted(EXPERT_SUPPORTED_PATHS),
+                "unsupported_controls": list(EXPERT_UNSUPPORTED_CONTROLS),
+                "validation": validation,
+                "application": "not_applied",
+            }
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0 if validation["status"] == "eligible" else 2
         if args.command in {"recommend", "optimal", "custom"}:
             hardware = read_json(args.hardware)
             model = read_json(args.model_fingerprint)

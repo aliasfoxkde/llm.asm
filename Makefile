@@ -3746,6 +3746,7 @@ test-runtime-config:
 	python3 scripts/test_runtime_config.py
 	python3 scripts/test_runtime_config_cli.py
 	python3 scripts/test_runtime_config_runner.py
+	python3 scripts/test_runtime_config_expert.py
 
 .PHONY: test-first-run-calibration
 test-first-run-calibration:
