@@ -8,6 +8,40 @@
 
 extern int iq2_xxs_dot_q8_k_scalar_safe(const void *iq2_row, const void *q8_blocks,
                                         uint64_t block_count, float *output);
+extern int iq2_xxs_dot_q8_k_ssse3(const void *iq2_row, const void *q8_blocks,
+                                  uint64_t block_count, float *output);
+
+static int has_ssse3(void) {
+#if defined(__GNUC__) || defined(__clang__)
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("ssse3") != 0;
+#else
+    return 0;
+#endif
+}
+
+int inkling_iq2_xxs_runtime_has_ssse3(void) { return has_ssse3(); }
+
+static int (*select_dot(inkling_iq2_xxs_isa isa))(const void *, const void *, uint64_t,
+                                                   float *) {
+    if (isa == INKLING_IQ2_XXS_ISA_AUTO)
+        isa = has_ssse3() ? INKLING_IQ2_XXS_ISA_SSSE3 : INKLING_IQ2_XXS_ISA_SCALAR;
+    if (isa == INKLING_IQ2_XXS_ISA_SCALAR) return iq2_xxs_dot_q8_k_scalar_safe;
+    if (isa == INKLING_IQ2_XXS_ISA_SSSE3 && has_ssse3())
+        return iq2_xxs_dot_q8_k_ssse3;
+    return NULL;
+}
+
+/* PSIGNB leaves -128 unchanged; canonical Q8_K uses [-127, 127]. */
+static int q8_k_has_negative_128(const void *q8_blocks, uint64_t block_count) {
+    const uint8_t *blocks = q8_blocks;
+    for (uint64_t block = 0; block < block_count; ++block) {
+        const uint8_t *codes = blocks + block * INKLING_Q8_K_BLOCK_BYTES + sizeof(float);
+        for (uint32_t i = 0; i < 256; ++i)
+            if (codes[i] == 0x80) return 1;
+    }
+    return 0;
+}
 
 int inkling_iq2_xxs_quantize_q8_k(const float *input, uint64_t element_count,
                                    void *output, uint64_t output_capacity) {
@@ -59,15 +93,32 @@ int inkling_iq2_xxs_quantize_q8_k(const float *input, uint64_t element_count,
 
 int inkling_iq2_xxs_q8_k_row_dot(const void *iq2_row, const void *q8_blocks,
                                   uint64_t block_count, float *output) {
+    return inkling_iq2_xxs_q8_k_row_dot_isa(iq2_row, q8_blocks, block_count, output,
+                                            INKLING_IQ2_XXS_ISA_AUTO);
+}
+
+int inkling_iq2_xxs_q8_k_row_dot_isa(const void *iq2_row, const void *q8_blocks,
+                                      uint64_t block_count, float *output,
+                                      inkling_iq2_xxs_isa isa) {
     if (!iq2_row || !q8_blocks || !output || !block_count || block_count > UINT32_MAX ||
         block_count > SIZE_MAX / INKLING_IQ2_XXS_BLOCK_BYTES ||
         block_count > SIZE_MAX / INKLING_Q8_K_BLOCK_BYTES) return 1;
-    return iq2_xxs_dot_q8_k_scalar_safe(iq2_row, q8_blocks, block_count, output);
+    int (*dot)(const void *, const void *, uint64_t, float *) = select_dot(isa);
+    if (dot == iq2_xxs_dot_q8_k_ssse3 && q8_k_has_negative_128(q8_blocks, block_count))
+        dot = iq2_xxs_dot_q8_k_scalar_safe;
+    return dot ? dot(iq2_row, q8_blocks, block_count, output) : 1;
 }
 
 int inkling_iq2_xxs_project_range(const inkling_iq2_xxs_tensor_range *view,
                                    const void *q8_blocks, uint64_t q8_block_count,
                                    float *output) {
+    return inkling_iq2_xxs_project_range_isa(view, q8_blocks, q8_block_count, output,
+                                             INKLING_IQ2_XXS_ISA_AUTO);
+}
+
+int inkling_iq2_xxs_project_range_isa(const inkling_iq2_xxs_tensor_range *view,
+                                       const void *q8_blocks, uint64_t q8_block_count,
+                                       float *output, inkling_iq2_xxs_isa isa) {
     if (!view || !view->row_payload || !q8_blocks || !output ||
         view->ggml_type_id != INKLING_GGML_TYPE_IQ2_XXS || view->rank != 2 ||
         !view->dimensions[0] || !view->dimensions[1] || view->dimensions[0] % 256 ||
@@ -81,9 +132,13 @@ int inkling_iq2_xxs_project_range(const inkling_iq2_xxs_tensor_range *view,
         view->tensor_byte_size != view->dimensions[1] * row_bytes ||
         view->row_count > UINT64_MAX / row_bytes ||
         view->payload_byte_size != view->row_count * row_bytes) return 1;
+    int (*dot)(const void *, const void *, uint64_t, float *) = select_dot(isa);
+    if (!dot) return 1;
+    if (dot == iq2_xxs_dot_q8_k_ssse3 &&
+        q8_k_has_negative_128(q8_blocks, q8_block_count))
+        dot = iq2_xxs_dot_q8_k_scalar_safe;
     const uint8_t *rows = (const uint8_t *)view->row_payload;
     for (uint64_t row = 0; row < view->row_count; ++row)
-        if (inkling_iq2_xxs_q8_k_row_dot(rows + row * row_bytes, q8_blocks,
-                                          blocks_per_row, &output[row])) return 1;
+        if (dot(rows + row * row_bytes, q8_blocks, blocks_per_row, &output[row])) return 1;
     return 0;
 }

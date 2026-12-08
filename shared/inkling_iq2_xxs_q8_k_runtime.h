@@ -13,6 +13,17 @@ enum {
     INKLING_Q8_K_BLOCK_BYTES = 292
 };
 
+typedef enum {
+    INKLING_IQ2_XXS_ISA_AUTO = 0,
+    INKLING_IQ2_XXS_ISA_SCALAR = 1,
+    INKLING_IQ2_XXS_ISA_SSSE3 = 2
+} inkling_iq2_xxs_isa;
+
+int inkling_iq2_xxs_runtime_has_ssse3(void);
+int inkling_iq2_xxs_q8_k_row_dot_isa(const void *iq2_row, const void *q8_blocks,
+                                      uint64_t block_count, float *output,
+                                      inkling_iq2_xxs_isa isa);
+
 int inkling_iq2_xxs_q8_k_row_dot(const void *iq2_row, const void *q8_blocks,
                                   uint64_t block_count, float *output);
 
@@ -33,6 +44,9 @@ typedef struct {
 int inkling_iq2_xxs_project_range(const inkling_iq2_xxs_tensor_range *view,
                                    const void *q8_blocks, uint64_t q8_block_count,
                                    float *output);
+int inkling_iq2_xxs_project_range_isa(const inkling_iq2_xxs_tensor_range *view,
+                                       const void *q8_blocks, uint64_t q8_block_count,
+                                       float *output, inkling_iq2_xxs_isa isa);
 
 #ifdef __cplusplus
 }

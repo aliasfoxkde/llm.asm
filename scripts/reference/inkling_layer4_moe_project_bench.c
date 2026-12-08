@@ -187,7 +187,8 @@ static double max_abs_error(const float *actual, const float *expected, size_t c
 static sample run_once(const benchmark_data *data, float *gate_output,
                        float *situ_output, float *down_output,
                        float *weighted_output, float *moe_output,
-                       uint8_t *q8_k, uint8_t *q8_0, float *unit_weights) {
+                       uint8_t *q8_k, uint8_t *q8_0, float *unit_weights,
+                       inkling_iq2_xxs_isa iq2_isa) {
     sample result = {0};
     uint64_t start = monotonic_ns();
     for (uint32_t token = 0; token < TOKEN_COUNT; ++token) {
@@ -202,8 +203,9 @@ static sample run_once(const benchmark_data *data, float *gate_output,
                 16, 2, {GATE_INPUT_WIDTH, GATE_OUTPUT_WIDTH}, IQ2_EXPERT_BYTES,
                 0, GATE_OUTPUT_WIDTH, IQ2_EXPERT_BYTES, expert->iq2
             };
-            if (inkling_iq2_xxs_project_range(&view, q8_k,
-                    GATE_INPUT_WIDTH / 256, gate_output + route * GATE_OUTPUT_WIDTH)) {
+            if (inkling_iq2_xxs_project_range_isa(&view, q8_k,
+                    GATE_INPUT_WIDTH / 256, gate_output + route * GATE_OUTPUT_WIDTH,
+                    iq2_isa)) {
                 fail("IQ2_XXS gate/up projection failed");
             }
         }
@@ -258,15 +260,23 @@ static sample run_once(const benchmark_data *data, float *gate_output,
 }
 
 static void usage(const char *name) {
-    fprintf(stderr, "usage: %s BUNDLE.csv WARMUPS REPEATS\n", name);
+    fprintf(stderr, "usage: %s BUNDLE WARMUPS REPEATS [auto|scalar|ssse3]\n", name);
     exit(EXIT_FAILURE);
 }
 
 int main(int argc, char **argv) {
-    if (argc != 4) usage(argv[0]);
+    if (argc < 4 || argc > 5) usage(argv[0]);
     const unsigned warmups = (unsigned)strtoul(argv[2], NULL, 10);
     const unsigned repeats = (unsigned)strtoul(argv[3], NULL, 10);
     if (!repeats || repeats > 1000 || warmups > 1000) usage(argv[0]);
+    inkling_iq2_xxs_isa iq2_isa = INKLING_IQ2_XXS_ISA_AUTO;
+    if (argc == 5) {
+        if (strcmp(argv[4], "scalar") == 0) iq2_isa = INKLING_IQ2_XXS_ISA_SCALAR;
+        else if (strcmp(argv[4], "ssse3") == 0) iq2_isa = INKLING_IQ2_XXS_ISA_SSSE3;
+        else if (strcmp(argv[4], "auto") != 0) usage(argv[0]);
+    }
+    if (iq2_isa == INKLING_IQ2_XXS_ISA_SSSE3 &&
+        !inkling_iq2_xxs_runtime_has_ssse3()) fail("SSSE3 requested on an unsupported CPU");
     benchmark_data data = load_bundle(argv[1]);
     const size_t route_gate_values = ROUTE_COUNT * GATE_OUTPUT_WIDTH;
     const size_t route_down_values = ROUTE_COUNT * DOWN_OUTPUT_WIDTH;
@@ -282,7 +292,7 @@ int main(int argc, char **argv) {
 
     for (unsigned i = 0; i < warmups; ++i) {
         (void)run_once(&data, gate_output, situ_output, down_output,
-                       weighted_output, moe_output, q8_k, q8_0, unit_weights);
+                       weighted_output, moe_output, q8_k, q8_0, unit_weights, iq2_isa);
     }
     const uint64_t measured_wall_start = monotonic_ns();
     struct timespec process_start_time;
@@ -294,7 +304,7 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < repeats; ++i) {
         const sample measured = run_once(&data, gate_output, situ_output, down_output,
                                          weighted_output, moe_output, q8_k, q8_0,
-                                         unit_weights);
+                                         unit_weights, iq2_isa);
         printf("%u,%d,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n", i, measured.cpu,
                measured.gate_up_ns, measured.situ_ns, measured.down_ns,
                measured.weighting_ns, measured.aggregate_ns, measured.total_ns);

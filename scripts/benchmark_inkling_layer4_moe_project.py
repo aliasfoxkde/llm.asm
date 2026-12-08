@@ -153,6 +153,7 @@ def run(args: argparse.Namespace) -> dict:
                 str(args.bundle.resolve()),
                 str(args.warmups),
                 str(args.repeats),
+                args.iq2_isa,
             ],
             check=True,
             stdout=raw,
@@ -191,7 +192,8 @@ def run(args: argparse.Namespace) -> dict:
         "cpu": cpu_before_pin,
         "gpu_before": gpu_snapshot(),
         "execution": {
-            "backend": "project-owned scalar/NASM CPU operators",
+            "backend": "project-owned C/NASM CPU operators",
+            "iq2_xxs_isa": args.iq2_isa,
             "affinity": [args.cpu],
             "worker_threads": raw_summary["worker_threads"],
             "openmp_openblas_mkl_threads": 1,
@@ -267,6 +269,7 @@ def main() -> int:
     parser.add_argument("--cpu", type=int, default=0)
     parser.add_argument("--warmups", type=int, default=3)
     parser.add_argument("--repeats", type=int, default=11)
+    parser.add_argument("--iq2-isa", choices=("auto", "scalar", "ssse3"), default="auto")
     args = parser.parse_args()
     run(args)
     return 0

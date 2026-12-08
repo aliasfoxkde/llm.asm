@@ -1861,6 +1861,7 @@ test-inkling-layer4-iq2-xxs-gate-up: capture-inkling-layer4-moe-ffn $(INKLING_IQ
 		--weights $(INKLING_LAYER4_MOE_FFN_IQ2_WEIGHTS) \
 		--router-capture docs/history/evidence/2026-12-07-p1-432-moe-router.tsv.gz \
 		--runtime $(INKLING_IQ2_XXS_LIB) \
+		--compare-isas \
 		--capture-source-sha256 "$$(sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1)" \
 		--capture-binary-sha256 "$$(ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1)" \
 		--out build/p1-435-validation.json
@@ -1877,7 +1878,7 @@ test-inkling-layer4-iq2-xxs-gate-up: capture-inkling-layer4-moe-ffn $(INKLING_IQ
 		python3 scripts/verify_inkling_layer4_iq2_xxs_gate_up.py --capture p1-433-moe-ffn.tsv \
 		--activations p1-435-gate-up-input.f32 --weights p1-435-iq2-xxs-gate-up-weights.bin \
 		--router-capture 2026-12-07-p1-432-moe-router.tsv.gz \
-		--runtime /tmp/p1-layer4-verify/libinkling_iq2_xxs_q8_k.so \
+		--runtime /tmp/p1-layer4-verify/libinkling_iq2_xxs_q8_k.so --compare-isas \
 		--capture-source-sha256 $(shell sha256sum $(INKLING_LAYER4_MOE_FFN_SRC) | cut -d' ' -f1) \
 		--capture-binary-sha256 $(shell ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) sha256sum $(INKLING_LAYER4_MOE_FFN_REMOTE_BIN) | cut -d' ' -f1) \
 		--out p1-435-t5500-validation.json'
@@ -1967,7 +1968,7 @@ test-inkling-layer4-moe-ffn-benchmark: test-inkling-layer4-moe-ffn-project \
 		--down-weights $(INKLING_LAYER4_MOE_FFN_WEIGHTS) \
 		--source-commit $(shell git rev-parse HEAD) --dirty-tree $(INKLING_WORKTREE_DIRTY) \
 		--build-flags '$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c' \
-		--cpu 0 --warmups 3 --repeats 11
+		--cpu 0 --warmups 3 --repeats 11 --iq2-isa scalar
 	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'mkdir -p /tmp/p1-437-bench'
 	scp $(INKLING_MOE_PROJECT_BENCH) $(INKLING_MOE_PROJECT_BUNDLE) \
 		$(INKLING_IQ2_XXS_LIB) $(IQ4NL_DISPATCH_LIB) $(INKLING_SITU_LIB) $(INKLING_MOE_AGGREGATE_LIB) \
@@ -1982,7 +1983,7 @@ test-inkling-layer4-moe-ffn-benchmark: test-inkling-layer4-moe-ffn-project \
 		--down-weights p1-434-iq4-nl-down-weights.bin --source-commit $(shell git rev-parse HEAD) \
 		--dirty-tree $(INKLING_WORKTREE_DIRTY) \
 		--build-flags "$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c" \
-		--cpu 0 --warmups 3 --repeats 11'
+		--cpu 0 --warmups 3 --repeats 11 --iq2-isa scalar'
 	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.csv build/p1-437-t5500.csv
 	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.log build/p1-437-t5500.log
 	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.json build/p1-437-t5500.json

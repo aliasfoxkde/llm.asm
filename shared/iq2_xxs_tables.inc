@@ -100,3 +100,11 @@ iq2xxs_signs:
     db 80, 209, 210, 83, 212, 85, 86, 215, 216, 89, 90, 219, 92, 221, 222, 95
     db 96, 225, 226, 99, 228, 101, 102, 231, 232, 105, 106, 235, 108, 237, 238, 111
     db 240, 113, 114, 243, 116, 245, 246, 119, 120, 249, 250, 123, 252, 125, 126, 255
+align 16
+iq2xxs_signmask_ssse3:
+%assign iq2xxs_sign_index 0
+%rep 128
+    %assign iq2xxs_sign_parity (((iq2xxs_sign_index >> 0) & 1) ^ ((iq2xxs_sign_index >> 1) & 1) ^ ((iq2xxs_sign_index >> 2) & 1) ^ ((iq2xxs_sign_index >> 3) & 1) ^ ((iq2xxs_sign_index >> 4) & 1) ^ ((iq2xxs_sign_index >> 5) & 1) ^ ((iq2xxs_sign_index >> 6) & 1))
+    db (((iq2xxs_sign_index >> 0) & 1) * 254 + 1), (((iq2xxs_sign_index >> 1) & 1) * 254 + 1), (((iq2xxs_sign_index >> 2) & 1) * 254 + 1), (((iq2xxs_sign_index >> 3) & 1) * 254 + 1), (((iq2xxs_sign_index >> 4) & 1) * 254 + 1), (((iq2xxs_sign_index >> 5) & 1) * 254 + 1), (((iq2xxs_sign_index >> 6) & 1) * 254 + 1), (iq2xxs_sign_parity * 254 + 1)
+%assign iq2xxs_sign_index iq2xxs_sign_index + 1
+%endrep

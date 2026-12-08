@@ -277,8 +277,9 @@
 - P1.391 validates layer-2 Q6_K Q and Q5_K K projections against upstream and independent F64 references (max errors `1.01e-5`/`1.15e-5` upstream); Q8_0 V baseline-safe F32 and upstream quantized paths each match independent references below `3.35e-6`, with activation quantization accounting for their `0.0278` difference. Active Q/K/V payload hashes and the compressed capture are archived. P1.392 audits layer-2 Q clipping and K/V causal convolution. No generation or performance result.
 - P1.392 ties layer-2 K/V projections to P1.391 bitwise; both initial-state causal four-tap F32 convolutions match exactly with zero history and bitwise projection suffixes. K clipping and V RMSNorm remain the next P1.393 transforms. Capture is fixed-prompt CPU only; no cache writeback, generation, GPU or performance result.
 
-## 2026-12-07 P1.436–P1.437 update
+## 2026-12-07 P1.436–P1.438 update
 
 - P1.436 composes the project IQ2_XXS gate/up, SiTU, IQ4_NL down and route aggregation operators for the fixed layer-4 capture. All 64 routes and final outputs pass the `1e-3` bound on SWARMONE and T5500; only SiTU differs slightly across hosts from `tanhf` rounding.
 - P1.437 establishes a native one-worker CPU baseline for that branch. Median chain latency is 3.5171 s on SWARMONE and 2.7974 s on T5500; the gate/up stage dominates (3.161 s/2.410 s). This is eight captured positions through one layer, not generated tokens or full-model throughput. T5500 GPU0/GPU1 utilization stayed at zero.
-- The next bounded optimization is P1.438: prototype an SSSE3 IQ2_XXS×Q8_K gate/up path with scalar fallback and require bitwise parity plus repeated measured improvement before accepting it.
+- P1.438 adds runtime-dispatched SSSE3 IQ2_XXS×Q8_K gate/up with scalar fallback. All 64 layer-4 routes match scalar bitwise on both hosts; seven warmed interleaved pairs show 92.14%/88.09% gate/up gains and 82.38%/75.83% full-chain median reductions. See the P1.438 report and machine-readable evidence. This is a fixed CPU graph slice, not full-model inference.
+- The next workstream is P0.19b's matched Qwen4 quality comparison, starting with a CPU-only protocol and paired runs. T5500 expanded GPU comparison remains blocked by P0.7's unresolved PSU/carrier/power evidence; RTX runtime remains blocked by P0.10.

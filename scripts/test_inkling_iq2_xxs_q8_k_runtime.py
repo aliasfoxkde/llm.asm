@@ -43,6 +43,16 @@ def configure(path: Path):
         f32p,
     ]
     lib.inkling_iq2_xxs_project_range.restype = ctypes.c_int
+    lib.inkling_iq2_xxs_project_range_isa.argtypes = [
+        ctypes.POINTER(TensorRange), ctypes.c_void_p, ctypes.c_uint64,
+        f32p, ctypes.c_int,
+    ]
+    lib.inkling_iq2_xxs_project_range_isa.restype = ctypes.c_int
+    lib.inkling_iq2_xxs_runtime_has_ssse3.restype = ctypes.c_int
+    lib.inkling_iq2_xxs_q8_k_row_dot_isa.argtypes = [
+        ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint64, f32p, ctypes.c_int,
+    ]
+    lib.inkling_iq2_xxs_q8_k_row_dot_isa.restype = ctypes.c_int
     lib.inkling_iq2_xxs_quantize_q8_k.argtypes = [
         f32p,
         ctypes.c_uint64,
@@ -107,6 +117,32 @@ def run(path: Path) -> dict:
             actual.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
         ):
             raise RuntimeError(f"project IQ2_XXS projection failed at width {width}")
+        scalar = np.empty(rows, dtype=np.float32)
+        if lib.inkling_iq2_xxs_project_range_isa(
+            ctypes.byref(view), q8_buffer, blocks,
+            scalar.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 1,
+        ):
+            raise RuntimeError("forced scalar projection failed")
+        if lib.inkling_iq2_xxs_runtime_has_ssse3():
+            ssse3 = np.empty(rows, dtype=np.float32)
+            if lib.inkling_iq2_xxs_project_range_isa(
+                ctypes.byref(view), q8_buffer, blocks,
+                ssse3.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 2,
+            ):
+                raise RuntimeError("forced SSSE3 projection failed")
+            if not np.array_equal(scalar.view(np.uint32), ssse3.view(np.uint32)):
+                raise AssertionError(f"SSSE3/scalar bitwise mismatch at width {width}")
+            if not np.array_equal(actual.view(np.uint32), ssse3.view(np.uint32)):
+                raise AssertionError(f"automatic SSSE3 dispatch mismatch at width {width}")
+        else:
+            unsupported = np.empty(rows, dtype=np.float32)
+            if lib.inkling_iq2_xxs_project_range_isa(
+                ctypes.byref(view), q8_buffer, blocks,
+                unsupported.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 2,
+            ) == 0:
+                raise AssertionError("unsupported forced SSSE3 was accepted")
+            if not np.array_equal(actual.view(np.uint32), scalar.view(np.uint32)):
+                raise AssertionError("automatic scalar fallback mismatch")
         error = float(np.max(np.abs(actual - expected)))
         tolerance = max(2e-4, float(np.max(np.abs(expected))) * 2e-6)
         if error > tolerance:
@@ -154,6 +190,39 @@ def run(path: Path) -> dict:
         == 0
     ):
         raise AssertionError("non-finite Q8_K input was accepted")
+    if lib.inkling_iq2_xxs_runtime_has_ssse3():
+        blocks = 1
+        weight = random_weight(rng, blocks)
+        noncanonical = bytearray(quantize_q8_k(rng.normal(size=256).astype(np.float32)))
+        noncanonical[4] = 0x80
+        weight_buffer = ctypes.create_string_buffer(weight)
+        q8_buffer = ctypes.create_string_buffer(bytes(noncanonical))
+        results = []
+        for isa in (1, 2):
+            output = np.empty(1, dtype=np.float32)
+            if lib.inkling_iq2_xxs_q8_k_row_dot_isa(
+                weight_buffer, q8_buffer, blocks,
+                output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), isa,
+            ):
+                raise RuntimeError(f"noncanonical Q8_K row dot failed for ISA {isa}")
+            results.append(output.view(np.uint32)[0])
+        if results[0] != results[1]:
+            raise AssertionError("SSSE3 fallback mishandled Q8_K code -128")
+        view = TensorRange(
+            16, 2, (ctypes.c_uint64 * 2)(256, 1), len(weight), 0, 1,
+            len(weight), ctypes.addressof(weight_buffer),
+        )
+        row_outputs = []
+        for isa in (1, 2):
+            output = np.empty(1, dtype=np.float32)
+            if lib.inkling_iq2_xxs_project_range_isa(
+                ctypes.byref(view), q8_buffer, 1,
+                output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), isa,
+            ):
+                raise RuntimeError(f"noncanonical Q8_K projection failed for ISA {isa}")
+            row_outputs.append(output.view(np.uint32)[0])
+        if row_outputs[0] != row_outputs[1]:
+            raise AssertionError("SSSE3 range fallback mishandled Q8_K code -128")
     return {
         "synthetic_shapes": [[256, 1], [512, 3], [2304, 5]],
         "rows_checked": checked,

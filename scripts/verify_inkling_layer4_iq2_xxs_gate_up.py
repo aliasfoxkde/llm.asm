@@ -102,6 +102,12 @@ def configure(path: Path):
         f32p,
     ]
     lib.inkling_iq2_xxs_project_range.restype = ctypes.c_int
+    lib.inkling_iq2_xxs_project_range_isa.argtypes = [
+        ctypes.POINTER(TensorRange), ctypes.c_void_p, ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float), ctypes.c_int,
+    ]
+    lib.inkling_iq2_xxs_project_range_isa.restype = ctypes.c_int
+    lib.inkling_iq2_xxs_runtime_has_ssse3.restype = ctypes.c_int
     return lib
 
 
@@ -111,6 +117,7 @@ def verify(
     weight_path: Path,
     router_capture: Path,
     runtime: Path,
+    compare_isas: bool = False,
 ) -> dict:
     metadata, stages = read_capture(capture)
     if (
@@ -214,6 +221,21 @@ def verify(
                 raise RuntimeError(
                     f"project IQ2_XXS path failed at token {token}, route {route}"
                 )
+            if compare_isas:
+                if not lib.inkling_iq2_xxs_runtime_has_ssse3():
+                    raise RuntimeError("SSSE3 comparison requested on unsupported CPU")
+                scalar = np.empty_like(actual)
+                ssse3 = np.empty_like(actual)
+                for isa, output in ((1, scalar), (2, ssse3)):
+                    if lib.inkling_iq2_xxs_project_range_isa(
+                        ctypes.byref(view), q8_buffer, INPUT_WIDTH // 256,
+                        output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), isa,
+                    ):
+                        raise RuntimeError(f"forced ISA projection failed for ISA {isa}")
+                if not np.array_equal(scalar.view(np.uint32), ssse3.view(np.uint32)):
+                    raise AssertionError(
+                        f"scalar/SSSE3 mismatch at token {token}, route {route}"
+                    )
             decoded = decode_iq2_xxs(payload, (OUTPUT_WIDTH, INPUT_WIDTH)).astype(
                 np.float64
             )
@@ -266,6 +288,7 @@ def verify(
         "route_projection_sha256": route_hashes,
         "full_runtime_claim": False,
         "performance_claim": False,
+        "scalar_ssse3_bitwise_parity_checked": compare_isas,
     }
 
 
@@ -276,12 +299,14 @@ def main() -> int:
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--router-capture", type=Path, required=True)
     parser.add_argument("--runtime", type=Path, required=True)
+    parser.add_argument("--compare-isas", action="store_true")
     parser.add_argument("--capture-source-sha256", required=True)
     parser.add_argument("--capture-binary-sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = verify(
-        args.capture, args.activations, args.weights, args.router_capture, args.runtime
+        args.capture, args.activations, args.weights, args.router_capture, args.runtime,
+        args.compare_isas,
     )
     result["capture_source_sha256"] = args.capture_source_sha256
     result["capture_binary_sha256"] = args.capture_binary_sha256

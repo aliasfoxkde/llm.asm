@@ -103,3 +103,9 @@ The following figures were supplied by the user from a different project/session
 Cloud prefill was reported as ~29k; exact metric, unit and workload manifest are pending. The source manifests (model, quantization, commit/build flags, prompt/output sizes, timing, provider configuration and raw logs) have not yet been attached. See [cross-project benchmark context](../research/2026-12-04-cross-project-benchmark-context.md).
 
 The user's expectation that Fedora's single RTX 5060 Ti 16GB may approach the T5500 dual-V100 aggregate is a hypothesis to test, not a baseline. Do not add it as a baseline until identical workloads and quality checks have been run on both systems.
+
+## 2026-12-07 — SSSE3 IQ2_XXS×Q8_K layer-4 CPU A/B
+
+Using the same eight-position/64-route P1.437 bundle, seven warmed interleaved scalar/SSSE3 pairs per host show gate/up median latency decreasing from `3.2110 s` to `0.2524 s` on SWARMONE (92.14%) and from `2.4070 s` to `0.2866 s` on the T5500 (88.09%). Full-chain medians decrease from `3.5691 s` to `0.6290 s` (82.38%) and `2.7960 s` to `0.6757 s` (75.83%). One worker was pinned to CPU0; measured utilization was 99.99%/99.99% on SWARMONE and 99.96%/99.96% on T5500 (scalar/SSSE3). Every sample passed the captured-chain parity threshold. These are CPU operator measurements, not model generation throughput or a general cross-system speed comparison.
+
+Evidence: [P1.438 report](../history/2026-12-07-p1-438-ssse3-iq2-xxs.md), [SWARMONE manifest and samples](../history/evidence/2026-12-07-p1-438-swarmone.json), and [T5500 manifest and samples](../history/evidence/2026-12-07-p1-438-t5500.json).
