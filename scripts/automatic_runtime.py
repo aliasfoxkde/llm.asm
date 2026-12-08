@@ -104,11 +104,9 @@ def main(argv: list[str] | None = None) -> int:
             raise AutomaticWorkflowError("config_model_path_does_not_match_model_file")
         if runtime_config_cli.file_sha256(args.model_file) != config.get("model", {}).get("sha256"):
             raise AutomaticWorkflowError("config_model_sha256_does_not_match_model_file")
-        if args.context_tokens != config.get("runtime", {}).get("context_tokens"):
-            raise AutomaticWorkflowError("context_tokens_must_match_config")
-        if args.max_new_tokens != config.get("runtime", {}).get("max_new_tokens"):
-            raise AutomaticWorkflowError("max_new_tokens_must_match_config")
         config["selection"] = {"backend": "cpu", "device_uuid": None}
+        config["runtime"]["context_tokens"] = args.context_tokens
+        config["runtime"]["max_new_tokens"] = args.max_new_tokens
         config_file = args.output / "automatic-config.json"
         config_file.write_text(json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

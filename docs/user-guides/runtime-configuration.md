@@ -53,7 +53,7 @@ Repeat `--calibration` for compatible captures. Do not combine captures with dif
 
 To launch through the Qwen3 runtime, pass the recommendation and its exact calibration inputs to `scripts/runtime_config_runner.py`. By default it prints a launch plan and does not start inference. Add `--execute` to repeat live preflight checks and launch one request. GPU execution checks UUID, driver, idle state and configured power limit, takes the shared exclusive GPU lock, exposes only the selected UUID to CUDA and starts the runtime without a shell. The runner does not persist configuration changes. It only supports the already validated Qwen3 runtime paths.
 
-For a single bounded calibrate/recommend/apply flow, use `scripts/automatic_runtime.py`. It requires a new output directory and a config whose model hash, context and output limit match the requested workload. It runs live preflight during GPU calibration and again before applying the selected profile. The command executes the selected request by default; use `--plan-only` to stop after recommendation and print a launch plan. It only covers runtime routes already validated by this project.
+For a single bounded calibrate/recommend/apply flow, use `scripts/automatic_runtime.py`. It requires a new output directory and a config whose model hash/path match the supplied model; context and output limits come from the workflow arguments. It runs live preflight during GPU calibration and again before applying the selected profile. The command executes the selected request by default; use `--plan-only` to stop after recommendation and print a launch plan. It only covers runtime routes already validated by this project.
 
 ```sh
 python3 scripts/automatic_runtime.py \

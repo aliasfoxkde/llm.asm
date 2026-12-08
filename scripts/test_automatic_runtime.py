@@ -49,7 +49,9 @@ class AutomaticRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             output = root / "run"
-            arguments = self._inputs(root, output) + ["--plan-only"]
+            arguments = self._inputs(root, output) + [
+                "--context-tokens", "512", "--max-new-tokens", "12", "--plan-only",
+            ]
 
             def calibrate(argv: list[str]) -> int:
                 destination = Path(argv[argv.index("--output") + 1])
@@ -68,7 +70,7 @@ class AutomaticRuntimeTests(unittest.TestCase):
 
             stdout = io.StringIO()
             with (
-                mock.patch("first_run_calibration.main", side_effect=calibrate),
+                mock.patch("first_run_calibration.main", side_effect=calibrate) as calibrate_mock,
                 mock.patch("runtime_config_cli.main", side_effect=recommend),
                 mock.patch("runtime_config_runner.main", side_effect=plan) as apply,
                 contextlib.redirect_stdout(stdout),
@@ -83,6 +85,9 @@ class AutomaticRuntimeTests(unittest.TestCase):
             self.assertTrue((output / "application.json").is_file())
             self.assertFalse((output / "failure.json").exists())
             self.assertNotIn("--execute", apply.call_args.args[0])
+            calibration_arguments = calibrate_mock.call_args.args[0]
+            self.assertEqual(calibration_arguments[calibration_arguments.index("--context-tokens") + 1], "512")
+            self.assertEqual(calibration_arguments[calibration_arguments.index("--max-new-tokens") + 1], "12")
             try:
                 from jsonschema import Draft202012Validator
             except ImportError:
