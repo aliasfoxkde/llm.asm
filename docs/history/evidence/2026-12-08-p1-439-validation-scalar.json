@@ -1,0 +1,32 @@
+{
+  "capture_sha256": "93e3ca3906218b3dd54db7b68774f3a3029a64cce06ee3d43658da119e7a309b",
+  "complete_runtime_claim": false,
+  "down_output_sha256": "2cd247b187f42e7e13eab5c95c9f90c7211fba08b2f0e9918e6acc9d3a59be02",
+  "down_weight_export_sha256": "9aefcd860018435ae784f9def13e3df8f802d05a7744a7efec583e778abe1705",
+  "gate_input_sha256": "46fd6632524882cd401fa9ff8a50cce1e4f141eba1292187e3a23cbe676655f7",
+  "gate_weight_export_sha256": "b0ffd2820ec90f82b47f8b4407b288a1f10f3efa0d8a28798c6ea7b02f95201b",
+  "intermediate_max_absolute_errors": {
+    "down_max_abs": 0.0,
+    "gate_up_max_abs": 0.0,
+    "moe_output_max_abs": 0.0,
+    "situ_max_abs": 2.86102294921875e-06,
+    "weighted_max_abs": 0.0
+  },
+  "iq4_isa": "scalar",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "moe_output_sha256": "0bfd17eb08ac07f8edd6fb12f308b0e2feb4978252b3f02dcf21a704649ca1b1",
+  "performance_claim": false,
+  "result": "PASS composed project-owned layer-4 expert FFN",
+  "route_count": 64,
+  "runtime_hashes": {
+    "aggregate": "8aee126ed86d20cc4e859b560b8760457d705e243d5253c1fc9a17520f58dd1b",
+    "iq2_xxs": "a85183888463ddb2eb5ffc070cd9e0da208203147c7fe0c39847fb46e19a35aa",
+    "iq4_nl": "deb5baa7f7cc909b47328c413767e0a197075c2ed1679e66d565a7d5c1b36db0",
+    "situ": "88b930b92e5b6c4feaf0047edf4a19efe2dc7ae6204cb9aa13dbc037b6f54f92"
+  },
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "task": "P1.436",
+  "unique_expert_count": 33,
+  "upstream_tolerance": 0.001,
+  "weighted_output_sha256": "628d7d2ff9d82e041a9c8d61490e299df80a24d027eaacbaf994d1f41d925d42"
+}

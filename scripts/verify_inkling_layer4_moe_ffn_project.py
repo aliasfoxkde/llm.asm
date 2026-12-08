@@ -112,6 +112,7 @@ def verify(
     iq4_runtime: Path,
     situ_library: Path,
     aggregate_library: Path,
+    iq4_isa: str = "auto",
 ) -> dict:
     metadata, stages = read_capture(capture)
     if metadata.get("format") != "inkling-layer4-moe-ffn-v1":
@@ -155,6 +156,15 @@ def verify(
     down_payloads = load_iq4_weights(down_weights_path, set(map(int, ids)))
     iq2 = configure_iq2(iq2_runtime.resolve())
     iq4 = configure_iq4(iq4_runtime.resolve())
+    iq4.inkling_iq4_nl_project_range_isa.argtypes = [
+        ctypes.POINTER(IQ4TensorRange),
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.c_int,
+    ]
+    iq4.inkling_iq4_nl_project_range_isa.restype = ctypes.c_int
+    isa_id = {"auto": 0, "scalar": 1, "ssse3": 2}[iq4_isa]
     situ = _configure_situ(situ_library.resolve())
     aggregate = _configure_aggregate(aggregate_library.resolve())
 
@@ -219,11 +229,12 @@ def verify(
             IQ4_EXPERT_BYTES,
             ctypes.addressof(weights),
         )
-        if iq4.inkling_iq4_nl_project_range(
+        if iq4.inkling_iq4_nl_project_range_isa(
             ctypes.byref(view),
             q8,
             DOWN_INPUT_WIDTH // 32,
             f32_pointer(down_outputs[route]),
+            isa_id,
         ):
             raise RuntimeError(f"IQ4_NL projection failed at route {route}")
 
@@ -266,6 +277,10 @@ def verify(
             "aggregate": sha256(aggregate_library),
         },
         "route_count": ROUTE_COUNT,
+        "iq4_isa": iq4_isa,
+        "down_output_sha256": hashlib.sha256(down_outputs.tobytes()).hexdigest(),
+        "weighted_output_sha256": hashlib.sha256(weighted.tobytes()).hexdigest(),
+        "moe_output_sha256": hashlib.sha256(output.tobytes()).hexdigest(),
         "unique_expert_count": len(set(map(int, ids))),
         "upstream_tolerance": UPSTREAM_TOLERANCE,
         "intermediate_max_absolute_errors": errors,
@@ -288,6 +303,9 @@ def main() -> int:
         "out",
     ):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument(
+        "--iq4-isa", choices=("auto", "scalar", "ssse3"), default="auto"
+    )
     args = parser.parse_args()
     result = verify(
         args.capture,
@@ -298,6 +316,7 @@ def main() -> int:
         args.iq4_runtime,
         args.situ_library,
         args.aggregate_library,
+        args.iq4_isa,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
