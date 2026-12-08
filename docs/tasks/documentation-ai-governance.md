@@ -1,6 +1,6 @@
 # DOC — Documentation and AI-agent governance
 
-**Track status:** done (client, skills and host tool discovery validated; DOC.10–DOC.12 complete).
+**Track status:** done (client, skills and host tool discovery validated; DOC.10–DOC.13 complete).
 **Purpose:** verify the documentation, skill and tool infrastructure is actually consumed by the selected coding-agent clients and target machines.  
 **Relationship:** this is a cross-cutting maintenance track; it does not replace P0–P5 implementation tasks.
 
@@ -30,6 +30,8 @@
   **Evidence:** [DOC.10 work record](../history/2026-12-04-doc-10-automated-validation.md), [DOC.10 check output](../history/evidence/2026-12-04-doc-10-doc-checks.txt).
 - [x] **DOC.12 — Review documentation quality after P0.** Updated current P1 status in the task index, feature matrix and project memory after SAFE_CPU dispatch landed; retained commit-scoped historical statements. Audited all phase checklist references with the repository-wide Markdown/link and task-index checker.
   **Evidence:** [DOC.12 audit](../history/2026-12-04-doc-12-documentation-audit.md), [audit output](../history/evidence/2026-12-04-doc-12-audit.txt).
+- [x] **DOC.13 — Repair stale links to unretained historical artifacts.** Replaced nine broken links to ignored local traces and transient process logs with available committed evidence and explicit retention notes. The documentation checker now passes without recreating placeholder evidence files.
+  **Evidence:** [DOC.13 report](../history/2026-12-08-doc-13-stale-evidence-links.md), [AI work record](../history/2026-12-08-ai-work-doc-13.md), and [check output](../history/evidence/2026-12-08-doc-13-doc-checks.txt).
 
 ## References
 

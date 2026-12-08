@@ -10,7 +10,7 @@ The P1.185 run independently validates the IQ4_NL row projection against the in-
 
 - [Validation JSON](evidence/2026-12-06-p1-242-validation.json)
 - [Verifier](../../scripts/verify_inkling_ffn_situ_down_projection_bridge.py) and [deterministic tests](../../scripts/test_inkling_ffn_situ_down_projection_bridge.py)
-- [P1.185 IQ4_NL projection result](evidence/2026-12-05-p1-185-alltoken-iq4-nl-projection.json), [trace lineage](evidence/2026-12-05-p1-185-capture-lineage.txt), and [local full route trace](../../build/p1-185-alltoken-projection-routes.tsv.gz)
+- [P1.185 IQ4_NL projection result](evidence/2026-12-05-p1-185-alltoken-iq4-nl-projection.json) and [trace lineage](evidence/2026-12-05-p1-185-capture-lineage.txt). The bulky full route trace was local-only and is not present in this checkout; its hash and provenance are recorded in the committed validation evidence.
 - [P1.231 selected expert capture](evidence/2026-12-06-p1-231-topk.tsv.gz)
 - [P1.234 expert-output capture](evidence/2026-12-06-p1-234-weighted.tsv.gz)
 - [P1.240 model-backed SITU capture](evidence/2026-12-06-p1-240-situ.tsv.gz)

@@ -16,8 +16,8 @@ The first arm has 2/100 responses. Both finished with `stop`, had visible final 
 
 - [Initial run manifest](evidence/2026-12-08-p0-19b-512-token-run/initial_run_manifest.json)
 - [Initial model props, warm-up and first two response rows](evidence/2026-12-08-p0-19b-512-token-run/adapter-arm-initial/)
-- [Run launcher output](evidence/2026-12-08-p0-19b-512-token-run/startup.log)
 - Corrected runner SHA-256: `19b0d515b46caed59c8434bde0c7f38742504de54fd8eb177bb228c9f11e4d47` (local and remote copies match).
+- The launcher output file was transient and is not present in the retained evidence tree.
 
 The completed baseline still requires 100/100 responses for all three arms, raw-output and manifest preservation, scoring/paired analysis, and quality review. This run is an upstream llama.cpp reference; it is not `llm.asm` model support.
 

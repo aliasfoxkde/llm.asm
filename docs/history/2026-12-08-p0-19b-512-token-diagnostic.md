@@ -19,6 +19,5 @@ The common completion cap is now 2048, below the 4096 context limit and with roo
 - [Original 512-token run manifest](evidence/2026-12-08-p0-19b-512-token-diagnostic/run_manifest.json)
 - [Machine-readable diagnostic outcome](evidence/2026-12-08-p0-19b-512-token-diagnostic/diagnostic_outcome.json)
 - [Periodic CPU/thermal/GPU telemetry](evidence/2026-12-08-p0-19b-512-token-diagnostic/telemetry-periodic.txt)
-- [Runner output](evidence/2026-12-08-p0-19b-512-token-diagnostic/runner.log)
 
-The raw response file SHA-256 is `656d57eb2a527a181b041336f2d6769e8ea897bce53ab7e317d1ab826d70af73`. It contains nine unique items: eight `stop`, one `length`; the capped row has no final answer and is excluded from every model comparison.
+The runner output log was transient and is not present in the retained evidence tree. The raw response file SHA-256 is `656d57eb2a527a181b041336f2d6769e8ea897bce53ab7e317d1ab826d70af73`. It contains nine unique items: eight `stop`, one `length`; the capped row has no final answer and is excluded from every model comparison.

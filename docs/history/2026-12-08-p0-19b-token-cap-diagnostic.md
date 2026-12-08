@@ -17,8 +17,7 @@ The protocol and runner now default to a configurable 512-token cap. The cap is 
 
 - [Partial raw responses and server artifacts](evidence/2026-12-08-p0-19b-128-token-diagnostic/adapter-arm/)
 - [Original run manifest](evidence/2026-12-08-p0-19b-128-token-diagnostic/run_manifest.json)
-- [Runner progress log](evidence/2026-12-08-p0-19b-128-token-diagnostic/runner.log)
 - [Periodic CPU/GPU/thermal telemetry](evidence/2026-12-08-p0-19b-128-token-diagnostic/telemetry-periodic.txt)
 - [Thread/affinity samples](evidence/2026-12-08-p0-19b-128-token-diagnostic/threads-periodic.txt)
 
-The raw `responses.jsonl` SHA-256 is `7097bb2d2e5c306b2efcca6ca2f326656a229c2909a5b8102ed4df4758fa50e7`. It contains 25 unique items from the pinned 100-question set; 12 ended at the cap with `length`, 13 ended with `stop`, and all 12 capped records have no final text. This is protocol validation evidence, not an accuracy claim.
+The runner progress log was transient and is not present in the retained evidence tree. The raw `responses.jsonl` SHA-256 is `7097bb2d2e5c306b2efcca6ca2f326656a229c2909a5b8102ed4df4758fa50e7`. It contains 25 unique items from the pinned 100-question set; 12 ended at the cap with `length`, 13 ended with `stop`, and all 12 capped records have no final text. This is protocol validation evidence, not an accuracy claim.
