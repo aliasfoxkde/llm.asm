@@ -2,6 +2,8 @@
 
 - [P5.7b.1 Qwen3 workload microprofiles, 2026-12-08](2026-12-08-p5-7b-qwen3-workload-microprofiles.md)
 - [AI work record — P5.7b.1 workload microprofiles, 2026-12-08](2026-12-08-ai-work-p5-7b-workload-microprofiles.md)
+- [P5.7b.4 GPU request concurrency, 2026-12-08](2026-12-08-p5-7b-gpu-concurrency.md)
+- [AI work record — P5.7b.4 GPU concurrency, 2026-12-08](2026-12-08-ai-work-p5-7b-gpu-concurrency.md)
 - [P5.8 profile bundle export/import, 2026-12-08](2026-12-08-p5-8-profile-bundles.md)
 - [P5.10 runtime configuration user guide, 2026-12-08](2026-12-08-p5-10-runtime-user-guide.md)
 - [AI work record — P5.10 runtime guide, 2026-12-08](2026-12-08-ai-work-p5-10-user-guide.md)

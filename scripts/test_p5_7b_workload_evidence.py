@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import json
+import csv
+import hashlib
 import re
+import statistics
 import unittest
 from pathlib import Path
 
@@ -12,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concise"
 LONG_CONTEXT = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-long-context"
 CONCURRENCY = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concurrency"
+GPU_CONCURRENCY = ROOT / "docs/history/evidence/2026-12-08-p5-7b-gpu-concurrency"
 
 
 class WorkloadEvidenceTests(unittest.TestCase):
@@ -121,6 +125,65 @@ class WorkloadEvidenceTests(unittest.TestCase):
         self.assertAlmostEqual(manifest["measurements"]["aggregate_throughput_speedup"], 1.986, places=3)
         self.assertTrue(manifest["quality"]["all_outputs_equal_expected"])
         self.assertIn("0 MiB", (CONCURRENCY / "gpu-after.csv").read_text())
+
+    def test_two_request_gpu_concurrency_matches_serial_and_isolates_gpu0(self) -> None:
+        manifest = json.loads((GPU_CONCURRENCY / "manifest.json").read_text())
+        prior = json.loads((EVIDENCE / "manifest.json").read_text())
+        self.assertEqual(manifest["model"]["sha256"], prior["model"]["sha256"])
+        self.assertEqual(manifest["source"]["gpu_binary_sha256"], prior["source"]["binary_sha256"]["gpu"])
+        self.assertEqual(
+            manifest["source"]["runner_sha256"],
+            hashlib.sha256((ROOT / "scripts/benchmark_p5_7b_gpu_concurrency.sh").read_bytes()).hexdigest(),
+        )
+        expected = manifest["workload"]["expected_output"].encode()
+        outputs = []
+        for mode in ("serial", "concurrent"):
+            for repetition in range(1, 4):
+                for slot in ("a", "b"):
+                    stem = GPU_CONCURRENCY / f"{mode}-{repetition}-{slot}"
+                    outputs.append(stem.with_suffix(".stdout").read_bytes())
+                    self.assertIn("Exit status: 0", stem.with_suffix(".time").read_text())
+        self.assertEqual(outputs, [expected] * 12)
+
+        with (GPU_CONCURRENCY / "pair-times.csv").open() as stream:
+            pairs = list(csv.DictReader(stream))
+        serial = [float(row["pair_wall_seconds"]) for row in pairs if row["mode"] == "serial"]
+        concurrent = [float(row["pair_wall_seconds"]) for row in pairs if row["mode"] == "concurrent"]
+        measurements = manifest["measurements"]
+        self.assertAlmostEqual(statistics.median(serial), measurements["serial_pair_wall_seconds"]["median"], places=6)
+        self.assertAlmostEqual(statistics.median(concurrent), measurements["concurrent_pair_wall_seconds"]["median"], places=6)
+        self.assertAlmostEqual(
+            statistics.median(serial) / statistics.median(concurrent),
+            measurements["aggregate_throughput_speedup"],
+            places=3,
+        )
+
+        with (GPU_CONCURRENCY / "all-gpus-before.csv").open() as stream:
+            before = list(csv.reader(stream))
+        with (GPU_CONCURRENCY / "all-gpus-after.csv").open() as stream:
+            after = list(csv.reader(stream))
+        gpu0_uuid = manifest["host"]["gpu0"]["uuid"]
+        gpu1_uuid = manifest["host"]["gpu1"]["uuid"]
+        gpu0_before = next(row for row in before if row[1].strip() == gpu0_uuid)
+        gpu0_after = next(row for row in after if row[1].strip() == gpu0_uuid)
+        gpu1_before = next(row for row in before if row[1].strip() == gpu1_uuid)
+        gpu1_after = next(row for row in after if row[1].strip() == gpu1_uuid)
+        self.assertEqual(gpu0_before, gpu0_after)
+        self.assertEqual(gpu1_before[2].strip(), "0 MiB")
+        self.assertEqual(gpu1_after[2].strip(), "0 MiB")
+        self.assertEqual(
+            (GPU_CONCURRENCY / "compute-apps-before.csv").read_bytes(),
+            (GPU_CONCURRENCY / "compute-apps-after.csv").read_bytes(),
+        )
+
+        samples = []
+        for line in (GPU_CONCURRENCY / "gpu-dmon.csv").read_text().splitlines():
+            if line.startswith(" "):
+                columns = line.split()
+                samples.append((int(columns[3]), int(columns[4]), int(columns[6]), int(columns[7])))
+        self.assertGreaterEqual(len(samples), 6)
+        self.assertEqual(max(row[0] for row in samples), manifest["gpu1_telemetry"]["sampled_maxima"]["power_w"])
+        self.assertLessEqual(max(row[0] for row in samples), manifest["gpu1_telemetry"]["configured_power_limit_w"])
 
 
 if __name__ == "__main__":
