@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concise"
 LONG_CONTEXT = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-long-context"
+CONCURRENCY = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concurrency"
 
 
 class WorkloadEvidenceTests(unittest.TestCase):
@@ -101,6 +102,25 @@ class WorkloadEvidenceTests(unittest.TestCase):
         self.assertLessEqual(147, manifest["host"]["configured_power_limit_w"])
         after = (LONG_CONTEXT / "gpu-after.csv").read_text()
         self.assertRegex(after, rf"1, {re.escape(manifest['host']['gpu_uuid'])}, 0 MiB,")
+
+    def test_two_request_cpu_concurrency_matches_serial_quality_and_manifest(self) -> None:
+        manifest = json.loads((CONCURRENCY / "manifest.json").read_text())
+        expected = manifest["workload"]["expected_response"].encode()
+        serial_outputs = []
+        concurrent_outputs = []
+        for repetition in range(1, 4):
+            for slot in ("a", "b"):
+                for mode, records in (("serial", serial_outputs), ("concurrent", concurrent_outputs)):
+                    stem = CONCURRENCY / f"{mode}-{repetition}-{slot}"
+                    records.append(stem.with_suffix(".stdout").read_bytes())
+                    self.assertIn("Exit status: 0", stem.with_suffix(".time").read_text())
+        self.assertTrue(all(result == expected for result in serial_outputs + concurrent_outputs))
+        self.assertEqual(len(set(serial_outputs + concurrent_outputs)), 1)
+        self.assertAlmostEqual(manifest["measurements"]["serial_pair_wall_seconds"]["median"], 86.922, places=3)
+        self.assertAlmostEqual(manifest["measurements"]["concurrent_pair_wall_seconds"]["median"], 43.769, places=3)
+        self.assertAlmostEqual(manifest["measurements"]["aggregate_throughput_speedup"], 1.986, places=3)
+        self.assertTrue(manifest["quality"]["all_outputs_equal_expected"])
+        self.assertIn("0 MiB", (CONCURRENCY / "gpu-after.csv").read_text())
 
 
 if __name__ == "__main__":

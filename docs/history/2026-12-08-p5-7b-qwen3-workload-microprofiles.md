@@ -31,10 +31,21 @@ Three additional GPU1 runs used 1,024 repetitions of token ID `14324`, context 2
 
 During this follow-up GPU1 telemetry sampled 147 W peak / 54°C / 99% SM / 50% memory utilization / 1,375 MiB framebuffer against the configured 150 W limit. After a 10-second cooldown it returned to 0 MiB / 0% / 43°C / 25.46 W. GPU0 remained at its hosted 14,889 MiB allocation. This does not explain the earlier 188 W sample or clear stress/dual-GPU gates. The [long-context manifest and raw captures](evidence/2026-12-08-p5-7b-qwen3-long-context/) preserve the test.
 
+## Two-request CPU concurrency probe
+
+Three matched trials compared two serial one-thread Qwen3 CLI requests with the same two requests launched at once on separate physical X5675 cores (logical CPUs 2 and 3). Each request processed the same 27-token prompt and emitted the same complete 14-token `square(n)` function. Every output was byte-identical across serial/concurrent mode and repetitions.
+
+| Mode | Two-request pair wall time | Aggregate output rate | Per-request wall time | Process CPU |
+|---|---:|---:|---:|---:|
+| Serial | median 86.922 s (86.905–87.064) | 0.322 output tok/s | median 43.455 s | ~99% each, sequential |
+| Concurrent, two physical cores | median 43.769 s (43.764–43.774) | 0.640 output tok/s | median 43.760 s | ~99% each, concurrent |
+
+Two CLI processes achieved 1.986× aggregate output throughput over serial for this small request while per-request completion time stayed close to one-request latency. This is not a server scheduler/batched-prefill feature, and it does not establish scaling beyond two processes. The capture used the SAFE_CPU binary, Qwen3 model hash above, context 512, greedy sampling and one inference thread per process. GPU0 remained on its pre-existing service allocation and both GPUs stayed at 0 MiB; host server CPU was 6.1% before and after. See the [concurrency manifest and raw outputs/timing](evidence/2026-12-08-p5-7b-qwen3-concurrency/).
+
 ## Limits
 
 - The evidence applies only to Qwen3-0.6B Q8_0, the pinned binaries/model and these short prompts. It does not validate Qwen4 or Inkling in llm.asm.
-- Concurrency/batch service behavior is not measured. The long-context evidence is synthetic GPU1 prefill only and lacks natural-text prompts, a CPU comparison and quality checks. The complete requested profile classes (especially batch and broad research/reasoning quality) remain open.
+- CPU concurrency evidence covers two independent CLI processes only; service batching/scheduling and GPU concurrency remain unmeasured. The long-context evidence is synthetic GPU1 prefill only and lacks natural-text prompts, a CPU comparison and quality checks. The complete requested profile classes (especially batch and broad research/reasoning quality) remain open.
 - The coding check is a single trivial function and the arithmetic check is one small deterministic calculation; no broad quality claim follows.
 - Tokenizer revision is not separately recorded in the existing model fingerprint, so this report does not claim an independent tokenizer artifact identity.
 
@@ -47,6 +58,6 @@ During this follow-up GPU1 telemetry sampled 147 W peak / 54°C / 99% SM / 50% m
 
 ## Validation
 
-- `make test-p5-7b-workload-evidence`: six checks pass for artifact hashes, all 18 repeated-run exits, repeat/cross-backend output stability, the 112-token arithmetic quality result, synthetic long-prefill repeats and GPU cleanup/power telemetry.
+- `make test-p5-7b-workload-evidence`: seven checks pass for artifact hashes, workload/concurrency exit statuses, repeat/cross-backend output stability, the 112-token arithmetic quality result, synthetic long-prefill repeats and GPU cleanup/power telemetry.
 - Evidence checks: [test implementation](../../scripts/test_p5_7b_workload_evidence.py).
 - The raw files preserve the failed short-answer probes, including the incorrect/incomplete arithmetic output under a 32-token budget; they are not used as a broad quality pass.

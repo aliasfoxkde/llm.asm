@@ -1,0 +1,2 @@
+6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee  /tmp/llm-asm-baseline-698fb32/asm-llm-safe
+20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8  /tmp/llm-asm-baseline-698fb32/qwen3-0.6b-q8_0.asmbin
