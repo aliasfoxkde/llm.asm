@@ -1,10 +1,10 @@
 # P3.13 — Cold expert staging and promotion
 
-**Status:** design split only; no expert weight loader or backend added yet.
+**Status:** P3.13a bounded CPU staging is implemented and validated; P3.13b GPU1 promotion and P3.13c runtime binding remain open.
 
 ## Delivery slices
 
-1. **P3.13a — bounded cold-file to host staging.** Use caller-supplied immutable source backing and checked `(offset, byte_count)` ranges. The host cache must have explicit slot and total-byte ceilings, report used/peak bytes, preserve exact source bytes, and return all reservations on allocation/copy failure. A lease prevents eviction while CPU code reads the staged bytes. Eviction frees owned host storage only after leases drain. Initial tests use synthetic files plus malformed/truncated ranges; a model-derived tensor source is required before any model support claim.
+1. **P3.13a — bounded cold-file to host staging. COMPLETE.** `shared/expert_host_staging.{h,c}` stages a checked source range into a bounded host store coupled to residency metadata. It exposes used/peak bytes, exact source copy, retry after allocation failure, unique tracked leases, lease-protected eviction and slot/byte backpressure. Synthetic source tests cover malformed/truncated ranges, size mismatch, capacity, retry, lease lifetime and concurrent acquire/release. See [P3.13a validation](../history/2026-12-08-p3-13a-host-staging.md). This is not GGUF parsing or model support.
 2. **P3.13b — host-to-GPU1 promotion.** Under `/home/mkinney/LLM/.gpu.lock`, expose only V100 GPU1 by UUID and use bounded device allocation/copy. Keep the host copy and lease until a completion fence proves the device copy is complete. On failure, leave the host tier valid and release partial device state. Verify exact bytes and post-run cleanup; this is a functional smoke, not a performance result. P0.7 still prohibits sustained/dual-GPU stress.
 3. **P3.13c — model/runtime binding.** Bind validated expert/component identities and actual source ranges to a real model route only after a Qwen4 or Inkling inference call site exists. This remains blocked by the current runtime seam audit.
 

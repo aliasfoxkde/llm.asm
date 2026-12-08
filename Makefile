@@ -68,6 +68,7 @@ QWEN4_PLE_TEST := $(BUILD)/test_qwen4_ple
 PINNED_STAGING_POOL_TEST := $(BUILD)/test_pinned_staging_pool
 HOT_ROW_CACHE_TEST := $(BUILD)/test_hot_row_cache
 EXPERT_RESIDENCY_TEST := $(BUILD)/test_expert_residency
+EXPERT_HOST_STAGING_TEST := $(BUILD)/test_expert_host_staging
 PINNED_STAGING_CUDA_TEST := $(BUILD)/test_pinned_staging_cuda
 INKLING_CONV_TEST := $(BUILD)/test_inkling_conv
 INKLING_CONV_LIB := $(BUILD)/libinkling_conv.so
@@ -338,7 +339,7 @@ test-inkling-moe-dispatch: $(MOE_DISPATCH_TEST)
 $(INKLING_STATE_TEST): 01-qwen3-inference/test_inkling_state.c shared/inkling_state.c shared/inkling_state.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/inkling_state.c -o $@
 
-.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test
+.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency test-expert-host-staging gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test
 $(MEMORY_REGION_TEST): 01-qwen3-inference/test_memory_region.c shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/memory_region.c -o $@
 
@@ -381,6 +382,13 @@ $(EXPERT_RESIDENCY_TEST): 01-qwen3-inference/test_expert_residency.c shared/expe
 test-expert-residency: $(EXPERT_RESIDENCY_TEST)
 	python3 scripts/audit_isa.py --no-avx $(EXPERT_RESIDENCY_TEST)
 	$(EXPERT_RESIDENCY_TEST)
+
+$(EXPERT_HOST_STAGING_TEST): 01-qwen3-inference/test_expert_host_staging.c shared/expert_host_staging.c shared/expert_host_staging.h shared/expert_residency.c shared/expert_residency.h | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -pthread $< shared/expert_host_staging.c shared/expert_residency.c -o $@
+
+test-expert-host-staging: $(EXPERT_HOST_STAGING_TEST)
+	python3 scripts/audit_isa.py --no-avx $(EXPERT_HOST_STAGING_TEST)
+	$(EXPERT_HOST_STAGING_TEST)
 
 $(PINNED_STAGING_CUDA_TEST): 01-qwen3-inference/test_pinned_staging_cuda.c shared/pinned_staging_pool.c shared/pinned_staging_pool.h shared/readonly_file_region.c shared/readonly_file_region.h shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/pinned_staging_pool.c shared/readonly_file_region.c shared/memory_region.c -ldl -o $@
