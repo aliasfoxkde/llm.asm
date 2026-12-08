@@ -7,6 +7,7 @@ import csv
 import os
 import platform
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
@@ -64,29 +65,11 @@ def configured_power_limit_watts(hardware_doc: dict[str, Any], device_uuid: str)
 def check_live_gpu(
     hardware_doc: dict[str, Any], backend: str, device_uuid: str, expected_power_limit: float
 ) -> dict[str, Any]:
-    result = subprocess.run(
-        [
-            "nvidia-smi", "-i", device_uuid,
-            "--query-gpu=uuid,name,compute_cap,memory.total,memory.used,utilization.gpu,power.limit,driver_version",
-            "--format=csv,noheader,nounits",
-        ],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    _require(result.returncode == 0, "nvidia_smi_gpu_query_failed")
-    rows = list(csv.reader(result.stdout.splitlines(), skipinitialspace=True))
-    _require(len(rows) == 1 and len(rows[0]) == 8, "nvidia_smi_gpu_query_unexpected_output")
-    uuid, name, cc, total_mb, used_mb, utilization, power_limit, driver = rows[0]
-    _require(uuid == device_uuid, "live_gpu_uuid_mismatch")
     expected = next(
         (gpu for gpu in hardware_doc.get("hardware", {}).get("gpus", []) if gpu.get("uuid") == device_uuid),
         None,
     )
     _require(isinstance(expected, dict), "gpu_missing_from_hardware_fingerprint")
-    _require(name == expected.get("name"), "live_gpu_model_mismatch")
-    _require(cc == expected.get("compute_capability"), "live_gpu_compute_capability_mismatch")
     backend_record_name = {"cuda-volta": "cuda-volta-qwen3", "cuda-sm80": "cuda"}.get(backend)
     _require(backend_record_name is not None, "live_gpu_backend_unsupported")
     backend_record = next(
@@ -98,33 +81,64 @@ def check_live_gpu(
         None,
     )
     _require(isinstance(backend_record, dict) and backend_record.get("status") == "tested", "live_gpu_backend_not_validated")
-    _require(driver == backend_record.get("driver_version"), "live_gpu_driver_mismatch")
     vram_bytes = int(expected.get("vram_bytes", 0))
     _require(vram_bytes > 0, "gpu_vram_missing_from_hardware_fingerprint")
-    _require(abs(int(total_mb) * 1024 * 1024 - vram_bytes) <= 0.02 * vram_bytes, "live_gpu_memory_mismatch")
-    _require(float(power_limit) == float(expected_power_limit), "live_gpu_power_limit_mismatch")
-    _require(float(utilization) <= 5, "selected_gpu_not_idle")
-    _require(int(used_mb) <= max(128, int(total_mb) // 100), "selected_gpu_memory_not_idle")
-    processes = subprocess.run(
-        ["nvidia-smi", "-i", device_uuid, "--query-compute-apps=gpu_uuid,pid", "--format=csv,noheader"],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    _require(processes.returncode == 0, "nvidia_smi_process_query_failed")
-    _require(
-        not any(line.strip() and line.split(",", 1)[0].strip() == device_uuid for line in processes.stdout.splitlines()),
-        "selected_gpu_has_compute_process",
-    )
-    return {
-        "device_uuid": uuid,
-        "name": name,
-        "compute_capability": cc,
-        "driver_version": driver,
-        "memory_total_mib": int(total_mb),
-        "memory_used_mib": int(used_mb),
-        "utilization_percent": float(utilization),
-        "power_limit_watts": float(power_limit),
-        "compute_processes": [],
-    }
+
+    for attempt in range(5):
+        result = subprocess.run(
+            [
+                "nvidia-smi", "-i", device_uuid,
+                "--query-gpu=uuid,name,compute_cap,memory.total,memory.used,utilization.gpu,power.limit,driver_version",
+                "--format=csv,noheader,nounits",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        _require(result.returncode == 0, "nvidia_smi_gpu_query_failed")
+        rows = list(csv.reader(result.stdout.splitlines(), skipinitialspace=True))
+        _require(len(rows) == 1 and len(rows[0]) == 8, "nvidia_smi_gpu_query_unexpected_output")
+        uuid, name, cc, total_mb, used_mb, utilization, power_limit, driver = rows[0]
+        _require(uuid == device_uuid, "live_gpu_uuid_mismatch")
+        _require(name == expected.get("name"), "live_gpu_model_mismatch")
+        _require(cc == expected.get("compute_capability"), "live_gpu_compute_capability_mismatch")
+        _require(driver == backend_record.get("driver_version"), "live_gpu_driver_mismatch")
+        _require(abs(int(total_mb) * 1024 * 1024 - vram_bytes) <= 0.02 * vram_bytes, "live_gpu_memory_mismatch")
+        _require(float(power_limit) == float(expected_power_limit), "live_gpu_power_limit_mismatch")
+        used_mib = int(used_mb)
+        utilization_percent = float(utilization)
+        memory_busy = used_mib > max(128, int(total_mb) // 100)
+        utilization_busy = utilization_percent > 5
+
+        processes = subprocess.run(
+            ["nvidia-smi", "-i", device_uuid, "--query-compute-apps=gpu_uuid,pid", "--format=csv,noheader"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        _require(processes.returncode == 0, "nvidia_smi_process_query_failed")
+        process_present = any(
+            line.strip() and line.split(",", 1)[0].strip() == device_uuid
+            for line in processes.stdout.splitlines()
+        )
+        _require(not process_present, "selected_gpu_has_compute_process")
+        if memory_busy or utilization_busy:
+            if attempt < 4:
+                time.sleep(0.5)
+                continue
+            _require(not utilization_busy, "selected_gpu_not_idle")
+            _require(not memory_busy, "selected_gpu_memory_not_idle")
+        return {
+            "device_uuid": uuid,
+            "name": name,
+            "compute_capability": cc,
+            "driver_version": driver,
+            "memory_total_mib": int(total_mb),
+            "memory_used_mib": used_mib,
+            "utilization_percent": utilization_percent,
+            "power_limit_watts": float(power_limit),
+            "compute_processes": [],
+        }
+    raise LiveCheckError("selected_gpu_not_idle")

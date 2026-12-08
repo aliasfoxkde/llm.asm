@@ -106,9 +106,18 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
         with mock.patch("runtime_config_runner.subprocess.run", side_effect=responses):
             _live_gpu_check(hardware, "cuda-volta", uuid, 150)
         busy = [
-            CompletedProcess([], 0, f"{uuid}, Tesla V100-SXM2-16GB, 7.0, 16384, 4096, 85, 150, 580.196.07\n", ""),
+            response
+            for _ in range(5)
+            for response in (
+                CompletedProcess([], 0, f"{uuid}, Tesla V100-SXM2-16GB, 7.0, 16384, 4096, 85, 150, 580.196.07\n", ""),
+                CompletedProcess([], 0, "", ""),
+            )
         ]
-        with mock.patch("runtime_config_runner.subprocess.run", side_effect=busy), self.assertRaisesRegex(ApplyError, "selected_gpu_not_idle"):
+        with (
+            mock.patch("runtime_config_runner.subprocess.run", side_effect=busy),
+            mock.patch("runtime_config_live.time.sleep"),
+            self.assertRaisesRegex(ApplyError, "selected_gpu_not_idle"),
+        ):
             _live_gpu_check(hardware, "cuda-volta", uuid, 150)
 
     def test_execute_rechecks_live_cpu_then_runs_without_a_shell(self) -> None:

@@ -44,15 +44,49 @@ class RuntimeConfigLiveTests(unittest.TestCase):
         self.assertIn(GPU_UUID, run.call_args_list[0].args[0])
         self.assertIn(GPU_UUID, run.call_args_list[1].args[0])
 
-    def test_live_gpu_check_rejects_busy_device_before_process_query(self) -> None:
+    def test_live_gpu_check_rejects_compute_process_immediately(self) -> None:
         busy = GPU_QUERY.replace(", 16384, 0, 0, 150,", ", 16384, 1024, 80, 150,")
+        responses = [
+            CompletedProcess([], 0, busy, ""),
+            CompletedProcess([], 0, f"{GPU_UUID}, 1234\n", ""),
+        ]
         with mock.patch(
             "runtime_config_live.subprocess.run",
-            return_value=CompletedProcess([], 0, busy, ""),
+            side_effect=responses,
         ) as run:
+            with self.assertRaisesRegex(LiveCheckError, "selected_gpu_has_compute_process"):
+                check_live_gpu(HARDWARE, "cuda-volta", GPU_UUID, 150.0)
+        self.assertEqual(run.call_count, 2)
+
+    def test_live_gpu_check_waits_for_transient_activity_to_settle(self) -> None:
+        transient = GPU_QUERY.replace(", 16384, 0, 0, 150,", ", 16384, 0, 66, 150,")
+        responses = [
+            CompletedProcess([], 0, transient, ""),
+            CompletedProcess([], 0, "", ""),
+            CompletedProcess([], 0, GPU_QUERY, ""),
+            CompletedProcess([], 0, "", ""),
+        ]
+        with (
+            mock.patch("runtime_config_live.subprocess.run", side_effect=responses) as run,
+            mock.patch("runtime_config_live.time.sleep") as sleep,
+        ):
+            snapshot = check_live_gpu(HARDWARE, "cuda-volta", GPU_UUID, 150.0)
+        self.assertEqual(snapshot["utilization_percent"], 0.0)
+        self.assertEqual(run.call_count, 4)
+        sleep.assert_called_once_with(0.5)
+
+    def test_live_gpu_check_fails_after_bounded_settle_window(self) -> None:
+        busy = GPU_QUERY.replace(", 16384, 0, 0, 150,", ", 16384, 0, 80, 150,")
+        responses = []
+        for _ in range(5):
+            responses.extend([CompletedProcess([], 0, busy, ""), CompletedProcess([], 0, "", "")])
+        with (
+            mock.patch("runtime_config_live.subprocess.run", side_effect=responses) as run,
+            mock.patch("runtime_config_live.time.sleep"),
+        ):
             with self.assertRaisesRegex(LiveCheckError, "selected_gpu_not_idle"):
                 check_live_gpu(HARDWARE, "cuda-volta", GPU_UUID, 150.0)
-        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_count, 10)
 
     def test_live_gpu_check_rejects_power_limit_drift(self) -> None:
         changed = GPU_QUERY.replace(", 16384, 0, 0, 150,", ", 16384, 0, 0, 125,")

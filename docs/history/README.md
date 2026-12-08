@@ -1,5 +1,6 @@
 # History and work ledger
 
+- [AI work record — P4.4b bounded GPU telemetry settling, 2026-12-08](2026-12-08-ai-work-p4-4b.md)
 - [AI work record — P5.3d Automatic workflow, 2026-12-08](2026-12-08-ai-work-p5-3d.md)
 - [P4.4a live GPU preflight for calibration, 2026-12-08](2026-12-08-p4-4a-live-gpu-preflight.md)
 - [AI work record — P4.4a live GPU preflight, 2026-12-08](2026-12-08-ai-work-p4-4a.md)
