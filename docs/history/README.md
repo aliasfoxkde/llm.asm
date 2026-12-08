@@ -125,6 +125,8 @@
 
 - [P0.7 T5500 physical-readiness read-only refresh, 2026-12-08](2026-12-08-p0-7-t5500-readonly-refresh.md)
 - [AI work record — P0.7 read-only refresh, 2026-12-08](2026-12-08-ai-work-p0-7-readonly-refresh.md)
+- [P0.7 23:24 UTC read-only PSU/PCIe capability refresh, 2026-12-08](2026-12-08-p0-7-readonly-2324.md)
+- [AI work record — P0.7 23:24 UTC passive inventory, 2026-12-08](2026-12-08-ai-work-p0-7-readonly-2324.md)
 
 - [P2.7 current-source V100 smoke rerun, 2026-12-08](2026-12-08-p2-7-volta-current-source-rerun.md)
 - [AI work record — P2.7 V100 smoke rerun, 2026-12-08](2026-12-08-ai-work-p2-7-volta-current-source-rerun.md)
