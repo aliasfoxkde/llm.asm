@@ -59,11 +59,14 @@ flock -xn ~/LLM/.gpu.lock env \
 Volta module/operator/smoke Make targets default `GPU_VOLTA_DEVICE` to this UUID; pass an explicit `GPU_VOLTA_DEVICE=...` only when intentionally testing another device. The host calls `cuDeviceGet` with visible ordinal 0. CUDA remaps a single UUID selected through
 `CUDA_VISIBLE_DEVICES` to visible ordinal 0, so this pins the route to physical GPU1 while hiding
 GPU0 from the process. Confirm the UUID and PCI bus ID with `nvidia-smi -L` after hardware changes.
-Do not launch this binary without a device filter on the dual-V100 host. The binary also refuses to
-initialize when more than one CUDA device is visible, before selecting an ordinal or retaining a
-context. This is a second fail-closed guard against an accidental GPU0 launch; it does not replace
-UUID selection. The production guard fixture is [test_volta_route_guard.asm](test_volta_route_guard.asm),
-and its T5500 result is in the [P2.13f route audit](../../docs/history/2026-12-08-p2-13f-volta-route-guard.md). A focused [code review](../../docs/history/2026-12-08-p2-13f-gpu-route-code-review.md) traced the guard, call site and selector defaults; no verified defect was found.
+Do not launch a production GPU binary without a device filter on a multi-GPU host. All GPU builds
+refuse to initialize when more than one CUDA device is visible, before selecting an ordinal or
+retaining a context. This fails closed for both the normal sm_80 and experimental Volta routes; it
+does not replace UUID selection. The production guard fixture is
+[test_volta_route_guard.asm](test_volta_route_guard.asm), and the shared-route regression is in the
+[P2.13g audit](../../docs/history/2026-12-08-p2-13g-generic-gpu-route.md). The earlier Volta-only
+[route audit](../../docs/history/2026-12-08-p2-13f-volta-route-guard.md) and focused
+[code review](../../docs/history/2026-12-08-p2-13f-gpu-route-code-review.md) document the initial guard.
 The module and operator regression were revalidated through the UUID route; see the
 [P2.13a route report](../../docs/history/2026-12-08-p2-13a-gpu-uuid-route.md).
 

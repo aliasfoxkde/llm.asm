@@ -245,19 +245,17 @@ gpu_init:
     cmp     qword [rbx + CTX_MAX_SEQ], RING_SLOTS
     ja      gpu_die
 
-    ; --- Driver, context, module, stream ---
+    ; --- Driver, device route, context, module, stream ---
     xor     edi, edi
     call    cuInit
     CK      1
-%ifdef GPU_VOLTA
-    ; The T5500 has two V100s. Refuse an unfiltered multi-device process so
-    ; visible ordinal 0 cannot silently route work to the hosted GPU0.
+    ; Refuse an unfiltered multi-device process in every GPU build so visible
+    ; ordinal 0 cannot silently route work to an unintended or user-owned GPU.
     lea     rdi, [g_device_count]
     call    cuDeviceGetCount
     CK      18
     cmp     dword [g_device_count], 1
     jne     gpu_ambiguous_route
-%endif
     lea     rdi, [g_dev]
     xor     esi, esi
     call    cuDeviceGet
@@ -842,14 +840,12 @@ gpu_unsupported_arch:
     mov     ecx, 94
     jmp     gpu_die
 
-%ifdef GPU_VOLTA
 gpu_ambiguous_route:
     mov     edi, 2
     lea     rsi, [msg_ambiguous_route]
     call    write_cstr
     mov     edi, 1
     call    sys_exit_group
-%endif
 
 ; rax = gpu_kv_copy(rdi = dst, rsi = src, rdx = bytes, ecx = 0: device -> host,
 ; 1: host -> device, 3: host -> device without waiting). Ordered on g_stream;
@@ -2535,10 +2531,10 @@ msg_shape92: db "[asm-llm-gpu] unsupported model: the GPU build needs dim, q_dim
 msg_shape93: db "[asm-llm-gpu] context too long: the GPU build supports -c <= 32768", 10, 0
 %ifdef GPU_VOLTA
 msg_cc_unsupported: db "[asm-llm-gpu-volta] unsupported GPU capability: this PTX module requires CC 7.0+; selected device reports CC ", 0
-msg_ambiguous_route: db "[asm-llm-gpu-volta] refusing ambiguous GPU route: expose exactly one device with CUDA_VISIBLE_DEVICES (use the intended GPU UUID)", 10, 0
 %else
 msg_cc_unsupported: db "[asm-llm-gpu] unsupported GPU capability: this PTX module requires CC 8.0+; selected device reports CC ", 0
 %endif
+msg_ambiguous_route: db "[asm-llm-gpu] refusing ambiguous GPU route: expose exactly one device with CUDA_VISIBLE_DEVICES (use the intended GPU UUID)", 10, 0
 msg_cc_dot: db ".", 0
 msg_oom:    db "[asm-llm-gpu] out of GPU memory: lower -c (the KV cache is 4 B x 2 x layers x kv_dim per token; 2 B with make gpu-kv16)", 10, 0
 msg_step:   db " at step ", 0
@@ -2604,9 +2600,7 @@ alignb 8
 g_dev:      resd 2
 g_cc_major: resd 1
 g_cc_minor: resd 1
-%ifdef GPU_VOLTA
 g_device_count: resd 1
-%endif
 g_cuctx:    resq 1
 g_mod:      resq 1
 g_geom_ptr:   resq 1

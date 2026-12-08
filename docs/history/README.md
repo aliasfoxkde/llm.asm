@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P2.13g generic production GPU route guard, 2026-12-08](2026-12-08-p2-13g-generic-gpu-route.md)
+
 - [P0.19b live integrity and request-performance snapshot (48/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1520.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1520.md)
 
