@@ -11,4 +11,4 @@
 - **Hardware impact:** bounded single-GPU1 operation under exclusive `/home/mkinney/LLM/.gpu.lock`; no kernel, benchmark, sustained load or GPU0 access.
 - **Boundary:** the CUDA backend remains a test-only adapter; runtime integration, direct mapped-host kernel access, large staging windows and scheduling are not claimed. P0.7 still blocks sustained and dual-GPU work.
 - **Evidence:** [P3.4 transcript](evidence/2026-12-08-p3-4-pinned-staging-pool/validation.txt) and [machine-readable manifest](evidence/2026-12-08-p3-4-pinned-staging-pool/manifest.json).
-- **End commit:** recorded after commit.
+- **End commit:** `3e75266`.
