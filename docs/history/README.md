@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P2.13f GPU route guard code review, 2026-12-08](2026-12-08-p2-13f-gpu-route-code-review.md)
+- [AI work record — P2.13f route guard review, 2026-12-08](2026-12-08-ai-work-p2-13f-route-code-review.md)
+
 - [P0.19b live pilot monitor, 2026-12-08](2026-12-08-p0-19b-live-monitor-1504.md)
 - [AI work record — P0.19b monitor, 2026-12-08](2026-12-08-ai-work-p0-19b-live-monitor-1504.md)
 

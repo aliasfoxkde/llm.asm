@@ -63,7 +63,7 @@ Do not launch this binary without a device filter on the dual-V100 host. The bin
 initialize when more than one CUDA device is visible, before selecting an ordinal or retaining a
 context. This is a second fail-closed guard against an accidental GPU0 launch; it does not replace
 UUID selection. The production guard fixture is [test_volta_route_guard.asm](test_volta_route_guard.asm),
-and its T5500 result is in the [P2.13f route audit](../../docs/history/2026-12-08-p2-13f-volta-route-guard.md).
+and its T5500 result is in the [P2.13f route audit](../../docs/history/2026-12-08-p2-13f-volta-route-guard.md). A focused [code review](../../docs/history/2026-12-08-p2-13f-gpu-route-code-review.md) traced the guard, call site and selector defaults; no verified defect was found.
 The module and operator regression were revalidated through the UUID route; see the
 [P2.13a route report](../../docs/history/2026-12-08-p2-13a-gpu-uuid-route.md).
 
