@@ -11,4 +11,4 @@
 - **Change:** Make targets now default to T5500 GPU1 UUID `GPU-027a17b6-6c89-5218-6011-b90f4980362d`; current instructions, research, task status and history were aligned.
 - **Validation:** Make database and dry-run show the UUID default; 5 extractor and 3 builder tests pass; physical T5500 UUID-filtered module test resolves all 23 exports; GPU0 stayed unchanged and GPU1 returned idle; docs checks pass after report creation.
 - **Limitations:** no benchmark was run; this fixes selection reliability only. P2.13 and P2.14 remain partial.
-- **End commit:** recorded after commit.
+- **Implementation commit:** `78a0c33` (`fix(gpu): default Volta tests to GPU1 UUID`), pushed to the authorized branch.
