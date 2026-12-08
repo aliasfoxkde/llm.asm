@@ -162,3 +162,8 @@ The host selects Driver API ordinal 0, so the T5500 instructions now filter to G
 ## 2026-12-08 P3.1 memory ownership contract
 
 P3.1 adds a native, non-owning region descriptor and lifecycle model for canonical backing, owner, per-device mappings, size/alignment, mutability, pin state, generation and in-flight references. Deterministic host tests pass normal and rejected transitions, including retirement while work is in flight, mapping drain and safe finalization; the baseline binary contains no AVX. The module does not allocate memory, pin pages, map CUDA pointers, transfer data, synchronize concurrent callers or integrate with inference. P3.2 onward remains todo and requires model-specific table evidence and supported-device parity. See the [contract](planning/2026-12-08-memory-region-contract.md) and [P3.1 report](history/2026-12-08-p3-1-memory-region-contract.md).
+
+
+## 2026-12-08 GPU test-target selector correction
+
+A source audit found a gap between the UUID-pinned runbook and the Makefile: all `gpu-volta-*` hardware targets still defaulted `CUDA_VISIBLE_DEVICES` to numeric ordinal `1`. The Make default now uses T5500 GPU1 UUID `GPU-027a17b6-6c89-5218-6011-b90f4980362d`; the Volta host sees that as its sole visible device at ordinal 0. This keeps GPU0 hidden and prevents a reboot-sensitive default. Explicit overrides remain available for deliberate alternate-device tests. Static Make expansion and a bounded module-JIT run through the UUID route validate the correction; no performance baseline is claimed. See the [GPU route default fix](history/2026-12-08-gpu-route-default-fix.md).

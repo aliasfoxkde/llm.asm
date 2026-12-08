@@ -234,6 +234,11 @@ GPU_VOLTA_TARGET := $(BUILD)/asm-llm-gpu-volta
 GPU_VOLTA_AFLAGS := $(AFLAGS) -DSAFE_CPU=1 -DGPU -DGPU_VOLTA -DNO_TC_ATTN -DNO_MMA3 -I$(BUILD)/gpu-volta/
 GPU_VOLTA_OBJS := $(addprefix $(GPU_VOLTA_BUILD)/,cpu_features.o syscalls.o math.o math_scalar.o matmul.o threads.o tensor_metadata.o tokenizer.o transformer.o gpu.o main.o serve.o)
 
+# T5500 GPU1 is selected by UUID so visible Driver API ordinal 0 maps to the
+# intended physical device, even if host enumeration order changes after reboot.
+GPU_VOLTA_DEVICE ?= GPU-027a17b6-6c89-5218-6011-b90f4980362d
+GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
+
 gpu-volta: $(GPU_VOLTA_TARGET) check-cuda-driver-lib
 
 $(GPU_VOLTA_BUILD):
@@ -257,9 +262,6 @@ $(GPU_VOLTA_BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc
 $(GPU_VOLTA_TARGET): $(GPU_VOLTA_OBJS) | check-cuda-driver-lib
 	$(LD) $(GPU_VOLTA_OBJS) $(GPU_LDFLAGS) -o $@
 	@ls -l $@
-
-GPU_VOLTA_DEVICE ?= 1
-GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
 
 $(BUILD)/gpu-volta/matvec_t2q.ptx: shared/kernels_t2.ptx.inc scripts/extract_volta_kernel_ptx.py scripts/test_extract_volta_kernel_ptx.py | test-volta-ptx-extraction
 	python3 scripts/extract_volta_kernel_ptx.py $@
@@ -289,7 +291,6 @@ gpu-volta-q8-matvec-test: $(BUILD)/gpu-volta/matvec_q8.ptx check-cuda-driver-lib
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_q8.py $<
 
 CUDA_INCLUDE_DIR ?= /usr/local/cuda/include
-GPU_VOLTA_DEVICE ?= 1
 
 .PHONY: gpu-volta-smoke
 gpu-volta-smoke: $(BUILD)/gpu-volta-smoke

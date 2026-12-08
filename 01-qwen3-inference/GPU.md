@@ -38,7 +38,7 @@ long-context quality, sustained stress or multi-GPU operation.
 
 ```bash
 make gpu-volta                 # build/asm-llm-gpu-volta
-make gpu-volta-module-test     # JIT-load the combined module and resolve its host exports
+make gpu-volta-module-test     # JIT-load the combined module and resolve its host exports (defaults to the T5500 GPU1 UUID)
 ```
 
 This build uses SSE2/scalar host control routines because the T5500 Xeon X5675 has no AVX. On the
@@ -51,7 +51,7 @@ flock -xn ~/LLM/.gpu.lock env \
   build/asm-llm-gpu-volta -m models/qwen3-0.6b-q8_0.asmbin -p "Hello" -n 8
 ```
 
-The host calls `cuDeviceGet` with visible ordinal 0. CUDA remaps a single UUID selected through
+Volta module/operator/smoke Make targets default `GPU_VOLTA_DEVICE` to this UUID; pass an explicit `GPU_VOLTA_DEVICE=...` only when intentionally testing another device. The host calls `cuDeviceGet` with visible ordinal 0. CUDA remaps a single UUID selected through
 `CUDA_VISIBLE_DEVICES` to visible ordinal 0, so this pins the route to physical GPU1 while hiding
 GPU0 from the process. Confirm the UUID and PCI bus ID with `nvidia-smi -L` after hardware changes.
 Do not launch this binary without a device filter on the dual-V100 host. The module and operator

@@ -28,7 +28,7 @@
 - NVIDIA [Volta Compatibility Guide](https://docs.nvidia.com/cuda/volta-compatibility-guide/) describes architecture-specific cubin/PTX selection and compatibility.
 - NVIDIA [PTX ISA reference](https://docs.nvidia.com/cuda/parallel-thread-execution/) documents target requirements for `dp4a`, `mma.sync`, and `ldmatrix`.
 - NVIDIA [V100 datasheet](https://images.nvidia.com/content/technologies/volta/pdf/tesla-volta-v100-datasheet-letter-fnl-web.pdf) identifies the SXM2 module's 300 W maximum and passive thermal solution; this remains relevant to load scope.
-- NVIDIA [CUDA environment variables](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html) defines visible-device filtering and order; tests continue to select GPU1 with `CUDA_VISIBLE_DEVICES=1`.
+- NVIDIA [CUDA environment variables](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html) defines visible-device filtering and order. T5500 GPU1 test targets now default to its UUID, `GPU-027a17b6-6c89-5218-6011-b90f4980362d`, so a reboot cannot silently redirect ordinal 0. Historical reports may still show numeric selection from the earlier route.
 
 ## Limits and next validation
 

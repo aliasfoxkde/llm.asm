@@ -1,0 +1,24 @@
+Local Make database:
+  make -pn
+  GPU_VOLTA_DEVICE = GPU-027a17b6-6c89-5218-6011-b90f4980362d
+
+Expanded module-test recipe:
+  make -n gpu-volta-module-test
+  flock -xn /home/mkinney/LLM/.gpu.lock env CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d python3 scripts/test_volta_module.py build/gpu-volta/kernels_volta.ptx
+
+T5500 before:
+  GPU0 GPU-cdc2564a-ac60-dcd0-0664-580086167182 00000000:03:00.0 14855 MiB 0% 44.91 W 51 C
+  GPU1 GPU-027a17b6-6c89-5218-6011-b90f4980362d 00000000:04:00.0 0 MiB 0% 25.92 W 41 C
+
+Locked route check:
+  flock -xn /home/mkinney/LLM/.gpu.lock env CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d PYTHONPATH=/tmp/llm-asm-volta-module-test python3 /tmp/llm-asm-volta-module-test/scripts/test_volta_module.py /tmp/llm-asm-volta-module-test/build/kernels_volta.ptx
+  PASS: JIT loaded Volta module and resolved 23 host exports
+
+T5500 after cooldown:
+  GPU0 GPU-cdc2564a-ac60-dcd0-0664-580086167182 00000000:03:00.0 14855 MiB 0% 44.94 W 51 C
+  GPU1 GPU-027a17b6-6c89-5218-6011-b90f4980362d 00000000:04:00.0 0 MiB 0% 27.35 W 42 C
+
+Local validation:
+  make test-volta-ptx-extraction: passed 5 extractor + 3 builder tests
+  make docs-check: passed after linked report files were added
+  git diff --check: passed

@@ -52,6 +52,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P2.14a published GPU support-boundary refresh, 2026-12-08](2026-12-08-p2-14a-gpu-support-claims.md)
 - [AI work record — P2.14a GPU support claims, 2026-12-08](2026-12-08-ai-work-p2-14a-gpu-support-claims.md)
 - [AI work record — current-source GPU route audit, 2026-12-08](2026-12-08-ai-work-gpu-route-current-source.md)
+- [GPU Volta Make default UUID correction, 2026-12-08](2026-12-08-gpu-route-default-fix.md)
+- [AI work record — GPU route default correction, 2026-12-08](2026-12-08-ai-work-gpu-route-default-fix.md)
 - [P0.19b live response integrity snapshot (79/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-093756Z.json)
 - [P0.19b live response integrity snapshot (70/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-092006Z.json)
 - [P2.13 Volta operator regression recheck, 2026-12-08](2026-12-08-p2-13-volta-operator-recheck.md)
