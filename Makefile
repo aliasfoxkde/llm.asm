@@ -133,7 +133,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/tui.o \
 	$(TRAIN_BUILD)/main.o
 
-PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test
+PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test gpu-volta-module-test
 .PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-f32-matvec test-inkling-controller-gates test-inkling-controller-output test-inkling-loop-message test-inkling-controller-loop-message test-inkling-controller-loop-message-raw test-inkling-loop-message-raw capture-inkling-loop-message-raw audit-inkling-loop-message-sources audit-inkling-ffn-mix-sources capture-inkling-ffn-mix-raw test-inkling-ffn-mix-raw test-inkling-controller-ffn-mix-raw test-inkling-controller-ffn-mix-raw-computed-topk test-inkling-controller-ffn-router-logits test-inkling-router-probabilities test-inkling-router-bias test-inkling-computed-router-ffn test-inkling-router-gather test-inkling-router-gather-kernel test-inkling-router-normalize-kernel test-inkling-router-normalize test-inkling-router-normalize-aggregate test-inkling-current-residual-mix test-inkling-initial-token-state-mix test-inkling-layer5-state-mix audit-inkling-router-weight-normalization audit-inkling-ffn-raw-state-sources audit-inkling-ffn-block-state-sources audit-inkling-ffn-layer5-state-source capture-inkling-ffn-layer5-operands test-inkling-ffn-layer5-operands test-inkling-bf16-gather verify-inkling-token-embedding test-inkling-residual-add-kernel test-inkling-residual-add audit-inkling-controller-message audit-inkling-control-connector audit-inkling-remaining-router-inputs audit-inkling-router-score-sources test-audit-inkling-remaining-router-inputs test-inkling-topk test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 .PHONY: audit-inkling-ffn-layer4-state-source
 .PHONY: capture-inkling-ffn-layer4-operands test-inkling-ffn-layer4-operands
@@ -171,7 +171,7 @@ GPU_TARGET  := $(BUILD)/asm-llm-gpu
 GPU_AFLAGS  := $(AFLAGS) -DGPU
 CUDA_LIBDIR ?= /usr/lib/wsl/lib
 GPU_LDFLAGS := --gc-sections -s -z noexecstack -dynamic-linker /lib64/ld-linux-x86-64.so.2 -L$(CUDA_LIBDIR) -l:libcuda.so.1
-GPU_OBJS    := $(addprefix $(GPU_BUILD)/,syscalls.o math.o matmul.o threads.o tokenizer.o transformer.o gpu.o main.o serve.o)
+GPU_OBJS    := $(addprefix $(GPU_BUILD)/,cpu_features.o syscalls.o math.o math_scalar.o matmul.o threads.o tensor_metadata.o tokenizer.o transformer.o gpu.o main.o serve.o)
 
 gpu: $(GPU_TARGET)
 
@@ -219,7 +219,36 @@ gpu-pdl: $(GPU_TARGET)
 	@ls -l $(BUILD)/asm-llm-gpu-pdl
 
 gpu-test:
-	python3 scripts/test_ptx.py
+	flock -xn $(GPU_LOCK) python3 scripts/test_ptx.py
+
+GPU_VOLTA_BUILD := $(BUILD)/gpu-volta-safe/host
+GPU_VOLTA_TARGET := $(BUILD)/asm-llm-gpu-volta
+GPU_VOLTA_AFLAGS := $(AFLAGS) -DSAFE_CPU=1 -DGPU -DGPU_VOLTA -DNO_TC_ATTN -DNO_MMA3 -I$(BUILD)/gpu-volta/
+GPU_VOLTA_OBJS := $(addprefix $(GPU_VOLTA_BUILD)/,cpu_features.o syscalls.o math.o math_scalar.o matmul.o threads.o tensor_metadata.o tokenizer.o transformer.o gpu.o main.o serve.o)
+
+gpu-volta: $(GPU_VOLTA_TARGET)
+
+$(GPU_VOLTA_BUILD):
+	mkdir -p $@
+
+$(BUILD)/gpu-volta/kernels_volta.ptx: scripts/build_volta_ptx.py scripts/extract_volta_kernel_ptx.py shared/kernels.ptx shared/kernels_t2.ptx.inc | test-volta-ptx-extraction
+	python3 scripts/build_volta_ptx.py $@
+
+$(GPU_VOLTA_BUILD)/%.o: $(SHARED_DIR)/%.asm $(SHARED_DIR)/constants.inc | $(GPU_VOLTA_BUILD) $(BUILD)/gpu-volta/kernels_volta.ptx
+	$(NASM) $(GPU_VOLTA_AFLAGS) $< -o $@
+
+$(GPU_VOLTA_BUILD)/gpu.o: $(SHARED_DIR)/gpu.asm $(BUILD)/gpu-volta/kernels_volta.ptx $(SHARED_DIR)/constants.inc
+	$(NASM) $(GPU_VOLTA_AFLAGS) $< -o $@
+
+$(GPU_VOLTA_BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc
+	$(NASM) $(GPU_VOLTA_AFLAGS) $< -o $@
+
+$(GPU_VOLTA_BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc
+	$(NASM) $(GPU_VOLTA_AFLAGS) $< -o $@
+
+$(GPU_VOLTA_TARGET): $(GPU_VOLTA_OBJS)
+	$(LD) $(GPU_VOLTA_OBJS) $(GPU_LDFLAGS) -o $@
+	@ls -l $@
 
 GPU_VOLTA_DEVICE ?= 1
 GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
@@ -236,22 +265,27 @@ $(BUILD)/gpu-volta/matvec_q8.ptx: shared/kernels.ptx scripts/extract_volta_kerne
 .PHONY: test-volta-ptx-extraction
 test-volta-ptx-extraction:
 	python3 scripts/test_extract_volta_kernel_ptx.py
+	python3 scripts/test_build_volta_ptx.py
+
+.PHONY: gpu-volta-module-test
+gpu-volta-module-test: $(BUILD)/gpu-volta/kernels_volta.ptx
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_module.py $<
 
 gpu-volta-matvec-test: $(BUILD)/gpu-volta/matvec_t2q.ptx
-	flock -s $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_t2q.py $<
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_t2q.py $<
 
 gpu-volta-matmul-test: $(BUILD)/gpu-volta/matmul_t2q.ptx
-	flock -s $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matmul_t2q.py $<
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matmul_t2q.py $<
 
 gpu-volta-q8-matvec-test: $(BUILD)/gpu-volta/matvec_q8.ptx
-	flock -s $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_q8.py $<
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_q8.py $<
 
 CUDA_INCLUDE_DIR ?= /usr/local/cuda/include
 GPU_VOLTA_DEVICE ?= 1
 
 .PHONY: gpu-volta-smoke
 gpu-volta-smoke: $(BUILD)/gpu-volta-smoke
-	CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $<
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $<
 
 $(BUILD)/gpu-volta-smoke: 01-qwen3-inference/test_volta_ptx_smoke.c shared/volta_smoke.ptx | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -I$(CUDA_INCLUDE_DIR) $< -L$(CUDA_LIBDIR) -Wl,-rpath,$(CUDA_LIBDIR) -l:libcuda.so.1 -o $@

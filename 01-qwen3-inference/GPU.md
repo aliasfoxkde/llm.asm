@@ -1,16 +1,16 @@
 # llm.asm on the GPU
 
-`build/asm-llm-gpu` is the same NASM program as `build/asm-llm`, with the forward pass running as
-hand-written PTX kernels on an NVIDIA GPU. The host side is pure NASM too, talking to the GPU
-through the CUDA **driver** API (`libcuda.so.1`), so no CUDA toolkit, runtime or compiler is
-needed: the driver JIT-compiles the PTX at start-up.
+`build/asm-llm-gpu` is the normal CC8+ NASM program, with the forward pass running as hand-written
+PTX kernels on an NVIDIA GPU. The host side is pure NASM too, talking to the GPU through the CUDA
+**driver** API (`libcuda.so.1`), so no CUDA runtime or compiler is needed: the driver JIT-compiles
+the PTX at start-up. V100 users must build the separate, limited Volta target described below.
 
 It runs dense Qwen3-style models with Q8_0 weights, and has a dedicated 2-bit path for ternary
 models (Ternary-Bonsai), which is where it is fastest.
 
 ## Requirements
 
-- NVIDIA GPU with compute capability 8.0 or newer (Ampere, Ada, Hopper, Blackwell), and a driver
+- For `make gpu`: NVIDIA GPU with compute capability 8.0 or newer (Ampere, Ada, Hopper, Blackwell), and a driver
   that provides `libcuda.so.1`. WSL2 works (the library lives in `/usr/lib/wsl/lib`).
 - `nasm` and `ld` to build. Python 3 with `numpy` (+ `tokenizers` for the server and the
   evaluation scripts) for the tooling.
@@ -26,6 +26,26 @@ make gpu-kv16     # build/asm-llm-gpu-kv16 (FP16 KV cache: half the attention me
 make gpu-test     # PTX kernel unit tests against NumPy (needs a GPU, no toolkit)
 # CUDA_LIBDIR=/path/to/dir-with-libcuda.so.1 make gpu   (default: /usr/lib/wsl/lib)
 ```
+
+## Experimental Volta route
+
+`make gpu-volta` builds a separate PTX 6.0 / `sm_70` image and a `SAFE_CPU=1` host binary for
+Volta-class devices. It keeps the normal sm_80 build unchanged and excludes Tensor Core attention,
+MMA3 and fused MMA GLU kernels. Qwen3-0.6B Q8_0 execution, same-host CPU/GPU logit parity and a
+bounded V100 GPU1 baseline passed. The currently validated support boundary is Qwen3 Q8_0; this
+does not add Qwen4 or Inkling support, and does not validate ternary full-model execution, KV8/KV16,
+long-context quality, sustained stress or multi-GPU operation.
+
+```bash
+make gpu-volta                 # build/asm-llm-gpu-volta
+make gpu-volta-module-test     # JIT-load the combined module and resolve its host exports
+```
+
+This build uses SSE2/scalar host control routines because the T5500 Xeon X5675 has no AVX. On the
+T5500, select GPU1 explicitly with `CUDA_VISIBLE_DEVICES=1` and use the shared GPU lock. See the
+[P2.9 report](../../docs/history/2026-12-08-p2-9-volta-model.md) for tested flags, model hash,
+performance, parity, power samples and limitations. Its throughput repeats overlapped the CPU
+pilot's SMT sibling cores and are provisional pending a quiet-host rerun.
 
 ## Models
 

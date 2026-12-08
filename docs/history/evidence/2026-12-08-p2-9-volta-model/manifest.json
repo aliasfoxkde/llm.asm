@@ -1,0 +1,155 @@
+{
+  "task": "P2.8-P2.9",
+  "timestamp_utc": "2026-12-08T08:14:29Z",
+  "source": {
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "head_before_change": "28a945593cf7eb69d593792c7b88374749911678",
+    "working_tree_dirty_during_build": true,
+    "ptx_module_sha256": "093cf5ba5f83e66fd26489fef214f034679ff4be17d308eae2d53fab121a6397",
+    "binary_sha256": "1261e52a37a4dbfcaf298877619dc204022dfc7d480de64e24e93743e94f2b46",
+    "build_flags": [
+      "FAST_Q8=1",
+      "SAFE_CPU=1",
+      "GPU=1",
+      "GPU_VOLTA=1",
+      "NO_TC_ATTN=1",
+      "NO_MMA3=1"
+    ],
+    "ptx": {
+      "version": "6.0",
+      "target": "sm_70",
+      "entries": 23
+    }
+  },
+  "hardware": {
+    "host": "T5500",
+    "cpu": "Intel Xeon X5675, 6 cores / 12 threads, SSE4.2, no AVX2",
+    "os_kernel": "Ubuntu Linux 6.8.0-151-generic x86_64",
+    "cpu_affinity": "6-11 for GPU; CPU6 for CPU reference",
+    "cpu_threads": 1,
+    "selected_cpu_backend": "SCALAR_Q8_SAFE; host GPU control uses SSE2/scalar routines",
+    "cpu_utilization": "GPU run 90% process CPU over 0.47 s; CPU reference 99% over 27.67 s",
+    "gpu0": {
+      "pci": "0000:03:00.0",
+      "model": "Tesla V100-SXM2-16GB",
+      "memory_used_mib": 14855,
+      "utilization_pct": 0,
+      "owner": "user service; unchanged"
+    },
+    "gpu1": {
+      "pci": "0000:04:00.0",
+      "model": "Tesla V100-SXM2-16GB",
+      "compute_capability": "7.0",
+      "memory_total_mib": 16384,
+      "driver": "580.196.07",
+      "power_limit_w": 150,
+      "sampled_peak_power_w": 138.7,
+      "sampled_peak_memory_mib": 983,
+      "sampled_peak_utilization_pct": 65,
+      "sampled_peak_temperature_c": 48
+    }
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "source": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "format": ".asmbin v2, Q8_0 with fp16 scales",
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+    "adapter": null
+  },
+  "workload": {
+    "prompt_tokens": 22,
+    "prompt_token_ids": [
+      151644,
+      872,
+      198,
+      840,
+      20772,
+      3170,
+      20579,
+      14324,
+      7269,
+      6172,
+      65192,
+      44378,
+      13,
+      151645,
+      198,
+      151644,
+      77091,
+      198,
+      151667,
+      271,
+      151668,
+      271
+    ],
+    "generated_tokens": 8,
+    "sampling": "greedy",
+    "context": 256,
+    "concurrency": 1,
+    "repetitions": 5,
+    "warmup_policy": "one earlier successful same-model context-256 execution; all five measured runs retained",
+    "context_2048_smoke": {
+      "prefill_tok_s": 507.02,
+      "decode_tok_s": 456.63,
+      "repetitions": 1
+    }
+  },
+  "results": {
+    "prefill_tok_s": {
+      "samples": [
+        546.94,
+        568.3,
+        568.4,
+        568.78,
+        569.49
+      ],
+      "median": 568.4,
+      "min": 546.94,
+      "max": 569.49
+    },
+    "decode_tok_s": {
+      "samples": [
+        464.01,
+        483.78,
+        482.89,
+        484.62,
+        484.69
+      ],
+      "median": 483.78,
+      "min": 464.01,
+      "max": 484.69
+    },
+    "cpu_gpu_logits": {
+      "count": 151936,
+      "cosine": 1.0,
+      "max_abs": 3.0040741e-05,
+      "rmse": 6.0033513e-06,
+      "cpu_top1": 70293,
+      "gpu_top1": 70293,
+      "top1_match": true,
+      "kl_cpu_to_gpu": 1.8569484e-12
+    },
+    "limitations": [
+      "GPU affinity uses SMT siblings of CPUs 0-5 occupied by the active P0.19b pilot; throughput is provisional",
+      "Qwen3 only; no Qwen4 or Inkling runtime",
+      "bounded single GPU only; no sustained stress or multi-GPU tests"
+    ]
+  },
+  "evidence_files": [
+    "module-jit-validation.txt",
+    "t5500-cpu-info.txt",
+    "qwen3-volta-run-1.log",
+    "qwen3-volta-run-2.log",
+    "qwen3-volta-run-3.log",
+    "qwen3-volta-run-4.log",
+    "qwen3-volta-run-5.log",
+    "qwen3-volta-context2048.log",
+    "qwen3-volta-timed.log",
+    "qwen3-volta-telemetry.csv",
+    "qwen3-v100-logits.bin",
+    "qwen3-t5500-cpu-logits.bin",
+    "qwen3-t5500-cpu.log",
+    "qwen3-cpu-logits.bin"
+  ]
+}

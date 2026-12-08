@@ -15,7 +15,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Capability | Status | Scope |
 |---|---|---|
 | Linux x86-64 CPU inference | Supported, target-dependent | Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix) |
-| NVIDIA PTX GPU inference | Supported on documented targets | Current PTX guide specifies CC8.0+; see [GPU guide](../01-qwen3-inference/GPU.md) |
+| NVIDIA PTX GPU inference | Supported on documented targets; experimental Volta Qwen3 path | Normal build requires CC8.0+; separate V100 build is validated only for Qwen3-0.6B Q8_0 at bounded contexts; see [GPU guide](../01-qwen3-inference/GPU.md) |
 | Q8_0 model weights | Supported for documented formats | Exporters and GPU guide |
 | Qwen4-35B-A3B target workload | Planned, candidate artifact inventoried on T5500 | The requested ISTA GSQ-RCO IQ3_XXS artifact and Pi-Agent v2 adapter are inventoried and staged; the v7 constrained CPU quality pilot is running after its preflight and cap gates passed; no scores are complete. `llm.asm` has no Qwen4 path. MTP, large PLE/Engram, hybrid attention, gated residual streams, MoE and vision require separate implementation and validation. |
 | GGUF IQ3_S tensor decoding | Experimental, reader-only | All five actual tensors across both pinned variants pass compiled-oracle and generic-reader hash parity. No converter or runtime support |
@@ -53,8 +53,8 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Baseline-safe scalar Q8 CPU build | Experimental; compile-time `SAFE_CPU=1`, no VEX/AVX instructions | `make inference-safe` builds a separate binary; actual T5500 X5675 Qwen3-0.6B Q8 fixed-token decode and logits comparison against Fedora AVX2 are recorded; no Inkling, adapter, Q4, or task-quality claim |
 | `.asmbin` v3 per-tensor descriptors | Experimental: Q8_0, Q4_0 and F32 tensors execute through descriptor-based inference; `--model-info` reports actual per-tensor precision/layout | Synthetic tied/untied and mixed/all-Q4 fixtures pass optimized AVX2 and SAFE_CPU; on pinned Qwen3, Q4 embedding + Q8 projections passes the limited BF16 screen, while all-Q4 fails |
 | Q4_0 CPU inference | Experimental on AVX2 and SAFE_CPU | Pinned Qwen3 embedding-only Q4/Q8 mix is 12.1% smaller and passed the declared logit/PPL screen; all-Q4 failed. Paired CPU runs show no reliable general speed gain. Inkling remains unvalidated. |
-| Dedicated ternary / 2-bit path | Supported for documented ternary models | GPU guide |
-| FP32 / FP16 / INT8 KV variants | Supported for documented builds | GPU guide |
+| Dedicated ternary / 2-bit path | Supported for documented CC8+ models; Volta operators only | Isolated CC7 matvec/prefill parity passed; no Volta ternary model run |
+| FP32 / FP16 / INT8 KV variants | Supported for documented CC8+ builds | Volta model run used FP32 KV; KV8/KV16 not validated there |
 | OpenAI-compatible server | Supported for documented endpoints | GPU guide |
 | KV snapshots | Supported for documented CPU/GPU configurations | GPU guide |
 | General CPU Q4_K and other formats | Planned | Q4_0 is supported experimentally through v3; additional formats require separate metadata, quality and performance gates |
@@ -63,7 +63,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | CPU ISA inventory (`--cpu-info`) | Supported on Fedora i5-13600K | Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading |
 | Xeon X5675 CPU inference | Experimental, measured for Qwen3-0.6B Q8 and one mixed Q4/Q8 model | The standard optimized binary rejects X5675 before model load. SAFE_CPU passed no-AVX audits, Q8 parity, synthetic Q4 matrices and actual mixed-Qwen3 fixed-token runs. This does not establish Inkling, adapter, general CPU or GPU support. |
 | RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
-| Tesla V100 16GB | Blocked pending Volta backend | CC7.0, below documented CC8.0 minimum |
+| Tesla V100 16GB | Experimental for Qwen3-0.6B Q8_0 | Separate sm_70 route; same-host CPU/GPU logits parity and bounded throughput passed. No Qwen4/Inkling, ternary full-model, KV variants, stress or multi-GPU support claim |
 | Dual-V100 execution | Planned / physically gated | T5500 power, cooling, SKU, PCIe and peer checks |
 | Shared host-resident PLE/Engram table | Planned | Canonical host backing, bounded staging, per-GPU cache |
 | GPU-resident expert dispatched by CPU | Planned | GPU executes its resident weights |

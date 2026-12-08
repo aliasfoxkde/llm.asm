@@ -25,6 +25,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P2.9 Volta Qwen3 model baseline and parity, 2026-12-08](2026-12-08-p2-9-volta-model.md)
+- [AI work record — P2.8/P2.9 Volta host route, 2026-12-08](2026-12-08-ai-work-p2-9-volta-host.md)
 - [P2.8 Volta Q8 and ternary operator validation, 2026-12-08](2026-12-08-p2-8-volta-matvec.md)
 - [AI-assisted P2.8 Volta operator work record, 2026-12-08](2026-12-08-ai-work-p2-8-volta.md)
 - [P0.19b v5 reasoning-mode preflight diagnostic, 2026-12-08](2026-12-08-p0-19b-reasoning-mode-preflight-v5.md)

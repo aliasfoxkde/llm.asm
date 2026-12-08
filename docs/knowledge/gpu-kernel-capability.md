@@ -1,7 +1,7 @@
 # Current PTX kernel capability matrix
 
 **Evidence date:** 2026-12-08
-**Scope:** static inventory of this branch's existing PTX module and driver launch paths; no GPU execution was used to infer compatibility.
+**Scope:** static inventory of the normal CC8/CC9 PTX paths plus the bounded, experimentally validated CC7.0 Qwen3 route. Capability is per build target; a passing Volta slice does not make the normal module CC7-compatible.
 
 ## Module-wide requirements
 
@@ -57,14 +57,15 @@ The intrinsic minima are documented by NVIDIA: `dp4a` requires CC 6.1+, integer 
 | Target | Observed hardware | Existing normal PTX path | Result |
 |---|---|---|---|
 | Fedora | RTX 5060 Ti, CC 12.0, driver 615.71.09 | PTX `sm_80`, PTX ISA 8.0 | Static compatibility; runtime remains blocked by occupancy and missing GPU lock |
-| T5500 | V100-SXM2, CC 7.0, driver 580.196.07 | Production PTX `sm_80`, PTX ISA 8.0 | Production module is incompatible. Separate CC7.0 smoke and operator modules pass, but production host routing/model execution remain unavailable |
+| T5500 normal build | V100-SXM2, CC 7.0, driver 580.196.07 | PTX `sm_80`, PTX ISA 8.0 | Incompatible; the normal `gpu` target still fails closed below CC8.0 |
+| T5500 Volta build | V100-SXM2, CC 7.0, driver 580.196.07 | Separate PTX `sm_70`, PTX ISA 6.0, 23 CC7-safe entries | Bounded Qwen3-0.6B Q8_0 model execution and CPU/GPU logits parity passed on GPU1. Experimental support only; Qwen4/Inkling, KV8/KV16, ternary full-model, stress and multi-GPU paths are not validated |
 
-The GPU host selects ordinal 0 from the CUDA-visible device list; `CUDA_VISIBLE_DEVICES` controls which devices are visible and their enumeration order. The backend queries the selected device's compute-capability major/minor with `cuDeviceGetAttribute` before retaining a context or loading PTX. It fails closed with the reported capability when the device is below CC 8.0. NVIDIA documents visibility ordering in the [CUDA environment-variable reference](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html) and the capability query in the [Driver API](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DEVICE.html).
+The GPU host selects ordinal 0 from the CUDA-visible device list; `CUDA_VISIBLE_DEVICES` controls which devices are visible and their enumeration order. The normal backend rejects devices below CC8.0. The separate Volta build queries capability before context creation and accepts CC7.x, then loads only the generated `sm_70` subset. On T5500, `CUDA_VISIBLE_DEVICES=1` selected physical PCI `0000:04:00.0`. NVIDIA documents visibility ordering in the [CUDA environment-variable reference](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html) and the capability query in the [Driver API](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DEVICE.html).
 
 ## Bounded CC7.0 operator evidence
 
-On T5500 physical GPU1, separate PTX 6.0 / `sm_70` modules extracted from the canonical source passed deterministic parity for Q8_0 × FP32 `matvec_q8`, ternary `matvec_t2q`, and batched ternary `matmul_t2q`. Each case covered 37 rows at K=2048, including five tail rows; the prefill case covered three tokens. Q8 maximum absolute/relative errors were 1.11e-6 / 7.63e-7; ternary maximum absolute error was 0.0001221. This proves these isolated entries JIT and execute on the V100. It does not add them to the production host's function table, validate a full model graph, or provide a throughput baseline. See the [P2.8 report](../history/2026-12-08-p2-8-volta-matvec.md) and [raw evidence](../history/evidence/2026-12-08-p2-8-volta-matvec/validation.txt).
+On T5500 physical GPU1, the combined Volta module JIT-loaded and resolved all host exports. Separate PTX 6.0 / `sm_70` operator tests passed deterministic parity for Q8_0 × FP32 `matvec_q8`, ternary `matvec_t2q`, and batched ternary `matmul_t2q`. The Qwen3-0.6B Q8_0 end-to-end route completed prefill/decode at context 256 and 2048. At context 256, five fixed repeats measured 568.40 tok/s median prefill and 483.78 tok/s median decode; sampled GPU1 peak was 138.7 W, 983 MiB and 48°C. Same-machine CPU/GPU logits matched with cosine 1.0, max error `3.01e-05`, and identical top-1. Throughput is provisional because the ongoing CPU pilot used the physical cores' SMT siblings. See the [P2.8 operator report](../history/2026-12-08-p2-8-volta-matvec.md), [P2.9 model report](../history/2026-12-08-p2-9-volta-model.md), and [raw evidence](../history/evidence/2026-12-08-p2-9-volta-model/).
 
 ## Reproduction and scope
 
-The 30 entry names were enumerated from `shared/kernels.ptx` and `shared/kernels_t2.ptx.inc`; the 27 host function names were compared with `fn_names`/`N_KERNELS` in `shared/gpu.asm`. Special-instruction presence was scanned per entry; PDL requirements were checked in `scripts/gen_t2_ptx.py`, `scripts/pdl_ptx.py` and the `gpu-pdl` Make target. No CUDA context, module JIT, kernel launch or GPU benchmark was performed for this matrix.
+The normal module's 30 entry names and 27 host slots were enumerated from `shared/kernels.ptx`, `shared/kernels_t2.ptx.inc`, and `shared/gpu.asm`. The Volta module's audited 23 entries are built by `scripts/build_volta_ptx.py`; the `test_build_volta_ptx.py` unit checks exclude Tensor Core/PDL/Ampere-only instructions, while `scripts/test_volta_module.py` JIT-loads the module and resolves the host-facing names. P2.9 supplies the bounded model-run, parity, and telemetry evidence. This remains distinct from the unvalidated RTX runtime and multi-GPU paths.
