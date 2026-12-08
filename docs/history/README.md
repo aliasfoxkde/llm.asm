@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P0.19b live response-integrity snapshot (39/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1452.md)
+- [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1452.md)
 - [P0.19b live response-integrity snapshot (37/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1449.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1449.md)
 - [AI work record — P0.7 vendor-source recheck, 2026-12-08](2026-12-08-ai-work-p0-7-vendor-recheck.md)
