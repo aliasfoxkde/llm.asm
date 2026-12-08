@@ -25,6 +25,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.19b live response integrity snapshot (100/100, 100/100, 2/100; no score), 2026-12-08](2026-12-08-p0-19b-live-integrity-1259.md)
+- [P0.19b machine-readable live audit (12:59 UTC)](evidence/2026-12-08-p0-19b-live-audit-1259Z.json)
+
 - [P3.8a per-device hot-row cache contract, 2026-12-08](2026-12-08-p3-8a-hot-row-cache-contract.md)
 - [AI work record — P3.8a hot-row cache contract, 2026-12-08](2026-12-08-ai-work-p3-8a-hot-row-cache-contract.md)
 - [P3.8a validation transcript and manifest](evidence/2026-12-08-p3-8a-hot-row-cache-contract/)

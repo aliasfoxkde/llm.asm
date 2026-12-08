@@ -1,0 +1,63 @@
+{
+  "timestamp_utc": "2026-12-08T12:59:27Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "pilot_pid": 442520,
+  "pilot_pid_alive": true,
+  "manifest_status": "running",
+  "active_arm": "inkling_iq3_s_base",
+  "runner_path": "/tmp/run_mmlu_pro_cpu_pilot_v7.py",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "cpu_affinity": "0-5",
+  "cuda_visible_devices": "empty",
+  "arms": [
+    {
+      "name": "qwen4_iq3_xxs_pi_agent_v2",
+      "completed_rows": 100,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "53d935bfb95feb408e362d21481ece42cfd59614e35cadc48103f08d7dc1b864",
+      "id_prompt_gold_valid": 100,
+      "normal_stops": 100,
+      "valid_available_answers": 100,
+      "correctness_flags_consistent": 100,
+      "request_errors": 0,
+      "integrity_validated": true
+    },
+    {
+      "name": "qwen4_iq3_xxs_base",
+      "completed_rows": 100,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "527ef8edb346082eb1cbfa2bef7018547f2b77430d2770d348d319877482cac8",
+      "id_prompt_gold_valid": 100,
+      "normal_stops": 100,
+      "valid_available_answers": 100,
+      "correctness_flags_consistent": 100,
+      "request_errors": 0,
+      "integrity_validated": true
+    },
+    {
+      "name": "inkling_iq3_s_base",
+      "completed_rows": 2,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "58fca9c745c8e3087cd29385c5fc7a7b23aff30e3e872c63ca94689176daf6da",
+      "id_prompt_gold_valid": 2,
+      "normal_stops": 2,
+      "valid_available_answers": 2,
+      "correctness_flags_consistent": 2,
+      "request_errors": 0,
+      "integrity_validated": true
+    }
+  ],
+  "host": {
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675; 6 physical cores / 12 threads",
+    "pilot_affinity": "0-5",
+    "pilot_elapsed_at_last_process_check": "05:47:04"
+  },
+  "scored": false,
+  "aggregate": null,
+  "gpu_queried": false,
+  "validation": "Exact runner hash and dataset hash checked against the running manifest. Imported the pinned runner and validated each response through load_saved_records, then checked normal stop, available answer, correctness-flag consistency and zero request errors. No score or aggregate was computed."
+}
