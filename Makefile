@@ -112,7 +112,9 @@ OS_OBJS := \
 	$(OS_BUILD)/smp.o \
 	$(OS_BUILD)/kernel.o \
 	$(OS_BUILD)/math.o \
+	$(OS_BUILD)/math_scalar.o \
 	$(OS_BUILD)/matmul.o \
+	$(OS_BUILD)/tensor_metadata.o \
 	$(OS_BUILD)/tokenizer.o \
 	$(OS_BUILD)/transformer.o
 
@@ -3507,7 +3509,13 @@ $(OS_BUILD)/%.o: $(P2_DIR)/%.asm $(P2_DIR)/os_constants.inc $(SHARED_DIR)/consta
 $(OS_BUILD)/math.o: $(SHARED_DIR)/math.asm | $(OS_BUILD)
 	$(NASM) $(OS_AFLAGS) $< -o $@
 
+$(OS_BUILD)/math_scalar.o: $(SHARED_DIR)/math_scalar.asm | $(OS_BUILD)
+	$(NASM) $(OS_AFLAGS) $< -o $@
+
 $(OS_BUILD)/matmul.o: $(SHARED_DIR)/matmul.asm $(FAST_Q8_STAMP) | $(OS_BUILD)
+	$(NASM) $(OS_AFLAGS) $< -o $@
+
+$(OS_BUILD)/tensor_metadata.o: $(SHARED_DIR)/tensor_metadata.asm $(SHARED_DIR)/constants.inc | $(OS_BUILD)
 	$(NASM) $(OS_AFLAGS) $< -o $@
 
 $(OS_BUILD)/tokenizer.o: $(SHARED_DIR)/tokenizer.asm $(SHARED_DIR)/constants.inc | $(OS_BUILD)
