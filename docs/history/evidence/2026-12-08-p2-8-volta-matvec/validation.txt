@@ -5,6 +5,10 @@ Result:
 selected visible device 0: CC7.0 PCI 0000:04:00.0
 max_abs_error=0.00012207031; rows=37; K=2048; tail_rows=5
 PASS: canonical DP4A matvec matched independent ternary/Q8 oracle
+Third target: cd /tmp/llm-asm-p2-8 && make -f Makefile gpu-volta-q8-matvec-test
+selected visible device 0: CC7.0 PCI 0000:04:00.0
+max_abs_error=1.1097636e-06; max_rel_error=7.6224842e-07; rows=37; K=2048
+PASS: canonical Q8_0 × FP32 matvec matched independent F64 oracle
 Second target: cd /tmp/llm-asm-p2-8 && make -f Makefile gpu-volta-matmul-test
 selected visible device 0: CC7.0 PCI 0000:04:00.0
 max_abs_error=0.00012207031; tokens=3; rows=37; K=2048; tail_rows=5
@@ -15,14 +19,17 @@ GPU0: 0% utilization, 14855 MiB, 44.94 W, 150.00 W limit, 51 C
 GPU1: 0% utilization, 0 MiB, 25.94 W, 150.00 W limit, 42 C
 
 Hashes (SHA-256):
-extract_volta_t2q_ptx.py       dafba394771f06f56d5ccce50a17e0640a65f05e94b18989e023ad610e2d238c
-test_extract_volta_t2q_ptx.py   d6efe5ca2b2e26087cfd86a3c435ea6f7bb5ec71c28ad144663cd404b2139c57
-test_volta_matvec_t2q.py      d6166b36e4314c79b98a11ca9f6a7834c654cf9d8c697377698e26fe0b14ba17
-test_volta_matmul_t2q.py      1d27a123f8ec684a8ed590931085a834c0969792583b83f22a325c2efadc0e10
+extract_volta_kernel_ptx.py    8c8414b56755a426877bfd31e12d3597d297edbbc66b64ea888fce1222c14f25
+test_extract_volta_kernel_ptx.py 6d77ad4221c2a57d908bbbdcdeb528ef7b1095370ade3031a10d7e4901df31f0
+test_volta_matvec_t2q.py      fb51a4ba0aa8ece2efe16df903c7b98eb2003e7923aa9d504ec08460b9a7fe92
+test_volta_matmul_t2q.py      71a1413ba63761dac668f8d2c306912866b4456e9664c46db07517818e16fadc
+test_volta_matvec_q8.py       14b7a60f7dabd30756718a32615ff2e88f934399b6c85fed090b449f44cb75bd
+shared/kernels.ptx            5366e7f45e3ce5ec02e846fa13a94739483bc8ef4ecc2fa65471cb91c9f0b933
+generated Q8 PTX              b92543078daaf63163f730da2f0568cce5566ff1705205f68d867f04a960a86e
 kernels_t2.ptx.inc            f73dc4b9023a04149da1945eeffbea1b874e31a9607b62aa022374ce730641d0
 generated PTX                 d06f46d2c07980113024cb2ff602867d53a88602bd950a981410a4f0a40f785d
 generated matmul PTX          5b35f38e47254c9b35cf0a6043252238b9fe5ebb624fe9662fb0955d70553d2e
 
 The first attempt failed at Python import because the temporary staging area lacked scripts/asmbin_metadata.py. It failed before CUDA initialization. After copying that source dependency, the command above passed. No timing result was collected.
 
-The documented `make -f Makefile gpu-volta-matvec-test` and `gpu-volta-matmul-test` targets were run on T5500 from a temporary fixture. The matvec target first used a stale staged copy of the extractor; the fail-closed unit test rejected it before CUDA initialization. After syncing the current source, all four extraction tests, deterministic PTX generation and both locked GPU1 parity harnesses passed. The matmul target initially referenced files staged at the fixture root instead of its `scripts/` folder; this setup failure also occurred before CUDA initialization and was corrected. The temporary fixture is not a git checkout, so Make printed a nonfatal `git status` diagnostic while parsing; repository builds do not have that condition.
+The documented `gpu-volta-matvec-test`, `gpu-volta-matmul-test`, and `gpu-volta-q8-matvec-test` Make targets were run on T5500 from a temporary fixture. The matvec target first used a stale staged copy of the extractor; the fail-closed unit test rejected it before CUDA initialization. After syncing the current source, five extraction tests, deterministic PTX generation and all three locked GPU1 parity harnesses passed. The matmul target initially referenced files staged at the fixture root instead of its `scripts/` folder; this setup failure also occurred before CUDA initialization and was corrected. The temporary fixture is not a git checkout, so Make printed a nonfatal `git status` diagnostic while parsing; repository builds do not have that condition.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract canonical DP4A ternary operators into Volta-only PTX modules."""
+"""Extract audited Q8/ternary operators into Volta-only PTX modules."""
 
 from pathlib import Path
 import argparse
@@ -7,9 +7,12 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "shared/kernels_t2.ptx.inc"
 VOLTA_INCOMPATIBLE = re.compile(r"\b(?:mma\.sync|ldmatrix|griddepcontrol)\b")
-SUPPORTED_ENTRIES = {"matvec_t2q", "matmul_t2q"}
+ENTRY_SOURCES = {
+    "matvec_q8": ROOT / "shared/kernels.ptx",
+    "matvec_t2q": ROOT / "shared/kernels_t2.ptx.inc",
+    "matmul_t2q": ROOT / "shared/kernels_t2.ptx.inc",
+}
 
 
 def extract_entry(source: str, name: str) -> str:
@@ -40,13 +43,14 @@ def extract_entry(source: str, name: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--entry", choices=sorted(SUPPORTED_ENTRIES), default="matvec_t2q")
+    parser.add_argument("--entry", choices=sorted(ENTRY_SOURCES), default="matvec_t2q")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    entry = extract_entry(SOURCE.read_text(), args.entry)
+    source = ENTRY_SOURCES[args.entry]
+    entry = extract_entry(source.read_text(), args.entry)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "// Generated from shared/kernels_t2.ptx.inc by this script.\n"
+        f"// Generated from {source.relative_to(ROOT)} by this script.\n"
         ".version 6.0\n.target sm_70\n.address_size 64\n\n" + entry + "\n"
     )
     return 0

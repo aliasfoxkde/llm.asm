@@ -7,6 +7,8 @@ import sys
 import numpy as np
 
 cu = C.CDLL("libcuda.so.1")
+CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR = 75
+CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR = 76
 
 
 def chk(code: int, action: str) -> None:
@@ -73,7 +75,10 @@ def main() -> int:
     major, minor, device = C.c_int(), C.c_int(), C.c_int()
     chk(cu.cuInit(0), "cuInit")
     chk(cu.cuDeviceGet(C.byref(device), 0), "cuDeviceGet")
-    for attr, value, label in ((75, major, "major"), (76, minor, "minor")):
+    for attr, value, label in (
+        (CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR, major, "major"),
+        (CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR, minor, "minor"),
+    ):
         chk(cu.cuDeviceGetAttribute(C.byref(value), attr, device), f"query CC {label}")
     pci = C.create_string_buffer(32)
     chk(cu.cuDeviceGetPCIBusId(pci, len(pci), device), "query PCI bus id")

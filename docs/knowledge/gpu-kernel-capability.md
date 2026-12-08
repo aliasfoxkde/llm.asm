@@ -57,9 +57,13 @@ The intrinsic minima are documented by NVIDIA: `dp4a` requires CC 6.1+, integer 
 | Target | Observed hardware | Existing normal PTX path | Result |
 |---|---|---|---|
 | Fedora | RTX 5060 Ti, CC 12.0, driver 615.71.09 | PTX `sm_80`, PTX ISA 8.0 | Static compatibility; runtime remains blocked by occupancy and missing GPU lock |
-| T5500 | V100-SXM2, CC 7.0, driver 580.196.07 | PTX `sm_80`, PTX ISA 8.0 | Incompatible with current module even if the physical safety gate is later cleared; P2.7 needs a distinct CC 7.0 path |
+| T5500 | V100-SXM2, CC 7.0, driver 580.196.07 | Production PTX `sm_80`, PTX ISA 8.0 | Production module is incompatible. Separate CC7.0 smoke and operator modules pass, but production host routing/model execution remain unavailable |
 
-The GPU host selects ordinal 0 from the CUDA-visible device list; `CUDA_VISIBLE_DEVICES` controls which devices are visible and their enumeration order. The backend now queries the selected device's compute-capability major/minor with `cuDeviceGetAttribute` before retaining a context or loading PTX. It fails closed with the reported capability when the device is below CC 8.0. This makes a V100 incompatibility explicit; it does not provide a Volta backend. NVIDIA documents the visibility ordering in the [CUDA environment-variable reference](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html) and the capability query in the [Driver API](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DEVICE.html).
+The GPU host selects ordinal 0 from the CUDA-visible device list; `CUDA_VISIBLE_DEVICES` controls which devices are visible and their enumeration order. The backend queries the selected device's compute-capability major/minor with `cuDeviceGetAttribute` before retaining a context or loading PTX. It fails closed with the reported capability when the device is below CC 8.0. NVIDIA documents visibility ordering in the [CUDA environment-variable reference](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html) and the capability query in the [Driver API](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DEVICE.html).
+
+## Bounded CC7.0 operator evidence
+
+On T5500 physical GPU1, separate PTX 6.0 / `sm_70` modules extracted from the canonical source passed deterministic parity for Q8_0 × FP32 `matvec_q8`, ternary `matvec_t2q`, and batched ternary `matmul_t2q`. Each case covered 37 rows at K=2048, including five tail rows; the prefill case covered three tokens. Q8 maximum absolute/relative errors were 1.11e-6 / 7.63e-7; ternary maximum absolute error was 0.0001221. This proves these isolated entries JIT and execute on the V100. It does not add them to the production host's function table, validate a full model graph, or provide a throughput baseline. See the [P2.8 report](../history/2026-12-08-p2-8-volta-matvec.md) and [raw evidence](../history/evidence/2026-12-08-p2-8-volta-matvec/validation.txt).
 
 ## Reproduction and scope
 

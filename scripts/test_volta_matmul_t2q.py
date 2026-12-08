@@ -6,7 +6,13 @@ import sys
 
 import numpy as np
 
-from test_volta_matvec_t2q import GPU, chk, cu
+from test_volta_matvec_t2q import (
+    CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR,
+    CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR,
+    GPU,
+    chk,
+    cu,
+)
 
 
 def pack_codes(codes: np.ndarray) -> np.ndarray:
@@ -35,8 +41,14 @@ def main() -> int:
     major, minor, device = C.c_int(), C.c_int(), C.c_int()
     chk(cu.cuInit(0), "cuInit")
     chk(cu.cuDeviceGet(C.byref(device), 0), "cuDeviceGet")
-    chk(cu.cuDeviceGetAttribute(C.byref(major), 75, device), "query CC major")
-    chk(cu.cuDeviceGetAttribute(C.byref(minor), 76, device), "query CC minor")
+    chk(
+        cu.cuDeviceGetAttribute(C.byref(major), CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR, device),
+        "query CC major",
+    )
+    chk(
+        cu.cuDeviceGetAttribute(C.byref(minor), CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR, device),
+        "query CC minor",
+    )
     pci = C.create_string_buffer(32)
     chk(cu.cuDeviceGetPCIBusId(pci, len(pci), device), "query PCI bus id")
     if (major.value, minor.value) != (7, 0):

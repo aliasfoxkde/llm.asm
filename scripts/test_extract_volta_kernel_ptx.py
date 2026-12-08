@@ -3,7 +3,7 @@
 
 import unittest
 
-from extract_volta_t2q_ptx import SOURCE, extract_entry
+from extract_volta_kernel_ptx import ENTRY_SOURCES, extract_entry
 
 
 class ExtractVoltaEntryTests(unittest.TestCase):
@@ -24,9 +24,15 @@ class ExtractVoltaEntryTests(unittest.TestCase):
             extract_entry(source, "matvec_t2q")
 
     def test_canonical_batched_entry_excludes_mma(self) -> None:
-        source = SOURCE.read_text()
+        source = ENTRY_SOURCES["matmul_t2q"].read_text()
         result = extract_entry(source, "matmul_t2q")
         self.assertTrue(result.startswith(".visible .entry matmul_t2q("))
+        self.assertNotRegex(result, r"\b(?:mma\.sync|ldmatrix|griddepcontrol)\b")
+
+    def test_canonical_q8_matvec_has_volta_safe_entry(self) -> None:
+        source = ENTRY_SOURCES["matvec_q8"].read_text()
+        result = extract_entry(source, "matvec_q8")
+        self.assertTrue(result.startswith(".visible .entry matvec_q8("))
         self.assertNotRegex(result, r"\b(?:mma\.sync|ldmatrix|griddepcontrol)\b")
 
     def test_rejects_missing_entry(self) -> None:

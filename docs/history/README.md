@@ -25,6 +25,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P2.8 Volta Q8 and ternary operator validation, 2026-12-08](2026-12-08-p2-8-volta-matvec.md)
+- [AI-assisted P2.8 Volta operator work record, 2026-12-08](2026-12-08-ai-work-p2-8-volta.md)
 - [P0.19b v5 reasoning-mode preflight diagnostic, 2026-12-08](2026-12-08-p0-19b-reasoning-mode-preflight-v5.md)
 - [AI-assisted P0.19b per-template zero-effort revision, 2026-12-08](2026-12-08-ai-work-p0-19b-zero-effort-v6.md)
 - [P0.19b v4 4096-token cap diagnostic, 2026-12-08](2026-12-08-p0-19b-4096-cap-diagnostic.md)
