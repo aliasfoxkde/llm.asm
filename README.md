@@ -26,6 +26,7 @@ The Qwen4-35B-A3B model is not supported by an `llm.asm` inference runtime. The 
 | **Roadmap** | [Roadmap](docs/ROADMAP.md) | Milestones, priorities and project-level progress |
 | **Tasks** | [Task index](docs/TASKS.md) | Current execution order and links to atomic phase checklists |
 | **GPU reference** | [GPU guide](01-qwen3-inference/GPU.md) | Build, supported models, API, benchmarks and tests |
+| **Runtime configuration** | [User guide](docs/user-guides/runtime-configuration.md) | Automatic, Optimal, Custom and Expert workflows and current support limits |
 | **Benchmarks** | [Historical baselines](docs/knowledge/baselines.md) · [Benchmark protocol](docs/benchmarks/README.md) | Existing measurements and how new results must be captured |
 | **Research** | [Research index](docs/research/README.md) | Source-backed technical investigations and open questions |
 | **Planning** | [Planning index](docs/planning/README.md) | Architecture plans and decision log |

@@ -17,6 +17,7 @@ This directory is the human- and agent-facing knowledge system for llm.asm. Use 
 
 | Folder | Purpose | Entry point |
 |---|---|---|
+| user-guides/ | User-facing workflows for supported features and their limits | [User guide index](user-guides/README.md) |
 | research/ | Source-backed analysis, technical investigations and hypotheses | [Research index](research/README.md) |
 | planning/ | Intended architecture, delivery strategy and durable decisions | [Planning index](planning/README.md) |
 | tasks/ | Atomic checklists, one file per implementation phase; authoritative task state | [Task files](tasks/README.md) |
