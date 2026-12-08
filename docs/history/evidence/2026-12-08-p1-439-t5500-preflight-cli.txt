@@ -1,0 +1,1 @@
+usage: ./inkling_layer4_moe_project_bench BUNDLE WARMUPS REPEATS [iq2-isa [iq4-isa]]
