@@ -1,0 +1,59 @@
+{
+  "arm_order": [
+    "qwen4_iq3_xxs_pi_agent_v2",
+    "qwen4_iq3_xxs_base",
+    "inkling_iq3_s_base"
+  ],
+  "arm_order_seed": 42,
+  "artifact_sha256": {
+    "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+    "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf": "60e8210a52ea7fb179b1a6449bf54a0f45d83e1d7344539887be03f1e584826e",
+    "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/ngram/Qwen4-35B-A3B-ngram-BF16.gguf": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+  },
+  "cpu_affinity": "0-5",
+  "cuda_visible_devices": "empty",
+  "dataset_path": "/data/models/qwen4-test/tuning-20261205/mmlu-pro-100.json",
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "format": "p0-19b-cpu-mmlu-pro-run-v1",
+  "host_before": {
+    "captured_utc": "2026-12-08T03:08:27.668677+00:00",
+    "cpu_frequency_khz": {
+      "0": 1596000,
+      "1": 3447470,
+      "2": 1596000,
+      "3": 1596000,
+      "4": 3457954,
+      "5": 1596000
+    },
+    "gpus": "0, 0 %, 14855 MiB, 44.94 W, 51\n1, 0 %, 0 MiB, 25.46 W, 41",
+    "loadavg": "1.20 1.41 2.84 1/332 382656",
+    "memory": "total        used        free      shared  buff/cache   available\nMem:     101246803968  4531187712  1463017472    65007616 96335781888 96715616256\nSwap:     8589930496      262144  8589668352",
+    "sensors": "coretemp-isa-0000\nAdapter: ISA adapter\nCore 0:       +34.0\u00b0C  (high = +80.0\u00b0C, crit = +96.0\u00b0C)\nCore 1:       +34.0\u00b0C  (high = +80.0\u00b0C, crit = +96.0\u00b0C)\nCore 2:       +32.0\u00b0C  (high = +80.0\u00b0C, crit = +96.0\u00b0C)\nCore 8:       +30.0\u00b0C  (high = +80.0\u00b0C, crit = +96.0\u00b0C)\nCore 9:       +42.0\u00b0C  (high = +80.0\u00b0C, crit = +96.0\u00b0C)\nCore 10:      +33.0\u00b0C  (high = +80.0\u00b0C, crit = +96.0\u00b0C)\n\ndell_smm-isa-0000\nAdapter: ISA adapter\nProcessor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)\nMotherboard Fan: 1892 RPM  (min =    0 RPM, max = 1500 RPM)\nChipset Fan:     4573 RPM  (min =    0 RPM, max = 3700 RPM)\nAmbient:           +0.0\u00b0C"
+  },
+  "items": 100,
+  "recorded_utc": "2026-12-08T03:08:27.668420+00:00",
+  "runner_sha256": "99a58bfde171773ec67ad9c631c8ec30a483bc3def9aaab87edfe70c92fdd9e7",
+  "server_path": "/home/mkinney/repos/llama-qwen4-test/build/bin/llama-server",
+  "server_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+  "settings": {
+    "batch": 512,
+    "cache_prompt": false,
+    "context": 4096,
+    "flash_attention": false,
+    "gpu_layers": 0,
+    "kv": "f16",
+    "max_tokens": 2048,
+    "parallel_sequences": 1,
+    "seed": 42,
+    "stream": false,
+    "temperature": 0.0,
+    "threads": 6,
+    "threads_batch": 6,
+    "threads_http": 1,
+    "top_p": 1.0,
+    "ubatch": 128
+  },
+  "source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+  "status": "running"
+}

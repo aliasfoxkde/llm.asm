@@ -33,13 +33,13 @@ ARTIFACT_SHA256 = {
 }
 
 
-def run_settings(max_tokens: int) -> dict[str, Any]:
+def run_settings(max_tokens: int, context: int = 8192) -> dict[str, Any]:
     return {
         "threads": 6,
         "threads_batch": 6,
         "threads_http": 1,
         "gpu_layers": 0,
-        "context": 4096,
+        "context": context,
         "batch": 512,
         "ubatch": 128,
         "kv": "f16",
@@ -49,6 +49,7 @@ def run_settings(max_tokens: int) -> dict[str, Any]:
         "top_p": 1.0,
         "seed": 42,
         "max_tokens": max_tokens,
+        "request_timeout_seconds": 3600,
         "cache_prompt": False,
         "stream": False,
     }
@@ -226,7 +227,7 @@ def http_json(
 
 
 def request_completion(
-    base_url: str, prompt: str, max_tokens: int
+    base_url: str, prompt: str, max_tokens: int, timeout_seconds: int = 3600
 ) -> tuple[dict[str, Any] | None, float, str | None]:
     payload = {
         "messages": [{"role": "user", "content": prompt}],
@@ -239,7 +240,9 @@ def request_completion(
     }
     started = time.perf_counter()
     try:
-        result = http_json(f"{base_url}/v1/chat/completions", payload, timeout=1800)
+        result = http_json(
+            f"{base_url}/v1/chat/completions", payload, timeout=timeout_seconds
+        )
         return result, time.perf_counter() - started, None
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
         return None, time.perf_counter() - started, f"{type(error).__name__}: {error}"
@@ -390,6 +393,7 @@ def run_arm(
     output: Path,
     port: int,
     max_tokens: int,
+    context: int,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     arm_dir = output / arm
     arm_dir.mkdir(parents=True, exist_ok=True)
@@ -420,7 +424,7 @@ def run_arm(
         "--threads-http",
         "1",
         "--ctx-size",
-        "4096",
+        str(context),
         "--batch-size",
         "512",
         "--ubatch-size",
@@ -592,6 +596,57 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     dataset_sha256 = sha256_file(dataset)
     server_sha256 = sha256_file(server)
     artifact_sha256 = verify_artifacts(configs)
+    if args.probe_id is not None:
+        if args.probe_arm is None:
+            raise ValueError("--probe-id requires --probe-arm")
+        if args.resume:
+            raise ValueError("cap probes use a fresh output directory, not --resume")
+        if any(output.iterdir()):
+            raise FileExistsError("cap probe output directory must be empty")
+        item = next((entry for entry in items if entry["id"] == args.probe_id), None)
+        if item is None:
+            raise ValueError(f"question ID {args.probe_id} is not in the pinned set")
+        model, extra_args = configs[args.probe_arm]
+        records, metadata = run_arm(
+            args.probe_arm,
+            model,
+            extra_args,
+            server,
+            [item],
+            [],
+            output,
+            args.port,
+            args.max_tokens,
+            args.context,
+        )
+        record = records[0]
+        finish_reason = (
+            record.get("raw_response", {}).get("choices", [{}])[0].get("finish_reason")
+        )
+        probe = {
+            "format": "p0-19b-cpu-cap-probe-v1",
+            "dataset_sha256": dataset_sha256,
+            "server_sha256": server_sha256,
+            "artifact_sha256": artifact_sha256,
+            "runner_sha256": sha256_file(Path(__file__)),
+            "source_revision": SOURCE_REVISION,
+            "settings": run_settings(args.max_tokens, args.context),
+            "arm": args.probe_arm,
+            "question_id": args.probe_id,
+            "valid": record["valid"],
+            "correct": record["correct"],
+            "finish_reason": finish_reason,
+            "usage": record["usage"],
+            "latency_seconds": record["latency_seconds"],
+            "model_load_seconds": metadata["model_load_seconds"],
+            "resource_metrics": metadata,
+        }
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "probe_manifest.json").write_text(
+            json.dumps(probe, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        print(json.dumps(probe, indent=2, sort_keys=True), flush=True)
+        return probe
     manifest_path = output / "run_manifest.json"
     previous_manifest: dict[str, Any] = {}
     if args.resume:
@@ -609,7 +664,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "source_revision": SOURCE_REVISION,
             "cpu_affinity": "0-5",
             "cuda_visible_devices": "empty",
-            "settings": run_settings(args.max_tokens),
+            "settings": run_settings(args.max_tokens, args.context),
         }
         validate_resume_manifest(previous_manifest, expected_pins)
     elif not args.resume:
@@ -637,7 +692,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "source_revision": SOURCE_REVISION,
         "cpu_affinity": "0-5",
         "cuda_visible_devices": "empty",
-        "settings": run_settings(args.max_tokens),
+        "settings": run_settings(args.max_tokens, args.context),
         "status": "running",
     }
     if previous_manifest:
@@ -696,6 +751,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             output,
             args.port,
             args.max_tokens,
+            args.context,
         )
         all_records[arm] = records
         all_metadata[arm] = metadata
@@ -753,11 +809,23 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--max-tokens",
         type=int,
-        default=2048,
-        help="completion token cap; use a cap that allows reasoning models to finish",
+        default=4096,
+        help="completion token cap; pinned in run and probe manifests",
+    )
+    parser.add_argument(
+        "--context",
+        type=int,
+        default=8192,
+        help="server context size; pinned in manifests",
     )
     parser.add_argument(
         "--resume", action="store_true", help="resume validated saved responses"
+    )
+    parser.add_argument(
+        "--probe-id", type=int, help="run one pinned question as a cap probe"
+    )
+    parser.add_argument(
+        "--probe-arm", choices=ARM_IDS, help="model arm required with --probe-id"
     )
     return parser.parse_args(argv)
 
@@ -767,6 +835,12 @@ def main(argv: list[str] | None = None) -> int:
         args = parse_args(argv)
         if args.max_tokens < 1:
             raise ValueError("--max-tokens must be positive")
+        if args.context < args.max_tokens + 512:
+            raise ValueError(
+                "--context must exceed --max-tokens by at least 512 tokens"
+            )
+        if (args.probe_id is None) != (args.probe_arm is None):
+            raise ValueError("--probe-id and --probe-arm must be supplied together")
         run(args)
     except (
         FileNotFoundError,

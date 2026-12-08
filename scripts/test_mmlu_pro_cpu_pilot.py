@@ -16,6 +16,7 @@ from run_mmlu_pro_cpu_pilot import (
     parse_args,
     prompt_for,
     request_completion,
+    run_settings,
     sha256_file,
     validate_resume_manifest,
     wilson_interval,
@@ -74,20 +75,52 @@ class ResumeManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "status 'running'"):
             validate_resume_manifest(completed, self.expected_pins)
 
+    def test_2048_token_4096_context_run_cannot_resume_as_v4(self) -> None:
+        old_manifest = {**self.manifest, "settings": run_settings(2048, 4096)}
+        new_pins = {
+            **self.expected_pins,
+            "settings": run_settings(4096, 8192),
+        }
+        with self.assertRaisesRegex(ValueError, "pin mismatch for settings"):
+            validate_resume_manifest(old_manifest, new_pins)
+
 
 class RunnerConfigurationTests(unittest.TestCase):
-    def test_default_completion_cap_is_2048_tokens(self) -> None:
+    def test_default_completion_cap_and_context_are_pinned(self) -> None:
         args = parse_args(
             ["--dataset", "dataset.json", "--server", "llama-server", "--output", "out"]
         )
-        self.assertEqual(args.max_tokens, 2048)
+        self.assertEqual(args.max_tokens, 4096)
+        self.assertEqual(args.context, 8192)
+        settings = run_settings(args.max_tokens, args.context)
+        self.assertEqual(settings["context"], 8192)
+        self.assertEqual(settings["request_timeout_seconds"], 3600)
 
     def test_request_uses_declared_completion_cap(self) -> None:
         with patch("run_mmlu_pro_cpu_pilot.http_json", return_value={}) as mocked:
-            response, _, error = request_completion("http://localhost", "Q?", 2048)
+            response, _, error = request_completion("http://localhost", "Q?", 4096)
         self.assertEqual(response, {})
         self.assertIsNone(error)
-        self.assertEqual(mocked.call_args.args[1]["max_tokens"], 2048)
+        self.assertEqual(mocked.call_args.args[1]["max_tokens"], 4096)
+        self.assertEqual(mocked.call_args.kwargs["timeout"], 3600)
+
+    def test_single_item_cap_probe_requires_explicit_arm_and_id(self) -> None:
+        args = parse_args(
+            [
+                "--dataset",
+                "dataset.json",
+                "--server",
+                "llama-server",
+                "--output",
+                "out",
+                "--probe-id",
+                "8533",
+                "--probe-arm",
+                "qwen4_iq3_xxs_pi_agent_v2",
+            ]
+        )
+        self.assertEqual(args.probe_id, 8533)
+        self.assertEqual(args.probe_arm, "qwen4_iq3_xxs_pi_agent_v2")
 
     def test_prompt_contains_only_supplied_choices(self) -> None:
         prompt = prompt_for(
