@@ -16,6 +16,8 @@
 - [AI work record — P5.3a profile recommendation, 2026-12-08](2026-12-08-ai-work-p5-3a.md)
 - [T5500 passive GPU availability refresh, 2026-12-08](2026-12-08-p0-7-gpu-availability-refresh.md)
 - [AI work record — current-state documentation refresh, 2026-12-08](2026-12-08-ai-work-current-state-refresh.md)
+- [T5500 llama.cpp device visibility observation, 2026-12-08](2026-12-08-t5500-llama-device-enumeration.md)
+- [AI work record — llama.cpp device visibility audit, 2026-12-08](2026-12-08-ai-work-llama-device-enumeration.md)
 - [P2.13h current-source T5500 CPU/Volta baseline, 2026-12-08](2026-12-08-p2-13h-t5500-current-source-baseline.md)
 - [AI work record — P2.13h T5500 baseline, 2026-12-08](2026-12-08-ai-work-p2-13h.md)
 - [P4.4 bounded first-run calibration, 2026-12-08](2026-12-08-p4-4-first-run-calibration.md)

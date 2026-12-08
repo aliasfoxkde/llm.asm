@@ -1,0 +1,17 @@
+T5500 llama.cpp device enumeration observation
+
+Host: 192.168.0.203
+Observed: 2026-12-08 20:54 UTC
+Command: /home/mkinney/repos/llama-qwen4-test/build/bin/llama-bench --version
+Environment: CUDA_VISIBLE_DEVICES was unset
+
+Observed output:
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 32288 MiB):
+  Device 0: Tesla V100-SXM2-16GB, compute capability 7.0, VMM: yes, VRAM: 16144 MiB
+  Device 1: Tesla V100-SXM2-16GB, compute capability 7.0, VMM: yes, VRAM: 16144 MiB
+version: 1.1.0-dev (build 1, commit 72a780e)
+built with GNU 13.3.0 for Linux x86_64
+
+This was a version query only: no model was loaded and no inference or benchmark ran. A subsequent passive nvidia-smi query at 20:57 UTC showed GPU0's existing llama-server process as the only compute-app row and GPU1 at 0 MiB / 0%. Because the version command exposed both device identifiers to the binary, all future llama.cpp process invocations must set CUDA_VISIBLE_DEVICES to the exact target UUID or to an empty value for CPU-only work.
+
+Before the version query, the passive inventory reported GPU0 at 14889 MiB / 50% / 123 W / 80 C and GPU1 at 0 MiB / 0% / 24.96 W / 41 C. Afterward, at 20:57 UTC, GPU0 was at 14889 MiB / 0% / 46.85 W / 55 C and GPU1 remained at 0 MiB / 0% / 24.98 W / 40 C. These are instantaneous snapshots; the change is not attributed to the version query.
