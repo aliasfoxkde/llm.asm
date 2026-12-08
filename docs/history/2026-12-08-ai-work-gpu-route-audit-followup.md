@@ -45,3 +45,6 @@ For P0.7, I checked NVIDIA’s official legacy GPU device list after the passive
 
 
 At 2026-12-08 09:05:26 UTC, pinned-runner integrity validation passed for 63/63 rows in the first v7 arm (unique IDs, valid available answers, normal stops, zero request errors; no score). The six-thread server remained pinned to CPUs 0–5. Sampled CPU core temperatures were 66–75°C with the sensor high threshold at 80°C. GPU1 was idle at 0 MiB; GPU0 remained at 14,855 MiB / 0%. See the [snapshot](evidence/2026-12-08-p0-19b-live-audit-090526Z.json).
+
+
+At 2026-12-08 09:09:37 UTC, pinned-runner validation passed for 64/64 first-arm rows (unique IDs, valid available answers, normal stops, zero request errors, exact runner hash). Six threads remained pinned to CPUs 0–5; sampled cores were 68–76°C against an 80°C sensor high. GPU1 was idle and GPU0 remained user-owned. No partial score was calculated. Snapshot: [live audit](evidence/2026-12-08-p0-19b-live-audit-090937Z.json).
