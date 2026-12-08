@@ -5,7 +5,7 @@ Updated 2026-12-08 20:50 UTC. This is a compact handoff, not a second task track
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `57df4ff` — offline deterministic profile recommender (follows `2f47399` Qwen3 GPU route audit and `cf67054` T5500 CPU affinity/thread sweep).
+- Latest pushed commit: `05dc203` — provenance-bound profile bundle export/import; the P5.8 task and validation evidence are recorded below.
 - The current worktree was clean when this handoff was refreshed.
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
