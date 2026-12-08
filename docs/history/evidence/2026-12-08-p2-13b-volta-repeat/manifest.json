@@ -1,0 +1,43 @@
+{
+  "task": "P2.13b",
+  "timestamp_utc": "2026-12-08T10:43:00Z",
+  "host": "T5500 at 192.168.0.203",
+  "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "gpu": {
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "pci_bus_id": "0000:04:00.0",
+    "visible_ordinal": 0,
+    "compute_capability": "7.0",
+    "lock": "/home/mkinney/LLM/.gpu.lock (exclusive)",
+    "configured_power_limit_w": 150,
+    "gpu0_unchanged": "14855 MiB, 0% utilization",
+    "gpu1_after_cooldown": "0 MiB, 0%, 42 C, 25.92 W"
+  },
+  "build": {
+    "binary_sha256": "3550c15dea4eec734bfd8ed9a2f77d17b01ee71d8aff48465c2cf3e5e1a271c0",
+    "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "workload": {
+    "model": "Qwen3-0.6B Q8_0 .asmbin v2",
+    "context": 256,
+    "prompt_tokens": 22,
+    "generated_tokens": 8,
+    "host_threads": 1,
+    "host_affinity": "CPU6 (SMT sibling of pilot CPU0)",
+    "sampling": "greedy",
+    "repetitions": 5,
+    "expected_output_token_ids": [70293, 14324, 7269, 6172, 65192, 44378, 553, 3070],
+    "all_runs_succeeded": true,
+    "all_outputs_identical": true
+  },
+  "observed_timing_not_baseline": {
+    "prefill_tok_s": [521.56, 569.78, 568.99, 569.16, 568.70],
+    "prefill_range_tok_s": [521.56, 569.78],
+    "prefill_median_tok_s": 568.99,
+    "decode_tok_s": [466.68, 484.33, 483.60, 483.24, 484.40],
+    "decode_range_tok_s": [466.68, 484.40],
+    "decode_median_tok_s": 483.60,
+    "reason_excluded": "CPU pilot active on SMT sibling CPUs; short fixed workload"
+  },
+  "scope": "route determinism for one model/prompt only; P2.13 remains partial"
+}
