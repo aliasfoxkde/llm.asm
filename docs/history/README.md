@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P0.19f.4 Qwen4 repeated GPU1 throughput baseline, 2026-12-08](2026-12-08-qwen4-ista-gpu1-benchmark.md)
+- [AI work record — P0.19f.4 GPU1 baseline, 2026-12-08](2026-12-08-ai-work-p0-19f-4.md)
 - [DOC.13 stale historical evidence-link cleanup, 2026-12-08](2026-12-08-doc-13-stale-evidence-links.md)
 - [AI work record — DOC.13, 2026-12-08](2026-12-08-ai-work-doc-13.md)
 - [P4.1 hardware fingerprint schema and golden examples, 2026-12-08](2026-12-08-p4-1-hardware-fingerprint.md)
