@@ -1,0 +1,79 @@
+{
+  "application": "applied",
+  "argv": [
+    "/tmp/llm-asm-p5-3b-apply/asm-llm-safe",
+    "-m",
+    "/tmp/llm-asm-baseline-698fb32/qwen3-0.6b-q8_0.asmbin",
+    "-t",
+    "5",
+    "-c",
+    "256",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "--topp",
+    "0.95",
+    "--seed",
+    "42",
+    "-p",
+    "What is two plus two?"
+  ],
+  "backend": "cpu",
+  "device_uuid": null,
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "OMP_NUM_THREADS": "5"
+  },
+  "live_preflight": "passed",
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "preflight": {
+    "detected_capabilities": {
+      "cpu_isa": [
+        "SSE4.2"
+      ],
+      "gpus": [
+        {
+          "compute_capability": "7.0",
+          "name": "Tesla V100-SXM2-16GB",
+          "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+          "vram_bytes": 17179869184
+        },
+        {
+          "compute_capability": "7.0",
+          "name": "Tesla V100-SXM2-16GB",
+          "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+          "vram_bytes": 17179869184
+        }
+      ],
+      "memory_bytes": 101246812160
+    },
+    "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+    "hardware_snapshot_generated_at_utc": "2026-12-08T19:26:38Z",
+    "host": "t5500",
+    "model_file_verified": true,
+    "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+    "rejection_reasons": [],
+    "schema_version": 1,
+    "selected_backend": "cpu",
+    "selected_device_uuid": null,
+    "selected_profile": null,
+    "status": "eligible",
+    "unsupported_options": [],
+    "visible_gpu_uuids": null
+  },
+  "profile_id": "b31fd7c4e7756529f70e205bf3bd26798187e37370c986a69cc09b0211a94f5d",
+  "runtime_binary_sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee",
+  "runtime_exit_code": 0,
+  "runtime_stderr": "[asm-llm] prefill: 18 tok in 4190.70 ms (4.30 tok/s)\n[asm-llm] decode : 8 tok in 2099.48 ms (3.33 tok/s, threads=5)\n",
+  "runtime_stdout": "Two plus two is **four**.\n",
+  "selection_reasons": [
+    "Calibration model, hardware and runtime binary identities match the supplied files and fingerprints.",
+    "The candidate's repeated measurements and generated-token IDs passed stability checks.",
+    "The selected candidate passed current offline capability and physical-gate validation.",
+    "The candidate has the highest geometric mean of median prefill and decode throughput among eligible candidates; ties prefer CPU."
+  ],
+  "shell_command_preview": "/tmp/llm-asm-p5-3b-apply/asm-llm-safe -m /tmp/llm-asm-baseline-698fb32/qwen3-0.6b-q8_0.asmbin -t 5 -c 256 -n 8 --temp 0 --topp 0.95 --seed 42 -p 'What is two plus two?'",
+  "status": "completed",
+  "threads": 5
+}

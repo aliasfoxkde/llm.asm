@@ -1,0 +1,23 @@
+	Command being timed: "env CUDA_VISIBLE_DEVICES= python3 /tmp/llm-asm-p5-3b-apply/runtime_config_runner.py --recommendation /tmp/llm-asm-p5-3b-apply/cpu-recommendation.json --calibration /tmp/llm-asm-p5-3b-apply/affinity-calibration.json --calibration /tmp/llm-asm-p5-3b-apply/finalists-calibration.json --calibration /tmp/llm-asm-p5-3b-apply/first-run-calibration.json --hardware /tmp/llm-asm-p5-3b-apply/hardware-fingerprint-current-source.json --model-fingerprint /tmp/llm-asm-p5-3b-apply/2026-12-08-p5-2-model-fingerprint-qwen3.json --runtime-binary /tmp/llm-asm-p5-3b-apply/asm-llm-safe --prompt What is two plus two? --execute --timeout-seconds 90"
+	User time (seconds): 32.18
+	System time (seconds): 0.46
+	Percent of CPU this job got: 360%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 634624
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 15021
+	Voluntary context switches: 13017
+	Involuntary context switches: 1940
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

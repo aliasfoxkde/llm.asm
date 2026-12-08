@@ -70,7 +70,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | GPU-resident expert dispatched by CPU | Planned | GPU executes its resident weights |
 | CPU/GPU concurrent expert execution | Planned, opt-in | Must beat best single-backend result at matched quality |
 | First-run autotuning | Experimental, bounded Qwen3 calibration | P4.4 produces fixed-probe CPU/Volta captures; P4.5a adds bounded CPU thread/affinity sweeps. This is not exhaustive tuning and does not support Qwen4 or Inkling |
-| Runtime configuration v1 | Experimental, offline validation/recommendation only | Current Qwen3 controls have a versioned schema, migration helper, offline read/validate/dump CLI and deterministic fixed-probe recommendation; runtime application and user-selectable modes are not implemented |
+| Runtime configuration v1 | Experimental; Qwen3 CPU and Volta profile application validated on T5500 | Versioned schema, migration/validation CLI, deterministic fixed-probe recommendation and provenance-checked runner; short 5-thread CPU and UUID-pinned GPU1 applications passed; full live Automatic mode remains open; this does not add Qwen4/Inkling support |
 | First-run calibration | Experimental, Qwen3 only | Bounded CPU/Volta probes produce a fingerprint-bound manual profile after token parity; no automatic runtime application, exhaustive search, Qwen4 or Inkling support |
 | Configuration UI/dashboard | Planned | P5 |
 

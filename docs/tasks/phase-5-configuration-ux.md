@@ -1,6 +1,6 @@
 # P5 — Configuration, CLI and optimization UX
 
-**Phase status:** in progress (P5.1/P5.2 complete; P5.3a offline recommendation complete; runtime application and remaining modes remain open)
+**Phase status:** in progress (P5.1/P5.2 and P5.3a complete; P5.3b/c Qwen3 target application checks complete; remaining Automatic-mode work and modes remain open)
 **Prerequisites:** P4 schema/profile semantics stable; supported runtime controls implemented.  
 **Primary output:** understandable and reversible controls with a CLI-first user experience.
 
@@ -12,7 +12,10 @@
 - [ ] **P5.3 — Implement Automatic mode.** Use only validated capabilities and profiles; expose why a decision was selected.  
   - [x] **P5.3a — Add offline deterministic profile recommendation.** Combine only calibration captures with matching hardware/model/workload identity; recompute candidate summaries; reject stale binaries, failed parity, unsafe capabilities and CPU captures requiring unrepresentable affinity; rank eligible candidates by geometric mean of median prefill/decode throughput. Emit a suggested config without applying it.
     **Evidence:** [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md), [GPU1 output](../history/evidence/2026-12-08-p5-3a-t5500-recommendation/gpu-recommendation.json), [CPU fallback output](../history/evidence/2026-12-08-p5-3a-t5500-recommendation/cpu-recommendation.json), [tests](../../scripts/test_runtime_config_cli.py).
-  **P5.3 remains partial:** no runtime mode or automatic configuration application exists; current recommendation is offline and depends on caller-supplied snapshots, GPU UUID visibility and physical gates.
+  - [x] **P5.3b — Apply a recommendation through the supported Qwen3 runtime.** `scripts/runtime_config_runner.py` verifies recommendation/profile/calibration digests, candidate identity, model/runtime binary hashes, and capability/physical-gate eligibility. Default behavior is a JSON launch plan; `--execute` adds live CPU or UUID-pinned GPU checks, validates GPU driver/idle state/configured limit, takes the exclusive GPU lock, sets child visibility, and launches with argv (no shell). Deterministic tests cover planning, tamper rejection, live GPU checks and mocked process execution. **Complete for the tested profile:** T5500 Qwen3 CPU inference completed through `--execute` with output parity and exit 0; raw result, resource timing and before/after GPU snapshots are recorded. See [P5.3b/c report](../history/2026-12-08-p5-3b-runtime-application.md).
+    **Evidence:** [runner](../../scripts/runtime_config_runner.py), [tests](../../scripts/test_runtime_config_runner.py), and [work record](../history/2026-12-08-ai-work-p5-3b-runtime-application.md).
+  - [x] **P5.3c — Validate recommended-profile GPU application on bounded GPU1.** The recorded Volta recommendation completed through `--execute`, pinned to the exact GPU1 UUID under the exclusive lock and unchanged 150 W configured limit. Output/exit status, dmon, before/after snapshots and process lists confirm GPU0 isolation and GPU1 cleanup. This does not clear P0.7 physical qualification or authorize stress/dual-GPU testing. Evidence: [P5.3b/c report](../history/2026-12-08-p5-3b-runtime-application.md).
+  **P5.3 remains partial:** P5.3b/c demonstrate target runtime application for the tested Qwen3 profiles, but the full live Automatic-mode workflow is not implemented. Recommendations still depend on caller-supplied snapshots and physical-gate attestations.
 - [ ] **P5.4 — Implement Optimal mode.** Select the best measured balanced Pareto profile for the selected workload and constraints.  
   **Evidence:** comparison against recorded candidates.
 - [ ] **P5.5 — Implement Custom mode.** Expose objective weights for speed, intelligence/quality, concurrency and latency without equating them to one quantization level.  

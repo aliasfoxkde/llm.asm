@@ -16,6 +16,8 @@
 - [AI work record — P5.2 runtime configuration CLI, 2026-12-08](2026-12-08-ai-work-p5-2.md)
 - [P5.3a deterministic offline profile recommendation, 2026-12-08](2026-12-08-p5-3a-automatic-profile-recommendation.md)
 - [AI work record — P5.3a profile recommendation, 2026-12-08](2026-12-08-ai-work-p5-3a.md)
+- [P5.3b/c provenance-checked CPU/GPU profile application, 2026-12-08](2026-12-08-p5-3b-runtime-application.md)
+- [AI work record — P5.3b/c runtime application, 2026-12-08](2026-12-08-ai-work-p5-3b-runtime-application.md)
 - [T5500 passive GPU availability refresh, 2026-12-08](2026-12-08-p0-7-gpu-availability-refresh.md)
 - [AI work record — current-state documentation refresh, 2026-12-08](2026-12-08-ai-work-current-state-refresh.md)
 - [T5500 llama.cpp device visibility observation, 2026-12-08](2026-12-08-t5500-llama-device-enumeration.md)

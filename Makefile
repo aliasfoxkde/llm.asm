@@ -3745,6 +3745,7 @@ check-all: check os-check train-check
 test-runtime-config:
 	python3 scripts/test_runtime_config.py
 	python3 scripts/test_runtime_config_cli.py
+	python3 scripts/test_runtime_config_runner.py
 
 .PHONY: test-first-run-calibration
 test-first-run-calibration:
