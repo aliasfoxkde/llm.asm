@@ -1,11 +1,11 @@
 # Current project state
 
-Updated 2026-12-08 22:57 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-08 23:02 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `ae4a131` — CPU concurrent request throughput evidence for P5.7b.3.
+- Latest pushed commit: `4e724d6` — P5.10 runtime configuration user guide and support matrix links.
 - The current worktree was clean when this handoff was refreshed.
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
@@ -14,7 +14,7 @@ Updated 2026-12-08 22:57 UTC. This is a compact handoff, not a second task track
 - P0 remains accepted with explicit blockers. The active atomic item is **P0.7**, T5500 V100 platform and power qualification. The exact carrier, PSU, cabling and auxiliary-power routing remain unknown, and the historical 188 W `dmon` sample versus the configured 150 W limit is unreconciled. Bounded single-GPU1 tests are user-authorized; sustained stress and dual-GPU tests remain gated. Do not change the cap or touch GPU0.
 - P0.10 RTX runtime remains blocked by the retained allocation on the Fedora RTX 5060 Ti.
 - `llm.asm` still has no complete Inkling or Qwen4 inference runtime. P1 contains many validated CPU graph/operator slices, not full-model generation.
-- P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3b/c validate bounded Qwen3 application on T5500, and P5.4 adds an offline constrained profile selector P5.5 captures Custom weights while declining to score unsupported dimensions, and P5.6 exposes reversible allowlisted Expert edits; neither implies Inkling/Qwen4 runtime support or applies profiles automatically.
+- P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3b/c validate bounded Qwen3 application on T5500; P5.4 adds an offline constrained profile selector; P5.5 captures Custom weights while declining to score unsupported dimensions; P5.6 exposes reversible allowlisted Expert edits; P5.10 documents these controls. None implies Inkling/Qwen4 runtime support or applies profiles automatically.
 
 ## Verified model and GPU facts
 
@@ -28,7 +28,7 @@ Updated 2026-12-08 22:57 UTC. This is a compact handoff, not a second task track
 ## Recent validated work
 
 - **P5.7b.1–.3:** Qwen3 CPU/GPU1 profiles cover repeated general-chat, simple coding and arithmetic prompts; CPU/GPU outputs match, and a 128-token reasoning probe returned the correct answer. A 1,024-token synthetic prefill at context 2,048 measured 516.85 tok/s on GPU1 (147 W/54 C sampled, then 0 MiB). A CPU-only two-request probe measured 1.99× aggregate throughput vs serial on separate physical cores. Fixed 32-token reasoning output was incomplete; server batching, GPU concurrency and natural long-context quality remain open. GPU0 was untouched. See [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md).
-- **P5.8:** provenance-bound profile bundle export/import now embeds captures and fingerprints, checks model/runtime artifacts, and replays eligibility without applying settings. `make test-runtime-config`, `make docs-check`, Ruff and Mypy pass. See [P5.8 report](../history/2026-12-08-p5-8-profile-bundles.md). Inkling has not run on GPU0; current passive T5500 query showed GPU0 14,889 MiB/0%/44.46 W and GPU1 free at 0 MiB/0%/25.46 W.
+- **P5.8/P5.10:** provenance-bound profile bundles revalidate evidence without applying settings; the new [runtime configuration guide](../user-guides/runtime-configuration.md) documents supported workflows and limits. `make docs-check` and its six tests pass. Inkling has not run on GPU0. A fresh passive query found GPU0 occupied by user-hosted llama-server PID 1164 (14,889 MiB, 0% utilization, 44.46 W, 50 C); GPU1 was free (0 MiB, 0%, 25.46 W, 40 C). No process was stopped and no Inkling workload was started.
 
 - **P5.3a, commit `57df4ff`:** deterministic offline profile recommendation. GPU-visible input selected Volta GPU1; GPU-hidden input selected unpinned CPU with five threads. The replay hashes existing calibration artifacts and does not run inference. `make test-runtime-config`, `make docs-check`, bytecode compilation and `git diff --check` passed. Evidence: [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md).
 - **P1.439:** project-owned SSSE3 IQ4_NL×Q8_0 expert down-projection validated and enabled on T5500 for the fixed layer-4 CPU slice. It does not establish full Inkling inference. See [T5500 report](../history/2026-12-08-p1-439-t5500-validation.md).
