@@ -1,0 +1,150 @@
+{
+  "schema": "llm.asm.hardware-fingerprint",
+  "version": 1,
+  "system": {
+    "host_alias": "fedora",
+    "architecture": "x86_64",
+    "os": "Fedora Linux 44 Workstation",
+    "kernel": "7.2.9-200.fc44.x86_64"
+  },
+  "hardware": {
+    "cpu": {
+      "vendor": "Intel",
+      "model": "Intel Core i5-13600K",
+      "family": 6,
+      "model_id": 183,
+      "stepping": 1,
+      "sockets": 1,
+      "physical_cores": 14,
+      "logical_processors": 20,
+      "topology": "6 P cores with SMT (CPUs 0-11), 8 E cores without SMT (CPUs 12-19)",
+      "numa_nodes": 1,
+      "runtime_isa": [
+        "AVX",
+        "AVX-VNNI",
+        "AVX2",
+        "BMI1",
+        "BMI2",
+        "FMA",
+        "SSE4.2"
+      ]
+    },
+    "memory_bytes": 33384955904,
+    "numa_nodes": [
+      {
+        "id": 0,
+        "memory_bytes": 33384955904,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "gpus": [
+      {
+        "uuid": "GPU-9b9761ed-3e79-ef75-167b-10d3a905532f",
+        "pci_bdf": "00000000:01:00.0",
+        "pci_id": "10de:2d04",
+        "subsystem_id": "196e:1440",
+        "name": "NVIDIA GeForce RTX 5060 Ti",
+        "compute_capability": "12.0",
+        "vram_bytes": 17103323136,
+        "pcie": {
+          "device_reported_max": {
+            "generation": 4,
+            "width": 16
+          },
+          "host_port_capability": {
+            "generation": 5,
+            "width": 16
+          }
+        },
+        "bar1_bytes": 17179869184,
+        "nvlink": "unknown"
+      }
+    ]
+  },
+  "execution_environment": {
+    "toolchain": {
+      "compiler": "16.2.1",
+      "assembler": "3.02",
+      "linker": "2.46.1",
+      "python": "3.14.8"
+    },
+    "gpu_peer_access": [],
+    "backends": [
+      {
+        "name": "cpu",
+        "status": "tested",
+        "driver_version": null,
+        "runtime_version": null,
+        "build": {
+          "source_commit": "97b2e542a6f38766bd078931f07d356d9c11e45f",
+          "tree_clean": false,
+          "compiler_flags": null,
+          "artifacts": [
+            {
+              "role": "cpu_inference_executable",
+              "sha256": "d1481dad6cb33e397c438d8d5ccdbf6b079b63a66ae852a9c86f9cd52bb09207"
+            }
+          ],
+          "build_host": "fedora"
+        }
+      },
+      {
+        "name": "cuda",
+        "status": "available_unvalidated",
+        "driver_version": "615.71.09",
+        "runtime_version": null,
+        "build": null
+      }
+    ]
+  },
+  "fingerprints": {
+    "hardware_sha256": "e09dafbb57501a1d951d3eeff5840d549fb834d57373dc4cd4a3cadf3b60062a",
+    "environment_sha256": "c98710610b3a5b0f25ec59026ca72048ac88b8e2678841e499230d8da044111f"
+  },
+  "source_evidence": [
+    "2026-12-04-fedora-manifest.json",
+    "2026-12-04-fedora-p2-2-gpu-inventory.json",
+    "2026-12-04-fedora-qwen3-06b-baseline-manifest.json"
+  ],
+  "generated_at_utc": "2026-12-08T18:34:47Z",
+  "runtime_observations": [
+    {
+      "captured_at_utc": "2026-12-04T21:24:26Z",
+      "gpus": [
+        {
+          "uuid": "GPU-9b9761ed-3e79-ef75-167b-10d3a905532f",
+          "pcie_negotiated": {
+            "generation": 4,
+            "width": 8
+          },
+          "memory_used_bytes": 15842934784,
+          "utilization_percent": 100.0,
+          "temperature_c": 68.0,
+          "power_draw_w": 100.12,
+          "configured_power_limit_w": 180.0
+        }
+      ]
+    }
+  ]
+}

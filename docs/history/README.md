@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P4.1 hardware fingerprint schema and golden examples, 2026-12-08](2026-12-08-p4-1-hardware-fingerprint.md)
+- [AI work record — P4.1 hardware fingerprints, 2026-12-08](2026-12-08-ai-work-p4-1.md)
+
 - [P0.7 live T5500 GPU availability refresh, 2026-12-08](2026-12-08-ai-work-p0-7-active-gpu-refresh.md)
 - [Passive GPU and staged-model evidence](evidence/2026-12-08-p0-7-t5500-active-gpu-snapshot-1816.txt)
 
