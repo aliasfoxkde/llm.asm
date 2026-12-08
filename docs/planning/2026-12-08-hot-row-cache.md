@@ -4,13 +4,13 @@
 
 ## Cache identity and row lifecycle
 
-Each cache instance belongs to one device ID and stores a fixed number of fixed-size rows. Identity is the full `(key, version)` pair; hash-bucket collisions are resolved by comparing both values. A miss selects an invalid slot or an unleased victim, invalidates the old backend slot, uploads the new row, and publishes metadata only after upload succeeds. A lease pins its slot against eviction until the caller releases it. The generation tag prevents stale lease release after slot reuse.
+Each cache instance belongs to one device ID and stores a fixed number of fixed-size rows. Identity is the full `(key, version)` pair; hash-bucket collisions are resolved by comparing both values. A miss selects an invalid slot or an unleased victim, invalidates the old backend slot, uploads the new row, and publishes metadata only after upload succeeds. Initialization also sets a fixed active-lease capacity. Each successful acquisition receives a unique active lease ID, so releasing a copied, already released lease cannot consume a sibling caller's reference. A generation tag prevents stale lease release after slot reuse.
 
 `hot_row_cache_backend` is deliberately narrow: upload the complete row to a device slot and invalidate a slot. The current fake backend tests this boundary; no CUDA cache backend or inference call site exists. The callback must finish the row upload before returning and executes while the cache's small atomic lock is held. A production backend must keep the callback bounded or move to an explicit pending-transfer state before connecting asynchronous H2D.
 
 ## Replacement and telemetry
 
-The caller selects LRU or LFU at initialization. The module does not select a default, decay frequencies, or enable a cache policy in inference. A miss is counted whenever the full key/version lookup fails, even if capacity, invalidation or upload then prevents acquisition. It separately records hits, evictions, uploads, upload/invalidation failures, resident rows and in-flight references. P3.9 must compare policies and sizes against representative model-derived traces; the current implementation is a correctness primitive, not an optimization result.
+The caller selects LRU or LFU at initialization. The module does not select a default, decay frequencies, or enable a cache policy in inference. A miss is counted whenever the full key/version lookup fails, even if capacity, invalidation or upload then prevents acquisition. It separately records hits, misses, evictions, uploads, upload/invalidation failures, resident rows, active-lease capacity and in-flight references. Exhausting the bounded lease table returns busy without creating an acquisition. P3.9 must compare policies and sizes against representative model-derived traces; the current implementation is a correctness primitive, not an optimization result.
 
 Hash lookup is expected O(1); victim selection scans all slots and is O(capacity). The current design is appropriate for a bounded hot set. If measured capacities make victim selection material, P3.9 may justify a policy-specific heap or clock structure while keeping the API stable.
 
