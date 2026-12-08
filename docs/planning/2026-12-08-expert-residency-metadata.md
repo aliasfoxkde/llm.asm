@@ -16,6 +16,9 @@ Registry and active-lease capacities are fixed at initialization. Registration f
 | LOADING | finish load success | READY | target becomes current tier/device |
 | LOADING | finish load failure | FAILED | caller first cleans any partial target allocation; current tier returns to COLD_FILE |
 | READY | acquire / release lease | READY | leases pin the record; individual tokens are validated |
+| READY with no references | begin move to another host/GPU tier | MOVING | a record with active references returns busy |
+| MOVING | finish move success | READY | target becomes current tier/device |
+| MOVING | finish move failure | READY | prior current tier/device is preserved |
 | READY with no references | begin eviction | EVICTING | a record with active references returns busy |
 | EVICTING | finish eviction success | COLD | caller has released the resident allocation |
 | EVICTING | finish eviction failure | READY | prior current tier/device is preserved |
@@ -24,7 +27,7 @@ The priority field is diagnostic metadata only. No victim ranking, promotion pol
 
 ## Validation and limits
 
-`make test-expert-residency` checks duplicate/capacity handling, invalid tier/device pairs, load and eviction success/failure, failed-load retry, metadata snapshots and diagnostic output, bounded unique leases, in-flight eviction protection, GPU device ID zero, and concurrent acquire/release callers. Baseline x86-64/no-AVX, ASan/UBSan and ThreadSanitizer checks are required for this atomic task.
+`make test-expert-residency` checks duplicate/capacity handling, invalid tier/device pairs, load/move/eviction success and failure, failed-load retry, metadata snapshots and diagnostic output, bounded unique leases, in-flight transition protection, GPU device ID zero, and concurrent acquire/release callers. Baseline x86-64/no-AVX, ASan/UBSan and ThreadSanitizer checks pass.
 
 This is a host-only state machine. It allocates only registry metadata. It does not load, transfer, retain or free expert weights, select an eviction victim, parse model metadata, connect to MoE routing, or claim Qwen4/Inkling runtime support. P3.11–P3.16 require a validated model/runtime route and backend ownership before they can make execution claims.
 

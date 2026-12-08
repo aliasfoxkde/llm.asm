@@ -25,6 +25,10 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P3 runtime and measurement gate audit, 2026-12-08](2026-12-08-p3-runtime-gate-audit.md)
+- [P3.10a expert residency move audit correction, 2026-12-08](2026-12-08-p3-10a-resident-move-audit.md)
+- [AI work record — P3.10a resident move audit, 2026-12-08](2026-12-08-ai-work-p3-10a-resident-move-audit.md)
+- [P3.10a validation transcript and manifest](evidence/2026-12-08-p3-10a-resident-move-audit/)
 - [P3.10 expert residency metadata state machine, 2026-12-08](2026-12-08-p3-10-expert-residency-metadata.md)
 - [AI work record — P3.10 expert residency metadata, 2026-12-08](2026-12-08-ai-work-p3-10-expert-residency-metadata.md)
 - [P3.10 validation transcript and manifest](evidence/2026-12-08-p3-10-expert-residency-metadata/)
