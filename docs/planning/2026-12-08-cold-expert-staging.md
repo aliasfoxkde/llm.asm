@@ -1,11 +1,11 @@
 # P3.13 — Cold expert staging and promotion
 
-**Status:** P3.13a bounded CPU staging is implemented and validated; P3.13b GPU1 promotion and P3.13c runtime binding remain open.
+**Status:** P3.13a bounded CPU staging is implemented and validated; P3.13b.1 completed a bounded exact-UUID V100 smoke, while reusable device ownership/rollback (P3.13b.2) and P3.13c runtime binding remain open.
 
 ## Delivery slices
 
 1. **P3.13a — bounded cold-file to host staging. COMPLETE.** `shared/expert_host_staging.{h,c}` stages a checked source range into a bounded host store coupled to residency metadata. It exposes used/peak bytes, exact source copy, retry after allocation failure, unique tracked leases, lease-protected eviction and slot/byte backpressure. Synthetic source tests cover malformed/truncated ranges, size mismatch, capacity, retry, lease lifetime and concurrent acquire/release. See [P3.13a validation](../history/2026-12-08-p3-13a-host-staging.md). This is not GGUF parsing or model support.
-2. **P3.13b — host-to-GPU1 promotion.** Under `/home/mkinney/LLM/.gpu.lock`, expose only V100 GPU1 by UUID and use bounded device allocation/copy. Keep the host copy and lease until a completion fence proves the device copy is complete. On failure, leave the host tier valid and release partial device state. Verify exact bytes and post-run cleanup; this is a functional smoke, not a performance result. P0.7 still prohibits sustained/dual-GPU stress.
+2. **P3.13b — host-to-GPU1 promotion.** Partial. P3.13b.1 passed a 4 KiB synthetic transfer under `/home/mkinney/LLM/.gpu.lock`, filtered and asserted the exact V100 GPU1 UUID, held the host lease through synchronous completion, matched all returned bytes, exercised the residency move and returned GPU1 to 0 MiB. This is a functional smoke only. P3.13b.2 must add reusable device allocation ownership, lease-protected GPU use, eviction, and injected allocation/copy/fence failure rollback while preserving the host source. P0.7 still prohibits sustained/dual-GPU stress.
 3. **P3.13c — model/runtime binding.** Bind validated expert/component identities and actual source ranges to a real model route only after a Qwen4 or Inkling inference call site exists. This remains blocked by the current runtime seam audit.
 
 ## Ownership boundary
