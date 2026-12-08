@@ -20,6 +20,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P1.439 IQ4_NL SSSE3 candidate, 2026-12-08](2026-12-08-p1-439-iq4-nl-ssse3.md)
+- [AI-assisted P1.439 work record, 2026-12-08](2026-12-08-ai-work-p1-439.md)
 - [P0.7 V100 power-sample audit, 2026-12-08](2026-12-08-p0-7-power-sample-audit.md)
 - [AI-assisted P0.7 power audit work record, 2026-12-08](2026-12-08-ai-work-p0-7-power-audit.md)
 - [P0.19b.2 CPU pilot 2048-token launch checkpoint, 2026-12-08](2026-12-08-p0-19b-cpu-run-2048-checkpoint.md)

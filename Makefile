@@ -1968,7 +1968,7 @@ test-inkling-layer4-moe-ffn-benchmark: test-inkling-layer4-moe-ffn-project \
 		--down-weights $(INKLING_LAYER4_MOE_FFN_WEIGHTS) \
 		--source-commit $(shell git rev-parse HEAD) --dirty-tree $(INKLING_WORKTREE_DIRTY) \
 		--build-flags '$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c' \
-		--cpu 0 --warmups 3 --repeats 11 --iq2-isa scalar
+		--cpu 0 --warmups 3 --repeats 11 --iq2-isa scalar --iq4-isa scalar
 	ssh -o ConnectTimeout=10 $(INKLING_LAYER1_BRIDGE_HOST) 'mkdir -p /tmp/p1-437-bench'
 	scp $(INKLING_MOE_PROJECT_BENCH) $(INKLING_MOE_PROJECT_BUNDLE) \
 		$(INKLING_IQ2_XXS_LIB) $(IQ4NL_DISPATCH_LIB) $(INKLING_SITU_LIB) $(INKLING_MOE_AGGREGATE_LIB) \

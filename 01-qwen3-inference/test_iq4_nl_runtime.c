@@ -58,6 +58,8 @@ static int invalid_cases(void) {
     v.first_row = 0; v.payload_byte_size++;
     if (!inkling_iq4_nl_project_range(&v, x, 1, &out)) return 0;
     v.payload_byte_size = 18;
+    if (!inkling_iq4_nl_project_range_isa(&v, x, 1, &out,
+            (inkling_iq4_nl_isa)99)) return 0;
     return inkling_iq4_nl_project_range(NULL, x, 1, &out) &&
            inkling_iq4_nl_project_range(&v, NULL, 1, &out) &&
            inkling_iq4_nl_project_range(&v, x, 1, NULL);
@@ -75,17 +77,30 @@ int main(int argc, char **argv) {
     const uint64_t row_bytes = (uint64_t)nblocks * 18;
     if (count > SIZE_MAX / row_bytes || payload_bytes != count * row_bytes) return 2;
     uint8_t *iq4 = malloc((size_t)payload_bytes), *q8 = malloc((size_t)nblocks * 34);
-    float *assembly = calloc((size_t)count, sizeof(float)), *reference = calloc((size_t)count, sizeof(float));
-    if (!iq4 || !q8 || !assembly || !reference) return 3;
+    float *assembly = calloc((size_t)count, sizeof(float));
+    float *scalar = calloc((size_t)count, sizeof(float));
+    float *ssse3 = calloc((size_t)count, sizeof(float));
+    float *reference = calloc((size_t)count, sizeof(float));
+    if (!iq4 || !q8 || !assembly || !scalar || !ssse3 || !reference) return 3;
     if (!read_exact(iq4, (size_t)payload_bytes) || !read_exact(q8, (size_t)nblocks * 34)) return 2;
     inkling_iq4_nl_tensor_range v = {20, 2, {nblocks * 32ull, rows}, rows * row_bytes,
         first, count, payload_bytes, iq4};
-    if (inkling_iq4_nl_project_range(&v, q8, nblocks, assembly)) return 4;
+    if (inkling_iq4_nl_project_range(&v, q8, nblocks, assembly) ||
+        inkling_iq4_nl_project_range_isa(&v, q8, nblocks, scalar,
+                                         INKLING_IQ4_NL_ISA_SCALAR) ||
+        inkling_iq4_nl_project_range_isa(&v, q8, nblocks, ssse3,
+                                         INKLING_IQ4_NL_ISA_SSSE3)) return 4;
+    if (memcmp(scalar, ssse3, (size_t)count * sizeof(float)) != 0 ||
+        memcmp(scalar, assembly, (size_t)count * sizeof(float)) != 0) {
+        fprintf(stderr, "ISA mismatch: scalar=%g SSSE3=%g auto=%g\n",
+                scalar[0], ssse3[0], assembly[0]);
+        return 6;
+    }
     for (uint64_t i = 0; i < count; ++i)
         if (iq4_nl_q8_0_projection_oracle(iq4 + i * row_bytes, q8, nblocks, &reference[i])) return 4;
     for (uint64_t i = 0; i < count; ++i) {
         float pair[2] = {assembly[i], reference[i]};
         if (fwrite(pair, sizeof(float), 2, stdout) != 2) return 5;
     }
-    free(reference); free(assembly); free(q8); free(iq4); return 0;
+    free(reference); free(ssse3); free(scalar); free(assembly); free(q8); free(iq4); return 0;
 }
