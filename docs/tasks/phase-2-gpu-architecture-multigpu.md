@@ -1,6 +1,6 @@
 # P2 — GPU architecture compatibility and multi-GPU
 
-**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; P2.15 GPU memory/throughput strategy research complete; bounded upstream Qwen4 GPU1 reference runs exist; `llm.asm` has no CC7 backend or Qwen4 model path)
+**Phase status:** in progress (P2.1–P2.2 inventory and read-only diagnostics complete; P2.7 CC7.0 smoke passed; P2.8 source audit complete; P2.15 GPU memory/throughput strategy research complete; bounded upstream Qwen4 GPU1 reference runs exist; `llm.asm` has no CC7 backend or Qwen4 model path)
 **Prerequisites:** P0 source/hardware inventory accepted; preserve per-device idle/lock checks and the configured power cap. T5500 permits bounded single-GPU1 tests by user authorization; sustained stress and dual-GPU tests remain physically gated.
 **Primary output:** explicit per-architecture capability matrix and measured single-/multi-GPU execution.
 
@@ -18,10 +18,11 @@
   **Unblock:** complete P2.3 and acquire an idle, locked RTX window before adding kernels.
 - [ ] **P2.6 — Determine V100 physical and driver readiness — partially evidenced.** Driver 580.196.07 and upstream llama.cpp CC7.0 execution are confirmed by P0.19d. The user authorizes bounded single-GPU1 testing under the existing 150 W setting; one prior `dmon` sample reported 188 W while `nvidia-smi` reported the configured limit. Carrier/PSU/cabling evidence remains open and prevents sustained stress and dual-GPU testing. The current `llm.asm` module remains CC8.0+.
   **Unblock:** preserve the cap and single-GPU scope, and collect exact physical integration evidence. See [P0.19d report](../history/2026-12-06-qwen4-t5500-gpu1-baseline.md) and [safety assessment](../research/2026-12-04-t5500-v100-sxm2-safety.md).
-- [ ] **P2.7 — Build Volta kernel smoke tests — pending.** The current PTX module is `.target sm_80`, above V100 CC7.0. The host guard now rejects this selection before context/module load.
-  **Unblock:** implement a distinct minimal CC7.0-compatible test module and validate bounded GPU1 execution under the configured cap; never JIT the current module on V100.
-- [ ] **P2.8 — Implement a Volta kernel subset — blocked.** P2.7 cannot start before physical safety is established. Preserve the existing CC8.0 path unchanged.
-  **Unblock:** pass P0.7 and define the separate CC7.0 microkernel/test scope.
+- [x] **P2.7 — Build Volta kernel smoke tests.** Added a separate PTX 6.0 / `.target sm_70` test with a one-CTA unsigned-vector add. On physical GPU1, the Driver API selected PCI `0000:04:00.0` at CC7.0, JIT-loaded and launched the kernel, and matched all 16 expected results. The configured cap remained 150 W; after the launch GPU1 returned to 0 MiB/0%, 25.92 W and 41°C. GPU0 remained untouched. This bounded smoke does not load the production sm_80 module or establish model execution.
+  **Evidence:** [P2.7 report](../history/2026-12-08-p2-7-volta-smoke.md), [raw result/build command](../history/evidence/2026-12-08-p2-7-volta-smoke/), [smoke PTX](../../shared/volta_smoke.ptx), [host harness](../../01-qwen3-inference/test_volta_ptx_smoke.c), and [`gpu-volta-smoke` Make target](../../Makefile).
+- [ ] **P2.8 — Implement a Volta kernel subset — source audit complete; first inference operator pending.** Keep the existing CC8.0 path unchanged. The standalone CC7.0 toolchain and one-operation smoke pass. The current Qwen3 loader/format is the initial support boundary; Qwen4 still has no project loader/runtime. An architecture-specific entry table is required, the DP4A ternary matvec is a plausible first candidate, and CC7.5/8.0 MMA/`ldmatrix` entries must stay out of a V100 image.
+  **Next atomic work:** validate the DP4A ternary matvec in a separate CC7.0 module against an independent deterministic oracle and make host dispatch resolve only the selected backend's functions.
+  **Evidence:** [source/compatibility audit](../research/2026-12-08-volta-subset-implementation-audit.md), [P2.7 smoke report](../history/2026-12-08-p2-7-volta-smoke.md), and [capability matrix](../knowledge/gpu-kernel-capability.md).
 - [ ] **P2.9 — Establish single-V100 `llm.asm` model execution — blocked.** P0.19d proves only upstream llama.cpp partial offload; the current module requires CC8.0 and P2.7/P2.8 have not passed.
   **Unblock:** pass P0.7, build and validate a distinct Volta kernel set, then test supported model shapes and quality.
 - [ ] **P2.10 — Discover multi-GPU topology — partially blocked.** Passive P0 inventory records peer capability in both directions, PHB path and inactive NVLinks; peer bandwidth/latency and transfer failure behavior are unmeasured and require load tests behind P0.7.

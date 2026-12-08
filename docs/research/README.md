@@ -7,6 +7,7 @@ This folder contains source-backed investigations, technical analysis, compatibi
 - [Qwen4-35B-A3B target model and implementation readiness](2026-12-05-qwen4-model-target.md)
 - [P0.19b MMLU-Pro CPU comparison protocol](2026-12-07-mmlu-pro-cpu-comparison-protocol.md)
 - [GPU kernel memory and throughput strategy](2026-12-05-gpu-kernel-memory-throughput-strategy.md)
+- [Volta inference subset source and compatibility audit](2026-12-08-volta-subset-implementation-audit.md)
 - [CPU quantization and hybrid CPU/GPU inference](2026-12-03-cpu-quant-hybrid.md)
 - [Heterogeneous memory, expert residency and two-system hardware](2026-12-03-heterogeneous-memory-residency.md)
 - [ARM64, Android and low-power mobile inference](2026-12-04-arm64-android-mobile.md)

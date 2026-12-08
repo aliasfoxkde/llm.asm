@@ -149,3 +149,8 @@ V6's adapter cap probe produced an invalid 8,742-character response after exhaus
 ## 2026-12-08 GPU route audit
 
 Commit `b7b1b7a` added a CC preflight to the production GPU host: after selecting CUDA-visible ordinal 0, it queries CC major/minor and rejects CC<8 before primary-context or PTX module initialization. The actual guard was exercised on T5500 physical GPU1 through `CUDA_VISIBLE_DEVICES=1` and reported CC7.0 as unsupported. GPU1 remained idle; no kernel/context was loaded. This prevents opaque late failures but does not add a Volta backend. Bounded upstream single-GPU1 testing under the existing 150 W setting is authorized; sustained stress and dual-GPU remain blocked on physical/power qualification. See the [GPU route audit](history/2026-12-08-gpu-route-audit.md).
+
+
+## 2026-12-08 P2.7 bounded Volta smoke
+
+Added a standalone CC7.0 PTX vector-add smoke and ran it once on T5500 GPU1 under the configured 150 W limit. The Driver API/JIT path and all 16 output values passed; GPU1 returned to idle. This is not an `llm.asm` model run. P2.8 has a source-backed Volta subset audit and is preparing the first model-backed operator test; see the [P2.7 report](history/2026-12-08-p2-7-volta-smoke.md).

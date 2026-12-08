@@ -1,0 +1,1 @@
+An initial launch was invoked from the remote home directory rather than the smoke fixture directory. It printed the selected CC7.0 device, then failed to open `shared/volta_smoke.ptx`. The program reads the PTX file before creating a CUDA context, so that attempt created no context and launched no kernel. The rerun from `/tmp/gpu-volta-smoke-20261208` passed.
