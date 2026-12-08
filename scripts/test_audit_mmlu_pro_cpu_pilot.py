@@ -9,7 +9,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from audit_mmlu_pro_cpu_pilot import audit_response_bytes, audit_run, main
+from audit_mmlu_pro_cpu_pilot import (
+    PINNED_ARTIFACT_BASENAME_SHA256,
+    audit_response_bytes,
+    audit_run,
+    main,
+)
 from run_mmlu_pro_cpu_pilot import (
     ARM_IDS,
     ARTIFACT_SHA256,
@@ -110,8 +115,8 @@ class AuditRunTests(unittest.TestCase):
                 "dataset_sha256": dataset_hash,
                 "runner_sha256": sha256_file(runner_path),
                 "artifact_sha256": {
-                    f"artifact-{index}": digest
-                    for index, digest in enumerate(ARTIFACT_SHA256.values())
+                    f"/model/{name}": digest
+                    for name, digest in PINNED_ARTIFACT_BASENAME_SHA256.items()
                 },
                 "source_revision": SOURCE_REVISION,
                 "items": 100,
@@ -142,7 +147,7 @@ class AuditRunTests(unittest.TestCase):
                 json.dumps(record) + "\n", encoding="utf-8"
             )
 
-            with patch("audit_mmlu_pro_cpu_pilot.DATASET_SHA256", dataset_hash):
+            with patch("audit_mmlu_pro_cpu_pilot.PINNED_DATASET_SHA256", dataset_hash):
                 result = audit_run(output, dataset, runner_path)
                 with contextlib.redirect_stdout(io.StringIO()):
                     require_complete_exit = main(
@@ -156,7 +161,18 @@ class AuditRunTests(unittest.TestCase):
                             "--require-complete",
                         ]
                     )
-                manifest["artifact_sha256"]["unexpected-path"] = next(
+                artifact_paths = list(manifest["artifact_sha256"])
+                misbound = dict(manifest["artifact_sha256"])
+                first, second = artifact_paths[:2]
+                misbound[first], misbound[second] = misbound[second], misbound[first]
+                manifest["artifact_sha256"] = misbound
+                (output / "run_manifest.json").write_text(
+                    json.dumps(manifest), encoding="utf-8"
+                )
+                with self.assertRaisesRegex(ValueError, "artifact hashes"):
+                    audit_run(output, dataset, runner_path)
+
+                manifest["artifact_sha256"]["/model/unexpected.gguf"] = next(
                     iter(ARTIFACT_SHA256.values())
                 )
                 (output / "run_manifest.json").write_text(
@@ -164,6 +180,11 @@ class AuditRunTests(unittest.TestCase):
                 )
                 with self.assertRaisesRegex(ValueError, "artifact hashes"):
                     audit_run(output, dataset, runner_path)
+
+                altered_runner = root / "altered_runner.py"
+                altered_runner.write_bytes(runner_path.read_bytes() + b"\n# changed\n")
+                with self.assertRaisesRegex(ValueError, "runner hash"):
+                    audit_run(output, dataset, altered_runner)
 
         self.assertEqual(result["status"], "running")
         self.assertTrue(result["integrity_ok"])

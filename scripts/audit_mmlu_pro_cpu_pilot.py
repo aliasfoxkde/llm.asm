@@ -13,9 +13,6 @@ from typing import Any
 
 from run_mmlu_pro_cpu_pilot import (
     ARM_IDS,
-    ARTIFACT_SHA256,
-    DATASET_SHA256,
-    SOURCE_REVISION,
     load_items,
     prediction_is_available,
     prompt_for,
@@ -25,6 +22,19 @@ from run_mmlu_pro_cpu_pilot import (
 
 RUN_FORMAT = "p0-19b-cpu-mmlu-pro-run-v1"
 EXPECTED_CPU_AFFINITY = "0-5"
+PINNED_DATASET_SHA256 = (
+    "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f"
+)
+PINNED_RUNNER_SHA256 = (
+    "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d"
+)
+PINNED_SOURCE_REVISION = "72a780e6a6b5e64aee96379f67765760003d7948"
+PINNED_ARTIFACT_BASENAME_SHA256 = {
+    "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+    "Qwen4-35B-A3B-ngram-BF16.gguf": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf": "60e8210a52ea7fb179b1a6449bf54a0f45d83e1d7344539887be03f1e584826e",
+    "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+}
 
 
 def audit_response_bytes(
@@ -111,20 +121,33 @@ def audit_run(
         raise ValueError("run manifest status must be running or complete")
 
     dataset_hash = sha256_file(dataset_path)
-    if dataset_hash != DATASET_SHA256 or manifest.get("dataset_sha256") != dataset_hash:
+    if (
+        dataset_hash != PINNED_DATASET_SHA256
+        or manifest.get("dataset_sha256") != dataset_hash
+    ):
         raise ValueError("dataset hash does not match the pinned pilot")
     runner_hash = sha256_file(runner_path)
-    if manifest.get("runner_sha256") != runner_hash:
+    if (
+        runner_hash != PINNED_RUNNER_SHA256
+        or manifest.get("runner_sha256") != runner_hash
+    ):
         raise ValueError("runner hash does not match the run manifest")
     artifact_hashes = manifest.get("artifact_sha256")
+    valid_artifact_map = isinstance(artifact_hashes, dict) and all(
+        isinstance(path, str) and path for path in artifact_hashes
+    )
+    observed_artifacts = (
+        {Path(path).name: digest for path, digest in artifact_hashes.items()}
+        if valid_artifact_map
+        else {}
+    )
     if (
-        not isinstance(artifact_hashes, dict)
-        or len(artifact_hashes) != len(ARTIFACT_SHA256)
-        or any(not isinstance(path, str) or not path for path in artifact_hashes)
-        or set(artifact_hashes.values()) != set(ARTIFACT_SHA256.values())
+        not valid_artifact_map
+        or len(artifact_hashes) != len(PINNED_ARTIFACT_BASENAME_SHA256)
+        or observed_artifacts != PINNED_ARTIFACT_BASENAME_SHA256
     ):
         raise ValueError("artifact hashes do not match the pinned pilot")
-    if manifest.get("source_revision") != SOURCE_REVISION:
+    if manifest.get("source_revision") != PINNED_SOURCE_REVISION:
         raise ValueError("source revision does not match the pinned pilot")
     if (
         manifest.get("items") != 100
@@ -143,7 +166,7 @@ def audit_run(
     ):
         raise ValueError("run manifest arm order does not match the three pinned arms")
 
-    items = load_items(dataset_path, DATASET_SHA256)
+    items = load_items(dataset_path, PINNED_DATASET_SHA256)
     arms: dict[str, dict[str, Any]] = {}
     for arm in ARM_IDS:
         response_path = output_dir / arm / "responses.jsonl"
