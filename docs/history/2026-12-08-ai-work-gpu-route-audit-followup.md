@@ -33,3 +33,6 @@ The P2.9 manifest now pins its tested binary/PTX provenance to implementation co
 
 
 At 2026-12-08 08:55:29 UTC, read-only validation covered 56/56 saved responses: unique IDs, valid available letters, normal stops and no request errors; the runner hash matched its manifest. The Qwen4 server used six threads pinned to CPUs 0–5 and `ps` reported 593% accumulated process CPU (about 98.8% of those six cores; not a per-core measurement). GPU1 remained idle and GPU0 unchanged. No partial score was calculated. See the [snapshot](evidence/2026-12-08-p0-19b-live-audit-085529Z.json).
+
+
+At 2026-12-08 08:57:54 UTC, the first v7 pilot arm was still running and had 58/100 response rows. GPU1 remained idle at 0 MiB; GPU0 remained unchanged.
