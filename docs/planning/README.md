@@ -14,6 +14,7 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 - [P3.4 bounded staging pool](2026-12-08-pinned-staging-pool.md) — backend-neutral pool lifecycle and bounded T5500 GPU1 registration/copy validation.
 - [P3.7 asynchronous staging pipeline](2026-12-08-async-staging-pipeline.md) — queue depth, event-fenced lease lifetime, cleanup and the boundary between test-only V100 validation and runtime integration.
 - [P3.8 per-device hot-row cache](2026-12-08-hot-row-cache.md) — key/version identity, explicit replacement policy, leased-slot lifetime and the fake-backend boundary.
+- [P3.10 expert residency metadata](2026-12-08-expert-residency-metadata.md) — explicit tier/state transitions, bounded leases and the metadata-only boundary.
 
 ## Rules
 

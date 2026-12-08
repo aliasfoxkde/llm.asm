@@ -25,6 +25,11 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P3.10 expert residency metadata state machine, 2026-12-08](2026-12-08-p3-10-expert-residency-metadata.md)
+- [AI work record — P3.10 expert residency metadata, 2026-12-08](2026-12-08-ai-work-p3-10-expert-residency-metadata.md)
+- [P3.10 validation transcript and manifest](evidence/2026-12-08-p3-10-expert-residency-metadata/)
+- [P0.19b live response integrity snapshot (100/100, 100/100, 7/100; no score), 2026-12-08](2026-12-08-p0-19b-live-integrity-1320.md)
+- [P0.19b machine-readable live audit (13:20 UTC)](evidence/2026-12-08-p0-19b-live-audit-132026Z.json)
 - [P3.8a.1 cache lease lifecycle audit correction, 2026-12-08](2026-12-08-p3-8a-lease-audit-correction.md)
 - [P3.8a.1 validation transcript and manifest](evidence/2026-12-08-p3-8a-lease-audit-correction/)
 

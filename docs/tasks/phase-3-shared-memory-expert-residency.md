@@ -1,6 +1,6 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6a exploratory V100 microbenchmark complete; P3.7a test-only async staging pipeline complete; P3.8a host-managed cache contract complete; P3.5b, P3.6b, P3.7b, P3.8b and P3.9–P3.16 remain open)
+**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6a exploratory V100 microbenchmark complete; P3.7a test-only async staging pipeline complete; P3.8a.1 lease safety audit complete; P3.10 metadata state machine complete; P3.5b, P3.6b, P3.7b, P3.8b, P3.9, P3.11–P3.16 remain open)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
@@ -35,8 +35,8 @@
   - [ ] **P3.8b — Add a CUDA cache backend and connect it to model row lookup.** Requires a Qwen4 inference call site, async transfer lifetime integration and model-derived traces. Validate real device slots, key-to-slot lookup, replacement, failure recovery and matched end-to-end output before enabling any policy.
 - [ ] **P3.9 — Compare table access policies.** Direct mapped reads vs gather/stage vs cache, with workload-specific hit-rate and batch sweeps.  
   **Evidence:** decision supported by benchmark evidence on both systems where supported.
-- [ ] **P3.10 — Define expert residency metadata.** Track expert location, size, quantization, load state, in-flight references and eviction priority.  
-  **Evidence:** state-machine tests and diagnostic output.
+- [x] **P3.10 — Define expert residency metadata.** Added a bounded, thread-safe metadata state machine keyed by `(model, layer, expert)`, tracking byte size, opaque quantization/type ID, caller-defined eviction priority, cold/host/GPU tier, target device, load/eviction state, generation and individually validated in-flight leases. State transitions distinguish load failure and eviction recovery; snapshots expose diagnostic fields. GPU device ID zero is supported. This module owns metadata only; it does not allocate, move, free or schedule weights and does not imply a model runtime. **Acceptance:** deterministic transition/capacity/error tests, diagnostic output, no-AVX baseline, ASan/UBSan and ThreadSanitizer pass. **Met.**
+  **Evidence:** [P3.10 design](../planning/2026-12-08-expert-residency-metadata.md), [API](../../shared/expert_residency.h), [implementation](../../shared/expert_residency.c), [test](../../01-qwen3-inference/test_expert_residency.c), [validation evidence](../history/evidence/2026-12-08-p3-10-expert-residency-metadata/).
 - [ ] **P3.11 — Keep GPU-resident experts local.** Have CPU route/dispatch work to the GPU without copying expert weights to host memory solely for dispatch.  
   **Evidence:** telemetry confirms no unnecessary VRAM-to-host weight copy; output matches reference.
 - [ ] **P3.12 — Execute host-resident experts on CPU.** Implement CPU execution only for weights that are actually host-accessible.  

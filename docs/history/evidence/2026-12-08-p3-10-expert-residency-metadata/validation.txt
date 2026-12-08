@@ -1,0 +1,22 @@
+make test-expert-residency
+PASS: strict C11 -Wall -Wextra -Werror x86-64 build
+PASS: no VEX/AVX instruction audit
+PASS: diagnostic snapshot emitted
+PASS: Expert residency metadata state machine
+
+ASan/UBSan build and execution
+PASS: Expert residency metadata state machine
+
+ThreadSanitizer build and execution
+PASS: Expert residency metadata state machine
+
+100 repeated test runs
+PASS
+
+make test-hot-row-cache
+PASS: no-AVX audit
+PASS: Per-device hot-row cache contract
+
+clang-format check: unavailable on the local host.
+
+No GPU was queried or used for this task.
