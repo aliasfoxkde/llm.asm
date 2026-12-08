@@ -1,0 +1,1 @@
+Excluded partial attempt. It stopped after one successful batched-mode Qwen3 run because the script asserted a generated-token line without enabling --print-tokens. The telemetry sampler started by that script was stopped manually. No sequential arm or valid A/B dataset was produced. See the final/ directory for the complete five-repeat-per-arm capture.
