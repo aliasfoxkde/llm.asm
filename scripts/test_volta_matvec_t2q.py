@@ -6,7 +6,57 @@ import sys
 
 import numpy as np
 
-from test_ptx import GPU, P, chk, cu
+cu = C.CDLL("libcuda.so.1")
+
+
+def chk(code: int, action: str) -> None:
+    if code == 0:
+        return
+    name = C.c_char_p()
+    cu.cuGetErrorName(code, C.byref(name))
+    raise RuntimeError(f"{action} failed: {code} {name.value!r}")
+
+
+class GPU:
+    def __init__(self, ptx_path: str):
+        device = C.c_int()
+        chk(cu.cuInit(0), "cuInit")
+        chk(cu.cuDeviceGet(C.byref(device), 0), "cuDeviceGet")
+        self.context = C.c_void_p()
+        chk(cu.cuDevicePrimaryCtxRetain(C.byref(self.context), device), "retain primary context")
+        chk(cu.cuCtxSetCurrent(self.context), "set CUDA context")
+        ptx = open(ptx_path, "rb").read() + b"\0"
+        log = C.create_string_buffer(16384)
+        option_keys = (C.c_int * 2)(5, 6)  # CU_JIT_ERROR_LOG_BUFFER and _SIZE_BYTES
+        option_values = (C.c_void_p * 2)(C.cast(log, C.c_void_p), C.c_void_p(len(log)))
+        self.module = C.c_void_p()
+        result = cu.cuModuleLoadDataEx(C.byref(self.module), ptx, 2, option_keys, option_values)
+        if result:
+            print(log.value.decode(errors="replace"), file=sys.stderr)
+        chk(result, "load PTX module")
+        self.function = C.c_void_p()
+        chk(cu.cuModuleGetFunction(C.byref(self.function), self.module, b"matvec_t2q"), "resolve matvec_t2q")
+
+    def upload(self, array: np.ndarray) -> int:
+        array = np.ascontiguousarray(array)
+        pointer = C.c_uint64()
+        chk(cu.cuMemAlloc_v2(C.byref(pointer), C.c_size_t(array.nbytes)), "allocate device memory")
+        chk(cu.cuMemcpyHtoD_v2(pointer, array.ctypes.data_as(C.c_void_p), C.c_size_t(array.nbytes)), "upload data")
+        return pointer.value
+
+    def download_f32(self, pointer: int, count: int) -> np.ndarray:
+        output = np.empty(count, dtype=np.float32)
+        chk(cu.cuMemcpyDtoH_v2(output.ctypes.data_as(C.c_void_p), C.c_uint64(pointer), C.c_size_t(output.nbytes)), "download output")
+        return output
+
+    def launch(self, pointers: tuple[int, ...], integers: tuple[int, ...], grid_x: int) -> None:
+        values = [C.c_uint64(value) for value in pointers]
+        values.extend(C.c_uint32(value) for value in integers)
+        parameters = (C.c_void_p * len(values))(
+            *(C.cast(C.pointer(value), C.c_void_p) for value in values)
+        )
+        chk(cu.cuLaunchKernel(self.function, grid_x, 1, 1, 256, 1, 1, 0, None, parameters, None), "launch matvec_t2q")
+        chk(cu.cuCtxSynchronize(), "synchronize matvec_t2q")
 
 
 def main() -> int:
@@ -23,7 +73,7 @@ def main() -> int:
         raise SystemExit(f"expected CC7.0, got CC{major.value}.{minor.value}")
     print(f"selected visible device 0: CC7.0 PCI {pci.value.decode()}")
 
-    g = GPU([sys.argv[1]])
+    g = GPU(sys.argv[1])
     rows, width = 37, 2048
     stride = width // 4 + width // 16
     indices = np.arange(rows * width, dtype=np.int32).reshape(rows, width)
@@ -47,13 +97,13 @@ def main() -> int:
     q_interleaved = q_interleaved.reshape(-1)
 
     initial = np.linspace(-0.5, 0.5, rows, dtype=np.float32)
-    dw, dxq, dxs, dout = g.up(packed), g.up(q_interleaved), g.up(scales), g.up(initial)
-    g.mv_launch(rows, P(dw), P(dxq), P(dxs), P(dout), rows, width, stride, 1)
+    dw, dxq, dxs, dout = map(g.upload, (packed, q_interleaved, scales, initial))
+    g.launch((dw, dxq, dxs, dout), (rows, width, stride, 1), (rows + 31) // 32)
 
     centered = (codes.astype(np.int32) - 1) * 127
     dot = (centered.reshape(rows, -1, 32) * q.astype(np.int32).reshape(1, -1, 32)).sum(axis=2)
     ref = initial + (dot.astype(np.float64) * (wsc.astype(np.float32) * scales[None, :])).sum(axis=1)
-    got = g.down(dout, rows)
+    got = g.download_f32(dout, rows)
     error = np.max(np.abs(got - ref.astype(np.float32)))
     print(f"max_abs_error={error:.8g}; rows={rows}; K={width}; tail_rows={rows % 32}")
     if not np.allclose(got, ref, rtol=2e-6, atol=2e-5):

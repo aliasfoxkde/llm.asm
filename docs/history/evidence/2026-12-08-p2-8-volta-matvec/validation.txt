@@ -8,11 +8,11 @@ PASS: canonical DP4A matvec matched independent ternary/Q8 oracle
 
 Post-run GPU sample (nvidia-smi query):
 GPU0: 0% utilization, 14855 MiB, 44.94 W, 150.00 W limit, 51 C
-GPU1: 0% utilization, 0 MiB, 25.92 W, 150.00 W limit, 41 C
+GPU1: 0% utilization, 0 MiB, 25.94 W, 150.00 W limit, 42 C
 
 Hashes (SHA-256):
 extract_volta_matvec_t2q.py  bceca4dfbcd80e428102c00ee2d8723d0c4d5c18daf1513f1fe2d92644288a12
-test_volta_matvec_t2q.py      3f55d9c52cd0f12fc0b867de6bb66c285b01a9acfe573fcda96919e429ea9fb4
+test_volta_matvec_t2q.py      347725ccef28f6fd89c0430787420974c3a588721df6afa63ae8fd9bc26481d5
 kernels_t2.ptx.inc            f73dc4b9023a04149da1945eeffbea1b874e31a9607b62aa022374ce730641d0
 generated PTX                 d06f46d2c07980113024cb2ff602867d53a88602bd950a981410a4f0a40f785d
 
