@@ -18,3 +18,6 @@ After the initial audit commit, documentation handoff commits `e0f7bfb`, `24d529
 
 
 A read-only P0.19b audit at 2026-12-08 08:46:11 UTC validated 50/50 saved rows in the current first arm against the pinned dataset and runner; all 50 were valid available choices with `finish_reason=stop`, zero request errors, and no score/aggregate computed. The runner hash matched its manifest. GPU1 was idle at 0 MiB while GPU0 remained user-owned. The exact snapshot is [here](evidence/2026-12-08-p0-19b-live-audit-084611Z.json).
+
+
+The local execution client was separately inventoried as Debian 13.7 on an AMD Ryzen 7 5700U (8 cores / 16 threads, AVX2), with NASM 2.16.03, GCC 14.2.0, make 4.4.1, Python 3.13.5, and Git 2.47.3; `nvidia-smi` and `libcuda.so.1` are absent. This is a Codex worker container, not the Fedora or T5500 target. A remote `rg` invocation confirmed ripgrep is absent on T5500; subsequent searches use standard utilities. The P1.439 local `make test-iq4-nl-runtime` check also passed scalar/SSSE3/automatic bitwise parity, the `-128` fallback and the independent oracle (1/36/288 blocks).
