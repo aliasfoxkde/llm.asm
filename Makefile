@@ -169,11 +169,18 @@ all: inference $(TEST) os train
 GPU_BUILD   := $(BUILD)/gpu
 GPU_TARGET  := $(BUILD)/asm-llm-gpu
 GPU_AFLAGS  := $(AFLAGS) -DGPU
-CUDA_LIBDIR ?= /usr/lib/wsl/lib
+CUDA_LIBDIR ?= $(or $(shell ldconfig -p 2>/dev/null | awk '/libcuda\.so\.1 / { sub(/\/[^/]+$$/, "", $$NF); print $$NF; exit }'),/usr/lib/wsl/lib)
 GPU_LDFLAGS := --gc-sections -s -z noexecstack -dynamic-linker /lib64/ld-linux-x86-64.so.2 -L$(CUDA_LIBDIR) -l:libcuda.so.1
 GPU_OBJS    := $(addprefix $(GPU_BUILD)/,cpu_features.o syscalls.o math.o math_scalar.o matmul.o threads.o tensor_metadata.o tokenizer.o transformer.o gpu.o main.o serve.o)
 
-gpu: $(GPU_TARGET)
+.PHONY: check-cuda-driver-lib
+check-cuda-driver-lib:
+	@test -f "$(CUDA_LIBDIR)/libcuda.so.1" || { \
+		echo "error: libcuda.so.1 not found in $(CUDA_LIBDIR); set CUDA_LIBDIR to its directory" >&2; \
+		exit 1; \
+	}
+
+gpu: $(GPU_TARGET) check-cuda-driver-lib
 
 $(GPU_BUILD):
 	mkdir -p $(GPU_BUILD)
@@ -190,19 +197,19 @@ $(GPU_BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc | $(GPU_BUIL
 $(GPU_BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc | $(GPU_BUILD)
 	$(NASM) $(GPU_AFLAGS) $< -o $@
 
-$(GPU_TARGET): $(GPU_OBJS)
+$(GPU_TARGET): $(GPU_OBJS) | check-cuda-driver-lib
 	$(LD) $(GPU_OBJS) $(GPU_LDFLAGS) -o $@
 	@ls -l $@
 
 # Variant with an FP16 KV cache (less attention traffic, slightly less accurate)
-gpu-kv16: $(GPU_TARGET)
+gpu-kv16: $(GPU_TARGET) check-cuda-driver-lib
 	mkdir -p $(GPU_BUILD)-kv16
 	$(NASM) $(GPU_AFLAGS) -DKV16 $(SHARED_DIR)/gpu.asm -o $(GPU_BUILD)-kv16/gpu.o
 	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-kv16/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-kv16
 	@ls -l $(BUILD)/asm-llm-gpu-kv16
 
 # Variant with an int8 KV cache (one scale per row: 4x less KV memory, faster long-context decode)
-gpu-kv8: $(GPU_TARGET)
+gpu-kv8: $(GPU_TARGET) check-cuda-driver-lib
 	mkdir -p $(GPU_BUILD)-kv8
 	$(NASM) $(GPU_AFLAGS) -DKV8 $(SHARED_DIR)/gpu.asm -o $(GPU_BUILD)-kv8/gpu.o
 	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-kv8/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-kv8
@@ -210,7 +217,7 @@ gpu-kv8: $(GPU_TARGET)
 
 # Variant with Programmatic Dependent Launch (sm_90+): each kernel is dispatched while the
 # previous one drains; matvecs prefetch their weights into L2 before griddepcontrol.wait
-gpu-pdl: $(GPU_TARGET)
+gpu-pdl: $(GPU_TARGET) check-cuda-driver-lib
 	mkdir -p $(GPU_BUILD)-pdl
 	PDL=1 python3 scripts/gen_t2_ptx.py > $(GPU_BUILD)-pdl/kernels_t2_pdl.inc
 	python3 scripts/pdl_ptx.py $(SHARED_DIR)/kernels.ptx $(GPU_BUILD)-pdl/kernels_t2_pdl.inc > $(GPU_BUILD)-pdl/kernels_pdl.ptx
@@ -218,7 +225,7 @@ gpu-pdl: $(GPU_TARGET)
 	$(LD) $(filter-out $(GPU_BUILD)/gpu.o,$(GPU_OBJS)) $(GPU_BUILD)-pdl/gpu.o $(GPU_LDFLAGS) -o $(BUILD)/asm-llm-gpu-pdl
 	@ls -l $(BUILD)/asm-llm-gpu-pdl
 
-gpu-test:
+gpu-test: check-cuda-driver-lib
 	flock -xn $(GPU_LOCK) python3 scripts/test_ptx.py
 
 GPU_VOLTA_BUILD := $(BUILD)/gpu-volta-safe/host
@@ -226,7 +233,7 @@ GPU_VOLTA_TARGET := $(BUILD)/asm-llm-gpu-volta
 GPU_VOLTA_AFLAGS := $(AFLAGS) -DSAFE_CPU=1 -DGPU -DGPU_VOLTA -DNO_TC_ATTN -DNO_MMA3 -I$(BUILD)/gpu-volta/
 GPU_VOLTA_OBJS := $(addprefix $(GPU_VOLTA_BUILD)/,cpu_features.o syscalls.o math.o math_scalar.o matmul.o threads.o tensor_metadata.o tokenizer.o transformer.o gpu.o main.o serve.o)
 
-gpu-volta: $(GPU_VOLTA_TARGET)
+gpu-volta: $(GPU_VOLTA_TARGET) check-cuda-driver-lib
 
 $(GPU_VOLTA_BUILD):
 	mkdir -p $@
@@ -246,7 +253,7 @@ $(GPU_VOLTA_BUILD)/main.o: $(P1_DIR)/main.asm $(SHARED_DIR)/constants.inc
 $(GPU_VOLTA_BUILD)/serve.o: $(P1_DIR)/serve.asm $(SHARED_DIR)/constants.inc
 	$(NASM) $(GPU_VOLTA_AFLAGS) $< -o $@
 
-$(GPU_VOLTA_TARGET): $(GPU_VOLTA_OBJS)
+$(GPU_VOLTA_TARGET): $(GPU_VOLTA_OBJS) | check-cuda-driver-lib
 	$(LD) $(GPU_VOLTA_OBJS) $(GPU_LDFLAGS) -o $@
 	@ls -l $@
 
@@ -268,16 +275,16 @@ test-volta-ptx-extraction:
 	python3 scripts/test_build_volta_ptx.py
 
 .PHONY: gpu-volta-module-test
-gpu-volta-module-test: $(BUILD)/gpu-volta/kernels_volta.ptx
+gpu-volta-module-test: $(BUILD)/gpu-volta/kernels_volta.ptx check-cuda-driver-lib
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_module.py $<
 
-gpu-volta-matvec-test: $(BUILD)/gpu-volta/matvec_t2q.ptx
+gpu-volta-matvec-test: $(BUILD)/gpu-volta/matvec_t2q.ptx check-cuda-driver-lib
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_t2q.py $<
 
-gpu-volta-matmul-test: $(BUILD)/gpu-volta/matmul_t2q.ptx
+gpu-volta-matmul-test: $(BUILD)/gpu-volta/matmul_t2q.ptx check-cuda-driver-lib
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matmul_t2q.py $<
 
-gpu-volta-q8-matvec-test: $(BUILD)/gpu-volta/matvec_q8.ptx
+gpu-volta-q8-matvec-test: $(BUILD)/gpu-volta/matvec_q8.ptx check-cuda-driver-lib
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_q8.py $<
 
 CUDA_INCLUDE_DIR ?= /usr/local/cuda/include
@@ -287,7 +294,7 @@ GPU_VOLTA_DEVICE ?= 1
 gpu-volta-smoke: $(BUILD)/gpu-volta-smoke
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $<
 
-$(BUILD)/gpu-volta-smoke: 01-qwen3-inference/test_volta_ptx_smoke.c shared/volta_smoke.ptx | $(BUILD)
+$(BUILD)/gpu-volta-smoke: 01-qwen3-inference/test_volta_ptx_smoke.c shared/volta_smoke.ptx | $(BUILD) check-cuda-driver-lib
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -I$(CUDA_INCLUDE_DIR) $< -L$(CUDA_LIBDIR) -Wl,-rpath,$(CUDA_LIBDIR) -l:libcuda.so.1 -o $@
 
 # --- Phase 1 Targets ---
@@ -3389,6 +3396,10 @@ test-q6-runtime: $(Q6K_RUNTIME_TEST)
 
 $(BUILD)/iq4_nl_matmul.o: shared/iq4_nl_matmul.asm | $(BUILD)
 	$(NASM) -f elf64 -Ishared/ $< -o $@
+
+.PHONY: p1-439-bench-runner
+p1-439-bench-runner: $(INKLING_MOE_PROJECT_BENCH)
+	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
 
 $(IQ4NL_RUNTIME_TEST): 01-qwen3-inference/test_iq4_nl_runtime.c shared/inkling_iq4_nl_runtime.c shared/inkling_iq4_nl_runtime.h $(BUILD)/iq4_nl_matmul.o $(BUILD)/math_scalar.o scripts/reference/iq4_nl_q8_0_oracle.c
 	$(CC) -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $^ -lm -o $@

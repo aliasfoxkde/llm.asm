@@ -24,7 +24,7 @@ make gpu          # build/asm-llm-gpu   (FP32 KV cache, the default)
 make gpu-kv8      # build/asm-llm-gpu-kv8  (int8 KV cache: 4x less KV memory, much faster long-context decode)
 make gpu-kv16     # build/asm-llm-gpu-kv16 (FP16 KV cache: half the attention memory, slightly less exact)
 make gpu-test     # PTX kernel unit tests against NumPy (needs a GPU, no toolkit)
-# CUDA_LIBDIR=/path/to/dir-with-libcuda.so.1 make gpu   (default: /usr/lib/wsl/lib)
+# CUDA_LIBDIR=/path/to/dir-with-libcuda.so.1 make gpu   (auto-detected with ldconfig; WSL path fallback)
 ```
 
 ## Experimental Volta route
