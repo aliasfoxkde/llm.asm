@@ -6,6 +6,8 @@
 - [AI work record — P4.2 model fingerprints, 2026-12-08](2026-12-08-ai-work-p4-2.md)
 - [P4.3 capability preflight filter, 2026-12-08](2026-12-08-p4-3-capability-filter.md)
 - [AI work record — P4.3 capability filter, 2026-12-08](2026-12-08-ai-work-p4-3.md)
+- [Inkling IQ3_S bounded GPU1 smoke, 2026-12-08](2026-12-08-inkling-gpu1-smoke.md)
+- [AI work record — Inkling GPU1 smoke, 2026-12-08](2026-12-08-ai-work-inkling-gpu1-smoke.md)
 
 - [P0.7 live T5500 GPU availability refresh, 2026-12-08](2026-12-08-ai-work-p0-7-active-gpu-refresh.md)
 - [Passive GPU and staged-model evidence](evidence/2026-12-08-p0-7-t5500-active-gpu-snapshot-1816.txt)
