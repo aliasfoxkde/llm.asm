@@ -6,6 +6,7 @@ Versioned format and sidecar contracts live here. Proposals are explicitly label
 - [Expert mode v1](expert-mode-v1.md) — allowlisted config edits, validation and reset behavior.
 - [Custom recommendation v1](custom-recommendation-v1.md) — objective preferences with explicit measurement availability.
 - [Optimal recommendation v1](optimal-recommendation-v1.md) — provenance-checked Pareto selection from measured profiles.
+- [Automatic runtime workflow v1](automatic-runtime-v1.md) — final result summary for the bounded calibrate/recommend/apply command.
 - [Model fingerprint v1](model-fingerprint-v1.md) — model artifact and runtime-contract cache keys with Qwen4/Inkling goldens; checked by `scripts/test_model_fingerprint.py`.
 - [Runtime configuration v1](runtime-config-v1.md) — versioned contract for currently exposed Qwen3 runtime controls; schema and CLI migration tests are in `scripts/test_runtime_config.py`.
 - [Runtime profile bundle v1](runtime-profile-bundle-v1.md) — fingerprint-bound capture export/import with replay validation and no automatic application.

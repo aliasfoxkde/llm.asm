@@ -1,5 +1,6 @@
 # History and work ledger
 
+- [AI work record — P5.3d Automatic workflow, 2026-12-08](2026-12-08-ai-work-p5-3d.md)
 - [P4.4a live GPU preflight for calibration, 2026-12-08](2026-12-08-p4-4a-live-gpu-preflight.md)
 - [AI work record — P4.4a live GPU preflight, 2026-12-08](2026-12-08-ai-work-p4-4a.md)
 - [P5.7b.1 Qwen3 workload microprofiles, 2026-12-08](2026-12-08-p5-7b-qwen3-workload-microprofiles.md)

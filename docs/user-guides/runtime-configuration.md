@@ -53,6 +53,27 @@ Repeat `--calibration` for compatible captures. Do not combine captures with dif
 
 To launch through the Qwen3 runtime, pass the recommendation and its exact calibration inputs to `scripts/runtime_config_runner.py`. By default it prints a launch plan and does not start inference. Add `--execute` to repeat live preflight checks and launch one request. GPU execution checks UUID, driver, idle state and configured power limit, takes the shared exclusive GPU lock, exposes only the selected UUID to CUDA and starts the runtime without a shell. The runner does not persist configuration changes. It only supports the already validated Qwen3 runtime paths.
 
+For a single bounded calibrate/recommend/apply flow, use `scripts/automatic_runtime.py`. It requires a new output directory and a config whose model hash, context and output limit match the requested workload. It runs live preflight during GPU calibration and again before applying the selected profile. The command executes the selected request by default; use `--plan-only` to stop after recommendation and print a launch plan. It only covers runtime routes already validated by this project.
+
+```sh
+python3 scripts/automatic_runtime.py \
+  --config runtime-config.json \
+  --hardware hardware-fingerprint.json \
+  --model-fingerprint model-fingerprint.json \
+  --model-file models/qwen3-0.6b-q8_0.asmbin \
+  --cpu-binary build/asm-llm-safe \
+  --gpu-binary build/asm-llm-gpu-volta \
+  --gpu-backend cuda-volta \
+  --gpu-uuid GPU-027a17b6-6c89-5218-6011-b90f4980362d \
+  --gpu-lock /home/mkinney/LLM/.gpu.lock \
+  --physical-gates physical-gates.json \
+  --prompt-ids '1,2,3,4' \
+  --prompt 'What is two plus two?' \
+  --output runs/automatic-001
+```
+
+The token IDs above are placeholders; use fixed IDs from the workload tokenizer. The output directory must not already exist. It contains calibration logs/results, the recommendation, each stage's structured record, and final status. A nonzero runtime exit is recorded as `runtime_failed` with `application: applied` because the inference process did run.
+
 ```sh
 python3 scripts/runtime_config_runner.py \
   --recommendation recommendation.json \

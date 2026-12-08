@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm.asm/schemas/automatic-runtime-v1.schema.json",
+  "title": "llm.asm Automatic runtime workflow result v1",
+  "type": "object",
+  "required": ["schema", "status", "application"],
+  "properties": {
+    "schema": {"const": "llm.asm.automatic-runtime-v1"},
+    "status": {"enum": ["completed", "planned", "runtime_failed", "rejected"]},
+    "mode": {"const": "automatic"},
+    "application": {"enum": ["applied", "not_applied"]},
+    "selected_profile": {"type": "object"},
+    "decision_reasons": {"type": "array", "items": {"type": "string"}},
+    "calibration": {"type": "string", "minLength": 1},
+    "recommendation": {"type": "string", "minLength": 1},
+    "application_record": {"type": "string", "minLength": 1},
+    "plan_only": {"type": "boolean"},
+    "reason": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "rejected"}}, "required": ["status"]},
+      "then": {"required": ["reason"], "properties": {"application": {"const": "not_applied"}}},
+      "else": {"required": ["mode", "selected_profile", "decision_reasons", "calibration", "recommendation", "application_record", "plan_only"]}
+    },
+    {
+      "if": {"properties": {"status": {"const": "planned"}}, "required": ["status"]},
+      "then": {"properties": {"application": {"const": "not_applied"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "completed"}}, "required": ["status"]},
+      "then": {"properties": {"application": {"const": "applied"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "runtime_failed"}}, "required": ["status"]},
+      "then": {"properties": {"application": {"const": "applied"}}}
+    }
+  ],
+  "additionalProperties": false
+}

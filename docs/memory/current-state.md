@@ -1,12 +1,12 @@
 # Current project state
 
-Updated 2026-12-08 23:24 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-08 23:58 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `fde550a` — T5500 passive PSU/PCIe capability refresh for P0.7.
-- The current worktree was clean when this handoff was refreshed.
+- Latest pushed commit: `76c9ad8` — shared live GPU preflight for calibration and runtime application.
+- P5.3d one-command Automatic orchestration is implemented in the current worktree and passes deterministic stage/failure/schema tests. The required bounded T5500 validation has not yet run; the task remains open.
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
 ## Active priorities and gates
@@ -37,6 +37,8 @@ Updated 2026-12-08 23:24 UTC. This is a compact handoff, not a second task track
 For authoritative priorities and support claims use [tasks](../TASKS.md), [features](../FEATURES.md), [roadmap](../ROADMAP.md) and the [benchmark protocol](../benchmarks/README.md).
 
 - **P5.3b/c, commit `b7737f8`:** provenance-checked runner applied a Qwen3 recommendation once on SAFE_CPU and once on UUID-pinned GPU1; short smoke only, GPU0 unchanged. See [report](../history/2026-12-08-p5-3b-runtime-application.md).
+- **P4.4a, commit `76c9ad8`:** calibration records live selected-GPU identity/idle checks before startup and before each GPU probe; runtime profile application shares the same check. Mocked regression and docs tests pass. See [report](../history/2026-12-08-p4-4a-live-gpu-preflight.md).
+- **P5.3d in progress:** `scripts/automatic_runtime.py` composes calibration, recommendation and runner execution, preserves stage results, supports plan-only mode, and binds config path/hash/workload to the exact model. Deterministic tests pass; bounded target execution is pending.
 - **P5.4:** deterministic Pareto selector replays the archived T5500 calibration with GPU1-selected and CPU-only constrained results; offline only. Committed with the P5.4 report/evidence. See [report](../history/2026-12-08-p5-4-optimal-profile.md).
 
 - **P5.5:** Custom objective-weight CLI accepts the four requested dimensions. The speed-only T5500 replay selected the recorded GPU1 profile; mixed weights returned `needs_measurements` for intelligence/quality, concurrency and latency. No inference ran. See [report](../history/2026-12-08-p5-5-custom-preferences.md).

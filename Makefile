@@ -3755,6 +3755,10 @@ test-first-run-calibration:
 	python3 scripts/test_first_run_calibration.py
 	python3 scripts/test_runtime_config_live.py
 
+.PHONY: test-automatic-runtime
+test-automatic-runtime:
+	python3 scripts/test_automatic_runtime.py
+
 .PHONY: test-p5-7b-workload-evidence
 test-p5-7b-workload-evidence:
 	python3 scripts/test_p5_7b_workload_evidence.py
