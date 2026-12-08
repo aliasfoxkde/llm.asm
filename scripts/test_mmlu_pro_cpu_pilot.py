@@ -16,6 +16,7 @@ from run_mmlu_pro_cpu_pilot import (
     prompt_for,
     request_completion,
     sha256_file,
+    validate_resume_manifest,
     wilson_interval,
 )
 
@@ -35,6 +36,42 @@ class AnswerParserTests(unittest.TestCase):
         for text in ("The answer is A", "A because ...", "AB", "a", "", "Answer: AA"):
             with self.subTest(text=text):
                 self.assertIsNone(parse_answer(text))
+
+
+class ResumeManifestTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.expected_pins = {
+            "format": "p0-19b-cpu-mmlu-pro-run-v1",
+            "dataset_sha256": "dataset-hash",
+            "server_sha256": "server-hash",
+            "artifact_sha256": {"model": "model-hash"},
+            "arm_order": ["model-a", "model-b"],
+            "items": 100,
+            "arm_order_seed": 42,
+            "source_revision": "source-revision",
+            "cpu_affinity": "0-5",
+            "cuda_visible_devices": "empty",
+            "settings": {"max_tokens": 512},
+        }
+        self.manifest = {**self.expected_pins, "status": "running"}
+
+    def test_resume_accepts_complete_matching_manifest(self) -> None:
+        validate_resume_manifest(self.manifest, self.expected_pins)
+
+    def test_resume_rejects_missing_or_changed_pins(self) -> None:
+        missing_pin = dict(self.manifest)
+        del missing_pin["server_sha256"]
+        with self.assertRaisesRegex(ValueError, "missing required pin server_sha256"):
+            validate_resume_manifest(missing_pin, self.expected_pins)
+
+        changed_settings = {**self.manifest, "settings": {"max_tokens": 128}}
+        with self.assertRaisesRegex(ValueError, "resume pin mismatch for settings"):
+            validate_resume_manifest(changed_settings, self.expected_pins)
+
+    def test_resume_rejects_completed_runs(self) -> None:
+        completed = {**self.manifest, "status": "complete"}
+        with self.assertRaisesRegex(ValueError, "status 'running'"):
+            validate_resume_manifest(completed, self.expected_pins)
 
     def test_request_uses_declared_completion_cap(self) -> None:
         with patch("run_mmlu_pro_cpu_pilot.http_json", return_value={}) as mocked:

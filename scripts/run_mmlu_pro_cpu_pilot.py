@@ -33,6 +33,39 @@ ARTIFACT_SHA256 = {
 }
 
 
+def run_settings(max_tokens: int) -> dict[str, Any]:
+    return {
+        "threads": 6,
+        "threads_batch": 6,
+        "threads_http": 1,
+        "gpu_layers": 0,
+        "context": 4096,
+        "batch": 512,
+        "ubatch": 128,
+        "kv": "f16",
+        "flash_attention": False,
+        "parallel_sequences": 1,
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "seed": 42,
+        "max_tokens": max_tokens,
+        "cache_prompt": False,
+        "stream": False,
+    }
+
+
+def validate_resume_manifest(
+    manifest: dict[str, Any], expected_pins: dict[str, Any]
+) -> None:
+    if manifest.get("status") != "running":
+        raise ValueError("resume requires a run manifest with status 'running'")
+    for key, value in expected_pins.items():
+        if key not in manifest:
+            raise ValueError(f"resume manifest is missing required pin {key}")
+        if manifest[key] != value:
+            raise ValueError(f"resume pin mismatch for {key}")
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as source:
@@ -561,21 +594,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     artifact_sha256 = verify_artifacts(configs)
     manifest_path = output / "run_manifest.json"
     previous_manifest: dict[str, Any] = {}
-    if args.resume and manifest_path.exists():
+    if args.resume:
+        if not manifest_path.is_file():
+            raise FileNotFoundError("--resume requires the original run_manifest.json")
         previous_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         expected_pins = {
+            "format": "p0-19b-cpu-mmlu-pro-run-v1",
             "dataset_sha256": dataset_sha256,
             "server_sha256": server_sha256,
             "artifact_sha256": artifact_sha256,
             "arm_order": arm_order,
+            "items": len(items),
+            "arm_order_seed": 42,
+            "source_revision": SOURCE_REVISION,
+            "cpu_affinity": "0-5",
+            "cuda_visible_devices": "empty",
+            "settings": run_settings(args.max_tokens),
         }
-        for key, value in expected_pins.items():
-            prior_value = previous_manifest.get(key)
-            if prior_value is not None and prior_value != value:
-                raise ValueError(f"resume pin mismatch for {key}")
-        prior_max_tokens = previous_manifest.get("settings", {}).get("max_tokens")
-        if prior_max_tokens is not None and prior_max_tokens != args.max_tokens:
-            raise ValueError("resume pin mismatch for settings.max_tokens")
+        validate_resume_manifest(previous_manifest, expected_pins)
     elif not args.resume:
         existing = []
         for arm in ARM_IDS:
@@ -601,24 +637,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "source_revision": SOURCE_REVISION,
         "cpu_affinity": "0-5",
         "cuda_visible_devices": "empty",
-        "settings": {
-            "threads": 6,
-            "threads_batch": 6,
-            "threads_http": 1,
-            "gpu_layers": 0,
-            "context": 4096,
-            "batch": 512,
-            "ubatch": 128,
-            "kv": "f16",
-            "flash_attention": False,
-            "parallel_sequences": 1,
-            "temperature": 0.0,
-            "top_p": 1.0,
-            "seed": 42,
-            "max_tokens": args.max_tokens,
-            "cache_prompt": False,
-            "stream": False,
-        },
+        "settings": run_settings(args.max_tokens),
         "status": "running",
     }
     if previous_manifest:

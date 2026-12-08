@@ -20,3 +20,7 @@ The first arm has 2/100 responses. Both finished with `stop`, had visible final 
 - Corrected runner SHA-256: `19b0d515b46caed59c8434bde0c7f38742504de54fd8eb177bb228c9f11e4d47` (local and remote copies match).
 
 The completed baseline still requires 100/100 responses for all three arms, raw-output and manifest preservation, scoring/paired analysis, and quality review. This run is an upstream llama.cpp reference; it is not `llm.asm` model support.
+
+## Recovery validation update (2026-12-08 02:37 UTC)
+
+The live adapter arm has advanced to 7/100; all seven responses stopped normally and passed strict answer parsing (six correct). These are still a nonrepresentative small sample. The full current manifest passed the stricter resume validator. Resume now requires the original running manifest and exact hashes/settings/affinity/device pins. A current recovery copy is deployed at `/tmp/run_mmlu_pro_cpu_pilot_resume_512.py`, SHA-256 `3df0a87f7290a1925882670834b8c7925c4b1d3671571beff7985e03ddf47c9c`. The active PIDs and output directory are unchanged.
