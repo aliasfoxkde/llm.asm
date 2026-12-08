@@ -1,0 +1,132 @@
+{
+  "schema": "llm.asm.t5500-qwen3-current-source-baseline-v1",
+  "captured_at_utc": {
+    "start_window": "2026-12-08T19:20:41Z",
+    "gpu_repeat_window": "2026-12-08T19:22:59Z/2026-12-08T19:23:01Z",
+    "host_after": "2026-12-08T19:26:38Z"
+  },
+  "source": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "698fb32",
+    "cpu_build": "make inference-safe",
+    "gpu_build": "Volta host objects assembled from this checkout; linked on T5500 with /usr/lib/x86_64-linux-gnu/libcuda.so.1",
+    "cpu_binary_sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee",
+    "gpu_binary_sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b"
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "source": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "format": ".asmbin v2",
+    "bytes": 643469504,
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "host": {
+    "name": "t5500",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic",
+    "cpu": "Intel Xeon X5675, 6 cores / 12 threads, SSE4.2, no AVX/AVX2",
+    "memory_bytes": 101246803968,
+    "memory_available_bytes_after": 90896142336,
+    "gpus": [
+      {
+        "index": 0,
+        "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+        "name": "Tesla V100-SXM2-16GB",
+        "compute_capability": "7.0",
+        "role_during_test": "pre-existing hosted Qwen4 llama-server; not exposed to test process or modified"
+      },
+      {
+        "index": 1,
+        "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "name": "Tesla V100-SXM2-16GB",
+        "compute_capability": "7.0",
+        "configured_power_limit_w": 150
+      }
+    ]
+  },
+  "execution": {
+    "prompt_tokens": 22,
+    "prompt_token_ids": [151644, 872, 198, 840, 20772, 3170, 20579, 14324, 7269, 6172, 65192, 44378, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271],
+    "context_tokens": 256,
+    "generated_tokens": 8,
+    "sampling": "greedy",
+    "cpu_threads": [1, 6],
+    "cpu_6_thread_affinity": "CPUs 0-5",
+    "gpu_host_threads": 1,
+    "gpu_uuid_visibility": ["GPU-027a17b6-6c89-5218-6011-b90f4980362d"],
+    "gpu_lock": "/home/mkinney/LLM/.gpu.lock",
+    "gpu_preflight_status": "eligible; exact GPU1 UUID only; named bounded-use gate supplied"
+  },
+  "measurements": {
+    "cpu_1_thread": {
+      "runs": 1,
+      "wall_seconds": 30.62,
+      "process_cpu_percent": 99,
+      "max_rss_kib": 637056,
+      "prefill_tokens_per_second": 1.03,
+      "decode_tokens_per_second": 0.76
+    },
+    "cpu_6_threads": {
+      "runs": 1,
+      "wall_seconds": 8.14,
+      "process_cpu_percent": 457,
+      "max_rss_kib": 636672,
+      "prefill_tokens_per_second": 3.90,
+      "decode_tokens_per_second": 2.83
+    },
+    "gpu1_volta": {
+      "runs": 3,
+      "prefill_tokens_per_second": {"median": 557.54, "range": [509.15, 561.74]},
+      "decode_tokens_per_second": {"median": 483.73, "range": [433.50, 484.35]},
+      "wall_seconds": [0.39, 0.41],
+      "process_cpu_percent": [86, 89],
+      "host_threads": 1,
+      "sampled_max_memory_mib": 1099,
+      "sampled_max_utilization_percent": 72,
+      "sampled_max_power_w": 71.54,
+      "sampled_max_temperature_c": 46,
+      "telemetry_interval_ms": 100,
+      "post_run_memory_mib": 0
+    },
+    "gpu0_during_gpu1_window": {
+      "process_pid": 1164,
+      "process": "hosted llama-server using the Qwen4-35B-A3B UD-IQ2_XXS model",
+      "memory_mib": 14889,
+      "sampled_utilization_percent_range": [16, 29],
+      "sampled_power_w_range": [56.78, 103.24],
+      "sampled_temperature_c_range": [71, 72],
+      "isolated_from_test_process": true
+    }
+  },
+  "validation": {
+    "cpu_gpu_logits_count": 151936,
+    "cosine": 1.0,
+    "max_absolute_delta": 0.000030040741,
+    "rmse": 0.0000060033512,
+    "kl_cpu_to_gpu": 0.0000000000018569484,
+    "cpu_top1": 70293,
+    "gpu_top1": 70293,
+    "generated_token_ids_equal": true,
+    "cpu_logits_sha256": "4e0467d129a46af06a79f1e6c8f88b5a52e969adb1dc3935dfaee10ca0fc0bc9",
+    "gpu_logits_sha256": "0a51ae0903c099a68aec9feeb50a7f457ce5773c064c8cfb98dce0a6fdcf6f04"
+  },
+  "limits": [
+    "CPU timings are single samples; this is a baseline smoke, not a confidence interval.",
+    "GPU rates are three short repeated samples and are not a sustained-load result.",
+    "Telemetry maxima are sampled at 100 ms and may miss shorter peaks.",
+    "The hardware fingerprint used by preflight is dated 18:34 UTC; direct live inventory at 19:20 UTC confirmed the static CPU/GPU identities. Dynamic utilization, memory, power and thermal state is in the raw evidence.",
+    "GPU0 was not free: the hosted Qwen4 server remained active throughout. The test exposed only GPU1.",
+    "P0.7 physical integration and the prior isolated over-limit telemetry sample remain unresolved; this bounded run does not clear sustained or dual-GPU use.",
+    "This validates the Qwen3 runtime only. It does not add Qwen4 or Inkling support to llm.asm."
+  ],
+  "evidence_files": [
+    "cpu-1thread.log", "cpu-1thread.time", "cpu-6thread.log", "cpu-6thread.time",
+    "gpu-repeat-1.log", "gpu-repeat-1.time", "gpu-repeat-2.log", "gpu-repeat-2.time",
+    "gpu-repeat-3.log", "gpu-repeat-3.time", "gpu-fast-telemetry.csv", "gpu-before.csv",
+    "gpu-after.csv", "gpu-dmon.csv", "gpu1-parity.log", "cpu6-parity.log",
+    "cpu6-logits.bin", "gpu1-logits.bin", "gpu-preflight.json", "physical-gates.json",
+    "host-observation-after.txt"
+  ]
+}
