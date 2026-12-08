@@ -1,6 +1,8 @@
 # History and work ledger
 
 - [P0.19b protocol v6 all-arm CPU preflight, 2026-12-08](2026-12-08-p0-19b-reasoning-mode-preflight-v6.md)
+- [P0.19b protocol v6 adapter cap probe failure, 2026-12-08](2026-12-08-p0-19b-zero-effort-cap-probe-v6.md)
+- [AI work record — P0.19b constrained-choice protocol v7, 2026-12-08](2026-12-08-ai-work-p0-19b-constrained-output-v7.md)
 - [AI work record — P0.19b template-native zero-effort protocol, 2026-12-08](2026-12-08-ai-work-p0-19b-zero-effort-v6.md)
 
 This folder records durable project changes and AI-assisted work outcomes. It is an audit trail, not a transcript archive.

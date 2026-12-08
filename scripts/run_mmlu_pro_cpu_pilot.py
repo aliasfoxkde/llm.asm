@@ -30,6 +30,10 @@ REASONING_EFFORT_BY_ARM = {
     "qwen4_iq3_xxs_pi_agent_v2": "off",
     "inkling_iq3_s_base": "none",
 }
+PREFLIGHT_PROMPT = (
+    "Which equation is true?\nA. 1 + 1 = 3\nB. 1 + 1 = 2\n"
+    "C. 1 + 1 = 4\nD. 1 + 1 = 0\nChoose one option."
+)
 ARTIFACT_SHA256 = {
     "qwen4_iq3_xxs_base": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
     "qwen4_iq3_xxs_ngram": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
@@ -53,6 +57,7 @@ def run_settings(max_tokens: int, context: int = 8192) -> dict[str, Any]:
         "temperature": 0.0,
         "top_p": 1.0,
         "reasoning_effort_by_arm": REASONING_EFFORT_BY_ARM,
+        "output_grammar": "root ::= [A-{last_available_option}] per item",
         "seed": 42,
         "max_tokens": max_tokens,
         "request_timeout_seconds": 3600,
@@ -134,6 +139,21 @@ def prompt_for(item: dict[str, Any]) -> str:
         f"Question: {item['question']}\nOptions:\n{options}\n"
         "Choose the best option. Reply with exactly one capital letter and no explanation."
     )
+
+
+def grammar_for_option_count(option_count: int) -> str:
+    if not 4 <= option_count <= 10:
+        raise ValueError("MMLU-Pro option count must be between 4 and 10")
+    last = chr(ord("A") + option_count - 1)
+    return f"root ::= [A-{last}]"
+
+
+def prediction_is_available(prediction: str | None, option_count: int) -> bool:
+    return prediction is not None and 0 <= ord(prediction) - ord("A") < option_count
+
+
+def cap_probe_passes(probe: dict[str, Any]) -> bool:
+    return probe.get("valid") is True and probe.get("finish_reason") == "stop"
 
 
 def parse_answer(text: str) -> str | None:
@@ -237,6 +257,7 @@ def request_completion(
     prompt: str,
     max_tokens: int,
     reasoning_effort: str,
+    grammar: str,
     timeout_seconds: int = 3600,
 ) -> tuple[dict[str, Any] | None, float, str | None]:
     payload = {
@@ -244,6 +265,7 @@ def request_completion(
         "temperature": 0.0,
         "top_p": 1.0,
         "reasoning_effort": reasoning_effort,
+        "grammar": grammar,
         "seed": 42,
         "max_tokens": max_tokens,
         "stream": False,
@@ -489,9 +511,10 @@ def run_arm(
             )
             warmup, warmup_latency, warmup_error = request_completion(
                 base_url,
-                "What is 1 + 1? Reply with one digit.",
+                PREFLIGHT_PROMPT,
                 max_tokens,
                 REASONING_EFFORT_BY_ARM[arm],
+                grammar_for_option_count(4),
             )
             (arm_dir / "warmup.json").write_text(
                 json.dumps(
@@ -520,12 +543,19 @@ def run_arm(
                         continue
                     prompt = prompt_for(item)
                     result, latency, error = request_completion(
-                        base_url, prompt, max_tokens, REASONING_EFFORT_BY_ARM[arm]
+                        base_url,
+                        prompt,
+                        max_tokens,
+                        REASONING_EFFORT_BY_ARM[arm],
+                        grammar_for_option_count(len(item["options"])),
                     )
                     final_text, reasoning_text, usage, timings = completion_fields(
                         result
                     )
                     prediction = parse_answer(final_text)
+                    valid_prediction = prediction_is_available(
+                        prediction, len(item["options"])
+                    )
                     record = {
                         "arm": arm,
                         "id": item["id"],
@@ -533,8 +563,8 @@ def run_arm(
                         "prompt": prompt,
                         "gold": item["answer"],
                         "prediction": prediction,
-                        "valid": prediction is not None,
-                        "correct": prediction == item["answer"],
+                        "valid": valid_prediction,
+                        "correct": valid_prediction and prediction == item["answer"],
                         "raw_final_text": final_text,
                         "raw_reasoning_text": reasoning_text,
                         "usage": usage,
@@ -637,8 +667,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             message = choice.get("message", {})
             result = {
                 "requested_reasoning_effort": REASONING_EFFORT_BY_ARM[arm],
+                "grammar": grammar_for_option_count(4),
                 "finish_reason": choice.get("finish_reason"),
                 "content_characters": len(message.get("content") or ""),
+                "prediction": parse_answer(message.get("content") or ""),
                 "reasoning_characters": len(message.get("reasoning_content") or ""),
                 "latency_seconds": warmup.get("latency_seconds"),
                 "error": warmup.get("error"),
@@ -647,14 +679,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             if (
                 result["error"]
                 or result["finish_reason"] != "stop"
-                or result["content_characters"] == 0
+                or not prediction_is_available(result["prediction"], 4)
             ):
                 raise RuntimeError(
-                    f"{arm} zero-effort preflight did not return final content"
+                    f"{arm} constrained preflight did not return one option letter"
                 )
             results[arm] = result
         preflight = {
-            "format": "p0-19b-reasoning-mode-preflight-v2",
+            "format": "p0-19b-constrained-output-preflight-v1",
             "status": "passed",
             "dataset_sha256": dataset_sha256,
             "server_sha256": server_sha256,
@@ -697,7 +729,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             record.get("raw_response", {}).get("choices", [{}])[0].get("finish_reason")
         )
         probe = {
-            "format": "p0-19b-cpu-cap-probe-v3",
+            "format": "p0-19b-cpu-cap-probe-v4",
             "dataset_sha256": dataset_sha256,
             "server_sha256": server_sha256,
             "artifact_sha256": artifact_sha256,
@@ -706,6 +738,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "settings": run_settings(args.max_tokens, args.context),
             "arm": args.probe_arm,
             "question_id": args.probe_id,
+            "grammar": grammar_for_option_count(len(item["options"])),
             "valid": record["valid"],
             "correct": record["correct"],
             "finish_reason": finish_reason,
@@ -714,11 +747,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "model_load_seconds": metadata["model_load_seconds"],
             "resource_metrics": metadata,
         }
+        probe["status"] = "passed" if cap_probe_passes(probe) else "failed"
         output.mkdir(parents=True, exist_ok=True)
         (output / "probe_manifest.json").write_text(
             json.dumps(probe, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         print(json.dumps(probe, indent=2, sort_keys=True), flush=True)
+        if not cap_probe_passes(probe):
+            raise RuntimeError(
+                "cap probe did not stop with one available option letter"
+            )
         return probe
     manifest_path = output / "run_manifest.json"
     previous_manifest: dict[str, Any] = {}

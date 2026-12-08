@@ -9,11 +9,14 @@ from unittest.mock import patch
 
 from run_mmlu_pro_cpu_pilot import (
     bootstrap_difference,
+    cap_probe_passes,
     comparison,
+    grammar_for_option_count,
     load_items,
     load_saved_records,
     parse_answer,
     parse_args,
+    prediction_is_available,
     prompt_for,
     request_completion,
     run_settings,
@@ -33,6 +36,23 @@ class AnswerParserTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(parse_answer(text), expected)
+
+    def test_output_grammar_limits_answers_to_available_options(self) -> None:
+        self.assertEqual(grammar_for_option_count(4), "root ::= [A-D]")
+        self.assertEqual(grammar_for_option_count(10), "root ::= [A-J]")
+        for count in (0, 3, 11):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                grammar_for_option_count(count)
+
+    def test_prediction_must_name_an_available_option(self) -> None:
+        self.assertTrue(prediction_is_available("D", 4))
+        self.assertFalse(prediction_is_available("E", 4))
+        self.assertFalse(prediction_is_available(None, 4))
+
+    def test_cap_probe_requires_normal_stop_and_valid_prediction(self) -> None:
+        self.assertTrue(cap_probe_passes({"valid": True, "finish_reason": "stop"}))
+        self.assertFalse(cap_probe_passes({"valid": True, "finish_reason": "length"}))
+        self.assertFalse(cap_probe_passes({"valid": False, "finish_reason": "stop"}))
 
     def test_rejects_reasoning_and_multiple_letters(self) -> None:
         for text in ("The answer is A", "A because ...", "AB", "a", "", "Answer: AA"):
@@ -75,9 +95,9 @@ class ResumeManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "status 'running'"):
             validate_resume_manifest(completed, self.expected_pins)
 
-    def test_v4_high_reasoning_run_cannot_resume_as_v5(self) -> None:
+    def test_v6_unconstrained_run_cannot_resume_as_v7(self) -> None:
         old_settings = run_settings(4096, 8192)
-        old_settings.pop("reasoning_effort_by_arm")
+        old_settings.pop("output_grammar")
         old_manifest = {**self.manifest, "settings": old_settings}
         new_pins = {
             **self.expected_pins,
@@ -105,16 +125,20 @@ class RunnerConfigurationTests(unittest.TestCase):
                 "inkling_iq3_s_base": "none",
             },
         )
+        self.assertEqual(
+            settings["output_grammar"], "root ::= [A-{last_available_option}] per item"
+        )
 
     def test_request_uses_declared_completion_cap(self) -> None:
         with patch("run_mmlu_pro_cpu_pilot.http_json", return_value={}) as mocked:
             response, _, error = request_completion(
-                "http://localhost", "Q?", 4096, "off"
+                "http://localhost", "Q?", 4096, "off", "root ::= [A-D]"
             )
         self.assertEqual(response, {})
         self.assertIsNone(error)
         self.assertEqual(mocked.call_args.args[1]["max_tokens"], 4096)
         self.assertEqual(mocked.call_args.args[1]["reasoning_effort"], "off")
+        self.assertEqual(mocked.call_args.args[1]["grammar"], "root ::= [A-D]")
         self.assertEqual(mocked.call_args.kwargs["timeout"], 3600)
 
     def test_single_item_cap_probe_requires_explicit_arm_and_id(self) -> None:
