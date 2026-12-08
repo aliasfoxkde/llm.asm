@@ -28,6 +28,9 @@ PINNED_DATASET_SHA256 = (
 PINNED_RUNNER_SHA256 = (
     "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d"
 )
+PINNED_SERVER_SHA256 = (
+    "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba"
+)
 PINNED_SOURCE_REVISION = "72a780e6a6b5e64aee96379f67765760003d7948"
 PINNED_ARTIFACT_BASENAME_SHA256 = {
     "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
@@ -132,6 +135,8 @@ def audit_run(
         or manifest.get("runner_sha256") != runner_hash
     ):
         raise ValueError("runner hash does not match the run manifest")
+    if manifest.get("server_sha256") != PINNED_SERVER_SHA256:
+        raise ValueError("server hash does not match the pinned pilot")
     artifact_hashes = manifest.get("artifact_sha256")
     valid_artifact_map = isinstance(artifact_hashes, dict) and all(
         isinstance(path, str) and path for path in artifact_hashes
@@ -192,6 +197,7 @@ def audit_run(
         "status": manifest["status"],
         "pilot_pid": manifest.get("pilot_pid"),
         "runner_sha256": runner_hash,
+        "server_sha256": PINNED_SERVER_SHA256,
         "dataset_sha256": dataset_hash,
         "integrity_ok": integrity_ok,
         "complete": complete,

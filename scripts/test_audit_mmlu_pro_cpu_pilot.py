@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from audit_mmlu_pro_cpu_pilot import (
     PINNED_ARTIFACT_BASENAME_SHA256,
+    PINNED_SERVER_SHA256,
     audit_response_bytes,
     audit_run,
     main,
@@ -114,6 +115,7 @@ class AuditRunTests(unittest.TestCase):
                 "status": "running",
                 "dataset_sha256": dataset_hash,
                 "runner_sha256": sha256_file(runner_path),
+                "server_sha256": PINNED_SERVER_SHA256,
                 "artifact_sha256": {
                     f"/model/{name}": digest
                     for name, digest in PINNED_ARTIFACT_BASENAME_SHA256.items()
@@ -180,6 +182,22 @@ class AuditRunTests(unittest.TestCase):
                 )
                 with self.assertRaisesRegex(ValueError, "artifact hashes"):
                     audit_run(output, dataset, runner_path)
+
+                manifest["artifact_sha256"] = {
+                    f"/model/{name}": digest
+                    for name, digest in PINNED_ARTIFACT_BASENAME_SHA256.items()
+                }
+                manifest["server_sha256"] = "0" * 64
+                (output / "run_manifest.json").write_text(
+                    json.dumps(manifest), encoding="utf-8"
+                )
+                with self.assertRaisesRegex(ValueError, "server hash"):
+                    audit_run(output, dataset, runner_path)
+
+                manifest["server_sha256"] = PINNED_SERVER_SHA256
+                (output / "run_manifest.json").write_text(
+                    json.dumps(manifest), encoding="utf-8"
+                )
 
                 altered_runner = root / "altered_runner.py"
                 altered_runner.write_bytes(runner_path.read_bytes() + b"\n# changed\n")
