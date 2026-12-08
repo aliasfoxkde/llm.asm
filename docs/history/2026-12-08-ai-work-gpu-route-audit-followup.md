@@ -1,0 +1,13 @@
+# AI-assisted work record — GPU route audit follow-up
+
+- **Date:** 2026-12-08.
+- **Task IDs:** P2.8/P2.9 evidence closeout; P2.13 preparation; P0.19b pilot monitored without intervention.
+- **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`.
+- **Commits pushed during this continuation:** `2759723` (Volta route), `dc277b4` (raw evidence), `ba4a91d` (audit/task handoff refresh).
+- **Agent/runtime:** Codex API session; exact model version unavailable.
+- **Skills:** repository `benchmarking`, `hardware-inventory`, `docs-maintenance`, and `task-execution`; the four applicable skill files were read earlier in this resumed work.
+- **Tools:** `rg`, `sed`, `git`, `make`, Python, SHA-256, `ssh` to T5500 numeric IP `192.168.0.203`, and passive `nvidia-smi`/`ps`/`wc` checks. No GPU kernels were launched in this audit follow-up and no external network research was needed; prior primary-source audit is linked in the P2.8/P2.9 records.
+- **Audit findings:** globally ignored `*.log` and `*.bin` patterns had excluded the raw GPU logs and logits from the first milestone commit. The evidence follow-up force-added all run logs and three logits arrays, corrected the manifest list, and refreshed the historical design audit. The locally regenerated PTX module hash exactly matches the T5500 module hash (`093cf5ba5f83e66fd26489fef214f034679ff4be17d308eae2d53fab121a6397`); remote binary and Qwen3 model hashes match the manifest (`1261e52a37a4dbfcaf298877619dc204022dfc7d480de64e24e93743e94f2b46`, `20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8`).
+- **Validation:** `make docs-check`; `make test-inference-safe test-volta-ptx-extraction`; `make test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-q4-kernel test-q4-k-q8-k test-q5-kernel test-q6-kernel test-tensor-metadata`; `git diff --check`; JSON manifest parse. All passed. The SAFE_CPU audit found no VEX/AVX instructions. Results include SAFE_CPU synthetic Qwen3 cosine 1.0 / max error `7.63e-06`, scalar/threadpool Q8 and quantized row oracles passing.
+- **T5500 state at last check:** P0.19b v7 remains active (PID 442520), first Qwen4+Pi-Agent v2 arm at 45/100 responses. GPU1 (`0000:04:00.0`) was idle at 0 MiB/0%; GPU0 remained allocated to the user service (14,855 MiB, 0%). No pilot processes or services were stopped or changed.
+- **Limitations / next gate:** P2.9 throughput is still provisional due to SMT contention with the pilot; repeat after the pilot releases CPUs 0–5. P2.13 long-context/KV/ternary/reliability matrix remains incomplete, with sustained stress and dual-GPU checks gated by P0.7 and RTX work by P0.10. The current `llm.asm` runtime still does not support Qwen4 or Inkling.

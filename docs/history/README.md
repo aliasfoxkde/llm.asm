@@ -25,6 +25,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [AI work record — GPU route audit follow-up, 2026-12-08](2026-12-08-ai-work-gpu-route-audit-followup.md)
 - [P2.9 Volta Qwen3 model baseline and parity, 2026-12-08](2026-12-08-p2-9-volta-model.md)
 - [AI work record — P2.8/P2.9 Volta host route, 2026-12-08](2026-12-08-ai-work-p2-9-volta-host.md)
 - [P2.8 Volta Q8 and ternary operator validation, 2026-12-08](2026-12-08-p2-8-volta-matvec.md)
