@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm.asm/schemas/automatic-recommendation-v1.schema.json",
+  "title": "llm.asm offline automatic profile recommendation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "status", "mode", "hardware_sha256", "model_sha256", "calibration_sha256",
+    "visible_gpu_uuids", "selected_profile", "suggested_config", "decision_reasons",
+    "rejected_candidates", "application", "limitations"
+  ],
+  "properties": {
+    "schema": {"const": "llm.asm.automatic-recommendation-v1"},
+    "status": {"enum": ["selected", "no_eligible_candidates"]},
+    "mode": {"const": "automatic"},
+    "hardware_sha256": {"$ref": "#/$defs/sha256"},
+    "model_sha256": {"$ref": "#/$defs/sha256"},
+    "calibration_sha256": {"$ref": "#/$defs/sha256"},
+    "visible_gpu_uuids": {"type": "array", "items": {"type": "string", "pattern": "^GPU-[0-9a-fA-F-]{36}$"}},
+    "selected_profile": {"anyOf": [{"$ref": "#/$defs/profile"}, {"type": "null"}]},
+    "suggested_config": {"anyOf": [{"type": "object"}, {"type": "null"}]},
+    "decision_reasons": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "rejected_candidates": {"type": "array", "items": {"$ref": "#/$defs/rejectedCandidate"}},
+    "application": {"const": "not_applied"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "speed": {
+      "type": "object",
+      "required": ["median", "range"],
+      "properties": {
+        "median": {"type": "number", "exclusiveMinimum": 0},
+        "range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}}
+      },
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "profile_id", "calibration_sha256", "candidate_index", "source_calibration_sha256", "source_candidate_index", "backend", "device_uuid", "threads", "cpu_affinity",
+        "context_tokens", "max_new_tokens", "prefill_tokens_per_second", "decode_tokens_per_second",
+        "balanced_score", "token_parity_verified"
+      ],
+      "properties": {
+        "profile_id": {"$ref": "#/$defs/sha256"},
+        "calibration_sha256": {"$ref": "#/$defs/sha256"},
+        "candidate_index": {"type": "integer", "minimum": 0},
+        "source_calibration_sha256": {"$ref": "#/$defs/sha256"},
+        "source_candidate_index": {"type": "integer", "minimum": 0},
+        "backend": {"enum": ["cpu", "cuda-volta", "cuda-sm80"]},
+        "device_uuid": {"anyOf": [{"type": "string", "pattern": "^GPU-[0-9a-fA-F-]{36}$"}, {"type": "null"}]},
+        "threads": {"type": "integer", "minimum": 1, "maximum": 256},
+        "cpu_affinity": {"type": ["string", "null"]},
+        "context_tokens": {"type": "integer", "minimum": 1},
+        "max_new_tokens": {"type": "integer", "minimum": 1},
+        "prefill_tokens_per_second": {"$ref": "#/$defs/speed"},
+        "decode_tokens_per_second": {"$ref": "#/$defs/speed"},
+        "balanced_score": {"type": "number", "exclusiveMinimum": 0},
+        "token_parity_verified": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "rejectedCandidate": {
+      "type": "object",
+      "required": ["candidate_index", "backend", "device_uuid", "threads", "rejection_reasons"],
+      "properties": {
+        "candidate_index": {"type": "integer", "minimum": 0},
+        "source_calibration_sha256": {"$ref": "#/$defs/sha256"},
+        "source_candidate_index": {"type": "integer", "minimum": 0},
+        "backend": {"type": ["string", "null"]},
+        "device_uuid": {"type": ["string", "null"]},
+        "threads": {"type": ["integer", "null"]},
+        "rejection_reasons": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "selected"}}},
+      "then": {"properties": {"selected_profile": {"$ref": "#/$defs/profile"}, "suggested_config": {"type": "object"}}},
+      "else": {"properties": {"selected_profile": {"type": "null"}, "suggested_config": {"type": "null"}}}
+    }
+  ]
+}

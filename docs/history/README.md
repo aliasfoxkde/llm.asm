@@ -12,6 +12,8 @@
 - [AI work record — P5.1 runtime configuration, 2026-12-08](2026-12-08-ai-work-p5-1.md)
 - [P5.2 offline runtime configuration CLI, 2026-12-08](2026-12-08-p5-2-runtime-config-cli.md)
 - [AI work record — P5.2 runtime configuration CLI, 2026-12-08](2026-12-08-ai-work-p5-2.md)
+- [P5.3a deterministic offline profile recommendation, 2026-12-08](2026-12-08-p5-3a-automatic-profile-recommendation.md)
+- [AI work record — P5.3a profile recommendation, 2026-12-08](2026-12-08-ai-work-p5-3a.md)
 - [P2.13h current-source T5500 CPU/Volta baseline, 2026-12-08](2026-12-08-p2-13h-t5500-current-source-baseline.md)
 - [AI work record — P2.13h T5500 baseline, 2026-12-08](2026-12-08-ai-work-p2-13h.md)
 - [P4.4 bounded first-run calibration, 2026-12-08](2026-12-08-p4-4-first-run-calibration.md)

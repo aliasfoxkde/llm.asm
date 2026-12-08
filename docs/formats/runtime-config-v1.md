@@ -1,6 +1,6 @@
 # Runtime configuration v1
 
-**Status:** configuration contract plus an offline read/validate/dump CLI. It does not apply configuration to an inference runtime or increase model/backend support.
+**Status:** configuration contract plus offline read/validate/dump and fixed-probe recommendation commands. It does not apply configuration to an inference runtime or increase model/backend support.
 
 The [JSON Schema](runtime-config-v1.schema.json) exposes only controls represented by the existing Qwen3 `.asmbin` executable: global manual policy, model path and identity, backend/device selection, worker threads, context, output cap and sampling. Defaults, types, ranges, scope and manual ownership are attached to schema fields. Hardware, driver, model hash/shape and safety eligibility must be checked before execution with the capability preflight.
 
@@ -12,6 +12,6 @@ The offline validator requires the selected UUID to be the only CUDA-visible dev
 
 ## Legacy CLI migration
 
-`scripts/migrate_runtime_config.py` maps the existing CLI spellings (`-m`, `-t`, `-c`, `-n`, `--temp`, `--topp`, `--seed`, `--think`) into v1, requiring the caller to provide a verified model SHA-256. It rejects unknown flags instead of dropping them. `scripts/runtime_config_cli.py dump` reads and normalizes a config; `validate` checks its syntax and supplied capability evidence and returns stable JSON with eligibility and rejection reasons. Neither command invokes the inference runtime; applying configuration remains future work.
+`scripts/migrate_runtime_config.py` maps the existing CLI spellings (`-m`, `-t`, `-c`, `-n`, `--temp`, `--topp`, `--seed`, `--think`) into v1, requiring the caller to provide a verified model SHA-256. It rejects unknown flags instead of dropping them. `scripts/runtime_config_cli.py dump` reads and normalizes a config; `validate` checks its syntax and supplied capability evidence and returns stable JSON with eligibility and rejection reasons. `recommend` replays matching saved calibration captures and emits a suggested profile/config without applying it. CPU captures with non-null affinity are excluded because v1 cannot represent affinity. These commands do not invoke the inference runtime; automatic runtime selection/application remains future work.
 
 The [CPU example](../history/evidence/2026-12-08-p5-1-runtime-config-cpu.json) and [Volta example](../history/evidence/2026-12-08-p5-1-runtime-config-volta.json) are pinned Qwen3 configuration shapes. The Volta example is historical evidence, not a current availability grant. Migration/schema behavior and offline CLI behavior are covered by [migration tests](../../scripts/test_runtime_config.py) and [CLI tests](../../scripts/test_runtime_config_cli.py). Run both with `make test-runtime-config`.

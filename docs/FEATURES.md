@@ -69,8 +69,8 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | Shared host-resident PLE/Engram table | Prototype building blocks validated; runtime planned | Canonical file-backed lookup, bounded staging, V100 read-only mapping, test-only async staging and a CPU-managed cache contract have separate bounded evidence; no inference integration, model-scale benchmark, RTX parity or GPU-resident cache |
 | GPU-resident expert dispatched by CPU | Planned | GPU executes its resident weights |
 | CPU/GPU concurrent expert execution | Planned, opt-in | Must beat best single-backend result at matched quality |
-| First-run autotuning | Planned | P4 |
-| Runtime configuration v1 | Experimental, offline validation only | Current Qwen3 CLI controls have a versioned schema, migration helper, and offline read/validate/dump CLI; runtime application and automatic modes are not implemented |
+| First-run autotuning | Experimental, bounded Qwen3 calibration | P4.4 produces fixed-probe CPU/Volta captures; P4.5a adds bounded CPU thread/affinity sweeps. This is not exhaustive tuning and does not support Qwen4 or Inkling |
+| Runtime configuration v1 | Experimental, offline validation/recommendation only | Current Qwen3 controls have a versioned schema, migration helper, offline read/validate/dump CLI and deterministic fixed-probe recommendation; runtime application and user-selectable modes are not implemented |
 | First-run calibration | Experimental, Qwen3 only | Bounded CPU/Volta probes produce a fingerprint-bound manual profile after token parity; no automatic runtime application, exhaustive search, Qwen4 or Inkling support |
 | Configuration UI/dashboard | Planned | P5 |
 

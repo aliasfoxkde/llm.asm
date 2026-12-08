@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "mode": "manual"
+  },
+  "model": {
+    "path": "/tmp/llm-asm-baseline-698fb32/qwen3-0.6b-q8_0.asmbin",
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "selection": {
+    "backend": "cpu",
+    "device_uuid": null
+  },
+  "runtime": {
+    "threads": "auto",
+    "context_tokens": 256,
+    "max_new_tokens": 8
+  },
+  "sampling": {
+    "temperature": 0,
+    "top_p": 0.95,
+    "seed": 42,
+    "think": false
+  }
+}

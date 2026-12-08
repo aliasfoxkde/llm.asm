@@ -1,0 +1,123 @@
+{
+  "application": "not_applied",
+  "calibration_sha256": "16c868399f0a245149e093023dbff92fcb7efd4c72037d7b1bb18dc77bf9c1ab",
+  "decision_reasons": [
+    "Calibration model, hardware and runtime binary identities match the supplied files and fingerprints.",
+    "The candidate's repeated measurements and generated-token IDs passed stability checks.",
+    "The selected candidate passed current offline capability and physical-gate validation.",
+    "The candidate has the highest geometric mean of median prefill and decode throughput among eligible candidates; ties prefer CPU."
+  ],
+  "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+  "limitations": [
+    "This is an offline recommendation from a fixed calibration probe; it does not detect current live hardware state.",
+    "Declared visible GPU UUIDs and physical gates are caller-supplied inputs.",
+    "The suggested configuration is not loaded or applied to an inference runtime."
+  ],
+  "mode": "automatic",
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "rejected_candidates": [
+    {
+      "backend": "cpu",
+      "candidate_index": 1,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "adab5bc366c96a45be598feeb9b2492d221570adfeb2c68127cd5aa081403a92",
+      "source_candidate_index": 0,
+      "threads": 5
+    },
+    {
+      "backend": "cpu",
+      "candidate_index": 2,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "adab5bc366c96a45be598feeb9b2492d221570adfeb2c68127cd5aa081403a92",
+      "source_candidate_index": 1,
+      "threads": 6
+    },
+    {
+      "backend": "cpu",
+      "candidate_index": 3,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "cab42ab420c36b612b202c5efb298ad7c32bfce8dbd66cf5a7e9a14604eedc7b",
+      "source_candidate_index": 0,
+      "threads": 1
+    },
+    {
+      "backend": "cpu",
+      "candidate_index": 4,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "cab42ab420c36b612b202c5efb298ad7c32bfce8dbd66cf5a7e9a14604eedc7b",
+      "source_candidate_index": 1,
+      "threads": 6
+    }
+  ],
+  "schema": "llm.asm.automatic-recommendation-v1",
+  "selected_profile": {
+    "backend": "cuda-volta",
+    "balanced_score": 524.6491002565429,
+    "calibration_sha256": "16c868399f0a245149e093023dbff92fcb7efd4c72037d7b1bb18dc77bf9c1ab",
+    "candidate_index": 5,
+    "context_tokens": 256,
+    "cpu_affinity": null,
+    "decode_tokens_per_second": {
+      "median": 484.88,
+      "range": [
+        466.45,
+        484.95
+      ]
+    },
+    "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "max_new_tokens": 8,
+    "prefill_tokens_per_second": {
+      "median": 567.68,
+      "range": [
+        545.83,
+        567.73
+      ]
+    },
+    "profile_id": "960bd16e064d296fe5a8556b575bfd871b6f44fdc1ec065ce0b373f965d4cb22",
+    "source_calibration_sha256": "cab42ab420c36b612b202c5efb298ad7c32bfce8dbd66cf5a7e9a14604eedc7b",
+    "source_candidate_index": 2,
+    "threads": 1,
+    "token_parity_verified": true
+  },
+  "status": "selected",
+  "suggested_config": {
+    "model": {
+      "path": "/tmp/llm-asm-baseline-698fb32/qwen3-0.6b-q8_0.asmbin",
+      "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+    },
+    "policy": {
+      "mode": "manual"
+    },
+    "runtime": {
+      "context_tokens": 256,
+      "max_new_tokens": 8,
+      "threads": 1
+    },
+    "sampling": {
+      "seed": 42,
+      "temperature": 0,
+      "think": false,
+      "top_p": 0.95
+    },
+    "schema_version": 1,
+    "selection": {
+      "backend": "cuda-volta",
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+    }
+  },
+  "visible_gpu_uuids": [
+    "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+  ]
+}

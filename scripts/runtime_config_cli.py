@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
+import math
 import os
+import statistics
 import sys
 from pathlib import Path
 from typing import Any
@@ -20,6 +23,68 @@ BACKENDS = {
     "cuda-sm80": ("cuda", "8.0", "p0_10_rtx_runtime"),
     "cuda-volta": ("cuda-volta-qwen3", "7.0", "p0_7_gpu1_bounded"),
 }
+
+
+class RecommendationError(ValueError):
+    """The saved calibration cannot be safely replayed for these inputs."""
+
+
+def combine_calibrations(calibrations: list[dict[str, Any]], calibration_hashes: list[str]) -> tuple[dict[str, Any], str]:
+    """Combine measurements only when workload and model/hardware identities agree."""
+    if not calibrations or len(calibrations) != len(calibration_hashes):
+        raise RecommendationError("calibration_inputs_invalid")
+    ordered = sorted(zip(calibrations, calibration_hashes, strict=True), key=lambda item: item[1])
+    first = ordered[0][0]
+    reference_probe = first.get("probe")
+    if not isinstance(reference_probe, dict):
+        raise RecommendationError("calibration_probe_invalid")
+    probe_identity = {
+        key: reference_probe.get(key)
+        for key in ("prompt_token_ids", "context_tokens", "max_new_tokens")
+    }
+    for calibration, digest in ordered:
+        if not isinstance(digest, str) or len(digest) != 64:
+            raise RecommendationError("calibration_sha256_invalid")
+        if calibration.get("schema") != "llm.asm.first-run-calibration-v1" or calibration.get("status") != "complete":
+            raise RecommendationError("calibration_format_or_status_invalid")
+        if any(calibration.get(key) != first.get(key) for key in (
+            "hardware_sha256", "model_file_sha256", "model_fingerprint_sha256"
+        )):
+            raise RecommendationError("calibration_identity_mismatch_across_inputs")
+        probe = calibration.get("probe")
+        if not isinstance(probe, dict) or any(probe.get(key) != value for key, value in probe_identity.items()):
+            raise RecommendationError("calibration_probe_mismatch_across_inputs")
+
+    combined: dict[str, Any] = {
+        "schema": "llm.asm.first-run-calibration-v1",
+        "status": "complete",
+        "hardware_sha256": first.get("hardware_sha256"),
+        "model_file_sha256": first.get("model_file_sha256"),
+        "model_fingerprint_sha256": first.get("model_fingerprint_sha256"),
+        "probe": reference_probe,
+        "candidates": [],
+        "source_calibration_sha256s": [digest for _, digest in ordered],
+    }
+    for calibration, digest in ordered:
+        candidates = calibration.get("candidates")
+        if not isinstance(candidates, list):
+            raise RecommendationError("calibration_candidates_missing")
+        for candidate_index, candidate in enumerate(candidates):
+            if not isinstance(candidate, dict):
+                combined["candidates"].append(candidate)
+                continue
+            copied = copy.deepcopy(candidate)
+            copied.setdefault("_source_calibration_sha256", digest)
+            copied.setdefault("_source_candidate_index", candidate_index)
+            copied.setdefault("_source_cpu_binary_sha256", calibration.get("cpu_binary_sha256"))
+            copied.setdefault("_source_gpu_binary_sha256", calibration.get("gpu_binary_sha256"))
+            copied.setdefault("_source_cross_backend_token_parity", calibration.get("cross_backend_token_parity"))
+            copied.setdefault("_source_cpu_affinity", (calibration.get("probe") or {}).get("cpu_affinity"))
+            combined["candidates"].append(copied)
+    set_digest = canonical_digest({"calibration_sha256s": combined["source_calibration_sha256s"]})
+    return combined, set_digest
+
+
 def read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text())
     if not isinstance(value, dict):
@@ -122,7 +187,10 @@ def validate_config(
     backend = config["selection"]["backend"]
     engine_backend, minimum_cc, safety_gate = BACKENDS[backend]
     backends = environment.get("backends", [])
-    backend_record = next((item for item in backends if item.get("name") == engine_backend), None)
+    backend_names = {engine_backend}
+    if backend == "cpu":
+        backend_names.add("cpu-inkling-operator")
+    backend_record = next((item for item in backends if item.get("name") in backend_names), None)
     if backend_record is None or backend_record.get("status") != "tested":
         errors.append(f"backend_not_validated:{engine_backend}")
 
@@ -159,6 +227,295 @@ def validate_config(
     }
 
 
+def _metric_matches(recorded: Any, actual: float) -> bool:
+    if not isinstance(recorded, (int, float)) or isinstance(recorded, bool):
+        return False
+    try:
+        numeric = float(recorded)
+    except (OverflowError, ValueError):
+        return False
+    return math.isfinite(numeric) and math.isclose(numeric, actual, rel_tol=1e-9, abs_tol=1e-6)
+
+
+def _candidate_measurement_errors(candidate: dict[str, Any]) -> list[str]:
+    runs = candidate.get("runs")
+    if not isinstance(runs, list) or not runs:
+        return ["measurement_runs_missing"]
+    sequences: set[tuple[int, ...]] = set()
+    prefill: list[float] = []
+    decode: list[float] = []
+    for run in runs:
+        if not isinstance(run, dict):
+            return ["measurement_run_invalid"]
+        tokens = run.get("generated_token_ids")
+        if not isinstance(tokens, list) or not tokens or any(not isinstance(token, int) or isinstance(token, bool) or token < 0 for token in tokens):
+            return ["measurement_tokens_invalid"]
+        sequences.add(tuple(tokens))
+        for key, values in (("prefill_tokens_per_second", prefill), ("decode_tokens_per_second", decode)):
+            metric = run.get(key)
+            if not isinstance(metric, (int, float)) or isinstance(metric, bool):
+                return ["measurement_throughput_invalid"]
+            try:
+                numeric = float(metric)
+            except (OverflowError, ValueError):
+                return ["measurement_throughput_invalid"]
+            if not math.isfinite(numeric) or numeric <= 0:
+                return ["measurement_throughput_invalid"]
+            values.append(numeric)
+    if len(sequences) != 1 or candidate.get("token_sequences_consistent") is not True:
+        return ["measurement_output_inconsistent"]
+    if list(next(iter(sequences))) != candidate.get("generated_token_ids"):
+        return ["measurement_output_inconsistent"]
+
+    median_prefill = float(statistics.median(prefill))
+    median_decode = float(statistics.median(decode))
+    score = math.sqrt(median_prefill * median_decode)
+    for key, expected in (("prefill_tokens_per_second", median_prefill), ("decode_tokens_per_second", median_decode)):
+        summary = candidate.get(key)
+        if not isinstance(summary, dict) or not _metric_matches(summary.get("median"), expected):
+            return ["measurement_summary_mismatch"]
+    if not _metric_matches(candidate.get("balanced_score"), score):
+        return ["measurement_score_mismatch"]
+    return []
+
+
+def recommend_profile(
+    *,
+    config: dict[str, Any],
+    calibration: dict[str, Any],
+    hardware_doc: dict[str, Any],
+    model_doc: dict[str, Any],
+    physical_gates: dict[str, bool],
+    verified_model_sha256: str | None,
+    cpu_binary_sha256: str | None,
+    gpu_binary_sha256: str | None,
+    visible_gpu_uuids: list[str] | None,
+    calibration_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Replay a saved fixed-probe calibration and recommend one eligible profile.
+
+    This function does not probe hardware or apply the returned configuration.
+    """
+    config_errors = validate_runtime_config(config)
+    if config_errors:
+        raise RecommendationError("config_invalid:" + ";".join(config_errors))
+    if config["sampling"]["temperature"] != 0 or config["sampling"]["think"]:
+        raise RecommendationError("automatic_recommendation_requires_greedy_non_think_workload")
+    probe = calibration.get("probe")
+    prompt_ids = probe.get("prompt_token_ids") if isinstance(probe, dict) else None
+    if not isinstance(prompt_ids, list) or not prompt_ids or any(not isinstance(token, int) or isinstance(token, bool) or token < 0 for token in prompt_ids):
+        raise RecommendationError("calibration_probe_invalid")
+    if (
+        config["runtime"]["context_tokens"] != probe.get("context_tokens")
+        or config["runtime"]["max_new_tokens"] != probe.get("max_new_tokens")
+    ):
+        raise RecommendationError("config_workload_does_not_match_calibration_probe")
+    if calibration.get("schema") != "llm.asm.first-run-calibration-v1" or calibration.get("status") != "complete":
+        raise RecommendationError("calibration_format_or_status_invalid")
+    if any(not isinstance(value, bool) for value in physical_gates.values()):
+        raise RecommendationError("physical_gate_values_must_be_boolean")
+    if visible_gpu_uuids is not None and (any(not isinstance(uuid, str) or not uuid.startswith("GPU-") for uuid in visible_gpu_uuids) or len(set(visible_gpu_uuids)) != len(visible_gpu_uuids)):
+        raise RecommendationError("visible_gpu_uuids_invalid")
+
+    hardware_errors = fingerprint_errors(hardware_doc, model_doc)
+    if hardware_errors:
+        raise RecommendationError("fingerprint_invalid:" + ";".join(hardware_errors))
+    hardware_sha = hardware_doc["fingerprints"]["hardware_sha256"]
+    model_sha = model_doc["fingerprints"]["model_sha256"]
+    if verified_model_sha256 is None:
+        raise RecommendationError("model_file_not_found_or_unreadable")
+    expected_model_sha = config["model"]["sha256"]
+    if verified_model_sha256 != expected_model_sha:
+        raise RecommendationError("model_file_sha256_mismatch")
+    if calibration.get("hardware_sha256") != hardware_sha:
+        global_identity_error = "calibration_hardware_fingerprint_mismatch"
+    elif calibration.get("model_fingerprint_sha256") != model_sha or calibration.get("model_file_sha256") != expected_model_sha:
+        global_identity_error = "calibration_model_identity_mismatch"
+    else:
+        global_identity_error = None
+
+    candidates = calibration.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        raise RecommendationError("calibration_candidates_missing")
+    baseline_sequences = {
+        tuple(candidate.get("generated_token_ids", []))
+        for candidate in candidates
+        if isinstance(candidate, dict) and candidate.get("backend") == "cpu" and not _candidate_measurement_errors(candidate)
+    }
+    rejected: list[dict[str, Any]] = []
+    eligible: list[tuple[int, dict[str, Any], dict[str, Any], float]] = []
+    for index, candidate in enumerate(candidates):
+        if not isinstance(candidate, dict):
+            rejected.append({"candidate_index": index, "rejection_reasons": ["candidate_invalid"]})
+            continue
+        backend = candidate.get("backend")
+        device_uuid = candidate.get("device_uuid")
+        threads = candidate.get("threads")
+        reasons: list[str] = []
+        if global_identity_error:
+            reasons.append(global_identity_error)
+        if not isinstance(backend, str) or backend not in {"cpu", "cuda-volta", "cuda-sm80"}:
+            reasons.append("candidate_backend_unsupported")
+        if not isinstance(threads, int) or isinstance(threads, bool) or not 1 <= threads <= 256:
+            reasons.append("candidate_threads_invalid")
+        if backend == "cpu":
+            if device_uuid is not None:
+                reasons.append("cpu_candidate_has_device_uuid")
+            if candidate.get("_source_cpu_affinity", (probe or {}).get("cpu_affinity")) is not None:
+                reasons.append("cpu_affinity_not_representable_in_runtime_config")
+            if candidate.get("_source_cpu_binary_sha256", calibration.get("cpu_binary_sha256")) != cpu_binary_sha256 or cpu_binary_sha256 is None:
+                reasons.append("cpu_binary_sha256_mismatch")
+        else:
+            if not isinstance(device_uuid, str):
+                reasons.append("gpu_candidate_device_uuid_invalid")
+            if candidate.get("_source_gpu_binary_sha256", calibration.get("gpu_binary_sha256")) != gpu_binary_sha256 or gpu_binary_sha256 is None:
+                reasons.append("gpu_binary_sha256_mismatch")
+            if candidate.get("_source_cross_backend_token_parity", calibration.get("cross_backend_token_parity")) is not True:
+                reasons.append("cross_backend_token_parity_missing")
+        reasons.extend(_candidate_measurement_errors(candidate))
+        token_ids = candidate.get("generated_token_ids")
+        if backend == "cpu" and len(baseline_sequences) != 1:
+            reasons.append("cpu_reference_not_unique")
+        if backend != "cpu" and (len(baseline_sequences) != 1 or tuple(token_ids or []) not in baseline_sequences):
+            reasons.append("generated_token_mismatch")
+
+        preflight = candidate.get("preflight")
+        if not isinstance(preflight, dict):
+            reasons.append("candidate_preflight_missing")
+        else:
+            if preflight.get("status") != "eligible":
+                recorded_reasons = preflight.get("rejection_reasons")
+                if isinstance(recorded_reasons, list) and all(isinstance(reason, str) for reason in recorded_reasons) and recorded_reasons:
+                    reasons.extend(recorded_reasons)
+                else:
+                    reasons.append("recorded_preflight_not_eligible")
+            if preflight.get("hardware_sha256") != hardware_sha:
+                reasons.append("recorded_preflight_hardware_mismatch")
+            if preflight.get("model_sha256") != expected_model_sha:
+                reasons.append("recorded_preflight_model_mismatch")
+            if preflight.get("selected_backend") != backend or preflight.get("selected_device_uuid") != device_uuid:
+                reasons.append("recorded_preflight_candidate_mismatch")
+
+        measured = _candidate_measurement_errors(candidate)
+        if not measured and isinstance(threads, int) and not isinstance(threads, bool) and backend in BACKENDS:
+            candidate_config = copy.deepcopy(config)
+            candidate_config["selection"] = {"backend": backend, "device_uuid": device_uuid}
+            candidate_config["runtime"]["threads"] = threads
+            live_check = validate_config(
+                candidate_config,
+                hardware_doc,
+                model_doc,
+                physical_gates,
+                verified_model_sha256,
+                visible_gpu_uuids,
+            )
+            reasons.extend(live_check["rejection_reasons"])
+
+        reasons = list(dict.fromkeys(reasons))
+        summary = candidate.get("prefill_tokens_per_second", {})
+        decode = candidate.get("decode_tokens_per_second", {})
+        score = candidate.get("balanced_score")
+        candidate_result = {
+            "candidate_index": index,
+            "backend": backend if isinstance(backend, str) else None,
+            "device_uuid": device_uuid if isinstance(device_uuid, str) else None,
+            "threads": threads if isinstance(threads, int) and not isinstance(threads, bool) else None,
+            "rejection_reasons": reasons,
+        }
+        source_sha = candidate.get("_source_calibration_sha256")
+        source_index = candidate.get("_source_candidate_index")
+        if isinstance(source_sha, str):
+            candidate_result["source_calibration_sha256"] = source_sha
+        if isinstance(source_index, int):
+            candidate_result["source_candidate_index"] = source_index
+        if reasons:
+            rejected.append(candidate_result)
+        else:
+            eligible.append((index, candidate, candidate_result, float(score)))
+
+    if not eligible:
+        return {
+            "schema": "llm.asm.automatic-recommendation-v1",
+            "status": "no_eligible_candidates",
+            "mode": "automatic",
+            "hardware_sha256": hardware_sha,
+            "model_sha256": expected_model_sha,
+            "calibration_sha256": calibration_sha256 or canonical_digest(calibration),
+            "visible_gpu_uuids": visible_gpu_uuids or [],
+            "selected_profile": None,
+            "suggested_config": None,
+            "decision_reasons": ["No measured candidate passed identity, determinism, parity, capability and safety checks."],
+            "rejected_candidates": rejected,
+            "application": "not_applied",
+            "limitations": [
+                "This is an offline recommendation from a fixed calibration probe; it does not detect current live hardware state.",
+                "Declared visible GPU UUIDs and physical gates are caller-supplied inputs.",
+                "The suggested configuration is not loaded or applied to an inference runtime.",
+            ],
+        }
+
+    index, selected, _, score = min(
+        eligible,
+        key=lambda item: (-item[3], item[1]["backend"] != "cpu", item[1]["backend"], item[1].get("device_uuid") or "", item[1]["threads"], item[0]),
+    )
+    calibration_id = calibration_sha256 or canonical_digest(calibration)
+    profile_material = {
+        "calibration_sha256": calibration_id,
+        "source_calibration_sha256": selected.get("_source_calibration_sha256", calibration_id),
+        "candidate_index": selected.get("_source_candidate_index", index),
+        "hardware_sha256": hardware_sha,
+        "model_sha256": expected_model_sha,
+        "backend": selected["backend"],
+        "device_uuid": selected.get("device_uuid"),
+        "threads": selected["threads"],
+    }
+    profile_id = canonical_digest(profile_material)
+    candidate_config = copy.deepcopy(config)
+    candidate_config["selection"] = {"backend": selected["backend"], "device_uuid": selected.get("device_uuid")}
+    candidate_config["runtime"]["threads"] = selected["threads"]
+    measured_profile = {
+        "profile_id": profile_id,
+        "calibration_sha256": calibration_id,
+        "candidate_index": index,
+        "source_calibration_sha256": selected.get("_source_calibration_sha256", calibration_id),
+        "source_candidate_index": selected.get("_source_candidate_index", index),
+        "backend": selected["backend"],
+        "device_uuid": selected.get("device_uuid"),
+        "threads": selected["threads"],
+        "cpu_affinity": (selected.get("_source_cpu_affinity", (probe or {}).get("cpu_affinity")) if selected["backend"] == "cpu" else None),
+        "context_tokens": config["runtime"]["context_tokens"],
+        "max_new_tokens": config["runtime"]["max_new_tokens"],
+        "prefill_tokens_per_second": selected["prefill_tokens_per_second"],
+        "decode_tokens_per_second": selected["decode_tokens_per_second"],
+        "balanced_score": score,
+        "token_parity_verified": selected["backend"] == "cpu" or selected.get("_source_cross_backend_token_parity", calibration.get("cross_backend_token_parity")) is True,
+    }
+    return {
+        "schema": "llm.asm.automatic-recommendation-v1",
+        "status": "selected",
+        "mode": "automatic",
+        "hardware_sha256": hardware_sha,
+        "model_sha256": expected_model_sha,
+        "calibration_sha256": calibration_id,
+        "visible_gpu_uuids": visible_gpu_uuids or [],
+        "selected_profile": measured_profile,
+        "suggested_config": candidate_config,
+        "decision_reasons": [
+            "Calibration model, hardware and runtime binary identities match the supplied files and fingerprints.",
+            "The candidate's repeated measurements and generated-token IDs passed stability checks.",
+            "The selected candidate passed current offline capability and physical-gate validation.",
+            "The candidate has the highest geometric mean of median prefill and decode throughput among eligible candidates; ties prefer CPU.",
+        ],
+        "rejected_candidates": rejected,
+        "application": "not_applied",
+        "limitations": [
+            "This is an offline recommendation from a fixed calibration probe; it does not detect current live hardware state.",
+            "Declared visible GPU UUIDs and physical gates are caller-supplied inputs.",
+            "The suggested configuration is not loaded or applied to an inference runtime.",
+        ],
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -169,6 +526,15 @@ def main(argv: list[str] | None = None) -> int:
     validate.add_argument("--hardware", required=True, type=Path)
     validate.add_argument("--model-fingerprint", required=True, type=Path)
     validate.add_argument("--physical-gates", type=Path, help="JSON object mapping named safety gates to booleans")
+    recommend = commands.add_parser("recommend", help="replay saved measurements and recommend an eligible profile")
+    recommend.add_argument("--config", required=True, type=Path, help="manual config template defining the measured workload")
+    recommend.add_argument("--hardware", required=True, type=Path)
+    recommend.add_argument("--model-fingerprint", required=True, type=Path)
+    recommend.add_argument("--calibration", required=True, action="append", type=Path, help="complete calibration result; repeat to compare compatible captures")
+    recommend.add_argument("--cpu-binary", required=True, type=Path)
+    recommend.add_argument("--gpu-binary", type=Path)
+    recommend.add_argument("--physical-gates", type=Path, help="JSON object mapping named safety gates to booleans")
+    recommend.add_argument("--visible-gpu-uuid", action="append", default=[], help="UUID declared visible to the eventual runtime; repeat to declare multiple devices")
     args = parser.parse_args(argv)
     try:
         config = read_json(args.config)
@@ -178,6 +544,34 @@ def main(argv: list[str] | None = None) -> int:
             result = {"schema_version": config.get("schema_version"), "valid": not syntax_errors, "unsupported_options": unsupported, "errors": syntax_errors, "config": config}
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if not syntax_errors else 2
+        if args.command == "recommend":
+            hardware = read_json(args.hardware)
+            model = read_json(args.model_fingerprint)
+            calibration_docs = [read_json(path) for path in args.calibration]
+            calibration, calibration_sha = combine_calibrations(
+                calibration_docs,
+                [file_sha256(path) for path in args.calibration],
+            )
+            gates = read_json(args.physical_gates) if args.physical_gates else {}
+            if any(not isinstance(value, bool) for value in gates.values()):
+                raise ValueError("physical gate values must be booleans")
+            model_path = Path(config["model"]["path"])
+            if not model_path.is_absolute():
+                model_path = Path.cwd() / model_path
+            result = recommend_profile(
+                config=config,
+                calibration=calibration,
+                hardware_doc=hardware,
+                model_doc=model,
+                physical_gates=gates,
+                verified_model_sha256=file_sha256(model_path) if model_path.is_file() else None,
+                cpu_binary_sha256=file_sha256(args.cpu_binary) if args.cpu_binary.is_file() else None,
+                gpu_binary_sha256=file_sha256(args.gpu_binary) if args.gpu_binary and args.gpu_binary.is_file() else None,
+                visible_gpu_uuids=args.visible_gpu_uuid or None,
+                calibration_sha256=calibration_sha,
+            )
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0 if result["status"] == "selected" else 2
         hardware = read_json(args.hardware)
         model = read_json(args.model_fingerprint)
         gates = read_json(args.physical_gates) if args.physical_gates else {}

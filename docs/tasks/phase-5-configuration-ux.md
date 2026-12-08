@@ -1,6 +1,6 @@
 # P5 — Configuration, CLI and optimization UX
 
-**Phase status:** in progress (P5.1 schema/migration helper and P5.2 offline read/validate/dump CLI complete; runtime config application and modes remain open)
+**Phase status:** in progress (P5.1/P5.2 complete; P5.3a offline recommendation complete; runtime application and remaining modes remain open)
 **Prerequisites:** P4 schema/profile semantics stable; supported runtime controls implemented.  
 **Primary output:** understandable and reversible controls with a CLI-first user experience.
 
@@ -10,7 +10,9 @@
 - [x] **P5.2 — Implement offline config read/validate/dump CLI.** Display detected capabilities, selected profile, unsupported options and reasons. Validation checks fingerprint digests, the configured local model-file SHA-256, backend evidence, device capabilities, CUDA visibility and explicitly supplied physical gates. It does not probe live hardware, load a model, or apply configuration to an inference runtime; `selected_profile` remains null.
   **Evidence:** [implementation report](../history/2026-12-08-p5-2-runtime-config-cli.md), [CLI](../../scripts/runtime_config_cli.py), [tests](../../scripts/test_runtime_config_cli.py), [Qwen3 model fingerprint](../history/evidence/2026-12-08-p5-2-model-fingerprint-qwen3.json).
 - [ ] **P5.3 — Implement Automatic mode.** Use only validated capabilities and profiles; expose why a decision was selected.  
-  **Evidence:** deterministic replay from saved measurements.
+  - [x] **P5.3a — Add offline deterministic profile recommendation.** Combine only calibration captures with matching hardware/model/workload identity; recompute candidate summaries; reject stale binaries, failed parity, unsafe capabilities and CPU captures requiring unrepresentable affinity; rank eligible candidates by geometric mean of median prefill/decode throughput. Emit a suggested config without applying it.
+    **Evidence:** [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md), [GPU1 output](../history/evidence/2026-12-08-p5-3a-t5500-recommendation/gpu-recommendation.json), [CPU fallback output](../history/evidence/2026-12-08-p5-3a-t5500-recommendation/cpu-recommendation.json), [tests](../../scripts/test_runtime_config_cli.py).
+  **P5.3 remains partial:** no runtime mode or automatic configuration application exists; current recommendation is offline and depends on caller-supplied snapshots, GPU UUID visibility and physical gates.
 - [ ] **P5.4 — Implement Optimal mode.** Select the best measured balanced Pareto profile for the selected workload and constraints.  
   **Evidence:** comparison against recorded candidates.
 - [ ] **P5.5 — Implement Custom mode.** Expose objective weights for speed, intelligence/quality, concurrency and latency without equating them to one quantization level.  
