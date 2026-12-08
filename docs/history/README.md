@@ -14,6 +14,8 @@
 - [AI work record — P5.2 runtime configuration CLI, 2026-12-08](2026-12-08-ai-work-p5-2.md)
 - [P2.13h current-source T5500 CPU/Volta baseline, 2026-12-08](2026-12-08-p2-13h-t5500-current-source-baseline.md)
 - [AI work record — P2.13h T5500 baseline, 2026-12-08](2026-12-08-ai-work-p2-13h.md)
+- [P4.4 bounded first-run calibration, 2026-12-08](2026-12-08-p4-4-first-run-calibration.md)
+- [AI work record — P4.4 calibration, 2026-12-08](2026-12-08-ai-work-p4-4.md)
 - [Inkling IQ3_S bounded GPU1 smoke, 2026-12-08](2026-12-08-inkling-gpu1-smoke.md)
 - [AI work record — Inkling GPU1 smoke, 2026-12-08](2026-12-08-ai-work-inkling-gpu1-smoke.md)
 

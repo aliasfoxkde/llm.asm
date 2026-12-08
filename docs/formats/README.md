@@ -5,4 +5,5 @@ Versioned format and sidecar contracts live here. Proposals are explicitly label
 - [Hardware fingerprint v1](hardware-fingerprint-v1.md) — stable hardware and execution-environment cache-key schema with Fedora/T5500 golden samples; checked by `scripts/test_hardware_fingerprint.py`.
 - [Model fingerprint v1](model-fingerprint-v1.md) — model artifact and runtime-contract cache keys with Qwen4/Inkling goldens; checked by `scripts/test_model_fingerprint.py`.
 - [Runtime configuration v1](runtime-config-v1.md) — versioned contract for currently exposed Qwen3 runtime controls; schema and CLI migration tests are in `scripts/test_runtime_config.py`.
+- [First-run calibration and measured profile v1](calibrated-profile-v1.md) — bounded, capability-gated Qwen3 probes and a manual, fingerprint-bound output profile; regression tests are in `scripts/test_first_run_calibration.py`.
 - [Inkling metadata sidecar v1](inkling-sidecar-v1.md) — non-executable source metadata map; separate from `.asmbin`.

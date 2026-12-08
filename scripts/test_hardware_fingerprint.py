@@ -58,6 +58,17 @@ class HardwareFingerprintTests(unittest.TestCase):
                 document = load_example(host)
                 self.assertEqual(document["fingerprints"], calculate_fingerprints(document))
 
+    def test_current_source_t5500_snapshot_matches_schema_and_digests(self) -> None:
+        document = json.loads((EVIDENCE / "2026-12-08-p2-13h-t5500-current-source/hardware-fingerprint-current-source.json").read_text())
+        self.assertEqual(document["fingerprints"], calculate_fingerprints(document))
+        self.assertEqual(document["fingerprints"]["hardware_sha256"], load_example("t5500")["fingerprints"]["hardware_sha256"])
+        try:
+            import jsonschema
+        except ImportError:
+            return
+        schema = json.loads(SCHEMA_PATH.read_text())
+        jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).validate(document)
+
     def test_runtime_observations_and_host_alias_do_not_change_fingerprints(self) -> None:
         document = load_example("t5500")
         changed = copy.deepcopy(document)

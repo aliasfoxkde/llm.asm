@@ -71,6 +71,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | CPU/GPU concurrent expert execution | Planned, opt-in | Must beat best single-backend result at matched quality |
 | First-run autotuning | Planned | P4 |
 | Runtime configuration v1 | Experimental, offline validation only | Current Qwen3 CLI controls have a versioned schema, migration helper, and offline read/validate/dump CLI; runtime application and automatic modes are not implemented |
+| First-run calibration | Experimental, Qwen3 only | Bounded CPU/Volta probes produce a fingerprint-bound manual profile after token parity; no automatic runtime application, exhaustive search, Qwen4 or Inkling support |
 | Configuration UI/dashboard | Planned | P5 |
 
 ## Future and stretch capabilities

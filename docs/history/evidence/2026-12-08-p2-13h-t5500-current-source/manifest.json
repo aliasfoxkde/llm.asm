@@ -46,6 +46,12 @@
       }
     ]
   },
+  "hardware_fingerprint": {
+    "file": "hardware-fingerprint-current-source.json",
+    "generated_at_utc": "2026-12-08T19:26:38Z",
+    "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+    "environment_sha256": "87a1c05299b1ae08090db45ef166e89bc8bb50437c36f50e73990fb8a72e0c8d"
+  },
   "execution": {
     "prompt_tokens": 22,
     "prompt_token_ids": [151644, 872, 198, 840, 20772, 3170, 20579, 14324, 7269, 6172, 65192, 44378, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271],
@@ -57,6 +63,7 @@
     "gpu_host_threads": 1,
     "gpu_uuid_visibility": ["GPU-027a17b6-6c89-5218-6011-b90f4980362d"],
     "gpu_lock": "/home/mkinney/LLM/.gpu.lock",
+    "cpu_preflight_status": "eligible against refreshed current-source fingerprint",
     "gpu_preflight_status": "eligible; exact GPU1 UUID only; named bounded-use gate supplied"
   },
   "measurements": {
@@ -116,7 +123,7 @@
     "CPU timings are single samples; this is a baseline smoke, not a confidence interval.",
     "GPU rates are three short repeated samples and are not a sustained-load result.",
     "Telemetry maxima are sampled at 100 ms and may miss shorter peaks.",
-    "The hardware fingerprint used by preflight is dated 18:34 UTC; direct live inventory at 19:20 UTC confirmed the static CPU/GPU identities. Dynamic utilization, memory, power and thermal state is in the raw evidence.",
+    "The calibration preflight uses a 19:26 UTC current-source T5500 fingerprint refreshed from the direct live inventory and tested CPU/Volta artifact records. Dynamic utilization, memory, power and thermal state is in the raw evidence.",
     "GPU0 was not free: the hosted Qwen4 server remained active throughout. The test exposed only GPU1.",
     "P0.7 physical integration and the prior isolated over-limit telemetry sample remain unresolved; this bounded run does not clear sustained or dual-GPU use.",
     "This validates the Qwen3 runtime only. It does not add Qwen4 or Inkling support to llm.asm."
@@ -127,6 +134,7 @@
     "gpu-repeat-3.log", "gpu-repeat-3.time", "gpu-fast-telemetry.csv", "gpu-before.csv",
     "gpu-after.csv", "gpu-dmon.csv", "gpu1-parity.log", "cpu6-parity.log",
     "cpu6-logits.bin", "gpu1-logits.bin", "gpu-preflight.json", "physical-gates.json",
-    "host-observation-after.txt"
+    "host-observation-after.txt", "hardware-fingerprint-current-source.json", "cpu-preflight.json",
+    "gpu-preflight.json", "initial-preflight-rejection.json"
   ]
 }

@@ -27,7 +27,7 @@ This directory is the human- and agent-facing knowledge system for llm.asm. Use 
 | skills/ | Skill authoring rules, registry and integration policy | [Skills index](skills/README.md) |
 | tools/ | Tool discovery, capability inventory and evidence requirements | [Tools index](tools/README.md) |
 | benchmarks/ | Benchmark protocol and required result schema | [Benchmark protocol](benchmarks/README.md) |
-| formats/ | Versioned on-disk and metadata-only format specifications | [Inkling sidecar v1 proposal](formats/inkling-sidecar-v1.md) |
+| formats/ | Versioned on-disk and metadata-only format specifications | [Format index](formats/README.md) |
 | templates/ | Consistent formats for tasks, research and decisions | [Templates index](templates/README.md) |
 
 Portable repository skills are stored separately in [../.agents/skills/](../.agents/skills/README.md). The root [../AGENTS.md](../AGENTS.md) is the agent bootstrap.

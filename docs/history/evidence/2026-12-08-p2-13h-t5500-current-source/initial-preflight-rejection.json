@@ -1,0 +1,7 @@
+{
+  "schema": "llm.asm.first-run-calibration-v1",
+  "status": "rejected",
+  "reason": "CPU 1-thread candidate rejected: backend_not_validated:cpu",
+  "probes_started": false,
+  "cause": "The 18:34 hardware/environment fingerprint did not include the tested Qwen3 CPU backend. The fingerprint was refreshed with the current-source CPU and Volta artifact evidence before retrying."
+}
