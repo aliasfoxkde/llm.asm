@@ -23,9 +23,14 @@ models (Ternary-Bonsai), which is where it is fastest.
 make gpu          # build/asm-llm-gpu   (FP32 KV cache, the default)
 make gpu-kv8      # build/asm-llm-gpu-kv8  (int8 KV cache: 4x less KV memory, much faster long-context decode)
 make gpu-kv16     # build/asm-llm-gpu-kv16 (FP16 KV cache: half the attention memory, slightly less exact)
-make gpu-test     # PTX kernel unit tests against NumPy (needs a GPU, no toolkit)
+make gpu-test     # PTX tests default to T5500 GPU1 UUID; set GPU_TEST_DEVICE=0 on another host
 # CUDA_LIBDIR=/path/to/dir-with-libcuda.so.1 make gpu   (auto-detected with ldconfig; WSL path fallback)
 ```
+
+The normal PTX unit suite targets the sm_80 kernels and requires CC8.0+. Its Make target defaults
+to the T5500 GPU1 UUID so it cannot accidentally expose hosted GPU0; the V100 will reject those
+sm_80 kernels. Use `make GPU_TEST_DEVICE=0 gpu-test` on another compatible single-GPU host, or use
+the Volta-specific `gpu-volta-*` targets on T5500 GPU1.
 
 ## Experimental Volta route
 

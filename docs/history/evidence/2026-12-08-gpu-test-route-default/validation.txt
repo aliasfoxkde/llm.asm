@@ -1,0 +1,12 @@
+T5500 generic PTX-test recipe:
+  make -n gpu-test
+  flock -xn /home/mkinney/LLM/.gpu.lock env CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d python3 scripts/test_ptx.py
+
+T5500 Volta route recipe:
+  make -n gpu-volta-module-test
+  flock -xn /home/mkinney/LLM/.gpu.lock env CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d python3 scripts/test_volta_module.py build/gpu-volta/kernels_volta.ptx
+
+The generic PTX target's normal kernels require sm_80 / CC8.0+. The T5500 GPU1 V100 is CC7.0,
+so `gpu-test` was not executed on it. Its recipe is filtered to GPU1 to keep GPU0 invisible.
+The UUID-filtered Volta module JIT test passed at PCI 0000:04:00.0 and GPU0 stayed unchanged;
+see ../2026-12-08-gpu-route-default-fix/validation.txt.

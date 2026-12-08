@@ -227,7 +227,7 @@ gpu-pdl: $(GPU_TARGET) check-cuda-driver-lib
 	@ls -l $(BUILD)/asm-llm-gpu-pdl
 
 gpu-test: check-cuda-driver-lib
-	flock -xn $(GPU_LOCK) python3 scripts/test_ptx.py
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_TEST_DEVICE) python3 scripts/test_ptx.py
 
 GPU_VOLTA_BUILD := $(BUILD)/gpu-volta-safe/host
 GPU_VOLTA_TARGET := $(BUILD)/asm-llm-gpu-volta
@@ -237,6 +237,7 @@ GPU_VOLTA_OBJS := $(addprefix $(GPU_VOLTA_BUILD)/,cpu_features.o syscalls.o math
 # T5500 GPU1 is selected by UUID so visible Driver API ordinal 0 maps to the
 # intended physical device, even if host enumeration order changes after reboot.
 GPU_VOLTA_DEVICE ?= GPU-027a17b6-6c89-5218-6011-b90f4980362d
+GPU_TEST_DEVICE ?= $(GPU_VOLTA_DEVICE)
 GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
 
 gpu-volta: $(GPU_VOLTA_TARGET) check-cuda-driver-lib
