@@ -33,8 +33,8 @@ static int q8_0_has_negative_128(const uint8_t *blocks, uint64_t nblocks) {
 
 static int (*select_dot(inkling_iq4_nl_isa isa))(const void *, const void *, uint64_t,
                                                  float *) {
-    /* Keep production dispatch scalar until P1.439 passes both-host gates. */
-    if (isa == INKLING_IQ4_NL_ISA_AUTO) isa = INKLING_IQ4_NL_ISA_SCALAR;
+    if (isa == INKLING_IQ4_NL_ISA_AUTO)
+        isa = has_ssse3() ? INKLING_IQ4_NL_ISA_SSSE3 : INKLING_IQ4_NL_ISA_SCALAR;
     if (isa == INKLING_IQ4_NL_ISA_SCALAR) return iq4_nl_dot_q8_0_scalar_safe;
     if (isa == INKLING_IQ4_NL_ISA_SSSE3)
         return has_ssse3() ? iq4_nl_dot_q8_0_ssse3 : iq4_nl_dot_q8_0_scalar_safe;
