@@ -753,7 +753,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--max-tokens",
         type=int,
-        default=512,
+        default=2048,
         help="completion token cap; use a cap that allows reasoning models to finish",
     )
     parser.add_argument(

@@ -13,6 +13,7 @@ from run_mmlu_pro_cpu_pilot import (
     load_items,
     load_saved_records,
     parse_answer,
+    parse_args,
     prompt_for,
     request_completion,
     sha256_file,
@@ -51,7 +52,7 @@ class ResumeManifestTests(unittest.TestCase):
             "source_revision": "source-revision",
             "cpu_affinity": "0-5",
             "cuda_visible_devices": "empty",
-            "settings": {"max_tokens": 512},
+            "settings": {"max_tokens": 2048},
         }
         self.manifest = {**self.expected_pins, "status": "running"}
 
@@ -64,7 +65,7 @@ class ResumeManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing required pin server_sha256"):
             validate_resume_manifest(missing_pin, self.expected_pins)
 
-        changed_settings = {**self.manifest, "settings": {"max_tokens": 128}}
+        changed_settings = {**self.manifest, "settings": {"max_tokens": 512}}
         with self.assertRaisesRegex(ValueError, "resume pin mismatch for settings"):
             validate_resume_manifest(changed_settings, self.expected_pins)
 
@@ -73,12 +74,20 @@ class ResumeManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "status 'running'"):
             validate_resume_manifest(completed, self.expected_pins)
 
+
+class RunnerConfigurationTests(unittest.TestCase):
+    def test_default_completion_cap_is_2048_tokens(self) -> None:
+        args = parse_args(
+            ["--dataset", "dataset.json", "--server", "llama-server", "--output", "out"]
+        )
+        self.assertEqual(args.max_tokens, 2048)
+
     def test_request_uses_declared_completion_cap(self) -> None:
         with patch("run_mmlu_pro_cpu_pilot.http_json", return_value={}) as mocked:
-            response, _, error = request_completion("http://localhost", "Q?", 512)
+            response, _, error = request_completion("http://localhost", "Q?", 2048)
         self.assertEqual(response, {})
         self.assertIsNone(error)
-        self.assertEqual(mocked.call_args.args[1]["max_tokens"], 512)
+        self.assertEqual(mocked.call_args.args[1]["max_tokens"], 2048)
 
     def test_prompt_contains_only_supplied_choices(self) -> None:
         prompt = prompt_for(

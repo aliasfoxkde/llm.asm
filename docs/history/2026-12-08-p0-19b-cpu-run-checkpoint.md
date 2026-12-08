@@ -1,6 +1,6 @@
 # P0.19b.2 CPU pilot checkpoint
 
-**Recorded:** 2026-12-08 02:17 UTC. The corrected 512-token run is active; no arm or comparison is complete.
+**Recorded:** 2026-12-08 02:17 UTC. The 512-token run was active at this checkpoint; a later cap diagnostic and stop are recorded below. No arm or comparison was completed.
 
 ## Run identity and controls
 
@@ -24,3 +24,8 @@ The completed baseline still requires 100/100 responses for all three arms, raw-
 ## Recovery validation update (2026-12-08 02:37 UTC)
 
 The live adapter arm has advanced to 7/100; all seven responses stopped normally and passed strict answer parsing (six correct). These are still a nonrepresentative small sample. The full current manifest passed the stricter resume validator. Resume now requires the original running manifest and exact hashes/settings/affinity/device pins. A current recovery copy is deployed at `/tmp/run_mmlu_pro_cpu_pilot_resume_512.py`, SHA-256 `3df0a87f7290a1925882670834b8c7925c4b1d3671571beff7985e03ddf47c9c`. The active PIDs and output directory are unchanged.
+
+
+## Subsequent cap outcome (2026-12-08 02:50 UTC)
+
+The 512-token run was stopped after 9/100 adapter-arm requests when one response reached `finish_reason=length` at 512 tokens without a final answer. The preserved partial output is diagnostic only. Protocol v3 raises the cap to 2048; the next scored run requires a fresh output directory. See [the 512-token diagnostic](2026-12-08-p0-19b-512-token-diagnostic.md).
