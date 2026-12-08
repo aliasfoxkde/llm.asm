@@ -15,3 +15,6 @@
 ## Continued validation
 
 After the initial audit commit, documentation handoff commits `e0f7bfb`, `24d5294`, and `b389bf8` clarified the normal-vs-Volta boundary and logged live pilot progress. Additional local checks passed: forced `make -B check-all` rebuilt the static x86-64 inference executable, 32-bit OS image, and training executable; `make test-math test-cpu-features test-cpu-gate` passed the pure-assembly math/Q8 tests, nine mocked CPU-feature cases, live CPU inventory, nine mocked startup-gate cases, and unsupported-CPU failure checks. The SAFE_CPU, Q8/Q4_K/Q5_K/Q6_K, tensor metadata, docs, and Volta PTX checks listed above also passed. At the latest passive T5500 check, the first pilot arm had 49/100 rows and GPU1 remained idle; no remote workload was started.
+
+
+A read-only P0.19b audit at 2026-12-08 08:46:11 UTC validated 50/50 saved rows in the current first arm against the pinned dataset and runner; all 50 were valid available choices with `finish_reason=stop`, zero request errors, and no score/aggregate computed. The runner hash matched its manifest. GPU1 was idle at 0 MiB while GPU0 remained user-owned. The exact snapshot is [here](evidence/2026-12-08-p0-19b-live-audit-084611Z.json).
