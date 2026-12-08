@@ -39,3 +39,6 @@ At 2026-12-08 08:57:54 UTC, the first v7 pilot arm was still running and had 58/
 
 
 At 2026-12-08 09:01:01 UTC, the first v7 arm had 61/100 rows; pinned-runner integrity validation passed for all 61 (unique IDs, available answers, normal stops, zero request errors, exact runner hash). No score was calculated. The server remained active on CPUs 0–5 at six threads, reporting 593% accumulated process CPU. GPU1 was idle at 0 MiB and GPU0 unchanged. Snapshot: [live audit](evidence/2026-12-08-p0-19b-live-audit-090101Z.json).
+
+
+For P0.7, I checked NVIDIA’s official legacy GPU device list after the passive PCI refresh; it maps PCI device `10DE:1DB1` to Tesla V100-SXM2-16GB. It provides no carrier/baseboard identification, so physical carrier and power-path qualification remains unresolved. No third-party PCI database claim was used to identify the carrier.
