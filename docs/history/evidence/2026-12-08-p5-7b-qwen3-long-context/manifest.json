@@ -1,0 +1,97 @@
+{
+  "schema": "llm.asm.long-context-prefill-probe-v1",
+  "captured_at_utc": {
+    "start": "2026-12-08T22:41:19Z",
+    "end": "2026-12-08T22:41:26Z"
+  },
+  "source": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "workspace_commit": "4da3ed2",
+    "runtime_source_commit": "698fb32",
+    "inference_source_diff": "No tracked C, assembly, PTX or C++ source differences between these commits.",
+    "gpu_binary_sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b"
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "format": ".asmbin v2",
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "host": {
+    "name": "T5500",
+    "cpu": "Xeon X5675 6 cores / 12 threads",
+    "gpu": "Tesla V100-SXM2-16GB",
+    "gpu_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "compute_capability": "7.0",
+    "driver": "580.196.07",
+    "configured_power_limit_w": 150,
+    "gpu0_before_after": "14,889 MiB, hosted llama-server; test process exposed only to GPU1"
+  },
+  "workload": {
+    "sequence_concurrency": 1,
+    "prompt_token_count": 1024,
+    "prompt_token_id": 14324,
+    "prompt_token_id_repetitions": 1024,
+    "prompt_token_ids_sha256": "be32953876ed4b24c444b7201248f9db9c08ad6de38708aef8ac8dd2f5698402",
+    "context_tokens": 2048,
+    "max_new_tokens": 1,
+    "sampling": "greedy, temperature 0, seed 42",
+    "host_threads": 1,
+    "cpu_affinity": "CPU 6",
+    "cuda_visible_devices": [
+      "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+    ],
+    "lock": "/home/mkinney/LLM/.gpu.lock"
+  },
+  "measurements": {
+    "repetitions": 3,
+    "prefill_tokens_per_second": {
+      "median": 516.85,
+      "range": [
+        515.43,
+        517.52
+      ]
+    },
+    "prefill_elapsed_ms": {
+      "median": 1981.23
+    },
+    "process_wall_seconds": {
+      "median": 2.34,
+      "range": [
+        2.33,
+        2.34
+      ]
+    },
+    "peak_rss_kib": 734068,
+    "process_cpu_percent_range": [
+      96.0,
+      97.0
+    ],
+    "generated_token_ids": [
+      "38297"
+    ],
+    "all_exit_zero": true
+  },
+  "gpu1_telemetry": {
+    "sample_count": 7,
+    "sampled_maxima": {
+      "power_w": 147.0,
+      "temperature_c": 54.0,
+      "sm_percent": 99.0,
+      "memory_util_percent": 50.0,
+      "framebuffer_mib": 1375.0
+    },
+    "configured_power_limit_w": 150,
+    "before": "gpu-before.csv",
+    "during": "gpu1-dmon.csv",
+    "after": "gpu-after.csv",
+    "after_10_second_cooldown": "0 MiB, 0%, 43 C, 25.46 W"
+  },
+  "quality_and_limits": {
+    "quality_claim": false,
+    "cpu_comparison": false,
+    "input_class": "synthetic repeated token, not natural long-context text",
+    "purpose": "bounded long-context route and prefill capacity smoke only"
+  }
+}

@@ -25,10 +25,16 @@ The 32-token reasoning answer is truncated before it converts `1.333... km/min` 
 
 GPU1 telemetry sampled 98 one-second rows during the concise profile window: 132 W peak sampled power against the configured 150 W limit, 47°C maximum, 74% SM utilization, 27% memory utilization and 1,039 MiB framebuffer use. GPU1 returned to 0 MiB. Before/after snapshots recorded the existing GPU0 server at 14,889 MiB, 0% utilization and roughly 44.5 W; GPU0 was not exposed to or changed by the tests. The old P0.7 188 W observation remains unresolved; this bounded run does not clear stress or dual-GPU gates.
 
+## Synthetic long-context prefill follow-up
+
+Three additional GPU1 runs used 1,024 repetitions of token ID `14324`, context 2,048 and one generated token. Prefill rates were 516.85, 517.52 and 515.43 tok/s (median 516.85), with 2.33–2.34 s process wall time and about 734 MiB peak RSS. All runs exited 0 and emitted token ID `38297`. This repeats the route at a larger prompt and context, but synthetic repeated tokens are not representative natural language, and there is no matched CPU long-context result or quality claim.
+
+During this follow-up GPU1 telemetry sampled 147 W peak / 54°C / 99% SM / 50% memory utilization / 1,375 MiB framebuffer against the configured 150 W limit. After a 10-second cooldown it returned to 0 MiB / 0% / 43°C / 25.46 W. GPU0 remained at its hosted 14,889 MiB allocation. This does not explain the earlier 188 W sample or clear stress/dual-GPU gates. The [long-context manifest and raw captures](evidence/2026-12-08-p5-7b-qwen3-long-context/) preserve the test.
+
 ## Limits
 
 - The evidence applies only to Qwen3-0.6B Q8_0, the pinned binaries/model and these short prompts. It does not validate Qwen4 or Inkling in llm.asm.
-- Concurrency/batch service behavior and long-context behavior were not measured. The complete requested profile classes (especially batch, long context and broad research/reasoning quality) remain open.
+- Concurrency/batch service behavior is not measured. The long-context evidence is synthetic GPU1 prefill only and lacks natural-text prompts, a CPU comparison and quality checks. The complete requested profile classes (especially batch and broad research/reasoning quality) remain open.
 - The coding check is a single trivial function and the arithmetic check is one small deterministic calculation; no broad quality claim follows.
 - Tokenizer revision is not separately recorded in the existing model fingerprint, so this report does not claim an independent tokenizer artifact identity.
 
@@ -41,6 +47,6 @@ GPU1 telemetry sampled 98 one-second rows during the concise profile window: 132
 
 ## Validation
 
-- `make test-p5-7b-workload-evidence`: five checks pass for artifact hashes, all 18 repeated-run exits, repeat/cross-backend output stability, the 112-token arithmetic quality result and GPU cleanup/power telemetry.
+- `make test-p5-7b-workload-evidence`: six checks pass for artifact hashes, all 18 repeated-run exits, repeat/cross-backend output stability, the 112-token arithmetic quality result, synthetic long-prefill repeats and GPU cleanup/power telemetry.
 - Evidence checks: [test implementation](../../scripts/test_p5_7b_workload_evidence.py).
 - The raw files preserve the failed short-answer probes, including the incorrect/incomplete arithmetic output under a 32-token budget; they are not used as a broad quality pass.

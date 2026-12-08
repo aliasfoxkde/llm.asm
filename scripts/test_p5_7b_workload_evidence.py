@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concise"
-FIRST_CAPTURE = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-workloads"
+LONG_CONTEXT = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-long-context"
 
 
 class WorkloadEvidenceTests(unittest.TestCase):
@@ -78,6 +78,29 @@ class WorkloadEvidenceTests(unittest.TestCase):
         self.assertEqual(self.manifest["gpu1_telemetry"]["sampled_maxima"]["power_w"], 132)
         self.assertLessEqual(132, self.manifest["gpu1_telemetry"]["configured_power_limit_w"])
         self.assertIn("14889 MiB", self.manifest["host"]["gpu0"])
+
+    def test_repeated_synthetic_long_prefill_matches_manifest_and_cleans_up(self) -> None:
+        manifest = json.loads((LONG_CONTEXT / "manifest.json").read_text())
+        outputs = []
+        rates = []
+        for repetition in range(1, 4):
+            stem = LONG_CONTEXT / f"gpu1-long-prefill-{repetition}"
+            log = stem.with_suffix(".stderr").read_text()
+            outputs.append(re.search(r"GEN_TOKENS:(\d+)", log).group(1))
+            rates.append(float(re.search(r"prefill: 1024 tok in [\d.]+ ms \(([\d.]+) tok/s\)", log).group(1)))
+            self.assertIn("Exit status: 0", stem.with_suffix(".time").read_text())
+        self.assertEqual(outputs, ["38297"] * 3)
+        self.assertEqual(len(set(rates)), 3)
+        self.assertEqual(manifest["workload"]["prompt_token_count"], 1024)
+        self.assertEqual(manifest["measurements"]["prefill_tokens_per_second"]["median"], 516.85)
+        self.assertIn(
+            manifest["workload"]["prompt_token_ids_sha256"],
+            (LONG_CONTEXT / "prompt-token-ids.sha256").read_text(),
+        )
+        self.assertEqual(manifest["gpu1_telemetry"]["sampled_maxima"]["power_w"], 147)
+        self.assertLessEqual(147, manifest["host"]["configured_power_limit_w"])
+        after = (LONG_CONTEXT / "gpu-after.csv").read_text()
+        self.assertRegex(after, rf"1, {re.escape(manifest['host']['gpu_uuid'])}, 0 MiB,")
 
 
 if __name__ == "__main__":

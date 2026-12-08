@@ -6,6 +6,8 @@ At runtime source commit `698fb32` (no inference-source file differences from wo
 
 Evidence: [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md), [machine manifest and raw captures](../history/evidence/2026-12-08-p5-7b-qwen3-concise/), and [initial fixed-budget prompts](../history/evidence/2026-12-08-p5-7b-qwen3-workloads/).
 
+A separate synthetic long-context probe on the same V100 GPU1 repeated token ID `14324` 1,024 times at context 2,048, generating one token. Three runs measured median 516.85 tok/s prefill (515.43–517.52), 2.34 s wall time and 734,068 KiB peak RSS. Sampled maxima were 147 W and 54°C; GPU1 returned to 0 MiB after 10 seconds. This does not compare CPU performance or model useful natural-language long-context processing. [Manifest and raw logs](../history/evidence/2026-12-08-p5-7b-qwen3-long-context/).
+
 These are existing repository-reported comparison points. They are **not** results from the two newly identified target systems unless explicitly stated. Re-run under the new benchmark protocol before using them to claim present-day performance.
 
 ## 2026-11-29 — Ternary-Bonsai-1.7B GPU
