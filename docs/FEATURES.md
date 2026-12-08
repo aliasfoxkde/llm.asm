@@ -70,7 +70,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | GPU-resident expert dispatched by CPU | Planned | GPU executes its resident weights |
 | CPU/GPU concurrent expert execution | Planned, opt-in | Must beat best single-backend result at matched quality |
 | First-run autotuning | Planned | P4 |
-| Runtime configuration v1 | Experimental, contract-only | Current Qwen3 CLI controls have a versioned schema and CLI migration tests; config loading and automatic modes are not implemented |
+| Runtime configuration v1 | Experimental, offline validation only | Current Qwen3 CLI controls have a versioned schema, migration helper, and offline read/validate/dump CLI; runtime application and automatic modes are not implemented |
 | Configuration UI/dashboard | Planned | P5 |
 
 ## Future and stretch capabilities

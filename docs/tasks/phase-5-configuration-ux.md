@@ -1,14 +1,14 @@
 # P5 — Configuration, CLI and optimization UX
 
-**Phase status:** in progress (P5.1 configuration contract and CLI migration helper complete; user-facing config loading and modes remain open)
+**Phase status:** in progress (P5.1 schema/migration helper and P5.2 offline read/validate/dump CLI complete; runtime config application and modes remain open)
 **Prerequisites:** P4 schema/profile semantics stable; supported runtime controls implemented.  
 **Primary output:** understandable and reversible controls with a CLI-first user experience.
 
 ## Checklist
 
 - [x] **P5.1 — Define versioned configuration schema.** V1 specifies types, defaults, ranges, global/device/model/workload scopes, manual ownership, and capability revalidation for controls already exposed by the Qwen3 `.asmbin` CLI. CPU and historically validated Qwen3 Volta examples are included. A strict migration helper maps only known CLI flags and requires a verified model hash; unsupported flags are rejected. **This is a contract/helper only; no config-loading CLI or new model/backend support is implied.** Evidence: [schema](../formats/runtime-config-v1.schema.json), [contract](../formats/runtime-config-v1.md), [CPU example](../history/evidence/2026-12-08-p5-1-runtime-config-cpu.json), [Volta example](../history/evidence/2026-12-08-p5-1-runtime-config-volta.json), [migration helper](../../scripts/migrate_runtime_config.py), [tests](../../scripts/test_runtime_config.py).
-- [ ] **P5.2 — Implement config read/validate/dump CLI.** Display detected capabilities, selected profile, unsupported options and reasons.  
-  **Evidence:** CLI tests and stable machine-readable output.
+- [x] **P5.2 — Implement offline config read/validate/dump CLI.** Display detected capabilities, selected profile, unsupported options and reasons. Validation checks fingerprint digests, the configured local model-file SHA-256, backend evidence, device capabilities, CUDA visibility and explicitly supplied physical gates. It does not probe live hardware, load a model, or apply configuration to an inference runtime; `selected_profile` remains null.
+  **Evidence:** [implementation report](../history/2026-12-08-p5-2-runtime-config-cli.md), [CLI](../../scripts/runtime_config_cli.py), [tests](../../scripts/test_runtime_config_cli.py), [Qwen3 model fingerprint](../history/evidence/2026-12-08-p5-2-model-fingerprint-qwen3.json).
 - [ ] **P5.3 — Implement Automatic mode.** Use only validated capabilities and profiles; expose why a decision was selected.  
   **Evidence:** deterministic replay from saved measurements.
 - [ ] **P5.4 — Implement Optimal mode.** Select the best measured balanced Pareto profile for the selected workload and constraints.  

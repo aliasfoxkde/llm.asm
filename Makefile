@@ -3744,6 +3744,7 @@ check-all: check os-check train-check
 .PHONY: test-runtime-config
 test-runtime-config:
 	python3 scripts/test_runtime_config.py
+	python3 scripts/test_runtime_config_cli.py
 
 clean:
 	rm -rf $(BUILD)
