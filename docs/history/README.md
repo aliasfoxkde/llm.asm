@@ -1,3 +1,6 @@
+- [P0.19b live integrity snapshot (78/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1656.md)
+- [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1656.md)
+
 - [P0.19b live integrity snapshot (76/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1644.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1644.md)
 
