@@ -16,6 +16,7 @@ EVIDENCE = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concise"
 LONG_CONTEXT = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-long-context"
 CONCURRENCY = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concurrency"
 GPU_CONCURRENCY = ROOT / "docs/history/evidence/2026-12-08-p5-7b-gpu-concurrency"
+NATURAL_CONTEXT = ROOT / "docs/history/evidence/2026-12-08-p5-7b-natural-context"
 
 
 class WorkloadEvidenceTests(unittest.TestCase):
@@ -184,6 +185,79 @@ class WorkloadEvidenceTests(unittest.TestCase):
         self.assertGreaterEqual(len(samples), 6)
         self.assertEqual(max(row[0] for row in samples), manifest["gpu1_telemetry"]["sampled_maxima"]["power_w"])
         self.assertLessEqual(max(row[0] for row in samples), manifest["gpu1_telemetry"]["configured_power_limit_w"])
+
+    def test_natural_context_cpu_gpu_quality_and_telemetry_match_manifest(self) -> None:
+        manifest = json.loads((NATURAL_CONTEXT / "manifest.json").read_text())
+        self.assertEqual(manifest["source"]["model_sha256"], self.manifest["model"]["sha256"])
+        self.assertEqual(
+            manifest["source"]["gpu_binary_sha256"],
+            self.manifest["source"]["binary_sha256"]["gpu"],
+        )
+        prompt_bytes = (NATURAL_CONTEXT / "prompt.txt").read_bytes()
+        self.assertEqual(hashlib.sha256(prompt_bytes).hexdigest(), manifest["workload"]["prompt_sha256"])
+        expected = manifest["workload"]["expected_output"].encode()
+        outputs = {}
+        measured: dict[str, dict[str, list[float]]] = {}
+        for backend in ("cpu", "gpu1"):
+            values = []
+            rates = {"prefill": [], "decode": []}
+            for repetition in range(1, 4):
+                stem = NATURAL_CONTEXT / f"{backend}-{repetition}"
+                log = stem.with_suffix(".stderr").read_text()
+                prefill = re.search(r"prefill: (\d+) tok in [\d.]+ ms \(([\d.]+) tok/s\)", log)
+                decode = re.search(r"decode : (\d+) tok in [\d.]+ ms \(([\d.]+) tok/s", log)
+                self.assertIsNotNone(prefill)
+                self.assertIsNotNone(decode)
+                assert prefill and decode
+                self.assertEqual(int(prefill.group(1)), manifest["workload"]["prompt_tokens"])
+                self.assertEqual(int(decode.group(1)), 7)
+                rates["prefill"].append(float(prefill.group(2)))
+                rates["decode"].append(float(decode.group(2)))
+                self.assertIn("Exit status: 0", stem.with_suffix(".time").read_text())
+                output = stem.with_suffix(".stdout").read_bytes()
+                self.assertEqual(output, expected)
+                values.append(output)
+            outputs[backend] = values
+            measured[backend] = rates
+        self.assertEqual(outputs["cpu"], outputs["gpu1"])
+        for backend, rates in measured.items():
+            for metric, samples in rates.items():
+                expected_rate = manifest["measurements"][backend][f"median_{metric}_tokens_per_second"]
+                self.assertAlmostEqual(statistics.median(samples), expected_rate, places=2)
+
+        with (NATURAL_CONTEXT / "all-gpus-before.csv").open() as stream:
+            before = list(csv.reader(stream))
+        with (NATURAL_CONTEXT / "all-gpus-after.csv").open() as stream:
+            after = list(csv.reader(stream))
+        gpu0_uuid = manifest["host"]["gpu0_uuid"]
+        gpu1_uuid = manifest["host"]["gpu1_uuid"]
+        row0_before = next(row for row in before if row[1].strip() == gpu0_uuid)
+        row0_after = next(row for row in after if row[1].strip() == gpu0_uuid)
+        row1_before = next(row for row in before if row[1].strip() == gpu1_uuid)
+        row1_after = next(row for row in after if row[1].strip() == gpu1_uuid)
+        self.assertEqual(row0_before[2].strip(), row0_after[2].strip())
+        self.assertEqual(row0_before[4].strip(), row0_after[4].strip())
+        self.assertEqual(row1_before[2].strip(), "0 MiB")
+        self.assertEqual(row1_after[2].strip(), "0 MiB")
+        self.assertEqual(
+            (NATURAL_CONTEXT / "compute-apps-before.csv").read_bytes(),
+            (NATURAL_CONTEXT / "compute-apps-after.csv").read_bytes(),
+        )
+        dmon_samples = []
+        for line in (NATURAL_CONTEXT / "gpu-dmon.csv").read_text().splitlines():
+            if line.startswith(" "):
+                columns = line.split()
+                dmon_samples.append((int(columns[3]), int(columns[4]), int(columns[6]), int(columns[7])))
+        self.assertGreaterEqual(len(dmon_samples), 350)
+        maxima = manifest["gpu1_telemetry"]["sampled_maxima"]
+        self.assertEqual(max(row[0] for row in dmon_samples), maxima["power_w"])
+        self.assertEqual(max(row[1] for row in dmon_samples), maxima["temperature_c"])
+        self.assertEqual(max(row[2] for row in dmon_samples), maxima["sm_percent"])
+        self.assertEqual(max(row[3] for row in dmon_samples), maxima["memory_utilization_percent"])
+        self.assertLessEqual(
+            maxima["power_w"],
+            manifest["gpu1_telemetry"]["configured_power_limit_w"],
+        )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+fdac24464006e74f3de8a9e5d9f491d619b71e109b629492e44efe083276f088  scripts/benchmark_p5_7b_natural_context.sh
+94cef39181ac43ef57eb3489dca1b05edbbc689d04c86610ce5a9c3a281c3b30  docs/history/evidence/2026-12-08-p5-7b-natural-context/prompt.txt
+6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b3d110f719dbee  T5500:/tmp/llm-asm-baseline-698fb32/asm-llm-safe
+748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b  T5500:/tmp/llm-asm-baseline-698fb32/asm-llm-gpu-volta
