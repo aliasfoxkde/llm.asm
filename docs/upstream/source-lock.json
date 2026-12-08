@@ -1,14 +1,17 @@
 {
-  "schema_version": 1,
-  "captured_at": "2026-12-08",
+  "schema_version": 2,
+  "captured_at": "2026-12-08T18:30:00Z",
   "repository": "aliasfoxkde/llm.asm",
   "local_fork": {
     "default_branch": "main",
     "default_branch_sha": "21722c5b55a20e9c4af3b636289b1982027a2d43",
     "active_branch": "planning/inkling-cpu-quant-hybrid-autotune",
-    "active_branch_sha": "359734b109ef27b5ef96dc46b8298fe3fde613da",
-    "active_branch_ahead_of_main": 854,
-    "active_branch_behind_main": 0
+    "active_branch_sha": "d18f9a2",
+    "active_branch_ahead_of_main": 856,
+    "active_branch_behind_main": 0,
+    "research_branch": "planning/upstream-lineage-sass-portability-2026-12",
+    "research_branch_sha": "5b4b32f",
+    "research_branch_merge_base": "359734b109ef27b5ef96dc46b8298fe3fde613da"
   },
   "lineage": [
     {
@@ -16,8 +19,8 @@
       "repository": "alesha-pro/llm.asm",
       "url": "https://github.com/alesha-pro/llm.asm",
       "branch": "main",
-      "commit": "4329d9dd47dbe6484dba1863e0409ae3583f8409",
-      "notes": "Current upstream at the time of capture; includes the newer 00-engine SASS/NVRM architecture."
+      "commit": "b9088e1fc1de12226856f74396896d11c990d8ab",
+      "notes": "Refreshed 2026-12-08. Added 07-spec-sass: dual-GPU SM86 SASS optimizer with Potts/Ising MCMC, 1/64 judge, active-prefix Mind-Git rollback. Previous pin was 4329d9dd."
     },
     {
       "role": "immediate_ptx_lineage",
@@ -96,6 +99,12 @@
       "head": "planning/post-p1-runtime-integration-quality-2026-12",
       "base": "planning/inkling-cpu-quant-hybrid-autotune",
       "scope": "Post-current-scope Inkling runtime integration and engineering quality"
+    },
+    {
+      "number": 4,
+      "head": "planning/upstream-lineage-sass-portability-2026-12",
+      "base": "main",
+      "scope": "Upstream algorithm research and backend portability workstream"
     }
   ],
   "integrity_policy": {
