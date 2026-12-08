@@ -1,3 +1,6 @@
+- [P0.19b live integrity snapshot (65/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1615.md)
+- [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1615.md)
+
 - [P0.19b live integrity snapshot (64/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1608.md)
 - [AI work record — P0.19b auditor trust-anchor hardening, 2026-12-08](2026-12-08-ai-work-p0-19b-auditor-hardening.md)
 
