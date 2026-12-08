@@ -3753,5 +3753,9 @@ test-runtime-config:
 test-first-run-calibration:
 	python3 scripts/test_first_run_calibration.py
 
+.PHONY: test-p5-7b-workload-evidence
+test-p5-7b-workload-evidence:
+	python3 scripts/test_p5_7b_workload_evidence.py
+
 clean:
 	rm -rf $(BUILD)

@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P5.7b.1 Qwen3 workload microprofiles, 2026-12-08](2026-12-08-p5-7b-qwen3-workload-microprofiles.md)
+- [AI work record — P5.7b.1 workload microprofiles, 2026-12-08](2026-12-08-ai-work-p5-7b-workload-microprofiles.md)
 - [P5.8 profile bundle export/import, 2026-12-08](2026-12-08-p5-8-profile-bundles.md)
 - [AI work record — P5.8 profile bundles, 2026-12-08](2026-12-08-ai-work-p5-8-profile-bundles.md)
 

@@ -1,0 +1,2 @@
+[asm-llm] prefill: 39 tok in 69.53 ms (560.94 tok/s)
+[asm-llm] decode : 32 tok in 64.57 ms (480.14 tok/s, threads=1)

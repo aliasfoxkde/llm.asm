@@ -27,6 +27,7 @@ Updated 2026-12-08 20:50 UTC. This is a compact handoff, not a second task track
 
 ## Recent validated work
 
+- **P5.7b.1:** Qwen3-0.6B CPU/GPU1 workload microprofiles now cover repeated general-chat, simple coding and arithmetic prompts. CPU/GPU outputs match; a 128-token reasoning probe returned the correct answer. Fixed 32-token reasoning output was incomplete, so this is only a bounded profile slice and P5.7b remains open. GPU1 reached a sampled 132 W/47 C and returned to 0 MiB; GPU0's existing server allocation was untouched. See [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md).
 - **P5.8:** provenance-bound profile bundle export/import now embeds captures and fingerprints, checks model/runtime artifacts, and replays eligibility without applying settings. `make test-runtime-config`, `make docs-check`, Ruff and Mypy pass. See [P5.8 report](../history/2026-12-08-p5-8-profile-bundles.md). Inkling has not run on GPU0; current passive T5500 query showed GPU0 14,889 MiB/0%/44.46 W and GPU1 free at 0 MiB/0%/25.46 W.
 
 - **P5.3a, commit `57df4ff`:** deterministic offline profile recommendation. GPU-visible input selected Volta GPU1; GPU-hidden input selected unpinned CPU with five threads. The replay hashes existing calibration artifacts and does not run inference. `make test-runtime-config`, `make docs-check`, bytecode compilation and `git diff --check` passed. Evidence: [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md).

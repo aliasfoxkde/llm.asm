@@ -1,5 +1,11 @@
 # Historical performance baselines
 
+## 2026-12-08 — Qwen3 short workload microprofiles on T5500
+
+At runtime source commit `698fb32` (no inference-source file differences from workspace commit `0924421`), Qwen3-0.6B Q8_0 produced three-repeat CPU and V100 GPU1 measurements for one general-chat response, one tiny Python function, and one arithmetic prompt. The official `.asmbin` SHA-256 is `20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8`. General chat measured 4.61/3.04 tok/s prefill/decode on five X5675 threads and 557.70/396.38 tok/s on one-thread Volta GPU1. The coding microtask measured 4.66/3.38 CPU and 559.05/451.43 GPU1. The fixed 32-token arithmetic probe measured 4.71/3.62 CPU and 559.82/483.12 GPU1, but its answer was cut off before completion. A separate 128-token arithmetic response generated 112 tokens and answered correctly (`60 km/h`) with byte-identical CPU/GPU output; that longer probe measured 4.71/3.58 CPU and 517.34/460.84 GPU1. All repeated stdout results matched across backends. GPU1 sampled 132 W peak, 47°C, 74% SM and 1,039 MiB framebuffer against its configured 150 W cap, then returned to 0 MiB. The existing GPU0 server was untouched. These short Qwen3 microtasks do not establish batch/concurrent service, long-context, broad quality, Qwen4, or Inkling performance.
+
+Evidence: [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md), [machine manifest and raw captures](../history/evidence/2026-12-08-p5-7b-qwen3-concise/), and [initial fixed-budget prompts](../history/evidence/2026-12-08-p5-7b-qwen3-workloads/).
+
 These are existing repository-reported comparison points. They are **not** results from the two newly identified target systems unless explicitly stated. Re-run under the new benchmark protocol before using them to claim present-day performance.
 
 ## 2026-11-29 — Ternary-Bonsai-1.7B GPU
