@@ -27,3 +27,6 @@ At 2026-12-08 08:50:08 UTC, a passive check found 52/100 response rows in the fi
 
 
 A passive check at 2026-12-08 08:52:59 UTC found the v7 first arm at 54/100 rows with the pilot and server still active. GPU1 remained idle at 0 MiB and GPU0 remained at 14,855 MiB / 0% utilization. No score was calculated.
+
+
+The P2.9 manifest now pins its tested binary/PTX provenance to implementation commit `2759723`, the corresponding Git tree OID, and the commit-patch SHA-256. This closes the source-lineage ambiguity created by the original build being performed from a dirty tree.

@@ -19,7 +19,10 @@
       "version": "6.0",
       "target": "sm_70",
       "entries": 23
-    }
+    },
+    "implementation_commit": "2759723",
+    "implementation_tree_git_oid": "90e56b9571851a2e02e6e24fb400beeb24cc0ad4",
+    "implementation_commit_patch_sha256": "bb3854924c59f33579e758b2605e02fd10c1e349439c9ef5a01fe63ebb615841"
   },
   "hardware": {
     "host": "T5500",
