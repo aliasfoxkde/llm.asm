@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-08",
+  "repository": "aliasfoxkde/llm.asm",
+  "workstream_branch": "planning/single-agent-session-optimization-2026-12",
+  "base": {
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "d18f9a2847fc3d92e2858ea35ba22a94509490cf",
+    "relation_to_main_at_capture": {
+      "ahead_by": 856,
+      "behind_by": 0,
+      "merge_base": "21722c5b55a20e9c4af3b636289b1982027a2d43"
+    }
+  },
+  "inspected_sources": [
+    {
+      "path": "scripts/server.py",
+      "blob_sha": "7d77b343405cf3dbeb7197bf3dd1baec70f326cd",
+      "role": "HTTP server, Engine/Pool, Responses history, prompt construction"
+    },
+    {
+      "path": "01-qwen3-inference/serve.asm",
+      "blob_sha": "172810e16438af602ea12e1d66f3cf79fc4a0f52",
+      "role": "persistent engine protocol, KV-prefix cache, SAVE/LOAD"
+    },
+    {
+      "path": "scripts/test_server_responses.py",
+      "blob_sha": "ab5e68251f8c1bfd55f2f418168122c30f0b9c9a",
+      "role": "existing CPU-backed Responses API regression"
+    },
+    {
+      "path": "docs/tasks/phase-3-shared-memory-expert-residency.md",
+      "blob_sha": "24fdf9cfa32b2b53e1e9c3512d9911ffec0ae6f7",
+      "role": "active P3 memory/lease/staging ownership boundary"
+    }
+  ],
+  "follow_on_plans": [
+    {
+      "pull_request": 3,
+      "branch": "planning/post-p1-runtime-integration-quality-2026-12",
+      "branch_head": "396995a1499cb721b29dc776782d1279c135a119",
+      "role": "proposed P7 Inkling model runtime and P8 generic engineering quality",
+      "note": "At capture, this branch is 15 commits behind and 172 ahead of the active implementation branch; refresh/reconcile before any integration."
+    }
+  ],
+  "integrity_policy": {
+    "refresh_active_branch_and_task_owners_before_integration": true,
+    "preserve_existing_full_render_tokenize_path_as_oracle": true,
+    "never_change_engine_protocol_without_measured_need": true,
+    "never_assume_speculative_decode_exists_in_current_serve_path": true,
+    "session_state_and_kv_snapshot_must_be_committed_atomically": true
+  }
+}
