@@ -4,7 +4,7 @@
 - **Task IDs:** P2.8, P2.9; P0.19b CPU pilot monitored but not modified.
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`.
 - **Start commit:** `28a945593cf7eb69d593792c7b88374749911678`.
-- **End commit:** pending this change's commit.
+- **Implementation commit:** `2759723` (pushed). Raw evidence artifacts were force-added in a follow-up because repository-wide `*.log` and `*.bin` ignore rules otherwise omitted them.
 - **Agent/runtime:** Codex API session; exact model version unavailable.
 - **Skills:** `benchmarking`, `hardware-inventory`, `docs-maintenance`, and `task-execution` under `.agents/skills/`; instructions read during this work.
 - **Tools:** shell via `functions.exec` (`rg`, `sed`, `make`, `nasm`, `ld`, `objdump`, `sha256sum`, Python/NumPy); SSH/SCP to T5500 by IP `192.168.0.203`; `nvidia-smi`, `lscpu`, `sensors`, `taskset`, `flock`, `/usr/bin/time`; CUDA Driver API module-load tests via `scripts/test_volta_module.py`. No subagents or external web calls were used in this implementation pass; prior P2.8 primary-source research remains linked from the phase checklist.
