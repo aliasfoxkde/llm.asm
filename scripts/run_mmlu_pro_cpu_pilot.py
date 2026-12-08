@@ -356,6 +356,7 @@ def run_arm(
     previous_records: list[dict[str, Any]],
     output: Path,
     port: int,
+    max_tokens: int,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     arm_dir = output / arm
     arm_dir.mkdir(parents=True, exist_ok=True)
@@ -439,7 +440,7 @@ def run_arm(
                 json.dumps(props, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
             warmup, warmup_latency, warmup_error = request_completion(
-                base_url, "What is 1 + 1? Reply with one digit.", 128
+                base_url, "What is 1 + 1? Reply with one digit.", max_tokens
             )
             (arm_dir / "warmup.json").write_text(
                 json.dumps(
@@ -467,7 +468,9 @@ def run_arm(
                     if item["id"] in previous_ids:
                         continue
                     prompt = prompt_for(item)
-                    result, latency, error = request_completion(base_url, prompt, 128)
+                    result, latency, error = request_completion(
+                        base_url, prompt, max_tokens
+                    )
                     final_text, reasoning_text, usage, timings = completion_fields(
                         result
                     )
@@ -570,6 +573,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             prior_value = previous_manifest.get(key)
             if prior_value is not None and prior_value != value:
                 raise ValueError(f"resume pin mismatch for {key}")
+        prior_max_tokens = previous_manifest.get("settings", {}).get("max_tokens")
+        if prior_max_tokens is not None and prior_max_tokens != args.max_tokens:
+            raise ValueError("resume pin mismatch for settings.max_tokens")
     elif not args.resume:
         existing = []
         for arm in ARM_IDS:
@@ -609,7 +615,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "temperature": 0.0,
             "top_p": 1.0,
             "seed": 42,
-            "max_tokens": 128,
+            "max_tokens": args.max_tokens,
             "cache_prompt": False,
             "stream": False,
         },
@@ -670,6 +676,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             previous_records,
             output,
             args.port,
+            args.max_tokens,
         )
         all_records[arm] = records
         all_metadata[arm] = metadata
@@ -725,6 +732,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dataset-sha256", default=DATASET_SHA256)
     parser.add_argument("--port", type=int, default=18080)
     parser.add_argument(
+        "--max-tokens",
+        type=int,
+        default=512,
+        help="completion token cap; use a cap that allows reasoning models to finish",
+    )
+    parser.add_argument(
         "--resume", action="store_true", help="resume validated saved responses"
     )
     return parser.parse_args(argv)
@@ -732,7 +745,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     try:
-        run(parse_args(argv))
+        args = parse_args(argv)
+        if args.max_tokens < 1:
+            raise ValueError("--max-tokens must be positive")
+        run(args)
     except (
         FileNotFoundError,
         OSError,

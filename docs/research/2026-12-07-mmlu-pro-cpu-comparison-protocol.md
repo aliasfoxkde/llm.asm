@@ -1,6 +1,6 @@
 # P0.19b CPU-only MMLU-Pro comparison protocol
 
-**Status:** protocol pinned; runs not started. This is a zero-shot 100-item local comparison, not an official MMLU-Pro leaderboard result or a broad intelligence claim.
+**Status:** 128-token pilot attempt stopped after 25/100 adapter-arm items because 12 responses were truncated before a final answer. The corrected protocol uses a 512-token completion cap; the stopped partial run is diagnostic only and is excluded from the comparison. This is a zero-shot 100-item local comparison, not an official MMLU-Pro leaderboard result or a broad intelligence claim.
 
 ## Questions and systems
 
@@ -33,7 +33,7 @@ Choose the best option. Reply with exactly one capital letter and no explanation
 
 The option list ends at the last option supplied by that question (4–10 choices in this pinned set); do not synthesize missing choices.
 
-Use each model's tokenizer and chat template from its pinned GGUF. Set `temperature=0`, `top_p=1`, `seed=42`, `max_tokens=128`, `stream=false`, `cache_prompt=false`, and one active sequence. The cap was raised from eight after the Inkling warm-up reached the token limit with no visible answer at eight tokens, but returned its final answer after 52 tokens at a 64-token cap. Use `n_ctx=4096`, F16 KV, batch/ubatch `512/128`, flash attention off, and no draft model. The server's per-model chat template is part of the inference path; record its raw metadata and hash for each arm.
+Use each model's tokenizer and chat template from its pinned GGUF. Set `temperature=0`, `top_p=1`, `seed=42`, `max_tokens=512`, `stream=false`, `cache_prompt=false`, and one active sequence. The earlier 128-token cap produced 12 truncated responses among the first 25 adapter-arm items, so it cannot support a fair quality comparison. The runner exposes the cap and pins it in the manifest; resume requires an unchanged cap. Use `n_ctx=4096`, F16 KV, batch/ubatch `512/128`, flash attention off, and no draft model. The server's per-model chat template is part of the inference path; record its raw metadata and hash for each arm.
 
 Accept a prediction only when the full returned text is a single A–J letter, optionally wrapped as `Answer: X` or followed by one punctuation mark. Treat all other output as invalid and incorrect; preserve raw final/reasoning text and usage counters. Do not scan a reasoning response for a convenient letter. Report accuracy, valid-answer rate, category scores, paired item wins/losses, exact McNemar result, and paired-bootstrap 95% confidence interval for accuracy difference. Record per-request wall latency, server-reported prompt-evaluation duration, prompt/completion tokens, aggregate questions/s and generated tokens/s separately from quality. Because `stream=false`, this protocol does not report time-to-first-token. Report CPU utilization, peak RSS, model load time, CPU frequency and available thermal readings.
 
@@ -41,7 +41,7 @@ Accept a prediction only when the full returned text is a single A–J letter, o
 
 - T5500 at numeric IP `192.168.0.203`; six X5675 physical cores, six threads pinned to CPUs 0–5; `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`.
 - `CUDA_VISIBLE_DEVICES=` and `--n-gpu-layers 0`; no CUDA context, GPU lock, GPU1 workload, or change to the user's GPU0 server.
-- Use one warm-up arithmetic request per model at the same 128-token cap, excluded from the score. Record idle/load and GPU telemetry immediately before and after, without attributing GPU0 activity to this CPU run.
+- Use one warm-up arithmetic request per model at the same 512-token cap, excluded from the score. Record idle/load and GPU telemetry immediately before and after, without attributing GPU0 activity to this CPU run.
 - Run the 100 items once per arm, in a fixed randomized arm order generated with seed `42`; save all prompts' IDs, raw responses, timing, usage, and per-question correctness. A failed/invalid response remains in the denominator. Do not cherry-pick retries.
 - Compare model quality as paired outcomes on identical question IDs. Treat the set as a pilot: 100 questions have coarse resolution and cannot establish superiority across intelligence, instruction following, coding, long context, or all quality dimensions.
 

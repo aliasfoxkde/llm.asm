@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from run_mmlu_pro_cpu_pilot import (
     bootstrap_difference,
@@ -13,6 +14,7 @@ from run_mmlu_pro_cpu_pilot import (
     load_saved_records,
     parse_answer,
     prompt_for,
+    request_completion,
     sha256_file,
     wilson_interval,
 )
@@ -33,6 +35,13 @@ class AnswerParserTests(unittest.TestCase):
         for text in ("The answer is A", "A because ...", "AB", "a", "", "Answer: AA"):
             with self.subTest(text=text):
                 self.assertIsNone(parse_answer(text))
+
+    def test_request_uses_declared_completion_cap(self) -> None:
+        with patch("run_mmlu_pro_cpu_pilot.http_json", return_value={}) as mocked:
+            response, _, error = request_completion("http://localhost", "Q?", 512)
+        self.assertEqual(response, {})
+        self.assertIsNone(error)
+        self.assertEqual(mocked.call_args.args[1]["max_tokens"], 512)
 
     def test_prompt_contains_only_supplied_choices(self) -> None:
         prompt = prompt_for(
