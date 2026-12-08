@@ -1,0 +1,38 @@
+P3.13b bounded expert device promotion lifecycle
+Date: 2026-12-08 UTC
+
+Strict CPU test
+PASS: make test-expert-device-promotion (-std=c11 -O2 -Wall -Wextra -Werror)
+PASS: no VEX/AVX instructions
+PASS: injected allocation failure rolls back to READY/HOST_RAM
+PASS: injected copy failure rolls back to READY/HOST_RAM
+PASS: injected synchronize/fence failure rolls back to READY/HOST_RAM
+PASS: exact fake device byte parity after promotion
+PASS: host copy retained as non-acquirable rollback replica
+PASS: unique device lease; copied lease token rejected
+PASS: active device lease blocks eviction
+PASS: six concurrent callers × 200 acquire/release cycles
+PASS: bounded device byte/slot telemetry, eviction and full cleanup
+PASS: ASan/UBSan with leak detection
+PASS: ThreadSanitizer
+PASS: 100 repeated test runs
+
+Cross-component regression
+PASS: host expert staging
+PASS: expert residency metadata
+PASS: memory-region lifecycle
+PASS: read-only file region
+PASS: Qwen4 PLE
+PASS: pinned staging pool
+PASS: hot-row cache
+PASS: documentation checks
+PASS: git diff --check
+
+T5500 physical GPU1 smoke
+PASS: exact UUID GPU-027a17b6-6c89-5218-6011-b90f4980362d asserted by program
+PASS: nonblocking exclusive /home/mkinney/LLM/.gpu.lock held
+PASS: CUDA visibility filtered to GPU1 UUID; GPU0 not exposed
+PASS: 4096-byte host→GPU and GPU→host exact parity using reusable promoter
+PASS: promoter lease, residency state, coordinated eviction and device cleanup
+PASS: post-settle GPU1 memory 0 MiB/utilization 0%; GPU0 process PID 1164 and 14855 MiB unchanged
+PASS: no timing or throughput claim

@@ -40,6 +40,7 @@ typedef struct {
     size_t slot_capacity;
     size_t byte_capacity;
     size_t resident_slots;
+    size_t replica_slots;
     size_t loading_slots;
     size_t in_flight_references;
     size_t bytes_reserved;
@@ -69,6 +70,14 @@ expert_host_staging_result expert_host_stager_acquire(
 expert_host_staging_result expert_host_stager_release(
     expert_host_stager *stager, expert_host_staging_lease *lease);
 expert_host_staging_result expert_host_stager_evict(
+    expert_host_stager *stager, expert_residency_id id);
+/* Promotion owners mark a still-retained host copy as a replica after the
+ * registry move commits. Replicas cannot be acquired or directly evicted. */
+expert_host_staging_result expert_host_stager_mark_replica(
+    expert_host_stager *stager, expert_residency_id id,
+    uint64_t device_id);
+/* Called by the promotion owner while registry eviction is in progress. */
+expert_host_staging_result expert_host_stager_discard_replica(
     expert_host_stager *stager, expert_residency_id id);
 expert_host_staging_result expert_host_stager_get_stats(
     expert_host_stager *stager, expert_host_staging_stats *stats);

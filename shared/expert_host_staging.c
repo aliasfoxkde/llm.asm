@@ -8,7 +8,8 @@ typedef enum {
     HOST_SLOT_EMPTY = 0,
     HOST_SLOT_LOADING = 1,
     HOST_SLOT_READY = 2,
-    HOST_SLOT_EVICTING = 3
+    HOST_SLOT_EVICTING = 3,
+    HOST_SLOT_REPLICA = 4
 } host_slot_state;
 
 typedef struct {
@@ -298,6 +299,78 @@ expert_host_staging_result expert_host_stager_evict(
     return EXPERT_HOST_STAGING_OK;
 }
 
+expert_host_staging_result expert_host_stager_mark_replica(
+    expert_host_stager *stager, expert_residency_id id, uint64_t device_id) {
+    expert_host_stager_impl *impl;
+    expert_residency_snapshot snapshot;
+    size_t index;
+    expert_residency_result result;
+    if (!stager || !stager->implementation || !id.model_id)
+        return EXPERT_HOST_STAGING_INVALID;
+    impl = stager->implementation;
+    lock_stager(impl);
+    index = find_slot(impl, id);
+    if (index == SIZE_MAX || impl->slots[index].state != HOST_SLOT_READY) {
+        unlock_stager(impl);
+        return EXPERT_HOST_STAGING_RESIDENCY;
+    }
+    result = expert_residency_get_snapshot(impl->registry, id, &snapshot);
+    if (result != EXPERT_RESIDENCY_OK ||
+        snapshot.state != EXPERT_RESIDENCY_READY ||
+        snapshot.tier != EXPERT_RESIDENCY_GPU_VRAM ||
+        snapshot.device_id != device_id) {
+        unlock_stager(impl);
+        return result == EXPERT_RESIDENCY_OK
+                   ? EXPERT_HOST_STAGING_BUSY
+                   : map_residency_result(result);
+    }
+    impl->slots[index].state = HOST_SLOT_REPLICA;
+    unlock_stager(impl);
+    return EXPERT_HOST_STAGING_OK;
+}
+
+expert_host_staging_result expert_host_stager_discard_replica(
+    expert_host_stager *stager, expert_residency_id id) {
+    expert_host_stager_impl *impl;
+    expert_host_slot *slot;
+    expert_residency_snapshot snapshot;
+    size_t index;
+    void *allocation;
+    size_t byte_count;
+    expert_residency_result result;
+    if (!stager || !stager->implementation || !id.model_id)
+        return EXPERT_HOST_STAGING_INVALID;
+    impl = stager->implementation;
+    lock_stager(impl);
+    index = find_slot(impl, id);
+    if (index == SIZE_MAX || impl->slots[index].state != HOST_SLOT_REPLICA) {
+        unlock_stager(impl);
+        return EXPERT_HOST_STAGING_RESIDENCY;
+    }
+    result = expert_residency_get_snapshot(impl->registry, id, &snapshot);
+    if (result != EXPERT_RESIDENCY_OK ||
+        snapshot.state != EXPERT_RESIDENCY_EVICTING ||
+        snapshot.in_flight_references) {
+        unlock_stager(impl);
+        return result == EXPERT_RESIDENCY_OK
+                   ? EXPERT_HOST_STAGING_BUSY
+                   : map_residency_result(result);
+    }
+    slot = &impl->slots[index];
+    slot->state = HOST_SLOT_EVICTING;
+    allocation = slot->allocation;
+    byte_count = slot->byte_count;
+    unlock_stager(impl);
+
+    impl->allocator.release(impl->allocator.context, allocation, byte_count);
+
+    lock_stager(impl);
+    memset(slot, 0, sizeof(*slot));
+    impl->bytes_reserved -= byte_count;
+    unlock_stager(impl);
+    return EXPERT_HOST_STAGING_OK;
+}
+
 expert_host_staging_result expert_host_stager_get_stats(
     expert_host_stager *stager, expert_host_staging_stats *stats) {
     expert_host_stager_impl *impl;
@@ -320,6 +393,7 @@ expert_host_staging_result expert_host_stager_get_stats(
         if (slot->state == HOST_SLOT_EMPTY) continue;
         if (slot->state == HOST_SLOT_LOADING) ++stats->loading_slots;
         if (slot->state == HOST_SLOT_READY) ++stats->resident_slots;
+        if (slot->state == HOST_SLOT_REPLICA) ++stats->replica_slots;
         if (expert_residency_get_snapshot(impl->registry, slot->id,
                                           &snapshot) == EXPERT_RESIDENCY_OK) {
             if (snapshot.in_flight_references >

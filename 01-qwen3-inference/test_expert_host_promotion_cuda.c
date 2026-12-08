@@ -1,6 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 
-#include "../shared/expert_host_staging.h"
+#include "../shared/expert_device_promotion.h"
 
 #include <dlfcn.h>
 #include <stdint.h>
@@ -29,6 +29,10 @@ typedef struct {
     CUresult (*copy_d_to_h)(void *, CUdeviceptr, size_t);
     CUresult (*context_synchronize)(void);
 } cuda_driver;
+
+typedef struct {
+    cuda_driver *driver;
+} cuda_backend_context;
 
 #define LOAD_SYMBOL(driver, field, symbol)                                  \
     do {                                                                      \
@@ -71,18 +75,45 @@ static int uuid_matches(CUuuid uuid) {
     return 1;
 }
 
+static int cuda_allocate(void *context, size_t byte_count,
+                         uint64_t *address) {
+    cuda_backend_context *backend = context;
+    return backend->driver->mem_alloc(address, byte_count) == 0;
+}
+
+static int cuda_copy_from_host(void *context, uint64_t address,
+                               const void *source, size_t byte_count) {
+    cuda_backend_context *backend = context;
+    return backend->driver->copy_h_to_d(address, source, byte_count) == 0;
+}
+
+static int cuda_synchronize(void *context) {
+    cuda_backend_context *backend = context;
+    return backend->driver->context_synchronize() == 0;
+}
+
+static void cuda_release(void *context, uint64_t address, size_t byte_count) {
+    cuda_backend_context *backend = context;
+    (void)byte_count;
+    (void)backend->driver->mem_free(address);
+}
+
 int main(void) {
     enum { BYTE_COUNT = 4096 };
     cuda_driver driver;
     CUdevice device;
     CUuuid uuid;
     CUcontext context = NULL;
-    CUdeviceptr device_bytes = 0;
+    cuda_backend_context backend_context = {&driver};
+    expert_device_promotion_backend backend = {
+        &backend_context, cuda_allocate, cuda_copy_from_host,
+        cuda_synchronize, cuda_release};
     expert_residency_registry registry = {0};
     expert_host_stager stager = {0};
+    expert_device_promoter promoter = {0};
     expert_residency_id id = {0x51313361u, 0, 0};
     expert_residency_descriptor descriptor = {id, BYTE_COUNT, 1, 0};
-    expert_host_staging_lease host_lease = {0};
+    expert_device_lease device_lease = {0};
     expert_residency_snapshot snapshot;
     unsigned char source[BYTE_COUNT];
     unsigned char actual[BYTE_COUNT];
@@ -103,55 +134,50 @@ int main(void) {
             EXPERT_HOST_STAGING_OK ||
         expert_host_stager_stage(&stager, id, source, sizeof(source), 0,
                                  sizeof(source)) != EXPERT_HOST_STAGING_OK ||
-        expert_host_stager_acquire(&stager, id, &host_lease) !=
-            EXPERT_HOST_STAGING_OK ||
         driver.context_create(&context, 0, device) != 0 ||
-        driver.mem_alloc(&device_bytes, BYTE_COUNT) != 0 ||
-        driver.copy_h_to_d(device_bytes, host_lease.bytes, BYTE_COUNT) != 0 ||
-        driver.context_synchronize() != 0 ||
-        driver.copy_d_to_h(actual, device_bytes, BYTE_COUNT) != 0 ||
+        expert_device_promoter_init(&promoter, &registry, &stager, 0, 1,
+                                    BYTE_COUNT, &backend) !=
+            EXPERT_DEVICE_PROMOTION_OK ||
+        expert_device_promoter_promote(&promoter, id) !=
+            EXPERT_DEVICE_PROMOTION_OK ||
+        expert_device_promoter_acquire(&promoter, id, &device_lease) !=
+            EXPERT_DEVICE_PROMOTION_OK ||
+        driver.copy_d_to_h(actual, device_lease.device_address, BYTE_COUNT) !=
+            0 ||
         driver.context_synchronize() != 0 ||
         memcmp(actual, source, BYTE_COUNT) != 0 ||
-        expert_host_stager_release(&stager, &host_lease) !=
-            EXPERT_HOST_STAGING_OK ||
-        expert_residency_begin_move(&registry, id, EXPERT_RESIDENCY_GPU_VRAM,
-                                    0) != EXPERT_RESIDENCY_OK ||
-        expert_residency_finish_move(&registry, id, 1) != EXPERT_RESIDENCY_OK ||
+        expert_device_promoter_release(&promoter, &device_lease) !=
+            EXPERT_DEVICE_PROMOTION_OK ||
         expert_residency_get_snapshot(&registry, id, &snapshot) !=
             EXPERT_RESIDENCY_OK ||
         snapshot.tier != EXPERT_RESIDENCY_GPU_VRAM || snapshot.device_id != 0)
         goto cleanup;
 
-    /* Restore host metadata only for deterministic teardown of this probe. */
-    if (expert_residency_begin_move(&registry, id, EXPERT_RESIDENCY_HOST_RAM,
-                                    0) != EXPERT_RESIDENCY_OK ||
-        expert_residency_finish_move(&registry, id, 1) != EXPERT_RESIDENCY_OK)
+    if (expert_device_promoter_evict(&promoter, id) !=
+            EXPERT_DEVICE_PROMOTION_OK ||
+        expert_device_promoter_destroy(&promoter) !=
+            EXPERT_DEVICE_PROMOTION_OK ||
+        driver.context_destroy(context) != 0)
         goto cleanup;
-    if (driver.mem_free(device_bytes) != 0) goto cleanup;
-    device_bytes = 0;
-    if (driver.context_destroy(context) != 0) goto cleanup;
     context = NULL;
-    if (expert_host_stager_evict(&stager, id) != EXPERT_HOST_STAGING_OK ||
-        expert_host_stager_destroy(&stager) != EXPERT_HOST_STAGING_OK ||
+    if (expert_host_stager_destroy(&stager) != EXPERT_HOST_STAGING_OK ||
         expert_residency_destroy(&registry) != EXPERT_RESIDENCY_OK)
         goto cleanup;
     success = 1;
 
 cleanup:
-    if (host_lease.residency.lease_id && stager.implementation)
-        (void)expert_host_stager_release(&stager, &host_lease);
+    if (device_lease.residency.lease_id && promoter.implementation)
+        (void)expert_device_promoter_release(&promoter, &device_lease);
     if (!success) {
-        if (registry.implementation &&
-            expert_residency_get_snapshot(&registry, id, &snapshot) ==
-                EXPERT_RESIDENCY_OK &&
-            snapshot.state == EXPERT_RESIDENCY_READY &&
-            snapshot.tier == EXPERT_RESIDENCY_GPU_VRAM &&
-            expert_residency_begin_move(&registry, id,
-                                        EXPERT_RESIDENCY_HOST_RAM, 0) ==
-                EXPERT_RESIDENCY_OK)
-            (void)expert_residency_finish_move(&registry, id, 1);
+        if (promoter.implementation) {
+            if (expert_residency_get_snapshot(&registry, id, &snapshot) ==
+                    EXPERT_RESIDENCY_OK &&
+                snapshot.state == EXPERT_RESIDENCY_READY &&
+                snapshot.tier == EXPERT_RESIDENCY_GPU_VRAM)
+                (void)expert_device_promoter_evict(&promoter, id);
+            (void)expert_device_promoter_destroy(&promoter);
+        }
     }
-    if (device_bytes && driver.mem_free) (void)driver.mem_free(device_bytes);
     if (context && driver.context_destroy) (void)driver.context_destroy(context);
     if (!success) {
         if (stager.implementation) {
@@ -165,7 +191,7 @@ cleanup:
         if (registry.implementation) (void)expert_residency_destroy(&registry);
         fprintf(stderr, "bounded GPU1 expert promotion smoke: FAIL\n");
     } else {
-        puts("Bounded GPU1 expert promotion smoke: PASS (4096-byte parity)");
+        puts("Bounded GPU1 expert promotion lifecycle: PASS (4096-byte parity)");
     }
     if (driver.library) (void)dlclose(driver.library);
     return success ? 0 : 1;
