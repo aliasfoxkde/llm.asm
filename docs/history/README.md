@@ -20,6 +20,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.7 V100 power-sample audit, 2026-12-08](2026-12-08-p0-7-power-sample-audit.md)
+- [AI-assisted P0.7 power audit work record, 2026-12-08](2026-12-08-ai-work-p0-7-power-audit.md)
+- [P0.19b.2 CPU pilot 2048-token launch checkpoint, 2026-12-08](2026-12-08-p0-19b-cpu-run-2048-checkpoint.md)
 - [P1.437 layer-4 CPU baseline, 2026-12-07](2026-12-07-p1-437-layer4-moe-cpu-baseline.md)
 - [AI-assisted P1.437 work record, 2026-12-07](2026-12-07-ai-work-p1-437.md)
 - [P1.436 composed layer-4 expert FFN, 2026-12-07](2026-12-07-p1-436-layer4-moe-project.md)
