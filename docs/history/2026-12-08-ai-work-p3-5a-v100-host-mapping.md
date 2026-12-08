@@ -11,4 +11,4 @@
 - **Hardware impact:** exact UUID `GPU-027a17b6-6c89-5218-6011-b90f4980362d`, exclusive `/home/mkinney/LLM/.gpu.lock`, one tiny kernel; GPU0 remained hidden. GPU1 after state: 0 MiB, 1%, 42 C.
 - **Boundary:** synthetic file only; no 40.96 GB table mapping, performance claim, model runtime integration or RTX validation. P3.5b remains gated by P0.10.
 - **Evidence:** [P3.5a transcript](evidence/2026-12-08-p3-5a-v100-host-mapping/validation.txt) and [research note](../research/2026-12-08-cuda-mapped-readonly-host-pages.md).
-- **End commit:** recorded after commit.
+- **End commit:** `d438b2e`.
