@@ -11,4 +11,4 @@
 - **Hardware impact:** no GPU or remote host operation; fake registration does not pin pages or validate the driver.
 - **Boundary:** no CUDA backend, real pinned-byte telemetry, async copy, model use or GPU test. P3.4b remains gated by P0.7 and the UUID-pinned GPU route.
 - **Evidence:** [P3.4a transcript](evidence/2026-12-08-p3-4a-pinned-staging-pool/validation.txt) and [machine-readable manifest](evidence/2026-12-08-p3-4a-pinned-staging-pool/manifest.json).
-- **End commit:** recorded after commit.
+- **End commit:** `30aeb25`.
