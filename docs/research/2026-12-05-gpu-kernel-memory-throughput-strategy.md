@@ -1,7 +1,7 @@
 # GPU kernel memory and throughput strategy
 
 **Date:** 2026-12-05  
-**Status:** source-backed strategy proposal; no CUDA kernel changed, compiled, loaded, or benchmarked.  
+**Status at publication (2026-12-05):** source-backed strategy proposal; no CUDA kernel changed, compiled, loaded, or benchmarked. The 2026-12-08 implementation outcome is recorded below.
 **Task:** P2.15 (research/planning only).  
 **Targets:** Fedora i5-13600K + RTX 5060 Ti CC12.0; T5500 Xeon X5675 + two V100 CC7.0.  
 **Scope:** GPU kernel data movement, quantized GEMM/matvec, attention, dispatch, profiling and validation.
@@ -10,7 +10,11 @@
 
 “Use shared memory and reuse cached data” is a useful hypothesis, not a universal rule. The optimization target is fewer expensive bytes moved per output and enough useful work to cover launch, synchronization and indexing costs. A shared-memory staging pass only helps when its reads are coalesced and data is reused enough to repay the copy, synchronization and shared-memory occupancy cost. For decode matvec, model weights are often streamed once per token; optimizing weight-byte traffic, quantized unpacking, output tiling and L2 reuse can matter more than staging an unreused tile in shared memory. Prefill with multiple token columns offers more activation reuse and is a stronger candidate for shared-memory tiling.
 
-The two NVIDIA targets need distinct paths. The V100 is Volta CC7.0: it has shared memory and FP16 Tensor Cores, but hardware-accelerated global-to-shared `memcpy_async`/`cp.async` is CC8.0+, and the repository's current PTX image targets sm_80. A Volta kernel would need a separately compiled, separately validated path. Hopper TMA/WGMMA examples are not a V100 recipe. RTX CC12.0 is a separate candidate for its own compiler-supported kernels and shape-specific tests. Neither target currently has a passing runtime/load gate, so this proposal does not authorize GPU execution.
+The two NVIDIA targets need distinct paths. The V100 is Volta CC7.0: it has shared memory and FP16 Tensor Cores, but hardware-accelerated global-to-shared `memcpy_async`/`cp.async` is CC8.0+, and the normal repository PTX image targets sm_80. At publication, V100 required a separately compiled, separately validated route; Hopper TMA/WGMMA examples were not a V100 recipe. RTX CC12.0 remained a separate candidate for its own compiler-supported kernels and shape-specific tests. The 2026-12-08 outcome and present experimental boundary are recorded below.
+
+## Implementation status update (2026-12-08)
+
+P2.8 added a separate filtered PTX 6.0 / `sm_70` module and Volta host build; P2.9 ran the pinned Qwen3-0.6B Q8_0 model on GPU1 at context 256 and 2048 and compared 151,936 logits against the same-host SAFE_CPU path. The five-run context-256 median was 568.40 prefill / 483.78 decode tok/s, but the CPU pilot shared SMT physical cores, so those rates are provisional. This is bounded runtime and parity evidence, not profiling of the proposed memory optimizations. See [P2.8](../history/2026-12-08-p2-8-volta-matvec.md), [P2.9](../history/2026-12-08-p2-9-volta-model.md), and the [current capability matrix](../knowledge/gpu-kernel-capability.md).
 
 ## Evidence from primary sources and code
 
@@ -67,9 +71,9 @@ Static/build checks should include warning-clean CUDA compilation, explicit targ
 ## Hardware and project gates
 
 - **RTX 5060 Ti:** P0.10 idle/locked runtime and P2.3 repeatable Q8/ternary baseline remain prerequisites. A live user workload has been observed occupying the RTX; no new GPU work is scheduled until the lock-protected idle gate passes.
-- **T5500 V100:** exact physical carrier/PSU/cabling qualification and one historical power sample remain unresolved; the current project PTX target is sm_80. The user authorizes bounded upstream single-GPU1 tests under the existing 150 W setting, but this does not clear sustained stress or dual-GPU work. The production `llm.asm` host now rejects CC7.0 before context/module initialization. Do not JIT the sm_80 module on V100; a separate Volta path remains required.
+- **T5500 V100:** P2.8/P2.9 subsequently added a distinct PTX 6.0 / `sm_70` route and bounded Qwen3-0.6B Q8_0 model execution with CPU/GPU logit parity on GPU1; see the [P2.9 report](../history/2026-12-08-p2-9-volta-model.md). The normal `make gpu` host remains CC8.0+ and must not JIT its sm_80 module on V100. The `make gpu-volta` path is experimental, Qwen3-only, and its throughput remains provisional pending a quiet-host rerun. Exact physical carrier/PSU/cabling qualification and a historical power discrepancy still block sustained stress and dual-GPU work. The RTX gate should be passively refreshed before any RTX use.
 - **Inkling2Loop:** the `llm.asm` model runtime is not implemented. Existing upstream model captures/oracles validate bounded operator slices, not an `llm.asm` GPU backend or full inference.
 
 ## Research limitations and next step
 
-This is an implementation strategy, not a performance claim. GitHub `main` pages are rolling references, not revision pins; before adapting code, pin the exact source revision, inspect license/provenance, confirm the architecture contract and add independent parity tests. The user confirmed that these projects should be used for patterns and insight only; the planned kernels should be a small, clean in-tree implementation without a direct CUTLASS/llama.cpp/Tinygrad runtime dependency. The first kernel task should be chosen only after profiling identifies the measured bottleneck.
+This remains an implementation strategy rather than a claim that the proposed shared-memory or tiling optimizations have been implemented. The later bounded Volta baseline is documented separately and does not validate the strategy recommendations. GitHub `main` pages are rolling references, not revision pins; before adapting code, pin the exact source revision, inspect license/provenance, confirm the architecture contract and add independent parity tests. The user confirmed that these projects should be used for patterns and insight only; the planned kernels should be a small, clean in-tree implementation without a direct CUTLASS/llama.cpp/Tinygrad runtime dependency. The first kernel task should be chosen only after profiling identifies the measured bottleneck.
