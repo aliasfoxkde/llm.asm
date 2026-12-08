@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "latency_seconds": 62.21990247600479,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "content": "2",
+          "reasoning_content": "The user asks: What is 1 + 1? Reply with one digit. Need answer one digit. 1+1=2. Final should be just \"2\". Ensure no extra text.",
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796708757,
+    "id": "chatcmpl-rNKBHBKn1234P4kmHY73L7zXxROdWTnB",
+    "model": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b1-72a780e",
+    "timings": {
+      "cache_n": 0,
+      "predicted_ms": 42089.012,
+      "predicted_n": 50,
+      "predicted_per_second": 1.1641993401983395,
+      "predicted_per_token_ms": 858.9594285714286,
+      "prompt_ms": 20122.863,
+      "prompt_n": 26,
+      "prompt_per_second": 1.2920626652380427,
+      "prompt_per_token_ms": 773.9562692307693
+    },
+    "usage": {
+      "completion_tokens": 50,
+      "prompt_tokens": 26,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "total_tokens": 76
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "error": null,
+  "latency_seconds": 15.827301615005126,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "content": "2",
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796708690,
+    "id": "chatcmpl-pN8w8kIPQVE3HKu5BqTpM3Z67qnBwYLH",
+    "model": "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b1-72a780e",
+    "timings": {
+      "cache_n": 0,
+      "predicted_ms": 526.903,
+      "predicted_n": 2,
+      "predicted_per_second": 1.897882532458536,
+      "predicted_per_token_ms": 526.903,
+      "prompt_ms": 15297.489,
+      "prompt_n": 36,
+      "prompt_per_second": 2.353327399026076,
+      "prompt_per_token_ms": 424.93025
+    },
+    "usage": {
+      "completion_tokens": 2,
+      "prompt_tokens": 36,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "total_tokens": 38
+    }
+  }
+}
