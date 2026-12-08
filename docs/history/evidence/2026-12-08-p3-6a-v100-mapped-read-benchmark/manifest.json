@@ -1,0 +1,73 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.6a",
+  "status": "exploratory_microbenchmark_passed; P3.6_partial",
+  "source": {
+    "file": "01-qwen3-inference/test_pinned_staging_cuda.c",
+    "sha256": "8ee797a9ab747550232819a2e1562adac3ec2e4cbf8a666ab672eabd23b63bc6"
+  },
+  "remote_binary_sha256": "021c77c3baead42267d715fee30533caa10c2e3fed8d636444264c555a95f671",
+  "benchmark": {
+    "table_bytes": 8388608,
+    "row_bytes": 256,
+    "query_rows": 8192,
+    "staging_bytes": 2097152,
+    "direct_samples": 5,
+    "staged_samples": 3,
+    "patterns": [
+      {
+        "name": "hot_64k",
+        "direct_median_us": 306.516,
+        "direct_samples_us": [303.193, 305.170, 306.516, 306.934, 307.177],
+        "staged_median_us": 728.311,
+        "staged_samples_us": [712.625, 728.311, 744.192],
+        "direct_logical_gb_s": 6.842,
+        "parity": "passed"
+      },
+      {
+        "name": "sequential_2m",
+        "direct_median_us": 353.577,
+        "direct_samples_us": [352.950, 353.512, 353.577, 354.972, 355.692],
+        "staged_median_us": 764.060,
+        "staged_samples_us": [748.534, 764.060, 764.299],
+        "direct_logical_gb_s": 5.931,
+        "parity": "passed"
+      },
+      {
+        "name": "random_8m",
+        "direct_median_us": 353.671,
+        "direct_samples_us": [352.768, 353.181, 353.671, 353.811, 353.924],
+        "staged_median_us": 911.477,
+        "staged_samples_us": [895.537, 911.477, 921.116],
+        "direct_logical_gb_s": 5.930,
+        "parity": "passed"
+      }
+    ]
+  },
+  "gpu": {
+    "host": "T5500 at 192.168.0.203",
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "lock": "/home/mkinney/LLM/.gpu.lock",
+    "pre": {"memory_mib": 0, "utilization_percent": 0, "power_w": 25.44, "temperature_c": 41},
+    "post": {"memory_mib": 0, "utilization_percent": 0, "power_w": 25.92, "temperature_c": 42},
+    "configured_power_limit_w": 150,
+    "only_gpu1_visible": true,
+    "gpu0_touched": false
+  },
+  "host_contention": {
+    "cpu_pilot_pid": 442520,
+    "active_during_measurement": true,
+    "pilot_affinity_cpus": "0-5",
+    "t5500_smt_sibling_overlap_with_cpus_6_11": true,
+    "quiet_host_baseline": false
+  },
+  "limits": [
+    "Synthetic deterministic 8 MiB table and generated query patterns only",
+    "Single short exploratory session and modest sample count",
+    "CPU gather and driver timing are contaminated by active CPU pilot",
+    "Logical payload bandwidth is not PCIe wire bandwidth",
+    "No Qwen4 inference/table access, RTX run, sustained load, or policy decision"
+  ]
+}

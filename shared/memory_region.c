@@ -83,6 +83,23 @@ memory_region_result memory_region_map(memory_region *region,
     return MEMORY_REGION_OK;
 }
 
+memory_region_result memory_region_set_pin_state(
+    memory_region *region, memory_region_pin_state pin_state) {
+    if (!region || (pin_state != MEMORY_REGION_UNPINNED &&
+                    pin_state != MEMORY_REGION_PINNED))
+        return MEMORY_REGION_INVALID;
+    if (region->state != MEMORY_REGION_LIVE &&
+        !(region->state == MEMORY_REGION_RETIRING &&
+          pin_state == MEMORY_REGION_UNPINNED))
+        return MEMORY_REGION_STATE;
+    if (!is_host_backing(region->backing)) return MEMORY_REGION_STATE;
+    if (region->pin_state == pin_state) return MEMORY_REGION_OK;
+    if (region->in_flight_references || region->mapping_count)
+        return MEMORY_REGION_BUSY;
+    region->pin_state = pin_state;
+    return MEMORY_REGION_OK;
+}
+
 memory_region_result memory_region_unmap(memory_region *region,
                                          uint64_t device_id) {
     size_t i;
@@ -134,7 +151,8 @@ memory_region_result memory_region_begin_retire(memory_region *region) {
 memory_region_result memory_region_finalize(memory_region *region) {
     if (!region) return MEMORY_REGION_INVALID;
     if (region->state != MEMORY_REGION_RETIRING) return MEMORY_REGION_STATE;
-    if (region->in_flight_references || region->mapping_count)
+    if (region->in_flight_references || region->mapping_count ||
+        region->pin_state != MEMORY_REGION_UNPINNED)
         return MEMORY_REGION_BUSY;
     region->backing_address = 0;
     region->size = 0;

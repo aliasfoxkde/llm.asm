@@ -82,6 +82,8 @@ memory_region_result memory_region_map(memory_region *region,
                                        uint64_t device_id,
                                        uintptr_t device_address,
                                        size_t mapped_size);
+memory_region_result memory_region_set_pin_state(
+    memory_region *region, memory_region_pin_state pin_state);
 memory_region_result memory_region_unmap(memory_region *region,
                                          uint64_t device_id);
 memory_region_result memory_region_acquire(memory_region *region);

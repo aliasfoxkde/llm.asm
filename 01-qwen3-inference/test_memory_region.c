@@ -16,6 +16,9 @@ static int test_mapping_and_lifecycle(void) {
                           MEMORY_REGION_IMMUTABLE, 7, 0, 0x1000, 4096, 64,
                           MEMORY_REGION_UNPINNED, 1, mappings, 2) != MEMORY_REGION_OK)
         return fail("initialize immutable file-backed region");
+    if (memory_region_set_pin_state(&region, MEMORY_REGION_PINNED) !=
+        MEMORY_REGION_OK)
+        return fail("pin-state transition failed");
     if (memory_region_map(&region, 11, 0x2000, 4096) != MEMORY_REGION_OK ||
         memory_region_map(&region, 12, 0x3000, 8192) != MEMORY_REGION_OK ||
         region.mapping_count != 2 || mappings[0].device_id != 11 ||
@@ -23,6 +26,9 @@ static int test_mapping_and_lifecycle(void) {
         mappings[1].device_id != 12 || mappings[1].address != 0x3000 ||
         mappings[1].size != 8192)
         return fail("attach separate mappings for two devices");
+    if (memory_region_set_pin_state(&region, MEMORY_REGION_UNPINNED) !=
+        MEMORY_REGION_BUSY)
+        return fail("unpin accepted while device mappings are active");
     if (memory_region_map(&region, 11, 0x4000, 4096) != MEMORY_REGION_STATE)
         return fail("duplicate device mapping accepted");
     if (memory_region_map(&region, 13, 0x4000, 4096) != MEMORY_REGION_CAPACITY)
@@ -44,6 +50,8 @@ static int test_mapping_and_lifecycle(void) {
         region.mapping_count != 1 || mappings[0].device_id != 12 ||
         mappings[0].address != 0x3000 ||
         memory_region_unmap(&region, 12) != MEMORY_REGION_OK ||
+        memory_region_set_pin_state(&region, MEMORY_REGION_UNPINNED) !=
+            MEMORY_REGION_OK ||
         memory_region_finalize(&region) != MEMORY_REGION_OK)
         return fail("drain mappings and finalize retired region");
     if (region.state != MEMORY_REGION_RELEASED || region.backing_address ||
@@ -69,6 +77,8 @@ static int test_validation_and_capacity(void) {
         memory_region_unmap(&region, 9) != MEMORY_REGION_STATE)
         return fail("invalid range, alignment, or unknown unmap accepted");
     if (memory_region_begin_retire(&region) != MEMORY_REGION_OK ||
+        memory_region_set_pin_state(&region, MEMORY_REGION_UNPINNED) !=
+            MEMORY_REGION_OK ||
         memory_region_finalize(&region) != MEMORY_REGION_OK)
         return fail("finalize region without mappings or references");
     return 0;
