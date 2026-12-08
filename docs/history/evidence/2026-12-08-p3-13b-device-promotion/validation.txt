@@ -40,3 +40,4 @@ PASS: stats progress while fake backend copy callback is deliberately blocked
 PASS: synchronize callback runs after copy callback failure before target release
 PASS: Clang strict warning build and fake lifecycle test
 PASS: Clang-built CUDA smoke binary no-AVX audit
+PASS: GCC -fanalyzer on device promotion, host staging and residency implementation units

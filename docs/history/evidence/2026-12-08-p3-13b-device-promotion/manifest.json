@@ -77,7 +77,8 @@
     "lock_progress_during_blocked_copy": "passed; stats completed before copy was released",
     "copy_failure_always_fenced": "passed; synchronize called after every copy attempt",
     "clang_strict_build_and_fake_test": "passed",
-    "clang_cuda_smoke_build_no_avx": "passed"
+    "clang_cuda_smoke_build_no_avx": "passed",
+    "gcc_fanalyzer": "passed for expert_device_promotion.c, expert_host_staging.c, expert_residency.c"
   },
   "limits": [
     "No model weights or inference route",
