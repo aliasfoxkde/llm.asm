@@ -65,7 +65,7 @@ This is the user-facing capability index. Status describes evidence, not aspirat
 | RTX 5060 Ti 16GB | Planned target validation | CC12.0; reproduce and baseline |
 | Tesla V100 16GB | Experimental for Qwen3-0.6B Q8_0 | Separate sm_70 route; same-host CPU/GPU logits parity and bounded throughput passed. No Qwen4/Inkling, ternary full-model, KV variants, stress or multi-GPU support claim |
 | Dual-V100 execution | Planned / physically gated | T5500 power, cooling, SKU, PCIe and peer checks |
-| Shared host-resident PLE/Engram table | Prototype building blocks validated; runtime planned | Canonical file-backed lookup, bounded staging, V100 read-only mapping and test-only async staging have separate bounded evidence; no inference integration, model-scale benchmark, RTX parity or per-GPU cache |
+| Shared host-resident PLE/Engram table | Prototype building blocks validated; runtime planned | Canonical file-backed lookup, bounded staging, V100 read-only mapping, test-only async staging and a CPU-managed cache contract have separate bounded evidence; no inference integration, model-scale benchmark, RTX parity or GPU-resident cache |
 | GPU-resident expert dispatched by CPU | Planned | GPU executes its resident weights |
 | CPU/GPU concurrent expert execution | Planned, opt-in | Must beat best single-backend result at matched quality |
 | First-run autotuning | Planned | P4 |

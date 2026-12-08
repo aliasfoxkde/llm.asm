@@ -25,6 +25,10 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P3.8a per-device hot-row cache contract, 2026-12-08](2026-12-08-p3-8a-hot-row-cache-contract.md)
+- [AI work record — P3.8a hot-row cache contract, 2026-12-08](2026-12-08-ai-work-p3-8a-hot-row-cache-contract.md)
+- [P3.8a validation transcript and manifest](evidence/2026-12-08-p3-8a-hot-row-cache-contract/)
+
 - [P3.7a bounded V100 async staging pipeline, 2026-12-08](2026-12-08-p3-7a-v100-async-staging.md)
 - [AI work record — P3.7a async staging, 2026-12-08](2026-12-08-ai-work-p3-7a-v100-async-staging.md)
 - [P3.7a raw transcript and manifest](evidence/2026-12-08-p3-7a-v100-async-staging/)

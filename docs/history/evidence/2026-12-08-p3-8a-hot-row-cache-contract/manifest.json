@@ -1,0 +1,34 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.8a",
+  "status": "host_cache_contract_tests_passed; P3.8_partial",
+  "sources": {
+    "shared/hot_row_cache.c": "c0a8526e65ed60ea241869eb4f0b708182b04bc25749004af4c6fb83eed5fd7d",
+    "shared/hot_row_cache.h": "c58afd65ea7276506759aabf6ad5eaa2d887a6ec7e54a41510c77bb82a290517",
+    "01-qwen3-inference/test_hot_row_cache.c": "34f29238f78a8b530214b75aadcadc4095703b94c63d1d169f27426417116936",
+    "build/test_hot_row_cache": "eab3ae5000d9980230c5ac1464eace75414d4f58ebb3ab7007d5864111c2e2d5"
+  },
+  "validation": {
+    "strict_c11_warnings_as_errors": "passed",
+    "no_avx_audit": "passed",
+    "asan_ubsan": "passed",
+    "thread_sanitizer": "passed",
+    "repeated_runs": 100,
+    "concurrent_same_key_threads": 8,
+    "fake_backend_contract": "passed"
+  },
+  "coverage": {
+    "collision_and_full_key_version_identity": "passed",
+    "lru_lfu_eviction": "passed",
+    "inflight_eviction_protection": "passed",
+    "stale_generation_lease": "passed",
+    "upload_and_invalidation_retry": "passed",
+    "counters": "passed"
+  },
+  "limits": [
+    "No CUDA backend or device row storage was exercised",
+    "No inference runtime integration or Qwen4 PLE call site exists",
+    "No access trace, hit-rate, capacity or performance policy was evaluated",
+    "Backend uploads are synchronous under an atomic spin lock"
+  ]
+}

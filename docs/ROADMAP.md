@@ -172,6 +172,8 @@ P3.6a adds a warmed, parity-checked V100 microbenchmark for hot, sequential and 
 
 P3.7a validates a test-only two-slot async staging pipeline on V100: four 1 MiB gathered batches were submitted over non-blocking streams, each pinned lease remained active through its completion event, and exact row-byte plus checksum parity passed. Peak pinned bytes were 2 MiB and GPU1 returned to 0 MiB. This establishes queue/fence correctness only; no temporal-overlap or throughput result is claimed. P3.7b remains open for runtime integration, fault/backpressure coverage and quiet-host model-path evaluation. See the [P3.7 pipeline plan](planning/2026-12-08-async-staging-pipeline.md), [P3.7a report](history/2026-12-08-p3-7a-v100-async-staging.md), and [raw evidence](history/evidence/2026-12-08-p3-7a-v100-async-staging/).
 
+P3.8a adds a CPU-managed per-device row-cache contract with full key/version identity, collision-safe lookup, LRU/LFU options, frequency/recency telemetry and generation-tagged leases. Fake-backend tests cover collisions, failure recovery, in-flight eviction protection and concurrent callers; ASan/UBSan and ThreadSanitizer pass. There is no CUDA cache backend or inference integration, and no policy is selected. P3.8b remains open pending a Qwen4 runtime seam and model-derived traces. See the [P3.8 plan](planning/2026-12-08-hot-row-cache.md), [P3.8a report](history/2026-12-08-p3-8a-hot-row-cache-contract.md), and [raw evidence](history/evidence/2026-12-08-p3-8a-hot-row-cache-contract/).
+
 
 ## 2026-12-08 GPU test-target selector correction
 

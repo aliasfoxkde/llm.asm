@@ -1,6 +1,6 @@
 # Current project state
 
-Updated 2026-12-08 12:42 UTC. This page is a compact handoff; phase checklists own task status, reports own results, and the [archived chronology](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-08 12:56 UTC. This page is a compact handoff; phase checklists own task status, reports own results, and the [archived chronology](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Branch and recent work
 
@@ -26,6 +26,8 @@ Updated 2026-12-08 12:42 UTC. This page is a compact handoff; phase checklists o
 - Python tools are orchestration, artifact validation, benchmark, and analysis utilities. Production inference kernels/runtime are native C/assembly/PTX.
 
 ## Active gates
+
+P3.8a now has a host-managed per-device cache contract with fake-backend tests for key/version collisions, selectable LRU/LFU eviction, in-flight leases, backend failure recovery and concurrent callers. ASan/UBSan, ThreadSanitizer and 100 repeat runs pass. This is not GPU-resident caching or runtime integration; P3.8b needs the missing Qwen4 inference call site. P3.6b quiet-host comparison remains deferred while CPU pilot PID 442520 is active.
 
 1. Archive and validate all three arms from the active 100-item CPU pilot; resume from committed evidence if T5500 reboots; report quality and performance per the pinned protocol and retain all raw evidence.
 2. Complete the staged P1.439 T5500 runner parity/performance gate after the CPU pilot ends; artifacts and preflight evidence are recorded in [the staging report](../history/2026-12-08-p1-439-t5500-preflight.md).

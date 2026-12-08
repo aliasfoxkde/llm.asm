@@ -1,6 +1,6 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6a exploratory V100 microbenchmark complete; P3.7a test-only async staging pipeline complete; P3.5b, P3.6b, P3.7b and P3.8–P3.16 remain open)
+**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6a exploratory V100 microbenchmark complete; P3.7a test-only async staging pipeline complete; P3.8a host-managed cache contract complete; P3.5b, P3.6b, P3.7b, P3.8b and P3.9–P3.16 remain open)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
@@ -28,8 +28,10 @@
   **Evidence:** [P3.7a report](../history/2026-12-08-p3-7a-v100-async-staging.md), [raw transcript and manifest](../history/evidence/2026-12-08-p3-7a-v100-async-staging/), and the still-open P3.7b integration task.
   - [x] **P3.7a — Validate bounded asynchronous staging lifetime and parity on V100.** Two registered slots and non-blocking streams submit four H2D batches before waiting for the corresponding completion event; a lease remains active through its fence. Exact staged row bytes and kernel checksums match the CPU source. This proves bounded queue/lifetime correctness, not measured copy/compute overlap.
   - [ ] **P3.7b — Integrate async staging with the inference/runtime path.** Keep leases until transfer completion, provide backpressure and cancellation cleanup, and validate representative table rows plus repeated end-to-end parity. Measure overlap only after the CPU pilot ends; do not enable automatically without a repeated workload win.
-- [ ] **P3.8 — Implement per-GPU hot-row cache.** Track key, row, version, frequency, hit/miss, eviction and in-flight use.  
-  **Evidence:** cache tests for collision, eviction, concurrency and correctness.
+- [ ] **P3.8 — Implement per-GPU hot-row cache.** Partial: P3.8a provides a thread-safe host manager and fake-backend tests for per-device slot metadata; actual CUDA residency and runtime query integration remain open.
+  **Evidence:** [P3.8a report](../history/2026-12-08-p3-8a-hot-row-cache-contract.md), [raw test evidence](../history/evidence/2026-12-08-p3-8a-hot-row-cache-contract/), [API](../../shared/hot_row_cache.h), and [implementation](../../shared/hot_row_cache.c).
+  - [x] **P3.8a — Define and validate per-device cache identity, leases, metrics and eviction contract.** Collision-safe `(key, version)` lookup, LRU/LFU selection, frequency/recency counters, in-flight protection, failure retry and concurrent callers pass deterministic fake-backend tests and sanitizers.
+  - [ ] **P3.8b — Add a CUDA cache backend and connect it to model row lookup.** Requires a Qwen4 inference call site, async transfer lifetime integration and model-derived traces. Validate real device slots, key-to-slot lookup, replacement, failure recovery and matched end-to-end output before enabling any policy.
 - [ ] **P3.9 — Compare table access policies.** Direct mapped reads vs gather/stage vs cache, with workload-specific hit-rate and batch sweeps.  
   **Evidence:** decision supported by benchmark evidence on both systems where supported.
 - [ ] **P3.10 — Define expert residency metadata.** Track expert location, size, quantization, load state, in-flight references and eviction priority.  
