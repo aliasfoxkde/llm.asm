@@ -25,6 +25,7 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.7 T5500 passive GPU/carrier identity refresh, 2026-12-08](evidence/2026-12-08-t5500-p0-7-passive-identity-refresh.txt)
 - [P0.19b live response integrity snapshot (56/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-085529Z.json)
 - [P0.19b live response integrity snapshot (50/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-084611Z.json)
 - [AI work record — GPU route audit follow-up, 2026-12-08](2026-12-08-ai-work-gpu-route-audit-followup.md)
