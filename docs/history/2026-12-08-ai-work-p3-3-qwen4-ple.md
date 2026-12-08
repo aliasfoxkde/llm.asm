@@ -11,4 +11,4 @@
 - **Hardware impact:** bounded read used CPU core 11 only at nice 10. No GPU work or performance benchmark. T5500 GPU0 remained user-owned and untouched; GPU1 showed idle before the read.
 - **Boundary:** no GGUF parser, BF16 decode, upstream runtime integration, GPU mapping, staging, cache, or end-to-end Qwen4 support.
 - **Evidence:** [P3.3 validation transcript](evidence/2026-12-08-p3-3-qwen4-ple/validation.txt).
-- **End commit:** recorded after commit.
+- **End commit:** `fb55777`.
