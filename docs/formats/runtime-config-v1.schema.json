@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aliasfoxkde.github.io/llm.asm/formats/runtime-config-v1.schema.json",
+  "title": "llm.asm runtime configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "policy", "model", "selection", "runtime", "sampling"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "policy": {"type": "object", "additionalProperties": false, "required": ["mode"], "properties": {"mode": {"const": "manual", "default": "manual", "x-scope": "global", "x-ownership": "manual", "description": "Automatic, Optimal, Custom and Expert policies are not implemented in v1."}}},
+    "model": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1, "x-scope": "model", "x-ownership": "manual", "x-default": null}, "sha256": {"$ref": "#/$defs/hash", "x-scope": "model", "x-ownership": "manual", "x-default": null}}},
+    "selection": {
+      "type": "object", "additionalProperties": false, "required": ["backend", "device_uuid"],
+      "properties": {
+        "backend": {"enum": ["cpu", "cuda-sm80", "cuda-volta"], "default": "cpu", "x-scope": "device", "x-ownership": "manual", "description": "Selects an existing executable/backend; eligibility is rechecked against hardware and model evidence."},
+        "device_uuid": {"type": ["string", "null"], "pattern": "^GPU-[0-9a-fA-F-]{36}$", "default": null, "x-scope": "device", "x-ownership": "manual", "description": "Required for CUDA backends; CUDA_VISIBLE_DEVICES must expose only this device."}
+      },
+      "allOf": [
+        {"if": {"properties": {"backend": {"const": "cpu"}}}, "then": {"properties": {"device_uuid": {"type": "null"}}}},
+        {"if": {"properties": {"backend": {"enum": ["cuda-sm80", "cuda-volta"]}}}, "then": {"properties": {"device_uuid": {"type": "string"}}}}
+      ]
+    },
+    "runtime": {"type": "object", "additionalProperties": false, "required": ["threads", "context_tokens", "max_new_tokens"], "properties": {
+      "threads": {"oneOf": [{"const": "auto"}, {"type": "integer", "minimum": 1, "maximum": 256}], "default": "auto", "x-scope": "workload", "x-ownership": "manual", "description": "Auto resolves from the process CPU affinity; explicit counts are capped by the usable CPUs."},
+      "context_tokens": {"type": "integer", "minimum": 1, "maximum": 32768, "default": 2048, "x-scope": "model", "x-ownership": "manual", "description": "Must not exceed the validated model header limit or available memory budget."},
+      "max_new_tokens": {"type": "integer", "minimum": 1, "maximum": 32768, "default": 128, "x-scope": "workload", "x-ownership": "manual"}
+    }},
+    "sampling": {"type": "object", "additionalProperties": false, "required": ["temperature", "top_p", "seed", "think"], "properties": {
+      "temperature": {"type": "number", "minimum": 0, "maximum": 2, "default": 0, "x-scope": "workload", "x-ownership": "manual"},
+      "top_p": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.95, "x-scope": "workload", "x-ownership": "manual"},
+      "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 42, "x-scope": "workload", "x-ownership": "manual"},
+      "think": {"type": "boolean", "default": false, "x-scope": "workload", "x-ownership": "manual"}
+    }}
+  },
+  "$defs": {"hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

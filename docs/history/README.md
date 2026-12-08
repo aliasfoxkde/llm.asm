@@ -8,6 +8,8 @@
 - [AI work record — P4.2 model fingerprints, 2026-12-08](2026-12-08-ai-work-p4-2.md)
 - [P4.3 capability preflight filter, 2026-12-08](2026-12-08-p4-3-capability-filter.md)
 - [AI work record — P4.3 capability filter, 2026-12-08](2026-12-08-ai-work-p4-3.md)
+- [P5.1 Qwen3 runtime configuration contract, 2026-12-08](2026-12-08-p5-1-runtime-config.md)
+- [AI work record — P5.1 runtime configuration, 2026-12-08](2026-12-08-ai-work-p5-1.md)
 - [Inkling IQ3_S bounded GPU1 smoke, 2026-12-08](2026-12-08-inkling-gpu1-smoke.md)
 - [AI work record — Inkling GPU1 smoke, 2026-12-08](2026-12-08-ai-work-inkling-gpu1-smoke.md)
 

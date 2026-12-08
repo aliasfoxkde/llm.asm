@@ -1,13 +1,12 @@
 # P5 — Configuration, CLI and optimization UX
 
-**Phase status:** todo  
+**Phase status:** in progress (P5.1 configuration contract and CLI migration helper complete; user-facing config loading and modes remain open)
 **Prerequisites:** P4 schema/profile semantics stable; supported runtime controls implemented.  
 **Primary output:** understandable and reversible controls with a CLI-first user experience.
 
 ## Checklist
 
-- [ ] **P5.1 — Define versioned configuration schema.** Specify default, type, range, scope (global/device/model/workload), validation and ownership (automatic/manual).  
-  **Evidence:** schema, examples and migration tests.
+- [x] **P5.1 — Define versioned configuration schema.** V1 specifies types, defaults, ranges, global/device/model/workload scopes, manual ownership, and capability revalidation for controls already exposed by the Qwen3 `.asmbin` CLI. CPU and historically validated Qwen3 Volta examples are included. A strict migration helper maps only known CLI flags and requires a verified model hash; unsupported flags are rejected. **This is a contract/helper only; no config-loading CLI or new model/backend support is implied.** Evidence: [schema](../formats/runtime-config-v1.schema.json), [contract](../formats/runtime-config-v1.md), [CPU example](../history/evidence/2026-12-08-p5-1-runtime-config-cpu.json), [Volta example](../history/evidence/2026-12-08-p5-1-runtime-config-volta.json), [migration helper](../../scripts/migrate_runtime_config.py), [tests](../../scripts/test_runtime_config.py).
 - [ ] **P5.2 — Implement config read/validate/dump CLI.** Display detected capabilities, selected profile, unsupported options and reasons.  
   **Evidence:** CLI tests and stable machine-readable output.
 - [ ] **P5.3 — Implement Automatic mode.** Use only validated capabilities and profiles; expose why a decision was selected.  

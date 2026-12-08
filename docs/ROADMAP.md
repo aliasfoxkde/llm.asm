@@ -180,3 +180,7 @@ P3.10 adds a bounded, thread-safe host-side expert residency metadata state mach
 ## 2026-12-08 GPU test-target selector correction
 
 A source audit found a gap between the UUID-pinned runbook and the Makefile: all `gpu-volta-*` hardware targets still defaulted `CUDA_VISIBLE_DEVICES` to numeric ordinal `1`. The Make default now uses T5500 GPU1 UUID `GPU-027a17b6-6c89-5218-6011-b90f4980362d`; the Volta host sees that as its sole visible device at ordinal 0. This keeps GPU0 hidden and prevents a reboot-sensitive default. Explicit overrides remain available for deliberate alternate-device tests. Static Make expansion and a bounded module-JIT run through the UUID route validate the correction; no performance baseline is claimed. See the [GPU route default fix](history/2026-12-08-gpu-route-default-fix.md).
+
+## 2026-12-08 fingerprint, capability and configuration contracts
+
+P4.1–P4.3 now define deterministic hardware/model fingerprints and fail-closed capability preflight. P5.1 adds a versioned schema and migration tests for existing Qwen3 `.asmbin` CLI settings. The loader and Automatic/Optimal/Custom/Expert modes are not implemented. Qwen4 and Inkling remain upstream-reference-only; the current `llm.asm` model runtime is Qwen3-specific. P4 calibration and later profile selection remain gated on a model/runtime seam and current device safety evidence. See the [P4 checklist](tasks/phase-4-autotuning-profiles.md), [P5 checklist](tasks/phase-5-configuration-ux.md), and [runtime config contract](formats/runtime-config-v1.md).
