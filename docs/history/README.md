@@ -1,3 +1,5 @@
+- [P0.19b live integrity snapshot (62/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1600.md)
+
 - [P0.19b live integrity snapshot (61/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1556.md)
 - [AI work record — P0.19b committed integrity auditor, 2026-12-08](2026-12-08-ai-work-p0-19b-auditor.md)
 
