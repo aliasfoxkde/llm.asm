@@ -608,6 +608,73 @@ def optimal_profile(*, max_threads: int | None = None, allowed_backends: list[st
     return result
 
 
+CUSTOM_OBJECTIVES = ("speed", "intelligence_quality", "concurrency", "latency")
+
+
+def custom_profile(
+    *,
+    weights: dict[str, float],
+    max_threads: int | None = None,
+    allowed_backends: list[str] | None = None,
+    **inputs: Any,
+) -> dict[str, Any]:
+    """Apply user preference weights only where measured objective data exists."""
+    if set(weights) != set(CUSTOM_OBJECTIVES) or any(
+        isinstance(weight, bool)
+        or not isinstance(weight, (int, float))
+        or not math.isfinite(weight)
+        or weight < 0
+        or weight > 1
+        for weight in weights.values()
+    ) or not math.isclose(sum(weights.values()), 1.0, rel_tol=0.0, abs_tol=1e-9):
+        raise RecommendationError("custom_weights_invalid")
+
+    total_weight = sum(weights.values())
+    normalized_weights = {objective: weights[objective] / total_weight for objective in CUSTOM_OBJECTIVES}
+    measured = optimal_profile(max_threads=max_threads, allowed_backends=allowed_backends, **inputs)
+    weighted = [objective for objective in CUSTOM_OBJECTIVES if normalized_weights[objective] > 0]
+    unmeasured = [objective for objective in weighted if objective != "speed"]
+    status = "needs_measurements" if unmeasured else measured["status"]
+    available_profile = measured.get("selected_profile") if status == "selected" else None
+    metric_availability = {
+        "speed": "measured prefill and decode token rates; selected with their geometric mean",
+        "intelligence_quality": "token identity is only a pass/fail parity gate; no intelligence or quality score is measured",
+        "concurrency": "not measured by the fixed-probe calibration",
+        "latency": "not measured as request or time-to-first-token latency; decode throughput is not substituted",
+    }
+    return {
+        "schema": "llm.asm.custom-recommendation-v1",
+        "status": status,
+        "mode": "custom",
+        "hardware_sha256": measured["hardware_sha256"],
+        "model_sha256": measured["model_sha256"],
+        "calibration_sha256": measured["calibration_sha256"],
+        "workload": measured["workload"],
+        "constraints": measured["constraints"],
+        "preference_weights": normalized_weights,
+        "weighted_objectives": weighted,
+        "unmeasured_weighted_objectives": unmeasured,
+        "metric_availability": metric_availability,
+        "score_definition": "geometric mean of median prefill and decode token rates" if weighted == ["speed"] else None,
+        "selected_profile": available_profile,
+        "suggested_config": measured.get("suggested_config") if status == "selected" else None,
+        "decision_reasons": (
+            ["Only speed has a compatible measured objective score; user weights were applied without mapping preferences to a quantization level."]
+            if status == "selected"
+            else ["At least one weighted objective has no compatible measurement, so no profile was selected."]
+            if status == "needs_measurements"
+            else ["No measured profile passed the workload, identity, capability and safety constraints."]
+        ),
+        "rejected_candidates": measured.get("rejected_candidates", []),
+        "application": "not_applied",
+        "limitations": [
+            "This offline result uses only the fixed calibration workload and caller-supplied hardware, visibility and physical-gate evidence.",
+            "Intelligence/quality, concurrency and request latency require separately validated measurement protocols before they can affect selection.",
+            "Custom weights express preference and never select or imply a quantization level by themselves.",
+        ],
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -638,6 +705,19 @@ def main(argv: list[str] | None = None) -> int:
     optimal.add_argument("--visible-gpu-uuid", action="append", default=[], help="UUID declared visible to the eventual runtime; repeat to declare multiple devices")
     optimal.add_argument("--max-threads", type=int, help="exclude candidates above this worker-thread count")
     optimal.add_argument("--allowed-backend", action="append", choices=sorted(BACKENDS), help="restrict the candidate set; repeat to allow multiple backends")
+    custom = commands.add_parser("custom", help="apply explicit objective weights only to measured dimensions")
+    custom.add_argument("--config", required=True, type=Path, help="manual config template defining the measured workload")
+    custom.add_argument("--hardware", required=True, type=Path)
+    custom.add_argument("--model-fingerprint", required=True, type=Path)
+    custom.add_argument("--calibration", required=True, action="append", type=Path, help="complete calibration result; repeat to compare compatible captures")
+    custom.add_argument("--cpu-binary", required=True, type=Path)
+    custom.add_argument("--gpu-binary", type=Path)
+    custom.add_argument("--physical-gates", type=Path, help="JSON object mapping named safety gates to booleans")
+    custom.add_argument("--visible-gpu-uuid", action="append", default=[], help="UUID declared visible to the eventual runtime; repeat to declare multiple devices")
+    custom.add_argument("--max-threads", type=int, help="exclude candidates above this worker-thread count")
+    custom.add_argument("--allowed-backend", action="append", choices=sorted(BACKENDS), help="restrict the candidate set; repeat to allow multiple backends")
+    for name in CUSTOM_OBJECTIVES:
+        custom.add_argument(f"--weight-{name.replace('_', '-')}", required=True, type=float, help=f"preference weight for {name.replace('_', ' ')} (all weights must sum to 1)")
     args = parser.parse_args(argv)
     try:
         config = read_json(args.config)
@@ -647,7 +727,7 @@ def main(argv: list[str] | None = None) -> int:
             result = {"schema_version": config.get("schema_version"), "valid": not syntax_errors, "unsupported_options": unsupported, "errors": syntax_errors, "config": config}
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if not syntax_errors else 2
-        if args.command in {"recommend", "optimal"}:
+        if args.command in {"recommend", "optimal", "custom"}:
             hardware = read_json(args.hardware)
             model = read_json(args.model_fingerprint)
             calibration_docs = [read_json(path) for path in args.calibration]
@@ -673,7 +753,17 @@ def main(argv: list[str] | None = None) -> int:
                 "visible_gpu_uuids": args.visible_gpu_uuid or None,
                 "calibration_sha256": calibration_sha,
             }
-            result = optimal_profile(**recommend_inputs, max_threads=args.max_threads, allowed_backends=args.allowed_backend) if args.command == "optimal" else recommend_profile(**recommend_inputs)
+            if args.command == "optimal":
+                result = optimal_profile(**recommend_inputs, max_threads=args.max_threads, allowed_backends=args.allowed_backend)
+            elif args.command == "custom":
+                result = custom_profile(
+                    **recommend_inputs,
+                    max_threads=args.max_threads,
+                    allowed_backends=args.allowed_backend,
+                    weights={objective: getattr(args, f"weight_{objective}") for objective in CUSTOM_OBJECTIVES},
+                )
+            else:
+                result = recommend_profile(**recommend_inputs)
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if result["status"] == "selected" else 2
         hardware = read_json(args.hardware)

@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from runtime_config_cli import (
     canonical_digest,
     combine_calibrations,
+    custom_profile,
     main,
     optimal_profile,
     recommend_profile,
@@ -180,6 +181,59 @@ class RuntimeConfigCliTests(unittest.TestCase):
         self.assertEqual(no_match["pareto_frontier"], [])
         self.assertIsNone(no_match["suggested_config"])
 
+    def test_custom_profile_maps_speed_only_to_measured_pareto_selector(self) -> None:
+        weights = {"speed": 1.0, "intelligence_quality": 0.0, "concurrency": 0.0, "latency": 0.0}
+        with tempfile.TemporaryDirectory() as temporary:
+            inputs = self.recommendation_inputs(Path(temporary))
+            inputs["physical_gates"] = {"p0_7_gpu1_bounded": True}
+            inputs["visible_gpu_uuids"] = [self.volta_config["selection"]["device_uuid"]]
+            result = custom_profile(**inputs, weights=weights)
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["selected_profile"]["backend"], "cuda-volta")
+        self.assertEqual(result["preference_weights"], weights)
+        self.assertEqual(result["weighted_objectives"], ["speed"])
+        self.assertEqual(result["unmeasured_weighted_objectives"], [])
+        self.assertEqual(result["application"], "not_applied")
+        try:
+            from jsonschema import Draft202012Validator, FormatChecker
+        except ImportError:
+            pass
+        else:
+            schema = json.loads((ROOT / "docs/formats/custom-recommendation-v1.schema.json").read_text())
+            Draft202012Validator.check_schema(schema)
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
+
+    def test_custom_profile_fails_closed_for_unmeasured_weighted_objectives(self) -> None:
+        weights = {"speed": 0.5, "intelligence_quality": 0.2, "concurrency": 0.2, "latency": 0.1}
+        with tempfile.TemporaryDirectory() as temporary:
+            inputs = self.recommendation_inputs(Path(temporary))
+            result = custom_profile(**inputs, weights=weights)
+        self.assertEqual(result["status"], "needs_measurements")
+        self.assertIsNone(result["selected_profile"])
+        self.assertIsNone(result["suggested_config"])
+        self.assertEqual(result["unmeasured_weighted_objectives"], ["intelligence_quality", "concurrency", "latency"])
+        self.assertIn("parity", result["metric_availability"]["intelligence_quality"])
+        try:
+            from jsonschema import Draft202012Validator, FormatChecker
+        except ImportError:
+            pass
+        else:
+            schema = json.loads((ROOT / "docs/formats/custom-recommendation-v1.schema.json").read_text())
+            Draft202012Validator.check_schema(schema)
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
+
+    def test_custom_profile_rejects_invalid_weight_vectors(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            inputs = self.recommendation_inputs(Path(temporary))
+            for weights in (
+                {"speed": 1.0},
+                {"speed": 0.9, "intelligence_quality": 0.1, "concurrency": 0.0, "latency": 0.1},
+                {"speed": -0.1, "intelligence_quality": 0.5, "concurrency": 0.3, "latency": 0.3},
+                {"speed": True, "intelligence_quality": 0.0, "concurrency": 0.0, "latency": 0.0},
+            ):
+                with self.subTest(weights=weights), self.assertRaisesRegex(ValueError, "custom_weights_invalid"):
+                    custom_profile(**inputs, weights=weights)
+
     def test_optimal_profile_rejects_invalid_constraints(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             inputs = self.recommendation_inputs(Path(temporary))
@@ -189,6 +243,23 @@ class RuntimeConfigCliTests(unittest.TestCase):
                 optimal_profile(**inputs, max_threads=257)
             with self.assertRaisesRegex(ValueError, "allowed_backends_invalid"):
                 optimal_profile(**inputs, allowed_backends=["cuda-unverified"])
+
+    def test_custom_command_accepts_weight_flags_and_returns_offline_selection(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            inputs = self.recommendation_inputs(root)
+            paths = {"config": root / "config.json", "hardware": root / "hardware.json", "model": root / "model.json", "calibration": root / "calibration.json", "gates": root / "gates.json"}
+            for name, value in (("config", inputs["config"]), ("hardware", inputs["hardware_doc"]), ("model", inputs["model_doc"]), ("calibration", inputs["calibration"]), ("gates", {"p0_7_gpu1_bounded": True})):
+                paths[name].write_text(json.dumps(value))
+            output = io.StringIO()
+            with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(output):
+                code = main(["custom", "--config", str(paths["config"]), "--hardware", str(paths["hardware"]), "--model-fingerprint", str(paths["model"]), "--calibration", str(paths["calibration"]), "--cpu-binary", str(root / "asm-llm-safe"), "--gpu-binary", str(root / "asm-llm-gpu-volta"), "--physical-gates", str(paths["gates"]), "--visible-gpu-uuid", self.volta_config["selection"]["device_uuid"], "--weight-speed", "1", "--weight-intelligence-quality", "0", "--weight-concurrency", "0", "--weight-latency", "0"])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual(result["mode"], "custom")
+        self.assertEqual(result["selected_profile"]["backend"], "cuda-volta")
+        self.assertEqual(result["preference_weights"]["speed"], 1.0)
+        self.assertEqual(result["application"], "not_applied")
 
     def test_optimal_command_emits_constrained_pareto_result(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

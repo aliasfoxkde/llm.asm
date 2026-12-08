@@ -1,6 +1,6 @@
 # P5 — Configuration, CLI and optimization UX
 
-**Phase status:** in progress (P5.1/P5.2 and P5.3a complete; P5.3b/c Qwen3 target application checks complete; remaining Automatic-mode work and modes remain open)
+**Phase status:** in progress (P5.1/P5.2 and P5.3a complete; P5.3b/c Qwen3 target application checks and P5.4/P5.5 offline selectors complete; remaining Automatic-mode work, multi-objective metrics and modes remain open)
 **Prerequisites:** P4 schema/profile semantics stable; supported runtime controls implemented.  
 **Primary output:** understandable and reversible controls with a CLI-first user experience.
 
@@ -17,8 +17,7 @@
   - [x] **P5.3c — Validate recommended-profile GPU application on bounded GPU1.** The recorded Volta recommendation completed through `--execute`, pinned to the exact GPU1 UUID under the exclusive lock and unchanged 150 W configured limit. Output/exit status, dmon, before/after snapshots and process lists confirm GPU0 isolation and GPU1 cleanup. This does not clear P0.7 physical qualification or authorize stress/dual-GPU testing. Evidence: [P5.3b/c report](../history/2026-12-08-p5-3b-runtime-application.md).
   **P5.3 remains partial:** P5.3b/c demonstrate target runtime application for the tested Qwen3 profiles, but the full live Automatic-mode workflow is not implemented. Recommendations still depend on caller-supplied snapshots and physical-gate attestations.
 - [x] **P5.4 — Implement Optimal mode.** `runtime_config_cli.py optimal` replays identity, determinism, parity, capability and physical-gate checks; applies explicit backend/thread constraints; removes candidates dominated on median prefill and decode throughput; and selects the balanced geometric-mean winner with deterministic ties. It is offline and never applies settings. **Evidence:** [report](../history/2026-12-08-p5-4-optimal-profile.md), [GPU-enabled replay](../history/evidence/2026-12-08-p5-4-optimal-profile/optimal-gpu.json), [CPU-constrained replay](../history/evidence/2026-12-08-p5-4-optimal-profile/optimal-cpu.json), [contract](../formats/optimal-recommendation-v1.md), [schema](../formats/optimal-recommendation-v1.schema.json), and CLI tests.
-- [ ] **P5.5 — Implement Custom mode.** Expose objective weights for speed, intelligence/quality, concurrency and latency without equating them to one quantization level.  
-  **Evidence:** mapping tests and readable explanation.
+- [x] **P5.5 — Implement Custom mode preference capture.** The CLI accepts normalized speed, intelligence/quality, concurrency and latency weights without mapping them to quantization. Speed-only weight selects from measured profiles; any positive weight on an unmeasured dimension returns `needs_measurements` and no profile. **Evidence:** [contract](../formats/custom-recommendation-v1.md), [schema](../formats/custom-recommendation-v1.schema.json), [speed-only output](../history/evidence/2026-12-08-p5-5-custom-preferences/custom-speed-only.json), [mixed-weight output](../history/evidence/2026-12-08-p5-5-custom-preferences/custom-mixed-needs-measurements.json), and CLI tests. Full weighted multi-objective selection awaits quality, concurrency and latency datasets.
 - [ ] **P5.6 — Implement Expert mode.** Expose only supported manual controls for CPU ISA/threads/affinity, per-GPU batch, quantization, KV, DFlash2, table cache and expert placement.  
   **Evidence:** invalid options are rejected safely; overrides can be reset.
 - [ ] **P5.7 — Add workload profiles.** Interactive coding, batch, long context, reasoning/research and general chat.  

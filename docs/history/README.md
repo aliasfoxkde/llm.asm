@@ -14,6 +14,8 @@
 - [AI work record — P5.1 runtime configuration, 2026-12-08](2026-12-08-ai-work-p5-1.md)
 - [P5.2 offline runtime configuration CLI, 2026-12-08](2026-12-08-p5-2-runtime-config-cli.md)
 - [AI work record — P5.2 runtime configuration CLI, 2026-12-08](2026-12-08-ai-work-p5-2.md)
+- [P5.5 Custom objective preferences, 2026-12-08](2026-12-08-p5-5-custom-preferences.md)
+- [AI work record — P5.5 Custom preferences, 2026-12-08](2026-12-08-ai-work-p5-5-custom-preferences.md)
 - [P5.4 deterministic constrained Pareto profile selection, 2026-12-08](2026-12-08-p5-4-optimal-profile.md)
 - [AI work record — P5.4 Optimal profile selection, 2026-12-08](2026-12-08-ai-work-p5-4-optimal-profile.md)
 - [P5.3a deterministic offline profile recommendation, 2026-12-08](2026-12-08-p5-3a-automatic-profile-recommendation.md)

@@ -3,6 +3,7 @@
 Versioned format and sidecar contracts live here. Proposals are explicitly labeled and do not imply runtime support.
 
 - [Hardware fingerprint v1](hardware-fingerprint-v1.md) — stable hardware and execution-environment cache-key schema with Fedora/T5500 golden samples; checked by `scripts/test_hardware_fingerprint.py`.
+- [Custom recommendation v1](custom-recommendation-v1.md) — objective preferences with explicit measurement availability.
 - [Optimal recommendation v1](optimal-recommendation-v1.md) — provenance-checked Pareto selection from measured profiles.
 - [Model fingerprint v1](model-fingerprint-v1.md) — model artifact and runtime-contract cache keys with Qwen4/Inkling goldens; checked by `scripts/test_model_fingerprint.py`.
 - [Runtime configuration v1](runtime-config-v1.md) — versioned contract for currently exposed Qwen3 runtime controls; schema and CLI migration tests are in `scripts/test_runtime_config.py`.
