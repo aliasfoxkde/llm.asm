@@ -4,7 +4,7 @@
 - **Task IDs:** P3.8a complete; P3.8 partial, P3.8b open.
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`.
 - **Start commit:** `28de73f`.
-- **End commit:** to be recorded by the history-reference follow-up commit.
+- **End commit:** `23c1073` (`feat(memory): add per-device hot row cache contract`). This work record is committed in the follow-up history-reference commit.
 - **Agent/runtime:** Codex; model/runtime version unknown.
 - **Skills:** `task-execution` and `docs-maintenance` from `.agents/skills/`; `api-and-interface-design` from `/home/mkinney/.agents/skills/` (revision `57d90c8b288b6d87787e6451f24af6e095ef4488`). The repo phase instructions and API skill were read before implementation.
 - **Tools:** shell, Make, C compiler, Git, ASan/UBSan, ThreadSanitizer; no remote GPU used for this CPU-only task.
