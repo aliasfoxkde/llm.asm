@@ -11,13 +11,20 @@ import json
 import os
 import sys
 import tempfile
-from unittest import mock
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from runtime_config_cli import canonical_digest, combine_calibrations, main, recommend_profile, validate_config  # noqa: E402
+from runtime_config_cli import (
+    canonical_digest,
+    combine_calibrations,
+    main,
+    optimal_profile,
+    recommend_profile,
+    validate_config,
+)
 
 EVIDENCE = ROOT / "docs/history/evidence"
 
@@ -138,6 +145,67 @@ class RuntimeConfigCliTests(unittest.TestCase):
             result = recommend_profile(**inputs)
         self.assertEqual(result["status"], "no_eligible_candidates")
         self.assertIn("cpu_binary_sha256_mismatch", result["rejected_candidates"][0]["rejection_reasons"])
+
+    def test_optimal_profile_selects_from_balanced_pareto_frontier_and_applies_constraints(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            inputs = self.recommendation_inputs(Path(temporary))
+            inputs["physical_gates"] = {"p0_7_gpu1_bounded": True}
+            inputs["visible_gpu_uuids"] = [self.volta_config["selection"]["device_uuid"]]
+            result = optimal_profile(**inputs)
+            replay = optimal_profile(**inputs)
+            cpu_only = optimal_profile(**inputs, max_threads=5, allowed_backends=["cpu"])
+            no_match = optimal_profile(**inputs, allowed_backends=["cuda-sm80"])
+        self.assertEqual(result["schema"], "llm.asm.optimal-recommendation-v1")
+        self.assertEqual(result, replay)
+        self.assertEqual(result["status"], "selected")
+        self.assertTrue(result["pareto_frontier"])
+        coordinates = [(item["prefill_median"], item["decode_median"]) for item in result["pareto_frontier"]]
+        self.assertEqual(len(coordinates), len(set(coordinates)))
+        for candidate in result["pareto_frontier"]:
+            self.assertFalse(any(other is not candidate and other["prefill_median"] >= candidate["prefill_median"] and other["decode_median"] >= candidate["decode_median"] and (other["prefill_median"] > candidate["prefill_median"] or other["decode_median"] > candidate["decode_median"]) for other in result["pareto_frontier"]))
+        self.assertEqual(result["selected_profile"]["balanced_score"], max(item["balanced_score"] for item in result["pareto_frontier"]))
+        self.assertEqual(result["application"], "not_applied")
+        try:
+            from jsonschema import Draft202012Validator, FormatChecker
+        except ImportError:
+            pass
+        else:
+            schema = json.loads((ROOT / "docs/formats/optimal-recommendation-v1.schema.json").read_text())
+            Draft202012Validator.check_schema(schema)
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
+        self.assertEqual(cpu_only["selected_profile"]["backend"], "cpu")
+        self.assertLessEqual(cpu_only["selected_profile"]["threads"], 5)
+        self.assertTrue(any("backend_not_allowed" in item["rejection_reasons"] for item in cpu_only["rejected_candidates"]))
+        self.assertEqual(no_match["status"], "no_eligible_candidates")
+        self.assertEqual(no_match["pareto_frontier"], [])
+        self.assertIsNone(no_match["suggested_config"])
+
+    def test_optimal_profile_rejects_invalid_constraints(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            inputs = self.recommendation_inputs(Path(temporary))
+            with self.assertRaisesRegex(ValueError, "max_threads_must_be_in_range_1_256"):
+                optimal_profile(**inputs, max_threads=0)
+            with self.assertRaisesRegex(ValueError, "max_threads_must_be_in_range_1_256"):
+                optimal_profile(**inputs, max_threads=257)
+            with self.assertRaisesRegex(ValueError, "allowed_backends_invalid"):
+                optimal_profile(**inputs, allowed_backends=["cuda-unverified"])
+
+    def test_optimal_command_emits_constrained_pareto_result(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            inputs = self.recommendation_inputs(root)
+            paths = {"config": root / "config.json", "hardware": root / "hardware.json", "model": root / "model.json", "calibration": root / "calibration.json", "gates": root / "gates.json"}
+            for name, value in (("config", inputs["config"]), ("hardware", inputs["hardware_doc"]), ("model", inputs["model_doc"]), ("calibration", inputs["calibration"]), ("gates", {"p0_7_gpu1_bounded": True})):
+                paths[name].write_text(json.dumps(value))
+            output = io.StringIO()
+            with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(output):
+                code = main(["optimal", "--config", str(paths["config"]), "--hardware", str(paths["hardware"]), "--model-fingerprint", str(paths["model"]), "--calibration", str(paths["calibration"]), "--cpu-binary", str(root / "asm-llm-safe"), "--gpu-binary", str(root / "asm-llm-gpu-volta"), "--physical-gates", str(paths["gates"]), "--visible-gpu-uuid", self.volta_config["selection"]["device_uuid"], "--allowed-backend", "cpu", "--max-threads", "5"])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual(result["mode"], "optimal")
+        self.assertEqual(result["selected_profile"]["backend"], "cpu")
+        self.assertEqual(result["constraints"]["allowed_backends"], ["cpu"])
+        self.assertEqual(result["application"], "not_applied")
 
     def test_recommend_command_emits_offline_suggestion_without_applying_it(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -373,10 +441,9 @@ class RuntimeConfigCliTests(unittest.TestCase):
     def write_temp_config(config: dict) -> Path:
         import tempfile
 
-        handle = tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False)
-        with handle:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as handle:
             json.dump(config, handle)
-        return Path(handle.name)
+            return Path(handle.name)
 
 
 if __name__ == "__main__":

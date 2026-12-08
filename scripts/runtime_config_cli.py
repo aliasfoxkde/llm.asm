@@ -17,7 +17,6 @@ from typing import Any
 from capability_filter import check_candidate
 from migrate_runtime_config import validate_runtime_config
 
-
 BACKENDS = {
     "cpu": ("cpu", None, None),
     "cuda-sm80": ("cuda", "8.0", "p0_10_rtx_runtime"),
@@ -88,7 +87,7 @@ def combine_calibrations(calibrations: list[dict[str, Any]], calibration_hashes:
 def read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text())
     if not isinstance(value, dict):
-        raise ValueError(f"{path}: root must be a JSON object")
+        raise TypeError(f"{path}: root must be a JSON object")
     return value
 
 
@@ -291,6 +290,7 @@ def recommend_profile(
     gpu_binary_sha256: str | None,
     visible_gpu_uuids: list[str] | None,
     calibration_sha256: str | None = None,
+    include_candidate_details: bool = False,
 ) -> dict[str, Any]:
     """Replay a saved fixed-probe calibration and recommend one eligible profile.
 
@@ -302,7 +302,9 @@ def recommend_profile(
     if config["sampling"]["temperature"] != 0 or config["sampling"]["think"]:
         raise RecommendationError("automatic_recommendation_requires_greedy_non_think_workload")
     probe = calibration.get("probe")
-    prompt_ids = probe.get("prompt_token_ids") if isinstance(probe, dict) else None
+    if not isinstance(probe, dict):
+        raise RecommendationError("calibration_probe_invalid")
+    prompt_ids = probe.get("prompt_token_ids")
     if not isinstance(prompt_ids, list) or not prompt_ids or any(not isinstance(token, int) or isinstance(token, bool) or token < 0 for token in prompt_ids):
         raise RecommendationError("calibration_probe_invalid")
     if (
@@ -412,9 +414,8 @@ def recommend_profile(
             reasons.extend(live_check["rejection_reasons"])
 
         reasons = list(dict.fromkeys(reasons))
-        summary = candidate.get("prefill_tokens_per_second", {})
-        decode = candidate.get("decode_tokens_per_second", {})
         score = candidate.get("balanced_score")
+        score_value = float(score) if isinstance(score, (int, float)) and not isinstance(score, bool) else 0.0
         candidate_result = {
             "candidate_index": index,
             "backend": backend if isinstance(backend, str) else None,
@@ -431,7 +432,7 @@ def recommend_profile(
         if reasons:
             rejected.append(candidate_result)
         else:
-            eligible.append((index, candidate, candidate_result, float(score)))
+            eligible.append((index, candidate, candidate_result, score_value))
 
     if not eligible:
         return {
@@ -490,7 +491,7 @@ def recommend_profile(
         "balanced_score": score,
         "token_parity_verified": selected["backend"] == "cpu" or selected.get("_source_cross_backend_token_parity", calibration.get("cross_backend_token_parity")) is True,
     }
-    return {
+    result = {
         "schema": "llm.asm.automatic-recommendation-v1",
         "status": "selected",
         "mode": "automatic",
@@ -514,6 +515,97 @@ def recommend_profile(
             "The suggested configuration is not loaded or applied to an inference runtime.",
         ],
     }
+    if include_candidate_details:
+        result["eligible_candidates"] = [
+            {
+                "candidate_index": candidate_index,
+                "source_calibration_sha256": candidate.get("_source_calibration_sha256", calibration_id),
+                "source_candidate_index": candidate.get("_source_candidate_index", candidate_index),
+                "backend": candidate["backend"],
+                "device_uuid": candidate.get("device_uuid"),
+                "threads": candidate["threads"],
+                "prefill_median": candidate["prefill_tokens_per_second"]["median"],
+                "decode_median": candidate["decode_tokens_per_second"]["median"],
+                "balanced_score": candidate["balanced_score"],
+                "token_parity_verified": candidate["backend"] == "cpu" or candidate.get("_source_cross_backend_token_parity", calibration.get("cross_backend_token_parity")) is True,
+            }
+            for candidate_index, candidate, _, _ in eligible
+        ]
+    return result
+
+
+def optimal_profile(*, max_threads: int | None = None, allowed_backends: list[str] | None = None, **inputs: Any) -> dict[str, Any]:
+    """Select the balanced geometric-mean winner from the eligible Pareto frontier."""
+    if max_threads is not None and (isinstance(max_threads, bool) or not isinstance(max_threads, int) or not 1 <= max_threads <= 256):
+        raise RecommendationError("max_threads_must_be_in_range_1_256")
+    supported_backends = {"cpu", "cuda-volta", "cuda-sm80"}
+    if allowed_backends is not None and (not allowed_backends or any(item not in supported_backends for item in allowed_backends) or len(set(allowed_backends)) != len(allowed_backends)):
+        raise RecommendationError("allowed_backends_invalid")
+    replay = recommend_profile(**inputs, include_candidate_details=True)
+    eligible = replay.get("eligible_candidates", [])
+    constrained = []
+    constraint_rejections = []
+    for candidate in eligible:
+        reasons = []
+        if max_threads is not None and candidate["threads"] > max_threads:
+            reasons.append("max_threads_exceeded")
+        if allowed_backends is not None and candidate["backend"] not in allowed_backends:
+            reasons.append("backend_not_allowed")
+        if reasons:
+            constraint_rejections.append({**candidate, "rejection_reasons": reasons})
+        else:
+            constrained.append(candidate)
+    stable_order = lambda item: (item["backend"] != "cpu", item["backend"], item["device_uuid"] or "", item["threads"], item["candidate_index"])
+    distinct_measurements = []
+    seen_measurements = set()
+    for candidate in sorted(constrained, key=stable_order):
+        metrics = (candidate["prefill_median"], candidate["decode_median"])
+        if metrics not in seen_measurements:
+            distinct_measurements.append(candidate)
+            seen_measurements.add(metrics)
+    frontier = [
+        candidate for candidate in distinct_measurements
+        if not any(
+            other is not candidate
+            and other["prefill_median"] >= candidate["prefill_median"]
+            and other["decode_median"] >= candidate["decode_median"]
+            and (other["prefill_median"] > candidate["prefill_median"] or other["decode_median"] > candidate["decode_median"])
+            for other in distinct_measurements
+        )
+    ]
+    frontier.sort(key=lambda item: (-item["balanced_score"], *stable_order(item)))
+    selected = frontier[0] if frontier else None
+    result = {
+        "schema": "llm.asm.optimal-recommendation-v1",
+        "status": "selected" if selected else "no_eligible_candidates",
+        "mode": "optimal",
+        "hardware_sha256": replay["hardware_sha256"],
+        "model_sha256": replay["model_sha256"],
+        "calibration_sha256": replay["calibration_sha256"],
+        "workload": {"context_tokens": inputs["config"]["runtime"]["context_tokens"], "max_new_tokens": inputs["config"]["runtime"]["max_new_tokens"]},
+        "constraints": {"max_threads": max_threads, "allowed_backends": allowed_backends},
+        "pareto_frontier": frontier,
+        "selected_profile": selected,
+        "suggested_config": None,
+        "decision_reasons": [
+            "Only candidates that passed identity, deterministic-output, parity, capability and safety checks were considered.",
+            "Dominated candidates were removed using median prefill and decode throughput.",
+            (
+                "The selected Pareto candidate maximizes the geometric mean of median prefill and decode throughput; ties prefer CPU and then stable profile order."
+                if selected
+                else "No candidate remains after eligibility checks and the supplied constraints."
+            ),
+        ],
+        "rejected_candidates": replay.get("rejected_candidates", []) + constraint_rejections,
+        "application": "not_applied",
+        "limitations": replay.get("limitations", []),
+    }
+    if selected:
+        suggested = copy.deepcopy(inputs["config"])
+        suggested["selection"] = {"backend": selected["backend"], "device_uuid": selected["device_uuid"]}
+        suggested["runtime"]["threads"] = selected["threads"]
+        result["suggested_config"] = suggested
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -535,6 +627,17 @@ def main(argv: list[str] | None = None) -> int:
     recommend.add_argument("--gpu-binary", type=Path)
     recommend.add_argument("--physical-gates", type=Path, help="JSON object mapping named safety gates to booleans")
     recommend.add_argument("--visible-gpu-uuid", action="append", default=[], help="UUID declared visible to the eventual runtime; repeat to declare multiple devices")
+    optimal = commands.add_parser("optimal", help="select a balanced Pareto profile under explicit constraints")
+    optimal.add_argument("--config", required=True, type=Path, help="manual config template defining the measured workload")
+    optimal.add_argument("--hardware", required=True, type=Path)
+    optimal.add_argument("--model-fingerprint", required=True, type=Path)
+    optimal.add_argument("--calibration", required=True, action="append", type=Path, help="complete calibration result; repeat to compare compatible captures")
+    optimal.add_argument("--cpu-binary", required=True, type=Path)
+    optimal.add_argument("--gpu-binary", type=Path)
+    optimal.add_argument("--physical-gates", type=Path, help="JSON object mapping named safety gates to booleans")
+    optimal.add_argument("--visible-gpu-uuid", action="append", default=[], help="UUID declared visible to the eventual runtime; repeat to declare multiple devices")
+    optimal.add_argument("--max-threads", type=int, help="exclude candidates above this worker-thread count")
+    optimal.add_argument("--allowed-backend", action="append", choices=sorted(BACKENDS), help="restrict the candidate set; repeat to allow multiple backends")
     args = parser.parse_args(argv)
     try:
         config = read_json(args.config)
@@ -544,7 +647,7 @@ def main(argv: list[str] | None = None) -> int:
             result = {"schema_version": config.get("schema_version"), "valid": not syntax_errors, "unsupported_options": unsupported, "errors": syntax_errors, "config": config}
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if not syntax_errors else 2
-        if args.command == "recommend":
+        if args.command in {"recommend", "optimal"}:
             hardware = read_json(args.hardware)
             model = read_json(args.model_fingerprint)
             calibration_docs = [read_json(path) for path in args.calibration]
@@ -558,18 +661,19 @@ def main(argv: list[str] | None = None) -> int:
             model_path = Path(config["model"]["path"])
             if not model_path.is_absolute():
                 model_path = Path.cwd() / model_path
-            result = recommend_profile(
-                config=config,
-                calibration=calibration,
-                hardware_doc=hardware,
-                model_doc=model,
-                physical_gates=gates,
-                verified_model_sha256=file_sha256(model_path) if model_path.is_file() else None,
-                cpu_binary_sha256=file_sha256(args.cpu_binary) if args.cpu_binary.is_file() else None,
-                gpu_binary_sha256=file_sha256(args.gpu_binary) if args.gpu_binary and args.gpu_binary.is_file() else None,
-                visible_gpu_uuids=args.visible_gpu_uuid or None,
-                calibration_sha256=calibration_sha,
-            )
+            recommend_inputs: dict[str, Any] = {
+                "config": config,
+                "calibration": calibration,
+                "hardware_doc": hardware,
+                "model_doc": model,
+                "physical_gates": gates,
+                "verified_model_sha256": file_sha256(model_path) if model_path.is_file() else None,
+                "cpu_binary_sha256": file_sha256(args.cpu_binary) if args.cpu_binary.is_file() else None,
+                "gpu_binary_sha256": file_sha256(args.gpu_binary) if args.gpu_binary and args.gpu_binary.is_file() else None,
+                "visible_gpu_uuids": args.visible_gpu_uuid or None,
+                "calibration_sha256": calibration_sha,
+            }
+            result = optimal_profile(**recommend_inputs, max_threads=args.max_threads, allowed_backends=args.allowed_backend) if args.command == "optimal" else recommend_profile(**recommend_inputs)
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if result["status"] == "selected" else 2
         hardware = read_json(args.hardware)
@@ -584,7 +688,7 @@ def main(argv: list[str] | None = None) -> int:
         visible = os.environ.get("CUDA_VISIBLE_DEVICES")
         visible_uuids = None if visible is None else [item for item in visible.split(",") if item]
         result = validate_config(config, hardware, model, gates, verified_hash, visible_uuids)
-    except (OSError, json.JSONDecodeError, ValueError) as exc:
+    except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
         print(json.dumps({"status": "invalid", "errors": [str(exc)]}, indent=2), file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2, sort_keys=True))

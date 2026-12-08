@@ -14,7 +14,7 @@ Updated 2026-12-08 20:50 UTC. This is a compact handoff, not a second task track
 - P0 remains accepted with explicit blockers. The active atomic item is **P0.7**, T5500 V100 platform and power qualification. The exact carrier, PSU, cabling and auxiliary-power routing remain unknown, and the historical 188 W `dmon` sample versus the configured 150 W limit is unreconciled. Bounded single-GPU1 tests are user-authorized; sustained stress and dual-GPU tests remain gated. Do not change the cap or touch GPU0.
 - P0.10 RTX runtime remains blocked by the retained allocation on the Fedora RTX 5060 Ti.
 - `llm.asm` still has no complete Inkling or Qwen4 inference runtime. P1 contains many validated CPU graph/operator slices, not full-model generation.
-- P3 model/runtime scheduling, P4 exhaustive tuning and P5 runtime config application remain open. P5.3a adds only an offline recommendation; no configuration is applied to inference.
+- P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3b/c validate bounded Qwen3 application on T5500, and P5.4 adds only an offline constrained profile selector; neither implies Inkling/Qwen4 runtime support or applies profiles automatically.
 
 ## Verified model and GPU facts
 
@@ -32,3 +32,6 @@ Updated 2026-12-08 20:50 UTC. This is a compact handoff, not a second task track
 - **P4.5a / P4.6a:** bounded T5500 CPU thread/affinity sweep and Qwen3 GPU prefill route source audit are recorded in the [history index](../history/README.md).
 
 For authoritative priorities and support claims use [tasks](../TASKS.md), [features](../FEATURES.md), [roadmap](../ROADMAP.md) and the [benchmark protocol](../benchmarks/README.md).
+
+- **P5.3b/c, commit `b7737f8`:** provenance-checked runner applied a Qwen3 recommendation once on SAFE_CPU and once on UUID-pinned GPU1; short smoke only, GPU0 unchanged. See [report](../history/2026-12-08-p5-3b-runtime-application.md).
+- **P5.4:** deterministic Pareto selector replays the archived T5500 calibration with GPU1-selected and CPU-only constrained results; offline only. Committed with the P5.4 report/evidence. See [report](../history/2026-12-08-p5-4-optimal-profile.md).
