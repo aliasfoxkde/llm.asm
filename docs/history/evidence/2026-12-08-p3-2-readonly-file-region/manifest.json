@@ -1,0 +1,31 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.2",
+  "api": "readonly_file_region",
+  "backing": "read-only regular file via PROT_READ | MAP_PRIVATE",
+  "copy_behavior": "no full-file heap copy",
+  "identity": ["filesystem device", "inode", "size", "deterministic content bytes"],
+  "tests": {
+    "small_file_bytes": 8203,
+    "sparse_large_file_bytes": 67108864,
+    "open_close_reopen_identity": "passed",
+    "busy_close_with_inflight_reference": "passed",
+    "missing_and_empty_files": "rejected",
+    "no_avx_audit": "passed",
+    "asan_ubsan": "passed",
+    "memory_region_regression": "passed",
+    "docs_check": "passed"
+  },
+  "source_sha256": {
+    "shared/readonly_file_region.c": "dc57401493fa0a5d5bf43e3e47d509856dd5bf3afbade435919333c8359eaa80",
+    "shared/readonly_file_region.h": "4742a95d46118cd346aba26990f4c5e81f679cd81dd0990ac4b276d9b2f6c80e",
+    "01-qwen3-inference/test_readonly_file_region.c": "abbe53cdcc6f33ed95e3c2598423afd66cd7c4422bd055eaf7289eeef9542655",
+    "build/test_readonly_file_region": "2bce81ce441c5f06caa9b725af23adf55cb49a713f2d490a184580ebe51c3861"
+  },
+  "limitations": [
+    "No GGUF/n-gram parsing or indexing",
+    "No mapping of the actual 40,960,917,696-byte Qwen4 n-gram file",
+    "External writers must keep the file unchanged while mapped",
+    "No pinning, CUDA mapping, transfer, or inference integration"
+  ]
+}

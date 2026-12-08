@@ -9,4 +9,4 @@
 - **Repository skills applied:** `hardware-inventory`, `task-execution`, `docs-maintenance`.
 - **Validation:** Make dry-run shows the expected UUID; no unsupported sm_80-on-Volta execution was attempted.
 - **Limitations:** no PTX arithmetic test was run by this task; P2.13 remains partial.
-- **Implementation commit:** recorded after commit.
+- **Implementation commit:** `d1b0028` (`fix(gpu): pin generic PTX tests to GPU1`), pushed to the authorized branch.

@@ -56,6 +56,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI work record — GPU route default correction, 2026-12-08](2026-12-08-ai-work-gpu-route-default-fix.md)
 - [Generic sm_80 GPU test route default correction, 2026-12-08](2026-12-08-gpu-test-route-default.md)
 - [AI work record — generic GPU test route audit, 2026-12-08](2026-12-08-ai-work-gpu-test-route-default.md)
+- [P3.2 read-only file-backed region, 2026-12-08](2026-12-08-p3-2-readonly-file-region.md)
+- [AI work record — P3.2 read-only file region, 2026-12-08](2026-12-08-ai-work-p3-2-readonly-file-region.md)
 - [P0.19b live response integrity snapshot — 42/100, no score, 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-111757Z.json)
 - [AI work record — P0.19b live integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-integrity-1117.md)
 - [P0.19b live response integrity snapshot (79/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-093756Z.json)

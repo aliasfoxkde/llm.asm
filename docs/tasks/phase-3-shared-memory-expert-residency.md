@@ -1,6 +1,6 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** in progress (P3.1 contract prototype complete; P3.2–P3.16 remain todo)
+**Phase status:** in progress (P3.1 contract and P3.2 read-only mapping primitive complete; P3.3–P3.16 remain todo)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
@@ -8,8 +8,8 @@
 
 - [x] **P3.1 — Define memory-region contract.** Added a non-owning descriptor and serialized lifecycle API for backing, owner, per-device mappings, size, alignment, mutability, generation, pin state, in-flight references, retirement and typed errors. Deterministic C tests cover normal and rejected lifecycle transitions; the module does not allocate/map real memory or claim runtime integration.
   **Evidence:** [contract and boundary](../planning/2026-12-08-memory-region-contract.md), [API](../../shared/memory_region.h), [implementation](../../shared/memory_region.c), [tests](../../01-qwen3-inference/test_memory_region.c), and `make test-memory-region`.
-- [ ] **P3.2 — Define one canonical immutable table source.** Support a file-backed mapping or equivalent host allocation; avoid full heap copies and duplicate canonical tables.  
-  **Evidence:** open/close/reopen tests and data identity checks.
+- [x] **P3.2 — Define one canonical immutable table source.** Added a read-only whole-file mapping backed directly by the file, with filesystem device/inode identity and the P3.1 region lifecycle. It avoids a full heap copy; the caller retains one canonical handle per source. Tests cover exact data identity across reopen, immutable metadata, busy retirement, invalid inputs and a sparse 64 MiB mapping. No GGUF parsing, model lookup semantics, pinning, GPU mapping or runtime integration is claimed.
+  **Evidence:** [P3.2 design/boundary](../planning/2026-12-08-readonly-file-region.md), [API](../../shared/readonly_file_region.h), [implementation](../../shared/readonly_file_region.c), [tests](../../01-qwen3-inference/test_readonly_file_region.c), and `make test-readonly-file-region`.
 - [ ] **P3.3 — Prototype CPU row lookup.** Implement the exact model's hash/index and row extraction against the canonical source.  
   **Evidence:** known-vector tests against model/reference implementation.
 - [ ] **P3.4 — Add bounded pinned staging allocator.** Handle alignment, registration limits, pool reuse, failure and cleanup.  
