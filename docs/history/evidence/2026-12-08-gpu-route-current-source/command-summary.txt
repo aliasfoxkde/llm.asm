@@ -1,0 +1,20 @@
+Local source build:
+  make test-volta-ptx-extraction
+  PASS: extractor tests 5/5; module-builder tests 3/3
+  make -B gpu-volta
+  PASS: PTX generation and all host NASM objects
+  LINK BLOCKED LOCALLY: libcuda.so.1 absent at /usr/lib/wsl/lib
+
+T5500 current-source link:
+  ld cpu_features.o syscalls.o math.o math_scalar.o matmul.o threads.o tensor_metadata.o tokenizer.o transformer.o gpu.o main.o serve.o --gc-sections -s -z noexecstack -dynamic-linker /lib64/ld-linux-x86-64.so.2 -L/usr/lib/x86_64-linux-gnu -l:libcuda.so.1
+  PASS; ldd reported all dependencies resolved
+
+T5500 bounded production route:
+  flock -xn /home/mkinney/LLM/.gpu.lock taskset -c 6 env CUDA_VISIBLE_DEVICES=1 asm-llm-gpu-volta -m qwen3-0.6b-q8_0.asmbin -t 1 -c 256 -n 1 --temp 0 --tokens <pinned 22 token IDs> --print-tokens
+  PASS: GPU1 CC7.0; generated token 70293; prefill 547.07 tok/s
+  GPU0 stayed at 14855 MiB / 0%; GPU1 returned to 0 MiB
+
+T5500 bounded operator recheck (each under the same GPU lock and CUDA_VISIBLE_DEVICES=1):
+  test_volta_matvec_q8.py matvec_q8.ptx — PASS, max abs 1.1097636e-06
+  test_volta_matvec_t2q.py matvec_t2q.ptx — PASS, max abs 0.00012207031
+  test_volta_matmul_t2q.py matmul_t2q.ptx — PASS, max abs 0.00012207031

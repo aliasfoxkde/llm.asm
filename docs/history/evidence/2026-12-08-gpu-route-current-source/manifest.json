@@ -1,0 +1,48 @@
+{
+  "task": "P2.13 follow-up",
+  "date_utc": "2026-12-08",
+  "source_branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "source_commit": "52d20dd6e0d630c5b078e019f019f3c354e0cacb",
+  "hardware": {
+    "host": "T5500",
+    "selected_physical_gpu": "GPU1",
+    "pci_bus_id": "0000:04:00.0",
+    "model": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "configured_power_limit_w": 150,
+    "gpu0_before_after_mib_utilization": "14855 MiB / 0%",
+    "gpu1_before_after_mib": "0 / 0"
+  },
+  "build": {
+    "target": "make gpu-volta",
+    "host_compile": "NASM objects built locally from source_commit",
+    "local_link": "blocked because local host has no libcuda.so.1",
+    "remote_link": "passed against T5500 /usr/lib/x86_64-linux-gnu/libcuda.so.1",
+    "binary_sha256": "3550c15dea4eec734bfd8ed9a2f77d17b01ee71d8aff48465c2cf3e5e1a271c0",
+    "ptx_sha256": "093cf5ba5f83e66fd26489fef214f034679ff4be17d308eae2d53fab121a6397",
+    "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "bounded_model_run": {
+    "context": 256,
+    "prompt_tokens": 22,
+    "generated_tokens": 1,
+    "expected_and_actual_first_token": 70293,
+    "prefill_tok_s": 547.07,
+    "decode_tok_s": 28059.15,
+    "decode_timing_is_baseline": false
+  },
+  "operator_recheck": {
+    "q8_matvec_max_abs_error": 1.1097636e-06,
+    "q8_matvec_max_rel_error": 7.6224842e-07,
+    "ternary_dp4a_matvec_max_abs_error": 0.00012207031,
+    "ternary_3_token_batched_matmul_max_abs_error": 0.00012207031,
+    "all_cpu_oracle_checks_passed": true
+  },
+  "limitations": [
+    "CPU pilot remained active, sharing physical cores with GPU host affinity",
+    "single run only; no throughput baseline claim",
+    "P0.7 physical integration gate still blocks sustained and dual-GPU load",
+    "RTX route remains gated by P0.10",
+    "Qwen4 and Inkling are unsupported by the llm.asm runtime"
+  ]
+}
