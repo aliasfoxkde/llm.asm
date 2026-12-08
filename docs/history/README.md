@@ -41,6 +41,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI work record — UUID-pinned GPU route validation, 2026-12-08](2026-12-08-ai-work-p2-13a-gpu-uuid-route.md)
 - [P2.13b five-run UUID-pinned Volta repeat, 2026-12-08](2026-12-08-p2-13b-volta-repeat.md)
 - [AI work record — P2.13b Volta repeat, 2026-12-08](2026-12-08-ai-work-p2-13b-volta-repeat.md)
+- [P2.13c UUID-pinned Volta longer-prefill smoke, 2026-12-08](2026-12-08-p2-13c-volta-long-prefill.md)
+- [AI work record — P2.13c longer-prefill smoke, 2026-12-08](2026-12-08-ai-work-p2-13c-volta-long-prefill.md)
 - [P2.14a published GPU support-boundary refresh, 2026-12-08](2026-12-08-p2-14a-gpu-support-claims.md)
 - [AI work record — P2.14a GPU support claims, 2026-12-08](2026-12-08-ai-work-p2-14a-gpu-support-claims.md)
 - [AI work record — current-source GPU route audit, 2026-12-08](2026-12-08-ai-work-gpu-route-current-source.md)

@@ -1,0 +1,16 @@
+Model SHA-256: 20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8
+Binary SHA-256: 3550c15dea4eec734bfd8ed9a2f77d17b01ee71d8aff48465c2cf3e5e1a271c0
+
+Command shape:
+flock -xn /home/mkinney/LLM/.gpu.lock taskset -c 6 env \
+  CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d \
+  asm-llm-gpu-volta -m qwen3-0.6b-q8_0.asmbin -t 1 -c 2048 -n 1 \
+  --temp 0 --tokens <1024 comma-separated copies of 14324> --print-tokens
+
+Result:
+GEN_TOKENS:38297
+[asm-llm] prefill: 1024 tok in 1982.36 ms (516.55 tok/s)
+[asm-llm] decode: one token; timing discarded
+
+Post-cooldown, GPU1 returned to 0 MiB / 0%, 43 C and 25.92 W; GPU0 remained at 14,855 MiB / 0%.
+This is a synthetic-input smoke, not a quality or throughput baseline.
