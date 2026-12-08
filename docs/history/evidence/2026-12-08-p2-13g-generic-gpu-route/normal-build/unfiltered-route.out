@@ -1,0 +1,1 @@
+[asm-llm-gpu] refusing ambiguous GPU route: expose exactly one device with CUDA_VISIBLE_DEVICES (use the intended GPU UUID)
