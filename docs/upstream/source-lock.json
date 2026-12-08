@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-08",
+  "repository": "aliasfoxkde/llm.asm",
+  "local_fork": {
+    "default_branch": "main",
+    "default_branch_sha": "21722c5b55a20e9c4af3b636289b1982027a2d43",
+    "active_branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "active_branch_sha": "359734b109ef27b5ef96dc46b8298fe3fde613da",
+    "active_branch_ahead_of_main": 854,
+    "active_branch_behind_main": 0
+  },
+  "lineage": [
+    {
+      "role": "architectural_upstream",
+      "repository": "alesha-pro/llm.asm",
+      "url": "https://github.com/alesha-pro/llm.asm",
+      "branch": "main",
+      "commit": "4329d9dd47dbe6484dba1863e0409ae3583f8409",
+      "notes": "Current upstream at the time of capture; includes the newer 00-engine SASS/NVRM architecture."
+    },
+    {
+      "role": "immediate_ptx_lineage",
+      "repository": "ryasrk/llm.asm",
+      "url": "https://github.com/ryasrk/llm.asm",
+      "branch": "main",
+      "commit": "21722c5b55a20e9c4af3b636289b1982027a2d43",
+      "notes": "Matches aliasfoxkde/llm.asm main at capture time; source lineage for the PTX backend and server."
+    }
+  ],
+  "algorithmic_references": [
+    {
+      "role": "Blackwell inference and heterogeneous serving",
+      "repository": "jesdga95/basalt",
+      "url": "https://github.com/jesdga95/basalt",
+      "branch": "main",
+      "commit": "50ec80224101442965868b5868c9f05ae31cc383",
+      "license_note": "Check repository and per-component license before any future code reuse; this workstream is concept-only."
+    },
+    {
+      "role": "LLM serving and KV management",
+      "repository": "vllm-project/vllm",
+      "url": "https://github.com/vllm-project/vllm",
+      "branch": "main",
+      "commit": "bcf33c0fe2389ad9ad19033a0d3a6a99e1d45e90",
+      "license_note": "Apache-2.0; algorithmic reference only."
+    },
+    {
+      "role": "Portable inference, GGUF and speculative decoding",
+      "repository": "ggml-org/llama.cpp",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "branch": "master",
+      "commit": "218c576c89c83293a58d2d6169a93c0ec39c8b1a",
+      "license_note": "MIT; algorithmic and numerical reference only."
+    },
+    {
+      "role": "Compiler, JIT, kernel scheduling and speculative decoding",
+      "repository": "tinygrad/tinygrad",
+      "url": "https://github.com/tinygrad/tinygrad",
+      "branch": "master",
+      "commit": "3357fd6231c9e986e80b34ef155d6dbbcf6507a4",
+      "license_note": "Check repository and dependency notices before any future code reuse; concept-only in this workstream."
+    },
+    {
+      "role": "Edge accelerator runtime and NPU plugin design",
+      "repository": "google-ai-edge/LiteRT",
+      "url": "https://github.com/google-ai-edge/LiteRT",
+      "branch": "main",
+      "commit": "c66332f44f779162a453d791abd465a11b8fbbdb",
+      "license_note": "Apache-2.0; API architecture reference only."
+    },
+    {
+      "role": "LLM runtime built on LiteRT",
+      "repository": "google-ai-edge/LiteRT-LM",
+      "url": "https://github.com/google-ai-edge/LiteRT-LM",
+      "branch": "main",
+      "commit": "a06adfc2a74c3d7dc6aa8ed7ab6cdf862610297a",
+      "license_note": "Separate project; verify its current license and vendor backend requirements before future work."
+    }
+  ],
+  "known_open_pull_requests_at_capture": [
+    {
+      "number": 1,
+      "head": "planning/inkling-dflash2-rtx5060ti",
+      "base": "main",
+      "scope": "Inkling GGUF and DFlash2 research/plan"
+    },
+    {
+      "number": 2,
+      "head": "planning/qwen4-lfm25-engram-platform-2026-12",
+      "base": "main",
+      "scope": "Qwen4, LFM2.5, Engram, VIVERE, speculation and platform roadmap"
+    },
+    {
+      "number": 3,
+      "head": "planning/post-p1-runtime-integration-quality-2026-12",
+      "base": "planning/inkling-cpu-quant-hybrid-autotune",
+      "scope": "Post-current-scope Inkling runtime integration and engineering quality"
+    }
+  ],
+  "integrity_policy": {
+    "refresh_before_comparison": true,
+    "never_treat_branch_names_as_immutable": true,
+    "record_full_commit_ids": true,
+    "no_automatic_merge_or_cherry_pick": true
+  }
+}
