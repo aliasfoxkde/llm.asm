@@ -550,10 +550,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         },
         "status": "running",
     }
+    manifest["host_before"] = host_snapshot()
     (output / "run_manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    manifest["host_before"] = host_snapshot()
     all_records: dict[str, list[dict[str, Any]]] = {}
     all_metadata: dict[str, dict[str, Any]] = {}
     for index, arm in enumerate(arm_order):
