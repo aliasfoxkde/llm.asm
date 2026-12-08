@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P0.19b live pilot monitor, 2026-12-08](2026-12-08-p0-19b-live-monitor-1504.md)
+- [AI work record — P0.19b monitor, 2026-12-08](2026-12-08-ai-work-p0-19b-live-monitor-1504.md)
+
 - [P0.19b live response-integrity snapshot (42/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1501.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1501.md)
 
