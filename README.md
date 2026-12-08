@@ -14,6 +14,10 @@ See the [GPU guide](01-qwen3-inference/GPU.md) for prerequisites, build variants
 
 The currently documented PTX path requires NVIDIA compute capability 8.0 or newer. Check [FEATURES.md](docs/FEATURES.md) before assuming support for a particular CPU, GPU, model architecture or quantization. The V100/Volta and legacy X5675 CPU targets require additional validation and are not implied to work by the current GPU guide.
 
+## Current status
+
+The Qwen4-35B-A3B model is a planned target, not a supported `llm.asm` runtime. A constrained CPU-only upstream comparison is gated on the pinned v7 preflight and cap probe; the V100 expanded-load lane remains blocked by unresolved physical/power evidence. See [task status](docs/TASKS.md), [feature matrix](docs/FEATURES.md), and [roadmap](docs/ROADMAP.md).
+
 ## Navigation
 
 | Label | Documentation | Description |
