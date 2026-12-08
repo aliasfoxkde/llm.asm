@@ -67,7 +67,7 @@ Static/build checks should include warning-clean CUDA compilation, explicit targ
 ## Hardware and project gates
 
 - **RTX 5060 Ti:** P0.10 idle/locked runtime and P2.3 repeatable Q8/ternary baseline remain prerequisites. A live user workload has been observed occupying the RTX; no new GPU work is scheduled until the lock-protected idle gate passes.
-- **T5500 V100:** P0.7 physical SKU/power/cooling/chassis integration is unresolved, GP1 has a live llama-server reservation, and the current kernel PTX target is sm_80. Do not load modules, run a smoke test, stress, profile or benchmark V100. Research does not clear this gate.
+- **T5500 V100:** exact physical carrier/PSU/cabling qualification and one historical power sample remain unresolved; the current project PTX target is sm_80. The user authorizes bounded upstream single-GPU1 tests under the existing 150 W setting, but this does not clear sustained stress or dual-GPU work. The production `llm.asm` host now rejects CC7.0 before context/module initialization. Do not JIT the sm_80 module on V100; a separate Volta path remains required.
 - **Inkling2Loop:** the `llm.asm` model runtime is not implemented. Existing upstream model captures/oracles validate bounded operator slices, not an `llm.asm` GPU backend or full inference.
 
 ## Research limitations and next step

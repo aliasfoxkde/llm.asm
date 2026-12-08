@@ -1,0 +1,10 @@
+2026-12-08T07:12:21Z
+0, 00000000:03:00.0, 0 %, 14855 MiB, 150.00 W, 44.46 W, 50
+1, 00000000:04:00.0, 0 %, 0 MiB, 150.00 W, 25.46 W, 40
+Core 0:       +29.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +32.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +30.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +28.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +35.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +29.0°C  (high = +80.0°C, crit = +96.0°C)
+   1164 Ssl   1-07:57:31  0.1 3522636 /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server -m /data/models/qwen4-test/UD-IQ2_XXS/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias Turbo --mmproj /data/models/qwen4-test/assets/mmproj-F16.gguf --no-mmproj-offload --host 192.168.0.203 --port 8180 --api-key-file /etc/t5500/llama-api-key --device CUDA0 --split-mode none --main-gpu 0 -ngl 999 --fit off -c 393216 -np 4 -b 512 -ub 128 -t 12 -tb 12 -fa on -ctk q4_0 -ctv q4_0 -ot per_layer_token_embd=CPU --predict 4096 --no-cache-prompt --jinja --chat-template-file /data/models/qwen4-test/templates/froggeric/chat_template.jinja --no-webui

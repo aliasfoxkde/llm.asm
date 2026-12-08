@@ -1,0 +1,1 @@
+[asm-llm-gpu] unsupported GPU capability: this PTX module requires CC 8.0+; selected device reports CC 7.0

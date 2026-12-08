@@ -116,7 +116,7 @@
       "tools/server/server-schema.cpp",
       "tools/server/tests/unit/test_chat_completion.py"
     ],
-    "status": "source-verified; runtime preflight and cap probe pending"
+    "status": "source-verified; all-arm preflight and adapter cap probe passed; 100-item pilot running"
   },
   "hardware": {
     "cpu": "Intel Xeon X5675",

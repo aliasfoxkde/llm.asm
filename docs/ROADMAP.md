@@ -143,4 +143,9 @@ The standalone layer-4 IQ2_XXS×Q8_K gate/up path now has a project-owned SSSE3 
 
 ## 2026-12-08 P0.19b v7 constrained-choice gate
 
-V6's adapter cap probe produced an invalid 8,742-character response after exhausting 4,096 tokens, so no score was accepted. Commit `8571d89` adds item-specific GBNF choice grammar and fail-closed scoring/probe checks. The v7 all-arm preflight is running on T5500 CPU0–5; the model load, adapter cap probe and 100-item pilot remain pending. This pilot measures constrained multiple-choice accuracy and CPU performance, not free-form instruction following. GPU0 remains the user's service; P0.7 continues to block expanded V100 loads.
+V6's adapter cap probe produced an invalid 8,742-character response after exhausting 4,096 tokens, so no score was accepted. Commit `8571d89` adds item-specific GBNF choice grammar and fail-closed scoring/probe checks. The v7 all-arm preflight passed on T5500 CPU0–5; the adapter cap probe passed and the 100-item CPU pilot is running (PID 442520 on T5500 CPUs 0–5). This pilot measures constrained multiple-choice accuracy and CPU performance, not free-form instruction following. GPU0 remains the user's service; P0.7 continues to block expanded V100 loads.
+
+
+## 2026-12-08 GPU route audit
+
+Commit `b7b1b7a` added a CC preflight to the production GPU host: after selecting CUDA-visible ordinal 0, it queries CC major/minor and rejects CC<8 before primary-context or PTX module initialization. The actual guard was exercised on T5500 physical GPU1 through `CUDA_VISIBLE_DEVICES=1` and reported CC7.0 as unsupported. GPU1 remained idle; no kernel/context was loaded. This prevents opaque late failures but does not add a Volta backend. Bounded upstream single-GPU1 testing under the existing 150 W setting is authorized; sustained stress and dual-GPU remain blocked on physical/power qualification. See the [GPU route audit](history/2026-12-08-gpu-route-audit.md).

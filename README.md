@@ -16,7 +16,7 @@ The currently documented PTX path requires NVIDIA compute capability 8.0 or newe
 
 ## Current status
 
-The Qwen4-35B-A3B model is a planned target, not a supported `llm.asm` runtime. A constrained CPU-only upstream comparison is gated on the pinned v7 preflight and cap probe; the V100 expanded-load lane remains blocked by unresolved physical/power evidence. See [task status](docs/TASKS.md), [feature matrix](docs/FEATURES.md), and [roadmap](docs/ROADMAP.md).
+The Qwen4-35B-A3B model is a planned target, not a supported `llm.asm` runtime. A constrained CPU-only upstream comparison has passed its all-arm v7 warm-up and is gated on the adapter cap probe; the V100 expanded-load lane remains blocked by unresolved physical/power evidence. See [task status](docs/TASKS.md), [feature matrix](docs/FEATURES.md), and [roadmap](docs/ROADMAP.md).
 
 ## Navigation
 
