@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P5.8 profile bundle export/import, 2026-12-08](2026-12-08-p5-8-profile-bundles.md)
+- [AI work record — P5.8 profile bundles, 2026-12-08](2026-12-08-ai-work-p5-8-profile-bundles.md)
+
 - [P0.19f.4 Qwen4 repeated GPU1 throughput baseline, 2026-12-08](2026-12-08-qwen4-ista-gpu1-benchmark.md)
 - [AI work record — P0.19f.4 GPU1 baseline, 2026-12-08](2026-12-08-ai-work-p0-19f-4.md)
 - [DOC.13 stale historical evidence-link cleanup, 2026-12-08](2026-12-08-doc-13-stale-evidence-links.md)

@@ -27,6 +27,8 @@ Updated 2026-12-08 20:50 UTC. This is a compact handoff, not a second task track
 
 ## Recent validated work
 
+- **P5.8:** provenance-bound profile bundle export/import now embeds captures and fingerprints, checks model/runtime artifacts, and replays eligibility without applying settings. `make test-runtime-config`, `make docs-check`, Ruff and Mypy pass. See [P5.8 report](../history/2026-12-08-p5-8-profile-bundles.md). Inkling has not run on GPU0; current passive T5500 query showed GPU0 14,889 MiB/0%/44.46 W and GPU1 free at 0 MiB/0%/25.46 W.
+
 - **P5.3a, commit `57df4ff`:** deterministic offline profile recommendation. GPU-visible input selected Volta GPU1; GPU-hidden input selected unpinned CPU with five threads. The replay hashes existing calibration artifacts and does not run inference. `make test-runtime-config`, `make docs-check`, bytecode compilation and `git diff --check` passed. Evidence: [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md).
 - **P1.439:** project-owned SSSE3 IQ4_NL×Q8_0 expert down-projection validated and enabled on T5500 for the fixed layer-4 CPU slice. It does not establish full Inkling inference. See [T5500 report](../history/2026-12-08-p1-439-t5500-validation.md).
 - **P4.5a / P4.6a:** bounded T5500 CPU thread/affinity sweep and Qwen3 GPU prefill route source audit are recorded in the [history index](../history/README.md).
