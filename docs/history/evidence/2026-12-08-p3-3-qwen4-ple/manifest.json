@@ -1,0 +1,49 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.3",
+  "scope": "Qwen4 PLE caller-metadata CPU hash/index and raw row lookup prototype",
+  "upstream": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "source": "https://github.com/ggml-org/llama.cpp/blob/72a780e6a6b5e64aee96379f67765760003d7948/src/models/qwen4exp.cpp"
+  },
+  "artifact": {
+    "path": "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
+    "bytes": 40960917696,
+    "sha256_previously_validated": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "tensor": "per_layer_token_embd.weight",
+    "tensor_shape": [128, 160003584],
+    "tensor_data_offset": 192,
+    "row_bytes": 256,
+    "heads": 16,
+    "valid_head_rows": 160003086,
+    "padding_rows": 498
+  },
+  "tests": {
+    "independent_python_formula_vector": "passed",
+    "c_known_vector_and_context_eos": "passed",
+    "synthetic_raw_row_and_bounds": "passed",
+    "actual_row_index": 4921427,
+    "actual_row_fnv1a64_c_and_gguf_py": "7903596b099a7026",
+    "actual_row_bytes_read": 256,
+    "no_avx_audit": "passed",
+    "asan_ubsan": "passed",
+    "readonly_file_region_regression": "passed",
+    "memory_region_regression": "passed",
+    "docs_check": "passed",
+    "performance_benchmark": "not run"
+  },
+  "source_sha256": {
+    "shared/qwen4_ple.c": "8cfc4dad0129b49e1b63b3c39197fb43e5ac407e523f98cfa41dea107eaa8173",
+    "shared/qwen4_ple.h": "1b41864a3ab657142c03f7083e791dc6de5ab207cff32e7f9beb8864d525e82d",
+    "01-qwen3-inference/test_qwen4_ple.c": "aafbed9e5dc2fa166c13d2ffc700e7bf309e06f5348a05c88c1d0445f56632f3",
+    "scripts/test_qwen4_ple_reference.py": "f609023b1a4b9194aa6b7d22c06d0adb8ad5fdc3c2de05365bf2557f1e8a5ac4",
+    "build/test_qwen4_ple": "39f71a6ce164feb4b4a3127ab180245efa2e12a27e5e0db3dd742249a3821bca"
+  },
+  "limitations": [
+    "No GGUF parser; metadata is supplied by caller",
+    "No model-loader or inference integration and no BF16 decoding",
+    "No GPU mapping, pinned staging, cache, or GPU benchmark",
+    "Actual file was not rehashed in this bounded row check"
+  ]
+}

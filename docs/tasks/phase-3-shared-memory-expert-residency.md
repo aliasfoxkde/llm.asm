@@ -1,6 +1,6 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** in progress (P3.1 contract and P3.2 read-only mapping primitive complete; P3.3–P3.16 remain todo)
+**Phase status:** in progress (P3.1–P3.3 host lifecycle, file mapping and CPU PLE lookup primitives complete; P3.4–P3.16 remain todo)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
@@ -10,8 +10,8 @@
   **Evidence:** [contract and boundary](../planning/2026-12-08-memory-region-contract.md), [API](../../shared/memory_region.h), [implementation](../../shared/memory_region.c), [tests](../../01-qwen3-inference/test_memory_region.c), and `make test-memory-region`.
 - [x] **P3.2 — Define one canonical immutable table source.** Added a read-only whole-file mapping backed directly by the file, with filesystem device/inode identity and the P3.1 region lifecycle. It avoids a full heap copy; the caller retains one canonical handle per source. Tests cover exact data identity across reopen, immutable metadata, busy retirement, invalid inputs and a sparse 64 MiB mapping. No GGUF parsing, model lookup semantics, pinning, GPU mapping or runtime integration is claimed.
   **Evidence:** [P3.2 design/boundary](../planning/2026-12-08-readonly-file-region.md), [API](../../shared/readonly_file_region.h), [implementation](../../shared/readonly_file_region.c), [tests](../../01-qwen3-inference/test_readonly_file_region.c), and `make test-readonly-file-region`.
-- [ ] **P3.3 — Prototype CPU row lookup.** Implement the exact model's hash/index and row extraction against the canonical source.  
-  **Evidence:** known-vector tests against model/reference implementation.
+- [x] **P3.3 — Prototype CPU row lookup.** Implemented caller-supplied Qwen4 PLE metadata validation, exact unsigned hash/index calculation, EOS/missing-history normalization, and const raw-row extraction against the canonical file mapping. The selected Qwen4-35B-A3B GGUF metadata and source formula are pinned; the implementation does not parse GGUF or decode BF16. Synthetic tests and an independent Python formula oracle pass. A bounded read of one actual 256-byte row matched an independent `gguf-py` checksum.
+  **Evidence:** [source/formula/metadata research](../research/2026-12-08-qwen4-ple-lookup-contract.md), [API](../../shared/qwen4_ple.h), [implementation](../../shared/qwen4_ple.c), [tests](../../01-qwen3-inference/test_qwen4_ple.c), [validation transcript](../history/evidence/2026-12-08-p3-3-qwen4-ple/validation.txt), and `make test-qwen4-ple`.
 - [ ] **P3.4 — Add bounded pinned staging allocator.** Handle alignment, registration limits, pool reuse, failure and cleanup.  
   **Evidence:** allocation/registration tests and peak pinned-byte telemetry.
 - [ ] **P3.5 — Map host backing to each supported GPU.** Verify CPU plus each device reads identical immutable test data through that device's own mapping.  

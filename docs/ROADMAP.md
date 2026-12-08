@@ -161,9 +161,9 @@ The host selects Driver API ordinal 0, so the T5500 instructions now filter to G
 
 The route audit also found the generic `gpu-test` target exposed all GPUs, despite holding the shared lock. It now filters to the T5500 GPU1 UUID by default; its sm_80 PTX remains incompatible with V100 and was not launched there. See [generic GPU test route correction](history/2026-12-08-gpu-test-route-default.md).
 
-## 2026-12-08 P3.1 memory ownership contract
+## 2026-12-08 P3.1–P3.3 host table groundwork
 
-P3.1 adds a native, non-owning region descriptor and lifecycle model for canonical backing, owner, per-device mappings, size/alignment, mutability, pin state, generation and in-flight references. P3.2 adds a separate read-only, demand-paged whole-file mapping integrated with that lifecycle, filesystem identity, and synthetic data/large sparse-file tests. Both host test binaries pass baseline no-AVX audit; the mapping tests also pass ASan/UBSan. No Qwen4 shard parsing, table indexing, pinning, CUDA mapping, transfer, or inference integration is claimed. P3.3 onward remains todo and must establish model-specific table semantics and supported-device parity before lookup kernels. See the [P3.1 contract](planning/2026-12-08-memory-region-contract.md), [P3.2 mapping design](planning/2026-12-08-readonly-file-region.md), and [P3.2 report](history/2026-12-08-p3-2-readonly-file-region.md).
+P3.1 adds a native non-owning region descriptor and serialized lifecycle model. P3.2 adds a read-only, demand-paged whole-file mapping with filesystem identity. P3.3 implements the selected Qwen4 PLE CPU hash/index and raw row lookup against caller-supplied metadata, based on a pinned upstream formula. Synthetic tests, an independent Python oracle, ISA audit, sanitizers and a bounded actual-row checksum comparison with `gguf-py` pass. No GGUF parser, BF16 decoding, model/inference integration, pinning, CUDA mapping, transfer, GPU benchmark, or scheduling is claimed. P3.4 onward remains todo. See the [P3.1 contract](planning/2026-12-08-memory-region-contract.md), [P3.2 mapping design](planning/2026-12-08-readonly-file-region.md), [P3.3 source and metadata research](research/2026-12-08-qwen4-ple-lookup-contract.md), and [P3.3 report](history/2026-12-08-p3-3-qwen4-ple.md).
 
 
 ## 2026-12-08 GPU test-target selector correction

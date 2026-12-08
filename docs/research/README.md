@@ -4,6 +4,7 @@ This folder contains source-backed investigations, technical analysis, compatibi
 
 ## Current research
 
+- [Qwen4 PLE table lookup contract](2026-12-08-qwen4-ple-lookup-contract.md)
 - [Qwen4-35B-A3B target model and implementation readiness](2026-12-05-qwen4-model-target.md)
 - [P0.19b MMLU-Pro CPU comparison protocol](2026-12-07-mmlu-pro-cpu-comparison-protocol.md)
 - [GPU kernel memory and throughput strategy](2026-12-05-gpu-kernel-memory-throughput-strategy.md)

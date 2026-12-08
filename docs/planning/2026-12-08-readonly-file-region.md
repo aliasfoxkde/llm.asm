@@ -17,7 +17,7 @@ Filesystem device and inode values let a future source manager recognize multipl
 ## Boundaries
 
 - This primitive does not parse GGUF or define n-gram/Engram/PLE indexing, row shape, or lookup semantics.
-- The inventoried Qwen4 n-gram shard is a 40,960,917,696-byte BF16 GGUF artifact with a pinned hash; it is not mapped or parsed by this implementation.
+- The inventoried Qwen4 n-gram shard is a 40,960,917,696-byte BF16 GGUF artifact with a pinned hash. P3.3 maps the artifact for a bounded CPU row lookup using caller-supplied metadata; this P3.2 primitive itself still does not parse GGUF.
 - No pinning, CUDA host registration, device mapping, transfer, cache, or inference integration is implemented.
 - File immutability is a caller contract. Read-only mapping prevents writes through this view, not external writers; external truncation may invalidate access.
 
@@ -26,4 +26,5 @@ Filesystem device and inode values let a future source manager recognize multipl
 - Linux man-pages [`mmap(2)`](https://man7.org/linux/man-pages/man2/mmap.2.html) documents `PROT_READ`, `MAP_PRIVATE`, mapping lengths and unmapping.
 - Linux man-pages [`open(2)`](https://man7.org/linux/man-pages/man2/open.2.html) and [`fstat(2)`](https://man7.org/linux/man-pages/man2/stat.2.html) describe read-only descriptor opening and file identity/size metadata.
 - [P3.1 region lifecycle contract](2026-12-08-memory-region-contract.md) provides the ownership, reference and retirement semantics.
+- [P3.3 Qwen4 PLE lookup contract](../research/2026-12-08-qwen4-ple-lookup-contract.md) records the exact upstream row formula, selected metadata and bounded real-row parity check.
 - [Qwen4 target inventory](../research/2026-12-05-qwen4-model-target.md) and [validated selected Qwen4 artifacts](../history/evidence/2026-12-07-qwen4-ista-pi-artifact-validation.txt) identify the unintegrated n-gram shard.

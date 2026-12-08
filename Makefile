@@ -64,6 +64,7 @@ IQ4NL_DISPATCH_LIB := $(BUILD)/libinkling_iq4_nl_dispatch.so
 INKLING_STATE_TEST := $(BUILD)/test_inkling_state
 MEMORY_REGION_TEST := $(BUILD)/test_memory_region
 READONLY_FILE_REGION_TEST := $(BUILD)/test_readonly_file_region
+QWEN4_PLE_TEST := $(BUILD)/test_qwen4_ple
 INKLING_CONV_TEST := $(BUILD)/test_inkling_conv
 INKLING_CONV_LIB := $(BUILD)/libinkling_conv.so
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
@@ -333,7 +334,7 @@ test-inkling-moe-dispatch: $(MOE_DISPATCH_TEST)
 $(INKLING_STATE_TEST): 01-qwen3-inference/test_inkling_state.c shared/inkling_state.c shared/inkling_state.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/inkling_state.c -o $@
 
-.PHONY: test-memory-region test-readonly-file-region
+.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple
 $(MEMORY_REGION_TEST): 01-qwen3-inference/test_memory_region.c shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/memory_region.c -o $@
 
@@ -347,6 +348,14 @@ $(READONLY_FILE_REGION_TEST): 01-qwen3-inference/test_readonly_file_region.c sha
 test-readonly-file-region: $(READONLY_FILE_REGION_TEST)
 	python3 scripts/audit_isa.py --no-avx $(READONLY_FILE_REGION_TEST)
 	$(READONLY_FILE_REGION_TEST)
+
+$(QWEN4_PLE_TEST): 01-qwen3-inference/test_qwen4_ple.c shared/qwen4_ple.c shared/qwen4_ple.h shared/readonly_file_region.c shared/readonly_file_region.h shared/memory_region.c shared/memory_region.h | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/qwen4_ple.c shared/readonly_file_region.c shared/memory_region.c -o $@
+
+test-qwen4-ple: $(QWEN4_PLE_TEST)
+	python3 scripts/test_qwen4_ple_reference.py
+	python3 scripts/audit_isa.py --no-avx $(QWEN4_PLE_TEST)
+	$(QWEN4_PLE_TEST)
 
 test-inkling-state: $(INKLING_STATE_TEST)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_STATE_TEST)
