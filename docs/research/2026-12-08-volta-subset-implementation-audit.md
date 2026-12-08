@@ -1,7 +1,7 @@
 # Volta inference subset: source and compatibility audit
 
 **Date:** 2026-12-08  
-**Status:** source audit and design boundary; no inference kernel changed.  
+**Status:** historical source audit and design boundary, updated with the completed implementation outcome below.
 **Task:** P2.8.  
 **Question:** What is the smallest defensible path from the current CC8.0 GPU backend toward a V100 CC7.0 inference subset?
 
@@ -32,4 +32,4 @@
 
 ## Limits and next validation
 
-This is an architecture boundary, not a V100 support claim. The canonical DP4A ternary matvec has since passed an isolated CC7.0 independent-oracle test on GPU1; see the [P2.8 result](../history/2026-12-08-p2-8-volta-matvec.md). The next code item is architecture-selected host module/function resolution with tests proving that unavailable operations are rejected without resolving CC7.5/8.0 entries. Model-backed Qwen3 row parity and end-to-end runtime remain later gates. Any project GPU run stays on physical GPU1 with the 150 W limit unchanged. GPU0, sustained stress and dual-GPU work stay out of scope.
+The recommended separate-module boundary has been implemented as `make gpu-volta`: it builds a filtered PTX 6.0 / `sm_70` module and host target, leaves the CC8 route separate, disables Tensor Core/MMA3 launch paths, and uses the audited DP4A ternary matvec. The full Qwen3-0.6B Q8_0 model path passed context-256/2048 smoke and same-host CPU/GPU logits comparison on physical V100 GPU1; see the [P2.9 result](../history/2026-12-08-p2-9-volta-model.md). The five-run throughput result remains provisional because GPU host threads shared physical CPU cores with the active CPU pilot. Remaining work is the quiet-host repeated baseline and supported-path regression matrix. This remains experimental Qwen3 support, not a general V100, Qwen4 or Inkling support claim. Continue using GPU1 only under the 150 W limit; GPU0, sustained stress and dual-GPU work stay out of scope.
