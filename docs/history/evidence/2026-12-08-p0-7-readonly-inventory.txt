@@ -1,0 +1,105 @@
+2026-12-08T14:58:13Z
+== system/baseboard/PSU SMBIOS ==
+# dmidecode 3.5
+Getting SMBIOS data from sysfs.
+SMBIOS 2.5 present.
+
+Handle 0x0100, DMI type 1, 27 bytes
+System Information
+	Manufacturer: Dell Inc.
+	Product Name: Precision WorkStation T5500  
+	Version: Not Specified
+	Serial Number: [redacted]
+	UUID: [redacted]
+	Wake-up Type: Power Switch
+	SKU Number: Not Specified
+	Family: Not Specified
+
+Handle 0x0200, DMI type 2, 8 bytes
+Base Board Information
+	Manufacturer: Dell Inc.
+	Product Name: 0CRH6C
+	Version: A02
+	Serial Number: [redacted]
+
+Handle 0x0A02, DMI type 10, 6 bytes
+On Board Device Information
+	Type: Ethernet
+	Status: Enabled
+	Description: Intel Pro 1000 MT Network Connection
+
+Handle 0x0A03, DMI type 10, 6 bytes
+On Board Device Information
+	Type: Sound
+	Status: Disabled
+	Description: Intel(R) High Definition Audio Controller
+
+Handle 0x0F00, DMI type 15, 33 bytes
+System Event Log
+	Area Length: 2049 bytes
+	Header Start Offset: 0x0000
+	Header Length: 16 bytes
+	Data Start Offset: 0x0010
+	Access Method: Memory-mapped physical 32-bit address
+	Access Address: 0xFFE01000
+	Status: Valid, Not Full
+	Change Token: 0x00000075
+	Header Format: Type 1
+	Supported Log Type Descriptors: 5
+	Descriptor 1: POST error
+	Data Format 1: POST results bitmap
+	Descriptor 2: System limit exceeded
+	Data Format 2: System management
+	Descriptor 3: Log area reset/cleared
+	Data Format 3: None
+	Descriptor 4: Multi-bit ECC memory error
+	Data Format 4: Handle
+	Descriptor 5: Single-bit ECC memory error
+	Data Format 5: Handle
+
+Handle 0x2000, DMI type 32, 11 bytes
+System Boot Information
+	Status: Firmware-detected hardware failure
+
+== GPU PCI identity ==
+04:00.0 3D controller [0302]: NVIDIA Corporation GV100GL [Tesla V100 SXM2 16GB] [10de:1db1] (rev a1)
+	Subsystem: NVIDIA Corporation GV100GL [Tesla V100 SXM2 16GB] [10de:1212]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 35
+	Region 0: Memory at f5000000 (32-bit, non-prefetchable) [size=16M]
+	Region 1: Memory at 2000000000 (64-bit, prefetchable) [size=16G]
+	Region 3: Memory at 2400000000 (64-bit, prefetchable) [size=32M]
+	Capabilities: <access denied>
+	Kernel driver in use: nvidia
+	Kernel modules: nvidiafb, nouveau, nvidia_drm, nvidia
+
+== GPU power policy ==
+    GPU Power Readings
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : 25.92 W
+        Current Power Limit                            : 150.00 W
+        Requested Power Limit                          : 150.00 W
+        Default Power Limit                            : 300.00 W
+        Min Power Limit                                : 100.00 W
+        Max Power Limit                                : 300.00 W
+    GPU Memory Power Readings 
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+    Module Power Readings
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+        Current Power Limit                            : N/A
+        Requested Power Limit                          : N/A
+        Default Power Limit                            : N/A
+        Min Power Limit                                : N/A
+        Max Power Limit                                : N/A
+    Power Smoothing                                    : N/A
+    Workload Power Profiles
+        Requested Profiles                             : N/A
+        Enforced Profiles                              : N/A
+    Clocks
+== Current device state ==
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 00000000:03:00.0, 14855 MiB, 0 %, 45.42 W, 150.00 W, 52
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 00000000:04:00.0, 0 MiB, 0 %, 25.92 W, 150.00 W, 42

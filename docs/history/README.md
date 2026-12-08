@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P0.7 T5500 physical-readiness read-only refresh, 2026-12-08](2026-12-08-p0-7-t5500-readonly-refresh.md)
+- [AI work record — P0.7 read-only refresh, 2026-12-08](2026-12-08-ai-work-p0-7-readonly-refresh.md)
+
 - [P2.7 current-source V100 smoke rerun, 2026-12-08](2026-12-08-p2-7-volta-current-source-rerun.md)
 - [AI work record — P2.7 V100 smoke rerun, 2026-12-08](2026-12-08-ai-work-p2-7-volta-current-source-rerun.md)
 - [P0.19b live response-integrity snapshot (40/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1455.md)
