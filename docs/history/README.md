@@ -25,11 +25,15 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P3.1 memory-region contract, 2026-12-08](2026-12-08-p3-1-memory-region-contract.md)
+- [AI work record — P3.1 memory-region contract, 2026-12-08](2026-12-08-ai-work-p3-1-memory-region-contract.md)
 - [P0.19b live response integrity snapshot (base Qwen4 11/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-103136Z.json)
 - [P0.19b live response integrity snapshot (base Qwen4 26/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-105159Z.json)
 - [P0.19b integrity note — base Qwen4 26/100, 2026-12-08](2026-12-08-p0-19b-live-integrity-1051.md)
 - [P0.19b live response integrity snapshot (base Qwen4 30/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-105917Z.json)
 - [P0.19b integrity note — base Qwen4 30/100, 2026-12-08](2026-12-08-p0-19b-live-integrity-1059.md)
+- [P0.19b live response integrity snapshot (base Qwen4 35/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-110753Z.json)
+- [P0.19b integrity note — base Qwen4 35/100, 2026-12-08](2026-12-08-p0-19b-live-integrity-1107.md)
 - [P0.19b integrity note — base Qwen4 11/100, 2026-12-08](2026-12-08-p0-19b-live-integrity-1031.md)
 - [AI work record — P1.439 cross-host gate review, 2026-12-08](2026-12-08-ai-work-p1-439-gate-review.md)
 - [P0.10/P2.3 RTX gate refresh — retained user allocation, 2026-12-08](2026-12-08-p0-10-live-gate-refresh-1016.md)
