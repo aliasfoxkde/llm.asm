@@ -4,7 +4,7 @@
 - **Task IDs:** P2.8, documentation refresh.
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`.
 - **Start commit:** `1a52191`.
-- **End commit:** pending this record's commit.
+- **End commit:** `f770f4f` (Volta Q8 and ternary operators).
 - **Agent/runtime:** Codex API; exact model build unavailable.
 - **Skills:** `task-execution`, `hardware-inventory`, `benchmarking`, `docs-maintenance`; local project copies under `.agents/skills/`. Exact skill revisions unavailable. Instructions were previously read in this thread.
 - **Tools:** shell via `exec_command`; `make`, Python 3, `py_compile`, SSH/SCP to numeric IP `192.168.0.203`, CUDA Driver API through test scripts, `nvidia-smi`, `git`, and patch editing.
