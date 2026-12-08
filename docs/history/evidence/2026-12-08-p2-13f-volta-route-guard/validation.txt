@@ -1,0 +1,24 @@
+Local build:
+  make build/gpu-volta-safe/host/gpu.o
+  PASS: 5 Volta PTX extraction tests; 3 Volta PTX builder tests; NASM assembly.
+  make -B gpu-volta
+  All fresh NASM objects and PTX generated. Final local link stopped because this workstation lacks libcuda.so.1.
+
+T5500 link:
+  Fresh objects linked against /lib/x86_64-linux-gnu/libcuda.so.1.
+  ldd resolved CUDA driver, libc, libm, libdl, libpthread, librt, and loader.
+
+Unfiltered production gpu_init guard using the checked-in assembly fixture, under exclusive GPU lock:
+  [asm-llm-gpu-volta] refusing ambiguous GPU route: expose exactly one device with CUDA_VISIBLE_DEVICES (use the intended GPU UUID)
+  exit=1
+  GPU0: 14855 MiB, 0%; GPU1: 0 MiB, 0%.
+
+UUID-filtered operator test, under exclusive GPU lock:
+  selected visible device 0: CC7.0 PCI 0000:04:00.0
+  max_abs_error=1.1097636e-06; max_rel_error=7.6224842e-07; rows=37; K=2048
+  PASS: canonical Q8_0 × FP32 matvec matched independent F64 oracle
+
+After cooldown:
+  GPU0: 14855 MiB, 0%, 45.38 W, 51 C.
+  GPU1: 0 MiB, 0%, 25.92 W, 42 C.
+  Both configured limits: 150 W. Shared lock: free.

@@ -83,6 +83,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [AI work record — GPU route default correction, 2026-12-08](2026-12-08-ai-work-gpu-route-default-fix.md)
 - [Generic sm_80 GPU test route default correction, 2026-12-08](2026-12-08-gpu-test-route-default.md)
 - [AI work record — generic GPU test route audit, 2026-12-08](2026-12-08-ai-work-gpu-test-route-default.md)
+- [P2.13f fail-closed T5500 Volta route guard, 2026-12-08](2026-12-08-p2-13f-volta-route-guard.md)
+- [AI work record — P2.13f Volta route guard, 2026-12-08](2026-12-08-ai-work-p2-13f-volta-route-guard.md)
 - [P3.2 read-only file-backed region, 2026-12-08](2026-12-08-p3-2-readonly-file-region.md)
 - [AI work record — P3.2 read-only file region, 2026-12-08](2026-12-08-ai-work-p3-2-readonly-file-region.md)
 - [P3.3 Qwen4 PLE CPU row lookup, 2026-12-08](2026-12-08-p3-3-qwen4-ple.md)

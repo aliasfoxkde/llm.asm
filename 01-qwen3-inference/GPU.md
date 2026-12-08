@@ -59,8 +59,13 @@ flock -xn ~/LLM/.gpu.lock env \
 Volta module/operator/smoke Make targets default `GPU_VOLTA_DEVICE` to this UUID; pass an explicit `GPU_VOLTA_DEVICE=...` only when intentionally testing another device. The host calls `cuDeviceGet` with visible ordinal 0. CUDA remaps a single UUID selected through
 `CUDA_VISIBLE_DEVICES` to visible ordinal 0, so this pins the route to physical GPU1 while hiding
 GPU0 from the process. Confirm the UUID and PCI bus ID with `nvidia-smi -L` after hardware changes.
-Do not launch this binary without a device filter on the dual-V100 host. The module and operator
-regression were revalidated through this UUID route; see the [P2.13a route report](../../docs/history/2026-12-08-p2-13a-gpu-uuid-route.md).
+Do not launch this binary without a device filter on the dual-V100 host. The binary also refuses to
+initialize when more than one CUDA device is visible, before selecting an ordinal or retaining a
+context. This is a second fail-closed guard against an accidental GPU0 launch; it does not replace
+UUID selection. The production guard fixture is [test_volta_route_guard.asm](test_volta_route_guard.asm),
+and its T5500 result is in the [P2.13f route audit](../../docs/history/2026-12-08-p2-13f-volta-route-guard.md).
+The module and operator regression were revalidated through the UUID route; see the
+[P2.13a route report](../../docs/history/2026-12-08-p2-13a-gpu-uuid-route.md).
 
 See the [P2.9 report](../../docs/history/2026-12-08-p2-9-volta-model.md) for tested model hash,
 performance, parity, power samples and limitations. Its throughput repeats overlapped the CPU

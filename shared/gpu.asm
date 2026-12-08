@@ -60,6 +60,7 @@ default rel
 
 extern cuInit
 extern cuDeviceGet
+extern cuDeviceGetCount
 extern cuDeviceGetAttribute
 extern cuDevicePrimaryCtxRetain
 extern cuDevicePrimaryCtxSetFlags_v2
@@ -248,6 +249,15 @@ gpu_init:
     xor     edi, edi
     call    cuInit
     CK      1
+%ifdef GPU_VOLTA
+    ; The T5500 has two V100s. Refuse an unfiltered multi-device process so
+    ; visible ordinal 0 cannot silently route work to the hosted GPU0.
+    lea     rdi, [g_device_count]
+    call    cuDeviceGetCount
+    CK      18
+    cmp     dword [g_device_count], 1
+    jne     gpu_ambiguous_route
+%endif
     lea     rdi, [g_dev]
     xor     esi, esi
     call    cuDeviceGet
@@ -831,6 +841,15 @@ gpu_unsupported_arch:
     mov     eax, -1
     mov     ecx, 94
     jmp     gpu_die
+
+%ifdef GPU_VOLTA
+gpu_ambiguous_route:
+    mov     edi, 2
+    lea     rsi, [msg_ambiguous_route]
+    call    write_cstr
+    mov     edi, 1
+    call    sys_exit_group
+%endif
 
 ; rax = gpu_kv_copy(rdi = dst, rsi = src, rdx = bytes, ecx = 0: device -> host,
 ; 1: host -> device, 3: host -> device without waiting). Ordered on g_stream;
@@ -2516,6 +2535,7 @@ msg_shape92: db "[asm-llm-gpu] unsupported model: the GPU build needs dim, q_dim
 msg_shape93: db "[asm-llm-gpu] context too long: the GPU build supports -c <= 32768", 10, 0
 %ifdef GPU_VOLTA
 msg_cc_unsupported: db "[asm-llm-gpu-volta] unsupported GPU capability: this PTX module requires CC 7.0+; selected device reports CC ", 0
+msg_ambiguous_route: db "[asm-llm-gpu-volta] refusing ambiguous GPU route: expose exactly one device with CUDA_VISIBLE_DEVICES (use the intended GPU UUID)", 10, 0
 %else
 msg_cc_unsupported: db "[asm-llm-gpu] unsupported GPU capability: this PTX module requires CC 8.0+; selected device reports CC ", 0
 %endif
@@ -2584,6 +2604,9 @@ alignb 8
 g_dev:      resd 2
 g_cc_major: resd 1
 g_cc_minor: resd 1
+%ifdef GPU_VOLTA
+g_device_count: resd 1
+%endif
 g_cuctx:    resq 1
 g_mod:      resq 1
 g_geom_ptr:   resq 1
