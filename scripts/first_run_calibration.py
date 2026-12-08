@@ -153,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--physical-gates", type=Path)
     parser.add_argument("--source-commit", help="source revision represented by the supplied binaries")
     parser.add_argument("--cpu-threads", type=parse_int_list, default=parse_int_list("1,6"))
+    parser.add_argument("--cpu-repetitions", type=int, default=1)
     parser.add_argument("--gpu-repetitions", type=int, default=3)
     parser.add_argument("--cpu-affinity", help="optional taskset CPU list applied to each CPU probe")
     parser.add_argument("--prompt-ids", required=True, help="fixed comma-separated prompt token IDs")
@@ -163,8 +164,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        if args.budget_seconds <= 0 or args.gpu_repetitions < 1:
-            raise CalibrationError("budget and GPU repetitions must be positive")
+        if args.budget_seconds <= 0 or args.cpu_repetitions < 1 or args.gpu_repetitions < 1:
+            raise CalibrationError("budget and CPU/GPU repetitions must be positive")
         if args.context_tokens < 1 or args.max_new_tokens < 1:
             raise CalibrationError("context and generated token limits must be positive")
         if not re.fullmatch(r"[0-9]+(?:,[0-9]+)*", args.prompt_ids):
@@ -216,11 +217,19 @@ def main(argv: list[str] | None = None) -> int:
         try:
             args.output.mkdir(parents=True)
             for threads, preflight in cpu_preflights:
-                run = run_probe(
-                    args.cpu_binary, args.model_file, args.prompt_ids, threads, args.context_tokens,
-                    args.max_new_tokens, args.output / f"cpu-threads-{threads}.log", deadline, None, args.cpu_affinity,
-                )
-                cpu_candidates.append({"backend": "cpu", "threads": threads, "preflight": preflight, **summarize([run])})
+                cpu_runs = [
+                    run_probe(
+                        args.cpu_binary, args.model_file, args.prompt_ids, threads, args.context_tokens,
+                        args.max_new_tokens,
+                        args.output / (
+                            f"cpu-threads-{threads}.log" if args.cpu_repetitions == 1
+                            else f"cpu-threads-{threads}-repeat-{index}.log"
+                        ),
+                        deadline, None, args.cpu_affinity,
+                    )
+                    for index in range(1, args.cpu_repetitions + 1)
+                ]
+                cpu_candidates.append({"backend": "cpu", "threads": threads, "preflight": preflight, **summarize(cpu_runs)})
             if args.gpu_binary:
                 gpu_runs = [
                     run_probe(
@@ -283,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
                 "context_tokens": args.context_tokens,
                 "max_new_tokens": args.max_new_tokens,
                 "cpu_threads": args.cpu_threads,
+                "cpu_repetitions": args.cpu_repetitions,
                 "cpu_affinity": args.cpu_affinity,
                 "gpu_backend": args.gpu_backend if args.gpu_binary else None,
                 "gpu_uuid": args.gpu_uuid if args.gpu_binary else None,

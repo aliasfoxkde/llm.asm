@@ -94,6 +94,7 @@ class FirstRunCalibrationTests(unittest.TestCase):
                     "--hardware", str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
                     "--model-fingerprint", str(model_path), "--model-file", str(model_file),
                     "--cpu-binary", str(fake_binary), "--cpu-threads", "1,2",
+                    "--cpu-repetitions", "2",
                     "--prompt-ids", "1,2", "--context-tokens", "256", "--max-new-tokens", "2",
                     "--budget-seconds", "10", "--output", str(output),
                 ])
@@ -105,8 +106,9 @@ class FirstRunCalibrationTests(unittest.TestCase):
             self.assertEqual(profile["threads"], 2)
             self.assertIsNone(profile["device_uuid"])
             self.assertIsNone(profile["cross_backend_token_parity"])
-            self.assertTrue((output / "cpu-threads-1.log").is_file())
-            self.assertTrue((output / "cpu-threads-2.log").is_file())
+            self.assertEqual(len(result["candidates"][0]["runs"]), 2)
+            self.assertTrue((output / "cpu-threads-1-repeat-1.log").is_file())
+            self.assertTrue((output / "cpu-threads-2-repeat-2.log").is_file())
 
     def test_published_t5500_calibration_matches_json_schemas(self) -> None:
         try:
