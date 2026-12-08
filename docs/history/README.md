@@ -2,6 +2,10 @@
 
 - [P4.1 hardware fingerprint schema and golden examples, 2026-12-08](2026-12-08-p4-1-hardware-fingerprint.md)
 - [AI work record — P4.1 hardware fingerprints, 2026-12-08](2026-12-08-ai-work-p4-1.md)
+- [P4.2 model/runtime fingerprint schema and goldens, 2026-12-08](2026-12-08-p4-2-model-fingerprint.md)
+- [AI work record — P4.2 model fingerprints, 2026-12-08](2026-12-08-ai-work-p4-2.md)
+- [P4.3 capability preflight filter, 2026-12-08](2026-12-08-p4-3-capability-filter.md)
+- [AI work record — P4.3 capability filter, 2026-12-08](2026-12-08-ai-work-p4-3.md)
 
 - [P0.7 live T5500 GPU availability refresh, 2026-12-08](2026-12-08-ai-work-p0-7-active-gpu-refresh.md)
 - [Passive GPU and staged-model evidence](evidence/2026-12-08-p0-7-t5500-active-gpu-snapshot-1816.txt)
@@ -1046,5 +1050,3 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 - [P1.218 post-attention residual validation, 2026-12-05](2026-12-05-p1-218-residual-validation.md)
 - [AI-assisted P1.218 work record, 2026-12-05](2026-12-05-ai-work-p1-218.md)
-- [P4.2 model/runtime fingerprint schema and goldens, 2026-12-08](2026-12-08-p4-2-model-fingerprint.md)
-- [AI work record — P4.2 model fingerprints, 2026-12-08](2026-12-08-ai-work-p4-2.md)
