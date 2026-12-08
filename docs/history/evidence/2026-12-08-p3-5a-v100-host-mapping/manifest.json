@@ -41,6 +41,8 @@
     "shared/readonly_file_region.h": "940da8ca0b0e0810eef32f6751d68221363fe4c89c16d7690e48b9353505eee8",
     "shared/memory_region.c": "e71a5a4c080def0f3b6362a9120a8ce98f00f9b0b2507293eca365a40304c96f",
     "local_build/test_pinned_staging_cuda": "52a867a681855cb9dc9f416fb5902c72362d195709eb8d8f389da18bec03e065",
+    "remote_build/test_pinned_staging_cuda": "6e80b887839df26975587ad3019ac5a8e2498d79e302b7778d54251f21e394cc",
+    "local_build/test_pinned_staging_cuda": "52a867a681855cb9dc9f416fb5902c72362d195709eb8d8f389da18bec03e065",
     "remote_build/test_pinned_staging_cuda": "6e80b887839df26975587ad3019ac5a8e2498d79e302b7778d54251f21e394cc"
   },
   "limitations": [
