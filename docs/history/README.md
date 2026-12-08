@@ -25,6 +25,8 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 
 ## Index
 
+- [P0.19b live response integrity snapshot (90/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-095307Z.json)
+- [P0.19b integrity note — 90/100, 2026-12-08](2026-12-08-p0-19b-live-integrity-0953.md)
 - [Current-source Volta GPU route audit, 2026-12-08](2026-12-08-gpu-route-current-source-validation.md)
 - [AI work record — current-source GPU route audit, 2026-12-08](2026-12-08-ai-work-gpu-route-current-source.md)
 - [P0.19b live response integrity snapshot (79/100, no score), 2026-12-08](evidence/2026-12-08-p0-19b-live-audit-093756Z.json)
