@@ -3,12 +3,21 @@ from __future__ import annotations
 import unittest
 import numpy as np
 
-from triattention_reference import (
-    aggregate_gqa_scores,
-    compact_kv_reference,
-    score_query_heads,
-    select_keep_indices,
-)
+try:
+    from .triattention_reference import (
+        aggregate_gqa_scores,
+        compact_kv_reference,
+        score_query_heads,
+        select_keep_indices,
+    )
+except ImportError:
+    # Also support direct execution: python scripts/test_triattention_reference.py
+    from triattention_reference import (
+        aggregate_gqa_scores,
+        compact_kv_reference,
+        score_query_heads,
+        select_keep_indices,
+    )
 
 
 class TriAttentionReferenceTests(unittest.TestCase):
