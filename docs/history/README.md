@@ -1,3 +1,8 @@
+# History and work ledger
+
+- [P0.7 live T5500 GPU availability refresh, 2026-12-08](2026-12-08-ai-work-p0-7-active-gpu-refresh.md)
+- [Passive GPU and staged-model evidence](evidence/2026-12-08-p0-7-t5500-active-gpu-snapshot-1816.txt)
+
 - [P0.19b live integrity snapshot (78/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1656.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1656.md)
 
@@ -36,7 +41,6 @@
 - [P0.19b live integrity snapshot (61/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1556.md)
 - [AI work record — P0.19b committed integrity auditor, 2026-12-08](2026-12-08-ai-work-p0-19b-auditor.md)
 
-# History and work ledger
 
 - [P0.19b live integrity snapshot (54/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1542.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1542.md)
