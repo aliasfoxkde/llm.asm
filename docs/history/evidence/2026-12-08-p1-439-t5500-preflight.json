@@ -22,6 +22,7 @@
     "host": "SWARMONE local worker"
   },
   "runner_built_with": "make -B p1-439-bench-runner",
+  "runner_sha256_matches_prior_swarmone_benchmarks": true,
   "staging_note": "The first staged executable was identified as a stale manually compiled build because it had no project shared-library NEEDED entries. It was never benchmarked. A forced Makefile rebuild was staged in its place; the current executable loads all four required shared libraries through $ORIGIN.",
   "reason_benchmark_not_executed": "P0.19b CPU pilot remains active on CPUs 0-5; CPUs 6-11 are SMT siblings, so no unshared physical core is available.",
   "preflight": {
