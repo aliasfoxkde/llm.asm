@@ -3746,12 +3746,14 @@ test-runtime-config:
 	python3 scripts/test_runtime_config.py
 	python3 scripts/test_runtime_config_cli.py
 	python3 scripts/test_runtime_config_runner.py
+	python3 scripts/test_runtime_config_live.py
 	python3 scripts/test_runtime_config_expert.py
 	python3 scripts/test_runtime_profile_bundle.py
 
 .PHONY: test-first-run-calibration
 test-first-run-calibration:
 	python3 scripts/test_first_run_calibration.py
+	python3 scripts/test_runtime_config_live.py
 
 .PHONY: test-p5-7b-workload-evidence
 test-p5-7b-workload-evidence:

@@ -13,10 +13,11 @@ import tempfile
 import unittest
 import time
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from first_run_calibration import BudgetExceeded, CalibrationError, main, parse_output, run_probe, summarize  # noqa: E402
+from first_run_calibration import BudgetExceeded, CalibrationError, LiveCheckError, main, parse_output, run_probe, summarize  # noqa: E402
 from runtime_config_cli import canonical_digest  # noqa: E402
 
 EVIDENCE = ROOT / "docs/history/evidence"
@@ -109,6 +110,108 @@ class FirstRunCalibrationTests(unittest.TestCase):
             self.assertEqual(len(result["candidates"][0]["runs"]), 2)
             self.assertTrue((output / "cpu-threads-1-repeat-1.log").is_file())
             self.assertTrue((output / "cpu-threads-2-repeat-2.log").is_file())
+
+    def test_gpu_calibration_checks_live_state_before_each_probe(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            model_file = directory / "fixture.asmbin"
+            model_file.write_bytes(b"deterministic calibration model fixture")
+            model_sha = hashlib.sha256(model_file.read_bytes()).hexdigest()
+            model = json.loads((EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json").read_text())
+            model["model"]["weights"][0]["sha256"] = model_sha
+            model["fingerprints"]["model_sha256"] = canonical_digest(model["model"])
+            model["fingerprints"]["runtime_contract_sha256"] = canonical_digest({
+                "model_sha256": model["fingerprints"]["model_sha256"],
+                "runtime_contract": model["runtime_contract"],
+            })
+            model_path = directory / "model-fingerprint.json"
+            model_path.write_text(json.dumps(model))
+            runtime = directory / "fake-runtime"
+            runtime.write_text(
+                "#!/usr/bin/env python3\n"
+                "print('GEN_TOKENS:7,8')\n"
+                "print('[asm-llm] prefill: 2 tok in 1 ms (1000.00 tok/s)')\n"
+                "print('[asm-llm] decode : 2 tok in 1 ms (1000.00 tok/s)')\n"
+            )
+            runtime.chmod(0o755)
+            hardware = EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-t5500.json"
+            gates = directory / "gates.json"
+            gates.write_text(json.dumps({"p0_7_gpu1_bounded": True}))
+            output = directory / "output"
+            live = {
+                "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+                "name": "Tesla V100-SXM2-16GB",
+                "compute_capability": "7.0",
+                "driver_version": "580.196.07",
+                "memory_total_mib": 16384,
+                "memory_used_mib": 0,
+                "utilization_percent": 0.0,
+                "power_limit_watts": 150.0,
+                "compute_processes": [],
+            }
+            stdout = io.StringIO()
+            with mock.patch("first_run_calibration.check_live_gpu", return_value=live) as live_check:
+                with contextlib.redirect_stdout(stdout):
+                    code = main([
+                        "--config", str(EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json"),
+                        "--hardware", str(hardware), "--model-fingerprint", str(model_path),
+                        "--model-file", str(model_file), "--cpu-binary", str(runtime),
+                        "--gpu-binary", str(runtime), "--gpu-backend", "cuda-volta",
+                        "--gpu-uuid", live["device_uuid"], "--gpu-lock", str(directory / "gpu.lock"),
+                        "--physical-gates", str(gates), "--cpu-threads", "1", "--cpu-repetitions", "1",
+                        "--gpu-repetitions", "2", "--prompt-ids", "1,2", "--context-tokens", "256",
+                        "--max-new-tokens", "2", "--budget-seconds", "10", "--output", str(output),
+                    ])
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(code, 0)
+            self.assertEqual(result["status"], "complete")
+            self.assertEqual(live_check.call_count, 3)
+            self.assertEqual(
+                [entry["stage"] for entry in result["gpu_live_preflights"]],
+                ["before_calibration", "before_probe_1", "before_probe_2"],
+            )
+
+    def test_gpu_calibration_rejects_live_busy_device_before_creating_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            model_file = directory / "fixture.asmbin"
+            model_file.write_bytes(b"fixture")
+            model_sha = hashlib.sha256(model_file.read_bytes()).hexdigest()
+            model = json.loads((EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json").read_text())
+            model["model"]["weights"][0]["sha256"] = model_sha
+            model["fingerprints"]["model_sha256"] = canonical_digest(model["model"])
+            model["fingerprints"]["runtime_contract_sha256"] = canonical_digest({
+                "model_sha256": model["fingerprints"]["model_sha256"],
+                "runtime_contract": model["runtime_contract"],
+            })
+            model_path = directory / "model-fingerprint.json"
+            model_path.write_text(json.dumps(model))
+            binary = directory / "fake-runtime"
+            binary.write_text("#!/usr/bin/env python3\nraise SystemExit('must not execute')\n")
+            binary.chmod(0o755)
+            gates = directory / "gates.json"
+            gates.write_text(json.dumps({"p0_7_gpu1_bounded": True}))
+            output = directory / "output"
+            stderr = io.StringIO()
+            with mock.patch(
+                "first_run_calibration.check_live_gpu",
+                side_effect=LiveCheckError("selected_gpu_not_idle"),
+            ):
+                with contextlib.redirect_stderr(stderr):
+                    code = main([
+                        "--config", str(EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json"),
+                        "--hardware", str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-t5500.json"),
+                        "--model-fingerprint", str(model_path), "--model-file", str(model_file),
+                        "--cpu-binary", str(binary), "--gpu-binary", str(binary),
+                        "--gpu-backend", "cuda-volta", "--gpu-uuid", "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+                        "--gpu-lock", str(directory / "gpu.lock"), "--physical-gates", str(gates),
+                        "--cpu-threads", "1", "--cpu-repetitions", "1", "--gpu-repetitions", "1",
+                        "--prompt-ids", "1,2", "--context-tokens", "256", "--max-new-tokens", "2",
+                        "--budget-seconds", "10", "--output", str(output),
+                    ])
+            self.assertEqual(code, 2)
+            self.assertIn("gpu_live_preflight_failed:selected_gpu_not_idle", stderr.getvalue())
+            self.assertFalse(output.exists())
 
     def test_published_t5500_calibration_matches_json_schemas(self) -> None:
         try:

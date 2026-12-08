@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from runtime_config_cli import read_json, validate_config
+from runtime_config_live import LiveCheckError, check_live_gpu, configured_power_limit_watts
 
 
 RATE_RE = re.compile(r"\[(?:asm-llm)\] (prefill|decode)\s*:\s*.*\(([0-9.]+) tok/s")
@@ -139,6 +140,35 @@ def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def run_gpu_probe(
+    index: int,
+    args: argparse.Namespace,
+    hardware_doc: dict[str, Any],
+    expected_power_limit: float,
+    live_preflights: list[dict[str, Any]],
+    deadline: float,
+) -> dict[str, Any]:
+    if args.gpu_binary is None or args.gpu_uuid is None:
+        raise CalibrationError("gpu_configuration_missing_during_gpu_probe")
+    try:
+        live = check_live_gpu(hardware_doc, args.gpu_backend, args.gpu_uuid, expected_power_limit)
+    except LiveCheckError as exc:
+        raise CalibrationError(f"gpu_live_preflight_failed_before_probe_{index}:{exc}") from exc
+    live_preflights.append({"stage": f"before_probe_{index}", **live})
+    return run_probe(
+        args.gpu_binary,
+        args.model_file,
+        args.prompt_ids,
+        1,
+        args.context_tokens,
+        args.max_new_tokens,
+        args.output / f"gpu-repeat-{index}.log",
+        deadline,
+        args.gpu_uuid,
+        None,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, type=Path, help="Qwen3 runtime-config v1 template")
@@ -206,6 +236,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise CalibrationError(f"GPU candidate rejected: {gpu_preflight['rejection_reasons']}")
 
         lock_fd = None
+        gpu_live_preflights: list[dict[str, Any]] = []
+        expected_gpu_power_limit = None
         if args.gpu_binary:
             lock_fd = os.open(args.gpu_lock, os.O_CREAT | os.O_RDWR, 0o600)
             try:
@@ -215,6 +247,15 @@ def main(argv: list[str] | None = None) -> int:
                 raise CalibrationError(f"GPU lock is already held: {args.gpu_lock}") from exc
 
         try:
+            if args.gpu_binary:
+                try:
+                    expected_gpu_power_limit = configured_power_limit_watts(hardware_doc, args.gpu_uuid)
+                    live = check_live_gpu(hardware_doc, args.gpu_backend, args.gpu_uuid, expected_gpu_power_limit)
+                except LiveCheckError as exc:
+                    raise CalibrationError(f"gpu_live_preflight_failed:{exc}") from exc
+                gpu_live_preflights.append({"stage": "before_calibration", **live})
+                if expected_gpu_power_limit is None:
+                    raise CalibrationError("gpu_configured_power_limit_unavailable")
             args.output.mkdir(parents=True)
             for threads, preflight in cpu_preflights:
                 cpu_runs = [
@@ -232,11 +273,7 @@ def main(argv: list[str] | None = None) -> int:
                 cpu_candidates.append({"backend": "cpu", "threads": threads, "preflight": preflight, **summarize(cpu_runs)})
             if args.gpu_binary:
                 gpu_runs = [
-                    run_probe(
-                        args.gpu_binary, args.model_file, args.prompt_ids, 1, args.context_tokens,
-                        args.max_new_tokens, args.output / f"gpu-repeat-{index}.log", deadline,
-                        args.gpu_uuid, None,
-                    )
+                    run_gpu_probe(index, args, hardware_doc, expected_gpu_power_limit, gpu_live_preflights, deadline)
                     for index in range(1, args.gpu_repetitions + 1)
                 ]
                 gpu_candidate = {
@@ -306,15 +343,16 @@ def main(argv: list[str] | None = None) -> int:
             "cpu_binary_sha256": cpu_binary_hash,
             "gpu_binary_sha256": gpu_binary_hash,
             "candidates": candidates,
+            "gpu_live_preflights": gpu_live_preflights,
             "cross_backend_token_parity": cross_backend_match,
             "recommended_profile": profile,
-            "limits": ["bounded fixed probes only", "no exhaustive search", "no live telemetry sampling", "no runtime configuration application"],
+            "limits": ["bounded fixed probes only", "no exhaustive search", "GPU idleness and identity checked before each GPU probe", "no continuous live telemetry sampling", "no runtime configuration application"],
         }
         (args.output / "calibration.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         (args.output / "profile.json").write_text(json.dumps(profile, indent=2, sort_keys=True) + "\n")
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
-    except (CalibrationError, OSError, ValueError, json.JSONDecodeError) as exc:
+    except (CalibrationError, LiveCheckError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(json.dumps({"schema": "llm.asm.first-run-calibration-v1", "status": "rejected", "reason": str(exc)}, sort_keys=True), file=sys.stderr)
         return 2
 
