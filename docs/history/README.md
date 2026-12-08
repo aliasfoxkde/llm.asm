@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P2.7 current-source V100 smoke rerun, 2026-12-08](2026-12-08-p2-7-volta-current-source-rerun.md)
+- [AI work record — P2.7 V100 smoke rerun, 2026-12-08](2026-12-08-ai-work-p2-7-volta-current-source-rerun.md)
 - [P0.19b live response-integrity snapshot (39/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1452.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1452.md)
 - [P0.19b live response-integrity snapshot (37/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1449.md)
