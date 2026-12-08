@@ -60,6 +60,7 @@ default rel
 
 extern cuInit
 extern cuDeviceGet
+extern cuDeviceGetAttribute
 extern cuDevicePrimaryCtxRetain
 extern cuDevicePrimaryCtxSetFlags_v2
 extern cuCtxSetCurrent
@@ -245,6 +246,20 @@ gpu_init:
     xor     esi, esi
     call    cuDeviceGet
     CK      2
+    ; The embedded normal module is declared .target sm_80. Fail before
+    ; context creation or PTX JIT when the selected device is older.
+    lea     rdi, [g_cc_major]
+    mov     esi, 75                     ; CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR
+    mov     edx, [g_dev]
+    call    cuDeviceGetAttribute
+    CK      17
+    lea     rdi, [g_cc_minor]
+    mov     esi, 76                     ; CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR
+    mov     edx, [g_dev]
+    call    cuDeviceGetAttribute
+    CK      17
+    cmp     dword [g_cc_major], 8
+    jl      gpu_unsupported_arch
     ; block (not spin) while waiting for the GPU: same speed here, no busy CPU core
     mov     edi, [g_dev]
     mov     esi, SCHED_FLAGS
@@ -790,6 +805,11 @@ gpu_kv_desc:
 .ret:
     pop     rbx
     ret
+
+gpu_unsupported_arch:
+    mov     eax, -1
+    mov     ecx, 94
+    jmp     gpu_die
 
 ; rax = gpu_kv_copy(rdi = dst, rsi = src, rdx = bytes, ecx = 0: device -> host,
 ; 1: host -> device, 3: host -> device without waiting). Ordered on g_stream;
@@ -2373,9 +2393,30 @@ gpu_die:
     je      .shape
     lea     rsi, [msg_shape93]
     cmp     r13d, 93
-    jne     .cuda
+    je      .shape
+    cmp     r13d, 94
+    je      .unsupported_arch
+    jmp     .cuda
 .shape:
     mov     edi, 2
+    call    write_cstr
+    mov     edi, 1
+    call    sys_exit_group
+.unsupported_arch:
+    mov     edi, 2
+    lea     rsi, [msg_cc_unsupported]
+    call    write_cstr
+    mov     edi, 2
+    mov     esi, [g_cc_major]
+    call    write_u64
+    mov     edi, 2
+    lea     rsi, [msg_cc_dot]
+    call    write_cstr
+    mov     edi, 2
+    mov     esi, [g_cc_minor]
+    call    write_u64
+    mov     edi, 2
+    lea     rsi, [msg_nl]
     call    write_cstr
     mov     edi, 1
     call    sys_exit_group
@@ -2421,6 +2462,8 @@ msg_shape90: db "[asm-llm-gpu] unsupported model: the GPU build needs an .asmbin
 msg_shape91: db "[asm-llm-gpu] unsupported model: the GPU build needs head_dim 128 (use build/asm-llm on the CPU)", 10, 0
 msg_shape92: db "[asm-llm-gpu] unsupported model: the GPU build needs dim, q_dim and hidden_dim multiples of 512 (use build/asm-llm)", 10, 0
 msg_shape93: db "[asm-llm-gpu] context too long: the GPU build supports -c <= 32768", 10, 0
+msg_cc_unsupported: db "[asm-llm-gpu] unsupported GPU capability: this PTX module requires CC 8.0+; selected device reports CC ", 0
+msg_cc_dot: db ".", 0
 msg_oom:    db "[asm-llm-gpu] out of GPU memory: lower -c (the KV cache is 4 B x 2 x layers x kv_dim per token; 2 B with make gpu-kv16)", 10, 0
 msg_step:   db " at step ", 0
 msg_nl:     db 10, 0
@@ -2470,6 +2513,8 @@ ptx_src:    incbin "kernels.ptx"
 section .bss
 alignb 8
 g_dev:      resd 2
+g_cc_major: resd 1
+g_cc_minor: resd 1
 g_cuctx:    resq 1
 g_mod:      resq 1
 g_geom_ptr:   resq 1

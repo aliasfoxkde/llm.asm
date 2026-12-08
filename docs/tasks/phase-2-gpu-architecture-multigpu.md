@@ -1,12 +1,12 @@
 # P2 — GPU architecture compatibility and multi-GPU
 
-**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; P2.15 GPU memory/throughput strategy research complete; P0.19d establishes upstream Qwen4 partial-offload execution on GPU1 only; `llm.asm` GPU runtime tests remain behind target-specific architecture and safety gates)
-**Prerequisites:** P0 source/hardware inventory accepted; T5500 physical safety gate passed before load testing.
+**Phase status:** in progress (P2.1–P2.2 source inventory and read-only diagnostics complete; P2.15 GPU memory/throughput strategy research complete; bounded upstream Qwen4 GPU1 reference runs exist; `llm.asm` has no CC7 backend or Qwen4 model path)
+**Prerequisites:** P0 source/hardware inventory accepted; preserve per-device idle/lock checks and the configured power cap. T5500 permits bounded single-GPU1 tests by user authorization; sustained stress and dual-GPU tests remain physically gated.
 **Primary output:** explicit per-architecture capability matrix and measured single-/multi-GPU execution.
 
 ## Checklist
 
-- [x] **P2.1 — Inventory current GPU kernel requirements.** The normal module has 30 PTX entries, 27 host-dispatched, with `.version 8.0` / `.target sm_80`; the PDL module switches to `.target sm_90` and uses `griddepcontrol`. The T5500 V100 (CC 7.0) cannot run the normal module, independent of its unresolved physical gate.
+- [x] **P2.1 — Inventory current GPU kernel requirements.** The normal module has 30 PTX entries, 27 host-dispatched, with `.version 8.0` / `.target sm_80`; the PDL module switches to `.target sm_90` and uses `griddepcontrol`. The T5500 V100 (CC 7.0) cannot run the normal module. The host now checks the selected visible device's CC before context retention/module JIT and reports unsupported capability; this guard does not implement a Volta backend.
   **Evidence:** [kernel capability matrix](../knowledge/gpu-kernel-capability.md), [deterministic PTX scan](../history/evidence/2026-12-04-p2-1-ptx-capability-scan.json), [scanner](../../scripts/scan_ptx_capabilities.py).
 - [x] **P2.2 — Improve GPU discovery diagnostics.** `scripts/gpu_inventory.py` acquires the repository GPU lock and records identity, CC, PCI IDs, memory, driver, PCIe link from PCI sysfs and `nvidia-smi`, BAR1, the static PTX-compatible candidate, and explicitly reports that no backend was selected because diagnostics never initializes CUDA. Deterministic tests cover parsing and the CC gate.
   **Evidence:** [Fedora report](../history/evidence/2026-12-04-fedora-p2-2-gpu-inventory.json), [T5500 report](../history/evidence/2026-12-04-t5500-p2-2-gpu-inventory.json), [collector](../../scripts/gpu_inventory.py), [tests](../../scripts/test_gpu_inventory.py), [work record](../history/2026-12-04-p2-2-gpu-discovery.md).
@@ -16,10 +16,10 @@
   **Unblock:** complete P2.3 first.
 - [ ] **P2.5 — Prototype GPU Q4 kernel independently — blocked.** The standalone microkernel requires actual CC12.0 parity and timing validation; no safe RTX window is available.
   **Unblock:** complete P2.3 and acquire an idle, locked RTX window before adding kernels.
-- [ ] **P2.6 — Determine V100 physical and driver readiness — partially evidenced, blocked.** Driver 580.196.07 and upstream llama.cpp CC7.0 execution are confirmed by P0.19d, but the `llm.asm` module remains CC8.0+ and physical carrier/power integration is unresolved. The 32-layer upstream run also recorded an instantaneous 188 W sample against a configured 150 W limit. See [P0.19d report](../history/2026-12-06-qwen4-t5500-gpu1-baseline.md) and [safety assessment](../research/2026-12-04-t5500-v100-sxm2-safety.md).
-  **Unblock:** verify the physical integration and design a separate CC7.0 test path before any V100 load.
-- [ ] **P2.7 — Build Volta kernel smoke tests — blocked.** The current PTX module is `.target sm_80`, above V100 CC7.0, and the physical safety gate is closed.
-  **Unblock:** clear P0.7 and prepare a separate minimal CC7.0-compatible test module; do not JIT the current module on V100.
+- [ ] **P2.6 — Determine V100 physical and driver readiness — partially evidenced.** Driver 580.196.07 and upstream llama.cpp CC7.0 execution are confirmed by P0.19d. The user authorizes bounded single-GPU1 testing under the existing 150 W setting; one prior `dmon` sample reported 188 W while `nvidia-smi` reported the configured limit. Carrier/PSU/cabling evidence remains open and prevents sustained stress and dual-GPU testing. The current `llm.asm` module remains CC8.0+.
+  **Unblock:** preserve the cap and single-GPU scope, and collect exact physical integration evidence. See [P0.19d report](../history/2026-12-06-qwen4-t5500-gpu1-baseline.md) and [safety assessment](../research/2026-12-04-t5500-v100-sxm2-safety.md).
+- [ ] **P2.7 — Build Volta kernel smoke tests — pending.** The current PTX module is `.target sm_80`, above V100 CC7.0. The host guard now rejects this selection before context/module load.
+  **Unblock:** implement a distinct minimal CC7.0-compatible test module and validate bounded GPU1 execution under the configured cap; never JIT the current module on V100.
 - [ ] **P2.8 — Implement a Volta kernel subset — blocked.** P2.7 cannot start before physical safety is established. Preserve the existing CC8.0 path unchanged.
   **Unblock:** pass P0.7 and define the separate CC7.0 microkernel/test scope.
 - [ ] **P2.9 — Establish single-V100 `llm.asm` model execution — blocked.** P0.19d proves only upstream llama.cpp partial offload; the current module requires CC8.0 and P2.7/P2.8 have not passed.
@@ -38,7 +38,7 @@
   **Prerequisites:** source research only; no GPU execution. **Acceptance:** evidence-backed strategy covers both target architectures, distinguishes global/L2/shared memory and decode/prefill reuse, specifies correctness/profiling/benchmark order, and states unresolved safety/runtime gates. No kernel implementation or support claim. **Met.**
   **Evidence:** [GPU kernel memory and throughput strategy](../research/2026-12-05-gpu-kernel-memory-throughput-strategy.md), [P2.15 work record](../history/2026-12-05-p2-15-ai-work.md).
   **Boundary:** planning only; no CUDA code compiled or tested and no GPU benchmark ran.
-  **Next gated execution:** P2.3 RTX baseline after P0.10 confirms an idle, locked RTX. The bounded upstream GPU1 reference is complete; further T5500 load remains paused until P0.7 reconciles the 188 W sample and documents physical PSU/carrier/wiring evidence. GPU1 is currently idle. Do not start `llm.asm` Volta work before P0.7 and P2.7 prerequisites pass.
+  **Next gated execution:** P2.3 RTX baseline after P0.10 confirms an idle, locked RTX. Bounded upstream GPU1 reference work is allowed under the existing cap; do not perform sustained stress or dual-GPU tests before the physical PSU/carrier/wiring evidence is reconciled. Do not start a Volta kernel path before the separate CC7.0 smoke design is reviewed.
 
 
 ## References

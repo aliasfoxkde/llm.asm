@@ -1,6 +1,6 @@
 # Current PTX kernel capability matrix
 
-**Evidence date:** 2026-12-04  
+**Evidence date:** 2026-12-08
 **Scope:** static inventory of this branch's existing PTX module and driver launch paths; no GPU execution was used to infer compatibility.
 
 ## Module-wide requirements
@@ -59,7 +59,7 @@ The intrinsic minima are documented by NVIDIA: `dp4a` requires CC 6.1+, integer 
 | Fedora | RTX 5060 Ti, CC 12.0, driver 615.71.09 | PTX `sm_80`, PTX ISA 8.0 | Static compatibility; runtime remains blocked by occupancy and missing GPU lock |
 | T5500 | V100-SXM2, CC 7.0, driver 580.196.07 | PTX `sm_80`, PTX ISA 8.0 | Incompatible with current module even if the physical safety gate is later cleared; P2.7 needs a distinct CC 7.0 path |
 
-The GPU host currently selects device ordinal 0 with `cuDeviceGet` and does not query compute capability before loading the module ([gpu.asm:247–262](../../shared/gpu.asm#L247)). This explains why a device preflight/diagnostics task is needed. Do not try the current module on V100: it is statically below the declared PTX target, and physical integration safety is still blocked.
+The GPU host selects ordinal 0 from the CUDA-visible device list; `CUDA_VISIBLE_DEVICES` controls which devices are visible and their enumeration order. The backend now queries the selected device's compute-capability major/minor with `cuDeviceGetAttribute` before retaining a context or loading PTX. It fails closed with the reported capability when the device is below CC 8.0. This makes a V100 incompatibility explicit; it does not provide a Volta backend. NVIDIA documents the visibility ordering in the [CUDA environment-variable reference](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html) and the capability query in the [Driver API](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DEVICE.html).
 
 ## Reproduction and scope
 
