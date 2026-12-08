@@ -120,13 +120,19 @@ class RuntimeConfigCliTests(unittest.TestCase):
         self.assertEqual(result["schema_version"], 1)
 
     def test_validate_command_requires_and_verifies_model_file(self) -> None:
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            code = main([
-                "validate", "--config", str(EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json"),
-                "--hardware", str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
-                "--model-fingerprint", str(EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json"),
-            ])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = copy.deepcopy(self.cpu_config)
+            config["model"]["path"] = str(root / "deliberately-missing.asmbin")
+            config_path = root / "config.json"
+            config_path.write_text(json.dumps(config))
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main([
+                    "validate", "--config", str(config_path),
+                    "--hardware", str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
+                    "--model-fingerprint", str(EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json"),
+                ])
         result = json.loads(output.getvalue())
         self.assertEqual(code, 2)
         self.assertEqual(result["status"], "ineligible")
