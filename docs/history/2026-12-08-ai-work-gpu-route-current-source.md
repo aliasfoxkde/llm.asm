@@ -4,7 +4,7 @@
 - **Task IDs:** P2.13 follow-up
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `52d20dd6e0d630c5b078e019f019f3c354e0cacb`
-- **End commit:** pending documentation commit
+- **End commit:** `2d03c46` (`docs(gpu): validate current-source Volta route`)
 - **Agent/runtime:** Codex; exact model version unknown
 - **Skills:** `hardware-inventory`, `benchmarking`, `task-execution`, `docs-maintenance` under `.agents/skills/`; all four were read and applied.
 - **Tools:** shell/Git/Make/NASM; SSH to `192.168.0.203`; `nvidia-smi`, `ld`, `ldd`, `taskset`, `flock`; no GPU0 selection.
