@@ -1,8 +1,8 @@
 # U1-U4 Progress Report
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-08 (updated)  
 **Branch:** planning/upstream-lineage-sass-portability-2026-12  
-**Current HEAD:** 9b40746
+**Current HEAD:** c1f6649
 
 ## Completed Tasks
 
@@ -24,6 +24,18 @@
   - Speculative decoding with explicit algorithm families
 - **Limitation:** Repository not accessible; analysis based on documented behavior
 
+### U4.2 — vLLM Deep-Dive ✅
+- **Commit:** c1f6649
+- **Files:** docs/upstream/research/2026-12-08-u4-2-vllm-deep-dive.md (125 lines)
+- **Evidence:** Source-inspected from ARCHITECTURE.md, qwen3_dflash.py, parallel.py
+- **Key findings:**
+  - Paged KV with explicit leases and reference counting
+  - 'Owns / must not know' role boundaries per component
+  - Scheduler decides, worker transfers, manager tracks state
+  - Measurement window and rebalancing interval separated
+  - Speculative draft as compatibility contract
+- **Coverage:** 5 concepts × 7 required aspects each (algorithm, state ownership, synchronization boundaries, failure paths, numerical correctness, active-phase overlap, transfer recommendation)
+
 ### U1 — Drift Tooling ✅
 - **Commit:** 9b40746
 - **Files:** tools/upstream_audit/ (5 files, 586 lines)
@@ -42,11 +54,6 @@
   - Standard-library Python only
 
 ## In Progress
-
-### U4.2 — vLLM Deep-Dive 🔄
-- **Status:** Subagent spawned (VllmDeepDive)
-- **Expected output:** docs/upstream/research/2026-12-08-u4-2-vllm-deep-dive.md
-- **Scope:** Paged KV, continuous batching, offload ownership, scheduler/worker contracts, EPLB, DFlash boundary
 
 ### U4.3 — llama.cpp Deep-Dive 🔄
 - **Status:** Subagent spawned (LlamacppDeepDive)
@@ -85,17 +92,19 @@
 
 ## Evidence Summary
 
-| Task | Commit | Files | Tests | Evidence Class |
-|---|---|---|---|---|
-| U0 | c0ca707 | 2 | N/A | Source-inspected |
-| U4.1 | 252e951 | 1 | N/A | Source-inspected (from existing notes) |
-| U1 | 9b40746 | 5 | 2 pass | Test-verified |
+| Task | Commit | Files | Lines | Tests | Evidence Class |
+|---|---|---|---|---|---|
+| U0 | c0ca707 | 2 | ~100 | N/A | Source-inspected |
+| U4.1 | 252e951 | 1 | 369 | N/A | Source-inspected (from existing notes) |
+| U4.2 | c1f6649 | 1 | 125 | N/A | Source-inspected (direct source inspection) |
+| U1 | 9b40746 | 5 | 586 | 2 pass | Test-verified |
+| **Total** | **4 commits** | **9 files** | **~1,180** | **2 pass** | |
 
 ## Next Steps
 
-1. **Wait for subagents** to complete U4.2 and U4.3
-2. **Commit subagent outputs** when available
-3. **Proceed to U2** (compatibility matrix) or **U4.4-U4.5** (tinygrad, LiteRT) based on priority
+1. **Wait for subagent** to complete U4.3 (llama.cpp) deep-dive
+2. **Commit subagent output** when available
+3. **Proceed to U4.4-U4.5** (tinygrad, LiteRT research) or **U2** (compatibility matrix)
 4. **Produce U4.6** transfer matrix after all deep-dives complete
 5. **Write U3 ADR** with go/no-go recommendation
 
