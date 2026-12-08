@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Extract the canonical DP4A ternary matvec into a Volta-only PTX module."""
+
+from pathlib import Path
+import argparse
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "shared/kernels_t2.ptx.inc"
+
+
+def extract_entry(source: str, name: str) -> str:
+    marker = f".visible .entry {name}("
+    start = source.find(marker)
+    if start < 0:
+        raise ValueError(f"missing canonical PTX entry {name}")
+    brace = source.find("{", start)
+    if brace < 0:
+        raise ValueError(f"missing body for PTX entry {name}")
+    depth = 0
+    for offset in range(brace, len(source)):
+        if source[offset] == "{":
+            depth += 1
+        elif source[offset] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:offset + 1]
+    raise ValueError(f"unterminated PTX entry {name}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    entry = extract_entry(SOURCE.read_text(), "matvec_t2q")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        "// Generated from shared/kernels_t2.ptx.inc by this script.\n"
+        ".version 6.0\n.target sm_70\n.address_size 64\n\n" + entry + "\n"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

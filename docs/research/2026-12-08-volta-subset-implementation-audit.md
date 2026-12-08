@@ -32,4 +32,4 @@
 
 ## Limits and next validation
 
-This is an architecture boundary, not an approved optimized implementation or V100 support claim. The next code item is a model-backed, independent-oracle CC7.0 test of the existing DP4A ternary matvec fallback, including confirmation that host dispatch can select it without resolving unavailable MMA entries. Any project GPU run stays on physical GPU1 with the 150 W limit unchanged. GPU0, sustained stress and dual-GPU work stay out of scope.
+This is an architecture boundary, not a V100 support claim. The canonical DP4A ternary matvec has since passed an isolated CC7.0 independent-oracle test on GPU1; see the [P2.8 result](../history/2026-12-08-p2-8-volta-matvec.md). The next code item is architecture-selected host module/function resolution with tests proving that unavailable operations are rejected without resolving CC7.5/8.0 entries. Model-backed Qwen3 row parity and end-to-end runtime remain later gates. Any project GPU run stays on physical GPU1 with the 150 W limit unchanged. GPU0, sustained stress and dual-GPU work stay out of scope.
