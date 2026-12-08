@@ -18,7 +18,7 @@ def chk(code: int, action: str) -> None:
 
 
 class GPU:
-    def __init__(self, ptx_path: str):
+    def __init__(self, ptx_path: str, entry_name: str = "matvec_t2q"):
         device = C.c_int()
         chk(cu.cuInit(0), "cuInit")
         chk(cu.cuDeviceGet(C.byref(device), 0), "cuDeviceGet")
@@ -35,7 +35,10 @@ class GPU:
             print(log.value.decode(errors="replace"), file=sys.stderr)
         chk(result, "load PTX module")
         self.function = C.c_void_p()
-        chk(cu.cuModuleGetFunction(C.byref(self.function), self.module, b"matvec_t2q"), "resolve matvec_t2q")
+        chk(
+            cu.cuModuleGetFunction(C.byref(self.function), self.module, entry_name.encode()),
+            f"resolve {entry_name}",
+        )
 
     def upload(self, array: np.ndarray) -> int:
         array = np.ascontiguousarray(array)
@@ -49,14 +52,19 @@ class GPU:
         chk(cu.cuMemcpyDtoH_v2(output.ctypes.data_as(C.c_void_p), C.c_uint64(pointer), C.c_size_t(output.nbytes)), "download output")
         return output
 
-    def launch(self, pointers: tuple[int, ...], integers: tuple[int, ...], grid_x: int) -> None:
+    def launch(
+        self, pointers: tuple[int, ...], integers: tuple[int, ...], grid_x: int, grid_y: int = 1
+    ) -> None:
         values = [C.c_uint64(value) for value in pointers]
         values.extend(C.c_uint32(value) for value in integers)
         parameters = (C.c_void_p * len(values))(
             *(C.cast(C.pointer(value), C.c_void_p) for value in values)
         )
-        chk(cu.cuLaunchKernel(self.function, grid_x, 1, 1, 256, 1, 1, 0, None, parameters, None), "launch matvec_t2q")
-        chk(cu.cuCtxSynchronize(), "synchronize matvec_t2q")
+        chk(
+            cu.cuLaunchKernel(self.function, grid_x, grid_y, 1, 256, 1, 1, 0, None, parameters, None),
+            "launch kernel",
+        )
+        chk(cu.cuCtxSynchronize(), "synchronize kernel")
 
 
 def main() -> int:

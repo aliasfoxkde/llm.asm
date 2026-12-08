@@ -31,7 +31,7 @@ Updated 2026-12-08. This page is a compact handoff; phase checklists own task st
 2. Continue the P1.439 CPU row candidate through its cross-host acceptance gate without overlapping the CPU pilot.
 3. Collect P0.7 physical/power evidence before sustained or dual-GPU V100 testing; keep GPU0 untouched.
 
-P2.8 source audit identifies the current module floor, host symbol-table constraint, DP4A fallback candidate, and CC7.5/8.0 entries to exclude. The canonical DP4A matvec has now passed isolated V100 CC7.0 parity for 37 rows at K=2048 (five tail rows; maximum absolute error 0.00012207031). The host backend/function table and model-backed Qwen3 parity remain open; Qwen4 remains unsupported by this runtime. See `docs/history/2026-12-08-p2-8-volta-matvec.md`.
+P2.8 source audit identifies the current module floor, host symbol-table constraint, and CC7.5/8.0 entries to exclude. The canonical DP4A decode and batched-prefill operators now pass isolated V100 CC7.0 parity at K=2048 (37 rows; five tail rows; prefill used three tokens; max absolute error 0.00012207031). The host backend/function table and model-backed Qwen3 parity remain open; Qwen4 remains unsupported by this runtime. See `docs/history/2026-12-08-p2-8-volta-matvec.md`.
 
 ## Documentation authority
 

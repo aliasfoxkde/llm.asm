@@ -133,7 +133,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/tui.o \
 	$(TRAIN_BUILD)/main.o
 
-PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta-smoke gpu-volta-matvec-test
+PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test
 .PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-f32-matvec test-inkling-controller-gates test-inkling-controller-output test-inkling-loop-message test-inkling-controller-loop-message test-inkling-controller-loop-message-raw test-inkling-loop-message-raw capture-inkling-loop-message-raw audit-inkling-loop-message-sources audit-inkling-ffn-mix-sources capture-inkling-ffn-mix-raw test-inkling-ffn-mix-raw test-inkling-controller-ffn-mix-raw test-inkling-controller-ffn-mix-raw-computed-topk test-inkling-controller-ffn-router-logits test-inkling-router-probabilities test-inkling-router-bias test-inkling-computed-router-ffn test-inkling-router-gather test-inkling-router-gather-kernel test-inkling-router-normalize-kernel test-inkling-router-normalize test-inkling-router-normalize-aggregate test-inkling-current-residual-mix test-inkling-initial-token-state-mix test-inkling-layer5-state-mix audit-inkling-router-weight-normalization audit-inkling-ffn-raw-state-sources audit-inkling-ffn-block-state-sources audit-inkling-ffn-layer5-state-source capture-inkling-ffn-layer5-operands test-inkling-ffn-layer5-operands test-inkling-bf16-gather verify-inkling-token-embedding test-inkling-residual-add-kernel test-inkling-residual-add audit-inkling-controller-message audit-inkling-control-connector audit-inkling-remaining-router-inputs audit-inkling-router-score-sources test-audit-inkling-remaining-router-inputs test-inkling-topk test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 .PHONY: audit-inkling-ffn-layer4-state-source
 .PHONY: capture-inkling-ffn-layer4-operands test-inkling-ffn-layer4-operands
@@ -224,15 +224,21 @@ gpu-test:
 GPU_VOLTA_DEVICE ?= 1
 GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
 
-$(BUILD)/gpu-volta/matvec_t2q.ptx: shared/kernels_t2.ptx.inc scripts/extract_volta_matvec_t2q.py scripts/test_extract_volta_matvec_t2q.py | test-volta-ptx-extraction
-	python3 scripts/extract_volta_matvec_t2q.py $@
+$(BUILD)/gpu-volta/matvec_t2q.ptx: shared/kernels_t2.ptx.inc scripts/extract_volta_t2q_ptx.py scripts/test_extract_volta_t2q_ptx.py | test-volta-ptx-extraction
+	python3 scripts/extract_volta_t2q_ptx.py $@
+
+$(BUILD)/gpu-volta/matmul_t2q.ptx: shared/kernels_t2.ptx.inc scripts/extract_volta_t2q_ptx.py scripts/test_extract_volta_t2q_ptx.py | test-volta-ptx-extraction
+	python3 scripts/extract_volta_t2q_ptx.py --entry matmul_t2q $@
 
 .PHONY: test-volta-ptx-extraction
 test-volta-ptx-extraction:
-	python3 scripts/test_extract_volta_matvec_t2q.py
+	python3 scripts/test_extract_volta_t2q_ptx.py
 
 gpu-volta-matvec-test: $(BUILD)/gpu-volta/matvec_t2q.ptx
 	flock -s $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matvec_t2q.py $<
+
+gpu-volta-matmul-test: $(BUILD)/gpu-volta/matmul_t2q.ptx
+	flock -s $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) python3 scripts/test_volta_matmul_t2q.py $<
 
 CUDA_INCLUDE_DIR ?= /usr/local/cuda/include
 GPU_VOLTA_DEVICE ?= 1

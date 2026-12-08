@@ -3,7 +3,7 @@
 
 import unittest
 
-from extract_volta_matvec_t2q import extract_entry
+from extract_volta_t2q_ptx import SOURCE, extract_entry
 
 
 class ExtractVoltaEntryTests(unittest.TestCase):
@@ -22,6 +22,12 @@ class ExtractVoltaEntryTests(unittest.TestCase):
         source = ".visible .entry matvec_t2q() { mma.sync.aligned; ret; }"
         with self.assertRaisesRegex(ValueError, "CC7.0-incompatible instruction mma.sync"):
             extract_entry(source, "matvec_t2q")
+
+    def test_canonical_batched_entry_excludes_mma(self) -> None:
+        source = SOURCE.read_text()
+        result = extract_entry(source, "matmul_t2q")
+        self.assertTrue(result.startswith(".visible .entry matmul_t2q("))
+        self.assertNotRegex(result, r"\b(?:mma\.sync|ldmatrix|griddepcontrol)\b")
 
     def test_rejects_missing_entry(self) -> None:
         with self.assertRaisesRegex(ValueError, "missing canonical PTX entry"):
