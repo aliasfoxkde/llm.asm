@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from audit_mmlu_pro_cpu_pilot import (
+    PINNED_ARM_ORDER,
     PINNED_ARTIFACT_BASENAME_SHA256,
     PINNED_SERVER_SHA256,
     audit_response_bytes,
@@ -125,7 +126,8 @@ class AuditRunTests(unittest.TestCase):
                 "cpu_affinity": "0-5",
                 "cuda_visible_devices": "empty",
                 "settings": run_settings(4096, 8192),
-                "arm_order": list(ARM_IDS),
+                "arm_order": list(PINNED_ARM_ORDER),
+                "arm_order_seed": 42,
                 "pilot_pid": 123,
             }
             output = root / "output"
@@ -195,6 +197,17 @@ class AuditRunTests(unittest.TestCase):
                     audit_run(output, dataset, runner_path)
 
                 manifest["server_sha256"] = PINNED_SERVER_SHA256
+                manifest["arm_order"] = list(reversed(PINNED_ARM_ORDER))
+                (output / "run_manifest.json").write_text(
+                    json.dumps(manifest), encoding="utf-8"
+                )
+                with self.assertRaisesRegex(ValueError, "arm order"):
+                    audit_run(output, dataset, runner_path)
+
+                manifest["arm_order"] = list(PINNED_ARM_ORDER)
+                (output / "run_manifest.json").write_text(
+                    json.dumps(manifest), encoding="utf-8"
+                )
                 (output / "run_manifest.json").write_text(
                     json.dumps(manifest), encoding="utf-8"
                 )

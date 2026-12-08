@@ -22,6 +22,12 @@ from run_mmlu_pro_cpu_pilot import (
 
 RUN_FORMAT = "p0-19b-cpu-mmlu-pro-run-v1"
 EXPECTED_CPU_AFFINITY = "0-5"
+PINNED_ARM_ORDER = (
+    "qwen4_iq3_xxs_pi_agent_v2",
+    "qwen4_iq3_xxs_base",
+    "inkling_iq3_s_base",
+)
+PINNED_ARM_ORDER_SEED = 42
 PINNED_DATASET_SHA256 = (
     "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f"
 )
@@ -165,9 +171,8 @@ def audit_run(
         raise ValueError("run settings do not match protocol v7")
     arm_order = manifest.get("arm_order")
     if (
-        not isinstance(arm_order, list)
-        or len(arm_order) != len(ARM_IDS)
-        or set(arm_order) != set(ARM_IDS)
+        arm_order != list(PINNED_ARM_ORDER)
+        or manifest.get("arm_order_seed") != PINNED_ARM_ORDER_SEED
     ):
         raise ValueError("run manifest arm order does not match the three pinned arms")
 

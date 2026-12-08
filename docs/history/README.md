@@ -1,3 +1,6 @@
+- [P0.19b live integrity snapshot (72/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1634.md)
+- [AI work record — P0.19b auditor order pin, 2026-12-08](2026-12-08-ai-work-p0-19b-auditor-protocol-order.md)
+
 - [P0.19b live integrity snapshot (70/100 Inkling), 2026-12-08](2026-12-08-p0-19b-live-integrity-1629.md)
 - [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1629.md)
 
