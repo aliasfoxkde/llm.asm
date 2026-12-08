@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P0.19b live response-integrity snapshot (33/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1430.md)
+- [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1430.md)
 - [P0.19b protocol v6 all-arm CPU preflight, 2026-12-08](2026-12-08-p0-19b-reasoning-mode-preflight-v6.md)
 - [P0.19b protocol v6 adapter cap probe failure, 2026-12-08](2026-12-08-p0-19b-zero-effort-cap-probe-v6.md)
 - [AI work record — P0.19b constrained-choice protocol v7, 2026-12-08](2026-12-08-ai-work-p0-19b-constrained-output-v7.md)
