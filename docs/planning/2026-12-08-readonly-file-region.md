@@ -6,7 +6,7 @@
 
 `readonly_file_region` opens a non-empty regular file read-only, maps the complete file with `PROT_READ | MAP_PRIVATE`, and closes the file descriptor after mapping. It exposes a `const uint8_t *`, byte length, filesystem device/inode identity, and a `MEMORY_REGION_HOST_FILE` / `MEMORY_REGION_IMMUTABLE` lifecycle descriptor. The mapping remains file-backed and demand-paged; the module does not allocate a second buffer or copy the file into heap memory.
 
-The caller zero-initializes the descriptor, serializes all operations, and ensures the backing file is not modified or truncated while mapped. A close request returns busy while CPU references or device mappings are active. Successful close transitions through retirement, calls `munmap`, and clears the descriptor so it can be reopened. If `munmap` fails, the descriptor remains retiring so the caller can retry cleanup.
+The caller zero-initializes the descriptor, keeps its address stable while open (the region points to its embedded device-mapping slots), serializes all operations, and ensures the backing file is not modified or truncated while mapped. A close request returns busy while CPU references or device mappings are active. Successful close transitions through retirement, calls `munmap`, and clears the descriptor so it can be reopened. If `munmap` fails, the descriptor remains retiring so the caller can retry cleanup.
 
 Filesystem device and inode values let a future source manager recognize multiple paths to the same backing file. This module does not include a process-wide registry; callers should retain one canonical handle per source. Multiple mappings of the same file still refer to the same file-backed page cache and do not create independent table copies.
 

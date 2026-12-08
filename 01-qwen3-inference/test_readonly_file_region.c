@@ -63,6 +63,11 @@ static int test_open_close_reopen_identity(void) {
         region.region.state != MEMORY_REGION_LIVE ||
         memory_region_release(&region.region) != MEMORY_REGION_OK)
         return fail("close did not refuse an in-flight reference safely");
+    if (memory_region_map(&region.region, 3, (uintptr_t)region.data,
+                          region.size) != MEMORY_REGION_OK ||
+        readonly_file_region_close(&region) != READONLY_FILE_REGION_BUSY ||
+        memory_region_unmap(&region.region, 3) != MEMORY_REGION_OK)
+        return fail("close did not retain device mapping lifecycle metadata");
     if (readonly_file_region_close(&region) != READONLY_FILE_REGION_OK ||
         region.data || region.size ||
         region.region.state != MEMORY_REGION_UNINITIALIZED)

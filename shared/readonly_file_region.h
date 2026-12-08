@@ -19,16 +19,20 @@ typedef enum {
     READONLY_FILE_REGION_OVERFLOW = 5
 } readonly_file_region_result;
 
+#define READONLY_FILE_REGION_MAX_DEVICE_MAPPINGS 8
+
 /*
- * Read-only, whole-file mapping. Initialize this descriptor to zero, serialize
- * operations externally, and prevent writers from changing/truncating the file
- * while the view is live.
+ * Read-only, whole-file mapping. Initialize this descriptor to zero, keep it at
+ * a stable address while open, serialize operations externally, and prevent
+ * writers from changing/truncating the file while the view is live.
  */
 typedef struct {
     const uint8_t *data;
     size_t size;
     uint64_t filesystem_device;
     uint64_t file_inode;
+    memory_region_mapping device_mappings[
+        READONLY_FILE_REGION_MAX_DEVICE_MAPPINGS];
     memory_region region;
 } readonly_file_region;
 

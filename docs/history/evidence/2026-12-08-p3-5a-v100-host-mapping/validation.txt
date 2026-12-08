@@ -1,0 +1,37 @@
+Date: 2026-12-08 UTC
+Start commit: 041acf1
+Remote: T5500 at 192.168.0.203
+Exclusive lock: /home/mkinney/LLM/.gpu.lock
+CUDA_VISIBLE_DEVICES: GPU-027a17b6-6c89-5218-6011-b90f4980362d
+Device: Tesla V100-SXM2-16GB, compute capability 7.0
+GPU1 pre-state: 0 MiB, 0%, 25.94 W, configured power limit 150 W, 41 C
+GPU1 post-state: 0 MiB, 1%, 45.92 W, configured power limit 150 W, 42 C
+
+Device attributes:
+  CAN_MAP_HOST_MEMORY: true (test passed)
+  PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES: 0
+  READ_ONLY_HOST_REGISTER_SUPPORTED: 1
+  Registration flags: DEVICEMAP | READ_ONLY = 0x0a
+  Context flag: CU_CTX_MAP_HOST
+
+Source and region:
+  temporary regular file: 4096 bytes, deterministic pattern
+  CPU mapping: O_RDONLY, PROT_READ, MAP_PRIVATE
+  device alias recorded in memory_region mapping slot: PASS
+  close refused until reference release and unmap: PASS
+
+PTX validation:
+  /usr/local/cuda-12.9/bin/ptxas -arch=sm_70: PASS
+  registers: 8; spills: 0
+
+GPU test:
+  module load and kernel launch: PASS
+  bytes read from mapped host pages by V100 kernel: 4096
+  device-local output copied back: PASS
+  exact CPU/GPU byte parity: PASS
+  host unregister, region unmap, file close: PASS
+
+GPU0: not visible to test process; untouched
+Throughput benchmark: not run
+Qwen4 model/table inference: not run
+Sustained/dual-GPU load: not run

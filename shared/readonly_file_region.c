@@ -24,6 +24,7 @@ readonly_file_region_result readonly_file_region_open(
         return READONLY_FILE_REGION_INVALID;
     if (file_region->region.state != MEMORY_REGION_UNINITIALIZED)
         return READONLY_FILE_REGION_STATE;
+    memset(file_region, 0, sizeof(*file_region));
 
     descriptor = open(path, O_RDONLY | O_CLOEXEC);
     if (descriptor < 0) return READONLY_FILE_REGION_IO;
@@ -61,12 +62,12 @@ readonly_file_region_result readonly_file_region_open(
             &descriptor_state, MEMORY_REGION_HOST_FILE,
             MEMORY_REGION_IMMUTABLE, owner_id, 0, (uintptr_t)mapping,
             file_size, (size_t)page_size, MEMORY_REGION_UNPINNED, generation,
-            NULL, 0) != MEMORY_REGION_OK) {
+            file_region->device_mappings,
+            READONLY_FILE_REGION_MAX_DEVICE_MAPPINGS) != MEMORY_REGION_OK) {
         (void)munmap(mapping, file_size);
         return READONLY_FILE_REGION_INVALID;
     }
 
-    memset(file_region, 0, sizeof(*file_region));
     file_region->data = (const uint8_t *)mapping;
     file_region->size = file_size;
     file_region->filesystem_device = (uint64_t)metadata.st_dev;

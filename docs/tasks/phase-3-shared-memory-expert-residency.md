@@ -1,6 +1,6 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
-**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5–P3.16 remain open)
+**Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6–P3.16 remain open)
 **Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
@@ -16,8 +16,10 @@
   **Evidence:** [pool design and CUDA constraints](../planning/2026-12-08-pinned-staging-pool.md), [API](../../shared/pinned_staging_pool.h), [implementation](../../shared/pinned_staging_pool.c), [fake-backend tests](../../01-qwen3-inference/test_pinned_staging_pool.c), [bounded CUDA test](../../01-qwen3-inference/test_pinned_staging_cuda.c), [validation transcript](../history/evidence/2026-12-08-p3-4-pinned-staging-pool/validation.txt), and `make test-pinned-staging-pool`.
   - [x] **P3.4a — Implement backend-neutral bounded pool lifecycle.**
   - [x] **P3.4b — Validate test-only CUDA registration/copy/unregister on T5500 GPU1.** Limited to 4 KiB registration and 512-byte synchronous parity under the exclusive lock. P0.7 still blocks sustained/dual-GPU load.
-- [ ] **P3.5 — Map host backing to each supported GPU.** Verify CPU plus each device reads identical immutable test data through that device's own mapping.  
-  **Evidence:** multi-GPU mapping/parity test and capability fallback.
+- [ ] **P3.5 — Map host backing to each supported GPU.** Partial: P3.5a verifies a read-only file mapping can be registered and read through the device alias on the UUID-selected T5500 V100; CPU and GPU matched all 4 KiB. The region tracks its device mapping and blocks close until unmap. RTX parity is pending P0.10, so cross-system acceptance remains open.
+  **Evidence:** [CUDA flag/capability research](../research/2026-12-08-cuda-mapped-readonly-host-pages.md), [mapping lifecycle tests](../../01-qwen3-inference/test_readonly_file_region.c), [GPU test](../../01-qwen3-inference/test_pinned_staging_cuda.c), [T5500 validation transcript](../history/evidence/2026-12-08-p3-5a-v100-host-mapping/validation.txt), and `make test-readonly-file-region`.
+  - [x] **P3.5a — Validate one mapped read-only host file on T5500 V100 GPU1.** Bounded 4 KiB synthetic source and exact CPU/GPU byte parity.
+  - [ ] **P3.5b — Validate mapping parity on the RTX target.** Requires the P0.10 route and idle gate.
 - [ ] **P3.6 — Benchmark direct mapped-host reads.** Use representative lookup randomness and locality; measure per-GPU remote-read latency and bandwidth.  
   **Evidence:** raw microbenchmark and end-to-end comparison.
 - [ ] **P3.7 — Implement CPU gather plus async batched H2D.** Reuse pinned buffers, bounded queues and explicit completion fences.  

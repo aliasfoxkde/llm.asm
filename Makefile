@@ -336,7 +336,7 @@ test-inkling-moe-dispatch: $(MOE_DISPATCH_TEST)
 $(INKLING_STATE_TEST): 01-qwen3-inference/test_inkling_state.c shared/inkling_state.c shared/inkling_state.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/inkling_state.c -o $@
 
-.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool gpu-pinned-staging-test
+.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool gpu-pinned-staging-test gpu-host-mapped-read-test
 $(MEMORY_REGION_TEST): 01-qwen3-inference/test_memory_region.c shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/memory_region.c -o $@
 
@@ -366,11 +366,14 @@ test-pinned-staging-pool: $(PINNED_STAGING_POOL_TEST)
 	python3 scripts/audit_isa.py --no-avx $(PINNED_STAGING_POOL_TEST)
 	$(PINNED_STAGING_POOL_TEST)
 
-$(PINNED_STAGING_CUDA_TEST): 01-qwen3-inference/test_pinned_staging_cuda.c shared/pinned_staging_pool.c shared/pinned_staging_pool.h | $(BUILD)
-	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/pinned_staging_pool.c -ldl -o $@
+$(PINNED_STAGING_CUDA_TEST): 01-qwen3-inference/test_pinned_staging_cuda.c shared/pinned_staging_pool.c shared/pinned_staging_pool.h shared/readonly_file_region.c shared/readonly_file_region.h shared/memory_region.c shared/memory_region.h | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/pinned_staging_pool.c shared/readonly_file_region.c shared/memory_region.c -ldl -o $@
 
 gpu-pinned-staging-test: $(PINNED_STAGING_CUDA_TEST)
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(PINNED_STAGING_CUDA_TEST)
+
+gpu-host-mapped-read-test: $(PINNED_STAGING_CUDA_TEST)
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(PINNED_STAGING_CUDA_TEST) --mapped-read
 
 test-inkling-state: $(INKLING_STATE_TEST)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_STATE_TEST)
