@@ -1,11 +1,11 @@
 # Current project state
 
-Updated 2026-12-08 23:02 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-08 23:10 UTC. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `4e724d6` — P5.10 runtime configuration user guide and support matrix links.
+- Latest pushed commit: `daeeba5` — bounded P5.7b.4 GPU request concurrency evidence.
 - The current worktree was clean when this handoff was refreshed.
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
@@ -27,7 +27,7 @@ Updated 2026-12-08 23:02 UTC. This is a compact handoff, not a second task track
 
 ## Recent validated work
 
-- **P5.7b.1–.3:** Qwen3 CPU/GPU1 profiles cover repeated general-chat, simple coding and arithmetic prompts; CPU/GPU outputs match, and a 128-token reasoning probe returned the correct answer. A 1,024-token synthetic prefill at context 2,048 measured 516.85 tok/s on GPU1 (147 W/54 C sampled, then 0 MiB). A CPU-only two-request probe measured 1.99× aggregate throughput vs serial on separate physical cores. Fixed 32-token reasoning output was incomplete; server batching, GPU concurrency and natural long-context quality remain open. GPU0 was untouched. See [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md).
+- **P5.7b.1–.4:** Qwen3 CPU/GPU1 profiles cover repeated general-chat, simple coding and arithmetic prompts; CPU/GPU outputs match, and a 128-token reasoning probe returned the correct answer. A 1,024-token synthetic prefill at context 2,048 measured 516.85 tok/s on GPU1 (147 W/54 C sampled, then 0 MiB). A CPU-only two-request probe measured 1.99× aggregate throughput vs serial on separate physical cores. P5.7b.4 measured three serial/concurrent GPU1 pairs: 0.859 s vs 0.714 s median pair time, 1.204× aggregate throughput, with per-request median rising from 0.420 s to 0.690 s. GPU1 sampled 139 W/48 C and returned to 0 MiB; GPU0 snapshots and PID 1164 allocation were unchanged. Fixed 32-token reasoning output was incomplete; server batching/scheduling and natural long-context quality remain open. GPU0 was untouched. See [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md).
 - **P5.8/P5.10:** provenance-bound profile bundles revalidate evidence without applying settings; the new [runtime configuration guide](../user-guides/runtime-configuration.md) documents supported workflows and limits. `make docs-check` and its six tests pass. Inkling has not run on GPU0. A fresh passive query found GPU0 occupied by user-hosted llama-server PID 1164 (14,889 MiB, 0% utilization, 44.46 W, 50 C); GPU1 was free (0 MiB, 0%, 25.46 W, 40 C). No process was stopped and no Inkling workload was started.
 
 - **P5.3a, commit `57df4ff`:** deterministic offline profile recommendation. GPU-visible input selected Volta GPU1; GPU-hidden input selected unpinned CPU with five threads. The replay hashes existing calibration artifacts and does not run inference. `make test-runtime-config`, `make docs-check`, bytecode compilation and `git diff --check` passed. Evidence: [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md).
