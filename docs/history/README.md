@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P0.19b live response-integrity snapshot (42/100 Inkling, no scores), 2026-12-08](2026-12-08-p0-19b-live-integrity-1501.md)
+- [AI work record — P0.19b integrity refresh, 2026-12-08](2026-12-08-ai-work-p0-19b-live-integrity-1501.md)
+
 - [P0.7 T5500 physical-readiness read-only refresh, 2026-12-08](2026-12-08-p0-7-t5500-readonly-refresh.md)
 - [AI work record — P0.7 read-only refresh, 2026-12-08](2026-12-08-ai-work-p0-7-readonly-refresh.md)
 
