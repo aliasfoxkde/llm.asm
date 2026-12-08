@@ -83,7 +83,7 @@ static int test_collision_version_and_stale_lease(void) {
     return fail("find distinct keys with a hash-bucket collision");
 
 found_collision:
-    if (hot_row_cache_init(&cache, &backend, 7, 2, sizeof(row_a),
+    if (hot_row_cache_init(&cache, &backend, 7, 2, 16, sizeof(row_a),
                            HOT_ROW_CACHE_LRU) != HOT_ROW_CACHE_OK ||
         hot_row_cache_acquire(&cache, key_a, 1, row_a, sizeof(row_a), &first,
                               &hit) != HOT_ROW_CACHE_OK ||
@@ -126,7 +126,7 @@ static int test_busy_eviction_and_retry(void) {
     uint8_t row_b[4] = {1, 3, 5, 7};
     int hit;
 
-    if (hot_row_cache_init(&cache, &backend, 7, 1, sizeof(row_a),
+    if (hot_row_cache_init(&cache, &backend, 7, 1, 16, sizeof(row_a),
                            HOT_ROW_CACHE_LRU) != HOT_ROW_CACHE_OK ||
         hot_row_cache_acquire(&cache, 10, 1, row_a, sizeof(row_a), &lease,
                               &hit) != HOT_ROW_CACHE_OK ||
@@ -176,7 +176,7 @@ static int run_eviction_policy(hot_row_cache_policy policy,
     int hit;
     unsigned int i;
 
-    if (hot_row_cache_init(&cache, &backend, 7, 2, sizeof(row_a), policy) !=
+    if (hot_row_cache_init(&cache, &backend, 7, 2, 16, sizeof(row_a), policy) !=
         HOT_ROW_CACHE_OK ||
         hot_row_cache_acquire(&cache, 1, 1, row_a, sizeof(row_a), &leases[0],
                               &hit) != HOT_ROW_CACHE_OK ||
@@ -242,7 +242,7 @@ static int test_concurrent_same_key(void) {
     uint8_t row[4] = {0x12, 0x34, 0x56, 0x78};
     size_t i;
 
-    if (hot_row_cache_init(&cache, &backend, 7, 2, sizeof(row),
+    if (hot_row_cache_init(&cache, &backend, 7, 2, 16, sizeof(row),
                            HOT_ROW_CACHE_LRU) != HOT_ROW_CACHE_OK)
         return fail("initialize cache for concurrent access");
     for (i = 0; i < THREAD_COUNT; ++i) {
@@ -273,7 +273,7 @@ static int test_destroy_retry_after_invalidation_failure(void) {
     uint8_t row[4] = {2, 4, 6, 8};
     int hit;
 
-    if (hot_row_cache_init(&cache, &backend, 7, 1, sizeof(row),
+    if (hot_row_cache_init(&cache, &backend, 7, 1, 16, sizeof(row),
                            HOT_ROW_CACHE_LRU) != HOT_ROW_CACHE_OK ||
         hot_row_cache_acquire(&cache, 91, 3, row, sizeof(row), &lease, &hit) !=
             HOT_ROW_CACHE_OK ||
@@ -292,13 +292,54 @@ static int test_destroy_retry_after_invalidation_failure(void) {
     return 0;
 }
 
+static int test_duplicate_lease_cannot_release_sibling_reference(void) {
+    fake_device device = {0};
+    hot_row_cache_backend backend = {&device, fake_upload, fake_invalidate};
+    hot_row_cache cache = {0};
+    hot_row_cache_lease first = {0};
+    hot_row_cache_lease second = {0};
+    hot_row_cache_lease copied;
+    hot_row_cache_lease excess = {0};
+    hot_row_cache_lease replacement = {0};
+    hot_row_cache_stats stats;
+    uint8_t row_a[4] = {1, 4, 9, 16};
+    uint8_t row_b[4] = {2, 8, 18, 32};
+    int hit;
+
+    if (hot_row_cache_init(&cache, &backend, 7, 1, 2, sizeof(row_a),
+                           HOT_ROW_CACHE_LRU) != HOT_ROW_CACHE_OK ||
+        hot_row_cache_acquire(&cache, 31, 1, row_a, sizeof(row_a), &first,
+                              &hit) != HOT_ROW_CACHE_OK ||
+        hot_row_cache_acquire(&cache, 31, 1, row_a, sizeof(row_a), &second,
+                              &hit) != HOT_ROW_CACHE_OK ||
+        hot_row_cache_acquire(&cache, 31, 1, row_a, sizeof(row_a), &excess,
+                              &hit) != HOT_ROW_CACHE_BUSY)
+        return fail("acquire two independent references to one row");
+    copied = first;
+    if (hot_row_cache_release(&cache, &first) != HOT_ROW_CACHE_OK ||
+        hot_row_cache_release(&cache, &copied) != HOT_ROW_CACHE_INVALID ||
+        hot_row_cache_get_stats(&cache, &stats) != HOT_ROW_CACHE_OK ||
+        stats.in_flight_count != 1 || stats.lease_capacity != 2 ||
+        hot_row_cache_acquire(&cache, 32, 1, row_b, sizeof(row_b),
+                              &replacement, &hit) != HOT_ROW_CACHE_BUSY)
+        return fail("reject copied lease without releasing sibling reference");
+    if (hot_row_cache_release(&cache, &second) != HOT_ROW_CACHE_OK ||
+        hot_row_cache_acquire(&cache, 32, 1, row_b, sizeof(row_b),
+                              &replacement, &hit) != HOT_ROW_CACHE_OK ||
+        hot_row_cache_release(&cache, &replacement) != HOT_ROW_CACHE_OK ||
+        hot_row_cache_destroy(&cache) != HOT_ROW_CACHE_OK)
+        return fail("release the final reference before allowing eviction");
+    return 0;
+}
+
 int main(void) {
     if (test_collision_version_and_stale_lease() ||
         test_busy_eviction_and_retry() ||
         run_eviction_policy(HOT_ROW_CACHE_LRU, 1) ||
         run_eviction_policy(HOT_ROW_CACHE_LFU, 0) ||
         test_concurrent_same_key() ||
-        test_destroy_retry_after_invalidation_failure())
+        test_destroy_retry_after_invalidation_failure() ||
+        test_duplicate_lease_cannot_release_sibling_reference())
         return 1;
     puts("Per-device hot-row cache contract: PASS");
     return 0;

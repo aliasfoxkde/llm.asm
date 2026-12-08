@@ -17,15 +17,26 @@ typedef struct {
 } hot_row_cache_slot;
 
 typedef struct {
+    uint64_t id;
+    uint64_t generation;
+    size_t slot_index;
+    size_t next_free;
+} hot_row_cache_active_lease;
+
+typedef struct {
     hot_row_cache_backend backend;
     uint64_t device_id;
     hot_row_cache_slot *slots;
+    hot_row_cache_active_lease *leases;
     size_t *buckets;
     size_t slot_count;
+    size_t lease_capacity;
+    size_t free_lease_head;
     size_t bucket_count;
     size_t row_bytes;
     hot_row_cache_policy policy;
     uint64_t next_generation;
+    uint64_t next_lease_id;
     uint64_t use_clock;
     hot_row_cache_stats stats;
     atomic_bool locked;
@@ -133,15 +144,25 @@ static uint64_t issue_generation(hot_row_cache_impl *cache) {
     return generation;
 }
 
+static uint64_t issue_lease_id(hot_row_cache_impl *cache) {
+    uint64_t candidate = cache->next_lease_id;
+    if (!candidate) return 0;
+    cache->next_lease_id = candidate == UINT64_MAX ? 0 : candidate + 1;
+    return candidate;
+}
+
 hot_row_cache_result hot_row_cache_init(
     hot_row_cache *cache, const hot_row_cache_backend *backend,
-    uint64_t device_id, size_t slot_count, size_t row_bytes,
+    uint64_t device_id, size_t slot_count, size_t lease_capacity,
+    size_t row_bytes,
     hot_row_cache_policy policy) {
     hot_row_cache_impl *impl;
     size_t bucket_count = 1;
     if (!cache || cache->implementation || !backend || !backend->upload_row ||
-        !backend->invalidate_slot || !slot_count || !row_bytes ||
+        !backend->invalidate_slot || !slot_count || !lease_capacity ||
+        !row_bytes ||
         slot_count > SIZE_MAX / sizeof(hot_row_cache_slot) ||
+        lease_capacity > SIZE_MAX / sizeof(hot_row_cache_active_lease) ||
         policy < HOT_ROW_CACHE_LRU || policy > HOT_ROW_CACHE_LFU ||
         slot_count > SIZE_MAX / 2)
         return HOT_ROW_CACHE_INVALID;
@@ -154,9 +175,11 @@ hot_row_cache_result hot_row_cache_init(
     impl = calloc(1, sizeof(*impl));
     if (!impl) return HOT_ROW_CACHE_BACKEND;
     impl->slots = calloc(slot_count, sizeof(*impl->slots));
+    impl->leases = calloc(lease_capacity, sizeof(*impl->leases));
     impl->buckets = calloc(bucket_count, sizeof(*impl->buckets));
-    if (!impl->slots || !impl->buckets) {
+    if (!impl->slots || !impl->leases || !impl->buckets) {
         free(impl->buckets);
+        free(impl->leases);
         free(impl->slots);
         free(impl);
         return HOT_ROW_CACHE_BACKEND;
@@ -164,11 +187,18 @@ hot_row_cache_result hot_row_cache_init(
     impl->backend = *backend;
     impl->device_id = device_id;
     impl->slot_count = slot_count;
+    impl->lease_capacity = lease_capacity;
     impl->bucket_count = bucket_count;
     impl->row_bytes = row_bytes;
     impl->policy = policy;
     impl->next_generation = 1;
+    impl->next_lease_id = 1;
+    impl->free_lease_head = 0;
+    for (size_t i = 0; i < lease_capacity; ++i)
+        impl->leases[i].next_free =
+            i + 1 < lease_capacity ? i + 1 : SIZE_MAX;
     impl->stats.slot_count = slot_count;
+    impl->stats.lease_capacity = lease_capacity;
     atomic_init(&impl->locked, 0);
     cache->implementation = impl;
     return HOT_ROW_CACHE_OK;
@@ -180,13 +210,19 @@ hot_row_cache_result hot_row_cache_acquire(
     hot_row_cache_impl *impl;
     hot_row_cache_slot *slot;
     size_t index;
+    size_t lease_index;
+    uint64_t lease_id;
     int hit;
     if (!cache || !cache->implementation || !row || !lease || !cache_hit ||
         row_bytes != ((hot_row_cache_impl *)cache->implementation)->row_bytes ||
-        lease->generation)
+        lease->generation || lease->lease_id)
         return HOT_ROW_CACHE_INVALID;
     impl = cache->implementation;
     lock_cache(impl);
+    if (impl->free_lease_head == SIZE_MAX) {
+        unlock_cache(impl);
+        return HOT_ROW_CACHE_BUSY;
+    }
     index = find_slot(impl, key, version);
     hit = index != SIZE_MAX;
     if (!hit) {
@@ -235,12 +271,24 @@ hot_row_cache_result hot_row_cache_acquire(
         unlock_cache(impl);
         return HOT_ROW_CACHE_OVERFLOW;
     }
+    lease_id = issue_lease_id(impl);
+    if (!lease_id) {
+        unlock_cache(impl);
+        return HOT_ROW_CACHE_OVERFLOW;
+    }
+    lease_index = impl->free_lease_head;
+    impl->free_lease_head = impl->leases[lease_index].next_free;
     ++slot->in_flight;
+    impl->leases[lease_index].id = lease_id;
+    impl->leases[lease_index].generation = slot->generation;
+    impl->leases[lease_index].slot_index = index;
+    impl->leases[lease_index].next_free = SIZE_MAX;
     touch_slot(impl, slot);
     lease->device_id = impl->device_id;
     lease->key = key;
     lease->version = version;
     lease->generation = slot->generation;
+    lease->lease_id = lease_id;
     lease->slot_index = index;
     *cache_hit = hit;
     unlock_cache(impl);
@@ -251,12 +299,23 @@ hot_row_cache_result hot_row_cache_release(hot_row_cache *cache,
                                            hot_row_cache_lease *lease) {
     hot_row_cache_impl *impl;
     hot_row_cache_slot *slot;
-    if (!cache || !cache->implementation || !lease || !lease->generation)
+    size_t lease_index;
+    if (!cache || !cache->implementation || !lease || !lease->generation ||
+        !lease->lease_id)
         return HOT_ROW_CACHE_INVALID;
     impl = cache->implementation;
     lock_cache(impl);
     if (lease->device_id != impl->device_id ||
         lease->slot_index >= impl->slot_count) {
+        unlock_cache(impl);
+        return HOT_ROW_CACHE_INVALID;
+    }
+    for (lease_index = 0; lease_index < impl->lease_capacity; ++lease_index) {
+        if (impl->leases[lease_index].id == lease->lease_id) break;
+    }
+    if (lease_index == impl->lease_capacity ||
+        impl->leases[lease_index].generation != lease->generation ||
+        impl->leases[lease_index].slot_index != lease->slot_index) {
         unlock_cache(impl);
         return HOT_ROW_CACHE_INVALID;
     }
@@ -268,6 +327,9 @@ hot_row_cache_result hot_row_cache_release(hot_row_cache *cache,
         return HOT_ROW_CACHE_INVALID;
     }
     --slot->in_flight;
+    memset(&impl->leases[lease_index], 0, sizeof(impl->leases[lease_index]));
+    impl->leases[lease_index].next_free = impl->free_lease_head;
+    impl->free_lease_head = lease_index;
     memset(lease, 0, sizeof(*lease));
     unlock_cache(impl);
     return HOT_ROW_CACHE_OK;
@@ -324,6 +386,7 @@ hot_row_cache_result hot_row_cache_destroy(hot_row_cache *cache) {
     cache->implementation = NULL;
     unlock_cache(impl);
     free(impl->buckets);
+    free(impl->leases);
     free(impl->slots);
     free(impl);
     return HOT_ROW_CACHE_OK;

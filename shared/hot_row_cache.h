@@ -39,6 +39,7 @@ typedef struct {
     uint64_t key;
     uint64_t version;
     uint64_t generation;
+    uint64_t lease_id;
     size_t slot_index;
 } hot_row_cache_lease;
 
@@ -50,17 +51,21 @@ typedef struct {
     uint64_t upload_failures;
     uint64_t invalidation_failures;
     size_t slot_count;
+    size_t lease_capacity;
     size_t resident_count;
     size_t in_flight_count;
 } hot_row_cache_stats;
 
 /* Cache operations are thread-safe. Initialize cache and leases to zero.
  * Backend callbacks run under its lock, complete uploads before returning,
- * and must not reenter the same cache. A lease pins its slot until released.
+ * and must not reenter the same cache. lease_capacity bounds concurrent
+ * acquisitions; each lease_id is unique among active leases. A lease pins its
+ * slot until released.
  * Destroy must be externally serialized against all other cache operations. */
 hot_row_cache_result hot_row_cache_init(
     hot_row_cache *cache, const hot_row_cache_backend *backend,
-    uint64_t device_id, size_t slot_count, size_t row_bytes,
+    uint64_t device_id, size_t slot_count, size_t lease_capacity,
+    size_t row_bytes,
     hot_row_cache_policy policy);
 /* cache_hit is written only when acquire returns HOT_ROW_CACHE_OK. */
 hot_row_cache_result hot_row_cache_acquire(
