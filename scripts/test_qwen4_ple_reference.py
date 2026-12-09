@@ -4,6 +4,9 @@
 from qwen4_ple_contract import (
     EOS_TOKEN_ID,
     OFFSETS,
+    PAGE_BYTES,
+    ROW_BYTES,
+    TENSOR_DATA_OFFSET,
     VOCAB_SIZES,
     build_access_trace,
     reference_rows,
@@ -45,6 +48,14 @@ def main() -> int:
     eos_trace = build_access_trace([11, EOS_TOKEN_ID, 33])
     if eos_trace[2]["context"] != [33, EOS_TOKEN_ID, EOS_TOKEN_ID]:
         raise SystemExit("prior-EOS history reset mismatch")
+    boundary_rows = {15, 16, 31}
+    pages = set()
+    for row in boundary_rows:
+        first = (TENSOR_DATA_OFFSET + row * ROW_BYTES) // PAGE_BYTES
+        last = (TENSOR_DATA_OFFSET + row * ROW_BYTES + ROW_BYTES - 1) // PAGE_BYTES
+        pages.update(range(first, last + 1))
+    if len(pages) != 3:
+        raise SystemExit("tensor-offset page-boundary calculation mismatch")
     print("Pinned Qwen4 PLE reference vector: PASS")
     print("Qwen4 PLE model-token access-trace rules: PASS")
     return 0

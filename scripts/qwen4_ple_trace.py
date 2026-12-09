@@ -8,7 +8,12 @@ import hashlib
 import json
 from pathlib import Path
 
-from qwen4_ple_contract import ROW_BYTES, build_access_trace
+from qwen4_ple_contract import (
+    PAGE_BYTES,
+    ROW_BYTES,
+    TENSOR_DATA_OFFSET,
+    build_access_trace,
+)
 
 
 def main() -> int:
@@ -32,6 +37,12 @@ def main() -> int:
 
     accesses = build_access_trace(token_ids)
     flat_rows = [row for access in accesses for row in access["rows"]]
+    unique_rows = set(flat_rows)
+    unique_pages = set()
+    for row in unique_rows:
+        start = TENSOR_DATA_OFFSET + row * ROW_BYTES
+        end = start + ROW_BYTES - 1
+        unique_pages.update(range(start // PAGE_BYTES, end // PAGE_BYTES + 1))
     output = {
         "format": "qwen4-ple-prefill-row-trace-v1",
         "source": {
@@ -47,9 +58,12 @@ def main() -> int:
             "rows_per_token": 16,
             "row_count": len(flat_rows),
             "row_bytes": ROW_BYTES,
+            "tensor_data_offset": TENSOR_DATA_OFFSET,
             "payload_bytes": len(flat_rows) * ROW_BYTES,
-            "unique_rows": len(set(flat_rows)),
-            "unique_4k_pages": len({row * ROW_BYTES // 4096 for row in flat_rows}),
+            "unique_rows": len(unique_rows),
+            "unique_row_payload_bytes": len(unique_rows) * ROW_BYTES,
+            "unique_4k_pages": len(unique_pages),
+            "file_page_indices": sorted(unique_pages),
             "token_ids": token_ids,
             "accesses": accesses,
         },
@@ -62,7 +76,7 @@ def main() -> int:
     args.output.write_text(json.dumps(output, indent=2) + "\n")
     print(f"Qwen4 PLE trace: {len(token_ids)} tokens, {len(flat_rows)} row accesses, "
           f"{len(set(flat_rows))} unique rows, "
-          f"{output['trace']['unique_4k_pages']} pages")
+          f"{len(unique_pages)} source pages")
     return 0
 
 

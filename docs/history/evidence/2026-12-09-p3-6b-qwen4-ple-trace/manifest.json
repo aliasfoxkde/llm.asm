@@ -37,9 +37,11 @@
     "token_count": 32,
     "row_count": 512,
     "unique_rows": 488,
-    "unique_4k_pages": 488,
+    "unique_4k_pages": 519,
     "payload_bytes": 131072,
-    "all_rows_in_bounds": true
+    "all_rows_in_bounds": true,
+    "unique_row_payload_bytes": 124928,
+    "tensor_data_offset": 192
   },
   "gpu": {
     "gpu0_before_after": [
@@ -76,7 +78,7 @@
     "p3-ple-gpu-before.csv": "1181d6b311c7d8210cacb84f156ee08f80d925cc6791c806781413c46b952e64",
     "p3-ple-rendered-prompt.txt": "5fcf3cc8e636663e46659c78cce92f43e513593d229a3e4299f375eddd4b448f",
     "p3-ple-tokenized.json": "049f56d99f28b13f8b84a15ec5a4f78e99d4af39f8e55897cd1d7d6f1c91c45d",
-    "row-access-trace.json": "5999eba47b63a9a057174b77fb64671760ed6f4b879faf8f33391b4d46292b82",
+    "row-access-trace.json": "53f1663b7c001dc34c1ee3f795cba089b88c5bf554b3435ff508416e52ac8b50",
     "runtime-provenance.txt": "08e164f2564962c62a859bed3aafa9d0f4e9ccbbefb78fe201fbe8027391b487",
     "server-cpu-only.log": "1c5342ab624be05d06ef841a8d4ea906c10fb57eb9f268e3a95e8de18532d781",
     "server-stopped.txt": "6b058c3981b6a14bb7e293b33b415ba1f71a63d2bd4c9797a22cb33117d845db",
