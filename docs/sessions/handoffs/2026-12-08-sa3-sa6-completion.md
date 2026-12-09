@@ -24,7 +24,7 @@ Implemented SA3 (prompt/token ledger), SA4 (tool-batch transactions), SA5 (check
 | `scripts/test_session_ledger.py` | 14 | Segment identity, token ledger, invalidation, rebuild |
 | `scripts/test_session_tools.py` | 15 | Pending calls, batch transactions, ordering, errors |
 | `scripts/test_session_checkpoint.py` | 9 | Manifest, atomic save, restore validation, corruption |
-| `scripts/test_session_budget.py` | 17 | Budget limits, usage tracking, profiles, compaction |
+| `scripts/test_session_budget.py` | 16 | Budget limits, usage tracking, profiles, compaction |
 
 ## Task status
 
@@ -62,8 +62,7 @@ Implemented SA3 (prompt/token ledger), SA4 (tool-batch transactions), SA5 (check
 
 ```
 $ python3 -m pytest scripts/test_session_*.py -v
-============================== 80 passed in 0.56s ==============================
-```
+============================== 80 passed in 0.55s ==============================
 
 ## Guarantees demonstrated
 
@@ -88,10 +87,10 @@ $ python3 -m pytest scripts/test_session_*.py -v
 4. **Cold fallback:** Failed restore returns cold_start=True.
 
 ### SA6 (Context Budget)
-1. **Budget limits:** working_budget + reserved_output <= hard_capacity.
-2. **Usage tracking:** System, history, tool, generation tokens tracked separately.
-3. **Compaction:** Threshold-based compaction with profile configuration.
-4. **Profiles:** FAST (70/30, compact), QUALITY (85/15, no compact), BALANCED (75/25).
+1. **Budget limits:** working_budget derived from engine_capacity minus reserved_output.
+2. **Usage tracking:** system_prefix, conversation, compacted tokens tracked separately.
+3. **Compaction:** needs_compaction() with configurable threshold.
+4. **Profiles:** AgentProfile.fast() (512 output, no thinking), AgentProfile.quality() (2048 output, thinking enabled).
 
 ## Public internal interfaces
 
@@ -118,21 +117,30 @@ batch = mgr.begin_batch("msg_1", tool_calls)
 mgr.add_result(ToolResult(call_id="c1", output="done"))
 results = mgr.commit_batch()  # Raises if incomplete
 
-# Checkpoint
-from session.checkpoint import SessionCheckpointManager
+# Coordinator integration
+from session.coordinator import SessionCoordinator
 
-ckpt = SessionCheckpointManager(checkpoint_dir=".checkpoints")
-result = ckpt.create_checkpoint(identity, revision, event_count, ledger_state)
-restore = ckpt.restore_checkpoint(session_id, expected_identity)
+coord = SessionCoordinator(identity, adapter)
+coord.add_tool_result(ToolResult(call_id="c1", output="done"))
+coord.commit_tool_batch(expected_revision, idempotency_key)
+
+# Checkpoint
+from session.checkpoint import CheckpointManager, SessionManifest
+
+ckpt = CheckpointManager(checkpoint_dir=".checkpoints")
+manifest = SessionManifest.from_session(identity, state, revision, events, kv_boundary)
+path = ckpt.save(session_id, manifest, events)
+loaded_manifest, loaded_events = ckpt.load(session_id, expected_identity)
 
 # Context budget
-from session.context_budget import ContextBudgetManager, FAST_PROFILE, QUALITY_PROFILE
+from session.context_budget import ContextBudgetManager, AgentProfile, ProfileName
 
-budget = ContextBudget(hard_capacity=4096, working_budget=3000, reserved_output=1000)
-mgr = ContextBudgetManager(budget, FAST_PROFILE)
-mgr.add_history_tokens(100)
-mgr.should_compact()
-mgr.get_retention_limit()
+profile = AgentProfile.fast(context_capacity=4096)
+mgr = ContextBudgetManager(4096, profile)
+mgr.set_system_prefix_tokens(500)
+mgr.add_conversation_tokens(1000)
+mgr.can_fit(500)
+mgr.needs_compaction(threshold=0.9)
 ```
 
 ## Remaining blockers and dependencies
