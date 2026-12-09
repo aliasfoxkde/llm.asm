@@ -28,7 +28,7 @@ Owns logical conversation state:
 - working context budget and compaction boundary;
 - lifecycle, cancellation and failure state.
 
-Use the normative contract in [the session workstream](../../sessions/README.md). Keep the coordinator independent of the GPU backend.
+Use the normative contract in the [PR #5 session design](https://github.com/aliasfoxkde/llm.asm/blob/4541332ac19f6a23dd7ccede8dd396d55352e2d0/docs/sessions/design/2026-12-08-single-agent-session-contract.md). Keep the coordinator independent of the GPU backend.
 
 ### B. Narrow engine adapter
 

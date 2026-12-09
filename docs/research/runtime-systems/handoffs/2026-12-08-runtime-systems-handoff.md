@@ -19,7 +19,7 @@ This is not authorization to implement every candidate. Start with correctness, 
 2. runtime-landscape.md, papers.md, vulkan-backend-feasibility.md, integration-architecture.md and roadmap.md
 3. tasks/phase-rs-runtime-research.md
 4. docs/PRACTICES.md, docs/FEATURES.md, docs/ROADMAP.md and docs/TASKS.md
-5. docs/sessions/README.md, session contract, SA checklist and [PR #5](https://github.com/aliasfoxkde/llm.asm/pull/5) handoff
+5. [Session README](https://github.com/aliasfoxkde/llm.asm/blob/4541332ac19f6a23dd7ccede8dd396d55352e2d0/docs/sessions/README.md), [session contract](https://github.com/aliasfoxkde/llm.asm/blob/4541332ac19f6a23dd7ccede8dd396d55352e2d0/docs/sessions/design/2026-12-08-single-agent-session-contract.md), SA checklist and [PR #5](https://github.com/aliasfoxkde/llm.asm/pull/5) handoff
 6. [PR #6](https://github.com/aliasfoxkde/llm.asm/pull/6) TriAttention task/handoff on its branch
 7. Existing DFlash2/adapter and P7/P8 plans linked from this pack
 8. docs/research/runtime-systems/source-lock.json
