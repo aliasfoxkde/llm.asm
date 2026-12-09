@@ -1,7 +1,0 @@
-threads=2
-exit_status=0
-start_ns=1796801615482629015
-end_ns=1796801963012922754
-elapsed_seconds=347.530000
-timeout_pid=843097
-worker_pid=843101

@@ -3870,9 +3870,5 @@ test-p5-7b-workload-evidence:
 test-p4-5c-qwen4-cpu-thread-sweep:
 	python3 scripts/verify_qwen4_cpu_thread_sweep.py --evidence docs/history/evidence/2026-12-09-p4-5c-qwen4-cpu-thread-sweep
 
-.PHONY: test-p4-5d-qwen4-cpu-representative
-test-p4-5d-qwen4-cpu-representative:
-	python3 scripts/verify_qwen4_cpu_representative_sweep.py --evidence docs/history/evidence/2026-12-09-p4-5d-qwen4-cpu-representative
-
 clean:
 	rm -rf $(BUILD)
