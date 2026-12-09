@@ -5,13 +5,13 @@ Updated 2026-12-09 after the Qwen4 DFlash2 GPU1 reference smoke and P4.13 Pareto
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest substantive task commit: `b9fe7f8` — P4.10 immutable bounded-search artifact store and verified CPU/GPU restart reuse; pushed to the active branch.
+- Latest substantive task commit: `e2564bf` — P4.14 Qwen4/DFlash2 GPU1 reference compatibility and bounded measurement evidence; P4.14 remains open; pushed to the active branch.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
 ## Active priorities and gates
 
-- P0 remains accepted with explicit blockers. The active atomic item is **P0.7**, T5500 V100 platform and power qualification. The exact carrier, PSU, cabling and auxiliary-power routing remain unknown, and the historical 188 W `dmon` sample versus the configured 150 W limit is unreconciled. Bounded single-GPU1 tests are user-authorized; sustained stress and dual-GPU tests remain gated. Do not change the cap or touch GPU0.
+- P0 remains accepted with explicit blockers. The active atomic item is **P0.7**, T5500 V100 platform and power qualification. The exact carrier, PSU, cabling and auxiliary-power routing remain unknown; the historical 188 W `dmon` sample and 2026-12-09 DFlash2 samples up to 154.78 W remain unreconciled against the configured 150 W limit. Bounded single-GPU1 tests are user-authorized; sustained stress and dual-GPU tests remain gated. Do not change the cap or touch GPU0.
 - P0.10 RTX runtime remains blocked. At 2026-12-09 01:46 UTC the lock-held Fedora snapshot found the RTX at 100% with 15,046 MiB attributed to PID 3632761 (`basalt`); no project GPU workload ran. The service also used 171% CPU and host RAM had 2.36 GB available, so the Fedora P4.5 CPU sweep was deferred. See the [gate refresh](../history/2026-12-09-fedora-p0-10-p4-5-gate-refresh.md).
 - `llm.asm` still has no complete Inkling or Qwen4 inference runtime. P1 contains many validated CPU graph/operator slices, not full-model generation.
 - P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3 is now complete for the validated Qwen3 Automatic workflow; P5.4 adds an offline constrained profile selector; P5.5 captures Custom weights while declining to score unsupported dimensions; P5.6 exposes reversible allowlisted Expert edits; P5.10 documents these controls. None implies Inkling/Qwen4 runtime support or changes physical GPU gates.
