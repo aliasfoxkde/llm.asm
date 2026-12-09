@@ -1,0 +1,13 @@
+python3 scripts/audit_isa.py --no-avx build/iq4_nl_matmul.o
+build/iq4_nl_matmul.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_iq4_nl_runtime
+build/test_iq4_nl_runtime: no VEX/AVX instructions found
+build/test_iq4_nl_runtime --invalid
+python3 scripts/test_iq4_nl_q8_0_quantizer.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.037s
+
+OK
+python3 scripts/test_iq4_nl_q8_0_assembly.py --bin build/test_iq4_nl_runtime
+PASS IQ4_NL x Q8_0 row: blocks=1/36/288, assembly/C max error 0, Python FP64-dot max error 1.239777e-05

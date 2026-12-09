@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Tests exact ranges and P1.101 parity checks through the generic IQ2_XXS reader."""
+from __future__ import annotations
+import hashlib,io,unittest
+from unittest.mock import patch
+from verify_iq2_xxs_iq3s_reader_inventory import verify_inventory
+from verify_actual_iq2_xxs_iq3s_inventory import ARTIFACT_FILE,ARTIFACT_SIZE,ARTIFACT_SHA256,EXPECTED
+from gguf_q2_to_asmbin import GGUF,GGML_IQ2_XXS
+class Response(io.BytesIO):
+ def __init__(self,b,status,cr):super().__init__(b);self.status=status;self.headers={'Content-Range':cr}
+class IQ2XXSReaderInventoryTests(unittest.TestCase):
+ def test_reader_hashes_match_prior_and_ranges_are_exact(self):
+  tensors=[];bodies={};previous=[]
+  for i,name in enumerate(sorted(EXPECTED)):
+   raw=bytes([i+1])*66;start=200+i*66;rel=start-100;tensors.append({'name':name,'shape':[256],'type_id':16,'type_name':'IQ2_XXS','offset':start,'data_offset_relative':rel,'byte_size':66});bodies[f'bytes={start}-{start+65}']=raw
+   r=GGUF.__new__(GGUF);r.f=io.BytesIO(raw);r.tensors={name:{'shape':(256,),'type':GGML_IQ2_XXS,'start':0,'nbytes':66}};decoded=r.read_f32(name)
+   previous.append({'name':name,'payload_sha256':hashlib.sha256(raw).hexdigest(),'decoded_f32_sha256':hashlib.sha256(decoded.astype('<f4',copy=False).tobytes()).hexdigest()})
+  inv={'file':ARTIFACT_FILE,'file_size':ARTIFACT_SIZE,'artifact_sha256_pinned_not_recomputed':ARTIFACT_SHA256,'revision':'rev','data_offset':100,'tensors':tensors};prior={'artifact':ARTIFACT_FILE,'artifact_revision':'rev','tensors':previous}
+  def opener(q,timeout):
+   a,b=map(int,q.headers['Range'].removeprefix('bytes=').split('-'));return Response(bodies[q.headers['Range']],206,f'bytes {a}-{b}/{ARTIFACT_SIZE}')
+  with patch('verify_iq2_xxs_iq3s_reader_inventory.EXPECTED',set(EXPECTED)):
+   result=verify_inventory(inv,prior,opener=opener,progress=lambda _:None,chunk_blocks=1);self.assertEqual(result['tensor_count'],6);self.assertTrue(result['all_reader_hashes_match_p1_101'])
+   def bad(q,timeout):return Response(bodies[q.headers['Range']],206,'bytes 0-65/11425259648')
+   with self.assertRaisesRegex(ValueError,'unexpected Content-Range'):verify_inventory(inv,prior,opener=bad,progress=lambda _:None,chunk_blocks=1)
+if __name__=='__main__':unittest.main()

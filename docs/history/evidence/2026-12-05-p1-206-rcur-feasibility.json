@@ -1,0 +1,76 @@
+{
+  "task": "P1.206 capture feasibility audit",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "relative_metadata": {
+    "inkling2_loop.attention.relative_length": 16,
+    "inkling2_loop.attention.relative_extent": 1024,
+    "inkling2_loop.attention.relative_clip": 8.0,
+    "inkling2_loop.attention.log_scale_floor": 8192,
+    "inkling2_loop.attention.log_scale_alpha": 0.10000000149011612
+  },
+  "tensor_contracts": {
+    "blk.11.attn_rel.weight": {
+      "type": "BF16",
+      "shape": [
+        2304,
+        384
+      ],
+      "bytes": 1769472,
+      "payload_sha256": "8ebfdef0d9467e8a547b708b14b2d959e316e060d6f491fe0ed335042d3ac645"
+    },
+    "blk.11.attn_rel_clip.weight": {
+      "type": "F32",
+      "shape": [
+        16,
+        24
+      ],
+      "bytes": 1536,
+      "payload_sha256": "febc99287ce55c99754d04f697908144a9c1bcc5f4ac8346f287f1ac9f692e07"
+    },
+    "blk.11.attn_rel_bias.weight": {
+      "type": "F32",
+      "shape": [
+        16,
+        1024
+      ],
+      "bytes": 65536,
+      "payload_sha256": "83726c49c4654d0b92b3798437f1793be54897d22f71f136bf8f2bebe3e19ef1"
+    }
+  },
+  "bf16_projection_matmul_uses": 3,
+  "post_clip_callback_visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "callback_name": "Rcur-11",
+      "trace_sha256": "658b45b31d5ee7d77685350c355f409663c4bfcb76ea85f427a43c38f5c295c6",
+      "captured_values": 3072,
+      "tau_identity": true,
+      "post_clip_callback_available": true
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "callback_name": "Rcur-29",
+      "trace_sha256": "cb4fe1721bbeab6b825d00b52499927ce531524b058bc850c4fd511706e47348",
+      "captured_values": 3072,
+      "tau_identity": true,
+      "post_clip_callback_available": true
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "callback_name": "Rcur-41",
+      "trace_sha256": "1c709c54df8ed1f62bebd99e7c478d24e374fc45bb50b8f77dbb11747aedbc5a",
+      "captured_values": 3072,
+      "tau_identity": true,
+      "post_clip_callback_available": true
+    }
+  ],
+  "callback_tau_is_identity_for_positions_0_to_7": true,
+  "raw_projection_values_captured": false,
+  "independent_bf16_matmul_reference_exists": false,
+  "next_required_work": "capture each raw BF16 MUL_MAT output/input; implement bounded BF16\u00d7F32 reference; compare clip and tau source equation",
+  "full_attention_or_runtime_claim": false
+}

@@ -1,0 +1,18 @@
+Fedora clean build: `/var/tmp/llm.asm-p0.11-97b2e54`, `BUILD=build-p1-6`, `FAST_Q8=1`.
+
+`nice -n 19 taskset -c 0-3 make BUILD=build-p1-6 FAST_Q8=1 test-cpu-gate test-cpu-features test-cpu-topology`
+
+- PASS mocked startup gate (9 cases)
+- PASS unsupported startup failure message and exit status (expected diagnostic, exit 2)
+- PASS supported public info/help routes
+- PASS mocked CPUID/XCR0 decoding (9 cases)
+- PASS live CPU inventory CLI: GenuineIntel family 6 model 183; AVX2_Q8 selected
+- PASS hybrid core dispatch: P CPU 0 and E CPU 12 both report the same ISA flags and AVX2_Q8
+- CPU module disassembly scan found no VEX mnemonics.
+- Binary SHA-256: d9b45306c0fba3375735772e6aa295d3636f2856302e5ec7e08a1081288b43c4
+
+Regression wrapper on the same binary and Qwen3 fixture: four exact golden prompts passed; KV snapshot SAVE/LOAD passed 27/27 checks; 5/5 total. PTX, architecture, fuzz and PPL checks were not part of that invocation (`--skip kernels,arch,fuzz`; one PPL chunk was requested but the skip list excluded the PPL check in this wrapper configuration).
+
+CPU server response suite with Qwen3 fixture: 16/16 passed in 29.141 seconds.
+
+A first `test-cpu-gate` attempt exposed a missing `CPU_REJECT_TEST` prerequisite in the Makefile; the prerequisite was added and the clean target then passed. No unsupported physical CPU was used. The actual X5675-compatible fallback-selection case remains untestable until that fallback exists.

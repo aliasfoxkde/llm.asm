@@ -1,0 +1,8 @@
+P1.257 validation
+- C IQ3_XXS + SITU + IQ4_NL down projection + weighted aggregation: PASS across 3 visits / 192 routes.
+- 55,296 aggregate values match captured aggregate/convolution inputs within 0.005; max 3.8266927e-4, RMS 3.5203214e-5.
+- P1.254 gates remain satisfied: SITU max 1.9073486e-6; down output max 2.9952824e-4.
+- Router selection IDs match P1.231 bitwise; aggregation uses top-k selection position order.
+- C aggregation shared library no-AVX audit: PASS.
+- Ruff and Python compilation: PASS.
+- No recurrent convolution executed in this task; no GPU or performance claim.

@@ -1,0 +1,25 @@
+T5500 passive topology refresh
+Observed: 2026-12-04 20:48 UTC (host clock)
+Commands were read-only. No CUDA context, project inference, benchmark, or stress test was started.
+
+Driver/library state:
+- nvidia-smi works; NVML and loaded NVRM module both report 580.196.07.
+- Both devices: Tesla V100-SXM2-16GB, PCI 10de:1db1, CC 7.0.
+- UUID/BDF GPU0: GPU-cdc2564a-ac60-dcd0-0664-580086167182 / 00000000:03:00.0.
+- UUID/BDF GPU1: GPU-027a17b6-6c89-5218-6011-b90f4980362d / 00000000:04:00.0.
+
+Idle sample:
+- GPU0: 42 C, 0% utilization, 0/16384 MiB device memory, 26.38 W draw, 150 W configured limit.
+- GPU1: 41 C, 0% utilization, 0/16384 MiB device memory, 25.92 W draw, 150 W configured limit.
+- BAR1 for each: 2 MiB used / 16384 MiB total.
+- PCIe: Gen2 x16 current, Gen3 x16 maximum (previous P0 link capture; unchanged on this read-only refresh).
+- nvidia-smi topo -m reports PHB between the GPUs.
+- nvidia-smi nvlink --status reports all NVLink links inactive on both devices.
+- CUDA Driver API peer capability was already captured as true in both directions in the P0 manifest; no peer transfer/bandwidth test was run.
+
+Safety decision:
+The configured 150 W device power limit and idle telemetry do not establish safe board/carrier power or cooling. These are SXM2 modules; exact carrier, auxiliary power, PSU/cabling, cooling and chassis integration remain unverified. P0.7 remains blocked. No GPU workload was started.
+
+Fedora RTX 5060 Ti passive check at 2026-12-04 14:48 local:
+- 69 C, 100% utilization, 15265 MiB allocated / 16311 MiB total, 103.10 W / 180 W configured.
+- ~/LLM/.gpu.lock absent; project GPU execution remains blocked. No project GPU test was started.

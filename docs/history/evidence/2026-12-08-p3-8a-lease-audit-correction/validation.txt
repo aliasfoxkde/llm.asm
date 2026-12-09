@@ -1,0 +1,23 @@
+Commands and results:
+
+make test-hot-row-cache
+PASS: baseline x86-64 build with -Werror
+PASS: scripts/audit_isa.py --no-avx (no VEX/AVX instructions)
+PASS: Per-device hot-row cache contract
+
+GCC ASan/UBSan build and execution
+PASS: Per-device hot-row cache contract
+
+GCC ThreadSanitizer build and execution
+PASS: Per-device hot-row cache contract
+
+100 repeated build/test executions
+PASS: 100 repeated runs
+
+python3 scripts/test_check_docs.py
+PASS: 6 tests
+
+git diff --check
+PASS
+
+No GPU was queried or used.

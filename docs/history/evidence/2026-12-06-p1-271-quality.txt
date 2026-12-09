@@ -1,0 +1,11 @@
+P1.271 quality and validation
+
+PASS: Ruff and Python byte compilation for the modified verifier.
+PASS: full P1.269 composed validation rerun after replacing the GGUF payload source.
+PASS: pinned catalog/sidecar checks and VerifiedTensorPayloads full-file identity/range read.
+PASS: exact IQ3_XXS and IQ4_NL operator descriptor shape/type/byte-size checks.
+PASS: payload lifetimes span C view initialization and route projection calls.
+PASS: 192 routes, 55,296 inputs, C SITU/down/aggregation/convolution, state, chunk and replay gates.
+PASS: control/RMS library and aggregation no-AVX audits.
+
+No GPU workload or performance measurement. The model's other tensor roles and most graph values are not bound through this path.

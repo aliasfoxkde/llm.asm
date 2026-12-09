@@ -1,0 +1,61 @@
+{
+  "task": "P1.237",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "source-ordered F32 expert reduction and exact bridge to model-backed convolution input",
+  "visits": [
+    {
+      "tokens": 8,
+      "embedding_width": 2304,
+      "selected_experts_per_token": 8,
+      "weighted_values": 147456,
+      "router_weight_scale": 8.0,
+      "applied_weights_bitwise_match_scale": true,
+      "weighted_output_bitwise_match_f32_mul": true,
+      "state_slot": 11,
+      "graph": "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))",
+      "weighted_output_values": 147456,
+      "ffn_post_conv_values": 18432,
+      "ffn_post_conv_max_abs": 69.04204559326172,
+      "aggregated_values": 18432,
+      "ordered_f32_reduction_bitwise_match": true,
+      "aggregate_matches_convolution_input_bitwise": true
+    },
+    {
+      "tokens": 8,
+      "embedding_width": 2304,
+      "selected_experts_per_token": 8,
+      "weighted_values": 147456,
+      "router_weight_scale": 8.0,
+      "applied_weights_bitwise_match_scale": true,
+      "weighted_output_bitwise_match_f32_mul": true,
+      "state_slot": 29,
+      "graph": "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))",
+      "weighted_output_values": 147456,
+      "ffn_post_conv_values": 18432,
+      "ffn_post_conv_max_abs": 49.52128219604492,
+      "aggregated_values": 18432,
+      "ordered_f32_reduction_bitwise_match": true,
+      "aggregate_matches_convolution_input_bitwise": true
+    },
+    {
+      "tokens": 8,
+      "embedding_width": 2304,
+      "selected_experts_per_token": 8,
+      "weighted_values": 147456,
+      "router_weight_scale": 8.0,
+      "applied_weights_bitwise_match_scale": true,
+      "weighted_output_bitwise_match_f32_mul": true,
+      "state_slot": 41,
+      "graph": "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))",
+      "weighted_output_values": 147456,
+      "ffn_post_conv_values": 18432,
+      "ffn_post_conv_max_abs": 19.3720645904541,
+      "aggregated_values": 18432,
+      "ordered_f32_reduction_bitwise_match": true,
+      "aggregate_matches_convolution_input_bitwise": true
+    }
+  ],
+  "ffn_post_convolution_arithmetic_independently_validated": false,
+  "full_runtime_claim": false
+}

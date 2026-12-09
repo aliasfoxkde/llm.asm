@@ -1,0 +1,14 @@
+P1.214 capture provenance
+Pinned llama.cpp: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_attn_gate_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_attn_gate_capture
+Binary SHA256: b8e67d1f851f49cb15810f7ddb059aaa090449e06b3f4d4f0a8b7b763d1ff50f
+
+Run:
+build/inkling_attn_gate_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf build/p1-214-attn-gate.tsv
+Validator:
+python3 scripts/verify_inkling_attn_gate.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --capture docs/history/evidence/2026-12-05-p1-214-attn-gate.tsv.gz --flash-capture docs/history/evidence/2026-12-05-p1-212-attn-all.tsv.gz --q6-capture docs/history/evidence/2026-12-05-p1-177-upstream-all-q6-projections.tsv --out docs/history/evidence/2026-12-05-p1-214-validation.json
+
+Run host: SWARMONE container, Debian 13, AMD Ryzen 7 5700U; CPU-only. The fixed prompt has 8 tokens. Capture and model hash verification passed. The capture's initial direct-pointer association failed to identify a reshape-wrapped attention input; mapping was corrected to follow bounded source ancestry, after which all three chains were uniquely observed. The Python parser was also corrected to aggregate four stage records per visit and transparently read gzip input. No target or GPU was used.

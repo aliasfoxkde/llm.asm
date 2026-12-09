@@ -1,0 +1,14 @@
+P1.12d2 descriptor identity and format-grouping validation
+Date: 2026-12-04
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and results:
+- make inference inference-safe test-tensor-metadata: PASS.
+- make test-inference-safe: PASS; full SAFE_CPU executable has no VEX/AVX instructions, CPU dispatch gate passes, and synthetic one-layer Qwen3 Q8 parity remains cosine=1.0, max_abs=7.6293945e-06, top1 match.
+- ASM_BIN=build/asm-llm python3 scripts/test_asmbin_export_metadata.py: PASS; Q4 and mixed Q4/Q8 files remain explicitly rejected after metadata validation.
+- ASM_BIN=build/asm-llm-safe python3 scripts/test_asmbin_export_metadata.py: PASS; same fail-closed behavior in SAFE_CPU.
+- make docs-check: PASS after documentation updates.
+
+The NASM helper resolves every canonical descriptor identity over 1, 3 and 28 layers, tied/untied global tails, and malformed identity/layer requests. The same-format helper tests same Q8 groups, differing Q4/Q8 Q/K and gate/up projections, and equal Q4 dtype/layout descriptors. The model context now holds the validated ATMD table pointer for v3 and zero for v1/v2.
+
+Q4 inference remains gated; this task adds lookup and format comparison only. No performance benchmark or GPU test was run.

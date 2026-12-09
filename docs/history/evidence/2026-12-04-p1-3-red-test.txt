@@ -1,0 +1,15 @@
+mkdir -p build-p1-3-red
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_cpu_gate.asm -o build-p1-3-red/test_cpu_gate.o
+rm -f build-p1-3-red/.fast_q8_* && touch build-p1-3-red/.fast_q8_1
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/cpu_features.asm -o build-p1-3-red/cpu_features.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/syscalls.asm -o build-p1-3-red/syscalls.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build-p1-3-red/test_cpu_gate.o build-p1-3-red/cpu_features.o build-p1-3-red/syscalls.o -o build-p1-3-red/test_cpu_gate
+/usr/bin/ld.bfd: build-p1-3-red/test_cpu_gate.o: in function `_start':
+01-qwen3-inference/test_cpu_gate.asm:(.text+0xd): undefined reference to `cpu_startup_action'
+/usr/bin/ld.bfd: 01-qwen3-inference/test_cpu_gate.asm:(.text+0x28): undefined reference to `cpu_startup_action'
+/usr/bin/ld.bfd: 01-qwen3-inference/test_cpu_gate.asm:(.text+0x44): undefined reference to `cpu_startup_action'
+/usr/bin/ld.bfd: 01-qwen3-inference/test_cpu_gate.asm:(.text+0x60): undefined reference to `cpu_startup_action'
+/usr/bin/ld.bfd: 01-qwen3-inference/test_cpu_gate.asm:(.text+0x7c): undefined reference to `cpu_startup_action'
+/usr/bin/ld.bfd: build-p1-3-red/test_cpu_gate.o:01-qwen3-inference/test_cpu_gate.asm:(.text+0x8f): more undefined references to `cpu_startup_action' follow
+make: *** [Makefile:205: build-p1-3-red/test_cpu_gate] Error 1
+expected_red_exit=2

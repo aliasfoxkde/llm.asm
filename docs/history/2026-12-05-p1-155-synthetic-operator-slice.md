@@ -1,0 +1,10 @@
+# P1.155 Synthetic source-ordered Inkling operator slice
+
+- **Date:** 2026-12-05
+- **Result:** residual mixing → cross-pass controller → causal convolution/state → relative-bias attention → sigmoid routing → selected SITU activations → weighted aggregation produces a deterministic trace matching an independent compiled C composition at absolute tolerance `1e-12`.
+- **Source:** llama.cpp commit `171527522610996f5f0acf12334e185156ca8f44`; composition follows `inkling2.cpp` layer flow and the scalar equations covered by P1.150–P1.154.
+- **Artifacts:** [slice inputs and expected values](../../scripts/reference/inkling_operator_slice.json), [Python composition](../../scripts/inkling_operator_slice.py), [independent C composition](../../scripts/reference/inkling_operator_slice_oracle.c), [tests](../../scripts/test_inkling_operator_slice.py).
+- **Validation:** the composed C/Python traces match across 43 recorded stage values; route selection precedes SITU evaluation and only selected experts are evaluated. Repeat runs, changed convolution state and stage-order mutation are checked. Regression coverage also reruns the P1.150–P1.154 scalar suites. `make docs-check`, Python compilation and `git diff --check` pass. See [combined test log](evidence/2026-12-05-p1-155-operator-tests.txt) and [docs check](evidence/2026-12-05-p1-155-docs-check.txt).
+- **Correction:** composing the attention operator exposed that the original P1.152 fixture used the learned sink as both a key-bias subtraction and the extra denominator logit. The pinned source subtracts learned sink from key biases and then adds a zero sink. P1.152 reference, C oracle and expected values were corrected; P1.152 report now records this explicitly.
+- **Boundary:** this is a synthetic scalar operator slice, not a full physical layer. Linear projections, norms/clipping, QKV gate, output convolution, full residual block wiring, quantized tensors, KV cache and model state are supplied or omitted. No model, adapter or inference was run. Runtime stage D remains incomplete.
+- **Next:** P1.156 — scalar Q/K clipping and QKV gate fixtures.

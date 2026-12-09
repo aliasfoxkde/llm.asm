@@ -1,0 +1,10 @@
+PASS P1.61 T5500 manifest validation
+runs=12 warmups=1; repetitions=3 at threads=1,4,6,12
+source_commit=4efc6559fc85b8744132322f6ef2bbba046ae315
+model_sha256=20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8
+backend=SCALAR_Q8_SAFE; AVX-family features disabled
+generated_token_hash=83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9 (same across all 12 runs)
+x5675/threads=1: median=0.78 tok/s, range=0.78–0.78
+x5675/threads=4: median=2.84 tok/s, range=2.78–2.89
+x5675/threads=6: median=3.68 tok/s, range=3.65–3.69
+x5675/threads=12: median=6.03 tok/s, range=6.0–6.04

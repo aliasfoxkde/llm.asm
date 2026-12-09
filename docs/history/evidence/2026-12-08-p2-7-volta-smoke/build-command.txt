@@ -1,0 +1,2 @@
+gcc -std=c11 -O2 -Wall -Wextra -Werror -I/usr/local/cuda/include test_volta_ptx_smoke.c -L/usr/lib/x86_64-linux-gnu -Wl,-rpath,/usr/lib/x86_64-linux-gnu -l:libcuda.so.1 -o gpu-volta-smoke
+CUDA_VISIBLE_DEVICES=1 ./gpu-volta-smoke

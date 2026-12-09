@@ -1,0 +1,35 @@
+T5500 read-only P0.7 refresh — 2026-12-08 UTC
+Host: 192.168.0.203
+Sensitive serial/asset fields are excluded.
+
+UTC: Tue Dec  8 02:46:38 UTC 2026
+
+SMBIOS Type 39 power supply records:
+# dmidecode 3.5
+Getting SMBIOS data from sysfs.
+SMBIOS 2.5 present.
+
+
+lshw power class:
+
+IPMI tool:
+unavailable
+
+GPU1 power data:
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : 25.92 W
+        Current Power Limit                            : 150.00 W
+        Requested Power Limit                          : 150.00 W
+        Default Power Limit                            : 300.00 W
+        Max Power Limit                                : 300.00 W
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+        Current Power Limit                            : N/A
+        Requested Power Limit                          : N/A
+        Default Power Limit                            : N/A
+        Max Power Limit                                : N/A
+
+GPU1 state:
+1, 00000000:04:00.0, 0 %, 0 MiB, 25.92 W, 42

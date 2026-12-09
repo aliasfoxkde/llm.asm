@@ -1,0 +1,33 @@
+{
+  "task": "P1.336",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "weight": "blk.0.attn_k.weight",
+  "weight_type": "Q5_K",
+  "weight_shape": [
+    2304,
+    1024
+  ],
+  "weight_payload_sha256": "d31e2abb8838e2cc34ad248fd05886667c488c244cab4512acc4aaaae6ae6639",
+  "normalization_weight": "blk.0.attn_norm.weight",
+  "tokens": 8,
+  "outputs": 8192,
+  "q8_payload_sha256_by_token": [
+    "02732a86c961a1e805716b5f678c579514494da54b079dba45a1bbbbea6cfc91",
+    "e619d613607b956578023749e9df6f123a1445623d4420ee4eebb4a9e90534ec",
+    "6d3c833b0191ef03856cc4eafe1ce90b73cb2bd2cb8dd13d4c6544c276e3c5b6",
+    "9fedf94068d113f9f7ac5468843e4bd31eccc910ceba202d5b6b1048be249148",
+    "892d97c518b6ab4c8e09d410792b428c3a87edd4675ed8e7edf8b76c68c44a45",
+    "6d3c833b0191ef03856cc4eafe1ce90b73cb2bd2cb8dd13d4c6544c276e3c5b6",
+    "9fedf94068d113f9f7ac5468843e4bd31eccc910ceba202d5b6b1048be249148",
+    "2bff003495f91698b9236a23f0bd857a33f7b3002c1b00a85e2d4893ed748d4f"
+  ],
+  "assembly_c_mismatches": 0,
+  "assembly_c_max_absolute_error": 0.0,
+  "upstream_max_absolute_error": 9.5367431640625e-06,
+  "upstream_tolerance": 0.005,
+  "p1_174_final_token_activation_and_q8_hash_match": true,
+  "p1_174_final_token_upstream_output_max_absolute_error": 6.4373016357421875e-06,
+  "all_outputs_within_tolerance": true,
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

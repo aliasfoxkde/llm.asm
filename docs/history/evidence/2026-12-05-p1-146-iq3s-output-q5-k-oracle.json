@@ -1,0 +1,17 @@
+{
+  "name": "output.weight",
+  "shape": [
+    2304,
+    201024
+  ],
+  "type_id": 13,
+  "type_name": "Q5_K",
+  "offset": 11977856,
+  "payload_bytes": 318422016,
+  "blocks": 1809216,
+  "payload_sha256": "f8b3fb908c83a379f7e640661f9b5af1440203ee4c7e6f6f5a81b495c04306a9",
+  "decoded_f32_sha256": "4d333bd4fcbf41be88590d940848aa5f1743c1f1ff354e23c9562937773dc696",
+  "python_c_bitwise_equal": true,
+  "chunk_blocks": 16384,
+  "oracle": "compiled transcription of pinned ggml Q5_K block decoder"
+}

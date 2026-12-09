@@ -1,0 +1,55 @@
+{
+  "task": "P1.310",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_files": {
+    "src/models/inkling2.cpp": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+    "src/llama-graph.cpp": "8cfa027b1bf853723bd76c82c22d8a253a40a785dda05c002a67d09dc51204c1"
+  },
+  "raw_trace_sha256": "764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0548",
+  "token_fixture_sha256": "383c10da306a247c7de2cce6a7bd9626e0ccf8c6943ca8cd2689285550582234",
+  "inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+  "token_ids": [
+    1775,
+    149884,
+    220,
+    16,
+    196986,
+    220,
+    16,
+    30
+  ],
+  "token_embedding": {
+    "name": "token_embd.weight",
+    "shape": [
+      2304,
+      201024
+    ],
+    "format": "BF16",
+    "norm_weight": "token_embd_norm.weight",
+    "normalization": "GGML RMS norm with pinned model epsilon, followed by F32 elementwise multiply"
+  },
+  "block_state_producers": {
+    "block_previous_raw_state": "initial build_inputs token embedding followed by token_embd_norm; saved in blocks at layer ip=0",
+    "block_last_raw_state": "l_out-5 returned by layer 5 and saved as inpSA at the next block boundary ip=6",
+    "visits": {
+      "29": {
+        "block_previous_raw_state_node": "node_12",
+        "block_previous_operation": "MUL",
+        "block_last_raw_state_node": "l_out-5",
+        "block_last_operation": "ADD",
+        "static_block_values_equal_across_visits": true
+      },
+      "41": {
+        "block_previous_raw_state_node": "node_12",
+        "block_previous_operation": "MUL",
+        "block_last_raw_state_node": "l_out-5",
+        "block_last_operation": "ADD",
+        "static_block_values_equal_across_visits": true
+      }
+    }
+  },
+  "next_computation_boundary": "gather the eight BF16 token_embd rows, convert to F32, apply source-compatible RMS normalization and token_embd_norm weight, compare against P1.293 block_previous_raw_state",
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

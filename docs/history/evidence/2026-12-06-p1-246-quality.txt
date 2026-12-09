@@ -1,0 +1,15 @@
+ruff check scripts/verify_inkling_iq3_xxs_gate_up_row.py
+PASS
+
+python3 -m py_compile scripts/verify_inkling_iq3_xxs_gate_up_row.py
+PASS
+
+python3 scripts/verify_inkling_iq3_xxs_gate_up_row.py ...
+PASS: six actual IQ3_XXS output rows matched the pinned upstream CPU graph output; maximum absolute error 2.384185791015625e-7.
+
+P1.245 deterministic synthetic tests: 3 passed.
+make docs-check
+PASS (6 documentation checker tests)
+
+git diff --check
+PASS

@@ -1,0 +1,78 @@
+{
+  "task": "P1.424",
+  "result": "PASS layer-4 Q/R transforms and relative-logit input",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "051108d1b1da56b400942f574407b3e9bc574dbf79bc2e92be3f20f1f7e05353",
+  "capture_source_sha256": "8f09c527afe52a8ef2101ed6257fecb62565f258c0ec3cdb7d9aa10367ff4d23",
+  "capture_binary_sha256": "fd8006aa0fa74d6637a7c598d3e1d3b6556480badd211690045ed9c1b30e2115",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit_index": 0,
+  "state_slot": 0,
+  "q_clip_max_absolute_error": 0.0,
+  "r_clip_max_absolute_error": 9.5367431640625e-07,
+  "relative_table_dot_max_absolute_error": 0.0,
+  "table_minus_sink_max_absolute_error": 0.0,
+  "projection_weight_metadata": {
+    "q": {
+      "type_id": 23,
+      "type": "iq4_xs",
+      "shape": [
+        2304,
+        3072,
+        1,
+        1
+      ],
+      "bytes": 3760128
+    },
+    "r": {
+      "type_id": 30,
+      "type": "bf16",
+      "shape": [
+        2304,
+        384,
+        1,
+        1
+      ],
+      "bytes": 1769472
+    },
+    "sink": {
+      "type_id": 30,
+      "type": "bf16",
+      "shape": [
+        2304,
+        24,
+        1,
+        1
+      ],
+      "bytes": 110592
+    },
+    "relative_bias": {
+      "type_id": 0,
+      "type": "f32",
+      "shape": [
+        16,
+        1024,
+        1,
+        1
+      ],
+      "bytes": 65536
+    }
+  },
+  "q_projection_matches_p1420_bitwise": true,
+  "relative_table_values_checked": 196800,
+  "relative_logits_before_fused_attention": true,
+  "fused_attention_claim": false,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

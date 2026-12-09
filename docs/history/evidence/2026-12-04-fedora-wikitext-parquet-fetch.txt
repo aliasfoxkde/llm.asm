@@ -1,0 +1,7 @@
+data/wikitext-2-raw-v1-test.parquet: OK
+rows 4358 first_repr '' last_repr ''
+utf8_bytes 1287656
+raw_bytes 1287656
+bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a  data/wikitext-2-raw/wiki.test.raw
+
+exit_status=0

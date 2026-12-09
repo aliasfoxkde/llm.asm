@@ -1,0 +1,38 @@
+{
+  "task": "P1.232",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "captured F32 router probabilities gathered at captured top-k expert indices",
+  "visits": [
+    {
+      "tokens": 8,
+      "experts": 128,
+      "selected_experts_per_token": 8,
+      "gathered_values": 64,
+      "bitwise_equal_to_indexed_probabilities": true,
+      "state_slot": 11,
+      "graph_ancestry": "GET_ROWS(probabilities, selected_expert_ids)"
+    },
+    {
+      "tokens": 8,
+      "experts": 128,
+      "selected_experts_per_token": 8,
+      "gathered_values": 64,
+      "bitwise_equal_to_indexed_probabilities": true,
+      "state_slot": 29,
+      "graph_ancestry": "GET_ROWS(probabilities, selected_expert_ids)"
+    },
+    {
+      "tokens": 8,
+      "experts": 128,
+      "selected_experts_per_token": 8,
+      "gathered_values": 64,
+      "bitwise_equal_to_indexed_probabilities": true,
+      "state_slot": 41,
+      "graph_ancestry": "GET_ROWS(probabilities, selected_expert_ids)"
+    }
+  ],
+  "weight_normalization_validated": false,
+  "expert_ffn_validated": false,
+  "full_runtime_claim": false
+}

@@ -1,0 +1,7 @@
+Command: build/asm-llm-gpu-volta --cpu-info
+vendor=GenuineIntel
+family=6
+model=44
+features: SSE4.2=1 AVX=0 AVX2=0 FMA=0 F16C=0 OSXSAVE=0 AVX_STATE=0 AVX2_USABLE=0
+selected_kernel_family=SCALAR_Q8_SAFE
+execution_backend=SCALAR_SAFE (baseline CPU fallback)

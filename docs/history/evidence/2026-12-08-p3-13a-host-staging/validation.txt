@@ -1,0 +1,31 @@
+P3.13a bounded cold-source host staging
+Date: 2026-12-08 UTC
+
+Strict build and deterministic functional test
+PASS: make test-expert-host-staging (-std=c11 -O2 -Wall -Wextra -Werror; baseline x86-64; no AVX)
+PASS: no VEX/AVX instructions found
+PASS: source bounds and descriptor-size mismatch rejection
+PASS: allocator failure rollback and retry
+PASS: exact source-byte parity
+PASS: slot and byte capacity backpressure
+PASS: copied lease token rejected; active lease blocks eviction
+PASS: eviction, slot reuse, stats, and cleanup
+PASS: eight concurrent acquire/release callers
+
+Sanitizers and repeatability
+PASS: ASan/UBSan with leak detection and halt-on-error
+PASS: ThreadSanitizer with halt-on-error
+PASS: 100 consecutive functional test runs
+
+Cross-component regressions
+PASS: make test-expert-residency
+PASS: make test-memory-region
+PASS: make test-readonly-file-region
+PASS: make test-qwen4-ple
+PASS: make test-pinned-staging-pool
+PASS: make test-hot-row-cache
+PASS: make docs-check
+PASS: git diff --check
+
+Scope
+CPU-only synthetic source. No GPU, model file, model execution, or performance benchmark was used. P3.13b and P3.13c remain open.

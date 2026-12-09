@@ -1,0 +1,4 @@
+ae4d289b612a4db6b21db2414956db95f9a0f77c145a903851a74f78c88b522a  build/iq4_nl_matmul.o
+1a3aea7e34d0604817387dd95560b80553f620e30b3b7761bdbd0b210f2fd6a9  build/test_iq4_nl_runtime
+458693a654e0883905d92de605546fe4ec6d5f7fa7fb7723592ab4c2c2ebc8f7  docs/history/evidence/2026-12-05-p1-180-iq4-nl-moe-projection.json
+8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb  /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf

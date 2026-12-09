@@ -1,0 +1,15 @@
+P1.12d1 Q4_0 threadpool dispatch validation
+Date: 2026-12-04
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and results:
+- make inference: PASS; optimized inference linked with the new per-format threadpool branches.
+- make test-tp-q4: PASS. Independent dense oracle, 6 shapes x 2 row ranges, at 1 and 3 threads; AVX2 max absolute error 1.4125835e-06.
+- make test-safe-tp-q4: PASS. SAFE_CPU dense oracle, same shapes/ranges/threads; max absolute error 3.3644583e-06. Complete test executable contains no VEX/AVX instructions.
+- make test-safe-tp-q8: PASS; existing scalar Q8 threadpool matches its oracle at 1 and 3 threads.
+- make test-q4-kernel test-safe-q4-kernel: PASS; standalone AVX2 and scalar-safe Q4 kernels retain parity.
+- make test-inference-safe: PASS; full SAFE_CPU inference executable contains no VEX/AVX; CPU gate passes; one-layer Qwen3 Q8 reference parity cosine=1.0, max_abs=7.6293945e-06, top1 match.
+
+Harness coverage: 1x32, 5x32, 8x64, 9x96, 17x128, 7x256 matrices; full ranges and row_start=rows//3 through rows. Packed weights use the independent q4_0_ref quantizer and each expected row is independently dequantized before dense FP64 dot product.
+
+Build adjustment: the first isolated optimized test link exposed FAST_Q8 attention references from the production thread object. Dedicated FAST_Q8=0 Q4 test objects avoid unrelated attention symbols while exercising the same Q4 row scheduler. No production behavior was changed to address this test-only link boundary.

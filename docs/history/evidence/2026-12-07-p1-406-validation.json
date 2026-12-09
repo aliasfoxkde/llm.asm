@@ -1,0 +1,46 @@
+{
+  "task": "P1.406",
+  "result": "PASS layer-3 K/V short-convolution outputs",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "dda355277b5714c2ef237359cfefd5b55964cf15bb02197586aeeb48d3295551",
+  "qkv_capture_sha256": "3f97b1c3687761f459fbea0c1f0b62c253b2ed9e4deac7bf4784bd5eb60084ef",
+  "capture_source_sha256": "1179515da5b3791fc6a26933572dc94db72c225d3decf5ad5ef5e8f8ea5f78ca",
+  "capture_binary_sha256": "68db56021e4b852453f7365a25cec86d4a9bcd13eba293b5786229c54fdbb5f6",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit_index": 0,
+  "state_slot": 0,
+  "shared_qkv_input_bitwise_equal": true,
+  "initial_k_history_zero": true,
+  "initial_v_history_zero": true,
+  "k_ordered_f32_convolution_max_absolute_error": 0.0,
+  "v_ordered_f32_convolution_max_absolute_error": 0.0,
+  "k_clip_epsilon": 22.627416610717773,
+  "k_clip_scale": 22.627416610717773,
+  "v_rms_norm_epsilon": 9.999999974752427e-07,
+  "k_post_convolution_output_shape": [
+    128,
+    8,
+    8,
+    1
+  ],
+  "v_post_convolution_output_shape": [
+    128,
+    8,
+    8,
+    1
+  ],
+  "post_convolution_clip_and_norm_independently_validated": false,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

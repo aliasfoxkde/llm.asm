@@ -1,0 +1,9 @@
+Pinned immutable revision: thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+
+GET tokenizer.json: HTTP 200; 26,178,678 bytes; SHA256 7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6
+Manifest tokenizer pin: same byte count and SHA256.
+
+GET chat_template.jinja: HTTP 200; 6,868 bytes; SHA256 53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc
+Manifest previous chat-template pin had one extra trailing `5`; corrected to the fetched digest.
+
+Fetch method: Python requests against the immutable Hugging Face resolve URLs. Assets were held in process memory only and were not stored in the repository.

@@ -1,0 +1,2 @@
+PASS Q5_K x Q8_K matvec row ranges: synthetic max assembly/C error 0
+PASS full model matvec: 200058 rows; assembly/C max error 0; upstream max logit error 4.005432e-05

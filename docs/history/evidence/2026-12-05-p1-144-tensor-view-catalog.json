@@ -1,0 +1,28 @@
+{
+  "schema": "llm.asm.inkling-tensor-view-catalog",
+  "schema_version": 1,
+  "source_file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "source_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+  "sidecar_sha256": "d91fd0124f587d4b7bbac40d5b787d1fba31ecf84c0edf1af7943c8d2f526e40",
+  "tensor_count": 704,
+  "raw_ggml_type_ids": [
+    0,
+    8,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    30,
+    42
+  ],
+  "runtime_executable": false,
+  "payloads_read": false
+}

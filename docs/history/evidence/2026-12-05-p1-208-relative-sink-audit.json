@@ -1,0 +1,66 @@
+{
+  "task": "P1.208 capture feasibility audit",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "relative_bias_payload_sha256": "83726c49c4654d0b92b3798437f1793be54897d22f71f136bf8f2bebe3e19ef1",
+  "sink_weight_payload_sha256": "b3553ced0e8ced5f9c80335d960c733ce126b4bb30db294d961b0eae92ae8a4a",
+  "relative_bias_padded_shape": [
+    16,
+    1025
+  ],
+  "relative_table_output_shape": [
+    1025,
+    24,
+    8
+  ],
+  "sink_projection_shape": [
+    24,
+    8
+  ],
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "relative_table_source_node": "node_2010",
+      "relative_table_output_node": "node_2017",
+      "relative_table_trace_sha256": "002e0d20576eb325d938afcf5bdfc8918018bb96131e86214d4f43f1f4c27b4e",
+      "relative_table_input_matches_r_cur": true,
+      "padded_bias_matches_model_bytes": true,
+      "sink_projection_trace_sha256": "4e73615d0c33baa7ba2bfde1a50725d5e8c614473bb39e16bdf53caeaf6656ef",
+      "sink_projection_output_node": "node_2018",
+      "sink_projection_activation_values": 18432,
+      "sink_projection_output_values": 192
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "relative_table_source_node": "node_4598",
+      "relative_table_output_node": "node_4605",
+      "relative_table_trace_sha256": "ee119b4b7ca5a73b1622640a7582a473a4b34502995326565f09c97d7110ffe6",
+      "relative_table_input_matches_r_cur": true,
+      "padded_bias_matches_model_bytes": true,
+      "sink_projection_trace_sha256": "b03282b0703231db99bdf4d5da647fc2a96353c0bf0902a954b63bd0a9a7423b",
+      "sink_projection_output_node": "node_4606",
+      "sink_projection_activation_values": 18432,
+      "sink_projection_output_values": 192
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "relative_table_source_node": "node_7703",
+      "relative_table_output_node": "node_7710",
+      "relative_table_trace_sha256": "2c687e2f0031cb875a4e871ae310339cb4c41dd0ed179c759219d6a7ade32047",
+      "relative_table_input_matches_r_cur": true,
+      "padded_bias_matches_model_bytes": true,
+      "sink_projection_trace_sha256": "8a735501d5d980be36a34f9883328748162fa22c01943afd18e56e8eebcedbf3",
+      "sink_projection_output_node": "node_7711",
+      "sink_projection_activation_values": 18432,
+      "sink_projection_output_values": 192
+    }
+  ],
+  "raw_relative_table_math_validated": false,
+  "sink_projection_math_validated": false,
+  "table_minus_sink_validated": false,
+  "next_required_work": "independently validate F32 relative-table matmul and BF16 sink projection, then compare their subtraction/broadcast node",
+  "attention_or_runtime_claim": false
+}

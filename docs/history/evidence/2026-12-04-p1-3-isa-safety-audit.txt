@@ -1,0 +1,7 @@
+Static audit on Fedora build `build-p1-3-final`:
+
+`objdump -drwC build-p1-3-final/main.o` shows `_start` calls `cpu_detect`, then `cpu_startup_action`; rejected requests exit, while info/help routes exit. The only edge to `.cpu_gate_passed` is the `CPU_STARTUP_RUN` result. Existing option parsing begins after that label. Thus the parser, loader and inference code are unreachable on unsupported CPU selections.
+
+`objdump -d build-p1-3-final/cpu_features.o | rg -i '\\bv[a-z0-9]+\\b'` found no VEX mnemonic. The discovery and startup-action functions use integer instructions; XGETBV remains guarded by OSXSAVE and AVX CPUID bits in `cpu_detect`.
+
+This is source/disassembly verification plus mocked policy tests; it is not a runtime test on an AVX-less processor. Such hardware is not available on the Fedora target, and the T5500 was not used.

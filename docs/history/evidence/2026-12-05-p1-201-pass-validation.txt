@@ -1,0 +1,6 @@
+K pass=0 slot=11 offset=0 max_error=2.86102294921875e-06
+K pass=1 slot=29 offset=0 max_error=3.814697265625e-06
+K pass=2 slot=41 offset=0 max_error=3.814697265625e-06
+V pass=0 slot=11 offset=1024 max_error=1.9073486328125e-06
+V pass=1 slot=29 offset=1024 max_error=9.5367431640625e-07
+V pass=2 slot=41 offset=1024 max_error=3.814697265625e-06

@@ -1,0 +1,426 @@
+{
+  "task": "P1.344",
+  "run_id": "p1-344-t5500-20261207T114442Z",
+  "timestamp_utc": "2026-12-07T11:44:42.683710+00:00",
+  "source_commit": "7bfb4ff2bfa80da800ef6be0990f761248ebd655",
+  "dirty_tree": true,
+  "source_sha256": {
+    "scripts/benchmark_inkling_bf16_projection.py": "585aecc1d90624dcb47060d871656b6551a9a497792a8a7f132bcf98fb869045",
+    "scripts/reference/inkling_bf16_projection_bench.c": "9c04b4dbf2a66e8dac8208a04f7064f9c4ed8061bf7acc898ed9ead6b3f4211f",
+    "scripts/reference/bf16_matvec_oracle.c": "6f6fe71a9cff23d37e7aa2acb9d73330e2c94c244e3acf73dc7956f6b5465fbe",
+    "shared/inkling_bf16_matmul.asm": "9e82981d41b4db3478644bbb5864de9d96d6a072c3f08a2a3e7255c857074e07",
+    "shared/inkling_bf16_runtime.c": "0e87faf13e20324dfa9fb335b3463b6e1722b6a22b5f4a6235636eddc4e730b9",
+    "shared/inkling_bf16_runtime.h": "0784f4b959c3df077a7b3ef8d2606532d7a367518d1d812ac40c305a8352fd50"
+  },
+  "host": {
+    "node": "t5500",
+    "system": "Linux",
+    "release": "6.8.0-151-generic",
+    "machine": "x86_64",
+    "cpu": {
+      "model": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+      "family": "6",
+      "model_number": "44",
+      "stepping": "2",
+      "microcode": "0x1f",
+      "flags": [
+        "fpu",
+        "vme",
+        "de",
+        "pse",
+        "tsc",
+        "msr",
+        "pae",
+        "mce",
+        "cx8",
+        "apic",
+        "sep",
+        "mtrr",
+        "pge",
+        "mca",
+        "cmov",
+        "pat",
+        "pse36",
+        "clflush",
+        "dts",
+        "acpi",
+        "mmx",
+        "fxsr",
+        "sse",
+        "sse2",
+        "ht",
+        "tm",
+        "pbe",
+        "syscall",
+        "nx",
+        "pdpe1gb",
+        "rdtscp",
+        "lm",
+        "constant_tsc",
+        "arch_perfmon",
+        "pebs",
+        "bts",
+        "rep_good",
+        "nopl",
+        "xtopology",
+        "nonstop_tsc",
+        "cpuid",
+        "aperfmperf",
+        "pni",
+        "pclmulqdq",
+        "dtes64",
+        "monitor",
+        "ds_cpl",
+        "smx",
+        "est",
+        "tm2",
+        "ssse3",
+        "cx16",
+        "xtpr",
+        "pdcm",
+        "pcid",
+        "dca",
+        "sse4_1",
+        "sse4_2",
+        "popcnt",
+        "aes",
+        "lahf_lm",
+        "epb",
+        "pti",
+        "ssbd",
+        "ibrs",
+        "ibpb",
+        "stibp",
+        "dtherm",
+        "ida",
+        "arat",
+        "flush_l1d"
+      ],
+      "allowed_cpus": [
+        0
+      ],
+      "process_affinity": [
+        0
+      ],
+      "logical_cpus_online": 12,
+      "cpu_cores_reported": "6",
+      "siblings_reported": "12",
+      "thread_count": 1,
+      "core_id": "0",
+      "package_id": "0",
+      "thread_siblings": "0,6",
+      "numa_nodes": [
+        "node0"
+      ],
+      "memory": {
+        "MemTotal": "98873832 kB",
+        "MemAvailable": "94522164 kB"
+      },
+      "cgroup_limits": {},
+      "thermal_zones": [],
+      "sampled_mhz": "3058.971",
+      "governor": "ondemand",
+      "min_frequency_khz": "1596000",
+      "max_frequency_khz": "3060000"
+    }
+  },
+  "runtime_binary_sha256": "03470c229c41641f4455e528cbcb74dbb35a9f2eb8c97ca5bef4c6fb410cc007",
+  "benchmark_binary_sha256": "c295d9ef47174792c4b159eda139c5c607b009a8bdaa8e40b5ed0f48f217a092",
+  "build_flags": "-O2 -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+  "fixture": {
+    "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "weight_payload_sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e",
+    "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+    "prompt": "What is 1 + 1?",
+    "tokens": 8,
+    "input_width": 2304,
+    "output_rows": 384,
+    "matrix_bytes": 1769472,
+    "matrix_residency_policy": "warm cache; no cache flush"
+  },
+  "execution": {
+    "threads": 1,
+    "gpu_compute_used": false,
+    "warmups_per_backend": 5,
+    "measured_paired_samples": 31,
+    "pairing": "interleaved AB/BA order within one process; C/assembly order alternates",
+    "quality_check": "C oracle equals assembly exactly and both match all captured outputs within 2e-4 before timing",
+    "timing_clock": "CLOCK_MONOTONIC_RAW",
+    "measured_work": "eight 384x2304 matvecs"
+  },
+  "raw_log_sha256": "9d6d5b1222fac9ed9f49fbda03f125ff38f7aeb7cc6021549040a562dda14942",
+  "samples": [
+    {
+      "sample": 0,
+      "order": "assembly-first",
+      "assembly_ns": 15500644,
+      "assembly_cpu_ns": 15477976,
+      "c_oracle_ns": 18612266,
+      "c_oracle_cpu_ns": 18605307
+    },
+    {
+      "sample": 1,
+      "order": "c-first",
+      "assembly_ns": 15464246,
+      "assembly_cpu_ns": 15461190,
+      "c_oracle_ns": 18614843,
+      "c_oracle_cpu_ns": 18607929
+    },
+    {
+      "sample": 2,
+      "order": "assembly-first",
+      "assembly_ns": 15473992,
+      "assembly_cpu_ns": 15465533,
+      "c_oracle_ns": 18614226,
+      "c_oracle_cpu_ns": 18607417
+    },
+    {
+      "sample": 3,
+      "order": "c-first",
+      "assembly_ns": 15473975,
+      "assembly_cpu_ns": 15465594,
+      "c_oracle_ns": 18608860,
+      "c_oracle_cpu_ns": 18605667
+    },
+    {
+      "sample": 4,
+      "order": "assembly-first",
+      "assembly_ns": 15463844,
+      "assembly_cpu_ns": 15460582,
+      "c_oracle_ns": 18611734,
+      "c_oracle_cpu_ns": 18604962
+    },
+    {
+      "sample": 5,
+      "order": "c-first",
+      "assembly_ns": 15464321,
+      "assembly_cpu_ns": 15459642,
+      "c_oracle_ns": 18612873,
+      "c_oracle_cpu_ns": 18606110
+    },
+    {
+      "sample": 6,
+      "order": "assembly-first",
+      "assembly_ns": 15474105,
+      "assembly_cpu_ns": 15467090,
+      "c_oracle_ns": 18609809,
+      "c_oracle_cpu_ns": 18603233
+    },
+    {
+      "sample": 7,
+      "order": "c-first",
+      "assembly_ns": 15482974,
+      "assembly_cpu_ns": 15467448,
+      "c_oracle_ns": 18605137,
+      "c_oracle_cpu_ns": 18602073
+    },
+    {
+      "sample": 8,
+      "order": "assembly-first",
+      "assembly_ns": 15465127,
+      "assembly_cpu_ns": 15462098,
+      "c_oracle_ns": 18614742,
+      "c_oracle_cpu_ns": 18607989
+    },
+    {
+      "sample": 9,
+      "order": "c-first",
+      "assembly_ns": 15463717,
+      "assembly_cpu_ns": 15460607,
+      "c_oracle_ns": 18616112,
+      "c_oracle_cpu_ns": 18608268
+    },
+    {
+      "sample": 10,
+      "order": "assembly-first",
+      "assembly_ns": 15468634,
+      "assembly_cpu_ns": 15461923,
+      "c_oracle_ns": 18606734,
+      "c_oracle_cpu_ns": 18603590
+    },
+    {
+      "sample": 11,
+      "order": "c-first",
+      "assembly_ns": 15473322,
+      "assembly_cpu_ns": 15466656,
+      "c_oracle_ns": 18616146,
+      "c_oracle_cpu_ns": 18609181
+    },
+    {
+      "sample": 12,
+      "order": "assembly-first",
+      "assembly_ns": 15461940,
+      "assembly_cpu_ns": 15457616,
+      "c_oracle_ns": 18613478,
+      "c_oracle_cpu_ns": 18606863
+    },
+    {
+      "sample": 13,
+      "order": "c-first",
+      "assembly_ns": 15473259,
+      "assembly_cpu_ns": 15466444,
+      "c_oracle_ns": 18605495,
+      "c_oracle_cpu_ns": 18602274
+    },
+    {
+      "sample": 14,
+      "order": "assembly-first",
+      "assembly_ns": 15460013,
+      "assembly_cpu_ns": 15456452,
+      "c_oracle_ns": 18617284,
+      "c_oracle_cpu_ns": 18610515
+    },
+    {
+      "sample": 15,
+      "order": "c-first",
+      "assembly_ns": 15461552,
+      "assembly_cpu_ns": 15458520,
+      "c_oracle_ns": 18613872,
+      "c_oracle_cpu_ns": 18606775
+    },
+    {
+      "sample": 16,
+      "order": "assembly-first",
+      "assembly_ns": 15471955,
+      "assembly_cpu_ns": 15465230,
+      "c_oracle_ns": 18614989,
+      "c_oracle_cpu_ns": 18608015
+    },
+    {
+      "sample": 17,
+      "order": "c-first",
+      "assembly_ns": 15468608,
+      "assembly_cpu_ns": 15461926,
+      "c_oracle_ns": 18607598,
+      "c_oracle_cpu_ns": 18604505
+    },
+    {
+      "sample": 18,
+      "order": "assembly-first",
+      "assembly_ns": 15464194,
+      "assembly_cpu_ns": 15461184,
+      "c_oracle_ns": 18618517,
+      "c_oracle_cpu_ns": 18606317
+    },
+    {
+      "sample": 19,
+      "order": "c-first",
+      "assembly_ns": 15462542,
+      "assembly_cpu_ns": 15459473,
+      "c_oracle_ns": 18613090,
+      "c_oracle_cpu_ns": 18606256
+    },
+    {
+      "sample": 20,
+      "order": "assembly-first",
+      "assembly_ns": 15472570,
+      "assembly_cpu_ns": 15465732,
+      "c_oracle_ns": 18609810,
+      "c_oracle_cpu_ns": 18606566
+    },
+    {
+      "sample": 21,
+      "order": "c-first",
+      "assembly_ns": 15464009,
+      "assembly_cpu_ns": 15460964,
+      "c_oracle_ns": 18610541,
+      "c_oracle_cpu_ns": 18603771
+    },
+    {
+      "sample": 22,
+      "order": "assembly-first",
+      "assembly_ns": 15472071,
+      "assembly_cpu_ns": 15464275,
+      "c_oracle_ns": 18617562,
+      "c_oracle_cpu_ns": 18610560
+    },
+    {
+      "sample": 23,
+      "order": "c-first",
+      "assembly_ns": 15471068,
+      "assembly_cpu_ns": 15464413,
+      "c_oracle_ns": 18605116,
+      "c_oracle_cpu_ns": 18602141
+    },
+    {
+      "sample": 24,
+      "order": "assembly-first",
+      "assembly_ns": 15464470,
+      "assembly_cpu_ns": 15461306,
+      "c_oracle_ns": 18624563,
+      "c_oracle_cpu_ns": 18611132
+    },
+    {
+      "sample": 25,
+      "order": "c-first",
+      "assembly_ns": 15462398,
+      "assembly_cpu_ns": 15459473,
+      "c_oracle_ns": 18614029,
+      "c_oracle_cpu_ns": 18607361
+    },
+    {
+      "sample": 26,
+      "order": "assembly-first",
+      "assembly_ns": 15474409,
+      "assembly_cpu_ns": 15467426,
+      "c_oracle_ns": 18605111,
+      "c_oracle_cpu_ns": 18602262
+    },
+    {
+      "sample": 27,
+      "order": "c-first",
+      "assembly_ns": 15471518,
+      "assembly_cpu_ns": 15464616,
+      "c_oracle_ns": 18614053,
+      "c_oracle_cpu_ns": 18607369
+    },
+    {
+      "sample": 28,
+      "order": "assembly-first",
+      "assembly_ns": 15468588,
+      "assembly_cpu_ns": 15462165,
+      "c_oracle_ns": 18610839,
+      "c_oracle_cpu_ns": 18604100
+    },
+    {
+      "sample": 29,
+      "order": "c-first",
+      "assembly_ns": 15464723,
+      "assembly_cpu_ns": 15461587,
+      "c_oracle_ns": 18614666,
+      "c_oracle_cpu_ns": 18607697
+    },
+    {
+      "sample": 30,
+      "order": "assembly-first",
+      "assembly_ns": 15464699,
+      "assembly_cpu_ns": 15461657,
+      "c_oracle_ns": 18610060,
+      "c_oracle_cpu_ns": 18603529
+    }
+  ],
+  "assembly": {
+    "median_ns": 15468588,
+    "p10_ns": 15462398.0,
+    "p90_ns": 15474105.0,
+    "min_ns": 15460013,
+    "max_ns": 15500644,
+    "projection_sets_per_second": 64.6471416783484,
+    "projected_tokens_per_second": 517.1771334267872,
+    "nominal_gflop_per_second": 0.9151304566389641,
+    "median_process_cpu_utilization_percent": 99.95693207421388
+  },
+  "c_oracle": {
+    "median_ns": 18613090,
+    "p10_ns": 18605495.0,
+    "p90_ns": 18617284.0,
+    "min_ns": 18605111,
+    "max_ns": 18624563,
+    "projection_sets_per_second": 53.72563072547331,
+    "projected_tokens_per_second": 429.80504580378647,
+    "nominal_gflop_per_second": 0.7605279940085177,
+    "median_process_cpu_utilization_percent": 99.96361163030964
+  },
+  "assembly_over_c_speedup": 1.20328306630185,
+  "end_to_end_model_performance_claim": false
+}

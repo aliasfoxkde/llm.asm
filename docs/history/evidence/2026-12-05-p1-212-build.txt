@@ -1,0 +1,10 @@
+P1.212 capture build provenance
+
+Pinned source: llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Build artifact: build/inkling_flash_attn_capture
+Artifact SHA256: 85913721cc81778abd6271988d4e4b234610275af536f3e0f79da9cf9d799ff1
+
+The tracer was built in the pinned upstream llama.cpp checkout using its existing build tree and linked against that checkout's libllama/libggml CPU libraries. The model run used n_gpu_layers=0, one thread, and the fixed 8-token prompt "What is 1 + 1?". It captured three selected layer-11 FLASH_ATTN_EXT nodes in one context. The detailed runtime output is capture.log.gz.
+
+Run host: SWARMONE container, Debian GNU/Linux 13, AMD Ryzen 7 5700U (8 cores / 16 threads), CPU-only. This is not either target machine. No GPU stress or target-system benchmark was performed.

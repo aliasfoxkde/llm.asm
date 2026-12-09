@@ -1,0 +1,218 @@
+{
+  "cpu": {
+    "allowed_cpus_before_pin": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cpu0_frequency_khz_observed": 1596000,
+    "flags": [
+      "fpu",
+      "vme",
+      "de",
+      "pse",
+      "tsc",
+      "msr",
+      "pae",
+      "mce",
+      "cx8",
+      "apic",
+      "sep",
+      "mtrr",
+      "pge",
+      "mca",
+      "cmov",
+      "pat",
+      "pse36",
+      "clflush",
+      "dts",
+      "acpi",
+      "mmx",
+      "fxsr",
+      "sse",
+      "sse2",
+      "ht",
+      "tm",
+      "pbe",
+      "syscall",
+      "nx",
+      "pdpe1gb",
+      "rdtscp",
+      "lm",
+      "constant_tsc",
+      "arch_perfmon",
+      "pebs",
+      "bts",
+      "rep_good",
+      "nopl",
+      "xtopology",
+      "nonstop_tsc",
+      "cpuid",
+      "aperfmperf",
+      "pni",
+      "pclmulqdq",
+      "dtes64",
+      "monitor",
+      "ds_cpl",
+      "smx",
+      "est",
+      "tm2",
+      "ssse3",
+      "cx16",
+      "xtpr",
+      "pdcm",
+      "pcid",
+      "dca",
+      "sse4_1",
+      "sse4_2",
+      "popcnt",
+      "aes",
+      "lahf_lm",
+      "epb",
+      "pti",
+      "ssbd",
+      "ibrs",
+      "ibpb",
+      "stibp",
+      "dtherm",
+      "ida",
+      "arat",
+      "flush_l1d"
+    ],
+    "load_average_before_run": [
+      0.2333984375,
+      0.29052734375,
+      0.22705078125
+    ],
+    "logical_cpus_online": 12,
+    "memory_total_bytes": 101246803968,
+    "model": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+    "thermal_zones_observed": []
+  },
+  "cpu_utilization_one_core_percent": 99.82782003282321,
+  "execution": {
+    "affinity": [
+      0
+    ],
+    "backend": "project-owned scalar/NASM CPU operators",
+    "cuda_visible_devices": "empty",
+    "openmp_openblas_mkl_threads": 1,
+    "repetitions": 11,
+    "routes_per_iteration": 64,
+    "tokens_per_iteration": 8,
+    "unique_expert_slices": 33,
+    "warmups": 3,
+    "worker_threads": 1
+  },
+  "full_model_performance_claim": false,
+  "gpu_after": {
+    "available": true,
+    "raw": [
+      "0, Tesla V100-SXM2-16GB, 16384 MiB, 14855 MiB, 0 %, 150.00 W, 44.94 W",
+      "1, Tesla V100-SXM2-16GB, 16384 MiB, 0 MiB, 0 %, 150.00 W, 25.46 W"
+    ]
+  },
+  "gpu_before": {
+    "available": true,
+    "raw": [
+      "0, Tesla V100-SXM2-16GB, 16384 MiB, 14855 MiB, 0 %, 150.00 W, 44.94 W",
+      "1, Tesla V100-SXM2-16GB, 16384 MiB, 0 MiB, 0 %, 150.00 W, 25.46 W"
+    ]
+  },
+  "host": "t5500",
+  "kernel": "6.8.0-151-generic",
+  "latency_ns": {
+    "aggregation_ns": {
+      "mad": 1133.0,
+      "max": 523864.0,
+      "median": 521779.0,
+      "min": 516287.0
+    },
+    "down_ns": {
+      "mad": 18318.0,
+      "max": 390707024.0,
+      "median": 381898803.0,
+      "min": 381871769.0
+    },
+    "gate_up_ns": {
+      "mad": 2054606.0,
+      "max": 2428282266.0,
+      "median": 2410439943.0,
+      "min": 2408385337.0
+    },
+    "situ_ns": {
+      "mad": 2873.0,
+      "max": 4487083.0,
+      "median": 4440317.0,
+      "min": 4433590.0
+    },
+    "total_ns": {
+      "mad": 2027111.0,
+      "max": 2815304371.0,
+      "median": 2797433425.0,
+      "min": 2795406314.0
+    },
+    "weighting_ns": {
+      "mad": 1422.0,
+      "max": 174524.0,
+      "median": 166771.0,
+      "min": 162974.0
+    }
+  },
+  "model": {
+    "adapter": null,
+    "captured_tokens": 8,
+    "generation": false,
+    "name": "Inkling-2-Mini-GSQ-RCO-IQ3_S",
+    "prompt": "What is 1 + 1?",
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "source_revision": "171527522610996f5f0acf12334e185156ca8f44"
+  },
+  "optimization_claim": false,
+  "os": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "parity_max_abs": {
+    "down": 0.0,
+    "gate_up": 0.0,
+    "output": 0.0,
+    "situ": 1.43051147e-06,
+    "weighted": 0.0
+  },
+  "peak_rss_kib": 98944,
+  "performance_baseline": true,
+  "raw_samples_csv": "p1-437-t5500.csv",
+  "raw_stderr_log": "p1-437-t5500.log",
+  "result": "PASS CPU-only native layer-4 expert FFN benchmark",
+  "scope": "one fixed layer-4 expert FFN graph slice; no full-model inference claim",
+  "source": {
+    "build_flags": "cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+    "bundle_sha256": "0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114",
+    "capture_sha256": "93e3ca3906218b3dd54db7b68774f3a3029a64cce06ee3d43658da119e7a309b",
+    "commit": "f9f86291588b44fcfb17e102b63db75527b911dd",
+    "dirty_tree_at_measurement": "false",
+    "down_weights_sha256": "9aefcd860018435ae784f9def13e3df8f802d05a7744a7efec583e778abe1705",
+    "gate_input_sha256": "46fd6632524882cd401fa9ff8a50cce1e4f141eba1292187e3a23cbe676655f7",
+    "gate_weights_sha256": "b0ffd2820ec90f82b47f8b4407b288a1f10f3efa0d8a28798c6ea7b02f95201b",
+    "native_binary_sha256": "a7a3a2b49b492e5a85c28c1da89c54825d851873bc7fbc9120b35105915b54da"
+  },
+  "task": "P1.437",
+  "throughput": {
+    "graph_positions_per_second": 2.8597642140491693,
+    "note": "positions processed through one FFN slice, not generated tokens",
+    "routes_per_second": 22.878113712393354
+  },
+  "timestamp_utc": "2026-12-07T23:48:59.412036+00:00",
+  "tools": {
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "nvidia_smi": "NVIDIA-SMI version  : 580.196.07",
+    "python": "3.12.3"
+  }
+}

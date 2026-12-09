@@ -1,0 +1,18 @@
+2026-12-08T16:20:23Z
+Linux 6.8.0-151-generic (t5500) 	12/08/26 	_x86_64_	(12 CPU)
+
+16:20:23      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+16:20:24     1000    442520    0.00    0.00    0.00    0.00    0.00     4  python3
+16:20:24     1000    530831  599.00    0.00    0.00    0.00  599.00     0  llama-server
+
+16:20:24      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+16:20:25     1000    442520    0.00    0.00    0.00    0.00    0.00     4  python3
+16:20:25     1000    530831  600.00    0.00    0.00    0.00  600.00     0  llama-server
+
+Average:      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+Average:     1000    442520    0.00    0.00    0.00    0.00    0.00     -  python3
+Average:     1000    530831  599.50    0.00    0.00    0.00  599.50     -  llama-server
+pid 442520's current affinity list: 0-5
+pid 530831's current affinity list: 0-5
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 00000000:03:00.0, 14855 MiB, 0 %, 45.86 W, 150.00 W, 53
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 00000000:04:00.0, 0 MiB, 0 %, 25.92 W, 150.00 W, 43

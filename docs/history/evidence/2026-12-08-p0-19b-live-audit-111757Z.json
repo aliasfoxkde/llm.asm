@@ -1,0 +1,78 @@
+{
+  "timestamp_utc": "2026-12-08T11:17:57Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "pilot_pid": 442520,
+  "pilot_pid_alive": true,
+  "manifest_status": "running",
+  "active_arm": "qwen4_iq3_xxs_base",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "arms": [
+    {
+      "name": "qwen4_iq3_xxs_pi_agent_v2",
+      "completed_rows": 100,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "53d935bfb95feb408e362d21481ece42cfd59614e35cadc48103f08d7dc1b864",
+      "normal_stops": 100,
+      "request_errors": 0,
+      "valid_available_answers": 100,
+      "correctness_flags_consistent": true,
+      "integrity_validated": true,
+      "trailing_newline": true
+    },
+    {
+      "name": "qwen4_iq3_xxs_base",
+      "completed_rows": 42,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "3acb17ddd71e9b73f60e505679eb2da19a50610d5b6e493a694806801f6e08c8",
+      "normal_stops": 42,
+      "request_errors": 0,
+      "valid_available_answers": 42,
+      "correctness_flags_consistent": true,
+      "integrity_validated": true,
+      "trailing_newline": true
+    },
+    {
+      "name": "inkling_iq3_s_base",
+      "completed_rows": 0,
+      "expected_rows": 100,
+      "integrity_validated": false
+    }
+  ],
+  "host": {
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675; 6 physical cores / 12 threads",
+    "pilot_affinity": "0-5",
+    "server_pid": 490356,
+    "server_threads": 6,
+    "sampled_server_cpu_percent": 595,
+    "sampled_cpu_core_temperatures_c": [71, 72, 71, 66, 74, 74],
+    "sensor_high_c": 80
+  },
+  "gpu_snapshot": [
+    {
+      "index": 0,
+      "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+      "pci": "00000000:03:00.0",
+      "memory_used_mib": 14855,
+      "utilization_pct": 0,
+      "temperature_c": 51,
+      "owner": "user service; unchanged"
+    },
+    {
+      "index": 1,
+      "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "pci": "00000000:04:00.0",
+      "memory_used_mib": 0,
+      "utilization_pct": 0,
+      "temperature_c": 41,
+      "owner": "idle"
+    }
+  ],
+  "trailing_partial_line_ignored": false,
+  "scored": false,
+  "aggregate": null,
+  "validation": "Imported exact pinned v7 runner via importlib; verified runner and dataset hashes; its saved-record loader checked unique IDs, prompts and gold labels. Separately checked normal stop, no request errors, valid available choice, correctness flag consistency and final newline for each saved response. No scoring was performed."
+}

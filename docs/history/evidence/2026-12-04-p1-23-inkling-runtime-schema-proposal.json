@@ -1,0 +1,368 @@
+{
+  "schema": "llm.asm.inkling-runtime-proposal",
+  "schema_version": 1,
+  "architecture": "inkling2_loop",
+  "base_model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "source_gguf": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "source_gguf_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_inventory": "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json",
+  "source_tensor_count": 704,
+  "physical_layers": 24,
+  "loop": {
+    "start": 6,
+    "end_exclusive": 18,
+    "passes": 3,
+    "gate_rank": 64,
+    "varying": false
+  },
+  "weight_identity": "physical_layer_shared_across_visits",
+  "state_identity": "unique_state_slot_per_visit",
+  "visits": [
+    {
+      "visit_id": 0,
+      "physical_layer": 0,
+      "pass_index": 0,
+      "weight_key": "blk.0",
+      "state_slot": 0
+    },
+    {
+      "visit_id": 1,
+      "physical_layer": 1,
+      "pass_index": 0,
+      "weight_key": "blk.1",
+      "state_slot": 1
+    },
+    {
+      "visit_id": 2,
+      "physical_layer": 2,
+      "pass_index": 0,
+      "weight_key": "blk.2",
+      "state_slot": 2
+    },
+    {
+      "visit_id": 3,
+      "physical_layer": 3,
+      "pass_index": 0,
+      "weight_key": "blk.3",
+      "state_slot": 3
+    },
+    {
+      "visit_id": 4,
+      "physical_layer": 4,
+      "pass_index": 0,
+      "weight_key": "blk.4",
+      "state_slot": 4
+    },
+    {
+      "visit_id": 5,
+      "physical_layer": 5,
+      "pass_index": 0,
+      "weight_key": "blk.5",
+      "state_slot": 5
+    },
+    {
+      "visit_id": 6,
+      "physical_layer": 6,
+      "pass_index": 0,
+      "weight_key": "blk.6",
+      "state_slot": 6
+    },
+    {
+      "visit_id": 7,
+      "physical_layer": 7,
+      "pass_index": 0,
+      "weight_key": "blk.7",
+      "state_slot": 7
+    },
+    {
+      "visit_id": 8,
+      "physical_layer": 8,
+      "pass_index": 0,
+      "weight_key": "blk.8",
+      "state_slot": 8
+    },
+    {
+      "visit_id": 9,
+      "physical_layer": 9,
+      "pass_index": 0,
+      "weight_key": "blk.9",
+      "state_slot": 9
+    },
+    {
+      "visit_id": 10,
+      "physical_layer": 10,
+      "pass_index": 0,
+      "weight_key": "blk.10",
+      "state_slot": 10
+    },
+    {
+      "visit_id": 11,
+      "physical_layer": 11,
+      "pass_index": 0,
+      "weight_key": "blk.11",
+      "state_slot": 11
+    },
+    {
+      "visit_id": 12,
+      "physical_layer": 12,
+      "pass_index": 0,
+      "weight_key": "blk.12",
+      "state_slot": 12
+    },
+    {
+      "visit_id": 13,
+      "physical_layer": 13,
+      "pass_index": 0,
+      "weight_key": "blk.13",
+      "state_slot": 13
+    },
+    {
+      "visit_id": 14,
+      "physical_layer": 14,
+      "pass_index": 0,
+      "weight_key": "blk.14",
+      "state_slot": 14
+    },
+    {
+      "visit_id": 15,
+      "physical_layer": 15,
+      "pass_index": 0,
+      "weight_key": "blk.15",
+      "state_slot": 15
+    },
+    {
+      "visit_id": 16,
+      "physical_layer": 16,
+      "pass_index": 0,
+      "weight_key": "blk.16",
+      "state_slot": 16
+    },
+    {
+      "visit_id": 17,
+      "physical_layer": 17,
+      "pass_index": 0,
+      "weight_key": "blk.17",
+      "state_slot": 17
+    },
+    {
+      "visit_id": 18,
+      "physical_layer": 6,
+      "pass_index": 1,
+      "weight_key": "blk.6",
+      "state_slot": 24
+    },
+    {
+      "visit_id": 19,
+      "physical_layer": 7,
+      "pass_index": 1,
+      "weight_key": "blk.7",
+      "state_slot": 25
+    },
+    {
+      "visit_id": 20,
+      "physical_layer": 8,
+      "pass_index": 1,
+      "weight_key": "blk.8",
+      "state_slot": 26
+    },
+    {
+      "visit_id": 21,
+      "physical_layer": 9,
+      "pass_index": 1,
+      "weight_key": "blk.9",
+      "state_slot": 27
+    },
+    {
+      "visit_id": 22,
+      "physical_layer": 10,
+      "pass_index": 1,
+      "weight_key": "blk.10",
+      "state_slot": 28
+    },
+    {
+      "visit_id": 23,
+      "physical_layer": 11,
+      "pass_index": 1,
+      "weight_key": "blk.11",
+      "state_slot": 29
+    },
+    {
+      "visit_id": 24,
+      "physical_layer": 12,
+      "pass_index": 1,
+      "weight_key": "blk.12",
+      "state_slot": 30
+    },
+    {
+      "visit_id": 25,
+      "physical_layer": 13,
+      "pass_index": 1,
+      "weight_key": "blk.13",
+      "state_slot": 31
+    },
+    {
+      "visit_id": 26,
+      "physical_layer": 14,
+      "pass_index": 1,
+      "weight_key": "blk.14",
+      "state_slot": 32
+    },
+    {
+      "visit_id": 27,
+      "physical_layer": 15,
+      "pass_index": 1,
+      "weight_key": "blk.15",
+      "state_slot": 33
+    },
+    {
+      "visit_id": 28,
+      "physical_layer": 16,
+      "pass_index": 1,
+      "weight_key": "blk.16",
+      "state_slot": 34
+    },
+    {
+      "visit_id": 29,
+      "physical_layer": 17,
+      "pass_index": 1,
+      "weight_key": "blk.17",
+      "state_slot": 35
+    },
+    {
+      "visit_id": 30,
+      "physical_layer": 6,
+      "pass_index": 2,
+      "weight_key": "blk.6",
+      "state_slot": 36
+    },
+    {
+      "visit_id": 31,
+      "physical_layer": 7,
+      "pass_index": 2,
+      "weight_key": "blk.7",
+      "state_slot": 37
+    },
+    {
+      "visit_id": 32,
+      "physical_layer": 8,
+      "pass_index": 2,
+      "weight_key": "blk.8",
+      "state_slot": 38
+    },
+    {
+      "visit_id": 33,
+      "physical_layer": 9,
+      "pass_index": 2,
+      "weight_key": "blk.9",
+      "state_slot": 39
+    },
+    {
+      "visit_id": 34,
+      "physical_layer": 10,
+      "pass_index": 2,
+      "weight_key": "blk.10",
+      "state_slot": 40
+    },
+    {
+      "visit_id": 35,
+      "physical_layer": 11,
+      "pass_index": 2,
+      "weight_key": "blk.11",
+      "state_slot": 41
+    },
+    {
+      "visit_id": 36,
+      "physical_layer": 12,
+      "pass_index": 2,
+      "weight_key": "blk.12",
+      "state_slot": 42
+    },
+    {
+      "visit_id": 37,
+      "physical_layer": 13,
+      "pass_index": 2,
+      "weight_key": "blk.13",
+      "state_slot": 43
+    },
+    {
+      "visit_id": 38,
+      "physical_layer": 14,
+      "pass_index": 2,
+      "weight_key": "blk.14",
+      "state_slot": 44
+    },
+    {
+      "visit_id": 39,
+      "physical_layer": 15,
+      "pass_index": 2,
+      "weight_key": "blk.15",
+      "state_slot": 45
+    },
+    {
+      "visit_id": 40,
+      "physical_layer": 16,
+      "pass_index": 2,
+      "weight_key": "blk.16",
+      "state_slot": 46
+    },
+    {
+      "visit_id": 41,
+      "physical_layer": 17,
+      "pass_index": 2,
+      "weight_key": "blk.17",
+      "state_slot": 47
+    },
+    {
+      "visit_id": 42,
+      "physical_layer": 18,
+      "pass_index": 0,
+      "weight_key": "blk.18",
+      "state_slot": 18
+    },
+    {
+      "visit_id": 43,
+      "physical_layer": 19,
+      "pass_index": 0,
+      "weight_key": "blk.19",
+      "state_slot": 19
+    },
+    {
+      "visit_id": 44,
+      "physical_layer": 20,
+      "pass_index": 0,
+      "weight_key": "blk.20",
+      "state_slot": 20
+    },
+    {
+      "visit_id": 45,
+      "physical_layer": 21,
+      "pass_index": 0,
+      "weight_key": "blk.21",
+      "state_slot": 21
+    },
+    {
+      "visit_id": 46,
+      "physical_layer": 22,
+      "pass_index": 0,
+      "weight_key": "blk.22",
+      "state_slot": 22
+    },
+    {
+      "visit_id": 47,
+      "physical_layer": 23,
+      "pass_index": 0,
+      "weight_key": "blk.23",
+      "state_slot": 23
+    }
+  ],
+  "unimplemented_features": [
+    "inkling2_loop_attention_and_relative_bias",
+    "recurrent_convolution_state_execution",
+    "cross_pass_message_controller_execution",
+    "sigmoid_top8_moe_execution",
+    "inkling_quantized_tensor_decoding",
+    "inkling_tokenizer_chat_template_and_adapter_execution"
+  ],
+  "runtime_executable": false,
+  "source_inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39"
+}

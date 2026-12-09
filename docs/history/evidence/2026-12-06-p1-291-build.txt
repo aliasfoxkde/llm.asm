@@ -1,0 +1,15 @@
+P1.291 raw loop-message state connected CPU validation
+
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Host: AMD Ryzen 7 5700U with Radeon Graphics, x86_64, 16 logical CPUs
+Pinned reference revision: 171527522610996f5f0acf12334e185156ca8f44
+Input: P1.290 raw sidecar `fcd86cbcfd3cff2f14015c81ba0005b9afb6d7e76c779690311231f943559703`
+Runtime path: CPU C/Python harness; no GPU used
+
+Command:
+`make test-inkling-controller-loop-message-raw INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`
+
+The command consumes the raw sidecar and does not pass the P1.287 normalized message sidecar. Results, including per-slot bytewise gates and downstream route/recurrent validation, are in `2026-12-06-p1-291-validation.json`. This is not a benchmark.
+
+SSH to T5500 IP `192.168.0.203` returns `No route to host`.

@@ -1,0 +1,43 @@
+{
+  "task": "P1.233",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "F64 row-sum and division checks over captured upstream F32 selected weights",
+  "visits": [
+    {
+      "selected_weight_values": 64,
+      "sum_values": 8,
+      "max_abs_sum_error_vs_f64": 1.043081283569336e-07,
+      "max_abs_denominator_error_vs_f32_sum_plus_epsilon": 0.0,
+      "max_abs_normalized_error_vs_f64_division": 0.0,
+      "epsilon": 1e-20,
+      "sum_tolerance": 2e-06,
+      "normalized_tolerance": 2e-06,
+      "state_slot": 11
+    },
+    {
+      "selected_weight_values": 64,
+      "sum_values": 8,
+      "max_abs_sum_error_vs_f64": 1.1920928955078125e-07,
+      "max_abs_denominator_error_vs_f32_sum_plus_epsilon": 0.0,
+      "max_abs_normalized_error_vs_f64_division": 0.0,
+      "epsilon": 1e-20,
+      "sum_tolerance": 2e-06,
+      "normalized_tolerance": 2e-06,
+      "state_slot": 29
+    },
+    {
+      "selected_weight_values": 64,
+      "sum_values": 8,
+      "max_abs_sum_error_vs_f64": 1.043081283569336e-07,
+      "max_abs_denominator_error_vs_f32_sum_plus_epsilon": 0.0,
+      "max_abs_normalized_error_vs_f64_division": 0.0,
+      "epsilon": 1e-20,
+      "sum_tolerance": 2e-06,
+      "normalized_tolerance": 2e-06,
+      "state_slot": 41
+    }
+  ],
+  "expert_ffn_validated": false,
+  "full_runtime_claim": false
+}

@@ -1,0 +1,274 @@
+{
+  "source_artifact": "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json",
+  "architecture": "inkling2_loop",
+  "physical_layer": 6,
+  "loop_core_range": [
+    6,
+    18
+  ],
+  "source_metadata_only": true,
+  "payload_read": false,
+  "purpose": "One-layer name/shape/type mapping slice for the P1.18 query/controller reference. Proposed F32 descriptor is format-level only; project tensor ID and complete runtime mapping remain unassigned.",
+  "mappings": [
+    {
+      "reference_role": "message_query",
+      "controller": null,
+      "source_name": "blk.6.loop_msg_query.weight",
+      "source_shape": [
+        2304,
+        4
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3610628224,
+      "source_bytes": 36864,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "q_controller_down",
+      "controller": "q",
+      "source_name": "blk.6.loop_q_ctrl_down.weight",
+      "source_shape": [
+        4608,
+        64
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3610665088,
+      "source_bytes": 1179648,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "q_controller_gain",
+      "controller": "q",
+      "source_name": "blk.6.loop_q_ctrl_gain.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3612434560,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "q_controller_forget",
+      "controller": "q",
+      "source_name": "blk.6.loop_q_ctrl_forget.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3611844736,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "k_controller_down",
+      "controller": "k",
+      "source_name": "blk.6.loop_k_ctrl_down.weight",
+      "source_shape": [
+        4608,
+        64
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3608268928,
+      "source_bytes": 1179648,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "k_controller_gain",
+      "controller": "k",
+      "source_name": "blk.6.loop_k_ctrl_gain.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3610038400,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "k_controller_forget",
+      "controller": "k",
+      "source_name": "blk.6.loop_k_ctrl_forget.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3609448576,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "v_controller_down",
+      "controller": "v",
+      "source_name": "blk.6.loop_v_ctrl_down.weight",
+      "source_shape": [
+        4608,
+        64
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3613024384,
+      "source_bytes": 1179648,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "v_controller_gain",
+      "controller": "v",
+      "source_name": "blk.6.loop_v_ctrl_gain.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3614793856,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "v_controller_forget",
+      "controller": "v",
+      "source_name": "blk.6.loop_v_ctrl_forget.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3614204032,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "ffn_controller_down",
+      "controller": "ffn",
+      "source_name": "blk.6.loop_ffn_ctrl_down.weight",
+      "source_shape": [
+        4608,
+        64
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3605909632,
+      "source_bytes": 1179648,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "ffn_controller_gain",
+      "controller": "ffn",
+      "source_name": "blk.6.loop_ffn_ctrl_gain.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3607679104,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    },
+    {
+      "reference_role": "ffn_controller_forget",
+      "controller": "ffn",
+      "source_name": "blk.6.loop_ffn_ctrl_forget.weight",
+      "source_shape": [
+        64,
+        2304
+      ],
+      "source_type_id": 0,
+      "source_type": "F32",
+      "source_offset": 3607089280,
+      "source_bytes": 589824,
+      "proposed_storage": {
+        "format": "asmbin-v3",
+        "dtype_id": 1,
+        "layout_id": 1,
+        "dtype": "F32"
+      },
+      "runtime_tensor_id": "unassigned"
+    }
+  ]
+}

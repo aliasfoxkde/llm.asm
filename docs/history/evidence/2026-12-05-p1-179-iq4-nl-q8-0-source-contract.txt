@@ -1,0 +1,37 @@
+Pinned source: ggml-org/llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+File: ggml/src/ggml-cpu/ggml-cpu.c
+Lines 389-394:
+389:     [GGML_TYPE_IQ4_NL] = {
+390:         .from_float               = quantize_row_iq4_nl,
+391:         .vec_dot                  = ggml_vec_dot_iq4_nl_q8_0,
+392:         .vec_dot_type             = GGML_TYPE_Q8_0,
+393:         .nrows                    = 1,
+394:     },
+Lines 1302-1328:
+1302: 
+1303:     // If tiled is supported, it will execute the full op here and we return
+1304:     if (ggml_compute_forward_mul_mat_tiled(params, dst)) {
+1305:         return;
+1306:     }
+1307: 
+1308:     GGML_TENSOR_BINARY_OP_LOCALS
+1309: 
+1310:     const int ith = params->ith;
+1311:     const int nth = params->nth;
+1312: 
+1313:     enum ggml_type    const vec_dot_type     = type_traits_cpu[src0->type].vec_dot_type;
+1314:     ggml_from_float_t const from_float       = type_traits_cpu[vec_dot_type].from_float;
+1315:     int64_t           const vec_dot_num_rows = type_traits_cpu[src0->type].nrows;
+1316: 
+1317:     // TODO: a more efficient F16 x F16 path can be used here if ggml_prec_get_src(dst, 1) allows converting src1 to F16
+1318:     //       the code needs to be refactored to enable this (src1 is currently converted based on vec_dot_type alone)
+1319: 
+1320:     GGML_ASSERT(ne0 == ne01);
+1321:     GGML_ASSERT(ne1 == ne11);
+1322:     GGML_ASSERT(ne2 == ne12);
+1323:     GGML_ASSERT(ne3 == ne13);
+1324: 
+1325:     // we don't support permuted src0 or src1
+1326:     GGML_ASSERT(nb00 == ggml_type_size(src0->type));
+1327:     GGML_ASSERT(nb10 == ggml_type_size(src1->type));
+1328: 

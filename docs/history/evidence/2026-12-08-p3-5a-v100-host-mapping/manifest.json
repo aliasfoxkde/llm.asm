@@ -1,0 +1,54 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.5a",
+  "host_file": {
+    "bytes": 4096,
+    "protection": "PROT_READ | MAP_PRIVATE",
+    "registration_flags": "CU_MEMHOSTREGISTER_DEVICEMAP | CU_MEMHOSTREGISTER_READ_ONLY",
+    "device_alias_recorded_in_region": true
+  },
+  "kernel": {
+    "target": "sm_70",
+    "ptx_sha256": "3f38bdc731807541bed1d3c74cc8d38f09960642480b021fde08d875aa44e756",
+    "ptxas_registers": 8,
+    "ptxas_spills": 0,
+    "host_bytes_read": 4096,
+    "cpu_gpu_parity": "passed"
+  },
+  "gpu": {
+    "host": "T5500 at 192.168.0.203",
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "lock": "/home/mkinney/LLM/.gpu.lock",
+    "pre_state": {"memory_mib": 0, "utilization_percent": 0, "temperature_c": 41},
+    "post_state": {"memory_mib": 0, "utilization_percent": 1, "temperature_c": 42},
+    "only_gpu1_visible": true
+  },
+  "validation": {
+    "readonly_region_lifecycle": "passed",
+    "no_avx_audits": "passed",
+    "asan_ubsan_readonly_mapping_test": "passed",
+    "ptxas_sm_70": "passed",
+    "cuda_mapped_read_test": "passed",
+    "docs_check": "passed",
+    "performance_benchmark": "not run",
+    "model_inference": "not run"
+  },
+  "source_sha256": {
+    "01-qwen3-inference/test_pinned_staging_cuda.c": "f9000a2e9ad6299a1752bb4aae6147c6ce48e571bb00f57a22b6b6aadd0c17c5",
+    "shared/readonly_file_region.c": "e2d70ec5fd9bac349eae19d3c712587a89f9bb9a71f53f8c629c499d2cbd5e0d",
+    "shared/readonly_file_region.h": "940da8ca0b0e0810eef32f6751d68221363fe4c89c16d7690e48b9353505eee8",
+    "shared/memory_region.c": "e71a5a4c080def0f3b6362a9120a8ce98f00f9b0b2507293eca365a40304c96f",
+    "local_build/test_pinned_staging_cuda": "52a867a681855cb9dc9f416fb5902c72362d195709eb8d8f389da18bec03e065",
+    "remote_build/test_pinned_staging_cuda": "6e80b887839df26975587ad3019ac5a8e2498d79e302b7778d54251f21e394cc",
+    "local_build/test_pinned_staging_cuda": "52a867a681855cb9dc9f416fb5902c72362d195709eb8d8f389da18bec03e065",
+    "remote_build/test_pinned_staging_cuda": "6e80b887839df26975587ad3019ac5a8e2498d79e302b7778d54251f21e394cc"
+  },
+  "limitations": [
+    "Synthetic 4 KiB file only",
+    "Only one V100 device validated",
+    "No table-scale performance or inference integration",
+    "RTX validation is pending P0.10"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "task": "P1.275",
+  "visits": [
+    {
+      "state_slot": 29,
+      "stages": {
+        "mix": {
+          "byte_equal": false,
+          "max_abs_error": 1.9073486328125e-06
+        },
+        "control": {
+          "byte_equal": false,
+          "max_abs_error": 7.62939453125e-06
+        },
+        "rms": {
+          "byte_equal": false,
+          "max_abs_error": 5.7220458984375e-06
+        },
+        "weighted": {
+          "byte_equal": false,
+          "max_abs_error": 7.152557373046875e-07
+        }
+      }
+    },
+    {
+      "state_slot": 41,
+      "stages": {
+        "mix": {
+          "byte_equal": false,
+          "max_abs_error": 3.814697265625e-06
+        },
+        "control": {
+          "byte_equal": false,
+          "max_abs_error": 3.814697265625e-06
+        },
+        "rms": {
+          "byte_equal": false,
+          "max_abs_error": 3.814697265625e-06
+        },
+        "weighted": {
+          "byte_equal": false,
+          "max_abs_error": 1.430511474609375e-06
+        }
+      }
+    }
+  ],
+  "strict_projection_input_gate": "blocked: weighted activations are not byte-identical to pinned capture",
+  "full_ffn_branch_invoked": false,
+  "tolerances_changed": false,
+  "full_runtime_claim": false,
+  "gpu_claim": false
+}

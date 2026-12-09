@@ -1,0 +1,18 @@
+P1.290 raw loop-message capture and RMS reconstruction
+
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Host: AMD Ryzen 7 5700U with Radeon Graphics, x86_64, 16 logical CPUs
+Capture runtime: CPU mapped, n_threads=1, n_threads_batch=1; no GPU used
+Pinned llama.cpp revision: 171527522610996f5f0acf12334e185156ca8f44
+Compiler: g++ 14.2.0, C++17, `-O2 -Wall -Wextra -Werror`; only deprecated pinned llama.cpp API warnings are suppressed
+Capture executable SHA256: e31a6f1ee054b02bc18ea268e1867f4e19ed7e767dc2f5f9ee65e0548311b9d6
+Raw sidecar SHA256: fcd86cbcfd3cff2f14015c81ba0005b9afb6d7e76c779690311231f943559703
+
+Reproduction:
+`make capture-inkling-loop-message-raw INKLING_MODEL=/path/to/model.gguf`
+`make test-inkling-loop-message-raw INKLING_MODEL=/path/to/model.gguf`
+
+The capture target compares generated primary, projection, and P1.287 normalized message outputs with their pinned decompressed references using `cmp`; all three pass. The raw-state validator reports bytewise RMS reconstruction for 36,864 normalized values at each of slots 29 and 41.
+
+This is a tensor capture and operator validation, not a throughput benchmark. SSH to T5500 IP `192.168.0.203` returns `No route to host`.

@@ -1,0 +1,7 @@
+cc -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -fno-tree-vectorize 01-qwen3-inference/test_safe_math.c build/math_scalar.o -lm -o build/test_safe_math
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_math
+build/test_safe_math: no VEX/AVX instructions found
+build/test_safe_math
+safe scalar math: 19 exp edge cases + infinity/NaN + 100000 deterministic samples + RoPE/RMSNorm/softmax/SiLU/add passed

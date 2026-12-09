@@ -1,0 +1,34 @@
+{
+  "task": "P1.224",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "evidence": "cross-capture graph-node-label and type/shape bridge; separately executed traces, no pointer identity claim",
+  "slots": [
+    {
+      "state_slot": 11,
+      "norm_callback": "norm-11",
+      "norm_input_op": "RESHAPE",
+      "norm_input_type": "f32",
+      "norm_input_shape": "2304,8,1,1",
+      "control_node_label": null
+    },
+    {
+      "state_slot": 29,
+      "norm_callback": "norm-29",
+      "norm_input_op": "ADD",
+      "norm_input_type": "f32",
+      "norm_input_shape": "2304,8,1,1",
+      "control_node_label": "node_4653"
+    },
+    {
+      "state_slot": 41,
+      "norm_callback": "norm-41",
+      "norm_input_op": "ADD",
+      "norm_input_type": "f32",
+      "norm_input_shape": "2304,8,1,1",
+      "control_node_label": "node_7758"
+    }
+  ],
+  "normalization_arithmetic_validated": false,
+  "full_runtime_claim": false
+}

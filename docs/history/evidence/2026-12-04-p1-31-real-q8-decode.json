@@ -1,0 +1,18 @@
+{
+  "tensor": "blk.2.attn_v.weight",
+  "shape": [
+    2304,
+    1024
+  ],
+  "type_id": 8,
+  "payload_bytes": 2506752,
+  "q8_blocks": 73728,
+  "payload_sha256": "acea22f934b9d7f624ec23426cc1e98d79778af633a66c069ea7fc1578d4e1d7",
+  "decoded_values": 2359296,
+  "decoded_f32_sha256": "99ca8a6872828e165e30e2beace834fa7793d8de40cc2decfe619aec1a32470b",
+  "oracle_f32_sha256": "99ca8a6872828e165e30e2beace834fa7793d8de40cc2decfe619aec1a32470b",
+  "python_c_bitwise_equal": true,
+  "min": -0.5779685974121094,
+  "max": 0.35341835021972656,
+  "mean": -1.1523727607709588e-05
+}

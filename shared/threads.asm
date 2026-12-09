@@ -21,6 +21,9 @@ default rel
 %ifndef FAST_Q8
 %define FAST_Q8 1
 %endif
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
 
 %define SPIN_LIMIT_FAST     200000
 %define SPIN_LIMIT_CONTEND  128
@@ -32,9 +35,16 @@ default rel
 
 extern sys_mmap_anon
 extern sys_detect_cpus
+%if !SAFE_CPU
 extern matmul_q8_0_range
+extern matmul_q4_0_range
+%endif
+extern matmul_q8_0_range_scalar_safe
+extern matmul_q4_0_range_scalar_safe
 %if FAST_Q8
+%if !SAFE_CPU
 extern quantize_x_q8_0
+%endif
 extern gqa_attn_range
 %endif
 
@@ -43,6 +53,9 @@ section .text
 global tp_init
 global tp_shutdown
 global tp_matmul_q8_0
+global tp_matmul_q8_0_scalar_safe
+global tp_matmul_q4_0
+global tp_matmul_q4_0_scalar_safe
 %if FAST_Q8
 global tp_gqa_attn
 %endif
@@ -92,6 +105,7 @@ tp_init:
     mov     dword [rel tp_stop], 0
     mov     dword [rel tp_waiters], 0
     mov     dword [rel tp_yields], 0
+    mov     dword [rel tp_kernel_type], 0
 
     ; Clear per-worker completion slots
     lea     rax, [rel tp_done_arr]
@@ -261,7 +275,31 @@ tp_init:
 %endif
     mov     r8,  r14                    ; r0
     mov     r9,  r15                    ; r1
+%if SAFE_CPU
+    cmp     dword [rel tp_kernel_type], 1
+    je      .run_q4_safe
+    call    matmul_q8_0_range_scalar_safe
+    jmp     .job_done
+.run_q4_safe:
+    call    matmul_q4_0_range_scalar_safe
+%else
+    cmp     dword [rel tp_kernel_type], 1
+    je      .run_q4_fast
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .run_scalar
     call    matmul_q8_0_range
+    jmp     .job_done
+.run_q4_fast:
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .run_q4_scalar
+    call    matmul_q4_0_range
+    jmp     .job_done
+.run_q4_scalar:
+    call    matmul_q4_0_range_scalar_safe
+    jmp     .job_done
+.run_scalar:
+    call    matmul_q8_0_range_scalar_safe
+%endif
     jmp     .job_done
 %if FAST_Q8
 .run_attn:
@@ -308,7 +346,9 @@ tp_shutdown:
 ; rdi = W, rsi = x (f32), rdx = out (f32), rcx = M, r8 = K
 ; ----------------------------------------------------------------------------
 tp_matmul_q8_0:
-%if FAST_Q8
+%if FAST_Q8 && !SAFE_CPU
+    cmp     dword [rel tp_kernel_type], 1
+    je      .skip_x_quantize
     ; Quantize input vector x[0..K-1] to Q8_0 ONCE for all worker threads
     push    rdi
     push    rsi
@@ -323,6 +363,7 @@ tp_matmul_q8_0:
     pop     rdx
     pop     rsi
     pop     rdi
+.skip_x_quantize:
 %endif
     mov     rax, [rel tp_n_threads]
     cmp     rax, 1
@@ -380,7 +421,31 @@ tp_matmul_q8_0:
 %endif
     xor     r8d, r8d                    ; r0 = 0
     mov     r9,  rax                    ; r1
+%if SAFE_CPU
+    cmp     dword [rel tp_kernel_type], 1
+    je      .main_q4_safe
+    call    matmul_q8_0_range_scalar_safe
+    jmp     .wait_workers
+.main_q4_safe:
+    call    matmul_q4_0_range_scalar_safe
+%else
+    cmp     dword [rel tp_kernel_type], 1
+    je      .main_q4_fast
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .main_scalar
     call    matmul_q8_0_range
+    jmp     .wait_workers
+.main_q4_fast:
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .main_q4_scalar
+    call    matmul_q4_0_range
+    jmp     .wait_workers
+.main_q4_scalar:
+    call    matmul_q4_0_range_scalar_safe
+    jmp     .wait_workers
+.main_scalar:
+    call    matmul_q8_0_range_scalar_safe
+%endif
     jmp     .wait_workers
 %if FAST_Q8
 .main_attn:
@@ -435,7 +500,57 @@ tp_matmul_q8_0:
     mov     r9,  rcx                    ; r1 = M
     mov     rcx, r8                     ; K
     xor     r8d, r8d                    ; r0 = 0
+    cmp     dword [rel tp_kernel_type], 1
+    je      .single_q4
+%if SAFE_CPU
+    jmp     matmul_q8_0_range_scalar_safe
+%else
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .single_scalar
     jmp     matmul_q8_0_range
+.single_scalar:
+    jmp     matmul_q8_0_range_scalar_safe
+%endif
+.single_q4:
+%if SAFE_CPU
+    jmp     matmul_q4_0_range_scalar_safe
+%else
+    cmp     dword [rel tp_scalar_job], 0
+    jne     .single_q4_scalar
+    jmp     matmul_q4_0_range
+.single_q4_scalar:
+    jmp     matmul_q4_0_range_scalar_safe
+%endif
+
+; Explicit scalar Q8×FP32 entry point for safe-backend integration tests.
+; Runtime dispatch must not expose this path as inference until P1.5e passes.
+tp_matmul_q8_0_scalar_safe:
+    sub     rsp, 8
+    mov     dword [rel tp_scalar_job], 1
+    call    tp_matmul_q8_0
+    mov     dword [rel tp_scalar_job], 0
+    add     rsp, 8
+    ret
+
+; Q4_0 dispatch shares balanced threadpool scheduling, but bypasses Q8
+; activation quantization and selects the matching per-row format kernel.
+tp_matmul_q4_0:
+    sub     rsp, 8
+    mov     dword [rel tp_kernel_type], 1
+    call    tp_matmul_q8_0
+    mov     dword [rel tp_kernel_type], 0
+    add     rsp, 8
+    ret
+
+tp_matmul_q4_0_scalar_safe:
+    sub     rsp, 8
+    mov     dword [rel tp_kernel_type], 1
+    mov     dword [rel tp_scalar_job], 1
+    call    tp_matmul_q8_0
+    mov     dword [rel tp_scalar_job], 0
+    mov     dword [rel tp_kernel_type], 0
+    add     rsp, 8
+    ret
 
 %if FAST_Q8
 ; ----------------------------------------------------------------------------
@@ -482,6 +597,9 @@ tp_gqa_attn:
 %endif
 
 section .bss
+alignb 64
+tp_scalar_job:  resd 1
+tp_kernel_type: resd 1
 alignb 64
 tp_gen:         resd 1
 tp_stop:        resd 1

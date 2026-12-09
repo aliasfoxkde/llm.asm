@@ -1,0 +1,15 @@
+Task: P1.235
+Date: 2026-12-06 UTC
+Pinned upstream llama.cpp revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Capture binary SHA-256: a8da5574c0a3c5269bfd4a89e2056fe204249509c46589a96e5a86ab08c105aa
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_post_conv_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_post_conv_capture
+
+Capture:
+build/inkling_ffn_post_conv_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-235-postconv.tsv
+python3 scripts/verify_inkling_ffn_post_conv_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-235-postconv.tsv --normalized-trace docs/history/evidence/2026-12-06-p1-233-norm.tsv.gz --out /tmp/p1-235-validation.json
+
+Output callback contract: `ffn_out-{11,29,41}`, F32 `[2304,8,1,1]`; direct pointer ancestry check starts at the complete `ffn_out` graph root and traverses all `src[]` operands to `ffn_moe_weighted-{slot}`.
+GPU: none; model capture and validation used the pinned upstream CPU reference.

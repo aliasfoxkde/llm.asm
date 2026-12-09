@@ -1,0 +1,7 @@
+Pinned upstream source: llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+
+Build command:
+g++ -O2 -std=c++17 -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_q5_projection_trace.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_q5_projection_trace
+
+The compiler emitted deprecation warnings for llama_batch_get_one and llama_decode, both retained from the existing pinned C API fixture pattern; build succeeded. The capture ran with n_gpu_layers=0 and one CPU thread.
+2e35e3dbae46af591bf4b89c940bc49d542a1302377ef163b58019dcc0121dcf  build/inkling_q5_projection_trace

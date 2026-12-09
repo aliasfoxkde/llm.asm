@@ -1,0 +1,46 @@
+{
+  "task": "P1.215",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "weight": "blk.11.attn_output.weight",
+  "weight_type": "Q8_0 (GGML type 8)",
+  "weight_shape": [
+    2304,
+    3072
+  ],
+  "weight_payload_bytes": 7520256,
+  "weight_payload_sha256": "16171d7a7439bc8257367c4e6842e0f534a65fd2a6ad7bb2b778945d00d84447",
+  "reference": "independently decoded Q8_0 weights, pinned Q8_0 input quantization, and F64 dense matrix multiply",
+  "absolute_tolerance": 2e-05,
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "node": "node_2027",
+      "output_elements": 18432,
+      "maximum_absolute_error": 3.718328827062578e-07,
+      "mean_absolute_error": 1.0720418112451625e-08,
+      "projection_input_matches_gated_attention_bitwise": true
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "node": "node_4615",
+      "output_elements": 18432,
+      "maximum_absolute_error": 4.5865530751143524e-07,
+      "mean_absolute_error": 9.916939691309579e-09,
+      "projection_input_matches_gated_attention_bitwise": true
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "node": "node_7720",
+      "output_elements": 18432,
+      "maximum_absolute_error": 5.08567829626827e-07,
+      "mean_absolute_error": 1.2061874537559592e-08,
+      "projection_input_matches_gated_attention_bitwise": true
+    }
+  ],
+  "all_three_projections_validated": true,
+  "full_runtime_claim": false
+}

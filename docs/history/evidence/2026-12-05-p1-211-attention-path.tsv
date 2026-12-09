@@ -1,0 +1,86 @@
+format	inkling-attention-path-audit-v1
+source_revision	171527522610996f5f0acf12334e185156ca8f44
+prompt_token_count	8
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_69	f32	128,24,8,1	-1	Qcur-0 (view) (permuted),cache_k_l0 (view) (permuted),cache_v_l0 (view) (permuted),attn_inp_kq_mask,node_58,-,node_68,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_232	f32	128,24,8,1	-1	Qcur-1 (view) (permuted),cache_k_l1 (view) (permuted),cache_v_l1 (view) (permuted),attn_inp_kq_mask,node_58,-,node_231,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_394	f32	128,24,8,1	-1	Qcur-2 (view) (permuted),cache_k_l2 (view) (permuted),cache_v_l2 (view) (permuted),attn_inp_kq_mask,node_58,-,node_393,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_556	f32	128,24,8,1	-1	Qcur-3 (view) (permuted),cache_k_l3 (view) (permuted),cache_v_l3 (view) (permuted),attn_inp_kq_mask,node_58,-,node_555,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_718	f32	128,24,8,1	-1	Qcur-4 (view) (permuted),cache_k_l4 (view) (permuted),cache_v_l4 (view) (permuted),attn_inp_kq_mask,node_58,-,node_717,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_967	f32	128,24,8,1	-1	Qcur-5 (view) (permuted),cache_k_l5 (view) (permuted),cache_v_l5 (view) (permuted),attn_inp_kq_mask,node_58,-,node_966,attn_inp_rel_pos,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_1129	f32	128,24,8,1	-1	Qcur-6 (view) (permuted),cache_k_l6 (view) (permuted),cache_v_l6 (view) (permuted),attn_inp_kq_mask,node_58,-,node_1128,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_1293	f32	128,24,8,1	-1	Qcur-7 (view) (permuted),cache_k_l7 (view) (permuted),cache_v_l7 (view) (permuted),attn_inp_kq_mask,node_58,-,node_1292,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_1455	f32	128,24,8,1	-1	Qcur-8 (view) (permuted),cache_k_l8 (view) (permuted),cache_v_l8 (view) (permuted),attn_inp_kq_mask,node_58,-,node_1454,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_1617	f32	128,24,8,1	-1	Qcur-9 (view) (permuted),cache_k_l9 (view) (permuted),cache_v_l9 (view) (permuted),attn_inp_kq_mask,node_58,-,node_1616,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_1779	f32	128,24,8,1	-1	Qcur-10 (view) (permuted),cache_k_l10 (view) (permuted),cache_v_l10 (view) (permuted),attn_inp_kq_mask,node_58,-,node_1778,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_2021	f32	128,24,8,1	-1	Qcur-11 (view) (permuted),cache_k_l11 (view) (permuted),cache_v_l11 (view) (permuted),attn_inp_kq_mask,node_58,-,node_2020,attn_inp_rel_pos,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_2183	f32	128,24,8,1	-1	Qcur-12 (view) (permuted),cache_k_l12 (view) (permuted),cache_v_l12 (view) (permuted),attn_inp_kq_mask,node_58,-,node_2182,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_2347	f32	128,24,8,1	-1	Qcur-13 (view) (permuted),cache_k_l13 (view) (permuted),cache_v_l13 (view) (permuted),attn_inp_kq_mask,node_58,-,node_2346,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_2509	f32	128,24,8,1	-1	Qcur-14 (view) (permuted),cache_k_l14 (view) (permuted),cache_v_l14 (view) (permuted),attn_inp_kq_mask,node_58,-,node_2508,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_2671	f32	128,24,8,1	-1	Qcur-15 (view) (permuted),cache_k_l15 (view) (permuted),cache_v_l15 (view) (permuted),attn_inp_kq_mask,node_58,-,node_2670,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_2833	f32	128,24,8,1	-1	Qcur-16 (view) (permuted),cache_k_l16 (view) (permuted),cache_v_l16 (view) (permuted),attn_inp_kq_mask,node_58,-,node_2832,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_3075	f32	128,24,8,1	-1	Qcur-17 (view) (permuted),cache_k_l17 (view) (permuted),cache_v_l17 (view) (permuted),attn_inp_kq_mask,node_58,-,node_3074,attn_inp_rel_pos,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_3305	f32	128,24,8,1	-1	Qcur-24 (view) (permuted),cache_k_l24 (view) (permuted),cache_v_l24 (view) (permuted),attn_inp_kq_mask,node_58,-,node_3304,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_3551	f32	128,24,8,1	-1	Qcur-25 (view) (permuted),cache_k_l25 (view) (permuted),cache_v_l25 (view) (permuted),attn_inp_kq_mask,node_58,-,node_3550,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_3798	f32	128,24,8,1	-1	Qcur-26 (view) (permuted),cache_k_l26 (view) (permuted),cache_v_l26 (view) (permuted),attn_inp_kq_mask,node_58,-,node_3797,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_4045	f32	128,24,8,1	-1	Qcur-27 (view) (permuted),cache_k_l27 (view) (permuted),cache_v_l27 (view) (permuted),attn_inp_kq_mask,node_58,-,node_4044,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_4292	f32	128,24,8,1	-1	Qcur-28 (view) (permuted),cache_k_l28 (view) (permuted),cache_v_l28 (view) (permuted),attn_inp_kq_mask,node_58,-,node_4291,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_4609	f32	128,24,8,1	-1	Qcur-29 (view) (permuted),cache_k_l29 (view) (permuted),cache_v_l29 (view) (permuted),attn_inp_kq_mask,node_58,-,node_4608,attn_inp_rel_pos,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_4856	f32	128,24,8,1	-1	Qcur-30 (view) (permuted),cache_k_l30 (view) (permuted),cache_v_l30 (view) (permuted),attn_inp_kq_mask,node_58,-,node_4855,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_5105	f32	128,24,8,1	-1	Qcur-31 (view) (permuted),cache_k_l31 (view) (permuted),cache_v_l31 (view) (permuted),attn_inp_kq_mask,node_58,-,node_5104,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_5352	f32	128,24,8,1	-1	Qcur-32 (view) (permuted),cache_k_l32 (view) (permuted),cache_v_l32 (view) (permuted),attn_inp_kq_mask,node_58,-,node_5351,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_5599	f32	128,24,8,1	-1	Qcur-33 (view) (permuted),cache_k_l33 (view) (permuted),cache_v_l33 (view) (permuted),attn_inp_kq_mask,node_58,-,node_5598,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_5846	f32	128,24,8,1	-1	Qcur-34 (view) (permuted),cache_k_l34 (view) (permuted),cache_v_l34 (view) (permuted),attn_inp_kq_mask,node_58,-,node_5845,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_6163	f32	128,24,8,1	-1	Qcur-35 (view) (permuted),cache_k_l35 (view) (permuted),cache_v_l35 (view) (permuted),attn_inp_kq_mask,node_58,-,node_6162,attn_inp_rel_pos,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_6410	f32	128,24,8,1	-1	Qcur-36 (view) (permuted),cache_k_l36 (view) (permuted),cache_v_l36 (view) (permuted),attn_inp_kq_mask,node_58,-,node_6409,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_6656	f32	128,24,8,1	-1	Qcur-37 (view) (permuted),cache_k_l37 (view) (permuted),cache_v_l37 (view) (permuted),attn_inp_kq_mask,node_58,-,node_6655,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_6903	f32	128,24,8,1	-1	Qcur-38 (view) (permuted),cache_k_l38 (view) (permuted),cache_v_l38 (view) (permuted),attn_inp_kq_mask,node_58,-,node_6902,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_7150	f32	128,24,8,1	-1	Qcur-39 (view) (permuted),cache_k_l39 (view) (permuted),cache_v_l39 (view) (permuted),attn_inp_kq_mask,node_58,-,node_7149,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_7397	f32	128,24,8,1	-1	Qcur-40 (view) (permuted),cache_k_l40 (view) (permuted),cache_v_l40 (view) (permuted),attn_inp_kq_mask,node_58,-,node_7396,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_7714	f32	128,24,8,1	-1	Qcur-41 (view) (permuted),cache_k_l41 (view) (permuted),cache_v_l41 (view) (permuted),attn_inp_kq_mask,node_58,-,node_7713,attn_inp_rel_pos,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_7961	f32	128,24,8,1	-1	Qcur-42 (view) (permuted),cache_k_l42 (view) (permuted),cache_v_l42 (view) (permuted),attn_inp_kq_mask,node_58,-,node_7960,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_8210	f32	128,24,8,1	-1	Qcur-43 (view) (permuted),cache_k_l43 (view) (permuted),cache_v_l43 (view) (permuted),attn_inp_kq_mask,node_58,-,node_8209,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_8457	f32	128,24,8,1	-1	Qcur-44 (view) (permuted),cache_k_l44 (view) (permuted),cache_v_l44 (view) (permuted),attn_inp_kq_mask,node_58,-,node_8456,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_8704	f32	128,24,8,1	-1	Qcur-45 (view) (permuted),cache_k_l45 (view) (permuted),cache_v_l45 (view) (permuted),attn_inp_kq_mask,node_58,-,node_8703,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_8951	f32	128,24,8,1	-1	Qcur-46 (view) (permuted),cache_k_l46 (view) (permuted),cache_v_l46 (view) (permuted),attn_inp_kq_mask,node_58,-,node_8950,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_9268	f32	128,24,8,1	-1	Qcur-47 (view) (permuted),cache_k_l47 (view) (permuted),cache_v_l47 (view) (permuted),attn_inp_kq_mask,node_58,-,node_9267,attn_inp_rel_pos,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_9447	f32	128,24,8,1	-1	Qcur-18 (view) (permuted),cache_k_l18 (view) (permuted),cache_v_l18 (view) (permuted),attn_inp_kq_mask,node_58,-,node_9446,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_9611	f32	128,24,8,1	-1	Qcur-19 (view) (permuted),cache_k_l19 (view) (permuted),cache_v_l19 (view) (permuted),attn_inp_kq_mask,node_58,-,node_9610,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_9773	f32	128,24,8,1	-1	Qcur-20 (view) (permuted),cache_k_l20 (view) (permuted),cache_v_l20 (view) (permuted),attn_inp_kq_mask,node_58,-,node_9772,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_9935	f32	128,24,8,1	-1	Qcur-21 (view) (permuted),cache_k_l21 (view) (permuted),cache_v_l21 (view) (permuted),attn_inp_kq_mask,node_58,-,node_9934,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_10097	f32	128,24,8,1	-1	Qcur-22 (view) (permuted),cache_k_l22 (view) (permuted),cache_v_l22 (view) (permuted),attn_inp_kq_mask,node_58,-,node_10096,attn_inp_rel_pos_swa,-,-
+node	-1	evaluated_flash_attention_callback	FLASH_ATTN_EXT	node_10339	f32	128,24,8,1	-1	Qcur-23 (view) (permuted),cache_k_l23 (view) (permuted),cache_v_l23 (view) (permuted),attn_inp_kq_mask,node_58,-,node_10338,attn_inp_rel_pos,-,-
+callback_requests	48
+callback_observations	48
+node	0	table_matmul	MUL_MAT	node_2017	f32	1025,24,8,1	-1	node_2010,Rcur-11,-,-,-,-,-,-,-,-
+node	0	table_sink_sub	SUB	node_2020	f32	1025,24,8,1	1	node_2017, (reshaped),-,-,-,-,-,-,-,-
+node	0	sink_operand	RESHAPE	 (reshaped)	f32	1,24,8,1	-1	node_2018,-,-,-,-,-,-,-,-,-
+node	0	indexed_flash_attention	FLASH_ATTN_EXT	node_2021	f32	128,24,8,1	-1	Qcur-11 (view) (permuted),cache_k_l11 (view) (permuted),cache_v_l11 (view) (permuted),attn_inp_kq_mask,node_58,-,node_2020,attn_inp_rel_pos,-,-
+node	0	query_operand	PERMUTE	Qcur-11 (view) (permuted)	f32	128,8,24,1	-1	Qcur-11 (view),-,-,-,-,-,-,-,-,-
+node	0	key_operand	PERMUTE	cache_k_l11 (view) (permuted)	f16	128,256,8,1	-1	cache_k_l11 (view),-,-,-,-,-,-,-,-,-
+node	0	value_operand	PERMUTE	cache_v_l11 (view) (permuted)	f16	128,256,8,1	-1	cache_v_l11 (view),-,-,-,-,-,-,-,-,-
+node	0	attention_mask	NONE	attn_inp_kq_mask	f16	256,8,1,1	-1	-,-,-,-,-,-,-,-,-,-
+node	0	zero_sink_operand	FILL	node_58	f32	24,1,1,1	-1	leaf_18,-,-,-,-,-,-,-,-,-
+node	0	relative_bias_operand	SUB	node_2020	f32	1025,24,8,1	-1	node_2017, (reshaped),-,-,-,-,-,-,-,-
+node	0	relative_position_indices	NONE	attn_inp_rel_pos	i32	256,8,1,1	-1	-,-,-,-,-,-,-,-,-,-
+node	1	table_matmul	MUL_MAT	node_4605	f32	1025,24,8,1	-1	node_4598,Rcur-29,-,-,-,-,-,-,-,-
+node	1	table_sink_sub	SUB	node_4608	f32	1025,24,8,1	1	node_4605, (reshaped),-,-,-,-,-,-,-,-
+node	1	sink_operand	RESHAPE	 (reshaped)	f32	1,24,8,1	-1	node_4606,-,-,-,-,-,-,-,-,-
+node	1	indexed_flash_attention	FLASH_ATTN_EXT	node_4609	f32	128,24,8,1	-1	Qcur-29 (view) (permuted),cache_k_l29 (view) (permuted),cache_v_l29 (view) (permuted),attn_inp_kq_mask,node_58,-,node_4608,attn_inp_rel_pos,-,-
+node	1	query_operand	PERMUTE	Qcur-29 (view) (permuted)	f32	128,8,24,1	-1	Qcur-29 (view),-,-,-,-,-,-,-,-,-
+node	1	key_operand	PERMUTE	cache_k_l29 (view) (permuted)	f16	128,256,8,1	-1	cache_k_l29 (view),-,-,-,-,-,-,-,-,-
+node	1	value_operand	PERMUTE	cache_v_l29 (view) (permuted)	f16	128,256,8,1	-1	cache_v_l29 (view),-,-,-,-,-,-,-,-,-
+node	1	attention_mask	NONE	attn_inp_kq_mask	f16	256,8,1,1	-1	-,-,-,-,-,-,-,-,-,-
+node	1	zero_sink_operand	FILL	node_58	f32	24,1,1,1	-1	leaf_18,-,-,-,-,-,-,-,-,-
+node	1	relative_bias_operand	SUB	node_4608	f32	1025,24,8,1	-1	node_4605, (reshaped),-,-,-,-,-,-,-,-
+node	1	relative_position_indices	NONE	attn_inp_rel_pos	i32	256,8,1,1	-1	-,-,-,-,-,-,-,-,-,-
+node	2	table_matmul	MUL_MAT	node_7710	f32	1025,24,8,1	-1	node_7703,Rcur-41,-,-,-,-,-,-,-,-
+node	2	table_sink_sub	SUB	node_7713	f32	1025,24,8,1	1	node_7710, (reshaped),-,-,-,-,-,-,-,-
+node	2	sink_operand	RESHAPE	 (reshaped)	f32	1,24,8,1	-1	node_7711,-,-,-,-,-,-,-,-,-
+node	2	indexed_flash_attention	FLASH_ATTN_EXT	node_7714	f32	128,24,8,1	-1	Qcur-41 (view) (permuted),cache_k_l41 (view) (permuted),cache_v_l41 (view) (permuted),attn_inp_kq_mask,node_58,-,node_7713,attn_inp_rel_pos,-,-
+node	2	query_operand	PERMUTE	Qcur-41 (view) (permuted)	f32	128,8,24,1	-1	Qcur-41 (view),-,-,-,-,-,-,-,-,-
+node	2	key_operand	PERMUTE	cache_k_l41 (view) (permuted)	f16	128,256,8,1	-1	cache_k_l41 (view),-,-,-,-,-,-,-,-,-
+node	2	value_operand	PERMUTE	cache_v_l41 (view) (permuted)	f16	128,256,8,1	-1	cache_v_l41 (view),-,-,-,-,-,-,-,-,-
+node	2	attention_mask	NONE	attn_inp_kq_mask	f16	256,8,1,1	-1	-,-,-,-,-,-,-,-,-,-
+node	2	zero_sink_operand	FILL	node_58	f32	24,1,1,1	-1	leaf_18,-,-,-,-,-,-,-,-,-
+node	2	relative_bias_operand	SUB	node_7713	f32	1025,24,8,1	-1	node_7710, (reshaped),-,-,-,-,-,-,-,-
+node	2	relative_position_indices	NONE	attn_inp_rel_pos	i32	256,8,1,1	-1	-,-,-,-,-,-,-,-,-,-

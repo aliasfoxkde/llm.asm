@@ -1,0 +1,46 @@
+Date: 2026-12-08 UTC
+Task: P3.6a (exploratory; P3.6 remains partial)
+Remote: T5500 at 192.168.0.203
+Lock: /home/mkinney/LLM/.gpu.lock (exclusive flock)
+CUDA_VISIBLE_DEVICES: GPU-027a17b6-6c89-5218-6011-b90f4980362d
+Device: Tesla V100-SXM2-16GB, CC 7.0
+Source SHA-256: 8ee797a9ab747550232819a2e1562adac3ec2e4cbf8a666ab672eabd23b63bc6
+Remote binary SHA-256: 021c77c3baead42267d715fee30533caa10c2e3fed8d636444264c555a95f671
+CPU pilot: PID 442520 active on CPUs 0-5; timing is not an isolated-host baseline.
+
+Pre GPU1 state: 0 MiB, 0%, 25.44 W, configured limit 150 W, 41 C
+Post GPU1 state: 0 MiB, 0%, 25.92 W, configured limit 150 W, 42 C
+GPU0: not visible to the test process.
+
+Test shape:
+  Synthetic read-only mapped file: 8,388,608 bytes
+  Row bytes: 256
+  Queries per pattern: 8,192
+  Selected row payload: 2,097,152 bytes
+  Access patterns: hot 64 KiB; sequential 2 MiB; deterministic random 8 MiB
+  Direct timed samples: 5 per pattern; staged timed samples: 3 per pattern
+  Warm-up: passed on direct and staged routes
+  Correctness: XOR checksum parity passed for every output row and all patterns
+
+PTX validation:
+  sm_70 gather_row_xor PTX: ptxas passed, 15 registers, no spills
+
+Visible device: Tesla V100-SXM2-16GB compute_capability=7.0 visible_filter=GPU-027a17b6-6c89-5218-6011-b90f4980362d
+host_page_table_access=0 read_only_registration=1 flags=0xa
+workload=hot_64k table_bytes=8388608 rows=8192 direct_median_us=306.516 direct_ns_per_row=37.42 direct_logical_GB_s=6.842 staged_gather_h2d_median_us=728.311 staged_ns_per_row=88.91 staging_bytes=2097152 parity=PASS
+samples workload=hot_64k direct_us=303.193,305.170,306.516,306.934,307.177 staged_gather_h2d_us=712.625,728.311,744.192
+workload=sequential_2m table_bytes=8388608 rows=8192 direct_median_us=353.577 direct_ns_per_row=43.16 direct_logical_GB_s=5.931 staged_gather_h2d_median_us=764.060 staged_ns_per_row=93.27 staging_bytes=2097152 parity=PASS
+samples workload=sequential_2m direct_us=352.950,353.512,353.577,354.972,355.692 staged_gather_h2d_us=748.534,764.060,764.299
+workload=random_8m table_bytes=8388608 rows=8192 direct_median_us=353.671 direct_ns_per_row=43.17 direct_logical_GB_s=5.930 staged_gather_h2d_median_us=911.477 staged_ns_per_row=111.26 staging_bytes=2097152 parity=PASS
+samples workload=random_8m direct_us=352.768,353.181,353.671,353.811,353.924 staged_gather_h2d_us=895.537,911.477,921.116
+mapped_table_bytes=8388608 query_rows=8192 pinned_staging_peak_bytes=2097152
+Mapped-host versus gather+H2D benchmark: PASS
+
+Timing boundaries:
+  Direct includes kernel launch and synchronization.
+  Staged includes CPU gather, synchronous H2D, kernel launch and synchronization.
+  Both exclude index upload and checksum output download.
+  Logical GB/s is 256 payload bytes/query, not PCIe wire bandwidth.
+
+Interpretation: direct mapped reads were 2.16x-2.58x faster in this single synthetic session. CPU gather/driver timing is contaminated by the active CPU pilot sharing physical cores. This is exploratory and does not select a production policy or establish a quiet-host/model baseline.
+Not run: Qwen4 model trace, inference integration, RTX comparison, sustained load, dual-GPU load.

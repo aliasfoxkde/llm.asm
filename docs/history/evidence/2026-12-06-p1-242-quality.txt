@@ -1,0 +1,19 @@
+Commands:
+
+python3 scripts/verify_inkling_ffn_situ_down_projection_bridge.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --p185-trace build/p1-185-alltoken-projection-routes.tsv.gz --p231-trace docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz --p234-trace docs/history/evidence/2026-12-06-p1-234-weighted.tsv.gz --p240-trace docs/history/evidence/2026-12-06-p1-240-situ.tsv.gz --out /tmp/p1-242-validation.json
+PASS exact SITU, expert-ID and down-projection bridges at slots 11/29/41
+
+python3 scripts/test_inkling_ffn_situ_down_projection_bridge.py
+Ran 5 tests; OK
+
+ruff check scripts/verify_inkling_ffn_situ_down_projection_bridge.py scripts/test_inkling_ffn_situ_down_projection_bridge.py
+PASS
+
+python3 -m py_compile scripts/verify_inkling_ffn_situ_down_projection_bridge.py scripts/test_inkling_ffn_situ_down_projection_bridge.py
+PASS
+
+make docs-check
+Documentation checks passed; 6 checker tests passed
+
+git diff --check
+PASS

@@ -1,0 +1,120 @@
+{
+  "run_id": "qwen4-t5500-cpu-ref-20261206T013445Z",
+  "task": "P0.19c",
+  "captured_at_utc": "2026-12-06T01:34:45Z",
+  "classification": "upstream llama.cpp CPU-only reference; not an llm.asm benchmark",
+  "host": {
+    "name": "t5500",
+    "os_kernel": "Ubuntu Linux 6.8.0-151-generic x86_64",
+    "cpu": "Intel Xeon X5675 @ 3.07 GHz",
+    "sockets": 1,
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "numa_nodes": 1,
+    "benchmark_affinity": "taskset -c 0-5",
+    "logical_cpu_siblings": "0/6, 1/7, 2/8, 3/9, 4/10, 5/11",
+    "inference_threads": 6,
+    "memory_total_reported": "94 GiB",
+    "cpu_affinity_policy": "one logical CPU from each physical core"
+  },
+  "model": {
+    "family": "Qwen4-35B-A3B",
+    "variant": "Unsloth UD-Q3_K_XL",
+    "architecture_reported_by_engine": "qwen4exp 35B.A3B Q3_K - Medium",
+    "upstream_parameter_count_reported": 56376690560,
+    "engine_model_size_bytes": 30869995008,
+    "active_model_path": "/data/models/qwen4-test/active",
+    "shards": [
+      {
+        "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+        "bytes": 19360743520,
+        "sha256": "3ecae346a732f093669d01389afa4f2c3a2cf5cc0642a4fc58e4cc2733050967"
+      },
+      {
+        "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+        "bytes": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "adapter_argument": null,
+    "draft_model_argument": null,
+    "sidecar_autoload_behavior_verified": false
+  },
+  "engine": {
+    "source_tree": "/home/mkinney/repos/llama-qwen4-test",
+    "source_branch": "master",
+    "source_commit": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "source_tree_clean": true,
+    "binary": "build/bin/llama-bench",
+    "binary_sha256": "dde7bb1394075cc07db042c5735c8ac8455d04f38f155891e617a748545ff6da",
+    "version": "1.1.0-dev build 1 commit 72a780e",
+    "cmake": {
+      "build_type": "Release",
+      "GGML_CUDA": true,
+      "GGML_NATIVE": true,
+      "GGML_AVX": false,
+      "GGML_AVX2": false,
+      "GGML_F16C": false,
+      "GGML_FMA": false
+    }
+  },
+  "workload": {
+    "command": "CUDA_VISIBLE_DEVICES=-1 taskset -c 0-5 /usr/bin/time -v build/bin/llama-bench -m /data/models/qwen4-test/active/model-00001-of-00002.gguf -ngl 0 -t 6 -p 64 -n 16 -b 512 -ub 128 -r 3 -fa off -lm mmap -o json",
+    "gpu_layers": 0,
+    "prompt_tokens_per_prefill_sample": 64,
+    "generated_tokens_per_decode_sample": 16,
+    "batch": 512,
+    "ubatch": 128,
+    "kv_cache": "f16/f16",
+    "flash_attention": false,
+    "load_mode": "mmap",
+    "warmup": "llama-bench default enabled; one prompt warmup and one generation warmup per corresponding benchmark lane",
+    "repetitions": 3,
+    "context_size": "not separately exposed or pinned by this llama-bench CLI invocation",
+    "file_cache_condition": "the full model SHA-256 scan preceded the run and likely warmed OS page cache; treat as warm-cache reference"
+  },
+  "results": {
+    "prefill_tokens_per_second": {
+      "mean": 3.830214,
+      "sample_standard_deviation": 0.012549,
+      "median_of_three": 3.83689,
+      "samples": [3.83801, 3.81574, 3.83689]
+    },
+    "decode_tokens_per_second": {
+      "mean": 2.442576,
+      "sample_standard_deviation": 0.017979,
+      "median_of_three": 2.44716,
+      "samples": [2.44716, 2.42275, 2.45782]
+    },
+    "wall_seconds": 89.01,
+    "process_cpu_percent_of_host": 586,
+    "pidstat_steady_six_thread_mean_percent": 595.24,
+    "peak_rss_kib": 19561940,
+    "user_cpu_seconds": 520.35,
+    "system_cpu_seconds": 1.53,
+    "major_page_faults": 22,
+    "swap_outs": 0,
+    "exit_status": 0
+  },
+  "gpu_isolation": {
+    "cuda_visible_devices": "-1",
+    "n_gpu_layers": 0,
+    "monitor_samples": 178,
+    "v100_device_0_max_sm_percent": 0,
+    "v100_device_1_max_sm_percent": 0,
+    "v100_max_memory_utilization_percent": 0,
+    "post_run_memory_used_mib": [0, 0],
+    "post_run_temperatures_c": [41, 40],
+    "post_run_power_w": [26.38, 25.46],
+    "post_run_power_limit_w": [150, 150]
+  },
+  "unmeasured": [
+    "Qwen4 quality or accuracy",
+    "CPU temperatures and clocks during benchmark",
+    "explicit context-size sweep",
+    "GPU throughput",
+    "llm.asm runtime throughput",
+    "sidecar auto-loading"
+  ],
+  "gate": "P0.7 physical V100 safety review remains blocked; this result used CPU only and does not authorize GPU load"
+}

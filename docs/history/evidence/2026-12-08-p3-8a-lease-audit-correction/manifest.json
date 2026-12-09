@@ -1,0 +1,20 @@
+{
+  "task": "P3.8a.1",
+  "date_utc": "2026-12-08",
+  "validation": {
+    "make_test_hot_row_cache": "pass",
+    "no_avx_audit": "pass",
+    "asan_ubsan": "pass",
+    "thread_sanitizer": "pass",
+    "repeated_runs": 100,
+    "docs_tests": "pass",
+    "git_diff_check": "pass"
+  },
+  "gpu_used": false,
+  "sha256": {
+    "shared/hot_row_cache.c": "65fbbb30ddc162e1d2d592ebe50685ab3ec4b3ca45d3e6a0921051088eb7acf2",
+    "shared/hot_row_cache.h": "8cfde52e994e9a9a7aae6e93254c68c70923f219d925cdc2fd427c4f6464aa45",
+    "01-qwen3-inference/test_hot_row_cache.c": "555fd87800ebbad4b5e8d2ac328d20d15df0de1c9290a27f61824777cf94830c",
+    "build/test_hot_row_cache": "a61e0a6c518933f1ccfae4830650b253b56599e819e9981c0e1c611b04621814"
+  }
+}

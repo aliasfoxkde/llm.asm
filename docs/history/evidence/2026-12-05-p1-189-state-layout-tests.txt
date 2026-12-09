@@ -1,0 +1,8 @@
+test_kv_capacity_uses_upstream_swa_padding_rule (test_inkling_state_layout.InklingStateLayoutTests.test_kv_capacity_uses_upstream_swa_padding_rule) ... ok
+test_malformed_model_dimensions_and_capacity_overflow_reject (test_inkling_state_layout.InklingStateLayoutTests.test_malformed_model_dimensions_and_capacity_overflow_reject) ... ok
+test_pinned_layer_slot_state_geometry (test_inkling_state_layout.InklingStateLayoutTests.test_pinned_layer_slot_state_geometry) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.034s
+
+OK

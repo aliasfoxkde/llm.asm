@@ -1,0 +1,6 @@
+python3 scripts/audit_isa.py --no-avx build/q6_k_matmul.o
+build/q6_k_matmul.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_q6_k_q8_k
+build/test_q6_k_q8_k: no VEX/AVX instructions found
+python3 scripts/test_q6_k_q8_k_assembly.py --bin build/test_q6_k_q8_k
+PASS Q6_K x Q8_K scalar row: blocks=1/2/9, assembly/C max error 0, Python FP64-dot max error 0.08315858

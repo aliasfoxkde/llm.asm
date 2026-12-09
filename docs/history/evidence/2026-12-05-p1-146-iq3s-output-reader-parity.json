@@ -1,0 +1,13 @@
+{
+  "tensor": "output.weight",
+  "type_id": 13,
+  "offset": 11977856,
+  "payload_bytes": 318422016,
+  "elements": 463159296,
+  "reader_f32_sha256": "4d333bd4fcbf41be88590d940848aa5f1743c1f1ff354e23c9562937773dc696",
+  "compiled_upstream_oracle_f32_sha256": "4d333bd4fcbf41be88590d940848aa5f1743c1f1ff354e23c9562937773dc696",
+  "bitwise_equal": true,
+  "reader": "scripts/gguf_q2_to_asmbin.py::GGUF.read_f32",
+  "runtime_executable": false,
+  "inference_performed": false
+}

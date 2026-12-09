@@ -1,0 +1,1 @@
+PASS layer-11 Q8_0 output projection slots 11/29/41; worst max abs error 5.08568e-07

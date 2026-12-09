@@ -1,0 +1,29 @@
+{
+  "schema": "llm.asm.inkling-model-contract-validation",
+  "schema_version": 1,
+  "architecture": "inkling2_loop",
+  "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "gguf_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "source_gguf": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "source_gguf_sha256_pinned": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+  "role_map_sha256": "aa6e7992136cfdaf504c998e1d4bd4abbd695f6c9932499700ae6c493524993a",
+  "sidecar_sha256": "d91fd0124f587d4b7bbac40d5b787d1fba31ecf84c0edf1af7943c8d2f526e40",
+  "tokenizer_contract_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+  "chat_template_contract_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+  "tensor_count": 704,
+  "adapter_revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c",
+  "adapter_tensor_pairs_payload_equal": 192,
+  "adapter_training_base_revision_pinned": false,
+  "adapter_applied": false,
+  "contract_validated": true,
+  "metadata_only": true,
+  "conversion_allowed": false,
+  "runtime_executable": false,
+  "inference_performed": false,
+  "limitations": [
+    "adapter config and released training recipe do not pin the exact resolved base revision",
+    "tensor metadata parity does not establish adapter application or model quality",
+    "the joined contract does not provide an Inkling runtime"
+  ]
+}

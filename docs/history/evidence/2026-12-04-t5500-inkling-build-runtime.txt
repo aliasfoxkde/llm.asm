@@ -1,0 +1,26 @@
+upstream_commit=171527522610996f5f0acf12334e185156ca8f44
+git_status=0 modified_files
+CMAKE_BUILD_TYPE:STRING=Release
+GGML_AVX2:BOOL=OFF
+GGML_AVX:BOOL=OFF
+GGML_AVX_VNNI:BOOL=OFF
+GGML_CUDA:BOOL=OFF
+GGML_F16C:BOOL=OFF
+GGML_FMA:BOOL=OFF
+GGML_NATIVE:BOOL=OFF
+GGML_SSE42:BOOL=ON
+GGML_VULKAN:BOOL=OFF
+LLAMA_BUILD_EXAMPLES:BOOL=ON
+LLAMA_BUILD_SERVER:BOOL=OFF
+LLAMA_BUILD_TESTS:BOOL=OFF
+LLAMA_BUILD_TOOLS:BOOL=ON
+d7f2de7216391025face7524ccca0998d05fe6402c3c913664e4768325d989c1  /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/llama-bench
+e14ae92a3194fba5f7948503dc76d5a0c026ae83db19cb59235dc0b3cbdb3ff8  /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/llama-simple-chat
+99d749519966b2c943412dabe2225925d8ea42c3e4b898433a4d69c043573d0b  /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libllama.so.1
+af3dc531c705caf7e3e97e338e1c7020d0f8f0e10e434102e078f5e3389a78a7  /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libggml-cpu.so.1
+	libllama-bench-impl.so => /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libllama-bench-impl.so (0x000076df5208e000)
+	libllama-common.so.1 => /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libllama-common.so.1 (0x000076df51400000)
+	libllama.so.1 => /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libllama.so.1 (0x000076df50e00000)
+	libggml.so.1 => /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libggml.so.1 (0x000076df51dc4000)
+	libggml-base.so.1 => /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libggml-base.so.1 (0x000076df51ce9000)
+	libggml-cpu.so.1 => /home/mkinney/LLM/reference/llama.cpp-v1.1.0/build-x5675-cpu/bin/libggml-cpu.so.1 (0x000076df5068d000)

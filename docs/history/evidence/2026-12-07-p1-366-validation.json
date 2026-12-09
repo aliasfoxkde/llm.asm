@@ -1,0 +1,33 @@
+{
+  "task": "P1.366",
+  "result": "PASS layer-0 FLASH_ATTN_EXT vs independent dense F64 reference",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "visit_index": 0,
+  "state_slot": 0,
+  "flash_node": "node_69",
+  "callback_requests": 48,
+  "callback_observations": 48,
+  "output_elements": 24576,
+  "attention_max_absolute_error": 1.9073486328125e-06,
+  "attention_mean_absolute_error": 1.1748156225621642e-08,
+  "n_kv_max_parameter": 0,
+  "table_sink_subtraction_max_absolute_error": 0.0,
+  "absolute_tolerance": 0.0005,
+  "all_nonmask_float_tensors_finite": true,
+  "mask_nonfinite_sentinels_used_for_invalid_positions": true,
+  "zero_sink_exactly_zero": true,
+  "full_runtime_claim": false,
+  "capture_sha256": "34dbc1a70211620ef6dd6090d767f28cc4a8c7ce3fafd3a9b9845e4106d0044f"
+}

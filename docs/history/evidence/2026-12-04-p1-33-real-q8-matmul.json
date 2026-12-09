@@ -1,0 +1,13 @@
+{
+  "tensor": "blk.2.attn_v.weight",
+  "row_index": 0,
+  "columns": 1024,
+  "source_row_sha256": "a239d7d4878f410064c0f42352e27d39266c13ad4f88514cf8cbb0a153e595d1",
+  "project_row_sha256": "1a0e313bc2566b1a2bd7f88f862acbd342a99dbefbb5aea844abbe2af0f255ab",
+  "activation_sha256": "6e91880df273c9cc7d16425d1ba2f15bc28f7a9f740f69230b50789efae76d3c",
+  "assembly_output": -0.1941327154636383,
+  "reference_output": -0.19413268566131592,
+  "max_abs_error": 2.9802322387695312e-08,
+  "tolerance": 1e-05,
+  "cpu_assembly_matmul_passed": true
+}

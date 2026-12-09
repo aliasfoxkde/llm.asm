@@ -1,0 +1,48 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.7a",
+  "status": "test_only_async_staging_parity_passed; P3.7_partial",
+  "source": {
+    "file": "01-qwen3-inference/test_pinned_staging_cuda.c",
+    "sha256": "6fde033fb5b2eb4e7f2210f948ef215f08f9eeec963c5a4cad05c176f6568487"
+  },
+  "remote_binary_sha256": "2eb68ba68f9c2820bc98056fcb7e713b460d36bccfe8c487830fefdfb2ade1f4",
+  "gpu": {
+    "host": "T5500 at 192.168.0.203",
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "exclusive_lock": "/home/mkinney/LLM/.gpu.lock",
+    "only_gpu1_visible": true,
+    "gpu0_touched": false,
+    "configured_power_limit_w": 150,
+    "pre": {"memory_mib": 0, "utilization_percent": 0, "power_w": 25.92, "temperature_c": 41},
+    "post": {"memory_mib": 0, "utilization_percent": 4, "power_w": 45.45, "temperature_c": 42}
+  },
+  "pipeline": {
+    "synthetic_table_bytes": 8388608,
+    "row_bytes": 256,
+    "batches": 4,
+    "rows_per_batch": 4096,
+    "h2d_bytes": 4194304,
+    "queue_depth": 2,
+    "streams": 2,
+    "completion_events": 4,
+    "pinned_cap_bytes": 2097152,
+    "peak_pinned_bytes": 2097152,
+    "lease_held_until_matching_event": true,
+    "row_byte_parity": "passed",
+    "row_checksum_parity": "passed"
+  },
+  "host_contention": {
+    "cpu_pilot_pid": 442520,
+    "active_during_test": true,
+    "timing_collected": false
+  },
+  "limits": [
+    "Test-only path; not integrated with inference",
+    "Synthetic row table only",
+    "No H2D/compute overlap timing or throughput claim",
+    "No RTX, sustained, or dual-GPU test"
+  ]
+}

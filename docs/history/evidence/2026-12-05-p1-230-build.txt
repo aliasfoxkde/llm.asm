@@ -1,0 +1,18 @@
+P1.230 upstream CPU router selection-bias capture
+Date: 2026-12-05
+Repository branch: planning/inkling-cpu-quant-hybrid-autotune
+Upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_router_bias_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_router_bias_capture
+
+Run:
+build/inkling_ffn_router_bias_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-230-bias.tsv
+python3 scripts/verify_inkling_ffn_router_bias_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-230-bias.tsv --probabilities-trace docs/history/evidence/2026-12-05-p1-229-probs.tsv.gz --out /tmp/p1-230-validation.json
+
+Result: capture and verifier passed. All 1,024 biased scores at each slot 11/29/41 match F32 broadcast addition bitwise. The actual selected bias tensor is named `blk.11.exp_probs_b.bias`, shape [128], F32.
+
+Exploratory capture initially assumed the tensor name was `blk.11.exp_probs_b`; read-only inspection showed ggml names the materialized bias view `blk.11.exp_probs_b.bias`. A verifier attempt also exposed missing unary-op metadata; the capture now records it. Both corrections are reflected in passing evidence.
+
+No top-k selection, expert FFN, GPU, or performance was tested.

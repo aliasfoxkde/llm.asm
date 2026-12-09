@@ -1,0 +1,43 @@
+source_commit=97b2e542a6f38766bd078931f07d356d9c11e45f
+
+# Portable defaults (override on CLI, e.g. make inference FAST_Q8=0)
+FAST_Q8 ?= 1
+MODEL   ?= models/qwen3-0.6b-q8_0.asmbin
+DATA    ?= data/tinyshakespeare.txt
+SMP     ?= 16
+RAM     ?= 2G
+CMDLINE ?=
+
+# Stamp file tracks FAST_Q8 compile-time toggle so toggling rebuilds cleanly
+FAST_Q8_STAMP := $(BUILD)/.fast_q8_$(FAST_Q8)
+
+# --- Shared x86-64 NASM modules ---
+SHARED_DIR := shared
+AFLAGS     := -f elf64 -DFAST_Q8=$(FAST_Q8) -I$(SHARED_DIR)/
+
+# --- Phase 1: Qwen3-0.6B Linux Inference Engine (12 KB static ELF) ---
+P1_DIR  := 01-qwen3-inference
+  Entry point address:               0x402d20
+d1481dad6cb33e397c438d8d5ccdbf6b079b63a66ae852a9c86f9cd52bb09207  build/asm-llm
+7906043e9ad59aa11db9dd6ca682a8c75a9767e06d2ab4e491a6d69d15cf9273  build/main.o
+7f422b7dee58a91fb7a10fa64ecc63f09179fbfcd26c5162203230c0e63bc47a  build/math.o
+6326e2853b3f8c650081edd5aa2cb8552e33332b3917a834f3a6d3455dbe804b  build/matmul.o
+18d2efd06dda510c82e4a9ee85dc316809e213c48b097613bf6102a59bd24afb  build/threads.o
+a8c53b55a26a24a6061422dc3dbdddbee8bea8117769abb17d83a1a69e87d5c3  build/transformer.o
+3541e52c895f0cc1676c9415316faf58e46ae80873b3edf70749a702fb1be4ea  build/syscalls.o
+e124a9f57e82d369dda85ad28bb4c762e6c4d17f5e64cd7d66caab05ae9a6e53  build/serve.o
+feature_detection_source_binary:
+none
+no_decoded_cpuid_xgetbv
+opcode_samples:
+ 2aa:	c5 fa 11 05 00 00 00 	vmovss %xmm0,0x0(%rip)        # 2b2 <_start.chk_temp+0x31>
+ 2e0:	c5 fa 11 05 00 00 00 	vmovss %xmm0,0x0(%rip)        # 2e8 <_start.chk_topp+0x31>
+ deb:	c5 fa 10 05 00 00 00 	vmovss 0x0(%rip),%xmm0        # df3 <pick_next_token+0x1c>
+  3f:	c4 e2 75 bc c4       	vfnmadd231ps %ymm4,%ymm1,%ymm0
+  4d:	c4 e2 75 bc c4       	vfnmadd231ps %ymm4,%ymm1,%ymm0
+  64:	c4 e2 7d a8 dc       	vfmadd213ps %ymm4,%ymm0,%ymm3
+  43:	c4 e2 79 13 e4       	vcvtph2ps %xmm4,%xmm4
+ 2a0:	c4 e2 4d 08 f4       	vpsignb %ymm4,%ymm6,%ymm6
+ 2a5:	c4 c2 45 08 fa       	vpsignb %ymm10,%ymm7,%ymm7
+ 2aa:	c4 e2 55 04 f6       	vpmaddubsw %ymm6,%ymm5,%ymm6
+ 2af:	c4 e2 25 04 ff       	vpmaddubsw %ymm7,%ymm11,%ymm7

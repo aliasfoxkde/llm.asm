@@ -1,0 +1,81 @@
+{
+  "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "artifact_file_size": 11425259648,
+  "artifact_sha256_pinned_not_recomputed": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensor_count": 4,
+  "total_payload_bytes": 1167851520,
+  "all_reader_hashes_match_p1_63": true,
+  "retrieval": "sequential immutable-revision HTTP range requests; payloads not persisted",
+  "chunk_blocks": 16384,
+  "tensors": [
+    {
+      "name": "blk.10.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 21,
+      "offset": 5227214976,
+      "payload_bytes": 291962880,
+      "blocks": 2654208,
+      "payload_sha256": "5970cf049090c0a8f49f5f7b37c4b7c806d2278edcde60b0e710d733a7db8507",
+      "reader_decoded_f32_sha256": "53496c89f34503fdb3629ed7c4e746a2137c843518eb816bfb1eb8f33cddc765",
+      "matches_p1_63_payload": true,
+      "matches_p1_63_oracle_f32": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.15.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 21,
+      "offset": 7552163968,
+      "payload_bytes": 291962880,
+      "blocks": 2654208,
+      "payload_sha256": "e1db0647a24ec064338196f9dfe225cbbb3e4c45b29562de9bf631bddb962593",
+      "reader_decoded_f32_sha256": "4cddd4fe9485fcc8e09ba261117ad30b4ae4928555574358f1496061f9de9f90",
+      "matches_p1_63_payload": true,
+      "matches_p1_63_oracle_f32": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.21.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 21,
+      "offset": 10231507072,
+      "payload_bytes": 291962880,
+      "blocks": 2654208,
+      "payload_sha256": "5ad46b6ba4e2fccb189a9de70abf00b6c22c832acc63fbeb126c2e65bed55dcf",
+      "reader_decoded_f32_sha256": "aa49f0bbd5b7b41806d72d72d7c9a580a9d3940ad8ab6fcdae2f3ac2bc493d4d",
+      "matches_p1_63_payload": true,
+      "matches_p1_63_oracle_f32": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.9.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 21,
+      "offset": 4712296576,
+      "payload_bytes": 291962880,
+      "blocks": 2654208,
+      "payload_sha256": "317c1871877771dd817d078f661e7c59881008dba00552fb436b9c5de689d8b8",
+      "reader_decoded_f32_sha256": "9a991537b03229552f3d319399b264aedc91830db3089b6311f42f540ded0d3e",
+      "matches_p1_63_payload": true,
+      "matches_p1_63_oracle_f32": true,
+      "chunk_blocks": 16384
+    }
+  ]
+}

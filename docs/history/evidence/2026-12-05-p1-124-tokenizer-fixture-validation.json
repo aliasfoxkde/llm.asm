@@ -1,0 +1,26 @@
+{
+  "schema": "llm.asm.inkling-tokenizer-fixture-validation",
+  "schema_version": 1,
+  "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "tokenizer_file": "tokenizer.json",
+  "tokenizer_bytes": 26178678,
+  "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+  "chat_template_file": "chat_template.jinja",
+  "chat_template_bytes": 6868,
+  "chat_template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+  "prompt_utf8": "What is 1 + 1?",
+  "add_special_tokens": true,
+  "token_ids": [
+    1775,
+    149884,
+    220,
+    16,
+    196986,
+    220,
+    16,
+    30
+  ],
+  "matches_upstream_fixture": true,
+  "jinja_syntax_parses": true,
+  "runtime_executable": false
+}

@@ -1,0 +1,13 @@
+P1.288 computed loop-message CPU branch validation
+
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Host: AMD Ryzen 7 5700U with Radeon Graphics, x86_64, 16 logical CPUs
+Reference capture source revision: 171527522610996f5f0acf12334e185156ca8f44
+Message sidecar SHA256: ab9e24d9d2f0da08beb755e06b1629f483a2dabd842c9af1c5265c3cde7c93bf
+Runtime mode: local CPU numerical harness; no GPU and no performance measurement
+
+Command:
+make test-inkling-controller-loop-message INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+
+The computed query-3 message is fed into the existing C controller, RMS, learned norm weighting, and FFN branch validation. Full machine-readable results and all downstream counts are in `2026-12-06-p1-288-validation.json`. The T5500 remote at IP `192.168.0.203` was independently retried; SSH returned `No route to host`.

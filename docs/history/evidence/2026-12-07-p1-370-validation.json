@@ -1,0 +1,30 @@
+{
+  "task": "P1.370",
+  "result": "PASS omitted llama_batch_ext positions caused zero-position capture drift",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "p1177_trace_sha256": "26a1e8f6214473e14d2454ddbdeb02e72d94240ae326f069248759bbe899ee73",
+  "zero_position_capture_sha256": "e077bc13783c8788370e6e0d6d6c653fd6dbb6cac12c67607370f3b2d845ebc7",
+  "positioned_capture_sha256": "943981bb25e61352c07a41f454b9ada7ecbf12817f6d7293f080a9f068f3de20",
+  "legacy_replay_capture_sha256": "f6ae057bc249b3504271a4a07084c750c7fe9e1621272576774006cfa72a5c81",
+  "legacy_replay_binary_sha256": "1eb54b64664c853de900fcf128cf60221d3650222df03937bc53d9f67e8f1316",
+  "batch_source_sha256": "7ee4a9961ff14062bc02c1818e72898cc1b9d5163d87890872c80ba0fd0d99c2",
+  "batch_header_sha256": "ce435d5296548def524bfcd98ac37ef0f1826116379325d001bfc4eeee517ce0",
+  "legacy_replay_activation_max_absolute_error_vs_p1177": 3.814697265625e-06,
+  "legacy_replay_projection_max_absolute_error_vs_p1177": 6.705522537231445e-07,
+  "zero_position_activation_max_absolute_error_vs_p1177": 0.6238265633583069,
+  "explicit_position_activation_max_absolute_error_vs_p1177": 3.814697265625e-06,
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "batch_api_source_semantics_confirmed": true,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

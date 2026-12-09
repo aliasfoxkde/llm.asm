@@ -1,0 +1,27 @@
+{
+  "task": "P1.311",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "model_bytes": 11425259648,
+  "raw_trace_sha256": "764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0548",
+  "token_fixture_sha256": "383c10da306a247c7de2cce6a7bd9626e0ccf8c6943ca8cd2689285550582234",
+  "inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "token_ids": [
+    1775,
+    149884,
+    220,
+    16,
+    196986,
+    220,
+    16,
+    30
+  ],
+  "embedding_rows": 8,
+  "embedding_width": 2304,
+  "bf16_values_gathered_by_sse2_assembly": 18432,
+  "rms_epsilon": 9.999999974752427e-07,
+  "norm_and_weight_values": 18432,
+  "matches_initial_block_state_slots_29_41_bitwise": true,
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

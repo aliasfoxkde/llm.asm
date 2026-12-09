@@ -1,0 +1,1 @@
+PASS Q6_K graph projections: 119 uses / 49 tensors; assembly/C max 0; upstream max 1.311302e-05

@@ -1,0 +1,7 @@
+2026-12-08T14:49:24Z
+    PID     ELAPSED %CPU NLWP   RSS STAT COMMAND
+ 442520    07:36:45  0.9    1 26952 S    python3 /tmp/run_mmlu_pro_cpu_pilot_v7.py --dataset /data/models/qwen4-test/tuning-20261205/mmlu-pro-100.json --server /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server --output /home/mkinney/benchmarks/p0-19b-cpu-pilot-v7-20261208/output --max-tokens 4096 --context 8192
+ 530831    01:57:08  598   12 16419924 Rl /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server --model /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --host 127.0.0.1 --port 18080 --n-gpu-layers 0 --threads 6 --threads-batch 6 --threads-http 1 --ctx-size 8192 --batch-size 512 --ubatch-size 128 --flash-attn off --parallel 1 --cache-type-k f16 --cache-type-v f16
+pid 530831's current affinity list: 0-5
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14855 MiB, 0 %, 150.00 W, 45.38 W, 52
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 150.00 W, 25.92 W, 42

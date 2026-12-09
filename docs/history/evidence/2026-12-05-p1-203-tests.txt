@@ -1,0 +1,1 @@
+PASS: all four convolution roles validated in one state allocation across layer 11 passes 0, 1, 2

@@ -1,0 +1,11 @@
+P1.290 quality record
+
+Passed:
+- `make capture-inkling-loop-message-raw INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`: strict C++ build, CPU capture, and bytewise primary/projection/P1.287 message reference checks.
+- `make test-inkling-loop-message-raw INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`: baseline-safe C RMS reconstruction exactly matches both captured normalized stacks.
+- `python3 -m ruff check scripts/verify_inkling_loop_message_raw.py`
+- `python3 -m py_compile scripts/verify_inkling_loop_message_raw.py`
+- `git diff --check`
+- `make docs-check`
+
+No full runtime, GPU or performance claim. T5500 at IP `192.168.0.203` remains unreachable by SSH (`No route to host`).

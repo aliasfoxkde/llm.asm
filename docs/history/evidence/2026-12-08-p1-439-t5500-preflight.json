@@ -1,0 +1,74 @@
+{
+  "task": "P1.439 T5500 benchmark preflight",
+  "timestamp_utc": "2026-12-08T09:32:53Z",
+  "source_commit": "e12fcd3720a4abcd5af47b828899a73db6e85129",
+  "target": "192.168.0.203",
+  "staging_directory": "/tmp/p1-439-t5500",
+  "t5500_benchmark_executed": false,
+  "local_runner_smoke": {
+    "executed": true,
+    "modes": ["iq4 scalar", "iq4 ssse3"],
+    "iq2_isa": "ssse3",
+    "warmups_per_mode": 1,
+    "measured_iterations_per_mode": 1,
+    "parity_max_abs": {
+      "gate_up": 0.0,
+      "situ": 2.86102295e-06,
+      "down": 0.0,
+      "weighted": 0.0,
+      "output": 0.0
+    },
+    "performance_claim": false,
+    "host": "SWARMONE local worker"
+  },
+  "runner_built_with": "make -B p1-439-bench-runner",
+  "runner_sha256_matches_prior_swarmone_benchmarks": true,
+  "staging_note": "The first staged executable was identified as a stale manually compiled build because it had no project shared-library NEEDED entries. It was never benchmarked. A forced Makefile rebuild was staged in its place; the current executable loads all four required shared libraries through $ORIGIN.",
+  "reason_benchmark_not_executed": "P0.19b CPU pilot remains active on CPUs 0-5; CPUs 6-11 are SMT siblings, so no unshared physical core is available.",
+  "preflight": {
+    "benchmark_cli_help": "pass",
+    "runner_no_argument_usage": "pass; runner was not given benchmark inputs",
+    "ldd_missing_dependencies": 0,
+    "dynamic_project_dependencies": [
+      "libinkling_iq2_xxs_q8_k.so",
+      "libinkling_iq4_nl_dispatch.so",
+      "libinkling_situ.so",
+      "libinkling_moe_aggregate.so"
+    ],
+    "dynamic_project_dependencies_resolved_from": "/tmp/p1-439-t5500",
+    "pilot_integrity_at_preflight": "77/100 saved rows pass pinned runner checks; no score calculated",
+    "cuda_visible_devices_for_future_benchmark": "empty",
+    "cpu_affinity_for_future_benchmark": 0,
+    "required_warmups": 3,
+    "required_interleaved_pairs": 7
+  },
+  "artifacts_sha256": {
+    "inkling_layer4_moe_project_bench": "e38b294b5713cb0103dcb3a5808891bd946a73a1b9495ba4bb35064ce892bad9",
+    "libinkling_iq2_xxs_q8_k.so": "a85183888463ddb2eb5ffc070cd9e0da208203147c7fe0c39847fb46e19a35aa",
+    "libinkling_iq4_nl_dispatch.so": "deb5baa7f7cc909b47328c413767e0a197075c2ed1679e66d565a7d5c1b36db0",
+    "libinkling_situ.so": "88b930b92e5b6c4feaf0047edf4a19efe2dc7ae6204cb9aa13dbc037b6f54f92",
+    "libinkling_moe_aggregate.so": "8aee126ed86d20cc4e859b560b8760457d705e243d5253c1fc9a17520f58dd1b",
+    "p1-437-bench.bundle": "0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114",
+    "benchmark_inkling_iq4_nl_ab.py": "ddd12d2fcca14a27714ef2dd6016df719416aac80839afd658fd942517feffa4"
+  },
+  "t5500_state": {
+    "pilot_pid": 442520,
+    "server_pid": 443499,
+    "server_affinity": "0-5",
+    "pilot_rows_at_09:32_utc": 77,
+    "gpu0_memory_mib": 14855,
+    "gpu0_utilization_pct": 0,
+    "gpu1_memory_mib": 0,
+    "gpu1_utilization_pct": 0
+  },
+  "evidence_files": [
+    "2026-12-08-p1-439-t5500-preflight-ldd.txt",
+    "2026-12-08-p1-439-t5500-preflight-sha256.txt",
+    "2026-12-08-p1-439-t5500-preflight-cli.txt",
+    "2026-12-08-p1-439-t5500-preflight-runner-smoke.txt"
+  ],
+  "limitations": [
+    "No P1.439 performance or T5500 parity result is claimed.",
+    "The runner and bundle are staged only under /tmp; no model or benchmark evidence was modified."
+  ]
+}

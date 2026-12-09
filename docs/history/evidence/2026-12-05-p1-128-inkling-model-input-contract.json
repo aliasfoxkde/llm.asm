@@ -1,0 +1,43 @@
+{
+  "schema": "llm.asm.inkling-model-input-contract",
+  "schema_version": 1,
+  "architecture": "inkling2_loop",
+  "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "source_gguf": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "source_gguf_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "vocab_size": 201024,
+  "tokenizer": {
+    "file": "tokenizer.json",
+    "bytes": 26178678,
+    "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "fixture_prompt_utf8": "What is 1 + 1?",
+    "fixture_add_special_tokens": true,
+    "fixture_token_ids": [
+      1775,
+      149884,
+      220,
+      16,
+      196986,
+      220,
+      16,
+      30
+    ]
+  },
+  "chat_template": {
+    "file": "chat_template.jinja",
+    "bytes": 6868,
+    "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+    "syntax_parses": true,
+    "rendered": false
+  },
+  "runtime_proposal_sha256": "c10e8941eb2e81470cad3161534f8aaa3564bb151bdd7f96691c1d7beddeb46b",
+  "runtime_executable": false,
+  "unimplemented_features": [
+    "inkling2_loop_attention_and_relative_bias",
+    "recurrent_convolution_state_execution",
+    "cross_pass_message_controller_execution",
+    "sigmoid_top8_moe_execution",
+    "inkling_quantized_tensor_decoding",
+    "inkling_tokenizer_chat_template_and_adapter_execution"
+  ]
+}

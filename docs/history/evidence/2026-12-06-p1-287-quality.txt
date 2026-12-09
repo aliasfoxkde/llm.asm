@@ -1,0 +1,14 @@
+P1.287 quality and validation record
+
+Passed:
+- `make test-inkling-loop-message INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`: slots 29/41 scaled scores, softmax probabilities, selected message, and pairwise C output all bytewise exact. Existing C API output remains independently measured and is not bitwise exact (max error 3.8147e-6 / 1.9073e-6).
+- Pairwise API invalid state-count rejection preserves score, probability, and output buffers.
+- `make test-inkling-state-mix`: 48 probabilities and 36,864 mix outputs validated; controller max error 0; failure atomicity and baseline ISA audit pass.
+- `python3 -m ruff check scripts/verify_inkling_loop_message.py`
+- `python3 -m py_compile scripts/verify_inkling_loop_message.py`
+- Reference capture compiles with `-Wall -Wextra -Werror`; only deprecated APIs in the pinned llama.cpp compatibility surface are explicitly suppressed.
+- `git diff --check`
+- `make docs-check`
+- Capture preservation: full primary and projection output `cmp` checks pass against P1.263/P1.281 decompressed evidence.
+
+Remote hardware check: `ssh -o BatchMode=yes -o ConnectTimeout=5 192.168.0.203 true` failed with `No route to host`. No T5500 GPU1 benchmark or Qwen4-35B-A3B runtime result is claimed.

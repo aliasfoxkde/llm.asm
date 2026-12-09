@@ -1,0 +1,32 @@
+4, 4, 8, 16
+Failed to parse --display/-d flags
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Fri Dec  4 02:23:44 2026
+Driver Version                                         : 615.71.09 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
+CUDA Version                                           : 13.4 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]
+KMD Version                                            : 615.71.09
+CUDA UMD Version                                       : 13.4
+
+Attached GPUs                                          : 1
+GPU 00000000:01:00.0
+    FB Memory Usage
+        Total                                          : 16311 MiB
+        Reserved                                       : 373 MiB
+        Used                                           : 15011 MiB
+        Free                                           : 929 MiB
+    BAR1 Memory Usage
+        Total                                          : 16384 MiB
+        Used                                           : 38 MiB
+        Free                                           : 16346 MiB
+    Conf Compute Protected Memory Usage
+        Total                                          : 0 MiB
+        Used                                           : 0 MiB
+        Free                                           : 0 MiB
+
+2857 MHz, 13801 MHz, 180.00 W, 57, 100 %, 15269 MiB
+current_link_speed=16.0 GT/s PCIe
+current_link_width=8
+max_link_speed=32.0 GT/s PCIe
+max_link_width=16

@@ -1,0 +1,58 @@
+{
+  "task": "P1.220",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "pinned upstream graph ancestry captured from the unique post-mix norm input",
+  "visits": [
+    {
+      "visit_index": 0,
+      "graph_index": 11,
+      "state_slot": 11,
+      "ancestry_nodes": 1623,
+      "mix_operator_chain": [
+        "score MUL_MAT",
+        "SOFT_MAX",
+        "weighted-state MUL_MAT"
+      ],
+      "normalized_state_stack_shape": "2304,3,8,1",
+      "query_tensor": "blk.11.ffn_res_query.weight",
+      "query_shape": "2304,1,1,1",
+      "post_mix_control_wrapper_present": false,
+      "current_ffn_inp_in_state_ancestry": true
+    },
+    {
+      "visit_index": 1,
+      "graph_index": 29,
+      "state_slot": 29,
+      "ancestry_nodes": 3482,
+      "mix_operator_chain": [
+        "score MUL_MAT",
+        "SOFT_MAX",
+        "weighted-state MUL_MAT"
+      ],
+      "normalized_state_stack_shape": "2304,3,8,1",
+      "query_tensor": "blk.11.ffn_res_query.weight",
+      "query_shape": "2304,1,1,1",
+      "post_mix_control_wrapper_present": true,
+      "current_ffn_inp_in_state_ancestry": true
+    },
+    {
+      "visit_index": 2,
+      "graph_index": 41,
+      "state_slot": 41,
+      "ancestry_nodes": 5473,
+      "mix_operator_chain": [
+        "score MUL_MAT",
+        "SOFT_MAX",
+        "weighted-state MUL_MAT"
+      ],
+      "normalized_state_stack_shape": "2304,3,8,1",
+      "query_tensor": "blk.11.ffn_res_query.weight",
+      "query_shape": "2304,1,1,1",
+      "post_mix_control_wrapper_present": true,
+      "current_ffn_inp_in_state_ancestry": true
+    }
+  ],
+  "mix_arithmetic_validated": false,
+  "full_runtime_claim": false
+}

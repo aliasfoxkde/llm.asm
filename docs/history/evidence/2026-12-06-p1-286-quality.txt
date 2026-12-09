@@ -1,0 +1,9 @@
+P1.286 quality checks
+
+PASS make audit-inkling-controller-message
+PASS ruff check scripts/audit_inkling_controller_message.py
+PASS python3 -m py_compile scripts/audit_inkling_controller_message.py
+PASS make docs-check
+PASS git diff --check
+
+Pinned source revision, controller message graph, P1.263 capture shapes/slots, loop topology and catalog query descriptor are checked. No hardware benchmark was run.

@@ -1,0 +1,20 @@
+# P1.165 model-derived Inkling output projection row
+
+- **Date:** 2026-12-05
+- **Pinned runtime source:** llama.cpp commit `171527522610996f5f0acf12334e185156ca8f44`, built in-repository under ignored `build/` with CUDA, Vulkan, OpenCL, Metal and BLAS disabled.
+- **Source-backed capture:** the pinned public API exposes `llama_set_embeddings_layer_inp` and `llama_get_embeddings_layer_inp`. At logical layer `n_layer` (48 for this loop-expanded model), the Inkling graph stores the final RMS-normalized hidden state after `output_norm` and before the output projection in `res->t_layer_inp[n_layer]`.
+- **Input:** the CPU-only reference processed fixed prompt `What is 1 + 1?` (8 tokens, last token ID 30) with one thread and zero GPU layers. It captured exactly 2,304 finite FP32 values at layer 48. Activation SHA256: `172bee0b41909a65c7acfb9184126d88617d5d9ea9616eeebfc9d2df5d037335`.
+- **Weight row:** reverified the complete pinned IQ3_S GGUF SHA256; read only row 0 of `output.weight`, nine Q5_K blocks / 1,584 bytes. No full tensor materialization.
+- **Projection result:** Python decoder and independent compiled C scalar decoder/dot match bitwise: `23.17584800720215` (`0x41b96823`). After the model's 30-point logit softcap, Python gives `19.451915740966797`; upstream llama.cpp's token-0 logit is `19.45098876953125`. Absolute error is `0.0009269714`, below the predeclared `0.005` tolerance.
+- **Evidence:** [machine-readable result](evidence/2026-12-05-p1-165-model-row-projection.json), [captured activation and upstream logit](evidence/2026-12-05-p1-165-head-activation.tsv), [runtime transcript](evidence/2026-12-05-p1-165-runtime-validation.txt), [focused validation output](evidence/2026-12-05-p1-165-validation.txt), [C++ capture fixture](../../scripts/reference/inkling_head_activation_fixture.cpp), [Python verifier](../../scripts/verify_inkling_q5_k_model_projection.py), [unit tests](../../scripts/test_verify_inkling_q5_k_model_projection.py).
+- **Validation:** 21 focused projection/capture/reference tests pass; pinned upstream C++ library and fixture compiled; actual CPU-only reference invocation exited 0; source file identity/stat remained stable during inference; row reader revalidated the full source hash; `make docs-check`, Python bytecode compilation and `git diff --check` pass.
+- **Hardware:** run host was an AMD Ryzen 7 5700U validation machine, not the Fedora i5-13600K or T5500 target. This was a correctness check, not a benchmark.
+- **Boundary:** one output projection row now has a model-derived input and independent upstream logit check. The full vocabulary projection, multidimensional layer operators, recurrent graph/state, adapter and `llm.asm` Inkling execution remain unsupported.
+- **Next:** P1.166 — stream all 200,058 unpadded `output.weight` rows in bounded blocks, compare the output vector against pinned upstream logits and report numerical tolerance without a performance claim.
+
+## Pinned primary source references
+
+- [`llama.h` layer-input extraction API](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/include/llama.h#L1077-L1084)
+- [`llama-context.cpp` allocates `n_layer + 1` slots and checks layer-input width](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/llama-context.cpp#L195-L200) · [final-layer index accepted](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/llama-context.cpp#L1319-L1326) · [bounded host extraction](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/llama-context.cpp#L2536-L2567)
+- [`inkling2.cpp` captures final normalized state before `output.weight` multiplication](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/models/inkling2.cpp#L378-L403)
+- [`inkling2-loop.cpp` defines 48 logical layer visits and the final graph-output boundary](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/models/inkling2-loop.cpp#L75-L110)

@@ -1,0 +1,43 @@
+{
+  "task": "P1.384",
+  "result": "PASS layer-1 causal post-projection convolution and attn_out",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "ggml_cpu_ops_source_sha256": "15e3bf98d71c38a6485eea4531544b20820961c509525452baa4ac31d05a8ec9",
+  "capture_sha256": "b3c96018a3b3b867acb738354cca93da73f9199f28fe383b0b00ea6d18c891da",
+  "capture_source_sha256": "b54954c421b33d9f4e16c38a4ad78c124b1ac243af3515209f4751d9bdab464d",
+  "capture_binary_sha256": "5b52d48cf5624ec7d32f835ee22108325faeba8b1a7d2f0f656dc586bf1d705f",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit": 0,
+  "state_slot": 0,
+  "graph_nodes": {
+    "projection": "node_238",
+    "convolution": "node_245",
+    "residual": "node_247",
+    "attn_out": "attn_out-1"
+  },
+  "convolution_kernel": "GGML SSM_CONV F32 scalar, 4 taps, 2304 channels, 8 tokens",
+  "initial_history_zero": true,
+  "window_suffix_equals_projection_bitwise": true,
+  "convolution_max_absolute_error": 0.0,
+  "reshape_max_absolute_error": 0.0,
+  "residual_max_absolute_error": 0.0,
+  "attn_out_scale_hex": "0x1.c9f25cp-2",
+  "attn_out_scale_expected": "1/sqrt(5)",
+  "attn_out_max_absolute_error": 0.0,
+  "absolute_tolerance": 2e-06,
+  "elements": 18432,
+  "cpu_only": true,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

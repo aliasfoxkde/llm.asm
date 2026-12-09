@@ -1,0 +1,45 @@
+{
+  "aggregate": null,
+  "arms": {
+    "inkling_iq3_s_base": {
+      "all_rows_valid": true,
+      "error": null,
+      "expected": 100,
+      "file_exists": true,
+      "response_sha256": "2dc642731155da3d5c56c382194d8cc839488c09d03f753d1d6f9f202430d210",
+      "rows": 69,
+      "snapshot_complete": true,
+      "trailing_bytes": 0
+    },
+    "qwen4_iq3_xxs_base": {
+      "all_rows_valid": true,
+      "error": null,
+      "expected": 100,
+      "file_exists": true,
+      "response_sha256": "527ef8edb346082eb1cbfa2bef7018547f2b77430d2770d348d319877482cac8",
+      "rows": 100,
+      "snapshot_complete": true,
+      "trailing_bytes": 0
+    },
+    "qwen4_iq3_xxs_pi_agent_v2": {
+      "all_rows_valid": true,
+      "error": null,
+      "expected": 100,
+      "file_exists": true,
+      "response_sha256": "53d935bfb95feb408e362d21481ece42cfd59614e35cadc48103f08d7dc1b864",
+      "rows": 100,
+      "snapshot_complete": true,
+      "trailing_bytes": 0
+    }
+  },
+  "captured_utc": "2026-12-08T16:26:25.303336+00:00",
+  "complete": false,
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "format": "p0-19b-cpu-mmlu-pro-integrity-audit-v1",
+  "integrity_ok": true,
+  "pilot_pid": null,
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "scored": false,
+  "server_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+  "status": "running"
+}

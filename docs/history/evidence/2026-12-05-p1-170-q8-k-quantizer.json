@@ -1,0 +1,30 @@
+{
+  "synthetic": {
+    "vectors": [
+      "all zero",
+      "positive/negative extrema and ties",
+      "nine random blocks"
+    ],
+    "assembly_c_python_packed_bytes_equal": true,
+    "nearest_even_tie_codes": [
+      0,
+      2,
+      2,
+      0
+    ],
+    "max_abs_code": 127,
+    "max_test_packed_bytes": 2628,
+    "invalid_dimensions_and_nonfinite_inputs": "rejected"
+  },
+  "model_activation": {
+    "activation_sha256": "172bee0b41909a65c7acfb9184126d88617d5d9ea9616eeebfc9d2df5d037335",
+    "activation_values": 2304,
+    "capture_layer": 48,
+    "q8_k_block_count": 9,
+    "q8_k_packed_bytes": 2628,
+    "q8_k_packed_sha256": "b55e04125f2c71535b4c2c8864e0cb3d45f5583f01e36a07d2a87bb8ca2ba1ae",
+    "assembly_c_python_packed_bytes_equal": true
+  },
+  "cpu_isa": "baseline x86-64 SSE2 only",
+  "performance_claim": false
+}

@@ -1,0 +1,11 @@
+P1.85 IQ2_S generic-reader immutable range validation
+Artifact revision: f0da1097633dd7c2f5733e4077cff861be122245
+Artifact SHA256: pinned, not recomputed (f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea)
+Tensor count: 6
+Payload bytes: 1305870336
+Blocks: 15925248
+Chunk blocks: 16384
+All reader hashes match P1.83: True
+Retrieval: sequential immutable-revision HTTP ranges; tensor payloads not persisted
+
+Per-tensor payload and reader output hashes are in 2026-12-04-p1-85-iq2-s-reader-actual-tensors.json.

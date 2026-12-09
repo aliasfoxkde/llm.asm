@@ -1,0 +1,2 @@
+asm-llm: required model not found: models/not-present.asmbin
+expected_failure_exit=1

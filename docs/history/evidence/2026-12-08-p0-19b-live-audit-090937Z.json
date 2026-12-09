@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2026-12-08T09:09:37Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+  "run_manifest_format": "p0-19b-cpu-mmlu-pro-run-v1",
+  "run_manifest_status": "running",
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "server_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+  "arm": "qwen4_iq3_xxs_pi_agent_v2",
+  "records": {"count":64,"expected_total":100,"unique_question_ids":64,"available_valid_answers":64,"normal_stop":64,"request_errors":0,"scored":false,"aggregate":null},
+  "validation": "Pinned runner verified the dataset hash, expected arm, unique IDs, prompts, gold labels, available answers, parser consistency, normal finish and absence of request errors. No score was calculated.",
+  "host": {
+    "ssh_target":"192.168.0.203",
+    "cpu":"Intel Xeon X5675; 6 physical cores / 12 threads",
+    "pilot_pid":442520,
+    "server_pid":443499,
+    "server_affinity":"0-5",
+    "server_threads":6,
+    "server_process_cpu_percent_reported_by_ps":593,
+    "approx_percent_of_six_pinned_cores":98.8,
+    "cpu_percent_note":"ps percentage accumulated over elapsed runtime; not per-core utilization",
+    "sampled_core_temperatures_c":{"core0":72,"core1":72,"core2":71,"core8":68,"core9":75,"core10":76},
+    "sensor_high_c":80,
+    "cuda_visible_devices":"empty"
+  },
+  "gpu_snapshot":[
+    {"index":0,"pci":"0000:03:00.0","memory_used_mib":14855,"utilization_pct":0,"temperature_c":51,"owner":"user service; unchanged"},
+    {"index":1,"pci":"0000:04:00.0","memory_used_mib":0,"utilization_pct":0,"temperature_c":42,"owner":"available; idle"}
+  ],
+  "limitations":["First arm incomplete; no accuracy/performance aggregate accepted.","Pilot remained active; validation did not alter or resume it."]
+}

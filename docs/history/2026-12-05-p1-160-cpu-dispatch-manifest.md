@@ -1,0 +1,8 @@
+# P1.160 CPU dispatch report in benchmark manifests
+
+- **Date:** 2026-12-05
+- **Result:** both fixed-token CPU benchmark scripts now run the selected binary's lightweight `--cpu-info` route before inference and store its exact stdout plus parsed vendor, family/model, feature map, startup family and optional execution-backend label under `cpu_dispatch`. Existing manual `backend` and build labels remain separate; the paired benchmark schema stays at v1 with an additive field.
+- **Implementation:** shared strict parser/collector in `scripts/cpu_dispatch_report.py`; integrated by `bench_cpu_baseline.py` and `bench_cpu_compare.py`. Missing fields, malformed flags, unknown startup families, nonzero exit and invocation errors fail closed.
+- **Validation:** seven unit/integration tests pass. Tests cover optimized and SAFE_CPU fixture parsing, malformed/unsupported reports, command failures, and baseline/paired manifest generation while asserting the paired schema is unchanged. Both current local binaries were captured; the host is AMD family 23/model 104, not either target. See [test output](evidence/2026-12-05-p1-160-dispatch-report-tests.txt) and [live reports](evidence/2026-12-05-p1-160-live-dispatch-report.txt). Python compilation, `make docs-check` and `git diff --check` pass.
+- **Boundary:** `--cpu-info` describes CPU capability and startup family, not per-operator dispatch. No actual model inference or performance run was performed; target CPU baselines remain their existing P1.126/127 evidence.
+- **Next:** P1.161 — audit remaining Phase 1 task states and define the next unblocked validation, with target access and GPU safety gates preserved.

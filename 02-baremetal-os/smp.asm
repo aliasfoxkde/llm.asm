@@ -24,6 +24,7 @@ extern enable_avx_fpu
 extern pit_delay_us
 extern timer_ns
 extern matmul_q8_0_range
+extern matmul_q4_0_range
 %if FAST_Q8
 extern quantize_x_q8_0
 extern gqa_attn_range
@@ -34,6 +35,7 @@ section .text
 global smp_init
 global tp_shutdown
 global tp_matmul_q8_0
+global tp_matmul_q4_0
 %if FAST_Q8
 global tp_gqa_attn
 %endif
@@ -618,9 +620,16 @@ ap_entry64:
     test    rcx, rcx
     jz      .run_attn
 %endif
+    cmp     dword [rel tp_matmul_mode], 1
+    je      .run_q4
     mov     r8,  r14                    ; r0
     mov     r9,  r15                    ; r1
     call    matmul_q8_0_range
+    jmp     .job_done
+.run_q4:
+    mov     r8,  r14                    ; r0
+    mov     r9,  r15                    ; r1
+    call    matmul_q4_0_range
     jmp     .job_done
 %if FAST_Q8
 .run_attn:
@@ -658,6 +667,7 @@ tp_shutdown:
 ; Exact same ABI and 4-row-aligned partitioning as Phase 1 src/threads.asm!
 ; ----------------------------------------------------------------------------
 tp_matmul_q8_0:
+    mov     dword [rel tp_matmul_mode], 0
 %if FAST_Q8
     ; Quantize input vector x[0..K-1] to Q8_0 ONCE before waking AP cores
     push    rdi
@@ -674,6 +684,14 @@ tp_matmul_q8_0:
     pop     rsi
     pop     rdi
 %endif
+    jmp     tp_matmul_dispatch
+
+; Q4_0 consumes F32 activations directly and shares the deterministic SMP row
+; partitioner without the Q8_0 input-quantization step.
+tp_matmul_q4_0:
+    mov     dword [rel tp_matmul_mode], 1
+
+tp_matmul_dispatch:
     mov     rax, [rel tp_n_threads]
     cmp     rax, 1
     jle     .single_thread
@@ -718,9 +736,16 @@ tp_matmul_q8_0:
     test    rcx, rcx
     jz      .bsp_attn
 %endif
+    cmp     dword [rel tp_matmul_mode], 1
+    je      .bsp_q4
     xor     r8d, r8d                    ; r0 = 0
     mov     r9,  rax                    ; r1
     call    matmul_q8_0_range
+    jmp     .wait_workers
+.bsp_q4:
+    xor     r8d, r8d                    ; r0 = 0
+    mov     r9,  rax                    ; r1
+    call    matmul_q4_0_range
     jmp     .wait_workers
 %if FAST_Q8
 .bsp_attn:
@@ -755,10 +780,17 @@ tp_matmul_q8_0:
     ret
 
 .single_thread:
+    cmp     dword [rel tp_matmul_mode], 1
+    je      .single_q4
     mov     r9,  rcx                    ; r1 = M
     mov     rcx, r8                     ; K
     xor     r8d, r8d                    ; r0 = 0
     jmp     matmul_q8_0_range
+.single_q4:
+    mov     r9,  rcx                    ; r1 = M
+    mov     rcx, r8                     ; K
+    xor     r8d, r8d                    ; r0 = 0
+    jmp     matmul_q4_0_range
 
 %if FAST_Q8
 ; ----------------------------------------------------------------------------
@@ -785,7 +817,7 @@ tp_gqa_attn:
     mov     r12d, 1
     lock xadd dword [rel tp_gen], r12d
     inc     r12d
-    jmp     tp_matmul_q8_0.run_bsp_slice
+    jmp     tp_matmul_dispatch.run_bsp_slice
 
 .attn_single:
     mov     r8, rcx                     ; h1 = n_heads
@@ -896,6 +928,7 @@ tp_x:              resq 1
 tp_out:            resq 1
 tp_M:              resq 1
 tp_K:              resq 1
+tp_matmul_mode:    resd 1
 
 alignb 64
 tp_done_arr:       resb OS_MAX_CPUS * 64

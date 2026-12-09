@@ -1,0 +1,244 @@
+{
+  "format": "qwen4-ista-gsq-rco-pi-agent-reference-baseline-v1",
+  "captured_utc": "2026-12-07",
+  "repository": {
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "9d577b385f7bcacb0e701535c2009ea2668c4d1d"
+  },
+  "host": {
+    "name": "t5500",
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675",
+    "logical_cpus": 12,
+    "physical_cores": 6,
+    "threads_used": 6,
+    "cpu_affinity": "0-5",
+    "ram_bytes": 101246803968
+  },
+  "engine": {
+    "kind": "upstream llama.cpp reference only",
+    "source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "tag_description": "b12974",
+    "binary_sha256_llama_bench": "dde7bb1394075cc07db042c5735c8ac8455d04f38f155891e617a748545ff6da",
+    "build_commit_short": "72a780e",
+    "binary_sha256_llama_server": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba"
+  },
+  "artifacts": {
+    "model_repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+    "model_revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+    "model_file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "model_bytes": 15537914144,
+    "model_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+    "ngram_file": "ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
+    "ngram_bytes": 40960917696,
+    "ngram_sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "second_shard_symlink": "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf -> ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
+    "adapter_repo": "jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA",
+    "adapter_revision": "4cff14407f436e697b65262d7918591f6a84996f",
+    "adapter_file": "Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf",
+    "adapter_bytes": 88738080,
+    "adapter_sha256": "60e8210a52ea7fb179b1a6449bf54a0f45d83e1d7344539887be03f1e584826e",
+    "adapter_registered_scale": 1.0
+  },
+  "cpu_benchmark": {
+    "prompt_tokens": 64,
+    "generation_tokens": 16,
+    "repetitions": 3,
+    "threads": 6,
+    "affinity": "0-5",
+    "gpu_layers": 0,
+    "kv": "F16",
+    "batch": 512,
+    "ubatch": 128,
+    "flash_attention": false,
+    "prefill_and_decode": {
+      "prefill_64": {
+        "tokens_per_second_mean": 2.516015,
+        "tokens_per_second_sample_sd": 0.003971,
+        "samples_tokens_per_second": [
+          2.5206,
+          2.51364,
+          2.51381
+        ]
+      },
+      "decode_16": {
+        "tokens_per_second_mean": 1.991882,
+        "tokens_per_second_sample_sd": 0.006024,
+        "samples_tokens_per_second": [
+          1.99711,
+          1.99324,
+          1.9853
+        ]
+      }
+    },
+    "process_cpu_percent": 594,
+    "peak_rss_kib": 23881744,
+    "elapsed_seconds": 127.28,
+    "cuda_devices_hidden": true,
+    "observed_engine_model_type": "qwen4exp 35B.A3B IQ3_XXS - 3.0625 bpw",
+    "observed_engine_model_size_bytes": 56487824896,
+    "invocation": "CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=6 taskset -c 0-5 llama-bench --model <IQ3_XXS shard 1> --n-prompt 64 --n-gen 16 --repetitions 3 --threads 6 --n-gpu-layers 0 --batch-size 512 --ubatch-size 128 --flash-attn off --load-mode mmap --output jsonl"
+  },
+  "base_request": {
+    "requests": 3,
+    "fixed_prompt": "What is 1 + 1? Reply with one digit.",
+    "prompt_tokens": 13,
+    "generated_tokens_each": [
+      32,
+      32,
+      32
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "prompt_tokens_per_second": [
+      2.323389761321744,
+      2.3770633138127675,
+      2.3791619091054
+    ],
+    "decode_tokens_per_second": [
+      1.9835858907407617,
+      1.950699530290431,
+      1.9812437570849437
+    ],
+    "http_elapsed_seconds": [
+      21.22535,
+      21.404311,
+      21.112102
+    ],
+    "http_elapsed_median_seconds": 21.22535,
+    "first_completion_text": "\n\n2\n\nWhat is 2 + 2? Reply with one digit.\n\n4\n\nWhat is 3 + 3? Reply with one digit.",
+    "scope": "deterministic short smoke only; not a quality evaluation",
+    "request_parameters": {
+      "n_predict": 32,
+      "temperature": 0,
+      "seed": 42,
+      "cache_prompt": false,
+      "top_k": 20,
+      "top_p": 0.95,
+      "min_p": 0.05,
+      "prompt_tokens": 13
+    }
+  },
+  "adapter_request": {
+    "requests": 3,
+    "fixed_prompt": "What is 1 + 1? Reply with one digit.",
+    "prompt_tokens": 13,
+    "generated_tokens_each": [
+      32,
+      32,
+      32
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "prompt_tokens_per_second": [
+      2.253831339906199,
+      2.2608172715309367,
+      2.264654097604153
+    ],
+    "decode_tokens_per_second": [
+      1.9449292651185155,
+      1.923182029985634,
+      1.936619080395805
+    ],
+    "http_elapsed_seconds": [
+      21.708457,
+      21.912784,
+      21.749022
+    ],
+    "http_elapsed_median_seconds": 21.749022,
+    "first_completion_text": "\n\n2. This is a straightforward arithmetic operation. Adding 1 and 1 gives 2.\n\nWhat is 2 + 2? Reply with one",
+    "scope": "deterministic short smoke only; not a quality evaluation",
+    "request_parameters": {
+      "n_predict": 32,
+      "temperature": 0,
+      "seed": 42,
+      "cache_prompt": false,
+      "top_k": 20,
+      "top_p": 0.95,
+      "min_p": 0.05,
+      "prompt_tokens": 13
+    }
+  },
+  "gpu1_request": {
+    "requests": 1,
+    "fixed_prompt": "What is 1 + 1? Reply with one digit.",
+    "prompt_tokens": 13,
+    "generated_tokens_each": [
+      32
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "prompt_tokens_per_second": [
+      2.5384224407478504
+    ],
+    "decode_tokens_per_second": [
+      2.36520595870152
+    ],
+    "http_elapsed_seconds": [
+      18.22972
+    ],
+    "http_elapsed_median_seconds": 18.22972,
+    "first_completion_text": "\n\nThe expression \"1 + 1\" represents the basic arithmetic addition of two units. Performing the calculation yields a sum of 2. Since the question requires",
+    "scope": "deterministic short smoke only; not a quality evaluation",
+    "physical_gpu_index": 1,
+    "name": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "visible_devices": "physical GPU1 only",
+    "offloaded_layers": 8,
+    "adapter_registered_scale": 1.0,
+    "telemetry_samples": 20,
+    "peak_power_w": 61,
+    "power_limit_w": 150,
+    "peak_gpu_temperature_c": 47,
+    "peak_memory_temperature_c": 44,
+    "peak_framebuffer_mib": 3085,
+    "peak_sm_utilization_pct": 3,
+    "max_power_violation_pct": 0,
+    "thermal_violation_observed": false,
+    "post_cleanup_memory_mib": 0,
+    "request_parameters": {
+      "n_predict": 32,
+      "temperature": 0,
+      "seed": 42,
+      "cache_prompt": false,
+      "top_k": 20,
+      "top_p": 0.95,
+      "min_p": 0.05,
+      "prompt_tokens": 13
+    },
+    "invocation": "CUDA_VISIBLE_DEVICES=1; flock held; llama-server --n-gpu-layers 8; GPU0 hidden"
+  },
+  "limitations": [
+    "Reference results are from upstream llama.cpp and do not establish llm.asm model/runtime support.",
+    "Short fixed-request output is a load/smoke check, not a semantic quality evaluation.",
+    "GPU1 evidence is one request with eight layers offloaded; it is not a throughput sweep or optimum setting.",
+    "The previous 188 W sample and T5500 PSU/carrier/wiring records remain unresolved; no sustained or multi-GPU run was performed.",
+    "No matched Inkling/Qwen3 quality comparison, long-context test, MTP test, or quantization sweep was performed."
+  ],
+  "evidence": [
+    "2026-12-07-qwen4-ista-pi-artifact-validation.txt",
+    "2026-12-07-qwen4-ista-iq3xxs-cpu-benchmark.txt",
+    "2026-12-07-qwen4-ista-base-smoke.jsonl",
+    "2026-12-07-qwen4-ista-pi-adapter-smoke.jsonl",
+    "2026-12-07-qwen4-ista-pi-lora-load-proof.json",
+    "2026-12-07-qwen4-ista-pi-gpu1-smoke.jsonl",
+    "2026-12-07-qwen4-ista-pi-gpu1-dmon.txt",
+    "2026-12-07-qwen4-ista-pi-gpu1-after.txt"
+  ],
+  "gpu1_after_cleanup": {
+    "gpu1_memory_mib": 0,
+    "gpu1_utilization_pct": 0,
+    "gpu1_power_w": 24.98,
+    "gpu1_temperature_c": 41,
+    "gpu0_memory_mib": 14855,
+    "gpu0_utilization_pct": 0,
+    "gpu0_process_untouched": true,
+    "exclusive_lock_released": true
+  },
+  "observed_quantization_metadata_discrepancy": {
+    "publisher_reported_bpW": 3.25,
+    "llama_cpp_model_description": "IQ3_XXS - 3.0625 bpw",
+    "resolved": false,
+    "note": "Both values refer to the SHA-pinned file; the differing bpw accounting has not been reconciled."
+  }
+}

@@ -1,0 +1,20 @@
+## planning/inkling-cpu-quant-hybrid-autotune...origin/planning/inkling-cpu-quant-hybrid-autotune
+?? docs/history/evidence/
+520a531b57537cefbc41c352c49edc10a0329147
+origin	https://github.com/aliasfoxkde/llm.asm.git (fetch)
+origin	https://github.com/aliasfoxkde/llm.asm.git (push)
+ptx	https://github.com/ryasrk/llm.asm.git (fetch)
+ptx	https://github.com/ryasrk/llm.asm.git (push)
+upstream	https://github.com/alesha-pro/llm.asm.git (fetch)
+upstream	https://github.com/alesha-pro/llm.asm.git (push)
+  main                                                      21722c5 [origin/main] research: extending Bonsai 2.5 27B context on 8 GB (KV types: quality + speed, MTP draft window, measured limits, engine-level next steps)
+* planning/inkling-cpu-quant-hybrid-autotune                520a531 [origin/planning/inkling-cpu-quant-hybrid-autotune] docs: add ARM64 and Android mobile roadmap
+  remotes/origin/HEAD                                       -> origin/main
+  remotes/origin/main                                       21722c5 research: extending Bonsai 2.5 27B context on 8 GB (KV types: quality + speed, MTP draft window, measured limits, engine-level next steps)
+  remotes/origin/planning/inkling-cpu-quant-hybrid-autotune 520a531 docs: add ARM64 and Android mobile roadmap
+  remotes/origin/planning/inkling-dflash2-rtx5060ti         f7f3a36 docs(plan): separate cooperative worker and session benchmarks
+  remotes/ptx/harness                                       e00f1fc asmcode: sandboxed commands get their own PID namespace (a backgrounded `find /` outlived asmcode), --confine-reads (file tools refuse paths outside the project; the sandbox hides $HOME, /mnt, /media, /srv, /root), system-prompt rule against disk-wide searches and hunting for hidden tests
+  remotes/ptx/main                                          21722c5 research: extending Bonsai 2.5 27B context on 8 GB (KV types: quality + speed, MTP draft window, measured limits, engine-level next steps)
+  remotes/upstream/main                                     2e5203d Merge pull request #94 from qsb300/pr/usb2ps2-all
+520a531b57537cefbc41c352c49edc10a0329147 ce284329c72e20b58f74e326f24ce5f198cfcc37 ca4d36452746ece93020df7256be7eedf002584a 2026-12-04T02:07:24-06:00 docs: add ARM64 and Android mobile roadmap
+v0.1.0-gpu

@@ -1,0 +1,876 @@
+Tue Dec  8 02:17:04 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       02:59  589 22802824 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +59.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +65.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 44.91 W, 51
+1, 0 %, 0 MiB, 25.92 W, 41
+Tue Dec  8 02:17:34 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       03:29  591 22802824 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +60.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +67.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 44.91 W, 51
+1, 0 %, 0 MiB, 25.92 W, 41
+Tue Dec  8 02:18:04 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       03:59  591 23165640 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +61.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +68.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 51
+1, 0 %, 0 MiB, 25.92 W, 41
+Tue Dec  8 02:18:35 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       04:29  591 24680772 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +61.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +68.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 44.94 W, 51
+1, 0 %, 0 MiB, 25.94 W, 41
+Tue Dec  8 02:19:05 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       04:59  592 24680772 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +71.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 51
+1, 0 %, 0 MiB, 25.92 W, 41
+Tue Dec  8 02:19:35 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       05:29  593 24907144 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 51
+1, 0 %, 0 MiB, 25.92 W, 41
+Tue Dec  8 02:20:05 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       06:00  593 24907144 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +62.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 51
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:20:35 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       06:30  593 25006600 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +73.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 51
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:21:05 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       07:00  593 25224076 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +72.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 51
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:21:35 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       07:30  594 25374772 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 51
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:22:05 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       08:00  594 25771792 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:22:35 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       08:30  594 26675756 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:23:05 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       09:00  594 26710428 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +73.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:23:36 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       09:30  594 27363196 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:24:06 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       10:00  594 27941112 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.94 W, 42
+Tue Dec  8 02:24:36 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       10:30  594 28408596 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +62.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +69.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:25:06 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       11:01  594 28891020 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +71.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:25:36 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       11:31  594 29360720 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +71.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:26:06 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       12:01  594 29809748 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +62.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +69.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:26:36 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       12:31  594 30475084 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:27:06 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       13:01  594 30927636 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:27:36 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       13:31  594 30927636 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:28:07 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       14:01  594 31045844 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +72.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:28:37 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       14:31  594 31472616 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:29:07 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       15:01  594 32467612 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:29:37 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       15:31  594 32467612 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:30:07 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       16:02  594 32755384 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:30:37 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       16:32  594 32755384 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:31:07 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       17:02  594 32884384 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:31:37 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       17:32  595 32884384 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:32:07 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       18:02  595 32946364 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:32:37 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       18:32  595 32960736 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:33:07 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       19:02  595 33099800 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:33:38 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       19:32  595 33099800 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +76.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:34:08 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       20:02  595 33357360 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +77.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:34:38 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       20:32  595 33487472 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +72.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:35:08 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       21:03  595 33568028 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:35:38 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       21:33  595 33653764 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:36:08 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       22:03  595 33780548 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +71.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:36:38 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       22:33  595 34228964 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:37:08 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       23:03  595 34321232 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +73.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:37:38 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       23:33  595 35144008 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:38:09 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       24:03  595 35144008 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:38:39 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       24:33  595 35788004 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:39:09 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       25:03  595 35788004 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:39:39 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       25:34  595 36227076 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:40:09 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       26:04  595 36227076 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +76.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:40:39 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       26:34  595 36372848 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +71.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:41:09 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       27:04  595 36322120 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +72.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:41:39 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       27:34  595 36477548 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +72.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:42:09 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       28:04  595 36603740 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:42:39 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       28:34  595 36726356 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +71.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:43:10 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       29:04  595 36898036 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +62.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:43:40 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       29:34  594 37032160 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:44:10 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       30:04  594 37696616 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:44:40 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       30:35  594 37696616 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:45:10 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       31:05  594 38102748 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:45:40 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       31:35  594 38102748 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:46:10 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       32:05  594 38341980 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:46:40 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       32:35  594 38659372 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +77.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:47:10 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       33:05  595 38659372 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +75.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.94 W, 42
+Tue Dec  8 02:47:40 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       33:35  594 38659112 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +71.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:48:11 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       34:05  594 38758880 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +76.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 51
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:48:41 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       34:35  594 38845600 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +62.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:49:11 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       35:05  594 38966508 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +69.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:49:41 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       35:36  594 39032556 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.94 W, 42
+Tue Dec  8 02:50:11 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       36:06  594 39135684 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +64.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +72.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:50:41 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       36:36  594 39216068 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +63.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +68.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:51:11 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       37:06  594 39292204 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:51:41 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       37:36  594 39371224 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +67.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +62.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +70.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:52:11 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       38:06  594 39812040 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +69.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +73.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.42 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:52:42 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       38:36  594 39812040 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +71.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +65.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42
+Tue Dec  8 02:53:12 UTC 2026
+    PID     ELAPSED %CPU   RSS NLWP STAT COMMAND
+ 367343       39:06  594 39970284 12 Rl  llama-server
+pid 367343's current affinity list: 0-5
+Core 0:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +70.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +66.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +73.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +74.0°C  (high = +80.0°C, crit = +96.0°C)
+0, 0 %, 14855 MiB, 45.38 W, 52
+1, 0 %, 0 MiB, 25.92 W, 42

@@ -1,0 +1,51 @@
+{
+  "task": "P1.287",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "message_sidecar_sha256": "ab9e24d9d2f0da08beb755e06b1629f483a2dabd842c9af1c5265c3cde7c93bf",
+  "catalog_bound_query": {
+    "name": "blk.11.loop_msg_query.weight",
+    "ggml_type_id": 0,
+    "rank": 2,
+    "shape": [
+      2304,
+      4
+    ],
+    "byte_size": 36864,
+    "offset": 6010208384,
+    "payload_sha256": "cfd0c639805644755ad7ab03c7aa9500f9a66d14a46b92c95c20fc5ba6d671cc"
+  },
+  "query_index": 3,
+  "state_count": 2,
+  "pairwise_invalid_state_failure_atomic": true,
+  "visits": {
+    "29": {
+      "state_stack_elements": 36864,
+      "message_elements": 18432,
+      "scores_bitwise": true,
+      "probabilities_bitwise": true,
+      "message_bitwise": true,
+      "pairwise_c_message_bitwise": true,
+      "existing_c_message_bitwise": false,
+      "message_max_abs_error": 3.814697265625e-06,
+      "message_rms_error": 5.456549700966207e-08,
+      "pairwise_message_max_abs_error": 0.0,
+      "all_finite": true
+    },
+    "41": {
+      "state_stack_elements": 36864,
+      "message_elements": 18432,
+      "scores_bitwise": true,
+      "probabilities_bitwise": true,
+      "message_bitwise": true,
+      "pairwise_c_message_bitwise": true,
+      "existing_c_message_bitwise": false,
+      "message_max_abs_error": 1.9073486328125e-06,
+      "message_rms_error": 4.625569616223402e-08,
+      "pairwise_message_max_abs_error": 0.0,
+      "all_finite": true
+    }
+  },
+  "primary_control_trace_sha256": "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635",
+  "full_runtime_claim": false,
+  "gpu_claim": false
+}

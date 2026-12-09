@@ -1,0 +1,9 @@
+# P1.132 Inkling metadata sidecar v1
+
+- **Date:** 2026-12-05
+- **Scope:** define a separate, versioned metadata-only Inkling sidecar and emit one complete source map from the pinned IQ3_S inventory. `.asmbin` v3 and Qwen3 loading are unchanged.
+- **Format:** JSON Schema draft 2020-12 plus normative rules in [`docs/formats/inkling-sidecar-v1.md`](../formats/inkling-sidecar-v1.md). Source identity binds repository/revision/file/hash/size, GGUF version/data offset and inventory hash. Architecture metadata binds model revision and loop boundaries. Each tensor preserves source name, shape/rank, raw GGML type ID/name, absolute and relative payload offsets, byte length and alignment.
+- **Artifact:** all 704 source records are emitted to [P1.132 sidecar evidence](evidence/2026-12-05-p1-132-inkling-sidecar-v1.json). It is validated against the schema and exact pinned evidence. The builder rejects identity drift, incomplete inventories, duplicate names, inconsistent source ranges, out-of-file ranges, and overlap. Runtime, payload transformation and per-tensor support flags are fixed false.
+- **Validation:** `python3 scripts/test_build_inkling_sidecar.py` — 5 passed. Python compilation passed. `jsonschema.validate` against the emitted artifact passed (draft 2020-12). `make docs-check` and `git diff --check` passed.
+- **Evidence boundary:** this is a metadata sidecar proposal and source map, not an executable container or converter. GGUF tensor payloads were not read or copied; the artifact SHA is pinned from the manifest, not locally recomputed. No inference, adapter, quality, performance or GPU result is claimed.
+- **Next:** P1.133 — independently validate a serialized sidecar against its pinned manifest and inventory, including tamper, unknown-version, range and metadata-drift rejection.

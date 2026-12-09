@@ -1,0 +1,5 @@
+cc -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c 01-qwen3-inference/test_inkling_state.c shared/inkling_state.c -o build/test_inkling_state
+python3 scripts/audit_isa.py --no-avx build/test_inkling_state
+build/test_inkling_state: no VEX/AVX instructions found
+build/test_inkling_state
+Inkling recurrent F32 state owner: PASS

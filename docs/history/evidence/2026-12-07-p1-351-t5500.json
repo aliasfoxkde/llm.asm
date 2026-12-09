@@ -1,0 +1,5358 @@
+{
+  "task": "P1.351",
+  "run_id": "p1.351-t5500-20261207T122736Z",
+  "timestamp_utc": "2026-12-07T12:27:36.631931+00:00",
+  "source_commit": "b9890b49abeaaeaa91b5aa234a60ab78208ec764",
+  "dirty_tree": true,
+  "source_sha256": {
+    "scripts/benchmark_inkling_bf16_projection.py": "585aecc1d90624dcb47060d871656b6551a9a497792a8a7f132bcf98fb869045",
+    "scripts/benchmark_inkling_bf16_projection_batch_sizes.py": "a60e7e25d6a06ea75314088c754295ad754d83617eef26b8c83c2a83d1a5af7e",
+    "scripts/reference/inkling_bf16_projection_batch_sizes_bench.c": "ac49c8aa1e7a9f592704822f1767e54593d02dac6d92d065e45942cc11037be6",
+    "scripts/reference/bf16_matvec_oracle.c": "dfaef7df9bc7737a2ff5dcc1071c8955f1619b47871a518e62c81fe0850264d5",
+    "shared/inkling_bf16_matmul.asm": "d0f66f4abce321a7e92548e02f67dbf56ff0606efdf350f25a85b01e95b8d8ac",
+    "shared/inkling_bf16_runtime.c": "f123d6ac656992c5eefc9fd37b82cee5518c5bd5713c0de780e940a3a785bd6d",
+    "shared/inkling_bf16_runtime.h": "6aeeb48340cad9f53eb4869cdb9b862096d6bce6a0ff31f8910125d67091892a"
+  },
+  "host": {
+    "node": "t5500",
+    "system": "Linux",
+    "release": "6.8.0-151-generic",
+    "machine": "x86_64",
+    "cpu": {
+      "model": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+      "family": "6",
+      "model_number": "44",
+      "stepping": "2",
+      "microcode": "0x1f",
+      "flags": [
+        "fpu",
+        "vme",
+        "de",
+        "pse",
+        "tsc",
+        "msr",
+        "pae",
+        "mce",
+        "cx8",
+        "apic",
+        "sep",
+        "mtrr",
+        "pge",
+        "mca",
+        "cmov",
+        "pat",
+        "pse36",
+        "clflush",
+        "dts",
+        "acpi",
+        "mmx",
+        "fxsr",
+        "sse",
+        "sse2",
+        "ht",
+        "tm",
+        "pbe",
+        "syscall",
+        "nx",
+        "pdpe1gb",
+        "rdtscp",
+        "lm",
+        "constant_tsc",
+        "arch_perfmon",
+        "pebs",
+        "bts",
+        "rep_good",
+        "nopl",
+        "xtopology",
+        "nonstop_tsc",
+        "cpuid",
+        "aperfmperf",
+        "pni",
+        "pclmulqdq",
+        "dtes64",
+        "monitor",
+        "ds_cpl",
+        "smx",
+        "est",
+        "tm2",
+        "ssse3",
+        "cx16",
+        "xtpr",
+        "pdcm",
+        "pcid",
+        "dca",
+        "sse4_1",
+        "sse4_2",
+        "popcnt",
+        "aes",
+        "lahf_lm",
+        "epb",
+        "pti",
+        "ssbd",
+        "ibrs",
+        "ibpb",
+        "stibp",
+        "dtherm",
+        "ida",
+        "arat",
+        "flush_l1d"
+      ],
+      "allowed_cpus": [
+        0
+      ],
+      "process_affinity": [
+        0
+      ],
+      "logical_cpus_online": 12,
+      "cpu_cores_reported": "6",
+      "siblings_reported": "12",
+      "thread_count": 1,
+      "core_id": "0",
+      "package_id": "0",
+      "thread_siblings": "0,6",
+      "numa_nodes": [
+        "node0"
+      ],
+      "memory": {
+        "MemTotal": "98873832 kB",
+        "MemAvailable": "94507008 kB"
+      },
+      "cgroup_limits": {},
+      "thermal_zones": [],
+      "sampled_mhz": "3457.968",
+      "governor": "ondemand",
+      "min_frequency_khz": "1596000",
+      "max_frequency_khz": "3060000"
+    }
+  },
+  "runtime_binary_sha256": "56b85c484f4b0f6bd3170960f743be64a88f224371a6f69d4567c7a9a7ecf958",
+  "benchmark_binary_sha256": "505651d3a0f84baad666bf60ee19081e1f66d7b3fce31c963fcd1d6ad8173a54",
+  "build_flags": "-O2 -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+  "fixture": {
+    "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "weight_payload_sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e",
+    "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+    "input_width": 2304,
+    "output_rows": 384,
+    "matrix_bytes": 1769472,
+    "tokens": "1 through 17; captured tokens repeated cyclically after token 8",
+    "matrix_residency_policy": "warm cache; no cache flush"
+  },
+  "execution": {
+    "threads": 1,
+    "gpu_compute_used": false,
+    "warmups_per_backend_per_count": 5,
+    "paired_samples_per_count": 31,
+    "pairing": "alternating backend order per token count",
+    "quality_check": "variable/repeated exact fixture parity, grouped-C exact parity, upstream tolerance",
+    "timing_clock": "CLOCK_MONOTONIC_RAW"
+  },
+  "raw_log_sha256": "3e01e5a2952a25f442b7b7bcf516e9636a84c0419ec99ec2f87311e69b450a16",
+  "samples": [
+    {
+      "tokens": 1,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 469226,
+      "repeated_single_cpu_ns": 469946,
+      "variable_batch_ns": 473485,
+      "variable_batch_cpu_ns": 474226
+    },
+    {
+      "tokens": 1,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 474978,
+      "repeated_single_cpu_ns": 476093,
+      "variable_batch_ns": 469530,
+      "variable_batch_cpu_ns": 470284
+    },
+    {
+      "tokens": 1,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 469473,
+      "repeated_single_cpu_ns": 470252,
+      "variable_batch_ns": 474105,
+      "variable_batch_cpu_ns": 474989
+    },
+    {
+      "tokens": 1,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 474142,
+      "repeated_single_cpu_ns": 474993,
+      "variable_batch_ns": 469604,
+      "variable_batch_cpu_ns": 470385
+    },
+    {
+      "tokens": 1,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 469483,
+      "repeated_single_cpu_ns": 470258,
+      "variable_batch_ns": 474004,
+      "variable_batch_cpu_ns": 474746
+    },
+    {
+      "tokens": 1,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 469278,
+      "repeated_single_cpu_ns": 470125,
+      "variable_batch_ns": 473258,
+      "variable_batch_cpu_ns": 474075
+    },
+    {
+      "tokens": 1,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 473560,
+      "repeated_single_cpu_ns": 474380,
+      "variable_batch_ns": 469314,
+      "variable_batch_cpu_ns": 470168
+    },
+    {
+      "tokens": 1,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 469099,
+      "repeated_single_cpu_ns": 469932,
+      "variable_batch_ns": 481630,
+      "variable_batch_cpu_ns": 478290
+    },
+    {
+      "tokens": 1,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 475238,
+      "repeated_single_cpu_ns": 476125,
+      "variable_batch_ns": 469513,
+      "variable_batch_cpu_ns": 470338
+    },
+    {
+      "tokens": 1,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 469372,
+      "repeated_single_cpu_ns": 470160,
+      "variable_batch_ns": 473958,
+      "variable_batch_cpu_ns": 474737
+    },
+    {
+      "tokens": 1,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 473885,
+      "repeated_single_cpu_ns": 474650,
+      "variable_batch_ns": 469413,
+      "variable_batch_cpu_ns": 470263
+    },
+    {
+      "tokens": 1,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 469474,
+      "repeated_single_cpu_ns": 470290,
+      "variable_batch_ns": 474499,
+      "variable_batch_cpu_ns": 475241
+    },
+    {
+      "tokens": 1,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 473900,
+      "repeated_single_cpu_ns": 474641,
+      "variable_batch_ns": 469409,
+      "variable_batch_cpu_ns": 470203
+    },
+    {
+      "tokens": 1,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 469419,
+      "repeated_single_cpu_ns": 470247,
+      "variable_batch_ns": 474151,
+      "variable_batch_cpu_ns": 474831
+    },
+    {
+      "tokens": 1,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 469378,
+      "repeated_single_cpu_ns": 470118,
+      "variable_batch_ns": 469334,
+      "variable_batch_cpu_ns": 470187
+    },
+    {
+      "tokens": 1,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 473785,
+      "repeated_single_cpu_ns": 474612,
+      "variable_batch_ns": 469289,
+      "variable_batch_cpu_ns": 469976
+    },
+    {
+      "tokens": 1,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 469321,
+      "repeated_single_cpu_ns": 470066,
+      "variable_batch_ns": 473888,
+      "variable_batch_cpu_ns": 474819
+    },
+    {
+      "tokens": 1,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 496895,
+      "repeated_single_cpu_ns": 488553,
+      "variable_batch_ns": 469654,
+      "variable_batch_cpu_ns": 470430
+    },
+    {
+      "tokens": 1,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 469513,
+      "repeated_single_cpu_ns": 470295,
+      "variable_batch_ns": 484541,
+      "variable_batch_cpu_ns": 480759
+    },
+    {
+      "tokens": 1,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 475018,
+      "repeated_single_cpu_ns": 475878,
+      "variable_batch_ns": 469428,
+      "variable_batch_cpu_ns": 470160
+    },
+    {
+      "tokens": 1,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 469235,
+      "repeated_single_cpu_ns": 469946,
+      "variable_batch_ns": 474202,
+      "variable_batch_cpu_ns": 475034
+    },
+    {
+      "tokens": 1,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 474277,
+      "repeated_single_cpu_ns": 475093,
+      "variable_batch_ns": 469445,
+      "variable_batch_cpu_ns": 470187
+    },
+    {
+      "tokens": 1,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 469426,
+      "repeated_single_cpu_ns": 470179,
+      "variable_batch_ns": 473813,
+      "variable_batch_cpu_ns": 474629
+    },
+    {
+      "tokens": 1,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 473890,
+      "repeated_single_cpu_ns": 474678,
+      "variable_batch_ns": 469340,
+      "variable_batch_cpu_ns": 470120
+    },
+    {
+      "tokens": 1,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 469443,
+      "repeated_single_cpu_ns": 470235,
+      "variable_batch_ns": 474073,
+      "variable_batch_cpu_ns": 474848
+    },
+    {
+      "tokens": 1,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 469293,
+      "repeated_single_cpu_ns": 470070,
+      "variable_batch_ns": 473847,
+      "variable_batch_cpu_ns": 474679
+    },
+    {
+      "tokens": 1,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 473915,
+      "repeated_single_cpu_ns": 474717,
+      "variable_batch_ns": 469431,
+      "variable_batch_cpu_ns": 470268
+    },
+    {
+      "tokens": 1,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 469388,
+      "repeated_single_cpu_ns": 470184,
+      "variable_batch_ns": 473935,
+      "variable_batch_cpu_ns": 474665
+    },
+    {
+      "tokens": 1,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 473391,
+      "repeated_single_cpu_ns": 474104,
+      "variable_batch_ns": 469427,
+      "variable_batch_cpu_ns": 470279
+    },
+    {
+      "tokens": 1,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 469525,
+      "repeated_single_cpu_ns": 470309,
+      "variable_batch_ns": 481696,
+      "variable_batch_cpu_ns": 478445
+    },
+    {
+      "tokens": 1,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 474912,
+      "repeated_single_cpu_ns": 475683,
+      "variable_batch_ns": 469587,
+      "variable_batch_cpu_ns": 470359
+    },
+    {
+      "tokens": 2,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 950687,
+      "repeated_single_cpu_ns": 947304,
+      "variable_batch_ns": 945472,
+      "variable_batch_cpu_ns": 946345
+    },
+    {
+      "tokens": 2,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 943251,
+      "repeated_single_cpu_ns": 944040,
+      "variable_batch_ns": 944184,
+      "variable_batch_cpu_ns": 945128
+    },
+    {
+      "tokens": 2,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 945111,
+      "repeated_single_cpu_ns": 946032,
+      "variable_batch_ns": 943958,
+      "variable_batch_cpu_ns": 944805
+    },
+    {
+      "tokens": 2,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 943133,
+      "repeated_single_cpu_ns": 943837,
+      "variable_batch_ns": 943595,
+      "variable_batch_cpu_ns": 944390
+    },
+    {
+      "tokens": 2,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 943006,
+      "repeated_single_cpu_ns": 943810,
+      "variable_batch_ns": 942369,
+      "variable_batch_cpu_ns": 943092
+    },
+    {
+      "tokens": 2,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 938278,
+      "repeated_single_cpu_ns": 939060,
+      "variable_batch_ns": 951122,
+      "variable_batch_cpu_ns": 947825
+    },
+    {
+      "tokens": 2,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 943667,
+      "repeated_single_cpu_ns": 944608,
+      "variable_batch_ns": 942415,
+      "variable_batch_cpu_ns": 943220
+    },
+    {
+      "tokens": 2,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 942560,
+      "repeated_single_cpu_ns": 943368,
+      "variable_batch_ns": 942594,
+      "variable_batch_cpu_ns": 943529
+    },
+    {
+      "tokens": 2,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 942813,
+      "repeated_single_cpu_ns": 943686,
+      "variable_batch_ns": 942834,
+      "variable_batch_cpu_ns": 943684
+    },
+    {
+      "tokens": 2,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 942739,
+      "repeated_single_cpu_ns": 943561,
+      "variable_batch_ns": 943035,
+      "variable_batch_cpu_ns": 943945
+    },
+    {
+      "tokens": 2,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 942926,
+      "repeated_single_cpu_ns": 943872,
+      "variable_batch_ns": 942962,
+      "variable_batch_cpu_ns": 943785
+    },
+    {
+      "tokens": 2,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 943924,
+      "repeated_single_cpu_ns": 944709,
+      "variable_batch_ns": 950489,
+      "variable_batch_cpu_ns": 947371
+    },
+    {
+      "tokens": 2,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 943327,
+      "repeated_single_cpu_ns": 944191,
+      "variable_batch_ns": 943196,
+      "variable_batch_cpu_ns": 943897
+    },
+    {
+      "tokens": 2,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 942883,
+      "repeated_single_cpu_ns": 943597,
+      "variable_batch_ns": 943358,
+      "variable_batch_cpu_ns": 944193
+    },
+    {
+      "tokens": 2,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 943066,
+      "repeated_single_cpu_ns": 943806,
+      "variable_batch_ns": 942901,
+      "variable_batch_cpu_ns": 943580
+    },
+    {
+      "tokens": 2,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 942859,
+      "repeated_single_cpu_ns": 943701,
+      "variable_batch_ns": 938138,
+      "variable_batch_cpu_ns": 938964
+    },
+    {
+      "tokens": 2,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 942287,
+      "repeated_single_cpu_ns": 943223,
+      "variable_batch_ns": 942576,
+      "variable_batch_cpu_ns": 943375
+    },
+    {
+      "tokens": 2,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 943590,
+      "repeated_single_cpu_ns": 944465,
+      "variable_batch_ns": 950598,
+      "variable_batch_cpu_ns": 947601
+    },
+    {
+      "tokens": 2,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 943100,
+      "repeated_single_cpu_ns": 944038,
+      "variable_batch_ns": 942842,
+      "variable_batch_cpu_ns": 943674
+    },
+    {
+      "tokens": 2,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 943026,
+      "repeated_single_cpu_ns": 943823,
+      "variable_batch_ns": 943024,
+      "variable_batch_cpu_ns": 943964
+    },
+    {
+      "tokens": 2,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 943285,
+      "repeated_single_cpu_ns": 944160,
+      "variable_batch_ns": 943038,
+      "variable_batch_cpu_ns": 943834
+    },
+    {
+      "tokens": 2,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 943129,
+      "repeated_single_cpu_ns": 943873,
+      "variable_batch_ns": 943211,
+      "variable_batch_cpu_ns": 944051
+    },
+    {
+      "tokens": 2,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 950609,
+      "repeated_single_cpu_ns": 947479,
+      "variable_batch_ns": 943987,
+      "variable_batch_cpu_ns": 944709
+    },
+    {
+      "tokens": 2,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 942936,
+      "repeated_single_cpu_ns": 943610,
+      "variable_batch_ns": 943316,
+      "variable_batch_cpu_ns": 944200
+    },
+    {
+      "tokens": 2,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 938354,
+      "repeated_single_cpu_ns": 939202,
+      "variable_batch_ns": 942634,
+      "variable_batch_cpu_ns": 943487
+    },
+    {
+      "tokens": 2,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 942648,
+      "repeated_single_cpu_ns": 943468,
+      "variable_batch_ns": 942740,
+      "variable_batch_cpu_ns": 943674
+    },
+    {
+      "tokens": 2,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 942616,
+      "repeated_single_cpu_ns": 943518,
+      "variable_batch_ns": 942860,
+      "variable_batch_cpu_ns": 943733
+    },
+    {
+      "tokens": 2,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 942362,
+      "repeated_single_cpu_ns": 943185,
+      "variable_batch_ns": 943029,
+      "variable_batch_cpu_ns": 943974
+    },
+    {
+      "tokens": 2,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 950512,
+      "repeated_single_cpu_ns": 947546,
+      "variable_batch_ns": 943927,
+      "variable_batch_cpu_ns": 944822
+    },
+    {
+      "tokens": 2,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 942806,
+      "repeated_single_cpu_ns": 943615,
+      "variable_batch_ns": 943261,
+      "variable_batch_cpu_ns": 944226
+    },
+    {
+      "tokens": 2,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 943023,
+      "repeated_single_cpu_ns": 943863,
+      "variable_batch_ns": 942804,
+      "variable_batch_cpu_ns": 943534
+    },
+    {
+      "tokens": 3,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 1424461,
+      "repeated_single_cpu_ns": 1421353,
+      "variable_batch_ns": 1411049,
+      "variable_batch_cpu_ns": 1411875
+    },
+    {
+      "tokens": 3,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 1412344,
+      "repeated_single_cpu_ns": 1413306,
+      "variable_batch_ns": 1415799,
+      "variable_batch_cpu_ns": 1416550
+    },
+    {
+      "tokens": 3,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 1411543,
+      "repeated_single_cpu_ns": 1412393,
+      "variable_batch_ns": 1412151,
+      "variable_batch_cpu_ns": 1413057
+    },
+    {
+      "tokens": 3,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 1416155,
+      "repeated_single_cpu_ns": 1416986,
+      "variable_batch_ns": 1411810,
+      "variable_batch_cpu_ns": 1412702
+    },
+    {
+      "tokens": 3,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 1411955,
+      "repeated_single_cpu_ns": 1412832,
+      "variable_batch_ns": 1424685,
+      "variable_batch_cpu_ns": 1421614
+    },
+    {
+      "tokens": 3,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 1416178,
+      "repeated_single_cpu_ns": 1416887,
+      "variable_batch_ns": 1411737,
+      "variable_batch_cpu_ns": 1412511
+    },
+    {
+      "tokens": 3,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 1416129,
+      "repeated_single_cpu_ns": 1416864,
+      "variable_batch_ns": 1411535,
+      "variable_batch_cpu_ns": 1412412
+    },
+    {
+      "tokens": 3,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 1412067,
+      "repeated_single_cpu_ns": 1412952,
+      "variable_batch_ns": 1415537,
+      "variable_batch_cpu_ns": 1416279
+    },
+    {
+      "tokens": 3,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 1412099,
+      "repeated_single_cpu_ns": 1412971,
+      "variable_batch_ns": 1419456,
+      "variable_batch_cpu_ns": 1416379
+    },
+    {
+      "tokens": 3,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 1416251,
+      "repeated_single_cpu_ns": 1417107,
+      "variable_batch_ns": 1411536,
+      "variable_batch_cpu_ns": 1412384
+    },
+    {
+      "tokens": 3,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 1411548,
+      "repeated_single_cpu_ns": 1412377,
+      "variable_batch_ns": 1416128,
+      "variable_batch_cpu_ns": 1416961
+    },
+    {
+      "tokens": 3,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 1419654,
+      "repeated_single_cpu_ns": 1420556,
+      "variable_batch_ns": 1419962,
+      "variable_batch_cpu_ns": 1416790
+    },
+    {
+      "tokens": 3,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 1415960,
+      "repeated_single_cpu_ns": 1416683,
+      "variable_batch_ns": 1412487,
+      "variable_batch_cpu_ns": 1413386
+    },
+    {
+      "tokens": 3,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 1411666,
+      "repeated_single_cpu_ns": 1412563,
+      "variable_batch_ns": 1415496,
+      "variable_batch_cpu_ns": 1416199
+    },
+    {
+      "tokens": 3,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 1411670,
+      "repeated_single_cpu_ns": 1412481,
+      "variable_batch_ns": 1412044,
+      "variable_batch_cpu_ns": 1412960
+    },
+    {
+      "tokens": 3,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 1415452,
+      "repeated_single_cpu_ns": 1416279,
+      "variable_batch_ns": 1419222,
+      "variable_batch_cpu_ns": 1416114
+    },
+    {
+      "tokens": 3,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 1411732,
+      "repeated_single_cpu_ns": 1412554,
+      "variable_batch_ns": 1417178,
+      "variable_batch_cpu_ns": 1417959
+    },
+    {
+      "tokens": 3,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 1415804,
+      "repeated_single_cpu_ns": 1416489,
+      "variable_batch_ns": 1414525,
+      "variable_batch_cpu_ns": 1415424
+    },
+    {
+      "tokens": 3,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 1418845,
+      "repeated_single_cpu_ns": 1419690,
+      "variable_batch_ns": 1413033,
+      "variable_batch_cpu_ns": 1413890
+    },
+    {
+      "tokens": 3,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 1420499,
+      "repeated_single_cpu_ns": 1417332,
+      "variable_batch_ns": 1417924,
+      "variable_batch_cpu_ns": 1418691
+    },
+    {
+      "tokens": 3,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 1412192,
+      "repeated_single_cpu_ns": 1413006,
+      "variable_batch_ns": 1412811,
+      "variable_batch_cpu_ns": 1413776
+    },
+    {
+      "tokens": 3,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 1416461,
+      "repeated_single_cpu_ns": 1417305,
+      "variable_batch_ns": 1412650,
+      "variable_batch_cpu_ns": 1413493
+    },
+    {
+      "tokens": 3,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 1412836,
+      "repeated_single_cpu_ns": 1413703,
+      "variable_batch_ns": 1416387,
+      "variable_batch_cpu_ns": 1417256
+    },
+    {
+      "tokens": 3,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 1423861,
+      "repeated_single_cpu_ns": 1420675,
+      "variable_batch_ns": 1413784,
+      "variable_batch_cpu_ns": 1414600
+    },
+    {
+      "tokens": 3,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 1416648,
+      "repeated_single_cpu_ns": 1417404,
+      "variable_batch_ns": 1412669,
+      "variable_batch_cpu_ns": 1413610
+    },
+    {
+      "tokens": 3,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 1412854,
+      "repeated_single_cpu_ns": 1413739,
+      "variable_batch_ns": 1416316,
+      "variable_batch_cpu_ns": 1417047
+    },
+    {
+      "tokens": 3,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 1412174,
+      "repeated_single_cpu_ns": 1412993,
+      "variable_batch_ns": 1412606,
+      "variable_batch_cpu_ns": 1413515
+    },
+    {
+      "tokens": 3,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 1423674,
+      "repeated_single_cpu_ns": 1420693,
+      "variable_batch_ns": 1413596,
+      "variable_batch_cpu_ns": 1414453
+    },
+    {
+      "tokens": 3,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 1412555,
+      "repeated_single_cpu_ns": 1413376,
+      "variable_batch_ns": 1417240,
+      "variable_batch_cpu_ns": 1418068
+    },
+    {
+      "tokens": 3,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 1416793,
+      "repeated_single_cpu_ns": 1417545,
+      "variable_batch_ns": 1412706,
+      "variable_batch_cpu_ns": 1413545
+    },
+    {
+      "tokens": 3,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 1423417,
+      "repeated_single_cpu_ns": 1420323,
+      "variable_batch_ns": 1412494,
+      "variable_batch_cpu_ns": 1413429
+    },
+    {
+      "tokens": 4,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 1886689,
+      "repeated_single_cpu_ns": 1887423,
+      "variable_batch_ns": 1508292,
+      "variable_batch_cpu_ns": 1508962
+    },
+    {
+      "tokens": 4,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 1886221,
+      "repeated_single_cpu_ns": 1886993,
+      "variable_batch_ns": 1520199,
+      "variable_batch_cpu_ns": 1517124
+    },
+    {
+      "tokens": 4,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 1886439,
+      "repeated_single_cpu_ns": 1887172,
+      "variable_batch_ns": 1508234,
+      "variable_batch_cpu_ns": 1508972
+    },
+    {
+      "tokens": 4,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 1881672,
+      "repeated_single_cpu_ns": 1882498,
+      "variable_batch_ns": 1512289,
+      "variable_batch_cpu_ns": 1512989
+    },
+    {
+      "tokens": 4,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 1894564,
+      "repeated_single_cpu_ns": 1891523,
+      "variable_batch_ns": 1512029,
+      "variable_batch_cpu_ns": 1512744
+    },
+    {
+      "tokens": 4,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 1885727,
+      "repeated_single_cpu_ns": 1886537,
+      "variable_batch_ns": 1507994,
+      "variable_batch_cpu_ns": 1508756
+    },
+    {
+      "tokens": 4,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 1885681,
+      "repeated_single_cpu_ns": 1886612,
+      "variable_batch_ns": 1512068,
+      "variable_batch_cpu_ns": 1512737
+    },
+    {
+      "tokens": 4,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 1895939,
+      "repeated_single_cpu_ns": 1892945,
+      "variable_batch_ns": 1508377,
+      "variable_batch_cpu_ns": 1509142
+    },
+    {
+      "tokens": 4,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 1885366,
+      "repeated_single_cpu_ns": 1886275,
+      "variable_batch_ns": 1508538,
+      "variable_batch_cpu_ns": 1509221
+    },
+    {
+      "tokens": 4,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 1886470,
+      "repeated_single_cpu_ns": 1887226,
+      "variable_batch_ns": 1512384,
+      "variable_batch_cpu_ns": 1513159
+    },
+    {
+      "tokens": 4,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 1893968,
+      "repeated_single_cpu_ns": 1890828,
+      "variable_batch_ns": 1509819,
+      "variable_batch_cpu_ns": 1510526
+    },
+    {
+      "tokens": 4,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 1886506,
+      "repeated_single_cpu_ns": 1887182,
+      "variable_batch_ns": 1511171,
+      "variable_batch_cpu_ns": 1511936
+    },
+    {
+      "tokens": 4,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 1886126,
+      "repeated_single_cpu_ns": 1886842,
+      "variable_batch_ns": 1508550,
+      "variable_batch_cpu_ns": 1509255
+    },
+    {
+      "tokens": 4,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 1889050,
+      "repeated_single_cpu_ns": 1885898,
+      "variable_batch_ns": 1511414,
+      "variable_batch_cpu_ns": 1512112
+    },
+    {
+      "tokens": 4,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 1886309,
+      "repeated_single_cpu_ns": 1887215,
+      "variable_batch_ns": 1512054,
+      "variable_batch_cpu_ns": 1512717
+    },
+    {
+      "tokens": 4,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 1885772,
+      "repeated_single_cpu_ns": 1886579,
+      "variable_batch_ns": 1508410,
+      "variable_batch_cpu_ns": 1509154
+    },
+    {
+      "tokens": 4,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 1886010,
+      "repeated_single_cpu_ns": 1886958,
+      "variable_batch_ns": 1519715,
+      "variable_batch_cpu_ns": 1516499
+    },
+    {
+      "tokens": 4,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 1886348,
+      "repeated_single_cpu_ns": 1887165,
+      "variable_batch_ns": 1511728,
+      "variable_batch_cpu_ns": 1512786
+    },
+    {
+      "tokens": 4,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 1886290,
+      "repeated_single_cpu_ns": 1887201,
+      "variable_batch_ns": 1511724,
+      "variable_batch_cpu_ns": 1512414
+    },
+    {
+      "tokens": 4,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 1885993,
+      "repeated_single_cpu_ns": 1886841,
+      "variable_batch_ns": 1507904,
+      "variable_batch_cpu_ns": 1508678
+    },
+    {
+      "tokens": 4,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 1895789,
+      "repeated_single_cpu_ns": 1892278,
+      "variable_batch_ns": 1509436,
+      "variable_batch_cpu_ns": 1510227
+    },
+    {
+      "tokens": 4,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 1887124,
+      "repeated_single_cpu_ns": 1887906,
+      "variable_batch_ns": 1514507,
+      "variable_batch_cpu_ns": 1515453
+    },
+    {
+      "tokens": 4,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 1886479,
+      "repeated_single_cpu_ns": 1887296,
+      "variable_batch_ns": 1508793,
+      "variable_batch_cpu_ns": 1509531
+    },
+    {
+      "tokens": 4,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 1887090,
+      "repeated_single_cpu_ns": 1887835,
+      "variable_batch_ns": 1519316,
+      "variable_batch_cpu_ns": 1515895
+    },
+    {
+      "tokens": 4,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 1881968,
+      "repeated_single_cpu_ns": 1882919,
+      "variable_batch_ns": 1511941,
+      "variable_batch_cpu_ns": 1512664
+    },
+    {
+      "tokens": 4,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 1884898,
+      "repeated_single_cpu_ns": 1885757,
+      "variable_batch_ns": 1507837,
+      "variable_batch_cpu_ns": 1508641
+    },
+    {
+      "tokens": 4,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 1893193,
+      "repeated_single_cpu_ns": 1890106,
+      "variable_batch_ns": 1513490,
+      "variable_batch_cpu_ns": 1514313
+    },
+    {
+      "tokens": 4,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 1885924,
+      "repeated_single_cpu_ns": 1886774,
+      "variable_batch_ns": 1507914,
+      "variable_batch_cpu_ns": 1508747
+    },
+    {
+      "tokens": 4,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 1885937,
+      "repeated_single_cpu_ns": 1886884,
+      "variable_batch_ns": 1511969,
+      "variable_batch_cpu_ns": 1512653
+    },
+    {
+      "tokens": 4,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 1895097,
+      "repeated_single_cpu_ns": 1891952,
+      "variable_batch_ns": 1507667,
+      "variable_batch_cpu_ns": 1508503
+    },
+    {
+      "tokens": 4,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 1886661,
+      "repeated_single_cpu_ns": 1887609,
+      "variable_batch_ns": 1508811,
+      "variable_batch_cpu_ns": 1509566
+    },
+    {
+      "tokens": 5,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 2354021,
+      "repeated_single_cpu_ns": 2354857,
+      "variable_batch_ns": 1982349,
+      "variable_batch_cpu_ns": 1983198
+    },
+    {
+      "tokens": 5,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 2366609,
+      "repeated_single_cpu_ns": 2363419,
+      "variable_batch_ns": 1983784,
+      "variable_batch_cpu_ns": 1984593
+    },
+    {
+      "tokens": 5,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 2355440,
+      "repeated_single_cpu_ns": 2356304,
+      "variable_batch_ns": 1982691,
+      "variable_batch_cpu_ns": 1983578
+    },
+    {
+      "tokens": 5,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 2359809,
+      "repeated_single_cpu_ns": 2360598,
+      "variable_batch_ns": 1990888,
+      "variable_batch_cpu_ns": 1987540
+    },
+    {
+      "tokens": 5,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 2358870,
+      "repeated_single_cpu_ns": 2359708,
+      "variable_batch_ns": 1977704,
+      "variable_batch_cpu_ns": 1978657
+    },
+    {
+      "tokens": 5,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 2355341,
+      "repeated_single_cpu_ns": 2356253,
+      "variable_batch_ns": 1980828,
+      "variable_batch_cpu_ns": 1981660
+    },
+    {
+      "tokens": 5,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 2359514,
+      "repeated_single_cpu_ns": 2360237,
+      "variable_batch_ns": 1990175,
+      "variable_batch_cpu_ns": 1987115
+    },
+    {
+      "tokens": 5,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 2355618,
+      "repeated_single_cpu_ns": 2356534,
+      "variable_batch_ns": 1981757,
+      "variable_batch_cpu_ns": 1982558
+    },
+    {
+      "tokens": 5,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 2364640,
+      "repeated_single_cpu_ns": 2361459,
+      "variable_batch_ns": 1982126,
+      "variable_batch_cpu_ns": 1983002
+    },
+    {
+      "tokens": 5,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 2359559,
+      "repeated_single_cpu_ns": 2360403,
+      "variable_batch_ns": 1982405,
+      "variable_batch_cpu_ns": 1983148
+    },
+    {
+      "tokens": 5,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 2354903,
+      "repeated_single_cpu_ns": 2355714,
+      "variable_batch_ns": 1983151,
+      "variable_batch_cpu_ns": 1983925
+    },
+    {
+      "tokens": 5,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 2364120,
+      "repeated_single_cpu_ns": 2361021,
+      "variable_batch_ns": 1981263,
+      "variable_batch_cpu_ns": 1982129
+    },
+    {
+      "tokens": 5,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 2370002,
+      "repeated_single_cpu_ns": 2371295,
+      "variable_batch_ns": 1980960,
+      "variable_batch_cpu_ns": 1981921
+    },
+    {
+      "tokens": 5,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 2357898,
+      "repeated_single_cpu_ns": 2358899,
+      "variable_batch_ns": 1992422,
+      "variable_batch_cpu_ns": 1988566
+    },
+    {
+      "tokens": 5,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 2355033,
+      "repeated_single_cpu_ns": 2355883,
+      "variable_batch_ns": 1981838,
+      "variable_batch_cpu_ns": 1982842
+    },
+    {
+      "tokens": 5,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 2359211,
+      "repeated_single_cpu_ns": 2360034,
+      "variable_batch_ns": 1981615,
+      "variable_batch_cpu_ns": 1982354
+    },
+    {
+      "tokens": 5,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 2358965,
+      "repeated_single_cpu_ns": 2359955,
+      "variable_batch_ns": 1991761,
+      "variable_batch_cpu_ns": 1988595
+    },
+    {
+      "tokens": 5,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 2355053,
+      "repeated_single_cpu_ns": 2355949,
+      "variable_batch_ns": 1980837,
+      "variable_batch_cpu_ns": 1981620
+    },
+    {
+      "tokens": 5,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 2368186,
+      "repeated_single_cpu_ns": 2364824,
+      "variable_batch_ns": 1980342,
+      "variable_batch_cpu_ns": 1981258
+    },
+    {
+      "tokens": 5,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 2355665,
+      "repeated_single_cpu_ns": 2356584,
+      "variable_batch_ns": 1981650,
+      "variable_batch_cpu_ns": 1982514
+    },
+    {
+      "tokens": 5,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 2354422,
+      "repeated_single_cpu_ns": 2355299,
+      "variable_batch_ns": 1981459,
+      "variable_batch_cpu_ns": 1982426
+    },
+    {
+      "tokens": 5,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 2368212,
+      "repeated_single_cpu_ns": 2364942,
+      "variable_batch_ns": 1982369,
+      "variable_batch_cpu_ns": 1983080
+    },
+    {
+      "tokens": 5,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 2356734,
+      "repeated_single_cpu_ns": 2357679,
+      "variable_batch_ns": 1982222,
+      "variable_batch_cpu_ns": 1983078
+    },
+    {
+      "tokens": 5,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 2353858,
+      "repeated_single_cpu_ns": 2354750,
+      "variable_batch_ns": 1989169,
+      "variable_batch_cpu_ns": 1985742
+    },
+    {
+      "tokens": 5,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 2359212,
+      "repeated_single_cpu_ns": 2359887,
+      "variable_batch_ns": 1982131,
+      "variable_batch_cpu_ns": 1983098
+    },
+    {
+      "tokens": 5,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 2355411,
+      "repeated_single_cpu_ns": 2356312,
+      "variable_batch_ns": 1982389,
+      "variable_batch_cpu_ns": 1983257
+    },
+    {
+      "tokens": 5,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 2355488,
+      "repeated_single_cpu_ns": 2356363,
+      "variable_batch_ns": 1990585,
+      "variable_batch_cpu_ns": 1987319
+    },
+    {
+      "tokens": 5,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 2359480,
+      "repeated_single_cpu_ns": 2360378,
+      "variable_batch_ns": 1982371,
+      "variable_batch_cpu_ns": 1983140
+    },
+    {
+      "tokens": 5,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 2364134,
+      "repeated_single_cpu_ns": 2360835,
+      "variable_batch_ns": 1982318,
+      "variable_batch_cpu_ns": 1983174
+    },
+    {
+      "tokens": 5,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 2359496,
+      "repeated_single_cpu_ns": 2360251,
+      "variable_batch_ns": 1982244,
+      "variable_batch_cpu_ns": 1982944
+    },
+    {
+      "tokens": 5,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 2354909,
+      "repeated_single_cpu_ns": 2355662,
+      "variable_batch_ns": 1982423,
+      "variable_batch_cpu_ns": 1983181
+    },
+    {
+      "tokens": 6,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 2828044,
+      "repeated_single_cpu_ns": 2828887,
+      "variable_batch_ns": 2454177,
+      "variable_batch_cpu_ns": 2454921
+    },
+    {
+      "tokens": 6,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 2828836,
+      "repeated_single_cpu_ns": 2829583,
+      "variable_batch_ns": 2460983,
+      "variable_batch_cpu_ns": 2457937
+    },
+    {
+      "tokens": 6,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 2829186,
+      "repeated_single_cpu_ns": 2829985,
+      "variable_batch_ns": 2451206,
+      "variable_batch_cpu_ns": 2452101
+    },
+    {
+      "tokens": 6,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 2824325,
+      "repeated_single_cpu_ns": 2825168,
+      "variable_batch_ns": 2464072,
+      "variable_batch_cpu_ns": 2460832
+    },
+    {
+      "tokens": 6,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 2828132,
+      "repeated_single_cpu_ns": 2829096,
+      "variable_batch_ns": 2454378,
+      "variable_batch_cpu_ns": 2455110
+    },
+    {
+      "tokens": 6,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 2828259,
+      "repeated_single_cpu_ns": 2829119,
+      "variable_batch_ns": 2460530,
+      "variable_batch_cpu_ns": 2457355
+    },
+    {
+      "tokens": 6,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 2828788,
+      "repeated_single_cpu_ns": 2829583,
+      "variable_batch_ns": 2450755,
+      "variable_batch_cpu_ns": 2451628
+    },
+    {
+      "tokens": 6,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 2830805,
+      "repeated_single_cpu_ns": 2831649,
+      "variable_batch_ns": 2467633,
+      "variable_batch_cpu_ns": 2464483
+    },
+    {
+      "tokens": 6,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 2824706,
+      "repeated_single_cpu_ns": 2825670,
+      "variable_batch_ns": 2454225,
+      "variable_batch_cpu_ns": 2455022
+    },
+    {
+      "tokens": 6,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 2830748,
+      "repeated_single_cpu_ns": 2831636,
+      "variable_batch_ns": 2472106,
+      "variable_batch_cpu_ns": 2469192
+    },
+    {
+      "tokens": 6,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 2830167,
+      "repeated_single_cpu_ns": 2831120,
+      "variable_batch_ns": 2455412,
+      "variable_batch_cpu_ns": 2456132
+    },
+    {
+      "tokens": 6,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 2828796,
+      "repeated_single_cpu_ns": 2829524,
+      "variable_batch_ns": 2462028,
+      "variable_batch_cpu_ns": 2458067
+    },
+    {
+      "tokens": 6,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 2828961,
+      "repeated_single_cpu_ns": 2829823,
+      "variable_batch_ns": 2451658,
+      "variable_batch_cpu_ns": 2452509
+    },
+    {
+      "tokens": 6,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 2824316,
+      "repeated_single_cpu_ns": 2825137,
+      "variable_batch_ns": 2463785,
+      "variable_batch_cpu_ns": 2460652
+    },
+    {
+      "tokens": 6,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 2829069,
+      "repeated_single_cpu_ns": 2830004,
+      "variable_batch_ns": 2454062,
+      "variable_batch_cpu_ns": 2454804
+    },
+    {
+      "tokens": 6,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 2829170,
+      "repeated_single_cpu_ns": 2830060,
+      "variable_batch_ns": 2460499,
+      "variable_batch_cpu_ns": 2457353
+    },
+    {
+      "tokens": 6,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 2828307,
+      "repeated_single_cpu_ns": 2829115,
+      "variable_batch_ns": 2451386,
+      "variable_batch_cpu_ns": 2452268
+    },
+    {
+      "tokens": 6,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 2829058,
+      "repeated_single_cpu_ns": 2829708,
+      "variable_batch_ns": 2463472,
+      "variable_batch_cpu_ns": 2460345
+    },
+    {
+      "tokens": 6,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 2824681,
+      "repeated_single_cpu_ns": 2825570,
+      "variable_batch_ns": 2454050,
+      "variable_batch_cpu_ns": 2454846
+    },
+    {
+      "tokens": 6,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 2828112,
+      "repeated_single_cpu_ns": 2828949,
+      "variable_batch_ns": 2460876,
+      "variable_batch_cpu_ns": 2457762
+    },
+    {
+      "tokens": 6,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 2829731,
+      "repeated_single_cpu_ns": 2830649,
+      "variable_batch_ns": 2450658,
+      "variable_batch_cpu_ns": 2451545
+    },
+    {
+      "tokens": 6,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 2828590,
+      "repeated_single_cpu_ns": 2829274,
+      "variable_batch_ns": 2463403,
+      "variable_batch_cpu_ns": 2460230
+    },
+    {
+      "tokens": 6,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 2829367,
+      "repeated_single_cpu_ns": 2830126,
+      "variable_batch_ns": 2451267,
+      "variable_batch_cpu_ns": 2452092
+    },
+    {
+      "tokens": 6,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 2828006,
+      "repeated_single_cpu_ns": 2828837,
+      "variable_batch_ns": 2458991,
+      "variable_batch_cpu_ns": 2455920
+    },
+    {
+      "tokens": 6,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 2828849,
+      "repeated_single_cpu_ns": 2829762,
+      "variable_batch_ns": 2462315,
+      "variable_batch_cpu_ns": 2459126
+    },
+    {
+      "tokens": 6,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 2828167,
+      "repeated_single_cpu_ns": 2828899,
+      "variable_batch_ns": 2453113,
+      "variable_batch_cpu_ns": 2454025
+    },
+    {
+      "tokens": 6,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 2830021,
+      "repeated_single_cpu_ns": 2830861,
+      "variable_batch_ns": 2451013,
+      "variable_batch_cpu_ns": 2451831
+    },
+    {
+      "tokens": 6,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 2822811,
+      "repeated_single_cpu_ns": 2823673,
+      "variable_batch_ns": 2463653,
+      "variable_batch_cpu_ns": 2460380
+    },
+    {
+      "tokens": 6,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 2827253,
+      "repeated_single_cpu_ns": 2828186,
+      "variable_batch_ns": 2454094,
+      "variable_batch_cpu_ns": 2454860
+    },
+    {
+      "tokens": 6,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 2827378,
+      "repeated_single_cpu_ns": 2828208,
+      "variable_batch_ns": 2460606,
+      "variable_batch_cpu_ns": 2457426
+    },
+    {
+      "tokens": 6,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 2829878,
+      "repeated_single_cpu_ns": 2830781,
+      "variable_batch_ns": 2451150,
+      "variable_batch_cpu_ns": 2451965
+    },
+    {
+      "tokens": 7,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 3303103,
+      "repeated_single_cpu_ns": 3303851,
+      "variable_batch_ns": 2931038,
+      "variable_batch_cpu_ns": 2927842
+    },
+    {
+      "tokens": 7,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 3297853,
+      "repeated_single_cpu_ns": 3298722,
+      "variable_batch_ns": 2924414,
+      "variable_batch_cpu_ns": 2925197
+    },
+    {
+      "tokens": 7,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 3298079,
+      "repeated_single_cpu_ns": 3298888,
+      "variable_batch_ns": 2933704,
+      "variable_batch_cpu_ns": 2930516
+    },
+    {
+      "tokens": 7,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 3297521,
+      "repeated_single_cpu_ns": 3298451,
+      "variable_batch_ns": 2931185,
+      "variable_batch_cpu_ns": 2927891
+    },
+    {
+      "tokens": 7,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 3301851,
+      "repeated_single_cpu_ns": 3302580,
+      "variable_batch_ns": 2925189,
+      "variable_batch_cpu_ns": 2926115
+    },
+    {
+      "tokens": 7,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 3297119,
+      "repeated_single_cpu_ns": 3297992,
+      "variable_batch_ns": 2932818,
+      "variable_batch_cpu_ns": 2929601
+    },
+    {
+      "tokens": 7,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 3299403,
+      "repeated_single_cpu_ns": 3300324,
+      "variable_batch_ns": 2925380,
+      "variable_batch_cpu_ns": 2926212
+    },
+    {
+      "tokens": 7,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 3307464,
+      "repeated_single_cpu_ns": 3304218,
+      "variable_batch_ns": 2923610,
+      "variable_batch_cpu_ns": 2924418
+    },
+    {
+      "tokens": 7,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 3308723,
+      "repeated_single_cpu_ns": 3305370,
+      "variable_batch_ns": 2923885,
+      "variable_batch_cpu_ns": 2924830
+    },
+    {
+      "tokens": 7,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 3299166,
+      "repeated_single_cpu_ns": 3299971,
+      "variable_batch_ns": 2925037,
+      "variable_batch_cpu_ns": 2925797
+    },
+    {
+      "tokens": 7,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 3307813,
+      "repeated_single_cpu_ns": 3304543,
+      "variable_batch_ns": 2925155,
+      "variable_batch_cpu_ns": 2925948
+    },
+    {
+      "tokens": 7,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 3298106,
+      "repeated_single_cpu_ns": 3298958,
+      "variable_batch_ns": 2924340,
+      "variable_batch_cpu_ns": 2925157
+    },
+    {
+      "tokens": 7,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 3304056,
+      "repeated_single_cpu_ns": 3304791,
+      "variable_batch_ns": 2933610,
+      "variable_batch_cpu_ns": 2930344
+    },
+    {
+      "tokens": 7,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 3298063,
+      "repeated_single_cpu_ns": 3298826,
+      "variable_batch_ns": 2924708,
+      "variable_batch_cpu_ns": 2925408
+    },
+    {
+      "tokens": 7,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 3297761,
+      "repeated_single_cpu_ns": 3298569,
+      "variable_batch_ns": 2933982,
+      "variable_batch_cpu_ns": 2930793
+    },
+    {
+      "tokens": 7,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 3297484,
+      "repeated_single_cpu_ns": 3298379,
+      "variable_batch_ns": 2934548,
+      "variable_batch_cpu_ns": 2931262
+    },
+    {
+      "tokens": 7,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 3297476,
+      "repeated_single_cpu_ns": 3298305,
+      "variable_batch_ns": 2925099,
+      "variable_batch_cpu_ns": 2926035
+    },
+    {
+      "tokens": 7,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 3301284,
+      "repeated_single_cpu_ns": 3302079,
+      "variable_batch_ns": 2934879,
+      "variable_batch_cpu_ns": 2931650
+    },
+    {
+      "tokens": 7,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 3297498,
+      "repeated_single_cpu_ns": 3298229,
+      "variable_batch_ns": 2924733,
+      "variable_batch_cpu_ns": 2925513
+    },
+    {
+      "tokens": 7,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 3306528,
+      "repeated_single_cpu_ns": 3303391,
+      "variable_batch_ns": 2924936,
+      "variable_batch_cpu_ns": 2925743
+    },
+    {
+      "tokens": 7,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 3297735,
+      "repeated_single_cpu_ns": 3298516,
+      "variable_batch_ns": 2924270,
+      "variable_batch_cpu_ns": 2925197
+    },
+    {
+      "tokens": 7,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 3310971,
+      "repeated_single_cpu_ns": 3307833,
+      "variable_batch_ns": 2925810,
+      "variable_batch_cpu_ns": 2926544
+    },
+    {
+      "tokens": 7,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 3307296,
+      "repeated_single_cpu_ns": 3304089,
+      "variable_batch_ns": 2925416,
+      "variable_batch_cpu_ns": 2926171
+    },
+    {
+      "tokens": 7,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 3298085,
+      "repeated_single_cpu_ns": 3298999,
+      "variable_batch_ns": 2937506,
+      "variable_batch_cpu_ns": 2938637
+    },
+    {
+      "tokens": 7,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 3298933,
+      "repeated_single_cpu_ns": 3299832,
+      "variable_batch_ns": 2933952,
+      "variable_batch_cpu_ns": 2930064
+    },
+    {
+      "tokens": 7,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 3301717,
+      "repeated_single_cpu_ns": 3302580,
+      "variable_batch_ns": 2924279,
+      "variable_batch_cpu_ns": 2925006
+    },
+    {
+      "tokens": 7,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 3298307,
+      "repeated_single_cpu_ns": 3299090,
+      "variable_batch_ns": 2934012,
+      "variable_batch_cpu_ns": 2930812
+    },
+    {
+      "tokens": 7,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 3298174,
+      "repeated_single_cpu_ns": 3299093,
+      "variable_batch_ns": 2933275,
+      "variable_batch_cpu_ns": 2929964
+    },
+    {
+      "tokens": 7,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 3297734,
+      "repeated_single_cpu_ns": 3298544,
+      "variable_batch_ns": 2925832,
+      "variable_batch_cpu_ns": 2926777
+    },
+    {
+      "tokens": 7,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 3301681,
+      "repeated_single_cpu_ns": 3302571,
+      "variable_batch_ns": 2933273,
+      "variable_batch_cpu_ns": 2930093
+    },
+    {
+      "tokens": 7,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 3301050,
+      "repeated_single_cpu_ns": 3301766,
+      "variable_batch_ns": 2924121,
+      "variable_batch_cpu_ns": 2925257
+    },
+    {
+      "tokens": 8,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 3779870,
+      "repeated_single_cpu_ns": 3776575,
+      "variable_batch_ns": 2720940,
+      "variable_batch_cpu_ns": 2721860
+    },
+    {
+      "tokens": 8,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 3778047,
+      "repeated_single_cpu_ns": 3774738,
+      "variable_batch_ns": 2714381,
+      "variable_batch_cpu_ns": 2715226
+    },
+    {
+      "tokens": 8,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 3772812,
+      "repeated_single_cpu_ns": 3773762,
+      "variable_batch_ns": 2720279,
+      "variable_batch_cpu_ns": 2721134
+    },
+    {
+      "tokens": 8,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 3776618,
+      "repeated_single_cpu_ns": 3773434,
+      "variable_batch_ns": 2714635,
+      "variable_batch_cpu_ns": 2715475
+    },
+    {
+      "tokens": 8,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 3768878,
+      "repeated_single_cpu_ns": 3769843,
+      "variable_batch_ns": 2718404,
+      "variable_batch_cpu_ns": 2719139
+    },
+    {
+      "tokens": 8,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 3768933,
+      "repeated_single_cpu_ns": 3769795,
+      "variable_batch_ns": 2722455,
+      "variable_batch_cpu_ns": 2719344
+    },
+    {
+      "tokens": 8,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 3769679,
+      "repeated_single_cpu_ns": 3770599,
+      "variable_batch_ns": 2725572,
+      "variable_batch_cpu_ns": 2722318
+    },
+    {
+      "tokens": 8,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 3772065,
+      "repeated_single_cpu_ns": 3772893,
+      "variable_batch_ns": 2715358,
+      "variable_batch_cpu_ns": 2716221
+    },
+    {
+      "tokens": 8,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 3779420,
+      "repeated_single_cpu_ns": 3776166,
+      "variable_batch_ns": 2719059,
+      "variable_batch_cpu_ns": 2719800
+    },
+    {
+      "tokens": 8,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 3770151,
+      "repeated_single_cpu_ns": 3770966,
+      "variable_batch_ns": 2714769,
+      "variable_batch_cpu_ns": 2715597
+    },
+    {
+      "tokens": 8,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 3780355,
+      "repeated_single_cpu_ns": 3777306,
+      "variable_batch_ns": 2718765,
+      "variable_batch_cpu_ns": 2719534
+    },
+    {
+      "tokens": 8,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 3777918,
+      "repeated_single_cpu_ns": 3774736,
+      "variable_batch_ns": 2714975,
+      "variable_batch_cpu_ns": 2715844
+    },
+    {
+      "tokens": 8,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 3772821,
+      "repeated_single_cpu_ns": 3773765,
+      "variable_batch_ns": 2718268,
+      "variable_batch_cpu_ns": 2718998
+    },
+    {
+      "tokens": 8,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 3779217,
+      "repeated_single_cpu_ns": 3776031,
+      "variable_batch_ns": 2714021,
+      "variable_batch_cpu_ns": 2714813
+    },
+    {
+      "tokens": 8,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 3771951,
+      "repeated_single_cpu_ns": 3772888,
+      "variable_batch_ns": 2718530,
+      "variable_batch_cpu_ns": 2719286
+    },
+    {
+      "tokens": 8,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 3772262,
+      "repeated_single_cpu_ns": 3773137,
+      "variable_batch_ns": 2722613,
+      "variable_batch_cpu_ns": 2719605
+    },
+    {
+      "tokens": 8,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 3771010,
+      "repeated_single_cpu_ns": 3771950,
+      "variable_batch_ns": 2727509,
+      "variable_batch_cpu_ns": 2724301
+    },
+    {
+      "tokens": 8,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 3771472,
+      "repeated_single_cpu_ns": 3772327,
+      "variable_batch_ns": 2714563,
+      "variable_batch_cpu_ns": 2715422
+    },
+    {
+      "tokens": 8,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 3781886,
+      "repeated_single_cpu_ns": 3778800,
+      "variable_batch_ns": 2718544,
+      "variable_batch_cpu_ns": 2719249
+    },
+    {
+      "tokens": 8,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 3771024,
+      "repeated_single_cpu_ns": 3771884,
+      "variable_batch_ns": 2716825,
+      "variable_batch_cpu_ns": 2717776
+    },
+    {
+      "tokens": 8,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 3780172,
+      "repeated_single_cpu_ns": 3776955,
+      "variable_batch_ns": 2718756,
+      "variable_batch_cpu_ns": 2719463
+    },
+    {
+      "tokens": 8,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 3779568,
+      "repeated_single_cpu_ns": 3776342,
+      "variable_batch_ns": 2714888,
+      "variable_batch_cpu_ns": 2715786
+    },
+    {
+      "tokens": 8,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 3771343,
+      "repeated_single_cpu_ns": 3772252,
+      "variable_batch_ns": 2718753,
+      "variable_batch_cpu_ns": 2719550
+    },
+    {
+      "tokens": 8,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 3773034,
+      "repeated_single_cpu_ns": 3773872,
+      "variable_batch_ns": 2722076,
+      "variable_batch_cpu_ns": 2718982
+    },
+    {
+      "tokens": 8,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 3771618,
+      "repeated_single_cpu_ns": 3772565,
+      "variable_batch_ns": 2727499,
+      "variable_batch_cpu_ns": 2724087
+    },
+    {
+      "tokens": 8,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 3771271,
+      "repeated_single_cpu_ns": 3772122,
+      "variable_batch_ns": 2714441,
+      "variable_batch_cpu_ns": 2715295
+    },
+    {
+      "tokens": 8,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 3779487,
+      "repeated_single_cpu_ns": 3776383,
+      "variable_batch_ns": 2718911,
+      "variable_batch_cpu_ns": 2719668
+    },
+    {
+      "tokens": 8,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 3771348,
+      "repeated_single_cpu_ns": 3772222,
+      "variable_batch_ns": 2714409,
+      "variable_batch_cpu_ns": 2715304
+    },
+    {
+      "tokens": 8,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 3779964,
+      "repeated_single_cpu_ns": 3776750,
+      "variable_batch_ns": 2718620,
+      "variable_batch_cpu_ns": 2719377
+    },
+    {
+      "tokens": 8,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 3779050,
+      "repeated_single_cpu_ns": 3775899,
+      "variable_batch_ns": 2715050,
+      "variable_batch_cpu_ns": 2715893
+    },
+    {
+      "tokens": 8,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 3771788,
+      "repeated_single_cpu_ns": 3772692,
+      "variable_batch_ns": 2718121,
+      "variable_batch_cpu_ns": 2718893
+    },
+    {
+      "tokens": 9,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 4237850,
+      "repeated_single_cpu_ns": 4238658,
+      "variable_batch_ns": 3187356,
+      "variable_batch_cpu_ns": 3188285
+    },
+    {
+      "tokens": 9,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 4250297,
+      "repeated_single_cpu_ns": 4247088,
+      "variable_batch_ns": 3191180,
+      "variable_batch_cpu_ns": 3192124
+    },
+    {
+      "tokens": 9,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 4250410,
+      "repeated_single_cpu_ns": 4245985,
+      "variable_batch_ns": 3188462,
+      "variable_batch_cpu_ns": 3189434
+    },
+    {
+      "tokens": 9,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 4240907,
+      "repeated_single_cpu_ns": 4241849,
+      "variable_batch_ns": 3191842,
+      "variable_batch_cpu_ns": 3192665
+    },
+    {
+      "tokens": 9,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 4240419,
+      "repeated_single_cpu_ns": 4241238,
+      "variable_batch_ns": 3197635,
+      "variable_batch_cpu_ns": 3194507
+    },
+    {
+      "tokens": 9,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 4247903,
+      "repeated_single_cpu_ns": 4244784,
+      "variable_batch_ns": 3192802,
+      "variable_batch_cpu_ns": 3193637
+    },
+    {
+      "tokens": 9,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 4249125,
+      "repeated_single_cpu_ns": 4245973,
+      "variable_batch_ns": 3188278,
+      "variable_batch_cpu_ns": 3189129
+    },
+    {
+      "tokens": 9,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 4240803,
+      "repeated_single_cpu_ns": 4241735,
+      "variable_batch_ns": 3187483,
+      "variable_batch_cpu_ns": 3188335
+    },
+    {
+      "tokens": 9,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 4241007,
+      "repeated_single_cpu_ns": 4241835,
+      "variable_batch_ns": 3199158,
+      "variable_batch_cpu_ns": 3196055
+    },
+    {
+      "tokens": 9,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 4250993,
+      "repeated_single_cpu_ns": 4245649,
+      "variable_batch_ns": 3195755,
+      "variable_batch_cpu_ns": 3192718
+    },
+    {
+      "tokens": 9,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 4240447,
+      "repeated_single_cpu_ns": 4241277,
+      "variable_batch_ns": 3193125,
+      "variable_batch_cpu_ns": 3193945
+    },
+    {
+      "tokens": 9,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 4246901,
+      "repeated_single_cpu_ns": 4243734,
+      "variable_batch_ns": 3188587,
+      "variable_batch_cpu_ns": 3189445
+    },
+    {
+      "tokens": 9,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 4250733,
+      "repeated_single_cpu_ns": 4247554,
+      "variable_batch_ns": 3187698,
+      "variable_batch_cpu_ns": 3188608
+    },
+    {
+      "tokens": 9,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 4238223,
+      "repeated_single_cpu_ns": 4239098,
+      "variable_batch_ns": 3187876,
+      "variable_batch_cpu_ns": 3188741
+    },
+    {
+      "tokens": 9,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 4242207,
+      "repeated_single_cpu_ns": 4242861,
+      "variable_batch_ns": 3196931,
+      "variable_batch_cpu_ns": 3193897
+    },
+    {
+      "tokens": 9,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 4245599,
+      "repeated_single_cpu_ns": 4242497,
+      "variable_batch_ns": 3189329,
+      "variable_batch_cpu_ns": 3190198
+    },
+    {
+      "tokens": 9,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 4239820,
+      "repeated_single_cpu_ns": 4240656,
+      "variable_batch_ns": 3188459,
+      "variable_batch_cpu_ns": 3189401
+    },
+    {
+      "tokens": 9,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 4253405,
+      "repeated_single_cpu_ns": 4250261,
+      "variable_batch_ns": 3200621,
+      "variable_batch_cpu_ns": 3193897
+    },
+    {
+      "tokens": 9,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 4249882,
+      "repeated_single_cpu_ns": 4246745,
+      "variable_batch_ns": 3187703,
+      "variable_batch_cpu_ns": 3188630
+    },
+    {
+      "tokens": 9,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 4244838,
+      "repeated_single_cpu_ns": 4245555,
+      "variable_batch_ns": 3197150,
+      "variable_batch_cpu_ns": 3193567
+    },
+    {
+      "tokens": 9,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 4240860,
+      "repeated_single_cpu_ns": 4241690,
+      "variable_batch_ns": 3189674,
+      "variable_batch_cpu_ns": 3190602
+    },
+    {
+      "tokens": 9,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 4249614,
+      "repeated_single_cpu_ns": 4246411,
+      "variable_batch_ns": 3192470,
+      "variable_batch_cpu_ns": 3193278
+    },
+    {
+      "tokens": 9,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 4248903,
+      "repeated_single_cpu_ns": 4245818,
+      "variable_batch_ns": 3188655,
+      "variable_batch_cpu_ns": 3189557
+    },
+    {
+      "tokens": 9,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 4241829,
+      "repeated_single_cpu_ns": 4242682,
+      "variable_batch_ns": 3187554,
+      "variable_batch_cpu_ns": 3188361
+    },
+    {
+      "tokens": 9,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 4238323,
+      "repeated_single_cpu_ns": 4239145,
+      "variable_batch_ns": 3202293,
+      "variable_batch_cpu_ns": 3199235
+    },
+    {
+      "tokens": 9,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 4238057,
+      "repeated_single_cpu_ns": 4238933,
+      "variable_batch_ns": 3196281,
+      "variable_batch_cpu_ns": 3193097
+    },
+    {
+      "tokens": 9,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 4238106,
+      "repeated_single_cpu_ns": 4238819,
+      "variable_batch_ns": 3192757,
+      "variable_batch_cpu_ns": 3193568
+    },
+    {
+      "tokens": 9,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 4247016,
+      "repeated_single_cpu_ns": 4243942,
+      "variable_batch_ns": 3188007,
+      "variable_batch_cpu_ns": 3188862
+    },
+    {
+      "tokens": 9,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 4250219,
+      "repeated_single_cpu_ns": 4247045,
+      "variable_batch_ns": 3187934,
+      "variable_batch_cpu_ns": 3188835
+    },
+    {
+      "tokens": 9,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 4238561,
+      "repeated_single_cpu_ns": 4239417,
+      "variable_batch_ns": 3188305,
+      "variable_batch_cpu_ns": 3189141
+    },
+    {
+      "tokens": 9,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 4245672,
+      "repeated_single_cpu_ns": 4246417,
+      "variable_batch_ns": 3196245,
+      "variable_batch_cpu_ns": 3193222
+    },
+    {
+      "tokens": 10,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 4720463,
+      "repeated_single_cpu_ns": 4717148,
+      "variable_batch_ns": 3664624,
+      "variable_batch_cpu_ns": 3665562
+    },
+    {
+      "tokens": 10,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 4715497,
+      "repeated_single_cpu_ns": 4712289,
+      "variable_batch_ns": 3661575,
+      "variable_batch_cpu_ns": 3662419
+    },
+    {
+      "tokens": 10,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 4712048,
+      "repeated_single_cpu_ns": 4712935,
+      "variable_batch_ns": 3667436,
+      "variable_batch_cpu_ns": 3664237
+    },
+    {
+      "tokens": 10,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 4711814,
+      "repeated_single_cpu_ns": 4712634,
+      "variable_batch_ns": 3659317,
+      "variable_batch_cpu_ns": 3660296
+    },
+    {
+      "tokens": 10,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 4720299,
+      "repeated_single_cpu_ns": 4717116,
+      "variable_batch_ns": 3657189,
+      "variable_batch_cpu_ns": 3658097
+    },
+    {
+      "tokens": 10,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 4719481,
+      "repeated_single_cpu_ns": 4716397,
+      "variable_batch_ns": 3661213,
+      "variable_batch_cpu_ns": 3662164
+    },
+    {
+      "tokens": 10,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 4707527,
+      "repeated_single_cpu_ns": 4712368,
+      "variable_batch_ns": 3664607,
+      "variable_batch_cpu_ns": 3661523
+    },
+    {
+      "tokens": 10,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 4714193,
+      "repeated_single_cpu_ns": 4714863,
+      "variable_batch_ns": 3664365,
+      "variable_batch_cpu_ns": 3665312
+    },
+    {
+      "tokens": 10,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 4718878,
+      "repeated_single_cpu_ns": 4715800,
+      "variable_batch_ns": 3661820,
+      "variable_batch_cpu_ns": 3662687
+    },
+    {
+      "tokens": 10,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 4711205,
+      "repeated_single_cpu_ns": 4712098,
+      "variable_batch_ns": 3669027,
+      "variable_batch_cpu_ns": 3665994
+    },
+    {
+      "tokens": 10,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 4714724,
+      "repeated_single_cpu_ns": 4715620,
+      "variable_batch_ns": 3670002,
+      "variable_batch_cpu_ns": 3666911
+    },
+    {
+      "tokens": 10,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 4720538,
+      "repeated_single_cpu_ns": 4717390,
+      "variable_batch_ns": 3658492,
+      "variable_batch_cpu_ns": 3659443
+    },
+    {
+      "tokens": 10,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 4715020,
+      "repeated_single_cpu_ns": 4715784,
+      "variable_batch_ns": 3658502,
+      "variable_batch_cpu_ns": 3659446
+    },
+    {
+      "tokens": 10,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 4711685,
+      "repeated_single_cpu_ns": 4712456,
+      "variable_batch_ns": 3669166,
+      "variable_batch_cpu_ns": 3666103
+    },
+    {
+      "tokens": 10,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 4722463,
+      "repeated_single_cpu_ns": 4719428,
+      "variable_batch_ns": 3658299,
+      "variable_batch_cpu_ns": 3659226
+    },
+    {
+      "tokens": 10,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 4721569,
+      "repeated_single_cpu_ns": 4718330,
+      "variable_batch_ns": 3662033,
+      "variable_batch_cpu_ns": 3662976
+    },
+    {
+      "tokens": 10,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 4709992,
+      "repeated_single_cpu_ns": 4710893,
+      "variable_batch_ns": 3668478,
+      "variable_batch_cpu_ns": 3665342
+    },
+    {
+      "tokens": 10,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 4709744,
+      "repeated_single_cpu_ns": 4710532,
+      "variable_batch_ns": 3663045,
+      "variable_batch_cpu_ns": 3664014
+    },
+    {
+      "tokens": 10,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 4721697,
+      "repeated_single_cpu_ns": 4718646,
+      "variable_batch_ns": 3661837,
+      "variable_batch_cpu_ns": 3662634
+    },
+    {
+      "tokens": 10,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 4722971,
+      "repeated_single_cpu_ns": 4719732,
+      "variable_batch_ns": 3657697,
+      "variable_batch_cpu_ns": 3658645
+    },
+    {
+      "tokens": 10,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 4714156,
+      "repeated_single_cpu_ns": 4715004,
+      "variable_batch_ns": 3669797,
+      "variable_batch_cpu_ns": 3666595
+    },
+    {
+      "tokens": 10,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 4713466,
+      "repeated_single_cpu_ns": 4714241,
+      "variable_batch_ns": 3658420,
+      "variable_batch_cpu_ns": 3659379
+    },
+    {
+      "tokens": 10,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 4722825,
+      "repeated_single_cpu_ns": 4719777,
+      "variable_batch_ns": 3657883,
+      "variable_batch_cpu_ns": 3658734
+    },
+    {
+      "tokens": 10,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 4722608,
+      "repeated_single_cpu_ns": 4719483,
+      "variable_batch_ns": 3661565,
+      "variable_batch_cpu_ns": 3662528
+    },
+    {
+      "tokens": 10,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 4710312,
+      "repeated_single_cpu_ns": 4711153,
+      "variable_batch_ns": 3671419,
+      "variable_batch_cpu_ns": 3668288
+    },
+    {
+      "tokens": 10,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 4709441,
+      "repeated_single_cpu_ns": 4710255,
+      "variable_batch_ns": 3661526,
+      "variable_batch_cpu_ns": 3662434
+    },
+    {
+      "tokens": 10,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 4721823,
+      "repeated_single_cpu_ns": 4718799,
+      "variable_batch_ns": 3660725,
+      "variable_batch_cpu_ns": 3661593
+    },
+    {
+      "tokens": 10,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 4709805,
+      "repeated_single_cpu_ns": 4710676,
+      "variable_batch_ns": 3670436,
+      "variable_batch_cpu_ns": 3667373
+    },
+    {
+      "tokens": 10,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 4713333,
+      "repeated_single_cpu_ns": 4714232,
+      "variable_batch_ns": 3670337,
+      "variable_batch_cpu_ns": 3667209
+    },
+    {
+      "tokens": 10,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 4724635,
+      "repeated_single_cpu_ns": 4721445,
+      "variable_batch_ns": 3657484,
+      "variable_batch_cpu_ns": 3658428
+    },
+    {
+      "tokens": 10,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 4714481,
+      "repeated_single_cpu_ns": 4715262,
+      "variable_batch_ns": 3658987,
+      "variable_batch_cpu_ns": 3659913
+    },
+    {
+      "tokens": 11,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 5189778,
+      "repeated_single_cpu_ns": 5186612,
+      "variable_batch_ns": 4130865,
+      "variable_batch_cpu_ns": 4131741
+    },
+    {
+      "tokens": 11,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 5188602,
+      "repeated_single_cpu_ns": 5189354,
+      "variable_batch_ns": 4137737,
+      "variable_batch_cpu_ns": 4134535
+    },
+    {
+      "tokens": 11,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 5183471,
+      "repeated_single_cpu_ns": 5184258,
+      "variable_batch_ns": 4133056,
+      "variable_batch_cpu_ns": 4133953
+    },
+    {
+      "tokens": 11,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 5190953,
+      "repeated_single_cpu_ns": 5187921,
+      "variable_batch_ns": 4130510,
+      "variable_batch_cpu_ns": 4131354
+    },
+    {
+      "tokens": 11,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 5187336,
+      "repeated_single_cpu_ns": 5188088,
+      "variable_batch_ns": 4137936,
+      "variable_batch_cpu_ns": 4134914
+    },
+    {
+      "tokens": 11,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 5190382,
+      "repeated_single_cpu_ns": 5187367,
+      "variable_batch_ns": 4132514,
+      "variable_batch_cpu_ns": 4133420
+    },
+    {
+      "tokens": 11,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 4937888,
+      "repeated_single_cpu_ns": 4934743,
+      "variable_batch_ns": 4130824,
+      "variable_batch_cpu_ns": 4131784
+    },
+    {
+      "tokens": 11,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 4590081,
+      "repeated_single_cpu_ns": 4590954,
+      "variable_batch_ns": 3660399,
+      "variable_batch_cpu_ns": 3657359
+    },
+    {
+      "tokens": 11,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 4586937,
+      "repeated_single_cpu_ns": 4587584,
+      "variable_batch_ns": 3657334,
+      "variable_batch_cpu_ns": 3658185
+    },
+    {
+      "tokens": 11,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 4601202,
+      "repeated_single_cpu_ns": 4598333,
+      "variable_batch_ns": 3656628,
+      "variable_batch_cpu_ns": 3657382
+    },
+    {
+      "tokens": 11,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 4594801,
+      "repeated_single_cpu_ns": 4591878,
+      "variable_batch_ns": 3653163,
+      "variable_batch_cpu_ns": 3653986
+    },
+    {
+      "tokens": 11,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 4596058,
+      "repeated_single_cpu_ns": 4597060,
+      "variable_batch_ns": 3661976,
+      "variable_batch_cpu_ns": 3658485
+    },
+    {
+      "tokens": 11,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 4592768,
+      "repeated_single_cpu_ns": 4593395,
+      "variable_batch_ns": 3658097,
+      "variable_batch_cpu_ns": 3658980
+    },
+    {
+      "tokens": 11,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 4596892,
+      "repeated_single_cpu_ns": 4593944,
+      "variable_batch_ns": 3657958,
+      "variable_batch_cpu_ns": 3658784
+    },
+    {
+      "tokens": 11,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 4589005,
+      "repeated_single_cpu_ns": 4589823,
+      "variable_batch_ns": 3664543,
+      "variable_batch_cpu_ns": 3661492
+    },
+    {
+      "tokens": 11,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 4592730,
+      "repeated_single_cpu_ns": 4593428,
+      "variable_batch_ns": 3696487,
+      "variable_batch_cpu_ns": 3693871
+    },
+    {
+      "tokens": 11,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 4660792,
+      "repeated_single_cpu_ns": 4657235,
+      "variable_batch_ns": 3719545,
+      "variable_batch_cpu_ns": 3721710
+    },
+    {
+      "tokens": 11,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 4627015,
+      "repeated_single_cpu_ns": 4628210,
+      "variable_batch_ns": 3688264,
+      "variable_batch_cpu_ns": 3689269
+    },
+    {
+      "tokens": 11,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 4707341,
+      "repeated_single_cpu_ns": 4709545,
+      "variable_batch_ns": 3686576,
+      "variable_batch_cpu_ns": 3683630
+    },
+    {
+      "tokens": 11,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 12490073,
+      "repeated_single_cpu_ns": 4747377,
+      "variable_batch_ns": 3698723,
+      "variable_batch_cpu_ns": 3699705
+    },
+    {
+      "tokens": 11,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 4677027,
+      "repeated_single_cpu_ns": 4674612,
+      "variable_batch_ns": 8345739,
+      "variable_batch_cpu_ns": 3744816
+    },
+    {
+      "tokens": 11,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 4663851,
+      "repeated_single_cpu_ns": 4665149,
+      "variable_batch_ns": 3736040,
+      "variable_batch_cpu_ns": 3732939
+    },
+    {
+      "tokens": 11,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 4641587,
+      "repeated_single_cpu_ns": 4637816,
+      "variable_batch_ns": 3746335,
+      "variable_batch_cpu_ns": 3747411
+    },
+    {
+      "tokens": 11,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 4626283,
+      "repeated_single_cpu_ns": 4627447,
+      "variable_batch_ns": 3702247,
+      "variable_batch_cpu_ns": 3699209
+    },
+    {
+      "tokens": 11,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 4665522,
+      "repeated_single_cpu_ns": 4666506,
+      "variable_batch_ns": 3697572,
+      "variable_batch_cpu_ns": 3698579
+    },
+    {
+      "tokens": 11,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 4646684,
+      "repeated_single_cpu_ns": 4643769,
+      "variable_batch_ns": 3714325,
+      "variable_batch_cpu_ns": 3715266
+    },
+    {
+      "tokens": 11,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 4703965,
+      "repeated_single_cpu_ns": 4705271,
+      "variable_batch_ns": 3692568,
+      "variable_batch_cpu_ns": 3689194
+    },
+    {
+      "tokens": 11,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 4641072,
+      "repeated_single_cpu_ns": 4642027,
+      "variable_batch_ns": 3693617,
+      "variable_batch_cpu_ns": 3690432
+    },
+    {
+      "tokens": 11,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 4673387,
+      "repeated_single_cpu_ns": 4660061,
+      "variable_batch_ns": 3699328,
+      "variable_batch_cpu_ns": 3700448
+    },
+    {
+      "tokens": 11,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 4642118,
+      "repeated_single_cpu_ns": 4643200,
+      "variable_batch_ns": 3657753,
+      "variable_batch_cpu_ns": 3658559
+    },
+    {
+      "tokens": 11,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 4583295,
+      "repeated_single_cpu_ns": 4584102,
+      "variable_batch_ns": 3666765,
+      "variable_batch_cpu_ns": 3663651
+    },
+    {
+      "tokens": 12,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 5019591,
+      "repeated_single_cpu_ns": 5016586,
+      "variable_batch_ns": 3740737,
+      "variable_batch_cpu_ns": 3741419
+    },
+    {
+      "tokens": 12,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 5030905,
+      "repeated_single_cpu_ns": 5031945,
+      "variable_batch_ns": 3749902,
+      "variable_batch_cpu_ns": 3746771
+    },
+    {
+      "tokens": 12,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 5039272,
+      "repeated_single_cpu_ns": 5035976,
+      "variable_batch_ns": 3751097,
+      "variable_batch_cpu_ns": 3751827
+    },
+    {
+      "tokens": 12,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 5033547,
+      "repeated_single_cpu_ns": 5030460,
+      "variable_batch_ns": 3752260,
+      "variable_batch_cpu_ns": 3753130
+    },
+    {
+      "tokens": 12,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 5014046,
+      "repeated_single_cpu_ns": 5014909,
+      "variable_batch_ns": 3747101,
+      "variable_batch_cpu_ns": 3743945
+    },
+    {
+      "tokens": 12,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 5002314,
+      "repeated_single_cpu_ns": 5003016,
+      "variable_batch_ns": 3742836,
+      "variable_batch_cpu_ns": 3743653
+    },
+    {
+      "tokens": 12,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 5012666,
+      "repeated_single_cpu_ns": 5009732,
+      "variable_batch_ns": 3741441,
+      "variable_batch_cpu_ns": 3742099
+    },
+    {
+      "tokens": 12,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 5011533,
+      "repeated_single_cpu_ns": 5012479,
+      "variable_batch_ns": 3743996,
+      "variable_batch_cpu_ns": 3741013
+    },
+    {
+      "tokens": 12,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 5010308,
+      "repeated_single_cpu_ns": 5007378,
+      "variable_batch_ns": 3743174,
+      "variable_batch_cpu_ns": 3744006
+    },
+    {
+      "tokens": 12,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 5009719,
+      "repeated_single_cpu_ns": 5006649,
+      "variable_batch_ns": 3749392,
+      "variable_batch_cpu_ns": 3750164
+    },
+    {
+      "tokens": 12,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 5002034,
+      "repeated_single_cpu_ns": 5002829,
+      "variable_batch_ns": 3748105,
+      "variable_batch_cpu_ns": 3745069
+    },
+    {
+      "tokens": 12,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 5003201,
+      "repeated_single_cpu_ns": 5004017,
+      "variable_batch_ns": 3738342,
+      "variable_batch_cpu_ns": 3739169
+    },
+    {
+      "tokens": 12,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 5010996,
+      "repeated_single_cpu_ns": 5008029,
+      "variable_batch_ns": 3751472,
+      "variable_batch_cpu_ns": 3752203
+    },
+    {
+      "tokens": 12,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 5063652,
+      "repeated_single_cpu_ns": 5060214,
+      "variable_batch_ns": 3759863,
+      "variable_batch_cpu_ns": 3760672
+    },
+    {
+      "tokens": 12,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 5050463,
+      "repeated_single_cpu_ns": 5051494,
+      "variable_batch_ns": 3794686,
+      "variable_batch_cpu_ns": 3789932
+    },
+    {
+      "tokens": 12,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 5038467,
+      "repeated_single_cpu_ns": 5035430,
+      "variable_batch_ns": 3752367,
+      "variable_batch_cpu_ns": 3753194
+    },
+    {
+      "tokens": 12,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 5020733,
+      "repeated_single_cpu_ns": 5021499,
+      "variable_batch_ns": 3758376,
+      "variable_batch_cpu_ns": 3759300
+    },
+    {
+      "tokens": 12,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 5003229,
+      "repeated_single_cpu_ns": 5004000,
+      "variable_batch_ns": 3768853,
+      "variable_batch_cpu_ns": 3765936
+    },
+    {
+      "tokens": 12,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 5012876,
+      "repeated_single_cpu_ns": 5009920,
+      "variable_batch_ns": 3740227,
+      "variable_batch_cpu_ns": 3740912
+    },
+    {
+      "tokens": 12,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 5010545,
+      "repeated_single_cpu_ns": 5007532,
+      "variable_batch_ns": 3741239,
+      "variable_batch_cpu_ns": 3742038
+    },
+    {
+      "tokens": 12,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 5004953,
+      "repeated_single_cpu_ns": 5005853,
+      "variable_batch_ns": 3744693,
+      "variable_batch_cpu_ns": 3741692
+    },
+    {
+      "tokens": 12,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 5021877,
+      "repeated_single_cpu_ns": 5014909,
+      "variable_batch_ns": 3742064,
+      "variable_batch_cpu_ns": 3742841
+    },
+    {
+      "tokens": 12,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 5010861,
+      "repeated_single_cpu_ns": 5007975,
+      "variable_batch_ns": 3740386,
+      "variable_batch_cpu_ns": 3741082
+    },
+    {
+      "tokens": 12,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 5002166,
+      "repeated_single_cpu_ns": 5002865,
+      "variable_batch_ns": 3748491,
+      "variable_batch_cpu_ns": 3745549
+    },
+    {
+      "tokens": 12,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 5009193,
+      "repeated_single_cpu_ns": 5006292,
+      "variable_batch_ns": 3860722,
+      "variable_batch_cpu_ns": 3862336
+    },
+    {
+      "tokens": 12,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 5063241,
+      "repeated_single_cpu_ns": 5059404,
+      "variable_batch_ns": 3834772,
+      "variable_batch_cpu_ns": 3835835
+    },
+    {
+      "tokens": 12,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 5056141,
+      "repeated_single_cpu_ns": 5057240,
+      "variable_batch_ns": 3784514,
+      "variable_batch_cpu_ns": 3785456
+    },
+    {
+      "tokens": 12,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 5030783,
+      "repeated_single_cpu_ns": 5031558,
+      "variable_batch_ns": 3789054,
+      "variable_batch_cpu_ns": 3785567
+    },
+    {
+      "tokens": 12,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 5010492,
+      "repeated_single_cpu_ns": 5007604,
+      "variable_batch_ns": 3740070,
+      "variable_batch_cpu_ns": 3740785
+    },
+    {
+      "tokens": 12,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 5012281,
+      "repeated_single_cpu_ns": 5009157,
+      "variable_batch_ns": 3782623,
+      "variable_batch_cpu_ns": 3769725
+    },
+    {
+      "tokens": 12,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 5005937,
+      "repeated_single_cpu_ns": 5006708,
+      "variable_batch_ns": 3745514,
+      "variable_batch_cpu_ns": 3742468
+    },
+    {
+      "tokens": 13,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 5417537,
+      "repeated_single_cpu_ns": 5418324,
+      "variable_batch_ns": 4170958,
+      "variable_batch_cpu_ns": 4167338
+    },
+    {
+      "tokens": 13,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 5424262,
+      "repeated_single_cpu_ns": 5421289,
+      "variable_batch_ns": 4160477,
+      "variable_batch_cpu_ns": 4161227
+    },
+    {
+      "tokens": 13,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 5425362,
+      "repeated_single_cpu_ns": 5422358,
+      "variable_batch_ns": 4157406,
+      "variable_batch_cpu_ns": 4158259
+    },
+    {
+      "tokens": 13,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 5421165,
+      "repeated_single_cpu_ns": 5421961,
+      "variable_batch_ns": 4165347,
+      "variable_batch_cpu_ns": 4162274
+    },
+    {
+      "tokens": 13,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 5425805,
+      "repeated_single_cpu_ns": 5422849,
+      "variable_batch_ns": 4157316,
+      "variable_batch_cpu_ns": 4158200
+    },
+    {
+      "tokens": 13,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 5421896,
+      "repeated_single_cpu_ns": 5422629,
+      "variable_batch_ns": 4163647,
+      "variable_batch_cpu_ns": 4160620
+    },
+    {
+      "tokens": 13,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 5447272,
+      "repeated_single_cpu_ns": 5448078,
+      "variable_batch_ns": 4159072,
+      "variable_batch_cpu_ns": 4159969
+    },
+    {
+      "tokens": 13,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 5426706,
+      "repeated_single_cpu_ns": 5423632,
+      "variable_batch_ns": 4156131,
+      "variable_batch_cpu_ns": 4156923
+    },
+    {
+      "tokens": 13,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 5422159,
+      "repeated_single_cpu_ns": 5422829,
+      "variable_batch_ns": 4166214,
+      "variable_batch_cpu_ns": 4163247
+    },
+    {
+      "tokens": 13,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 5424928,
+      "repeated_single_cpu_ns": 5422015,
+      "variable_batch_ns": 4155162,
+      "variable_batch_cpu_ns": 4155980
+    },
+    {
+      "tokens": 13,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 5418608,
+      "repeated_single_cpu_ns": 5419504,
+      "variable_batch_ns": 4155971,
+      "variable_batch_cpu_ns": 4158603
+    },
+    {
+      "tokens": 13,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 5416549,
+      "repeated_single_cpu_ns": 5417388,
+      "variable_batch_ns": 4167140,
+      "variable_batch_cpu_ns": 4164107
+    },
+    {
+      "tokens": 13,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 5425374,
+      "repeated_single_cpu_ns": 5422353,
+      "variable_batch_ns": 4156622,
+      "variable_batch_cpu_ns": 4157465
+    },
+    {
+      "tokens": 13,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 5458020,
+      "repeated_single_cpu_ns": 5458678,
+      "variable_batch_ns": 4164670,
+      "variable_batch_cpu_ns": 4161700
+    },
+    {
+      "tokens": 13,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 5424467,
+      "repeated_single_cpu_ns": 5421480,
+      "variable_batch_ns": 4156910,
+      "variable_batch_cpu_ns": 4157813
+    },
+    {
+      "tokens": 13,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 5421576,
+      "repeated_single_cpu_ns": 5422292,
+      "variable_batch_ns": 4174024,
+      "variable_batch_cpu_ns": 4170946
+    },
+    {
+      "tokens": 13,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 5435864,
+      "repeated_single_cpu_ns": 5432817,
+      "variable_batch_ns": 4156614,
+      "variable_batch_cpu_ns": 4157477
+    },
+    {
+      "tokens": 13,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 5418135,
+      "repeated_single_cpu_ns": 5418923,
+      "variable_batch_ns": 4155884,
+      "variable_batch_cpu_ns": 4156681
+    },
+    {
+      "tokens": 13,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 5421053,
+      "repeated_single_cpu_ns": 5421753,
+      "variable_batch_ns": 4163220,
+      "variable_batch_cpu_ns": 4160321
+    },
+    {
+      "tokens": 13,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 5425951,
+      "repeated_single_cpu_ns": 5423038,
+      "variable_batch_ns": 4179515,
+      "variable_batch_cpu_ns": 4173262
+    },
+    {
+      "tokens": 13,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 5420139,
+      "repeated_single_cpu_ns": 5420836,
+      "variable_batch_ns": 4165036,
+      "variable_batch_cpu_ns": 4162026
+    },
+    {
+      "tokens": 13,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 5425040,
+      "repeated_single_cpu_ns": 5422178,
+      "variable_batch_ns": 4155771,
+      "variable_batch_cpu_ns": 4156593
+    },
+    {
+      "tokens": 13,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 5417515,
+      "repeated_single_cpu_ns": 5418283,
+      "variable_batch_ns": 4167234,
+      "variable_batch_cpu_ns": 4164312
+    },
+    {
+      "tokens": 13,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 5417312,
+      "repeated_single_cpu_ns": 5418145,
+      "variable_batch_ns": 4167988,
+      "variable_batch_cpu_ns": 4165089
+    },
+    {
+      "tokens": 13,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 5425202,
+      "repeated_single_cpu_ns": 5422161,
+      "variable_batch_ns": 4157313,
+      "variable_batch_cpu_ns": 4158137
+    },
+    {
+      "tokens": 13,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 5421993,
+      "repeated_single_cpu_ns": 5422704,
+      "variable_batch_ns": 4164962,
+      "variable_batch_cpu_ns": 4162099
+    },
+    {
+      "tokens": 13,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 5432889,
+      "repeated_single_cpu_ns": 5429987,
+      "variable_batch_ns": 4156570,
+      "variable_batch_cpu_ns": 4157409
+    },
+    {
+      "tokens": 13,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 5424118,
+      "repeated_single_cpu_ns": 5424901,
+      "variable_batch_ns": 4164711,
+      "variable_batch_cpu_ns": 4161684
+    },
+    {
+      "tokens": 13,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 5429063,
+      "repeated_single_cpu_ns": 5426072,
+      "variable_batch_ns": 4156531,
+      "variable_batch_cpu_ns": 4157402
+    },
+    {
+      "tokens": 13,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 5417405,
+      "repeated_single_cpu_ns": 5418222,
+      "variable_batch_ns": 4156497,
+      "variable_batch_cpu_ns": 4157285
+    },
+    {
+      "tokens": 13,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 5421415,
+      "repeated_single_cpu_ns": 5422089,
+      "variable_batch_ns": 4164063,
+      "variable_batch_cpu_ns": 4161260
+    },
+    {
+      "tokens": 14,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 5844118,
+      "repeated_single_cpu_ns": 5841074,
+      "variable_batch_ns": 4574523,
+      "variable_batch_cpu_ns": 4575388
+    },
+    {
+      "tokens": 14,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 5835590,
+      "repeated_single_cpu_ns": 5836263,
+      "variable_batch_ns": 4584912,
+      "variable_batch_cpu_ns": 4581894
+    },
+    {
+      "tokens": 14,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 5844259,
+      "repeated_single_cpu_ns": 5841370,
+      "variable_batch_ns": 4571083,
+      "variable_batch_cpu_ns": 4571893
+    },
+    {
+      "tokens": 14,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 5834814,
+      "repeated_single_cpu_ns": 5835476,
+      "variable_batch_ns": 4583538,
+      "variable_batch_cpu_ns": 4580679
+    },
+    {
+      "tokens": 14,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 5840735,
+      "repeated_single_cpu_ns": 5837869,
+      "variable_batch_ns": 4575297,
+      "variable_batch_cpu_ns": 4576094
+    },
+    {
+      "tokens": 14,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 5831952,
+      "repeated_single_cpu_ns": 5832702,
+      "variable_batch_ns": 4583517,
+      "variable_batch_cpu_ns": 4580699
+    },
+    {
+      "tokens": 14,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 5844916,
+      "repeated_single_cpu_ns": 5842059,
+      "variable_batch_ns": 4574162,
+      "variable_batch_cpu_ns": 4574940
+    },
+    {
+      "tokens": 14,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 5836036,
+      "repeated_single_cpu_ns": 5836799,
+      "variable_batch_ns": 4580019,
+      "variable_batch_cpu_ns": 4577246
+    },
+    {
+      "tokens": 14,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 5844544,
+      "repeated_single_cpu_ns": 5841724,
+      "variable_batch_ns": 4574633,
+      "variable_batch_cpu_ns": 4575370
+    },
+    {
+      "tokens": 14,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 5838949,
+      "repeated_single_cpu_ns": 5839722,
+      "variable_batch_ns": 4592253,
+      "variable_batch_cpu_ns": 4589936
+    },
+    {
+      "tokens": 14,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 5847819,
+      "repeated_single_cpu_ns": 5844203,
+      "variable_batch_ns": 4579353,
+      "variable_batch_cpu_ns": 4580157
+    },
+    {
+      "tokens": 14,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 5835965,
+      "repeated_single_cpu_ns": 5836758,
+      "variable_batch_ns": 4581182,
+      "variable_batch_cpu_ns": 4577957
+    },
+    {
+      "tokens": 14,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 5844789,
+      "repeated_single_cpu_ns": 5841888,
+      "variable_batch_ns": 4571498,
+      "variable_batch_cpu_ns": 4572342
+    },
+    {
+      "tokens": 14,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 5838084,
+      "repeated_single_cpu_ns": 5838867,
+      "variable_batch_ns": 4582680,
+      "variable_batch_cpu_ns": 4579732
+    },
+    {
+      "tokens": 14,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 5843569,
+      "repeated_single_cpu_ns": 5840681,
+      "variable_batch_ns": 4571959,
+      "variable_batch_cpu_ns": 4572766
+    },
+    {
+      "tokens": 14,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 5848823,
+      "repeated_single_cpu_ns": 5849536,
+      "variable_batch_ns": 4582281,
+      "variable_batch_cpu_ns": 4579387
+    },
+    {
+      "tokens": 14,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 5844161,
+      "repeated_single_cpu_ns": 5841185,
+      "variable_batch_ns": 4580253,
+      "variable_batch_cpu_ns": 4581115
+    },
+    {
+      "tokens": 14,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 5837186,
+      "repeated_single_cpu_ns": 5837783,
+      "variable_batch_ns": 4582416,
+      "variable_batch_cpu_ns": 4579466
+    },
+    {
+      "tokens": 14,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 5832708,
+      "repeated_single_cpu_ns": 5833523,
+      "variable_batch_ns": 4583354,
+      "variable_batch_cpu_ns": 4580422
+    },
+    {
+      "tokens": 14,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 5840730,
+      "repeated_single_cpu_ns": 5837711,
+      "variable_batch_ns": 4576352,
+      "variable_batch_cpu_ns": 4577106
+    },
+    {
+      "tokens": 14,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 5844603,
+      "repeated_single_cpu_ns": 5845509,
+      "variable_batch_ns": 4584251,
+      "variable_batch_cpu_ns": 4581312
+    },
+    {
+      "tokens": 14,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 5844666,
+      "repeated_single_cpu_ns": 5841178,
+      "variable_batch_ns": 4589964,
+      "variable_batch_cpu_ns": 4591043
+    },
+    {
+      "tokens": 14,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 5836539,
+      "repeated_single_cpu_ns": 5837362,
+      "variable_batch_ns": 4583319,
+      "variable_batch_cpu_ns": 4580233
+    },
+    {
+      "tokens": 14,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 5844624,
+      "repeated_single_cpu_ns": 5841580,
+      "variable_batch_ns": 4572752,
+      "variable_batch_cpu_ns": 4573605
+    },
+    {
+      "tokens": 14,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 5869402,
+      "repeated_single_cpu_ns": 5865586,
+      "variable_batch_ns": 4584474,
+      "variable_batch_cpu_ns": 4580857
+    },
+    {
+      "tokens": 14,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 5844505,
+      "repeated_single_cpu_ns": 5841446,
+      "variable_batch_ns": 4572058,
+      "variable_batch_cpu_ns": 4572996
+    },
+    {
+      "tokens": 14,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 5859309,
+      "repeated_single_cpu_ns": 5860133,
+      "variable_batch_ns": 4579262,
+      "variable_batch_cpu_ns": 4576234
+    },
+    {
+      "tokens": 14,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 5845562,
+      "repeated_single_cpu_ns": 5842554,
+      "variable_batch_ns": 4575149,
+      "variable_batch_cpu_ns": 4575966
+    },
+    {
+      "tokens": 14,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 5837039,
+      "repeated_single_cpu_ns": 5837802,
+      "variable_batch_ns": 4578708,
+      "variable_batch_cpu_ns": 4575610
+    },
+    {
+      "tokens": 14,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 5851556,
+      "repeated_single_cpu_ns": 5848425,
+      "variable_batch_ns": 4576614,
+      "variable_batch_cpu_ns": 4577549
+    },
+    {
+      "tokens": 14,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 5844687,
+      "repeated_single_cpu_ns": 5845414,
+      "variable_batch_ns": 4580016,
+      "variable_batch_cpu_ns": 4576963
+    },
+    {
+      "tokens": 15,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 6262515,
+      "repeated_single_cpu_ns": 6259460,
+      "variable_batch_ns": 4989693,
+      "variable_batch_cpu_ns": 4990458
+    },
+    {
+      "tokens": 15,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 6252295,
+      "repeated_single_cpu_ns": 6253160,
+      "variable_batch_ns": 4999131,
+      "variable_batch_cpu_ns": 4996071
+    },
+    {
+      "tokens": 15,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 6274105,
+      "repeated_single_cpu_ns": 6270231,
+      "variable_batch_ns": 4991272,
+      "variable_batch_cpu_ns": 4992143
+    },
+    {
+      "tokens": 15,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 6271787,
+      "repeated_single_cpu_ns": 6268809,
+      "variable_batch_ns": 4992489,
+      "variable_batch_cpu_ns": 4993119
+    },
+    {
+      "tokens": 15,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 6252566,
+      "repeated_single_cpu_ns": 6253239,
+      "variable_batch_ns": 5000343,
+      "variable_batch_cpu_ns": 4997338
+    },
+    {
+      "tokens": 15,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 6259765,
+      "repeated_single_cpu_ns": 6256815,
+      "variable_batch_ns": 4991225,
+      "variable_batch_cpu_ns": 4992003
+    },
+    {
+      "tokens": 15,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 6251714,
+      "repeated_single_cpu_ns": 6252439,
+      "variable_batch_ns": 4998183,
+      "variable_batch_cpu_ns": 4995266
+    },
+    {
+      "tokens": 15,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 6264098,
+      "repeated_single_cpu_ns": 6261190,
+      "variable_batch_ns": 5000730,
+      "variable_batch_cpu_ns": 5001388
+    },
+    {
+      "tokens": 15,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 6254993,
+      "repeated_single_cpu_ns": 6255851,
+      "variable_batch_ns": 4999363,
+      "variable_batch_cpu_ns": 4996451
+    },
+    {
+      "tokens": 15,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 6260007,
+      "repeated_single_cpu_ns": 6256937,
+      "variable_batch_ns": 4991186,
+      "variable_batch_cpu_ns": 4991969
+    },
+    {
+      "tokens": 15,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 6251406,
+      "repeated_single_cpu_ns": 6252150,
+      "variable_batch_ns": 5001293,
+      "variable_batch_cpu_ns": 4998372
+    },
+    {
+      "tokens": 15,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 6266955,
+      "repeated_single_cpu_ns": 6263997,
+      "variable_batch_ns": 4999249,
+      "variable_batch_cpu_ns": 4996219
+    },
+    {
+      "tokens": 15,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 6259447,
+      "repeated_single_cpu_ns": 6256452,
+      "variable_batch_ns": 4990710,
+      "variable_batch_cpu_ns": 4991504
+    },
+    {
+      "tokens": 15,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 6253213,
+      "repeated_single_cpu_ns": 6254039,
+      "variable_batch_ns": 4997252,
+      "variable_batch_cpu_ns": 4994265
+    },
+    {
+      "tokens": 15,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 6275524,
+      "repeated_single_cpu_ns": 6264742,
+      "variable_batch_ns": 4989620,
+      "variable_batch_cpu_ns": 4990441
+    },
+    {
+      "tokens": 15,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 6256391,
+      "repeated_single_cpu_ns": 6257144,
+      "variable_batch_ns": 4998918,
+      "variable_batch_cpu_ns": 4995859
+    },
+    {
+      "tokens": 15,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 6259327,
+      "repeated_single_cpu_ns": 6256262,
+      "variable_batch_ns": 4992125,
+      "variable_batch_cpu_ns": 4992952
+    },
+    {
+      "tokens": 15,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 6258812,
+      "repeated_single_cpu_ns": 6255828,
+      "variable_batch_ns": 4990599,
+      "variable_batch_cpu_ns": 4991408
+    },
+    {
+      "tokens": 15,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 6251723,
+      "repeated_single_cpu_ns": 6252513,
+      "variable_batch_ns": 4997601,
+      "variable_batch_cpu_ns": 4994729
+    },
+    {
+      "tokens": 15,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 6263455,
+      "repeated_single_cpu_ns": 6260477,
+      "variable_batch_ns": 4993954,
+      "variable_batch_cpu_ns": 4994840
+    },
+    {
+      "tokens": 15,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 6253454,
+      "repeated_single_cpu_ns": 6254213,
+      "variable_batch_ns": 5001568,
+      "variable_batch_cpu_ns": 4997616
+    },
+    {
+      "tokens": 15,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 6260207,
+      "repeated_single_cpu_ns": 6257398,
+      "variable_batch_ns": 4990080,
+      "variable_batch_cpu_ns": 4990853
+    },
+    {
+      "tokens": 15,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 6252523,
+      "repeated_single_cpu_ns": 6253283,
+      "variable_batch_ns": 4998788,
+      "variable_batch_cpu_ns": 4995903
+    },
+    {
+      "tokens": 15,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 6263618,
+      "repeated_single_cpu_ns": 6260719,
+      "variable_batch_ns": 4990259,
+      "variable_batch_cpu_ns": 4990983
+    },
+    {
+      "tokens": 15,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 6252576,
+      "repeated_single_cpu_ns": 6253342,
+      "variable_batch_ns": 4998573,
+      "variable_batch_cpu_ns": 4995652
+    },
+    {
+      "tokens": 15,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 6259026,
+      "repeated_single_cpu_ns": 6256150,
+      "variable_batch_ns": 4990239,
+      "variable_batch_cpu_ns": 4991040
+    },
+    {
+      "tokens": 15,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 6251044,
+      "repeated_single_cpu_ns": 6251820,
+      "variable_batch_ns": 4998577,
+      "variable_batch_cpu_ns": 4995676
+    },
+    {
+      "tokens": 15,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 6262728,
+      "repeated_single_cpu_ns": 6259900,
+      "variable_batch_ns": 4998167,
+      "variable_batch_cpu_ns": 4995287
+    },
+    {
+      "tokens": 15,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 6275742,
+      "repeated_single_cpu_ns": 6272750,
+      "variable_batch_ns": 4991992,
+      "variable_batch_cpu_ns": 4992759
+    },
+    {
+      "tokens": 15,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 6253926,
+      "repeated_single_cpu_ns": 6254781,
+      "variable_batch_ns": 4997737,
+      "variable_batch_cpu_ns": 4994744
+    },
+    {
+      "tokens": 15,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 6262728,
+      "repeated_single_cpu_ns": 6259716,
+      "variable_batch_ns": 4990825,
+      "variable_batch_cpu_ns": 4991642
+    },
+    {
+      "tokens": 16,
+      "sample": 0,
+      "order": 0,
+      "repeated_single_ns": 6678630,
+      "repeated_single_cpu_ns": 6675734,
+      "variable_batch_ns": 4805650,
+      "variable_batch_cpu_ns": 4806359
+    },
+    {
+      "tokens": 16,
+      "sample": 1,
+      "order": 1,
+      "repeated_single_ns": 6680007,
+      "repeated_single_cpu_ns": 6677086,
+      "variable_batch_ns": 4807755,
+      "variable_batch_cpu_ns": 4808535
+    },
+    {
+      "tokens": 16,
+      "sample": 2,
+      "order": 0,
+      "repeated_single_ns": 6678961,
+      "repeated_single_cpu_ns": 6676046,
+      "variable_batch_ns": 4804919,
+      "variable_batch_cpu_ns": 4805611
+    },
+    {
+      "tokens": 16,
+      "sample": 3,
+      "order": 1,
+      "repeated_single_ns": 6671785,
+      "repeated_single_cpu_ns": 6672535,
+      "variable_batch_ns": 4816198,
+      "variable_batch_cpu_ns": 4813355
+    },
+    {
+      "tokens": 16,
+      "sample": 4,
+      "order": 0,
+      "repeated_single_ns": 6679188,
+      "repeated_single_cpu_ns": 6676272,
+      "variable_batch_ns": 4806411,
+      "variable_batch_cpu_ns": 4807208
+    },
+    {
+      "tokens": 16,
+      "sample": 5,
+      "order": 1,
+      "repeated_single_ns": 6677792,
+      "repeated_single_cpu_ns": 6674959,
+      "variable_batch_ns": 4816805,
+      "variable_batch_cpu_ns": 4813874
+    },
+    {
+      "tokens": 16,
+      "sample": 6,
+      "order": 0,
+      "repeated_single_ns": 6673801,
+      "repeated_single_cpu_ns": 6674660,
+      "variable_batch_ns": 4832939,
+      "variable_batch_cpu_ns": 4829864
+    },
+    {
+      "tokens": 16,
+      "sample": 7,
+      "order": 1,
+      "repeated_single_ns": 6681052,
+      "repeated_single_cpu_ns": 6678140,
+      "variable_batch_ns": 4810305,
+      "variable_batch_cpu_ns": 4811145
+    },
+    {
+      "tokens": 16,
+      "sample": 8,
+      "order": 0,
+      "repeated_single_ns": 6670763,
+      "repeated_single_cpu_ns": 6671532,
+      "variable_batch_ns": 4813942,
+      "variable_batch_cpu_ns": 4810962
+    },
+    {
+      "tokens": 16,
+      "sample": 9,
+      "order": 1,
+      "repeated_single_ns": 6678171,
+      "repeated_single_cpu_ns": 6675273,
+      "variable_batch_ns": 4808318,
+      "variable_batch_cpu_ns": 4809154
+    },
+    {
+      "tokens": 16,
+      "sample": 10,
+      "order": 0,
+      "repeated_single_ns": 6676759,
+      "repeated_single_cpu_ns": 6673914,
+      "variable_batch_ns": 4807567,
+      "variable_batch_cpu_ns": 4808304
+    },
+    {
+      "tokens": 16,
+      "sample": 11,
+      "order": 1,
+      "repeated_single_ns": 6687170,
+      "repeated_single_cpu_ns": 6684274,
+      "variable_batch_ns": 4808288,
+      "variable_batch_cpu_ns": 4809073
+    },
+    {
+      "tokens": 16,
+      "sample": 12,
+      "order": 0,
+      "repeated_single_ns": 6685515,
+      "repeated_single_cpu_ns": 6682649,
+      "variable_batch_ns": 4805770,
+      "variable_batch_cpu_ns": 4806484
+    },
+    {
+      "tokens": 16,
+      "sample": 13,
+      "order": 1,
+      "repeated_single_ns": 6686631,
+      "repeated_single_cpu_ns": 6683632,
+      "variable_batch_ns": 4808525,
+      "variable_batch_cpu_ns": 4809295
+    },
+    {
+      "tokens": 16,
+      "sample": 14,
+      "order": 0,
+      "repeated_single_ns": 6693635,
+      "repeated_single_cpu_ns": 6690655,
+      "variable_batch_ns": 4805489,
+      "variable_batch_cpu_ns": 4806244
+    },
+    {
+      "tokens": 16,
+      "sample": 15,
+      "order": 1,
+      "repeated_single_ns": 6670915,
+      "repeated_single_cpu_ns": 6671648,
+      "variable_batch_ns": 4815368,
+      "variable_batch_cpu_ns": 4812521
+    },
+    {
+      "tokens": 16,
+      "sample": 16,
+      "order": 0,
+      "repeated_single_ns": 6679010,
+      "repeated_single_cpu_ns": 6676056,
+      "variable_batch_ns": 4805430,
+      "variable_batch_cpu_ns": 4806135
+    },
+    {
+      "tokens": 16,
+      "sample": 17,
+      "order": 1,
+      "repeated_single_ns": 6670574,
+      "repeated_single_cpu_ns": 6671345,
+      "variable_batch_ns": 4819671,
+      "variable_batch_cpu_ns": 4815908
+    },
+    {
+      "tokens": 16,
+      "sample": 18,
+      "order": 0,
+      "repeated_single_ns": 6679529,
+      "repeated_single_cpu_ns": 6676620,
+      "variable_batch_ns": 4805170,
+      "variable_batch_cpu_ns": 4805876
+    },
+    {
+      "tokens": 16,
+      "sample": 19,
+      "order": 1,
+      "repeated_single_ns": 6677692,
+      "repeated_single_cpu_ns": 6674802,
+      "variable_batch_ns": 4817774,
+      "variable_batch_cpu_ns": 4814878
+    },
+    {
+      "tokens": 16,
+      "sample": 20,
+      "order": 0,
+      "repeated_single_ns": 6669976,
+      "repeated_single_cpu_ns": 6670687,
+      "variable_batch_ns": 4813874,
+      "variable_batch_cpu_ns": 4810907
+    },
+    {
+      "tokens": 16,
+      "sample": 21,
+      "order": 1,
+      "repeated_single_ns": 6678376,
+      "repeated_single_cpu_ns": 6675369,
+      "variable_batch_ns": 4808356,
+      "variable_batch_cpu_ns": 4809165
+    },
+    {
+      "tokens": 16,
+      "sample": 22,
+      "order": 0,
+      "repeated_single_ns": 6676694,
+      "repeated_single_cpu_ns": 6673761,
+      "variable_batch_ns": 4807529,
+      "variable_batch_cpu_ns": 4808250
+    },
+    {
+      "tokens": 16,
+      "sample": 23,
+      "order": 1,
+      "repeated_single_ns": 6691255,
+      "repeated_single_cpu_ns": 6680244,
+      "variable_batch_ns": 4809091,
+      "variable_batch_cpu_ns": 4809844
+    },
+    {
+      "tokens": 16,
+      "sample": 24,
+      "order": 0,
+      "repeated_single_ns": 6677750,
+      "repeated_single_cpu_ns": 6674806,
+      "variable_batch_ns": 4804700,
+      "variable_batch_cpu_ns": 4805422
+    },
+    {
+      "tokens": 16,
+      "sample": 25,
+      "order": 1,
+      "repeated_single_ns": 6679470,
+      "repeated_single_cpu_ns": 6676579,
+      "variable_batch_ns": 4808160,
+      "variable_batch_cpu_ns": 4808928
+    },
+    {
+      "tokens": 16,
+      "sample": 26,
+      "order": 0,
+      "repeated_single_ns": 6674915,
+      "repeated_single_cpu_ns": 6672011,
+      "variable_batch_ns": 4814804,
+      "variable_batch_cpu_ns": 4815598
+    },
+    {
+      "tokens": 16,
+      "sample": 27,
+      "order": 1,
+      "repeated_single_ns": 6672534,
+      "repeated_single_cpu_ns": 6673307,
+      "variable_batch_ns": 4826162,
+      "variable_batch_cpu_ns": 4823180
+    },
+    {
+      "tokens": 16,
+      "sample": 28,
+      "order": 0,
+      "repeated_single_ns": 6689420,
+      "repeated_single_cpu_ns": 6685532,
+      "variable_batch_ns": 4804819,
+      "variable_batch_cpu_ns": 4805554
+    },
+    {
+      "tokens": 16,
+      "sample": 29,
+      "order": 1,
+      "repeated_single_ns": 6679765,
+      "repeated_single_cpu_ns": 6680497,
+      "variable_batch_ns": 4816859,
+      "variable_batch_cpu_ns": 4813945
+    },
+    {
+      "tokens": 16,
+      "sample": 30,
+      "order": 0,
+      "repeated_single_ns": 6686178,
+      "repeated_single_cpu_ns": 6683172,
+      "variable_batch_ns": 4804538,
+      "variable_batch_cpu_ns": 4805248
+    },
+    {
+      "tokens": 17,
+      "sample": 0,
+      "order": 1,
+      "repeated_single_ns": 7088056,
+      "repeated_single_cpu_ns": 7088808,
+      "variable_batch_ns": 5232046,
+      "variable_batch_cpu_ns": 5228179
+    },
+    {
+      "tokens": 17,
+      "sample": 1,
+      "order": 0,
+      "repeated_single_ns": 7094730,
+      "repeated_single_cpu_ns": 7091832,
+      "variable_batch_ns": 5227645,
+      "variable_batch_cpu_ns": 5228382
+    },
+    {
+      "tokens": 17,
+      "sample": 2,
+      "order": 1,
+      "repeated_single_ns": 7097785,
+      "repeated_single_cpu_ns": 7094781,
+      "variable_batch_ns": 5232830,
+      "variable_batch_cpu_ns": 5229913
+    },
+    {
+      "tokens": 17,
+      "sample": 3,
+      "order": 0,
+      "repeated_single_ns": 7086945,
+      "repeated_single_cpu_ns": 7087783,
+      "variable_batch_ns": 5259947,
+      "variable_batch_cpu_ns": 5245626
+    },
+    {
+      "tokens": 17,
+      "sample": 4,
+      "order": 1,
+      "repeated_single_ns": 7105402,
+      "repeated_single_cpu_ns": 7101998,
+      "variable_batch_ns": 5230282,
+      "variable_batch_cpu_ns": 5231055
+    },
+    {
+      "tokens": 17,
+      "sample": 5,
+      "order": 0,
+      "repeated_single_ns": 7100770,
+      "repeated_single_cpu_ns": 7097733,
+      "variable_batch_ns": 5241095,
+      "variable_batch_cpu_ns": 5241950
+    },
+    {
+      "tokens": 17,
+      "sample": 6,
+      "order": 1,
+      "repeated_single_ns": 7101669,
+      "repeated_single_cpu_ns": 7098716,
+      "variable_batch_ns": 5224931,
+      "variable_batch_cpu_ns": 5225785
+    },
+    {
+      "tokens": 17,
+      "sample": 7,
+      "order": 0,
+      "repeated_single_ns": 7103561,
+      "repeated_single_cpu_ns": 7100630,
+      "variable_batch_ns": 5227907,
+      "variable_batch_cpu_ns": 5228653
+    },
+    {
+      "tokens": 17,
+      "sample": 8,
+      "order": 1,
+      "repeated_single_ns": 7100288,
+      "repeated_single_cpu_ns": 7094526,
+      "variable_batch_ns": 5234081,
+      "variable_batch_cpu_ns": 5231156
+    },
+    {
+      "tokens": 17,
+      "sample": 9,
+      "order": 0,
+      "repeated_single_ns": 7095252,
+      "repeated_single_cpu_ns": 7092460,
+      "variable_batch_ns": 5230453,
+      "variable_batch_cpu_ns": 5227485
+    },
+    {
+      "tokens": 17,
+      "sample": 10,
+      "order": 1,
+      "repeated_single_ns": 7094904,
+      "repeated_single_cpu_ns": 7091873,
+      "variable_batch_ns": 5228879,
+      "variable_batch_cpu_ns": 5229711
+    },
+    {
+      "tokens": 17,
+      "sample": 11,
+      "order": 0,
+      "repeated_single_ns": 7085785,
+      "repeated_single_cpu_ns": 7086555,
+      "variable_batch_ns": 5233196,
+      "variable_batch_cpu_ns": 5230254
+    },
+    {
+      "tokens": 17,
+      "sample": 12,
+      "order": 1,
+      "repeated_single_ns": 7094516,
+      "repeated_single_cpu_ns": 7091620,
+      "variable_batch_ns": 5224748,
+      "variable_batch_cpu_ns": 5225616
+    },
+    {
+      "tokens": 17,
+      "sample": 13,
+      "order": 0,
+      "repeated_single_ns": 7096607,
+      "repeated_single_cpu_ns": 7093660,
+      "variable_batch_ns": 5228431,
+      "variable_batch_cpu_ns": 5229143
+    },
+    {
+      "tokens": 17,
+      "sample": 14,
+      "order": 1,
+      "repeated_single_ns": 7085777,
+      "repeated_single_cpu_ns": 7086573,
+      "variable_batch_ns": 5232710,
+      "variable_batch_cpu_ns": 5229720
+    },
+    {
+      "tokens": 17,
+      "sample": 15,
+      "order": 0,
+      "repeated_single_ns": 7093938,
+      "repeated_single_cpu_ns": 7091056,
+      "variable_batch_ns": 5223333,
+      "variable_batch_cpu_ns": 5224122
+    },
+    {
+      "tokens": 17,
+      "sample": 16,
+      "order": 1,
+      "repeated_single_ns": 7108904,
+      "repeated_single_cpu_ns": 7105999,
+      "variable_batch_ns": 5237574,
+      "variable_batch_cpu_ns": 5234673
+    },
+    {
+      "tokens": 17,
+      "sample": 17,
+      "order": 0,
+      "repeated_single_ns": 7094380,
+      "repeated_single_cpu_ns": 7095130,
+      "variable_batch_ns": 5233038,
+      "variable_batch_cpu_ns": 5230103
+    },
+    {
+      "tokens": 17,
+      "sample": 18,
+      "order": 1,
+      "repeated_single_ns": 7100468,
+      "repeated_single_cpu_ns": 7097505,
+      "variable_batch_ns": 5224573,
+      "variable_batch_cpu_ns": 5225461
+    },
+    {
+      "tokens": 17,
+      "sample": 19,
+      "order": 0,
+      "repeated_single_ns": 7094653,
+      "repeated_single_cpu_ns": 7095487,
+      "variable_batch_ns": 5236221,
+      "variable_batch_cpu_ns": 5233277
+    },
+    {
+      "tokens": 17,
+      "sample": 20,
+      "order": 1,
+      "repeated_single_ns": 7102201,
+      "repeated_single_cpu_ns": 7099366,
+      "variable_batch_ns": 5224913,
+      "variable_batch_cpu_ns": 5225791
+    },
+    {
+      "tokens": 17,
+      "sample": 21,
+      "order": 0,
+      "repeated_single_ns": 7098184,
+      "repeated_single_cpu_ns": 7095231,
+      "variable_batch_ns": 5223521,
+      "variable_batch_cpu_ns": 5224260
+    },
+    {
+      "tokens": 17,
+      "sample": 22,
+      "order": 1,
+      "repeated_single_ns": 7085062,
+      "repeated_single_cpu_ns": 7085723,
+      "variable_batch_ns": 5236081,
+      "variable_batch_cpu_ns": 5233090
+    },
+    {
+      "tokens": 17,
+      "sample": 23,
+      "order": 0,
+      "repeated_single_ns": 7096560,
+      "repeated_single_cpu_ns": 7093712,
+      "variable_batch_ns": 5231389,
+      "variable_batch_cpu_ns": 5228400
+    },
+    {
+      "tokens": 17,
+      "sample": 24,
+      "order": 1,
+      "repeated_single_ns": 7096119,
+      "repeated_single_cpu_ns": 7093090,
+      "variable_batch_ns": 5226092,
+      "variable_batch_cpu_ns": 5226975
+    },
+    {
+      "tokens": 17,
+      "sample": 25,
+      "order": 0,
+      "repeated_single_ns": 7086426,
+      "repeated_single_cpu_ns": 7087267,
+      "variable_batch_ns": 5236398,
+      "variable_batch_cpu_ns": 5233389
+    },
+    {
+      "tokens": 17,
+      "sample": 26,
+      "order": 1,
+      "repeated_single_ns": 7093769,
+      "repeated_single_cpu_ns": 7090902,
+      "variable_batch_ns": 5225184,
+      "variable_batch_cpu_ns": 5226027
+    },
+    {
+      "tokens": 17,
+      "sample": 27,
+      "order": 0,
+      "repeated_single_ns": 7094668,
+      "repeated_single_cpu_ns": 7091773,
+      "variable_batch_ns": 5224436,
+      "variable_batch_cpu_ns": 5225206
+    },
+    {
+      "tokens": 17,
+      "sample": 28,
+      "order": 1,
+      "repeated_single_ns": 7090196,
+      "repeated_single_cpu_ns": 7090872,
+      "variable_batch_ns": 5230409,
+      "variable_batch_cpu_ns": 5227512
+    },
+    {
+      "tokens": 17,
+      "sample": 29,
+      "order": 0,
+      "repeated_single_ns": 7094793,
+      "repeated_single_cpu_ns": 7091970,
+      "variable_batch_ns": 5239082,
+      "variable_batch_cpu_ns": 5230244
+    },
+    {
+      "tokens": 17,
+      "sample": 30,
+      "order": 1,
+      "repeated_single_ns": 7100758,
+      "repeated_single_cpu_ns": 7097859,
+      "variable_batch_ns": 5232904,
+      "variable_batch_cpu_ns": 5229887
+    }
+  ],
+  "results_by_token_count": {
+    "1": {
+      "repeated_single_sse2": {
+        "median_ns": 469513,
+        "p10_ns": 469278.0,
+        "p90_ns": 474978.0,
+        "min_ns": 469099,
+        "max_ns": 496895,
+        "projection_sets_per_second": 2129.866478670452,
+        "projected_tokens_per_second": 17038.931829363617,
+        "nominal_gflop_per_second": 3.7687390977459625,
+        "median_process_cpu_utilization_percent": 100.16655555863203
+      },
+      "variable_batch_sse2": {
+        "median_ns": 473258,
+        "p10_ns": 469340.0,
+        "p90_ns": 474499.0,
+        "min_ns": 469289,
+        "max_ns": 484541,
+        "projection_sets_per_second": 2113.0123526702137,
+        "projected_tokens_per_second": 16904.09882136171,
+        "nominal_gflop_per_second": 3.7389161937040685,
+        "median_process_cpu_utilization_percent": 100.17263310921315
+      },
+      "speedup_over_repeated_single": 0.9920867687392501,
+      "batch4_groups": 0,
+      "single_token_remainder": 1
+    },
+    "2": {
+      "repeated_single_sse2": {
+        "median_ns": 943023,
+        "p10_ns": 942362.0,
+        "p90_ns": 945111.0,
+        "min_ns": 938278,
+        "max_ns": 950687,
+        "projection_sets_per_second": 1060.4195231717572,
+        "projected_tokens_per_second": 8483.356185374058,
+        "nominal_gflop_per_second": 3.752765309011551,
+        "median_process_cpu_utilization_percent": 100.08483356185374
+      },
+      "variable_batch_sse2": {
+        "median_ns": 943035,
+        "p10_ns": 942576.0,
+        "p90_ns": 945472.0,
+        "min_ns": 938138,
+        "max_ns": 951122,
+        "projection_sets_per_second": 1060.4060294686835,
+        "projected_tokens_per_second": 8483.248235749468,
+        "nominal_gflop_per_second": 3.752717555552021,
+        "median_process_cpu_utilization_percent": 100.09649694868165
+      },
+      "speedup_over_repeated_single": 0.9999872751276464,
+      "batch4_groups": 0,
+      "single_token_remainder": 2
+    },
+    "3": {
+      "repeated_single_sse2": {
+        "median_ns": 1415804,
+        "p10_ns": 1411670.0,
+        "p90_ns": 1423417.0,
+        "min_ns": 1411543,
+        "max_ns": 1424461,
+        "projection_sets_per_second": 706.3124556788935,
+        "projected_tokens_per_second": 5650.499645431148,
+        "nominal_gflop_per_second": 3.7494003407251286,
+        "median_process_cpu_utilization_percent": 100.048382403214
+      },
+      "variable_batch_sse2": {
+        "median_ns": 1413596,
+        "p10_ns": 1411737.0,
+        "p90_ns": 1419222.0,
+        "min_ns": 1411049,
+        "max_ns": 1424685,
+        "projection_sets_per_second": 707.4156972713562,
+        "projected_tokens_per_second": 5659.325578170849,
+        "nominal_gflop_per_second": 3.7552568060464235,
+        "median_process_cpu_utilization_percent": 100.06062552525616
+      },
+      "speedup_over_repeated_single": 1.0015619738595751,
+      "batch4_groups": 0,
+      "single_token_remainder": 3
+    },
+    "4": {
+      "repeated_single_sse2": {
+        "median_ns": 1886348,
+        "p10_ns": 1885366.0,
+        "p90_ns": 1894564.0,
+        "min_ns": 1881672,
+        "max_ns": 1895939,
+        "projection_sets_per_second": 530.1248762158414,
+        "projected_tokens_per_second": 4240.999009726731,
+        "nominal_gflop_per_second": 3.7521644998695893,
+        "median_process_cpu_utilization_percent": 100.04368228980019
+      },
+      "variable_batch_sse2": {
+        "median_ns": 1511171,
+        "p10_ns": 1507914.0,
+        "p90_ns": 1514507.0,
+        "min_ns": 1507667,
+        "max_ns": 1520199,
+        "projection_sets_per_second": 661.7384796293735,
+        "projected_tokens_per_second": 5293.907837034988,
+        "nominal_gflop_per_second": 4.6837108441069875,
+        "median_process_cpu_utilization_percent": 100.05062299369165
+      },
+      "speedup_over_repeated_single": 1.2482690575719095,
+      "batch4_groups": 1,
+      "single_token_remainder": 0
+    },
+    "5": {
+      "repeated_single_sse2": {
+        "median_ns": 2358870,
+        "p10_ns": 2354903.0,
+        "p90_ns": 2366609.0,
+        "min_ns": 2353858,
+        "max_ns": 2370002,
+        "projection_sets_per_second": 423.9317978523615,
+        "projected_tokens_per_second": 3391.454382818892,
+        "nominal_gflop_per_second": 3.750677231047069,
+        "median_process_cpu_utilization_percent": 100.03552548466003
+      },
+      "variable_batch_sse2": {
+        "median_ns": 1982318,
+        "p10_ns": 1980837.0,
+        "p90_ns": 1990585.0,
+        "min_ns": 1977704,
+        "max_ns": 1992422,
+        "projection_sets_per_second": 504.45993024328084,
+        "projected_tokens_per_second": 4035.6794419462467,
+        "nominal_gflop_per_second": 4.463138608437193,
+        "median_process_cpu_utilization_percent": 100.03934787455897
+      },
+      "speedup_over_repeated_single": 1.1899553956529678,
+      "batch4_groups": 1,
+      "single_token_remainder": 1
+    },
+    "6": {
+      "repeated_single_sse2": {
+        "median_ns": 2828788,
+        "p10_ns": 2824681.0,
+        "p90_ns": 2830021.0,
+        "min_ns": 2822811,
+        "max_ns": 2830805,
+        "projection_sets_per_second": 353.5082869412625,
+        "projected_tokens_per_second": 2828.0662955301,
+        "nominal_gflop_per_second": 3.7531380930631775,
+        "median_process_cpu_utilization_percent": 100.02601820991887
+      },
+      "variable_batch_sse2": {
+        "median_ns": 2455412,
+        "p10_ns": 2451150.0,
+        "p90_ns": 2463785.0,
+        "min_ns": 2450658,
+        "max_ns": 2472106,
+        "projection_sets_per_second": 407.26362826279257,
+        "projected_tokens_per_second": 3258.1090261023405,
+        "nominal_gflop_per_second": 4.323849520976521,
+        "median_process_cpu_utilization_percent": 100.02068899231575
+      },
+      "speedup_over_repeated_single": 1.1520624644662485,
+      "batch4_groups": 1,
+      "single_token_remainder": 2
+    },
+    "7": {
+      "repeated_single_sse2": {
+        "median_ns": 3298933,
+        "p10_ns": 3297498.0,
+        "p90_ns": 3307464.0,
+        "min_ns": 3297119,
+        "max_ns": 3310971,
+        "projection_sets_per_second": 303.12831451866407,
+        "projected_tokens_per_second": 2425.0265161493126,
+        "nominal_gflop_per_second": 3.754639454635787,
+        "median_process_cpu_utilization_percent": 100.02725123547523
+      },
+      "variable_batch_sse2": {
+        "median_ns": 2925416,
+        "p10_ns": 2924270.0,
+        "p90_ns": 2934012.0,
+        "min_ns": 2923610,
+        "max_ns": 2937506,
+        "projection_sets_per_second": 341.83172581267075,
+        "projected_tokens_per_second": 2734.653806501366,
+        "nominal_gflop_per_second": 4.234031672760387,
+        "median_process_cpu_utilization_percent": 100.02720980537468
+      },
+      "speedup_over_repeated_single": 1.1276799607303714,
+      "batch4_groups": 1,
+      "single_token_remainder": 3
+    },
+    "8": {
+      "repeated_single_sse2": {
+        "median_ns": 3772812,
+        "p10_ns": 3770151.0,
+        "p90_ns": 3779964.0,
+        "min_ns": 3768878,
+        "max_ns": 3781886,
+        "projection_sets_per_second": 265.05428841935407,
+        "projected_tokens_per_second": 2120.4343073548325,
+        "nominal_gflop_per_second": 3.75204913470377,
+        "median_process_cpu_utilization_percent": 100.01648637673968
+      },
+      "variable_batch_sse2": {
+        "median_ns": 2718530,
+        "p10_ns": 2714441.0,
+        "p90_ns": 2722613.0,
+        "min_ns": 2714021,
+        "max_ns": 2727509,
+        "projection_sets_per_second": 367.84585787171744,
+        "projected_tokens_per_second": 2942.7668629737395,
+        "nominal_gflop_per_second": 5.207143566559869,
+        "median_process_cpu_utilization_percent": 100.02240181274439
+      },
+      "speedup_over_repeated_single": 1.38781326672871,
+      "batch4_groups": 2,
+      "single_token_remainder": 0
+    },
+    "9": {
+      "repeated_single_sse2": {
+        "median_ns": 4244838,
+        "p10_ns": 4238223.0,
+        "p90_ns": 4250410.0,
+        "min_ns": 4237850,
+        "max_ns": 4253405,
+        "projection_sets_per_second": 235.58025064796348,
+        "projected_tokens_per_second": 1884.6420051837079,
+        "nominal_gflop_per_second": 3.7516739154709793,
+        "median_process_cpu_utilization_percent": 99.95342578444689
+      },
+      "variable_batch_sse2": {
+        "median_ns": 3189674,
+        "p10_ns": 3187698.0,
+        "p90_ns": 3197635.0,
+        "min_ns": 3187356,
+        "max_ns": 3202293,
+        "projection_sets_per_second": 313.5116629473733,
+        "projected_tokens_per_second": 2508.0933035789863,
+        "nominal_gflop_per_second": 4.992750983329331,
+        "median_process_cpu_utilization_percent": 100.02909388232152
+      },
+      "speedup_over_repeated_single": 1.3308062203222022,
+      "batch4_groups": 2,
+      "single_token_remainder": 1
+    },
+    "10": {
+      "repeated_single_sse2": {
+        "median_ns": 4714724,
+        "p10_ns": 4709805.0,
+        "p90_ns": 4722608.0,
+        "min_ns": 4707527,
+        "max_ns": 4724635,
+        "projection_sets_per_second": 212.10149310967088,
+        "projected_tokens_per_second": 1696.811944877367,
+        "nominal_gflop_per_second": 3.753076532157556,
+        "median_process_cpu_utilization_percent": 100.0114110603293
+      },
+      "variable_batch_sse2": {
+        "median_ns": 3661820,
+        "p10_ns": 3657883.0,
+        "p90_ns": 3670002.0,
+        "min_ns": 3657189,
+        "max_ns": 3671419,
+        "projection_sets_per_second": 273.08824573572707,
+        "projected_tokens_per_second": 2184.7059658858166,
+        "nominal_gflop_per_second": 4.832220043584884,
+        "median_process_cpu_utilization_percent": 100.01933464779809
+      },
+      "speedup_over_repeated_single": 1.2875357062881299,
+      "batch4_groups": 2,
+      "single_token_remainder": 2
+    },
+    "11": {
+      "repeated_single_sse2": {
+        "median_ns": 4646684,
+        "p10_ns": 4590081.0,
+        "p90_ns": 5189778.0,
+        "min_ns": 4583295,
+        "max_ns": 12490073,
+        "projection_sets_per_second": 215.20723165164662,
+        "projected_tokens_per_second": 1721.657853213173,
+        "nominal_gflop_per_second": 4.188834876656127,
+        "median_process_cpu_utilization_percent": 99.93726709197354
+      },
+      "variable_batch_sse2": {
+        "median_ns": 3697572,
+        "p10_ns": 3657753.0,
+        "p90_ns": 4133056.0,
+        "min_ns": 3653163,
+        "max_ns": 8345739,
+        "projection_sets_per_second": 270.44774246451453,
+        "projected_tokens_per_second": 2163.5819397161163,
+        "nominal_gflop_per_second": 5.264046785295864,
+        "median_process_cpu_utilization_percent": 100.02723408766617
+      },
+      "speedup_over_repeated_single": 1.2566851977459803,
+      "batch4_groups": 2,
+      "single_token_remainder": 3
+    },
+    "12": {
+      "repeated_single_sse2": {
+        "median_ns": 5012281,
+        "p10_ns": 5003201.0,
+        "p90_ns": 5050463.0,
+        "min_ns": 5002034,
+        "max_ns": 5063652,
+        "projection_sets_per_second": 199.50996362733852,
+        "projected_tokens_per_second": 1596.0797090187082,
+        "nominal_gflop_per_second": 4.236327532315127,
+        "median_process_cpu_utilization_percent": 99.94914491027139
+      },
+      "variable_batch_sse2": {
+        "median_ns": 3748491,
+        "p10_ns": 3740386.0,
+        "p90_ns": 3789054.0,
+        "min_ns": 3738342,
+        "max_ns": 3860722,
+        "projection_sets_per_second": 266.7740165309187,
+        "projected_tokens_per_second": 2134.1921322473495,
+        "nominal_gflop_per_second": 5.664589830947974,
+        "median_process_cpu_utilization_percent": 99.9215150843366
+      },
+      "speedup_over_repeated_single": 1.3371463343516097,
+      "batch4_groups": 3,
+      "single_token_remainder": 0
+    },
+    "13": {
+      "repeated_single_sse2": {
+        "median_ns": 5424118,
+        "p10_ns": 5417515.0,
+        "p90_ns": 5432889.0,
+        "min_ns": 5416549,
+        "max_ns": 5458020,
+        "projection_sets_per_second": 184.36177089067752,
+        "projected_tokens_per_second": 1474.8941671254202,
+        "nominal_gflop_per_second": 4.240898888999096,
+        "median_process_cpu_utilization_percent": 99.9642338164472
+      },
+      "variable_batch_sse2": {
+        "median_ns": 4160477,
+        "p10_ns": 4155971.0,
+        "p90_ns": 4167988.0,
+        "min_ns": 4155162,
+        "max_ns": 4179515,
+        "projection_sets_per_second": 240.3570552126595,
+        "projected_tokens_per_second": 1922.856441701276,
+        "nominal_gflop_per_second": 5.528966029616315,
+        "median_process_cpu_utilization_percent": 99.99625042993868
+      },
+      "speedup_over_repeated_single": 1.3037250296059804,
+      "batch4_groups": 3,
+      "single_token_remainder": 1
+    },
+    "14": {
+      "repeated_single_sse2": {
+        "median_ns": 5844161,
+        "p10_ns": 5835590.0,
+        "p90_ns": 5848823.0,
+        "min_ns": 5831952,
+        "max_ns": 5869402,
+        "projection_sets_per_second": 171.1109601532196,
+        "projected_tokens_per_second": 1368.8876812257568,
+        "nominal_gflop_per_second": 4.238864740379329,
+        "median_process_cpu_utilization_percent": 99.9489576005863
+      },
+      "variable_batch_sse2": {
+        "median_ns": 4580016,
+        "p10_ns": 4572058.0,
+        "p90_ns": 4584474.0,
+        "min_ns": 4571083,
+        "max_ns": 4592253,
+        "projection_sets_per_second": 218.3398485944154,
+        "projected_tokens_per_second": 1746.7187887553232,
+        "nominal_gflop_per_second": 5.408847480008803,
+        "median_process_cpu_utilization_percent": 99.94613555935176
+      },
+      "speedup_over_repeated_single": 1.2760132279013872,
+      "batch4_groups": 3,
+      "single_token_remainder": 2
+    },
+    "15": {
+      "repeated_single_sse2": {
+        "median_ns": 6259327,
+        "p10_ns": 6251723.0,
+        "p90_ns": 6271787.0,
+        "min_ns": 6251044,
+        "max_ns": 6275742,
+        "projection_sets_per_second": 159.76158459208153,
+        "projected_tokens_per_second": 1278.0926767366523,
+        "nominal_gflop_per_second": 4.240404759169795,
+        "median_process_cpu_utilization_percent": 99.95406854442977
+      },
+      "variable_batch_sse2": {
+        "median_ns": 4997252,
+        "p10_ns": 4990239.0,
+        "p90_ns": 5000343.0,
+        "min_ns": 4989620,
+        "max_ns": 5001568,
+        "projection_sets_per_second": 200.10998044525272,
+        "projected_tokens_per_second": 1600.8798435620217,
+        "nominal_gflop_per_second": 5.3113351097763335,
+        "median_process_cpu_utilization_percent": 99.94951225193367
+      },
+      "speedup_over_repeated_single": 1.2525538035704422,
+      "batch4_groups": 3,
+      "single_token_remainder": 3
+    },
+    "16": {
+      "repeated_single_sse2": {
+        "median_ns": 6678630,
+        "p10_ns": 6670915.0,
+        "p90_ns": 6687170.0,
+        "min_ns": 6669976,
+        "max_ns": 6693635,
+        "projection_sets_per_second": 149.73130716928472,
+        "projected_tokens_per_second": 1197.8504573542778,
+        "nominal_gflop_per_second": 4.2391256889511775,
+        "median_process_cpu_utilization_percent": 99.95663781344378
+      },
+      "variable_batch_sse2": {
+        "median_ns": 4808318,
+        "p10_ns": 4804919.0,
+        "p90_ns": 4817774.0,
+        "min_ns": 4804538,
+        "max_ns": 4832939,
+        "projection_sets_per_second": 207.9729335705334,
+        "projected_tokens_per_second": 1663.7834685642672,
+        "nominal_gflop_per_second": 5.888036523374702,
+        "median_process_cpu_utilization_percent": 100.0173865372465
+      },
+      "speedup_over_repeated_single": 1.3889742733321715,
+      "batch4_groups": 4,
+      "single_token_remainder": 0
+    },
+    "17": {
+      "repeated_single_sse2": {
+        "median_ns": 7094904,
+        "p10_ns": 7086426.0,
+        "p90_ns": 7102201.0,
+        "min_ns": 7085062,
+        "max_ns": 7108904,
+        "projection_sets_per_second": 140.94623408576072,
+        "projected_tokens_per_second": 1127.5698726860858,
+        "nominal_gflop_per_second": 4.239807050243386,
+        "median_process_cpu_utilization_percent": 99.97443235313685
+      },
+      "variable_batch_sse2": {
+        "median_ns": 5230453,
+        "p10_ns": 5224573.0,
+        "p90_ns": 5237574.0,
+        "min_ns": 5223333,
+        "max_ns": 5259947,
+        "projection_sets_per_second": 191.1880290292256,
+        "projected_tokens_per_second": 1529.5042322338047,
+        "nominal_gflop_per_second": 5.7511316897408316,
+        "median_process_cpu_utilization_percent": 99.97495436819717
+      },
+      "speedup_over_repeated_single": 1.3564607119115686,
+      "batch4_groups": 4,
+      "single_token_remainder": 1
+    }
+  },
+  "end_to_end_model_performance_claim": false
+}

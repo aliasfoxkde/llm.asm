@@ -1,0 +1,40 @@
+{
+  "task_id": "P1.53",
+  "artifact": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "bytes": 11425259648,
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+  },
+  "retrieval": {
+    "method": "HTTP 206 exact range from immutable pinned artifact revision",
+    "content_range": "bytes 1510160512-1512095871/11425259648",
+    "payload_retained_in_repository": false,
+    "payload_path": "/tmp/p1-53-blk1-attn-k.q6_k.payload",
+    "t5500_ssh": "configured host alias failed DNS resolution; no host accessed"
+  },
+  "verification": {
+    "name": "blk.1.attn_k.weight",
+    "shape": [
+      2304,
+      1024
+    ],
+    "type_id": 14,
+    "type_name": "Q6_K",
+    "offset": 1510160512,
+    "payload_bytes": 1935360,
+    "blocks": 9216,
+    "payload_sha256": "6e7f77bf77b443255c5fca0e62c0bef486650f4a6ce349b68b103a32d1d4e42d",
+    "decoded_f32_sha256": "60f901504c5309210cb0136b6d0956302706a75729d7e2717f6a347e44052130",
+    "python_c_bitwise_equal": true,
+    "chunk_blocks": 16384,
+    "oracle": "compiled transcription of pinned ggml Q6_K block decoder"
+  },
+  "result": "PASS; all 9,216 blocks match compiled C oracle bitwise",
+  "limits": [
+    "Single tensor only; 48 other Q6_K tensors remain.",
+    "Oracle is a minimal source transcription.",
+    "No conversion, inference, performance benchmark, or GPU test."
+  ]
+}

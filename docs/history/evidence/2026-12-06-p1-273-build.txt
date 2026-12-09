@@ -1,0 +1,8 @@
+P1.273 catalog-bound FFN norm vector
+
+Pinned model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Tensor: blk.11.ffn_norm.weight
+GGUF descriptor: F32/type 0, rank 1, shape (2304,), offset 6005434496, length 9216 bytes.
+Payload SHA256: bb18fbd69faaee925440f1fbc2652edcf7ab791b2dbe89fa83ec3ceffe5a0794
+
+Run: scripts/verify_inkling_control_norm_ffn_branch.py with the pinned P1.263/P1.225/P1.226 and P1.261 FFN artifact arguments recorded in the P1.269 build evidence. The wrapper now uses the verified catalog payload as its C weight input and asserts bytewise equality with captured P1.226 weights before proceeding.

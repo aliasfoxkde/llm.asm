@@ -1,0 +1,12 @@
+P1.60 CPU-only architecture regression (current source commit 6c5f289)
+
+Command:
+nice -n 19 taskset -c 0-3 python3 scripts/regress.py --model MODEL --tokenizer TOKENIZER --skip ppl,kernels,fuzz
+
+Result from the completed regression process:
+architecture variants (tiny models vs NumPy reference)
+  PASS arch/variants                7 variants ok
+KV-cache snapshots (SAVE / LOAD round trip, invalid files)
+  PASS snapshot/roundtrip           27/27 snapshot checks passed
+
+The initial invocation reported missing golden entries because the clean source archive did not include the Qwen3 baseline additions from the earlier temporary test tree. It did not regenerate or modify repository goldens. The test was rerun using the preserved P0.11 golden file (SHA-256 32410fbfa934ee422cac07836d4d502f4686a5b4a23bc8c1dbf3a8b8131a7bd1c); all four Qwen3 prompts then matched and the snapshot suite passed 27/27. See 2026-12-04-p1-60-fedora-qwen3-regression.txt.

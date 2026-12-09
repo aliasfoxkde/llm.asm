@@ -1,0 +1,28 @@
+P1.13 blocker triage: real source-weight availability
+Date: 2026-12-04
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+Current commit at run: f0ab7a5
+
+Available repository artifact:
+  build/p1-5e2-t5500/models/qwen3-0.6b-q8_0.asmbin (643,469,504 bytes)
+This is a prior Qwen3 Q8 export. The repository P0 inventory states that the
+pinned Inkling base and Pi adapter weights are not staged. No BF16/F16 source
+checkpoint was found in the repository. The existing Qwen3 quality evidence
+is one 255-token WikiText score on the Q8 model and cannot serve as a Q4 result.
+
+Current production binary smoke:
+  build/asm-llm -m build/p1-5e2-t5500/models/qwen3-0.6b-q8_0.asmbin --model-info
+  model_tensor_precision:
+  global_precision=Q8_0_F16_SCALE
+
+  build/asm-llm -m build/p1-5e2-t5500/models/qwen3-0.6b-q8_0.asmbin \
+    --raw --tokens 100,101,102 -n 8 -t 1 --print-tokens
+  PROMPT_TOKENS:100,101,102
+  GEN_TOKENS:198,220,220,16,13,220,16,13
+  prefill: 3 tok in 171.74 ms (17.47 tok/s)
+  decode: 8 tok in 311.70 ms (22.46 tok/s, threads=1)
+
+This is a functionality smoke only: short prompt/output, one run, shared host,
+Q8 precision. It is not a Q4 benchmark or a language-quality measurement.
+P1.13 remains blocked until a revision-pinned BF16/F16 source and tokenizer are
+available and numeric thresholds are declared before the comparison.

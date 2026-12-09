@@ -1,0 +1,12 @@
+P1.268 quality and validation
+
+PASS: ruff check scripts/test_inkling_norm_c.py.
+PASS: python3 -m py_compile scripts/test_inkling_norm_c.py.
+PASS: make test-inkling-norm.
+PASS: C controller → RMS → learned-weight chain executed from P1.263 captured operands at slots 29/41.
+PASS: 36,864 C RMS outputs match P1.225 exactly; 36,864 C weighted outputs match P1.226 exactly.
+PASS: invalid row/count shapes, invalid epsilon, NaN input, RMS square overflow, learned-weight overflow, and failure atomicity.
+PASS: in-place RMS and learned-weight aliases.
+PASS: baseline x86-64 object contains no AVX/VEX instructions.
+
+The pinned upstream RMS implementation was inspected at build/p1-165-upstream/ggml/src/ggml-cpu/ops.cpp and its F32 square/double accumulation/F32 scale order was followed. No GPU workload was used.

@@ -1,0 +1,51 @@
+{
+  "task": "P1.331",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_sha256": "60ba7642133a1a737877bde76ffe0171f5f47d66dc0005fca30c984d4b8e5f2a",
+  "source_order_verified": true,
+  "attention_path": [
+    "attn_norm",
+    "Q/K/V projections",
+    "K/V short convolution",
+    "relative projection and table/sink",
+    "attention",
+    "attention gate",
+    "output projection",
+    "post-attention convolution"
+  ],
+  "ffn_path": [
+    "block-state mix",
+    "ffn RMSNorm",
+    "router and selected experts",
+    "post-FFN convolution",
+    "residual ADD to ffn_inp-0"
+  ],
+  "layer0_tensor_contracts_verified": 20,
+  "capture_contract": {
+    "ffn_input": {
+      "node_name": "ffn_inp-0",
+      "op": "SCALE",
+      "type": "f32",
+      "shape": "2304,8,1,1",
+      "source0_name": "node_86",
+      "source1_name": ""
+    },
+    "ffn_output": {
+      "node_name": "ffn_out-0",
+      "op": "SCALE",
+      "type": "f32",
+      "shape": "2304,8,1,1",
+      "source0_name": "node_162",
+      "source1_name": ""
+    },
+    "slots": [
+      29,
+      41
+    ]
+  },
+  "next_minimal_work": "audit token embedding to layer-0 attention input and trace the first bounded attention operator",
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

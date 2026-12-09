@@ -1,0 +1,29 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "data_offset": 11977856,
+  "metadata_source": "P1.105 exact header-only inventory",
+  "tensor_count": 1,
+  "iq3_s_tensor_count": 1,
+  "total_iq3_s_payload_bytes": 291962880,
+  "tensors": [
+    {
+      "name": "blk.9.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 21,
+      "type_name": "IQ3_S",
+      "offset": 4310128768,
+      "data_offset_relative": 4298150912,
+      "byte_size": 291962880,
+      "alignment": 0
+    }
+  ]
+}

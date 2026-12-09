@@ -1,0 +1,17 @@
+{
+  "task": "P1.241",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "expert_down_tensor_shape": [1152, 2304, 128],
+  "iq4_nl_expert_down_tensors": 21,
+  "covered_down_projection_nodes": 45,
+  "active_routes_per_node": 64,
+  "all_down_projection_routes": 2880,
+  "assembly_c_exact": true,
+  "max_upstream_error": 0.0008160769939422607,
+  "upstream_tolerance": 0.005,
+  "layer11_situ_values_per_visit": 73728,
+  "arithmetic_coverage_complete": true,
+  "cross_capture_bridge_pending": true,
+  "p185_trace_sha256": "6b9e2612e7b8ea6623922dcf13783664a7d9634ed75d93bf2db626ce9e59b8e2"
+}

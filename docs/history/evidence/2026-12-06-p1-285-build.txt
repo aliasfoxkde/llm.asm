@@ -1,0 +1,11 @@
+P1.285 build and invocation
+
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+CPU path: AMD Ryzen 7 5700U, one-thread deterministic host harness; AVX2/FMA runtime dispatch available.
+
+The full verifier command is recorded in docs/history/evidence/2026-12-06-p1-285-quality.txt and adds:
+--controller-projection-trace docs/history/evidence/2026-12-06-p1-281-controller-projection.tsv.gz
+--out docs/history/evidence/2026-12-06-p1-285-validation.json
+
+to the established P1.269 command using the pinned P1.263/P1.225/P1.226/P1.244/P1.240/P1.185/P1.237/P1.231 and P1.202 trace inputs. The controller/query/norm tensors are bound through `InklingTensorCatalog` and `VerifiedTensorPayloads`; all five payloads share one source SHA256 verification pass.

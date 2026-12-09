@@ -1,0 +1,57 @@
+{
+  "schema": "llm.asm.inkling-q5-k-row-projection",
+  "schema_version": 1,
+  "source_file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "source_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensor": "output.weight",
+  "tensor_type": "Q5_K",
+  "tensor_shape_gguf_order": [
+    2304,
+    201024
+  ],
+  "row_index": 0,
+  "row_width": 2304,
+  "row_count": 201024,
+  "row_byte_offset_relative": 0,
+  "row_bytes_read": 1584,
+  "q5_k_blocks": 9,
+  "row_payload_sha256": "cd55d7646e8e90ba4d8e1a2caa041c1ca21fb90a7d5568318cfdedf471a107c4",
+  "activation": "model-derived final RMS-normalized hidden state",
+  "activation_sha256": "172bee0b41909a65c7acfb9184126d88617d5d9ea9616eeebfc9d2df5d037335",
+  "python_projection_f32": 23.17584800720215,
+  "compiled_c_projection_f32": 23.17584800720215,
+  "projection_bits_hex": "0x41b96823",
+  "python_c_bitwise_equal": true,
+  "upstream_output_row_logit_check": {
+    "upstream_logit_token_id": 0,
+    "upstream_logit_f32": 19.45098876953125,
+    "python_row_dot_after_softcap_f32": 19.451915740966797,
+    "absolute_error": 0.000926971435546875,
+    "absolute_tolerance": 0.005,
+    "matched": true
+  },
+  "full_tensor_materialized": false,
+  "model_inference_or_performance_claim": false,
+  "oracle": "independent compiled scalar transcription of pinned GGML Q5_K block decode and ordered FP32 dot",
+  "upstream_capture": {
+    "prompt_token_count": "8",
+    "embedding_width": "2304",
+    "output_logit_token_id": "0",
+    "format": "inkling-output-projection-input-v1",
+    "logical_layer_count": "48",
+    "last_prompt_token_id": "30",
+    "capture_layer_id": "48",
+    "prompt": "What is 1 + 1?",
+    "activation_sha256": "172bee0b41909a65c7acfb9184126d88617d5d9ea9616eeebfc9d2df5d037335",
+    "api": "llama_set_embeddings_layer_inp(ctx, llama_model_n_layer(model), true) / llama_get_embeddings_layer_inp",
+    "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
+    "cpu_only": true,
+    "capture_executable_sha256": "8b319509a9f518d064598f72b0a4b31104b97e8ef27e7aaf7f4478db0aaf41fb",
+    "model_stat_before_after_capture": {
+      "device": 43,
+      "inode": 362411140,
+      "bytes": 11425259648,
+      "mtime_ns": 1796456873651747131
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "task_id": "P1.361",
+  "date": "2026-12-07",
+  "result": "pass",
+  "hosts": [
+    {
+      "name": "local",
+      "cpu": "AMD Ryzen 7 5700U",
+      "result": "PASS P1.361 BF16 read-only mapping and rejection cases"
+    },
+    {
+      "address": "192.168.0.203",
+      "cpu": "Intel Xeon X5675",
+      "result": "PASS P1.361 BF16 read-only mapping and rejection cases"
+    }
+  ],
+  "commands": [
+    "make test-inkling-bf16-mapping",
+    "gcc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wsign-conversion -I/tmp /tmp/inkling_bf16_mapping.c /tmp/inkling_bf16_mapping_test.c -o /tmp/inkling_bf16_mapping_test && /tmp/inkling_bf16_mapping_test"
+  ],
+  "source_sha256": {
+    "shared/inkling_bf16_mapping.c": "b3ba4bdddced46f17856ea8a880ef0b87c20744b90c298ebb3425d52ff60c6c0",
+    "shared/inkling_bf16_mapping.h": "16a623442e83eb96caccc61f77ee2e21e1b417f96c2e2393e7b3dd3ccc3a4a75",
+    "scripts/reference/inkling_bf16_mapping_test.c": "66cb07b14f6c215db0550386e025244de91daaa31c8db7e00333795663b75299"
+  },
+  "validation": "synthetic temporary-file payload only",
+  "scope": {
+    "model_payload_read": false,
+    "gpu_compute": false,
+    "full_gguf_parse": false,
+    "sha256_verified_by_binder": false
+  },
+  "next_task": "P1.362"
+}

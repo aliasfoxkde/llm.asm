@@ -1,0 +1,9 @@
+2026-12-08T15:09:18Z
+== no device visible ==
+cuInit=100 cuDeviceGetCount=3 count=-1
+== GPU1 UUID visible ==
+cuInit=0 cuDeviceGetCount=0 count=1
+== devices, no contexts ==
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 00000000:03:00.0, 14855 MiB, 0 %, 150.00 W
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 00000000:04:00.0, 0 MiB, 0 %, 150.00 W
+gpu_lock_available=0

@@ -1,77 +1,182 @@
 # llm.asm roadmap: research phase 2
 
-Planning doc for the work after the tensor-core prefill. How work is done: [PRACTICES.md](PRACTICES.md). Research behind each item:
-[research/2026-11-landscape.md](research/2026-11-landscape.md). Temper design: `docs/temper.md` on the `harness` branch.
+**Task authority:** atomic task status and evidence live in [TASKS.md](TASKS.md) and [phase checklists](tasks/README.md). This roadmap is strategic overview, not a competing tracker.
 
-Branches: `main` holds the inference engine (kernels, host, server) and this roadmap. The Temper
-harness lives on the `harness` branch (`temper/`, `docs/temper.md`, lessons); its kernel wins
-reach `main` only through `temper promote` plus a reviewed merge or cherry-pick.
+**Documentation architecture:** [docs map](README.md), [feature matrix](FEATURES.md), [agent instructions](instructions/AGENT.md), and [engineering practices](PRACTICES.md).
 
-Status: `todo` · `doing` · `done` · `blocked` · `dropped`. Update the table and the log together.
+Branches: main holds the inference engine and roadmap. The Temper harness lives on the harness branch; kernel wins reach main only through reviewed promotion/merge or cherry-pick.
 
-## Current baseline (2026-11-29)
+Status vocabulary: todo · doing · done · blocked · dropped. A plan status is not proof of implementation; acceptance evidence is required.
 
-Ternary-Bonsai-1.7B, RTX 5060 Laptop (8 GB, sm_120), WSL2. llama.cpp = PrismML `prism-b12232`.
+## Existing baseline (2026-11-29)
+
+Ternary-Bonsai-1.7B, RTX 5060 Laptop (8 GB, sm_120), WSL2. llama.cpp = PrismML prism-b12232.
 
 | | llm.asm | llama.cpp |
 |---|---:|---:|
 | decode, short context | ~345 tok/s | 286 |
 | prefill pp512 | ~12,200 (kv8 ~12,400) | 8,942 |
 | prefill 4096 | ~8,100 (kv8 ~9,000) | |
-| max context | 32,768 (code cap; model trained to 32K) | |
+| max context | 32,768 | |
 | peak VRAM @32K | FP32 7.8 GB, FP16 4.3 GB, int8 2.5 GB | |
 | prefill KL vs FP32 (120 prompts) | 2.5e-4 | |
 | wikitext-2 PPL 20x512 | 20.0709 (F16 ref 20.0816) | 20.0751 |
 
-## Tasks
+These are historical results from a different target system; they are not new baselines for the current hardware.
 
-Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
+## Existing candidate tasks
 
-| ID | Task | Status | Size | Acceptance |
-|---|---|---|---|---|
-| R1 | **Agent-aware KV engine**: keep a session's KV pinned across tool calls; save/restore KV snapshots to disk (`--serve` commands); optional compressed snapshots | doing (snapshots done; server use + pinning next) | S-M | multi-turn tool loop never re-prefills the shared prefix; snapshot restore gives bit-identical next-token logits; snapshot size and load time measured |
-| R2 | **`/v1/responses` in `scripts/server.py`** (text, streaming, tools, `previous_response_id`) | done | S | Codex CLI and OpenCode run a tool-using task against llm.asm; server tests cover the endpoint |
-| R3 | **4-bit V KV cache (k8v4)**, `make gpu-kv4`: rotated 4-bit V with per-row norm, rotate-q trick, decode + prefill attention on packed data | todo | M | PPL 20x512 and 2x4096 within noise of kv8; prefill KL within noise; decode at 8K >= kv8; 128K fits in <= 6.5 GB |
-| R4 | **Context cap 32K -> 131,072**: RING_SLOTS, clean OOM message, YaRN factor override | todo | S | runs at 64K / 100K / 128K (kv8 or kv4); fails cleanly when VRAM is short |
-| R5 | **Long-context quality check** past 32K (wikitext-2 test ~280K tokens): PPL at 32K / 64K / 100K / 128K | todo | S | numbers recorded; decide whether >32K is useful for this model |
-| R6 | 4-bit K as well (full TurboQuant-style KV) | todo | M | only if R3 passes; same gates as R3 |
-| R7 | **Local RLM**: REPL-held document, recursive calls over several engines with prefix cache | todo | M | beats truncation on a long-document QA set; cost measured |
-| R8 | **Speculative decoding** with prompt-lookup / n-gram drafts verified by batched kernels | todo | M | greedy output identical; decode speedup on tool-output-heavy prompts |
-| R9 | **Grammar masks on the GPU** inside the device-chained argmax | todo | M | JSON mode keeps device chaining; tok/s vs current constrained path |
-| R10 | **Temper** self-evolving kernel harness (`docs/temper.md`, `harness` branch) | doing | L | milestone 1: gate runner + A/B bench; reproduces a known manual win; never promotes a failing change |
-| R11 | Code-mode gateway (MCP tools as typed API, grammar-constrained code, sandbox) | todo | M | candidate |
-| R12 | KV document files (Cartridge-like precomputed KV per document) | todo | M | candidate; builds on R1 snapshots |
-| R13 | LoRA adapter support -> parametric memory (RPMem-style) | todo | L | candidate |
-| R14 | Capability-enforced agent OS (CaMeL rules in the bare-metal OS / ring -1) | todo | L | candidate |
-| R15 | Sleep-time memory consolidation using idle GPU time | todo | M | candidate; depends on a memory store |
+R1–R15 remain tracked in the prior roadmap history: agent-aware KV, Responses API, KV quantization/context, local RLM, speculative decoding, GPU grammar masks, Temper, code-mode gateway, KV document files, LoRA/parametric memory, capability-enforced agent OS and sleep-time memory consolidation. Their live status should be reconciled with the active implementation branch before execution.
 
-Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from the embedded PTX
-(smaller binary).
+## Current workstream: two-system CPU/GPU, memory and autotuning
+
+| System | Hardware | Intended role |
+|---|---|---|
+| Fedora workstation | Intel i5-13600K, RTX 5060 Ti 16GB, 32GB RAM | AVX2 CPU and CC12.0 GPU |
+| Dell Precision T5500 | Intel Xeon X5675, 2× V100 16GB, 96GB RAM reported | SSE4.2-safe CPU, CC7.0 Volta and multi-GPU research |
+
+### Primary candidate workload: Qwen4-35B-A3B
+
+The user selected Qwen4-35B-A3B as the primary future support and comparison target for Infra, specifically the ISTA-DASLab GSQ-RCO model and James Arslan Pi-Agent v2 adapter. The requested ISTA artifact and adapter hashes, plus CPU/bounded GPU1 upstream reference data, are recorded in [Qwen4 research](research/2026-12-05-qwen4-model-target.md) and [P0.19f report](history/2026-12-07-qwen4-ista-pi-baseline.md). No Qwen4 path exists in this fork, and expected superiority over Inkling on every metric remains a hypothesis. Keep Qwen3 and Inkling evidence as references while support is planned and tested.
+
+Upstream llama.cpp added its own Qwen4 model implementation in December 2026, but that does not make this repository's Qwen3-specific assembly loader/forward path Qwen4-compatible. Future optimization should target the measured Qwen4 dataflow: PLE residency and sparse lookups, Gated DeltaNet state updates, Qwen Sparse Attention index/gather, four-stream gated residuals, and routed expert projections. The user authorized GPU1 use; P0.7 still blocks expanded or sustained load until the observed 188 W sample and physical power/carrier records are resolved, while P0.10 continues to gate RTX runtime.
+
+Critical gates: no AVX2 assumption on X5675; current PTX guide's CC8.0+ path does not imply V100 CC7.0 compatibility; verify T5500 power, cabling, cooling and slots before stress testing. CPU dispatch of VRAM-resident expert work does not mean CPU computes against VRAM. Host-mapped table reads still cross the interconnect.
+
+| Phase | Focus | Checklist |
+|---|---|---|
+| P0 | Source, hardware, model and baseline inventory | [P0](tasks/phase-0-source-hardware-model-baseline.md) |
+| P1 | CPU ISA dispatch, Q8/Q4 and quality validation | [P1](tasks/phase-1-cpu-dispatch-quantization.md) |
+| P2 | RTX/Volta compatibility and multi-GPU | [P2](tasks/phase-2-gpu-architecture-multigpu.md) |
+| P3 | Shared host tables and expert residency | [P3](tasks/phase-3-shared-memory-expert-residency.md) |
+| P4 | Autotuning and persistent profiles | [P4](tasks/phase-4-autotuning-profiles.md) |
+| P5 | Configuration, CLI and dashboard | [P5](tasks/phase-5-configuration-ux.md) |
+| P6 | ARM64, Android and low-power mobile/edge inference | [P6](tasks/phase-6-arm64-android-mobile.md) |
+
+Recommended sequence: P0 -> P1/P2 baselines -> P3 -> P4 -> P5. P6 is future/stretch, downstream and optional. See the [full implementation plan](planning/2026-12-03-inkling-cpu-gpu-quant-autotune.md), [heterogeneous memory research](research/2026-12-03-heterogeneous-memory-residency.md), [CPU quantization research](research/2026-12-03-cpu-quant-hybrid.md), [benchmark protocol](benchmarks/README.md), and [feature matrix](FEATURES.md).
+
+## Future scope and stretch goals
+
+| Candidate | Priority | Scope and gate |
+|---|---|---|
+| Architecture-neutral backend/tensor/memory interfaces | Foundational | Capability negotiation and explicit ownership; avoid x86-only assumptions |
+| Linux ARM64 CPU inference | Future | AArch64 baseline, NEON, runtime HWCAP dispatch and ARM quantized kernels |
+| ARM dot-product/I8MM | Stretch | Runtime-detected optional tiers only |
+| Android NDK arm64-v8a | Stretch | Native CPU inference first; device and memory validation |
+| Phone as dedicated local AI server | Stretch | Small quantized models, authenticated LAN API, visible lifecycle and thermal limits |
+| Adreno Vulkan | Exploratory | Actual device probe, operator coverage and sustained-performance proof |
+| Qualcomm Hexagon/QNN | Exploratory | Exact SM6475 and SDK support must be verified |
+| Energy/thermal-aware scheduling | Future | Useful completed tokens per joule, sustained thermals and safe throttling |
+| ARM edge-node discovery/cooperative inference | Long-range | Authenticated capability exchange and transfer-aware scheduling |
+| Workstation + phone inference pool | Long-range | Must beat local-only baseline after network and coordination costs |
+
+The initial handset is a feasibility target, not a support claim. Virtual RAM is not physical model memory. Do not promise NPU/GPU delegation or indefinite Android background execution. See [ARM64/Android research](research/2026-12-04-arm64-android-mobile.md) and [P6 tasks](tasks/phase-6-arm64-android-mobile.md).
 
 ## Open questions
 
-- Is the model useful beyond 32K (R5)? If not, R7 (RLM) is the better route to long documents.
-- 4-bit KV accuracy on a 1.7B ternary model is unknown; published results are on 4B-70B models.
-- Harness2's local-endpoint path is undocumented; R2 may need a LiteLLM bridge as a fallback.
+- Exact Inkling checkpoint, adapter, tensor types and model execution semantics?
+- Which Qwen4 PLE/MTP/vision sidecars and serving configuration are paired with the active T5500 GGUF shards?
+- Which source/build, prompts, timing window and quality protocol produced the existing T5500 Qwen4 results, and can they be compared with Inkling under matched conditions?
+- Does the checkpoint contain PLE/Engram, runtime n-gram cache, or both?
+- Is the T5500 dual-V100 configuration physically safe and what PCIe/P2P topology is negotiated?
+- Can a Volta subset run the target model or is V100 only a research target?
+- Does CPU gather plus batched H2D beat mapped-host random reads?
+- Does hybrid expert execution beat the best single backend?
+- Which quantization/KV settings lie on the quality/throughput/memory Pareto frontier?
+- Which CPU extensions and sustained Vulkan features are present on the exact SM6475 handset?
+- Is SM6475 supported by a current QNN SDK and which model operators are delegated?
+- What sustained tokens/joule and thermal envelope does the phone achieve?
+- Can Android maintain an explicitly user-started local server under Doze and OEM policies?
 
 ## Progress log
 
-Newest first. One line per meaningful step: date, ID, what changed, commit.
+Newest first; one line per meaningful step, with commit.
+- 2026-12-05 — P0.19a: inventoried the T5500 Qwen4 target and existing user benchmark files through a read-only script. The active target is Unsloth UD-Q3_K_XL at a cached revision; historical sweeps include roughly 195 aggregate tokens/s at 12-way/64K settings, but lack complete build/protocol provenance. Current V100s were idle; P0.7 remains closed. Qwen4 is now the requested target preference, not an `llm.asm` capability or proven all-metric winner.
+- 2026-12-07 — P0.19f: staged and hash-verified the requested ISTA GSQ-RCO IQ3_XXS, shared BF16 n-gram shard and Pi-Agent v2 adapter; captured three-repeat upstream CPU prefill/decode numbers, three fixed-request base and adapter runs, and one eight-layer GPU1 adapter smoke. GPU1 peaked at 61 W/47 °C and returned to idle. The earlier 188 W sample and physical power/carrier qualification remain unresolved; no quality or optimum-performance claim is made.
+- 2026-12-07 — P0.19g: verified a deterministic OpenAI-compatible `tool_choice=required` response from the exact model/adapter on CPU; it returned valid `add(1,1)` arguments. One request measured 2.491 tok/s prompt and 1.947 tok/s decode. This is an upstream protocol smoke, not agent-quality evidence.
+- 2026-12-07 — P1.333: composed the baseline-safe Q8_K packer and Q4_K row API across eight captured tokens; all 24,576 outputs match upstream within 9.54e-6 and assembly/C exactly. P1.334 corrected the layer-0 SWA K normalization branch; P1.335 captured the normalized input/raw projection/Kcur callback; P1.336 validates 8,192 CPU projection outputs with exact assembly/C parity and max upstream error 9.54e-6. P1.337 audits V SWA behavior; P1.338 captures the raw projection and RMSNorm callback; P1.339 validates 8,192 outputs with exact assembly/C parity and maximum upstream error 8.11e-6. Next P1.340 audits relative-position projection. No GPU or full-runtime claim.
+- 2026-12-04 — P0 follow-up: T5500 telemetry recovered (NVML/module versions match), P0.8 topology is complete, and P0.13 cross-checked all 724 GGUF tensors through Python and ggml C API readers. P0.7 physical V100 safety and P0.10 RTX idle/lock gates remain closed; no GPU workload was started. See the [P0 follow-up record](history/2026-12-04-p0-followup.md).
+- 2026-12-04 — P2.1: statically mapped all 30 current PTX entries, host dispatch paths, instruction floors and driver requirements. The normal module is CC8.0+, so V100 CC7.0 requires a separate kernel path; PDL is CC9.0+. No kernels were loaded or run. See the [capability matrix](knowledge/gpu-kernel-capability.md).
+- 2026-12-04 — P2.2: added lock-protected read-only GPU inventory reports for both hosts, including PCI sysfs link state, BAR1, static architecture eligibility and explicit no-backend-selected status. RTX remains busy and the V100 is below the current PTX target; no CUDA context or kernel was used.
+- 2026-12-04 — P6 planning: added ARM64/Linux, Android and phone-as-local-server stretch scope; created 14 atomic tasks, device feasibility research, backend caveats and energy/thermal/security acceptance gates. Documentation only.
+- 2026-12-03 — DOC: established layered documentation and AI workflow system, atomic P0–P5 checklists, governance tasks, agent instructions, work records, skills, tool inventory, memory/knowledge/history and templates. Client skill discovery and host tool availability remain unverified.
+- 2026-12-03 — Planning: documented Fedora i5/RTX 5060 Ti and T5500/X5675/dual-V100 targets, Volta/SSE4.2 constraints, physical safety gates, source lineage, shared host-table access and expert residency. Documentation only.
+- 2026-12-03 — Planning: added CPU quantization, hybrid execution, benchmark protocol and first-run autotuning workstream.
+- 2026-12-01 — GPU sampling: temperature + top-p on GPU; parity tests passed (84/84 CLI, 8/8 server, 200/200 kernel); sampled decode +22–24% in reported tests.
+- 2026-11-30 — R10: promoted Temper matmul_t2q_mma3 vectorized scale-load win; replicated x1.032 and regressions passed.
+- 2026-11-29 — R10: Temper runs, search frontier, parallel proposer controls, GPU lock and quality gates implemented; see commits and experiment artifacts.
+- 2026-11-29 — R1: KV snapshots for CPU/GPU, checksums/model hash, bit-identical restore; 147 checks passed.
+- 2026-11-29 — R2: /v1/responses with streaming, tools, previous_response_id and JSON formats; 15 tests and Codex CLI tool round trip.
+- 2026-11-29 — GPU tensor-core prefill, opt-in PDL and INT8 KV work; historical measurements in prior records.
 
-- 2026-12-01 — GPU sampling: temperature + top-p on the GPU (`sample_tp` after argmax, inside the graphs, device chaining kept), bit-exact with the CPU sampler (84/84 CLI sequences, 8/8 server replies, 200/200 kernel cases); sampled decode +22-24% (int8 KV short 287 -> 357, 2.3K ctx 251 -> 309 tok/s), within 3-5% of greedy. Found via asmcode's tok/s readout.
-- 2026-11-30 — R10: promoted Temper run 20261129-215337-matmul_t2q_mma3 (vectorized-permuted-xscale-smem-loads) onto `4aa52a0`: re-judged there, class exact, matmul_t2q_glu x1.012, matmul_t2q_mma3 x1.027 (replicated x1.032), identical120 passed; test_ptx ALL PASS, regress 19/19; branch `promote/20261129-215337-matmul_t2q_mma3` (cherry-picked `72815af`).
-- 2026-11-29 — R10: Temper run 6 kept its first real change: mma3 vectorized scale loads, bit-exact, x1.023 replicated (`72815af` on `temper/20261129-215337-matmul_t2q_mma3`, not promoted); near-miss x1.016 queued for composition.
-- 2026-11-29 — R10: runs 4 (matvec, k=3 parallel, 12 ideas) and 5 (mma3, k=2) kept nothing; decode matvecs are near what their size allows (levers left: host-level fusion / per-shape geometry); mma3 is at 29% of int8 peak with repeatable +1-2% ideas below the margin. Harness: proposer API errors are non-attempts and halt the run.
-- 2026-11-29 — R10: Temper parallel search merged (parallel agent): `--k/--mode parallel`, diverse technique angles steered by the lesson library, search frontier with near-miss expansion (`tree.json`), run budget `--max-cost`; selftest incl. parallel + frontier cases; readers-writer GPU lock, paired KL gate with SE allowance, transient CUDA retries, `temper clean` for finished runs only (`242a0c0`..`1bce0c2`).
-- 2026-11-29 — R1 part 1 done (parallel agent): `SAVE`/`LOAD` KV snapshots in `--serve` for CPU and all GPU KV formats (validated header, model hash, checksum); bit-identical tokens and logits after restart; 147/147 snapshot checks, regress 19/19. 2000-token prefix: LOAD 73 ms vs prefill 218 ms (f32), 22 vs 207 ms (kv8), 41 vs 805 ms (kv16) (`7bfca7b`).
-- 2026-11-29 — R2 done (parallel agent): `/v1/responses` (+ GET/DELETE stored responses, streaming events, function tools, previous_response_id, JSON formats, reasoning items) over the chat-completions core; 15 tests; Codex CLI 0.172 tool round trip works against tb17 on the GPU (`model_reasoning_effort = "minimal"`); fixed a split-`<think>` streaming leak (`6fa861a`..`64d2c12`).
-- 2026-11-29 — R10: launch-geometry contract for matvec_t2q (`f70a06c`); read-only DRAM ceiling measured at 333 GB/s (needs >= 416 blocks in flight).
-- 2026-11-29 — R10: Temper run 2 (matvec_t2q, 2 steps): nothing kept; 4 DRAM-efficiency ideas measured as no gain and recorded. Judge hardened: replicated kernel wins, two-estimator e2e guard, negative lessons kept.
-- 2026-11-29 — R10: Temper run 1 (matvec_t2q): kept a x1.28 'win' that was a warm-L2 benchmark artifact (x1.0 from DRAM); benchmark now DRAM-resident, artifact added to the self-test, branch dropped.
-- 2026-11-29 — R10: Temper milestone 1 built (`temper/`: judge with 8 gates, sandboxed proposers, replays self-test, lessons seeded from manual history).
-- 2026-11-29 — planning: research notes, roadmap, practices and Temper design written (`docs/`).
-- 2026-11-29 — README: tensor-core prefill numbers, test counts, new scripts (`1813bbd`).
-- 2026-11-29 — GPU tensor-core prefill: mma3 per-32, fused gate/up GLU, FA2 f16 attention;
-  pp512 ~12,200 tok/s, KL 2.5e-4 (`0da4c90`).
-- 2026-11-29 — opt-in PDL build `make gpu-pdl`, ~+2% decode (`b829164`).
-- 2026-11-28 — int8 KV cache `make gpu-kv8` (`6491887`).
+
+## Roadmap status and project identity clarification
+
+This roadmap is actively being worked on and should be treated as an evolving research/development plan, not a frozen delivery contract. The possible future name **MaxInfra** is exploratory only; no repository rename, project rename or branding decision has been made.
+
+## External benchmark context — separate llama.cpp project
+
+The user also maintains a separate llama.cpp fork/project and benchmark session. Its measurements are useful comparative context for hardware planning, but are **not llm.asm results**, do not establish llm.asm performance, and must not be copied into llm.asm performance claims.
+
+Reported by the user on 2026-12-04:
+
+| Platform | Configuration | Reported result |
+|---|---|---:|
+| Dell T5500, 2× V100 16GB | Local llama.cpp aggregate throughput | ~200 tok/s aggregate |
+| Modal, single H100 | 8 concurrent sessions | >1,050 tok/s aggregate |
+| Modal, single H200 | 8 concurrent sessions | ~1,340 tok/s aggregate |
+| Modal, RTX PRO 6000 | Same reported cloud comparison | Lower than H100/H200 |
+| Modal H100/H200 | Prefill | ~29k; exact unit/workload definition pending |
+
+The cloud figures are aggregate across eight concurrent sessions, not per-session decode speed. Model, quantization, build flags, timing window, provider configuration and raw manifests are not yet recorded here. See [cross-project benchmark context](research/2026-12-04-cross-project-benchmark-context.md).
+
+### Fedora RTX 5060 Ti expectation — hypothesis, not baseline
+
+The user expects one RTX 5060 Ti 16GB in Fedora to potentially approach the T5500's roughly 200 tok/s local llama.cpp aggregate result from two V100 16GB cards. This is a reasonable test hypothesis, not a guaranteed outcome. The 5060 Ti is a newer single GPU but has 16GB rather than the T5500's aggregate 32GB VRAM; two V100s can offer substantially more aggregate memory bandwidth, while model sharding, inter-GPU transfers, kernel quality, batch/concurrency, context and model fit can materially change the result.
+
+Do not infer throughput from GPU generation or nominal bandwidth alone. Compare identical model/checkpoint, quantization, context, prompt/output lengths, concurrency, sampling, build revision and quality checks. Report per-session and aggregate decode, prefill, TTFT, latency percentiles, memory and power. A single-GPU run with all weights resident is a different execution regime from a two-GPU sharded run. Measure Fedora before adding a baseline.
+
+## 2026-12-07 P1.438 CPU optimization result
+
+The standalone layer-4 IQ2_XXS×Q8_K gate/up path now has a project-owned SSSE3 implementation selected at runtime, with a scalar baseline and safe fallback for noncanonical `-128` Q8_K values. Seven warmed interleaved pairs on SWARMONE and T5500 passed parity and improved gate/up medians by 92.14% and 88.09%; full-chain medians also fell. This is a CPU-only fixed graph slice. It does not establish Qwen4 or Inkling full-runtime performance and does not change P0.7/P0.10 GPU gates. P0.19b.1 is complete; v7 adds constrained-choice grammar after the unconstrained adapter response exhausted the token cap. The all-arm v7 preflight and adapter cap probe gate the CPU pilot; expanded GPU comparison remains blocked by P0.7/P0.10.
+
+
+## 2026-12-08 P0.19b v7 constrained-choice gate
+
+V6's adapter cap probe produced an invalid 8,742-character response after exhausting 4,096 tokens, so no score was accepted. Commit `8571d89` adds item-specific GBNF choice grammar and fail-closed scoring/probe checks. The v7 all-arm preflight passed on T5500 CPU0–5; the adapter cap probe passed and the 100-item CPU pilot is running (PID 442520 on T5500 CPUs 0–5). This pilot measures constrained multiple-choice accuracy and CPU performance, not free-form instruction following. GPU0 remains the user's service; P0.7 continues to block expanded V100 loads.
+
+
+## 2026-12-08 GPU route audit
+
+Commit `b7b1b7a` added a CC preflight to the production GPU host: after selecting CUDA-visible ordinal 0, it queries CC major/minor and rejects CC<8 before primary-context or PTX module initialization. The actual guard was exercised on T5500 physical GPU1 through `CUDA_VISIBLE_DEVICES=1` and reported CC7.0 as unsupported. GPU1 remained idle; no kernel/context was loaded. This prevents opaque late failures but does not add a Volta backend. Bounded upstream single-GPU1 testing under the existing 150 W setting is authorized; sustained stress and dual-GPU remain blocked on physical/power qualification. See the [GPU route audit](history/2026-12-08-gpu-route-audit.md).
+
+
+## 2026-12-08 P2.7 bounded Volta smoke
+
+Added a standalone CC7.0 PTX vector-add smoke and ran it once on T5500 GPU1 under the configured 150 W limit. The Driver API/JIT path and all 16 output values passed; GPU1 returned to idle. P2.8 then added a separate PTX 6.0/`sm_70` module builder and `gpu-volta` host target, preserving the normal sm_80 build. The Volta module JIT-loaded and resolved all 23 host exports. P2.9 ran pinned Qwen3-0.6B Q8_0 inference on GPU1 at context 256 and 2048. Same-host SAFE_CPU/GPU logits matched (cosine 1.0, max absolute error 3.01e-05, top-1 match, KL 1.86e-12). Five context-256 runs measured median 568.40 tok/s prefill and 483.78 tok/s decode; GPU1 sampled 138.7 W peak under the configured 150 W limit. Throughput remains provisional because P0.19b ran on SMT sibling physical cores. Qwen4/Inkling and multi-GPU execution remain unsupported; sustained and dual-GPU tests remain behind P0.7. See the [P2.8 operator report](history/2026-12-08-p2-8-volta-matvec.md), [P2.9 model report](history/2026-12-08-p2-9-volta-model.md), and [raw evidence](history/evidence/2026-12-08-p2-9-volta-model/).
+
+## 2026-12-08 UUID-pinned Volta route follow-up
+
+The host selects Driver API ordinal 0, so the T5500 instructions now filter to GPU1 by its UUID (`GPU-027a17b6-6c89-5218-6011-b90f4980362d`) before launch. With the exclusive GPU lock held, module loading, Q8/ternary operator oracles, one-token model inference and five repeated eight-token outputs passed on PCI `0000:04:00.0`; every repeated output matched. A separate 1,024-token synthetic prefill completed at context cap 2,048. GPU0 stayed at 14,855 MiB / 0%; GPU1 returned to idle after cooldown. These runs establish bounded route correctness and repeatability, not a new throughput baseline: the CPU pilot still occupies SMT sibling cores. P2.13 remains partial; quiet-host timing, representative long-context quality, KV variants, ternary full-model coverage and reliability matrices remain open. RTX runtime remains gated by P0.10; sustained and dual-GPU work remains gated by P0.7. See [P2.13a](history/2026-12-08-p2-13a-gpu-uuid-route.md), [P2.13b](history/2026-12-08-p2-13b-volta-repeat.md), and [P2.13c](history/2026-12-08-p2-13c-volta-long-prefill.md).
+
+The route audit also found the generic `gpu-test` target exposed all GPUs, despite holding the shared lock. It now filters to the T5500 GPU1 UUID by default; its sm_80 PTX remains incompatible with V100 and was not launched there. See [generic GPU test route correction](history/2026-12-08-gpu-test-route-default.md).
+
+## 2026-12-08 P3.1–P3.3 host table groundwork
+
+P3.1 adds a native non-owning region descriptor and serialized lifecycle model. P3.2 adds a read-only, demand-paged whole-file mapping with filesystem identity. P3.3 implements the selected Qwen4 PLE CPU hash/index and raw row lookup against caller-supplied metadata, based on a pinned upstream formula. Synthetic tests, an independent Python oracle, ISA audit, sanitizers and a bounded actual-row checksum comparison with `gguf-py` pass. No GGUF parser, BF16 decoding, model/inference integration, direct CUDA mapping, GPU benchmark, or scheduling is claimed. See the [P3.1 contract](planning/2026-12-08-memory-region-contract.md), [P3.2 mapping design](planning/2026-12-08-readonly-file-region.md), [P3.3 source and metadata research](research/2026-12-08-qwen4-ple-lookup-contract.md), and [P3.3 report](history/2026-12-08-p3-3-qwen4-ple.md).
+P3.4 adds a bounded backend-neutral reusable staging pool with fake registration failure/retry tests and a test-only CUDA backend. A UUID-pinned one-page V100 GPU1 registration, 512-byte copy-parity and unregister check passed under the exclusive lock. This is not direct mapped-host kernel access or inference integration. NVIDIA recommends pinned allocations be used sparingly for staging because they reduce pageable system memory. P3.5 onward remains open. See the [pool design](planning/2026-12-08-pinned-staging-pool.md).
+
+P3.5a now verifies direct device reads from one read-only 4 KiB file mapping on V100 GPU1, with exact CPU/GPU byte parity and lifecycle cleanup. This uncovered and fixed the need for read-only host registration flags on devices without host page-table access, plus missing device-map slots in the file-region descriptor. RTX parity remains gated by P0.10; no table-scale benchmark or inference integration is claimed. See the [CUDA mapping research](research/2026-12-08-cuda-mapped-readonly-host-pages.md) and [P3.5a report](history/2026-12-08-p3-5a-v100-host-mapping.md).
+
+P3.6a adds a warmed, parity-checked V100 microbenchmark for hot, sequential and random rows from a synthetic 8 MiB read-only mapped file. In this one T5500 session, direct mapped reads were 2.16–2.58× faster than CPU gather plus synchronous H2D. The active CPU pilot shared physical cores with the benchmark process, so these are exploratory measurements, not a quiet-host baseline; the synthetic trace does not choose a production policy. P3.6b remains open for quiet-host repeats and model-derived query traces; RTX measurements are gated by P0.10. See the [P3.6a report](history/2026-12-08-p3-6a-v100-mapped-read-benchmark.md) and [raw evidence](history/evidence/2026-12-08-p3-6a-v100-mapped-read-benchmark/).
+
+P3.7a validates a test-only two-slot async staging pipeline on V100: four 1 MiB gathered batches were submitted over non-blocking streams, each pinned lease remained active through its completion event, and exact row-byte plus checksum parity passed. Peak pinned bytes were 2 MiB and GPU1 returned to 0 MiB. This establishes queue/fence correctness only; no temporal-overlap or throughput result is claimed. P3.7b remains open for runtime integration, fault/backpressure coverage and quiet-host model-path evaluation. See the [P3.7 pipeline plan](planning/2026-12-08-async-staging-pipeline.md), [P3.7a report](history/2026-12-08-p3-7a-v100-async-staging.md), and [raw evidence](history/evidence/2026-12-08-p3-7a-v100-async-staging/).
+
+P3.8a adds a CPU-managed per-device row-cache contract with full key/version identity, collision-safe lookup, LRU/LFU options, frequency/recency telemetry and generation-tagged slots. A follow-up audit found copied leases could incorrectly consume a sibling reference; P3.8a.1 adds fixed lease capacity and unique active lease IDs, with a regression proving eviction remains blocked until every caller releases its own lease. There is still no CUDA cache backend or inference integration, and no policy is selected. P3.8b remains open pending a Qwen4 runtime seam and model-derived traces. See the [P3.8 plan](planning/2026-12-08-hot-row-cache.md), [P3.8a report](history/2026-12-08-p3-8a-hot-row-cache-contract.md), [lease audit correction](history/2026-12-08-p3-8a-lease-audit-correction.md), and [audit evidence](history/evidence/2026-12-08-p3-8a-lease-audit-correction/).
+
+P3.10 adds a bounded, thread-safe host-side expert residency metadata state machine; a follow-up audit P3.10a added safe moves/promotions between host RAM and GPU tiers, with rollback and in-flight lease gating. It records `(model, layer, expert)` identity, bytes, opaque quantization type, caller-defined eviction priority, host/GPU/cold tier, load/move/eviction transitions, device placement and unique in-flight leases. State and capacity tests, diagnostic snapshots, no-AVX audit, ASan/UBSan and ThreadSanitizer pass. This is metadata only: it does not own or transfer weights, choose victims, connect to MoE routing or enable Qwen4/Inkling inference. P3.9/P3.11–P3.12/P3.14–P3.16 are blocked on the quiet-host trace, executable model runtime/backend, or stable configuration prerequisites; P3.13 is split into bounded host staging, GPU1 promotion, and model binding. See the [P3.10 design](planning/2026-12-08-expert-residency-metadata.md), [P3.13 staging plan](planning/2026-12-08-cold-expert-staging.md), and [runtime gate audit](history/2026-12-08-p3-runtime-gate-audit.md).
+
+
+## 2026-12-08 GPU test-target selector correction
+
+A source audit found a gap between the UUID-pinned runbook and the Makefile: all `gpu-volta-*` hardware targets still defaulted `CUDA_VISIBLE_DEVICES` to numeric ordinal `1`. The Make default now uses T5500 GPU1 UUID `GPU-027a17b6-6c89-5218-6011-b90f4980362d`; the Volta host sees that as its sole visible device at ordinal 0. This keeps GPU0 hidden and prevents a reboot-sensitive default. Explicit overrides remain available for deliberate alternate-device tests. Static Make expansion and a bounded module-JIT run through the UUID route validate the correction; no performance baseline is claimed. See the [GPU route default fix](history/2026-12-08-gpu-route-default-fix.md).

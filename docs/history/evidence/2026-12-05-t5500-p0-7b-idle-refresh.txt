@@ -1,0 +1,9 @@
+P0.7b read-only T5500 idle refresh
+Captured: 2026-12-06T01:27:27Z
+Host: t5500
+
+Both Tesla V100-SXM2-16GB devices reported 0 MiB memory used and 0% utilization. No compute-app rows were present. GPU0/GPU1 temperature: 41/40 C. Power draw: 26.38/25.46 W; configured software power limits: 150/150 W. This is passive telemetry only.
+
+The later P0.19c CPU-only benchmark used CUDA_VISIBLE_DEVICES=-1 and -ngl 0. Its 178 GPU monitor samples recorded 0% SM and memory utilization on both V100s. Post-run memory remained 0 MiB on each device.
+
+Conclusion: GPU1 was idle and allocation-free during the observed windows. This does not establish physical safety. Installed PSU capacity, carrier and auxiliary-power ratings/routing, slot wiring, chassis fit and passive cooling remain unverified. No CUDA context, GPU load or stress test was started. P0.7 remains blocked.

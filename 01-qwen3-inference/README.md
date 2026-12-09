@@ -62,6 +62,29 @@ python3 scripts/export_weights.py \
 
 Both formats are auto-detected at load time (`model_init`) by `HDR_VERSION` / `HDR_FLAGS` in both `FAST_Q8=1` and `FAST_Q8=0` builds.
 
+#### Experimental per-tensor Q4_0 (`.asmbin` v3)
+
+V3 stores a descriptor for each tensor and supports mixed Q8_0, Q4_0 and F32 tensors on the optimized AVX2 and baseline-safe CPU paths. Q4_0 is experimental: run `--model-info` to inspect the actual precision of each tensor, and validate quality on your model before using it for application workloads.
+
+```bash
+# Example: Q4_0 embedding, Q projection, up and down projections; other
+# projections remain Q8_0 and norms remain F32. See scripts/asmbin_metadata.py
+# for the complete tensor ID mapping (embedding=1, q_proj=6, up_proj=11,
+# down_proj=12, untied lm_head=14).
+python3 scripts/export_weights.py \
+  --model-dir models/qwen3-0.6b-bf16 \
+  --out models/qwen3-0.6b-mixed-q4.asmbin \
+  --tensor-metadata --q4-tensors 1,6,11,12
+
+build/asm-llm -m models/qwen3-0.6b-mixed-q4.asmbin --model-info
+```
+
+`--model-info` loads and validates the container, prints each tensor ID/layer and stored precision, then exits without starting inference. V1/v2 remain global Q8 formats. V3 supports per-tensor Q8 scale layouts, Q4_0 blocks and F32 norms. Q4 quality and throughput are not implied by format support.
+
+#### Q4_0 validation scope
+
+The quality-tested candidate is Q4_0 embeddings with Q8_0 projections and F32 norms from the pinned Qwen3-0.6B BF16 source. It passed a ten-prompt BF16 logit screen and a four-chunk WikiText perplexity screen; the all-Q4 model failed the logit screen. The mixed candidate is 12.1% smaller than same-source Q8, but paired runs on the i5-13600K and X5675 do not show a reliable general throughput gain. The standard optimized build requires AVX2/FMA/F16C; the separate `SAFE_CPU=1` build passed X5675 checks without AVX instructions. These measurements do not validate Inkling, Pi adapters or other model families. See [P1.13 quality evidence](../docs/history/2026-12-04-p1-13-qwen3-quality-report.md) and [P1.14 CPU results](../docs/history/2026-12-04-p1-14-qwen3-cpu-benchmark.md).
+
 ### 3. Build the 15 KB Pure x86-64 Binary
 
 From the repository root, choose the compile-time `FAST_Q8` mode (`FAST_Q8=1` is the default):
@@ -145,6 +168,8 @@ There is no dynamic section in this file.
 | `--serve` | off | Persistent engine speaking the line protocol documented in `serve.asm` (for `scripts/server.py`) |
 | `--seq-prefill` | off | GPU build: prefill token by token instead of in batches (reference path) |
 | `--print-tokens` | off | Print `PROMPT_TOKENS:` and `GEN_TOKENS:` CSV lines to stderr |
+| `--cpu-info` | off | Report CPUID features, OS-enabled AVX state and the compatible CPU kernel family |
+| `--model-info` | off | Validate the model container, report each tensor's precision/layout, then exit without inference |
 | `-h`, `--help` | - | Print usage and exit |
 
 ---

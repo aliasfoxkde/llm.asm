@@ -1,0 +1,33 @@
+{
+  "task": "P1.355",
+  "avx2_available": true,
+  "candidate_executed": true,
+  "outputs": 3072,
+  "max_abs_error_vs_upstream": 1.239776611328125e-05,
+  "max_abs_error_vs_sse2": 1.239776611328125e-05,
+  "guard_values_preserved": true,
+  "synthetic_tail_widths": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9
+  ],
+  "synthetic_oracle_tolerance": 2e-05,
+  "staged_max_abs_error_vs_upstream": 1.239776611328125e-05,
+  "staged_max_abs_error_vs_sse2": 1.239776611328125e-05,
+  "staged_guard_values_preserved": true,
+  "staged_synthetic_tail_widths": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9
+  ]
+}

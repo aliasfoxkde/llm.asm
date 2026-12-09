@@ -1,0 +1,10 @@
+test_rejects_duplicate_and_incomplete_trace (__main__.InklingDynamicConvTraceTests.test_rejects_duplicate_and_incomplete_trace) ... ok
+test_rejects_dynamic_tensor_shape_drift (__main__.InklingDynamicConvTraceTests.test_rejects_dynamic_tensor_shape_drift) ... ok
+test_rejects_wrong_visit_slot (__main__.InklingDynamicConvTraceTests.test_rejects_wrong_visit_slot) ... ok
+test_source_equation_uses_token_head_tap_order_and_advancing_history (__main__.InklingDynamicConvTraceTests.test_source_equation_uses_token_head_tap_order_and_advancing_history) ... ok
+test_v_binding_uses_disjoint_offset_1024 (__main__.InklingDynamicConvTraceTests.test_v_binding_uses_disjoint_offset_1024) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.064s
+
+OK

@@ -1,0 +1,372 @@
+verified artifact /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+verified artifact /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/ngram/Qwen4-35B-A3B-ngram-BF16.gguf
+verified artifact /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-Pi-Agent-v2-LoRA-F16.gguf
+verified artifact /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Starting qwen4_iq3_xxs_pi_agent_v2 (1/3)
+qwen4_iq3_xxs_pi_agent_v2: 10/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 20/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 30/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 40/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 50/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 60/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 70/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 80/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 90/100 completed
+qwen4_iq3_xxs_pi_agent_v2: 100/100 completed
+Starting qwen4_iq3_xxs_base (2/3)
+qwen4_iq3_xxs_base: 10/100 completed
+qwen4_iq3_xxs_base: 20/100 completed
+qwen4_iq3_xxs_base: 30/100 completed
+qwen4_iq3_xxs_base: 40/100 completed
+qwen4_iq3_xxs_base: 50/100 completed
+qwen4_iq3_xxs_base: 60/100 completed
+qwen4_iq3_xxs_base: 70/100 completed
+qwen4_iq3_xxs_base: 80/100 completed
+qwen4_iq3_xxs_base: 90/100 completed
+qwen4_iq3_xxs_base: 100/100 completed
+Starting inkling_iq3_s_base (3/3)
+inkling_iq3_s_base: 10/100 completed
+inkling_iq3_s_base: 20/100 completed
+inkling_iq3_s_base: 30/100 completed
+inkling_iq3_s_base: 40/100 completed
+inkling_iq3_s_base: 50/100 completed
+inkling_iq3_s_base: 60/100 completed
+inkling_iq3_s_base: 70/100 completed
+inkling_iq3_s_base: 80/100 completed
+inkling_iq3_s_base: 90/100 completed
+inkling_iq3_s_base: 100/100 completed
+{
+  "arm_order": [
+    "qwen4_iq3_xxs_pi_agent_v2",
+    "qwen4_iq3_xxs_base",
+    "inkling_iq3_s_base"
+  ],
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "format": "p0-19b-cpu-mmlu-pro-summary-v1",
+  "items": 100,
+  "limitations": [
+    "100-item zero-shot local pilot, not official MMLU-Pro leaderboard protocol",
+    "not a broad intelligence, coding, long-context or all-metric comparison",
+    "TTFT is not measured because requests are non-streaming",
+    "external upstream llama.cpp reference only; no llm.asm model runtime was exercised"
+  ],
+  "paired_comparisons": {
+    "qwen4_iq3_xxs_base_vs_inkling_iq3_s_base": {
+      "left_arm": "qwen4_iq3_xxs_base",
+      "left_minus_right_accuracy": 0.35,
+      "left_wins": 41,
+      "mcnemar_exact_two_sided_p": 1.7716986633331544e-07,
+      "paired_bootstrap_95": [
+        0.24,
+        0.46
+      ],
+      "paired_items": 100,
+      "right_arm": "inkling_iq3_s_base",
+      "right_wins": 6,
+      "ties": 53
+    },
+    "qwen4_iq3_xxs_base_vs_qwen4_iq3_xxs_pi_agent_v2": {
+      "left_arm": "qwen4_iq3_xxs_base",
+      "left_minus_right_accuracy": 0.0,
+      "left_wins": 5,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "paired_bootstrap_95": [
+        -0.06,
+        0.06
+      ],
+      "paired_items": 100,
+      "right_arm": "qwen4_iq3_xxs_pi_agent_v2",
+      "right_wins": 5,
+      "ties": 90
+    },
+    "qwen4_iq3_xxs_pi_agent_v2_vs_inkling_iq3_s_base": {
+      "left_arm": "qwen4_iq3_xxs_pi_agent_v2",
+      "left_minus_right_accuracy": 0.35,
+      "left_wins": 40,
+      "mcnemar_exact_two_sided_p": 7.878384167270269e-08,
+      "paired_bootstrap_95": [
+        0.24,
+        0.46
+      ],
+      "paired_items": 100,
+      "right_arm": "inkling_iq3_s_base",
+      "right_wins": 5,
+      "ties": 55
+    }
+  },
+  "scores": {
+    "inkling_iq3_s_base": {
+      "accuracy": 0.14,
+      "category_accuracy": {
+        "biology": {
+          "accuracy": 0.5,
+          "correct": 4,
+          "total": 8
+        },
+        "business": {
+          "accuracy": 0.125,
+          "correct": 1,
+          "total": 8
+        },
+        "chemistry": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "total": 7
+        },
+        "computer science": {
+          "accuracy": 0.2857142857142857,
+          "correct": 2,
+          "total": 7
+        },
+        "economics": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "total": 7
+        },
+        "engineering": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "total": 7
+        },
+        "health": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "history": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "law": {
+          "accuracy": 0.2857142857142857,
+          "correct": 2,
+          "total": 7
+        },
+        "math": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "other": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "philosophy": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "physics": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "total": 7
+        },
+        "psychology": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "total": 7
+        }
+      },
+      "completion_tokens": 200,
+      "correct": 14,
+      "generated_tokens_per_second": 2.1225925846761085,
+      "invalid_answers": 0,
+      "items": 100,
+      "median_latency_seconds": 152.69729555949743,
+      "p95_latency_seconds": 396.7764896059816,
+      "prompt_tokens": 23122,
+      "questions_per_second": 0.005518213863214596,
+      "server_prompt_eval_median_ms": 151745.95799999998,
+      "valid_answer_rate": 1.0,
+      "valid_answers": 100,
+      "wilson_95": [
+        0.08526343659939134,
+        0.22137188210963837
+      ]
+    },
+    "qwen4_iq3_xxs_base": {
+      "accuracy": 0.49,
+      "category_accuracy": {
+        "biology": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "total": 8
+        },
+        "business": {
+          "accuracy": 0.5,
+          "correct": 4,
+          "total": 8
+        },
+        "chemistry": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "computer science": {
+          "accuracy": 0.7142857142857143,
+          "correct": 5,
+          "total": 7
+        },
+        "economics": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "engineering": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "health": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "history": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "law": {
+          "accuracy": 0.5714285714285714,
+          "correct": 4,
+          "total": 7
+        },
+        "math": {
+          "accuracy": 0.5714285714285714,
+          "correct": 4,
+          "total": 7
+        },
+        "other": {
+          "accuracy": 0.2857142857142857,
+          "correct": 2,
+          "total": 7
+        },
+        "philosophy": {
+          "accuracy": 0.2857142857142857,
+          "correct": 2,
+          "total": 7
+        },
+        "physics": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "psychology": {
+          "accuracy": 0.5714285714285714,
+          "correct": 4,
+          "total": 7
+        }
+      },
+      "completion_tokens": 200,
+      "correct": 49,
+      "generated_tokens_per_second": 3.780215975079304,
+      "invalid_answers": 0,
+      "items": 100,
+      "median_latency_seconds": 85.44970744998864,
+      "p95_latency_seconds": 198.8437302060047,
+      "prompt_tokens": 24117,
+      "questions_per_second": 0.010134240586729579,
+      "server_prompt_eval_median_ms": 84857.10399999999,
+      "valid_answer_rate": 1.0,
+      "valid_answers": 100,
+      "wilson_95": [
+        0.3942199893044113,
+        0.5865198806597283
+      ]
+    },
+    "qwen4_iq3_xxs_pi_agent_v2": {
+      "accuracy": 0.49,
+      "category_accuracy": {
+        "biology": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "total": 8
+        },
+        "business": {
+          "accuracy": 0.625,
+          "correct": 5,
+          "total": 8
+        },
+        "chemistry": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "computer science": {
+          "accuracy": 0.7142857142857143,
+          "correct": 5,
+          "total": 7
+        },
+        "economics": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "engineering": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "health": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "history": {
+          "accuracy": 0.42857142857142855,
+          "correct": 3,
+          "total": 7
+        },
+        "law": {
+          "accuracy": 0.7142857142857143,
+          "correct": 5,
+          "total": 7
+        },
+        "math": {
+          "accuracy": 0.5714285714285714,
+          "correct": 4,
+          "total": 7
+        },
+        "other": {
+          "accuracy": 0.2857142857142857,
+          "correct": 2,
+          "total": 7
+        },
+        "philosophy": {
+          "accuracy": 0.2857142857142857,
+          "correct": 2,
+          "total": 7
+        },
+        "physics": {
+          "accuracy": 0.14285714285714285,
+          "correct": 1,
+          "total": 7
+        },
+        "psychology": {
+          "accuracy": 0.5714285714285714,
+          "correct": 4,
+          "total": 7
+        }
+      },
+      "completion_tokens": 200,
+      "correct": 49,
+      "generated_tokens_per_second": 3.658470844429399,
+      "invalid_answers": 0,
+      "items": 100,
+      "median_latency_seconds": 88.06680017149483,
+      "p95_latency_seconds": 203.99480590299936,
+      "prompt_tokens": 24117,
+      "questions_per_second": 0.009825665323978001,
+      "server_prompt_eval_median_ms": 87416.989,
+      "valid_answer_rate": 1.0,
+      "valid_answers": 100,
+      "wilson_95": [
+        0.3942199893044113,
+        0.5865198806597283
+      ]
+    }
+  }
+}

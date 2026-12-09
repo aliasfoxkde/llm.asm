@@ -1,0 +1,21 @@
+{
+  "trace_sha256": "4bf9c05dd10b690caf60e94fc8d954549a30da445852dbd460c7350c8d156ce8",
+  "source_capture_sha256": "e61706dead20702ad82ca8e860f7cc41436e8a7756b2252c1314394391b9d7a6",
+  "final_token_reference_sha256": "869eeae62e576de6b92f5b2f31dd13da4f771ec29113cd43865eb57a6ca5d22f",
+  "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "prompt": "What is 1 + 1?",
+  "prompt_token_count": 8,
+  "captured_token_indices": [
+    0,
+    7
+  ],
+  "indexed_nodes": 45,
+  "iq4_nl_tensors": 21,
+  "active_routes": 720,
+  "inactive_routes": 0,
+  "upstream_output_values_scattered": 1658880,
+  "max_scatter_abs_error": 0.0,
+  "all_final_token_payloads_match_pinned_reference": true,
+  "performance_claim": false
+}

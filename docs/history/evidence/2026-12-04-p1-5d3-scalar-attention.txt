@@ -1,0 +1,12 @@
+P1.5d3 scalar attention primitive tests
+Host: SWARMONE (not either target system)
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and outcomes:
+- make -B test-safe-math: PASS; safe math object and standalone test pass no-AVX audits. C oracle checks cover scalar attention dot and SAXPY.
+- AVX2 comparison inside test-safe-math: PASS; 128 deterministic vector trials compare scalar dot and SAXPY with AVX2/FMA results, then existing argmax/sampling parity tests pass. The comparison program checks AVX2/FMA support before any optimized call and safely skips on unsupported hosts.
+- make -B test-safe-q8: PASS; Q8 and FP16 tests pass with no-AVX audits.
+- make docs-check: PASS; documentation checks and 6 checker tests passed.
+- git diff --check: PASS.
+
+Numerical tolerances: dot absolute error <= 2e-4; SAXPY absolute element error <= 2e-6, covering FMA versus separate multiply/add rounding. No complete transformer attention invocation or model inference was run.

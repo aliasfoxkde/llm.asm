@@ -1,0 +1,9 @@
+golden token ids
+  PASS asm-llm/chat_short           identical
+  PASS asm-llm/chat_think           identical
+  PASS asm-llm/raw                  identical
+  PASS asm-llm/long                 identical
+
+4/4 checks passed
+
+exit_status=0

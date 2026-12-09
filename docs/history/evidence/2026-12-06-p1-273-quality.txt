@@ -1,0 +1,13 @@
+P1.273 quality and validation
+
+PASS: Ruff and Python byte compilation for the modified composition harness.
+PASS: verified catalog opened pinned GGUF and bounded-read the exact F32 FFN norm weight.
+PASS: raw catalog weight matches P1.226 captured norm-weight bytes at slots 29/41.
+PASS: C control/RMS/weight outputs match P1.263/P1.225/P1.226 captures exactly.
+PASS: computed normalized arrays pass into IQ3_XXS projection after exact gate/up input check.
+PASS: full C branch validates 192 routes and 55,296 values through SITU/down/aggregation/convolution.
+PASS: scalar convolution max error 2.8404216e-6; captured ffn_out errors 5.2744150e-4 / 3.8146973e-6 / 7.8201294e-5.
+PASS: recurrent state isolation/history/chunk/replay and no-AVX gates.
+PASS: make docs-check and git diff --check.
+
+No GPU workload or performance measurement. Remaining controller/router/state inputs are still capture-driven.

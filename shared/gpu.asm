@@ -60,6 +60,8 @@ default rel
 
 extern cuInit
 extern cuDeviceGet
+extern cuDeviceGetCount
+extern cuDeviceGetAttribute
 extern cuDevicePrimaryCtxRetain
 extern cuDevicePrimaryCtxSetFlags_v2
 extern cuCtxSetCurrent
@@ -87,7 +89,13 @@ extern cuGraphInstantiateWithFlags
 extern cuGraphLaunch
 
 extern g_ctx
+%ifdef GPU_VOLTA
+extern compute_rope_cs_safe
+%define GPU_COMPUTE_ROPE compute_rope_cs_safe
+%else
 extern compute_rope_cs
+%define GPU_COMPUTE_ROPE compute_rope_cs
+%endif
 extern sys_mmap_anon
 extern sys_munmap
 extern sys_exit_group
@@ -237,14 +245,40 @@ gpu_init:
     cmp     qword [rbx + CTX_MAX_SEQ], RING_SLOTS
     ja      gpu_die
 
-    ; --- Driver, context, module, stream ---
+    ; --- Driver, device route, context, module, stream ---
     xor     edi, edi
     call    cuInit
     CK      1
+    ; Refuse an unfiltered multi-device process in every GPU build so visible
+    ; ordinal 0 cannot silently route work to an unintended or user-owned GPU.
+    lea     rdi, [g_device_count]
+    call    cuDeviceGetCount
+    CK      18
+    cmp     dword [g_device_count], 1
+    jne     gpu_ambiguous_route
     lea     rdi, [g_dev]
     xor     esi, esi
     call    cuDeviceGet
     CK      2
+    ; The embedded normal module is declared .target sm_80. Fail before
+    ; context creation or PTX JIT when the selected device is older.
+    lea     rdi, [g_cc_major]
+    mov     esi, 75                     ; CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR
+    mov     edx, [g_dev]
+    call    cuDeviceGetAttribute
+    CK      17
+    lea     rdi, [g_cc_minor]
+    mov     esi, 76                     ; CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR
+    mov     edx, [g_dev]
+    call    cuDeviceGetAttribute
+    CK      17
+%ifdef GPU_VOLTA
+    cmp     dword [g_cc_major], 7
+    jl      gpu_unsupported_arch
+%else
+    cmp     dword [g_cc_major], 8
+    jl      gpu_unsupported_arch
+%endif
     ; block (not spin) while waiting for the GPU: same speed here, no busy CPU core
     mov     edi, [g_dev]
     mov     esi, SCHED_FLAGS
@@ -350,11 +384,21 @@ gpu_init:
     mov     [g_gqa], rax
 
     mov     rax, [rbx + CTX_HEAD_DIM]
+%ifdef GPU_VOLTA
+    ; T5500's X5675 has SSE2 but no AVX. The Volta host path keeps scalar
+    ; control math on the baseline ISA; kernels themselves execute on GPU1.
+    cvtsi2ss xmm0, rax
+    sqrtss  xmm0, xmm0
+    movss   xmm1, [rel f_one]
+    divss   xmm1, xmm0
+    movss   [g_scale], xmm1
+%else
     vcvtsi2ss xmm0, xmm0, rax
     vsqrtss xmm0, xmm0, xmm0
     vmovss  xmm1, [rel f_one]
     vdivss  xmm1, xmm1, xmm0
     vmovss  [g_scale], xmm1
+%endif
 
     mov     rax, [rbx + CTX_MAX_SEQ]
     add     rax, 63
@@ -689,7 +733,7 @@ gpu_init:
     mov     rcx, [rbx + CTX_HEAD_DIM]
     shr     rcx, 1
     mov     r8, r12
-    call    compute_rope_cs
+    call    GPU_COMPUTE_ROPE
     inc     r12
     jmp     .cs_lp
 .cs_done:
@@ -790,6 +834,18 @@ gpu_kv_desc:
 .ret:
     pop     rbx
     ret
+
+gpu_unsupported_arch:
+    mov     eax, -1
+    mov     ecx, 94
+    jmp     gpu_die
+
+gpu_ambiguous_route:
+    mov     edi, 2
+    lea     rsi, [msg_ambiguous_route]
+    call    write_cstr
+    mov     edi, 1
+    call    sys_exit_group
 
 ; rax = gpu_kv_copy(rdi = dst, rsi = src, rdx = bytes, ecx = 0: device -> host,
 ; 1: host -> device, 3: host -> device without waiting). Ordered on g_stream;
@@ -1385,6 +1441,22 @@ mm_t2b:
     mov     [kp + 9 * 8], r9
     T2STRIDE rcx
     mov     [kp + 6 * 8], rax           ; K/4 + K/16
+%ifdef GPU_VOLTA
+    ; The CC7-safe DP4A operator tiles 32 rows x 8 tokens per 256-thread CTA.
+    lea     ebx, [edx + 31]
+    shr     ebx, 5
+    mov     eax, [g_bn]
+    add     eax, 7
+    shr     eax, 3
+    mov     r8d, 256
+    mov     rdi, [fn_handles + K_MMT2Q * 8]
+    mov     dword [g_gridy], ebx
+    mov     esi, eax
+    call    gpu_launch
+    mov     dword [g_gridy], 1
+    pop     rbx
+    ret
+%else
     lea     ebx, [edx + 63]
     shr     ebx, 6                      ; row tiles (64 rows) -> gridY
     mov     ecx, 6                      ; matmul_t2q_mma: 64 tokens, 128 threads
@@ -1407,6 +1479,7 @@ mm_t2b:
     mov     dword [g_gridy], 1
     pop     rbx
     ret
+%endif
 
 ; ----------------------------------------------------------------------------
 ; void gpu_pipe_start(edi = tok, rsi = pos, rdx = limit)
@@ -1527,6 +1600,19 @@ gpu_sample_begin:
     xor     eax, eax
     test    esi, esi
     jnz     .set
+%ifdef GPU_VOLTA
+    xorps   xmm2, xmm2
+    ucomiss xmm0, xmm2
+    jbe     .set
+    movss   xmm3, [f_one]
+    movss   xmm4, xmm3
+    subss   xmm4, xmm1
+    ucomiss xmm4, [f_tiny_g]
+    jbe     .set
+    divss   xmm3, xmm0
+    movss   [rbx], xmm3
+    movss   [rbx + 4], xmm4
+%else
     vxorps  xmm2, xmm2, xmm2
     vucomiss xmm0, xmm2
     jbe     .set                        ; greedy
@@ -1537,6 +1623,7 @@ gpu_sample_begin:
     vdivss  xmm3, xmm3, xmm0            ; 1 / temp
     vmovss  [rbx], xmm3
     vmovss  [rbx + 4], xmm4
+%endif
     mov     [rbx + 16], rdi
     mov     eax, 1
 .set:
@@ -2373,9 +2460,30 @@ gpu_die:
     je      .shape
     lea     rsi, [msg_shape93]
     cmp     r13d, 93
-    jne     .cuda
+    je      .shape
+    cmp     r13d, 94
+    je      .unsupported_arch
+    jmp     .cuda
 .shape:
     mov     edi, 2
+    call    write_cstr
+    mov     edi, 1
+    call    sys_exit_group
+.unsupported_arch:
+    mov     edi, 2
+    lea     rsi, [msg_cc_unsupported]
+    call    write_cstr
+    mov     edi, 2
+    mov     esi, [g_cc_major]
+    call    write_u64
+    mov     edi, 2
+    lea     rsi, [msg_cc_dot]
+    call    write_cstr
+    mov     edi, 2
+    mov     esi, [g_cc_minor]
+    call    write_u64
+    mov     edi, 2
+    lea     rsi, [msg_nl]
     call    write_cstr
     mov     edi, 1
     call    sys_exit_group
@@ -2421,6 +2529,13 @@ msg_shape90: db "[asm-llm-gpu] unsupported model: the GPU build needs an .asmbin
 msg_shape91: db "[asm-llm-gpu] unsupported model: the GPU build needs head_dim 128 (use build/asm-llm on the CPU)", 10, 0
 msg_shape92: db "[asm-llm-gpu] unsupported model: the GPU build needs dim, q_dim and hidden_dim multiples of 512 (use build/asm-llm)", 10, 0
 msg_shape93: db "[asm-llm-gpu] context too long: the GPU build supports -c <= 32768", 10, 0
+%ifdef GPU_VOLTA
+msg_cc_unsupported: db "[asm-llm-gpu-volta] unsupported GPU capability: this PTX module requires CC 7.0+; selected device reports CC ", 0
+%else
+msg_cc_unsupported: db "[asm-llm-gpu] unsupported GPU capability: this PTX module requires CC 8.0+; selected device reports CC ", 0
+%endif
+msg_ambiguous_route: db "[asm-llm-gpu] refusing ambiguous GPU route: expose exactly one device with CUDA_VISIBLE_DEVICES (use the intended GPU UUID)", 10, 0
+msg_cc_dot: db ".", 0
 msg_oom:    db "[asm-llm-gpu] out of GPU memory: lower -c (the KV cache is 4 B x 2 x layers x kv_dim per token; 2 B with make gpu-kv16)", 10, 0
 msg_step:   db " at step ", 0
 msg_nl:     db 10, 0
@@ -2441,16 +2556,27 @@ s_attng16:  db "attn_part_g16", 0
 s_advance:  db "advance", 0
 s_embt2:    db "embed_t2", 0
 s_argmax:   db "argmax", 0
+%ifdef GPU_VOLTA
+s_mmt2q:    db "matmul_t2q", 0
+%else
 s_mmt2q:    db "matmul_t2q_mma", 0     ; int8 tensor cores (matmul_t2q = dp4a reference)
+%endif
 s_attnpf:   db "attn_prefill", 0
 s_quantq:   db "quant_q", 0
 s_kvq8:     db "kv_quant8", 0
 s_adec8:    db "attn_dec8", 0
 s_apf8:     db "attn_prefill8", 0
+%ifdef GPU_VOLTA
+s_mma3:     db "matmul_t2q", 0
+s_attntcq:  db "attn_prefill", 0
+s_attntcq8: db "attn_prefill8", 0
+s_glu:      db "matmul_t2q", 0
+%else
 s_mma3:     db "matmul_t2q_mma3", 0
 s_attntcq:  db "attn_prefill_tcq", 0
 s_attntcq8: db "attn_prefill_tcq8", 0
 s_glu:      db "matmul_t2q_glu", 0
+%endif
 s_sample:   db "sample_tp", 0
 align 8
 fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
@@ -2461,6 +2587,8 @@ fn_names:   dq s_embed, s_rmsnorm, s_matvec, s_qkrope, s_attng, s_attnc, s_silu
             dq s_sample
 %ifdef PDL
 ptx_src:    incbin "kernels_pdl.ptx"            ; scripts/pdl_ptx.py (sm_90+, griddepcontrol)
+%elifdef GPU_VOLTA
+ptx_src:    incbin "kernels_volta.ptx"
 %else
 ptx_src:    incbin "kernels.ptx"
             incbin "kernels_t2.ptx.inc"
@@ -2470,6 +2598,9 @@ ptx_src:    incbin "kernels.ptx"
 section .bss
 alignb 8
 g_dev:      resd 2
+g_cc_major: resd 1
+g_cc_minor: resd 1
+g_device_count: resd 1
 g_cuctx:    resq 1
 g_mod:      resq 1
 g_geom_ptr:   resq 1

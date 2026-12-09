@@ -1,0 +1,19 @@
+Task: P1.239
+Date: 2026-12-06 UTC
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model: Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Metadata evidence: docs/history/evidence/2026-12-04-t5500-inkling-iq3s-tensors.json
+Model metadata: inkling2_loop.activation.situ_beta=4.0; inkling2_loop.activation.situ_linear_beta=25.0
+
+Source paths:
+build/p1-165-upstream/src/models/inkling2.cpp:418 passes layer.ffn_gate_up_exps to build_moe_ffn with LLM_FFN_SITU.
+build/p1-165-upstream/src/llama-graph.cpp:2562-2580 builds the merged gate/up projection and gate/up views.
+build/p1-165-upstream/src/llama-graph.cpp:2636-2651 defines SITU activation; down projection is at line 2701.
+
+Source SHA-256 (working tree pinned checkout):
+8cfa027b1bf853723bd76c82c22d8a253a40a785dda05c002a67d09dc51204c1  src/llama-graph.cpp
+bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8  src/models/inkling2.cpp
+
+Coverage reviewed: P1.179-P1.185 indexed IQ4_NL/Q8_0 projection/dispatch; P1.234 post-down weighting; P1.235 weighted output ancestry; P1.237 aggregation; P1.238 aggregation-to-convolution composition.
+Conclusion: no capture evidence for the merged gate/up activation views or SITU result. Next: P1.240 model-backed capture and arithmetic verification at state slots 11/29/41.

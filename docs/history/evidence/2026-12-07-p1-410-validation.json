@@ -1,0 +1,41 @@
+{
+  "task": "P1.410",
+  "result": "PASS layer-3 gate sigmoid and gated-attention composition",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "6d692af20c5bdb6e48dd8b805935225b3f6b73dac15f423dd0fcd67b7c4af7ca",
+  "capture_source_sha256": "0ac6047e85844e04d8c7f9cf18bea49dd59d2fd6e163ddf3a17acf2e3ee32011",
+  "capture_binary_sha256": "36cc973a6d812e8d2a4b9b1fc60a8d18237f88353d943eca67019a9c238c5411",
+  "flash_reference_capture_sha256": "0b03f18d90f0323e5e5d14ee5f20c3707784ed79713ee51d7939801726108427",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit": 0,
+  "slot": 0,
+  "graph_nodes": {
+    "flash_node": "node_556",
+    "flash_bias_source": "node_555",
+    "gate_projection_node": "node_559",
+    "sigmoid_node": "node_560",
+    "gated_node": "node_561"
+  },
+  "flash_callback_requests": 48,
+  "flash_callback_observations": 48,
+  "gate_elements": 24576,
+  "sigmoid_max_absolute_error": 5.960464477539063e-08,
+  "sigmoid_absolute_tolerance": 1e-07,
+  "gated_product_max_absolute_error": 0.0,
+  "gated_product_bitwise_exact": true,
+  "flash_matches_p1_395_bitwise": true,
+  "quantized_gate_projection_oracle": false,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

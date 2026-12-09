@@ -1,0 +1,98 @@
+{
+  "task": "P1.419",
+  "result": "PARTIAL_BLOCKED: K/V assembly validated; Q has no project IQ4_XS matmul kernel",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "capture_sha256": "c403d71482fc86bbc01f589058ec3191ba5668ab0e35e384e64591147dbe0ae9",
+  "capture_source_sha256": "94dd971e4060e246f51aae18a6e2e23464657a9937c133099b725d979f006157",
+  "capture_binary_sha256": "b38b86fc03bdbebb0611ee08ae212ac9ea38d5a16b4a3d37ed1acd645ac46823",
+  "capture_binary_sha256_status": "observed",
+  "upstream_bridge_sha256": "ca98f3e9e4c169cfe2c2fdbea9b761d229095e44c7ca14389919b64717927949",
+  "projections": {
+    "q": {
+      "weight_name": "blk.4.attn_q.weight",
+      "weight_type": "iq4_xs",
+      "weight_type_id": 23,
+      "weight_shape_gguf_order": [
+        2304,
+        3072
+      ],
+      "weight_payload_sha256": "69a4f1c18709b406ef168f510714fa439d9c4c6b43fabbd2f101d9fed6742e08",
+      "callback_requests_and_observations": 1,
+      "tokens": 8,
+      "output_count": 24576,
+      "assembly_upstream_max_absolute_error": null,
+      "independent_reference_max_absolute_error": null,
+      "upstream_independent_reference_max_absolute_error": 1.2527305219833806e-06,
+      "upstream_activation_quantization_delta_max_absolute": null,
+      "assembly_upstream_quantization_attribution_residual_max_absolute": null,
+      "assembly_q8_k_payload_sha256_by_token": [],
+      "project_assembly_kernel_available": false
+    },
+    "k": {
+      "weight_name": "blk.4.attn_k.weight",
+      "weight_type": "q5_K",
+      "weight_type_id": 13,
+      "weight_shape_gguf_order": [
+        2304,
+        1024
+      ],
+      "weight_payload_sha256": "5aca29164a77f0063186a448bf88a30c4ecb3d8171c3575c7005d9fddff8b284",
+      "callback_requests_and_observations": 1,
+      "tokens": 8,
+      "output_count": 8192,
+      "assembly_upstream_max_absolute_error": 1.239776611328125e-05,
+      "independent_reference_max_absolute_error": 1.1095227232971183e-05,
+      "upstream_independent_reference_max_absolute_error": null,
+      "upstream_activation_quantization_delta_max_absolute": null,
+      "assembly_upstream_quantization_attribution_residual_max_absolute": null,
+      "assembly_q8_k_payload_sha256_by_token": [
+        "19b2a4d6b662964da2ab949ae203379e6c9439edc55016563fd3443cfe938b45",
+        "714e84aff96d7a94282d4a57d6fd9b8f7f964671b1c852ef947ca832d2238357",
+        "0b0d4ba0e01dcded7840413d40e3972b759ced7ef1c4620f48cddec6e5c55355",
+        "37f42527ce52631bda8b321611142cc07933ba852ee930dc347ee68237cf971a",
+        "04ef0a906540b17784902871489fa2eeaf737adc43b9cc12fa11e40be2cc7ef6",
+        "8e503f4839e32491afcd840380cfd1cd9bb919e7b9b418910828258b52bf563a",
+        "62c2e791c40d70049cbfe7ff67c6a425e2bca56655281f5d7465dbcda95b02fe",
+        "969a0e28054490e76ba70a066963ccf21fb79a8bc7f52bd71ef9b35875f98d1d"
+      ],
+      "project_assembly_kernel_available": true
+    },
+    "v": {
+      "weight_name": "blk.4.attn_v.weight",
+      "weight_type": "q6_K",
+      "weight_type_id": 14,
+      "weight_shape_gguf_order": [
+        2304,
+        1024
+      ],
+      "weight_payload_sha256": "7f6453477d1239e6f5393c9e1f333595feeac19b9ebf44419c677526d06fadf7",
+      "callback_requests_and_observations": 1,
+      "tokens": 8,
+      "output_count": 8192,
+      "assembly_upstream_max_absolute_error": 9.5367431640625e-06,
+      "independent_reference_max_absolute_error": 9.148588128837787e-06,
+      "upstream_independent_reference_max_absolute_error": null,
+      "upstream_activation_quantization_delta_max_absolute": null,
+      "assembly_upstream_quantization_attribution_residual_max_absolute": null,
+      "assembly_q8_k_payload_sha256_by_token": [
+        "19b2a4d6b662964da2ab949ae203379e6c9439edc55016563fd3443cfe938b45",
+        "714e84aff96d7a94282d4a57d6fd9b8f7f964671b1c852ef947ca832d2238357",
+        "0b0d4ba0e01dcded7840413d40e3972b759ced7ef1c4620f48cddec6e5c55355",
+        "37f42527ce52631bda8b321611142cc07933ba852ee930dc347ee68237cf971a",
+        "04ef0a906540b17784902871489fa2eeaf737adc43b9cc12fa11e40be2cc7ef6",
+        "8e503f4839e32491afcd840380cfd1cd9bb919e7b9b418910828258b52bf563a",
+        "62c2e791c40d70049cbfe7ff67c6a425e2bca56655281f5d7465dbcda95b02fe",
+        "969a0e28054490e76ba70a066963ccf21fb79a8bc7f52bd71ef9b35875f98d1d"
+      ],
+      "project_assembly_kernel_available": true
+    }
+  },
+  "blocking_formats": [
+    "IQ4_XS"
+  ],
+  "layer4_q_decode_oracle_validated": true,
+  "layer4_q_project_assembly_parity_validated": false,
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

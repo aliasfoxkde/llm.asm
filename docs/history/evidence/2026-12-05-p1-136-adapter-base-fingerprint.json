@@ -1,0 +1,75 @@
+{
+  "schema": "llm.asm.inkling-adapter-base-fingerprint",
+  "schema_version": 1,
+  "captured_at": "2026-12-05",
+  "base_repository": "thinkingmachines/Inkling-2-Mini",
+  "adapter_repository": "harness-hub/Inkling-2-Mini-pi-adapted",
+  "adapter_publication_revision": "5f7b2e0e9b9f1fcde7a3b2b738981ca77ec91fab",
+  "adapter_publication_date": "2026-11-30T14:50:00.000Z",
+  "adapter_asset_revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c",
+  "adapter_asset_revision_date": "2026-12-01T15:10:12.000Z",
+  "adapter_config_revision_field": "null",
+  "adapter_commit_history_api": "https://huggingface.co/api/models/harness-hub/Inkling-2-Mini-pi-adapted/commits/main",
+  "adapter_commit_history_response_sha256": "3a3b7ace0c7de98893b5c8a4163a0299195faf35c7800f9460e52dd61258f625",
+  "base_commit_history_api": "https://huggingface.co/api/models/thinkingmachines/Inkling-2-Mini/commits/main",
+  "base_commit_history_response_sha256": "f37c306deb6b2c7dcc5f14e86554858bc4c72d8a4cf8b345191e638acf4d6b9c",
+  "base_snapshots_at_or_before_adapter_publication": [
+    {
+      "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+      "commit_date": "2026-11-24T18:23:36.000Z",
+      "commit_title": "Add evaluation results for Inkling-2-Mini (#49)",
+      "tree_api_sha256": "616841e2cfed292d00fa24d0c158b1a032ab78d085e76143ef58adb44cefe903",
+      "weight_path": "model-00001-of-00001.safetensors",
+      "weight_size": 19526019168,
+      "weight_lfs_oid": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+      "weight_lfs_size": 19526019168
+    },
+    {
+      "revision": "7a67ae2314b44ef05c87fd1d4d311c58aaeb18f6",
+      "commit_date": "2026-11-23T08:08:49.000Z",
+      "commit_title": "Update the evaluation table (#41)",
+      "tree_api_sha256": "3feb734fe27172eb30868692ef9d3ae966db8ec376a07aaeec3892b61bbfa3ee",
+      "weight_path": "model-00001-of-00001.safetensors",
+      "weight_size": 19526019168,
+      "weight_lfs_oid": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+      "weight_lfs_size": 19526019168
+    },
+    {
+      "revision": "b85c3cfa615fc413cc9af3379f491b963f3b586a",
+      "commit_date": "2026-11-21T22:23:18.000Z",
+      "commit_title": "Update README.md",
+      "tree_api_sha256": "fbfd39f7ed9a03fb58037e45b3f196c97112d3ebd715631a38d95b37943adfed",
+      "weight_path": "model-00001-of-00001.safetensors",
+      "weight_size": 19526019168,
+      "weight_lfs_oid": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+      "weight_lfs_size": 19526019168
+    },
+    {
+      "revision": "ed40e7da625f594fc9c4990f5f66be24873c22d7",
+      "commit_date": "2026-11-20T22:55:20.000Z",
+      "commit_title": "Declare the dtype at the top level of config.json (#1)",
+      "tree_api_sha256": "16686e0ada1f221fd8509ed512eee16a14d0265750c69824a947fe1ef63a73ba",
+      "weight_path": "model-00001-of-00001.safetensors",
+      "weight_size": 19526019168,
+      "weight_lfs_oid": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+      "weight_lfs_size": 19526019168
+    },
+    {
+      "revision": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337",
+      "commit_date": "2026-11-20T22:02:14.000Z",
+      "commit_title": "upload model",
+      "tree_api_sha256": "1ad16fca0ff0628888efffb11f12a53f5b4a647ea05f6db21f459e0334e7a472",
+      "weight_path": "model-00001-of-00001.safetensors",
+      "weight_size": 19526019168,
+      "weight_lfs_oid": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+      "weight_lfs_size": 19526019168
+    }
+  ],
+  "unique_base_weight_lfs_oids": [
+    "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1"
+  ],
+  "base_checkpoint_content_stable_across_examined_revisions": true,
+  "base_weight_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+  "exact_base_revision_pinned_by_adapter_config": false,
+  "scope_limit": "All public base model commits at or before adapter publication have the same model weight LFS object ID. The adapter config revision is null, so this identifies stable public checkpoint content but not the exact commit resolved by its training job or any private/local state."
+}

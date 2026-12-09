@@ -1,0 +1,35 @@
+{
+  "upstream": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "block_definition": "ggml/src/ggml-common.h:386-393",
+    "tables": "ggml/src/ggml-common.h:509-514,627-690",
+    "dequantizer": "ggml/src/ggml-quants.c:2532-2555",
+    "ggml_quants_sha256": "1665bffa9c0ef0e692f8799523a729879960a6aa07adaa32f9efb41f7076a3da",
+    "ggml_common_sha256": "0061131b615c5721fc88a78feeb22c1f8c450f1c2646a317d80796a653bf595c"
+  },
+  "format": {
+    "ggml_type_id": 17,
+    "block_elements": 256,
+    "block_bytes": 74,
+    "layout": "FP16 d (2 bytes), 32 uint16 quant words (64 bytes), 8 scale bytes",
+    "grid_entries": 512,
+    "grid_sha256": "06e47aaca60b4dc1d9b5a3f34540437058a6b142b4d7a59d5ded769b4d1bf1de",
+    "sign_entries": 128,
+    "sign_sha256": "a76742a603f8beca5212ecce0f1f02f11a4887fd2f7c8b15aca0ea3eb3380c31"
+  },
+  "implementation": {
+    "python": "scripts/gguf_iq2_xs.py",
+    "python_sha256": "861fee21e539a3ac13461c39f99fb169a4a9cb6914b47edbdc2e12a2916c7457",
+    "compiled_oracle": "scripts/reference/iq2_xs_upstream_oracle.c",
+    "oracle_sha256": "e402deea269df07f7e19c45b514b34354a181a82d86381daf2f5b1970f787dd3",
+    "tests": "scripts/test_gguf_iq2_xs_oracle.py",
+    "tests_sha256": "f12eabcf0e6be486d8a02a6abc72835fe73ef6a13d689ba023cfab066be10684"
+  },
+  "validation": {
+    "tests": 5,
+    "result": "pass",
+    "comparison": "bitwise float32 equality on directed and seeded synthetic blocks",
+    "scope": "standalone decoder only; no generic reader/converter/runtime/actual-tensor claims"
+  }
+}

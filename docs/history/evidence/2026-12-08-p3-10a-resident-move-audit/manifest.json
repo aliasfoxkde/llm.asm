@@ -1,0 +1,19 @@
+{
+  "task": "P3.10a",
+  "date_utc": "2026-12-08",
+  "validation": {
+    "make_test_expert_residency": "pass",
+    "no_avx_audit": "pass",
+    "asan_ubsan": "pass",
+    "thread_sanitizer": "pass",
+    "repeated_runs": 100
+  },
+  "gpu_used": false,
+  "sha256": {
+    "shared/expert_residency.c": "886493d70ec6c620d7d71044bdf841e4459a6056d138548aaddaa60841f8dab5",
+    "shared/expert_residency.h": "39c0c3e17e825ad86577f99a4af4e344f890f9ebd55e0ec5c8d8b332ef25e4a4",
+    "01-qwen3-inference/test_expert_residency.c": "2d6e713a357bd4669a5f6d1dfeea8d5d6ce83baf5257fb0392411eacdf54c270",
+    "build/test_expert_residency": "9f92e4cb8801c1f7731b164efe318652ad9af10279d46f362687701d50c36a99",
+    "Makefile": "0caaff2698d27f0428246c8d54aba43ef528b7fdeba3a2f84c52fb176d3c74a4"
+  }
+}

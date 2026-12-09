@@ -1,0 +1,7 @@
+P1.266 audit and documentation checks
+
+PASS: source/API audit of IQ3_XXS and IQ4_NL caller-owned tensor views, MoE arrays, recurrent state slices, and P1.140 runtime boundary.
+PASS: make docs-check.
+PASS: git diff --check.
+
+No code was changed in this audit; no model or GPU workload was run. T5500 TCP/22 at 192.168.0.203 returned No route to host.

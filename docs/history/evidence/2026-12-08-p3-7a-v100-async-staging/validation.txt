@@ -1,0 +1,37 @@
+Date: 2026-12-08 UTC
+Task: P3.7a (test-only async staging; P3.7 remains partial)
+Remote: T5500 at 192.168.0.203
+Lock: /home/mkinney/LLM/.gpu.lock (exclusive flock)
+CUDA_VISIBLE_DEVICES: GPU-027a17b6-6c89-5218-6011-b90f4980362d
+Device: Tesla V100-SXM2-16GB, compute capability 7.0
+Source SHA-256: 6fde033fb5b2eb4e7f2210f948ef215f08f9eeec963c5a4cad05c176f6568487
+Remote binary SHA-256: 2eb68ba68f9c2820bc98056fcb7e713b460d36bccfe8c487830fefdfb2ade1f4
+CPU evaluation pilot PID 442520 was still active on CPUs 0-5; no timing was collected.
+
+GPU1 pre-state: 0 MiB, 0%, 25.92 W, configured limit 150 W, 41 C
+GPU1 post-state: 0 MiB, 4%, 45.45 W, configured limit 150 W, 42 C
+GPU0: hidden from the test process.
+Compute-app query before test: no process row.
+
+Pipeline:
+  Synthetic source table: 8,388,608 bytes
+  Row size: 256 bytes
+  Batches: 4
+  Rows per batch: 4,096
+  H2D input bytes: 4,194,304 total
+  Queue depth / streams: 2
+  Pinned staging cap and observed peak: 2,097,152 bytes
+  Per-slot ordering: async H2D -> row checksum kernel -> recorded CUDA event
+  Lease reuse: after matching event synchronization
+  Completion events: 4
+  Validation: exact row-byte parity and per-row XOR checksum parity passed
+
+Command:
+  flock -xn /home/mkinney/LLM/.gpu.lock env CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d /tmp/test_pinned_staging_cuda_async_p37 --async-staging-pipeline
+
+Output:
+  async_batches=4 queue_depth=2 rows_per_batch=4096 h2d_bytes=4194304 peak_pinned_bytes=2097152 completion_events=4 parity=PASS
+  Bounded asynchronous staging pipeline: PASS
+  Bounded V100 host registration and copy: PASS
+
+Not measured/proven: throughput, H2D/compute temporal overlap, model-table performance, inference integration, RTX parity, sustained or dual-GPU behavior.

@@ -1,0 +1,20 @@
+P1.5e1 separate SAFE_CPU dispatch and startup validation
+Host: SWARMONE (AMD Ryzen 7 5700U; not either target system)
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Commands and outcomes:
+- make -B test-inference-safe: PASS. SAFE_CPU binary audit found no VEX/AVX instructions; mocked dispatch harness exited 0; deterministic synthetic Qwen3 forward matched reference (cosine=1.000000000, max_abs=7.6293945e-06, top1 pass, 4 threads).
+- build/asm-llm-safe --cpu-info: selected_kernel_family=SCALAR_Q8_SAFE; execution_backend=SCALAR_SAFE.
+- build/asm-llm-safe --help: baseline-safe scalar Q8 banner present.
+- make -B inference: PASS; normal optimized binary still builds with the existing AVX2 backend.
+- make test-cpu-gate: PASS; 9 optimized-dispatch mock cases, unsupported request rejection and supported public info/help routes.
+- make docs-check: PASS; documentation checks and six checker fixtures passed.
+- git diff --check: PASS.
+
+Mock cases in test_cpu_safe_gate.asm:
+1. X5675-class CPUID (SSE4.2, no AVX/OSXSAVE) decodes to CPU_KERNEL_SCALAR_Q8_SAFE.
+2. Scalar family permits inference only in the separately SAFE_CPU-assembled startup module.
+3. AVX2/FMA/F16C-capable CPUID still selects scalar in this compile-time safe binary.
+4. Unsupported family IDs remain rejected.
+
+Limitations: no T5500 hardware/session was available. No actual X5675 model inference, production model, tokenizer, or target baseline was run. The standard optimized binary remains AVX2-gated. Target performance and model quality are unmeasured.

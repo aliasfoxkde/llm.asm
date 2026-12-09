@@ -1,0 +1,10 @@
+Task: P1.245
+Date: 2026-12-06 UTC
+Pinned GGML reference: 171527522610996f5f0acf12334e185156ca8f44
+
+Strict baseline-safe build:
+cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -fno-tree-vectorize -mno-avx -mno-avx2 -mno-fma -mno-f16c -shared -fPIC shared/inkling_iq3_xxs_q8_k_runtime.c -o /tmp/libiq3_xxs_q8_k.so
+
+Result: PASS. Object disassembly contains no AVX/VEX instructions. The C path uses scalar integer lookups and scalar FP32 accumulation; no AVX2/FMA/F16C compile target or external runtime dependency is required.
+
+Pinned source inspected: `ggml_vec_dot_iq3_xxs_q8_K_generic` in `build/p1-165-upstream/ggml/src/ggml-cpu/quants.c:1098`; IQ3_XXS grid/sign/mask tables in the same pinned `ggml-common.h` revision. Weight blocks are 98 bytes and Q8_K blocks are 292 bytes; 256 values per block.

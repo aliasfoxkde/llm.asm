@@ -1,0 +1,10 @@
+P1.289 quality record
+
+Passed:
+- `make audit-inkling-loop-message-sources`: verifies pinned upstream revision, required mix/RMS/loop source expressions, P1.287 sidecar hash and identity, two-state tensor shape/query metadata, and the catalog query descriptor.
+- `python3 -m ruff check scripts/audit_inkling_loop_message_sources.py`
+- `python3 -m py_compile scripts/audit_inkling_loop_message_sources.py`
+- `git diff --check`
+- `make docs-check`
+
+Scope: source/capture audit only. No model inference, GPU work, or performance measurement. T5500 at IP `192.168.0.203` remains unreachable by SSH (`No route to host`).

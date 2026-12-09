@@ -1,0 +1,64 @@
+{
+  "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "artifact_file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "tensor_count": 3,
+  "total_payload_bytes": 398131200,
+  "all_reader_hashes_match_p1_79": true,
+  "retrieval": "sequential immutable-revision HTTP ranges; tensor payloads not persisted",
+  "chunk_blocks": 16384,
+  "tensors": [
+    {
+      "name": "blk.0.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 19,
+      "offset": 1370777728,
+      "payload_bytes": 132710400,
+      "blocks": 2654208,
+      "payload_sha256": "ad4ff6893c4dbd57f879f8ee417ad1596e9149c32d0b50619bdd28a34f4dc22c",
+      "reader_decoded_f32_sha256": "db8473015a22c619869e2c27fb56fa6d0413f5c9d5180cc78c7da4f32b955e4f",
+      "matches_p1_79_payload": true,
+      "matches_p1_79_oracle_f32": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.1.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 19,
+      "offset": 1617381504,
+      "payload_bytes": 132710400,
+      "blocks": 2654208,
+      "payload_sha256": "c8d238e771ba6de3bc27643ee2cb993d64acc63138fd4f6b1ac9ff49bb47684e",
+      "reader_decoded_f32_sha256": "82f8926f73af16fc4028f76c1af6e8f898a5f77bdfdd28c6ffec4af0343aa0a6",
+      "matches_p1_79_payload": true,
+      "matches_p1_79_oracle_f32": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.2.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 19,
+      "offset": 1864409216,
+      "payload_bytes": 132710400,
+      "blocks": 2654208,
+      "payload_sha256": "06be3454a895dab4ad157fcb1ab30a6b1a7bb37575539869153453699039630a",
+      "reader_decoded_f32_sha256": "aa555d9284d362a4df205e500c6dcc5ad9ff86e2e16f62dfdb43527d67074dd6",
+      "matches_p1_79_payload": true,
+      "matches_p1_79_oracle_f32": true,
+      "chunk_blocks": 16384
+    }
+  ]
+}

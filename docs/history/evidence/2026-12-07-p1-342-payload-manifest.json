@@ -1,0 +1,26 @@
+{
+  "task": "P1.342",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensors": {
+    "blk.0.attn_rel.weight": {
+      "file": "relative_weight.bin",
+      "type_id": 30,
+      "shape": [
+        2304,
+        384
+      ],
+      "bytes": 1769472,
+      "sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e"
+    },
+    "blk.0.attn_rel_clip.weight": {
+      "file": "relative_clip.bin",
+      "type_id": 0,
+      "shape": [
+        16,
+        24
+      ],
+      "bytes": 1536,
+      "sha256": "cb6821d41d271b25d517209e12934c8291f1435555bc00c35681ecc231ab7ce9"
+    }
+  }
+}

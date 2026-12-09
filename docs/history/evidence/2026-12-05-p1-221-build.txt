@@ -1,0 +1,16 @@
+P1.221 layer-11 FFN score/softmax/mix capture provenance
+Pinned llama.cpp: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_mix_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_mix_capture
+Binary SHA256: e599be2e14bd67957a626c371ad16e5820da8b00c7cfd4d11d298ab7513b5148
+Capture source SHA256: f05800854ff4b43ec1b9c42cd4b56bcd7893faab3dc57b4974cd4046c68010eb
+Verifier SHA256: 387d72f121a40f18a67bf439e6d7ea3ebe719e0a7818971675d1bed5c4d8418f
+
+Run:
+build/inkling_ffn_mix_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-221-mix.tsv
+Validator:
+python3 scripts/verify_inkling_ffn_mix_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace docs/history/evidence/2026-12-05-p1-221-mix.tsv.gz --out docs/history/evidence/2026-12-05-p1-221-validation.json
+
+Run host SWARMONE Debian 13, AMD Ryzen 7 5700U. CPU-only, one thread, zero GPU layers. Captured the normalized F32 stack, learned query, score node buffer, softmax result and weighted mix output from graph index/state slot 11. The score and softmax tensors share storage; by the time the callback reads them, the score buffer contains the in-place softmax result. Validation therefore recomputes dot products and the scaled softmax from the captured stack/query, and checks probabilities and weighted output, without claiming direct raw score-output capture.

@@ -1,0 +1,22 @@
+P1.231 upstream CPU model-backed layer-11 MoE top-k capture
+Date: 2026-12-06
+Repository branch: planning/inkling-cpu-quant-hybrid-autotune
+Upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_router_topk_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_router_topk_capture
+Binary SHA-256: 9b921557145993ddc96924800836ca3fda2535a78e65e1ee4cc852993c664492
+
+Capture:
+build/inkling_ffn_router_topk_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-231-topk.tsv
+python3 scripts/verify_inkling_ffn_router_topk_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-231-topk.tsv --biased-trace docs/history/evidence/2026-12-05-p1-230-bias.tsv.gz --out /tmp/p1-231-validation.json
+
+Result: passed. At layer-11 state slots 11/29/41, all eight prompt-token selections contain eight unique, in-range expert IDs in descending biased-score order. Every selection is a valid top-8 set among 128 experts. The minimum selected-versus-unselected score margins were 0.0004987568, 0.0026798546, and 0.0015438497. Captured biased scores match the P1.230 trace bitwise.
+
+Pinned source audit: src/llama-graph.cpp in the recorded upstream revision calls ggml_argsort_top_k(ctx0, selection_probs, n_expert_used), then callback `ffn_moe_topk`; `selection_probs` is the biased score tensor. ggml/src/ggml.c implements ggml_argsort_top_k with descending ggml_argsort then a K-wide view. ggml/src/ggml-cpu/ops.cpp implements descending comparator as data[a] > data[b]. GGUF metadata reports expert_count=128 and expert_used_count=8. The model-backed callback confirms the output contract I32 [8,8,1,1] and direct argsort ancestry from ffn_moe_probs_biased at all three slots.
+
+Correction during execution: an initial capture assumption of K=16 was rejected by the actual graph contract. The pinned GGUF metadata and callback identify K=8; capture and verifier were corrected and rerun successfully. The passing evidence reflects only the corrected run.
+
+No project runtime, expert weight gather/execution, full generation quality, GPU, or performance claim is included.

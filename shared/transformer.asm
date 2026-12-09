@@ -17,6 +17,9 @@ default rel
 %ifndef FAST_Q8
 %define FAST_Q8 1
 %endif
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
 
 %ifndef BARE_METAL
 extern sys_openat_ro
@@ -27,6 +30,35 @@ extern sys_mmap_file
 extern sys_mmap_anon
 extern sys_munmap
 
+%if SAFE_CPU
+extern init_rope_freqs_safe
+extern compute_rope_cs_safe
+extern yarn_adjust_safe
+extern rope_apply_scalar_safe
+extern rmsnorm_scalar_safe
+extern softmax_scalar_safe
+extern silu_mul_scalar_safe
+extern vec_add_scalar_safe
+extern matmul_set_fp16_safe
+extern dequant_row_q8_0_scalar_safe
+extern dot_f32_scalar_safe
+extern saxpy_f32_scalar_safe
+extern tp_matmul_q8_0_scalar_safe
+extern tp_matmul_q4_0_scalar_safe
+%define FN_INIT_ROPE init_rope_freqs_safe
+%define FN_COMPUTE_ROPE compute_rope_cs_safe
+%define FN_YARN yarn_adjust_safe
+%define FN_ROPE_APPLY rope_apply_scalar_safe
+%define FN_RMSNORM rmsnorm_scalar_safe
+%define FN_SOFTMAX softmax_scalar_safe
+%define FN_SILU silu_mul_scalar_safe
+%define FN_VEC_ADD vec_add_scalar_safe
+%define FN_SET_FP16 matmul_set_fp16_safe
+%define FN_DEQUANT dequant_row_q8_0_scalar_safe
+%define FN_DOT dot_f32_scalar_safe
+%define FN_SAXPY saxpy_f32_scalar_safe
+%define FN_TP_MATMUL tp_matmul_q8_0_scalar_safe
+%else
 extern init_rope_freqs
 extern compute_rope_cs
 extern yarn_adjust
@@ -35,13 +67,28 @@ extern rmsnorm_avx2
 extern softmax_avx2
 extern silu_mul_avx2
 extern vec_add_avx2
-
 extern matmul_set_fp16
 extern dequant_row_q8_0
 extern dot_f32_avx2
 extern saxpy_f32_avx2
-
 extern tp_matmul_q8_0
+extern tp_matmul_q4_0
+%define FN_INIT_ROPE init_rope_freqs
+%define FN_COMPUTE_ROPE compute_rope_cs
+%define FN_YARN yarn_adjust
+%define FN_ROPE_APPLY rope_apply_avx2
+%define FN_RMSNORM rmsnorm_avx2
+%define FN_SOFTMAX softmax_avx2
+%define FN_SILU silu_mul_avx2
+%define FN_VEC_ADD vec_add_avx2
+%define FN_SET_FP16 matmul_set_fp16
+%define FN_DEQUANT dequant_row_q8_0
+%define FN_DOT dot_f32_avx2
+%define FN_SAXPY saxpy_f32_avx2
+%define FN_TP_MATMUL tp_matmul_q8_0
+%endif
+extern tensor_metadata_find
+extern dequant_row_q4_0_scalar_safe
 %ifdef GPU
 extern gpu_init
 extern gpu_forward
@@ -124,13 +171,15 @@ model_init:
     cmp     eax, ASMBIN_VERSION
     je      .ver_ok
     cmp     eax, ASMBIN_VERSION_V2
+    je      .ver_ok
+    cmp     eax, ASMBIN_VERSION_V3
     jne     .err_bad_hdr
 .ver_ok:
     xor     ecx, ecx
     test    dword [r15 + HDR_FLAGS], HDR_FLAG_FP16_SCALES
     setnz   cl
     cmp     eax, ASMBIN_VERSION_V2
-    jb      .store_scale_mode
+    jne     .store_scale_mode          ; v1/v3 honor the explicit scale flag
     mov     ecx, 1
 .store_scale_mode:
     mov     [rbx + CTX_FP16_SCALES], ecx
@@ -138,7 +187,7 @@ model_init:
     add     edx, ecx                    ; 3 for fp32 (K>>3), 4 for fp16 (K>>4)
     mov     [rbx + CTX_SCALE_SHIFT], edx
     mov     edi, ecx
-    call    matmul_set_fp16
+    call    FN_SET_FP16
 
     ; Validate every header field / section against the file size
     mov     rdi, r15
@@ -238,6 +287,13 @@ model_init:
     mov     rax, [r15 + HDR_OFF_FINAL_NORM]
     add     rax, r15
     mov     [rbx + CTX_FINAL_NORM_PTR], rax
+    xor     eax, eax
+    cmp     dword [r15 + HDR_VERSION], ASMBIN_VERSION_V3
+    jne     .store_meta_table
+    mov     rax, [r15 + HDR_META_OFF]
+    add     rax, r15
+.store_meta_table:
+    mov     [rbx + CTX_META_TABLE_PTR], rax
 
     ; Compute single anonymous mmap arena size for all activation buffers + KV cache
     ; First pass: compute exact aligned offsets (stored temporarily as relative offsets!)
@@ -340,8 +396,8 @@ model_init:
     ; Precompute exact FP64 RoPE inverse frequencies
     mov     rdi, [rbx + CTX_BUF_INV_FREQ]
     mov     rsi, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_ROPE_THETA]
-    call    init_rope_freqs
+    movss   xmm0, [rbx + CTX_ROPE_THETA]
+    call    FN_INIT_ROPE
     ; YaRN (header factor > 1.0): adjust inv_freq and the cos/sin scale
     cmp     dword [rel g_rope_factor], 0x3F800000
     jle     .no_yarn
@@ -349,10 +405,10 @@ model_init:
     je      .no_yarn
     mov     rdi, [rbx + CTX_BUF_INV_FREQ]
     mov     rsi, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_ROPE_THETA]
-    vmovss  xmm1, [rel g_rope_factor]
+    movss   xmm0, [rbx + CTX_ROPE_THETA]
+    movss   xmm1, [rel g_rope_factor]
     mov     edx, [rel g_rope_orig]
-    call    yarn_adjust
+    call    FN_YARN
 .no_yarn:
 %ifdef GPU
     call    gpu_init                    ; exits with a message on CUDA errors
@@ -567,6 +623,8 @@ validate_asmbin:
 .ht_done:
 
     ; --- embedding: vocab rows of (dim + dim >> shift) bytes
+    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
+    je      .head_ok                   ; descriptor validation checks exact v3 payload ranges
     mov     eax, [r12 + HDR_DIM]
     mov     r8, rax
     mov     ecx, r14d
@@ -586,6 +644,8 @@ validate_asmbin:
 .head_ok:
 
     ; --- layers: stride >= the layout transformer_forward / gpu_init expect
+    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
+    je      .layers_v3                 ; v3 descriptors validate per-tensor sizes/offsets
     mov     ecx, r14d
     mov     eax, [r12 + HDR_DIM]
     mov     r8, rax
@@ -632,6 +692,10 @@ validate_asmbin:
     mov     rax, [r12 + HDR_LAYER_STRIDE]
     cmp     rax, r8
     VFAIL_IF b, vm_layers
+.layers_v3:
+    mov     rax, [r12 + HDR_LAYER_STRIDE]
+    test    rax, 63
+    VFAIL_IF nz, vm_layers
     test    rax, 15
     VFAIL_IF nz, vm_layers
     mov     r8, [r12 + HDR_LAYER_STRIDE]
@@ -652,12 +716,338 @@ validate_asmbin:
     shl     r8, 2
     VRANGE  rbx, r8, vm_layers
 
+    ; Validate complete v3 per-tensor descriptors before model pointer use.
+    mov     rdi, r12
+    mov     rsi, r13
+    mov     edx, r14d
+    call    validate_tensor_metadata
+    test    rax, rax
+    jnz     .out
+
+.valid:
     xor     eax, eax
 .out:
     pop     r15
     pop     r14
     pop     r13
     pop     r12
+    pop     rbx
+    ret
+
+; rax = validate_tensor_metadata(base=rdi, file_size=rsi, scale_shift=edx)
+; Accepts v1/v2 unchanged. For v3, validates canonical tensor inventory,
+; shapes, per-tensor Q8/Q4_0/F32 layouts, lengths, offsets and ranges.
+validate_tensor_metadata:
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    mov     r12, rdi
+    mov     r13, rsi
+    mov     r14d, edx
+    cmp     dword [r12 + HDR_VERSION], ASMBIN_VERSION_V3
+    jne     .valid
+    cmp     r13, 160
+    jb      .invalid
+    cmp     qword [r12 + HDR_FILE_SIZE], 160
+    jb      .invalid
+    cmp     qword [r12 + HDR_FILE_SIZE], r13
+    ja      .invalid
+    mov     r15, [r12 + HDR_META_OFF]
+    mov     rbp, [r12 + HDR_META_SIZE]
+    test    r15, 63
+    jnz     .invalid
+    cmp     r15, r13
+    ja      .invalid
+    mov     rax, r13
+    mov     rdx, [r12 + HDR_FILE_SIZE]
+    sub     rdx, r15
+    mov     rax, r13
+    sub     rax, r15
+    cmp     rbp, rdx
+    ja      .invalid
+    cmp     rbp, rax
+    ja      .invalid
+    cmp     rbp, 16
+    jb      .invalid
+    lea     rbx, [r12 + r15]
+    cmp     dword [rbx], 0x444D5441     ; "ATMD"
+    jne     .invalid
+    cmp     word [rbx + 4], 1           ; descriptor table version
+    jne     .invalid
+    cmp     word [rbx + 6], 16
+    jne     .invalid
+    cmp     dword [rbx + 8], 40
+    jne     .invalid
+    mov     eax, [rbx + 12]
+    cmp     eax, [r12 + HDR_META_COUNT]
+    jne     .invalid
+    cmp     dword [r12 + HDR_META_ENTRY_SIZE], 40
+    jne     .invalid
+    cmp     qword [r12 + 152], 0          ; reserved v3 header extension bytes
+    jne     .invalid
+    mov     r8d, eax                    ; entry count
+    mov     eax, [r12 + HDR_N_LAYERS]
+    imul    eax, eax, 11
+    add     eax, 2                      ; embedding + per-layer 11 + final norm
+    test    dword [r12 + HDR_FLAGS], HDR_FLAG_TIED_EMB
+    jnz     .count_ready
+    inc     eax                         ; untied LM head
+.count_ready:
+    cmp     r8d, eax
+    jne     .invalid
+    mov     rax, r8
+    imul    rax, 40
+    add     rax, 16
+    cmp     rax, rbp                    ; no truncation or trailing metadata bytes
+    jne     .invalid
+    add     rbx, 16                     ; first descriptor
+    xor     r9d, r9d                    ; descriptor index
+    xor     r10d, r10d                 ; previous tensor end
+.entry_loop:
+    cmp     r9, r8
+    jae     .valid
+    mov     r11, r9
+    imul    r11, 40
+    add     r11, rbx                    ; descriptor pointer
+
+    ; Enforce canonical order: embedding; 11 descriptors per layer; final norm; optional LM head.
+    test    r9d, r9d
+    jz      .expect_embedding
+    mov     eax, r9d
+    dec     eax
+    mov     ecx, [r12 + HDR_N_LAYERS]
+    imul    ecx, ecx, 11
+    cmp     eax, ecx
+    jae     .expect_global_tail
+    mov     ecx, 11
+    xor     edx, edx
+    div     ecx
+    mov     edi, edx
+    add     edi, 2                      ; IDs 2..12
+    mov     esi, eax                    ; layer index
+    jmp     .check_identity
+.expect_embedding:
+    mov     edi, 1
+    mov     esi, -1
+    jmp     .check_identity
+.expect_global_tail:
+    cmp     eax, ecx
+    jne     .expect_lm_head
+    mov     edi, 13
+    mov     esi, -1
+    jmp     .check_identity
+.expect_lm_head:
+    mov     edi, 14
+    mov     esi, -1
+.check_identity:
+    cmp     [r11], edi
+    jne     .invalid
+    cmp     [r11 + 4], esi
+    jne     .invalid
+    mov     eax, [r11 + 12]
+    shr     eax, 8
+    test    eax, eax                    ; reserved descriptor bytes
+    jnz     .invalid
+
+    ; Compute the only legal rank and dimensions for each tensor ID.
+    mov     ecx, 1                      ; expected rank
+    xor     edx, edx                    ; expected dimension 1 for rank-1 tensors
+    cmp     edi, 1
+    je      .shape_q8_vocab
+    cmp     edi, 14
+    je      .shape_q8_vocab
+    cmp     edi, 2
+    je      .shape_dim
+    cmp     edi, 5
+    je      .shape_dim
+    cmp     edi, 13
+    je      .shape_dim
+    cmp     edi, 3
+    je      .shape_head
+    cmp     edi, 4
+    je      .shape_head
+    mov     ecx, 2                      ; matrix descriptor
+    cmp     edi, 6
+    je      .shape_qdim_dim
+    cmp     edi, 7
+    je      .shape_kvdim_dim
+    cmp     edi, 8
+    je      .shape_kvdim_dim
+    cmp     edi, 9
+    je      .shape_dim_qdim
+    cmp     edi, 10
+    je      .shape_hidden_dim
+    cmp     edi, 11
+    je      .shape_hidden_dim
+    cmp     edi, 12
+    je      .shape_dim_hidden
+    jmp     .invalid
+.shape_q8_vocab:
+    mov     ecx, 2
+    mov     esi, [r12 + HDR_VOCAB_SIZE]
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_dim:
+    mov     esi, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_head:
+    mov     esi, [r12 + HDR_HEAD_DIM]
+    jmp     .shape_ready
+.shape_qdim_dim:
+    mov     eax, [r12 + HDR_N_HEADS]
+    imul    eax, [r12 + HDR_HEAD_DIM]
+    mov     esi, eax
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_kvdim_dim:
+    mov     eax, [r12 + HDR_N_KV_HEADS]
+    imul    eax, [r12 + HDR_HEAD_DIM]
+    mov     esi, eax
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_dim_qdim:
+    mov     esi, [r12 + HDR_DIM]
+    mov     edx, [r12 + HDR_N_HEADS]
+    imul    edx, [r12 + HDR_HEAD_DIM]
+    jmp     .shape_ready
+.shape_hidden_dim:
+    mov     esi, [r12 + HDR_HIDDEN_DIM]
+    mov     edx, [r12 + HDR_DIM]
+    jmp     .shape_ready
+.shape_dim_hidden:
+    mov     esi, [r12 + HDR_DIM]
+    mov     edx, [r12 + HDR_HIDDEN_DIM]
+.shape_ready:
+    cmp     [r11 + 12], cl              ; rank
+    jne     .invalid
+    cmp     [r11 + 16], esi             ; dimension 0
+    jne     .invalid
+    cmp     [r11 + 20], edx             ; dimension 1
+    jne     .invalid
+
+    ; Quantized tensors use per-tensor Q8 (layout 2/3) or Q4_0 (layout 4).
+    cmp     edi, 1
+    je      .check_q8_type
+    cmp     edi, 14
+    je      .check_q8_type
+    cmp     edi, 13
+    je      .check_f32_type
+    cmp     edi, 6
+    jb      .check_f32_type
+.check_q8_type:
+    cmp     word [r11 + 8], 2
+    jne     .check_q4_type
+    cmp     r14d, 4
+    jne     .q8_fp32
+    cmp     word [r11 + 10], 2
+    jne     .invalid
+    jmp     .q8_length
+.q8_fp32:
+    cmp     word [r11 + 10], 3
+    jne     .invalid
+.q8_length:
+    mov     eax, edx                    ; columns
+    mov     ecx, r14d
+    shr     eax, cl                     ; scale bytes per row = cols >> shift
+    add     eax, edx
+    imul    rax, rsi                    ; row stride * rows
+    cmp     [r11 + 32], rax
+    jne     .invalid
+    jmp     .check_exact_offset
+.check_q4_type:
+    cmp     word [r11 + 8], 3
+    jne     .invalid
+    cmp     word [r11 + 10], 4
+    jne     .invalid
+    mov     eax, edx                    ; Q4_0 columns
+    test    eax, 31
+    jnz     .invalid
+    shr     eax, 5
+    imul    eax, 18                     ; bytes per block
+    imul    rax, rsi                    ; row count * Q4_0 row bytes
+    cmp     [r11 + 32], rax
+    jne     .invalid
+    jmp     .check_exact_offset
+.check_f32_type:
+    cmp     word [r11 + 8], 1
+    jne     .invalid
+    cmp     word [r11 + 10], 1
+    jne     .invalid
+    mov     eax, esi
+    shl     rax, 2
+    cmp     [r11 + 32], rax
+    jne     .invalid
+.check_exact_offset:
+    ; The current inference path still uses fixed header-derived pointers, so
+    ; metadata offsets must describe those same payload locations exactly.
+    cmp     edi, 1
+    je      .offset_embedding
+    cmp     edi, 2
+    je      .offset_layer_start
+    cmp     edi, 3
+    je      .offset_previous_end
+    cmp     edi, 4
+    je      .offset_previous_end
+    cmp     edi, 5
+    je      .offset_previous_end
+    cmp     edi, 12
+    ja      .offset_global_tail
+    mov     rax, r10
+    add     rax, 63
+    and     rax, -64
+    jmp     .offset_compare
+.offset_embedding:
+    mov     rax, [r12 + HDR_OFF_EMBED]
+    jmp     .offset_compare
+.offset_layer_start:
+    mov     eax, [r11 + 4]
+    imul    rax, [r12 + HDR_LAYER_STRIDE]
+    add     rax, [r12 + HDR_OFF_LAYERS]
+    jmp     .offset_compare
+.offset_previous_end:
+    mov     rax, r10
+    jmp     .offset_compare
+.offset_global_tail:
+    cmp     edi, 13
+    je      .offset_final_norm
+    mov     rax, [r12 + HDR_OFF_LM_HEAD]
+    jmp     .offset_compare
+.offset_final_norm:
+    mov     rax, [r12 + HDR_OFF_FINAL_NORM]
+.offset_compare:
+    cmp     [r11 + 24], rax
+    jne     .invalid
+.check_range:
+    mov     rax, [r11 + 24]
+    cmp     rax, r10
+    jb      .invalid                    ; descriptors must not overlap
+    cmp     rax, r15
+    ja      .invalid
+    mov     rcx, [r11 + 32]
+    test    rcx, rcx
+    jz      .invalid
+    mov     rdx, r15
+    sub     rdx, rax
+    cmp     rcx, rdx
+    ja      .invalid
+    add     rax, rcx
+    mov     r10, rax
+    inc     r9
+    jmp     .entry_loop
+.valid:
+    xor     eax, eax
+    jmp     .done
+.invalid:
+    lea     rax, [rel vm_meta]
+.done:
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
     pop     rbx
     ret
 
@@ -698,22 +1088,25 @@ transformer_forward:
 
     mov     [rsp + 0], rsi              ; pos
     mov     [rsp + 8], rdx              ; compute_logits
+    mov     [rsp + 128], rdi            ; token_id
     lea     rbx, [rel g_ctx]
 
     ; Precompute att_scale = 1.0f / sqrt(head_dim) and gqa_ratio = n_heads / n_kv_heads
     mov     rax, [rbx + CTX_HEAD_DIM]
-    vcvtsi2ss xmm0, xmm0, rax
-    vsqrtss xmm0, xmm0, xmm0
-    vmovss  xmm1, [rel t_one]
-    vdivss  xmm1, xmm1, xmm0
-    vmovss  [rsp + 112], xmm1
+    cvtsi2ss xmm0, rax
+    sqrtss  xmm0, xmm0
+    movss   xmm1, [rel t_one]
+    divss   xmm1, xmm0
+    movss   [rsp + 112], xmm1
 
     mov     rax, [rbx + CTX_N_HEADS]
     xor     edx, edx
     div     qword [rbx + CTX_N_KV_HEADS]
     mov     [rsp + 116], eax
 
-    ; 1. Embedding lookup: dequantize row token_id of embed_tokens into buf_x
+    ; 1. Embedding lookup: descriptor-aware for v3, fixed-stride for v1/v2.
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_embedding
     mov     rax, [rbx + CTX_DIM]
     mov     ecx, [rbx + CTX_SCALE_SHIFT]
     mov     rdx, rax
@@ -723,7 +1116,31 @@ transformer_forward:
     add     rdi, [rbx + CTX_EMB_PTR]
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, rax                    ; dim
-    call    dequant_row_q8_0
+    call    FN_DEQUANT
+    jmp     .embedding_done
+.v3_embedding:
+    mov     rdi, [rbx + CTX_META_TABLE_PTR]
+    mov     esi, [rbx + CTX_N_LAYERS]
+    mov     edx, 1
+    mov     ecx, -1
+    call    tensor_metadata_find
+    mov     r11, rax
+    mov     rax, [r11 + 32]             ; payload length
+    xor     edx, edx
+    div     qword [rbx + CTX_VOCAB_SIZE]
+    imul    rax, [rsp + 128]            ; token_id * descriptor row bytes
+    add     rax, [r11 + 24]
+    add     rax, [rbx + CTX_MMAP_BASE]
+    mov     rdi, rax
+    mov     rsi, [rbx + CTX_BUF_X]
+    mov     rdx, [rbx + CTX_DIM]
+    cmp     word [r11 + 8], 3
+    je      .v3_embedding_q4
+    call    FN_DEQUANT
+    jmp     .embedding_done
+.v3_embedding_q4:
+    call    dequant_row_q4_0_scalar_safe
+.embedding_done:
 
     ; 2. Compute RoPE cos/sin tables ONCE for this position (reused by all 28 layers!)
     mov     rdi, [rbx + CTX_BUF_COS]
@@ -732,7 +1149,7 @@ transformer_forward:
     mov     rcx, [rbx + CTX_HEAD_DIM]
     shr     rcx, 1                      ; half_dim
     mov     r8,  [rsp + 0]              ; pos
-    call    compute_rope_cs
+    call    FN_COMPUTE_ROPE
 
     ; 3. Transformer Layer Loop (l = 0 .. n_layers - 1)
     mov     qword [rsp + 16], 0
@@ -807,15 +1224,38 @@ transformer_forward:
     ALIGN64 rax
     mov     [rsp + 104], rax            ; down_proj [dim, hidden_dim]
 
+    ; v3 metadata is authoritative for norm offsets. Legacy models keep the
+    ; existing fixed-stride pointers; projection calls resolve descriptors.
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    je      .legacy_norm_ptrs
+    %macro RESOLVE_V3_NORM 2
+        mov     rdi, [rbx + CTX_META_TABLE_PTR]
+        mov     esi, [rbx + CTX_N_LAYERS]
+        mov     edx, %1
+        mov     ecx, [rsp + 16]
+        call    tensor_metadata_find
+        mov     rax, [rax + 24]
+        add     rax, [rbx + CTX_MMAP_BASE]
+        mov     [rsp + %2], rax
+    %endmacro
+    RESOLVE_V3_NORM 2, 24
+    RESOLVE_V3_NORM 3, 32
+    RESOLVE_V3_NORM 4, 40
+    RESOLVE_V3_NORM 5, 48
+    %unmacro RESOLVE_V3_NORM 2
+.legacy_norm_ptrs:
+
     ; --- 3a. Input RMSNorm: buf_xb = rmsnorm(buf_x, in_norm) ---
     mov     rdi, [rbx + CTX_BUF_XB]
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rsp + 24]
     mov     rcx, [rbx + CTX_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    movss   xmm0, [rbx + CTX_RMS_EPS]
+    call    FN_RMSNORM
 
-    ; --- 3b. Fused Q + K + V projection in ONE parallel matmul (zero padding between q/k/v!) ---
+    ; --- 3b. Fused legacy Q/K/V or per-descriptor v3 projections ---
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_qkv
     mov     rdi, [rsp + 56]             ; q_proj (contiguous with k_proj, v_proj)
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_BUF_Q]      ; buf_q (contiguous with buf_k, buf_v)
@@ -823,7 +1263,31 @@ transformer_forward:
     add     rcx, [rbx + CTX_KV_DIM]
     add     rcx, [rbx + CTX_KV_DIM]     ; M = q_dim + 2*kv_dim (4096)
     mov     r8,  [rbx + CTX_DIM]        ; K = dim (1024)
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
+    jmp     .qkv_done
+.v3_qkv:
+    mov     edi, 6
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_Q]
+    mov     r8,  [rbx + CTX_Q_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+    mov     edi, 7
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_K]
+    mov     r8,  [rbx + CTX_KV_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+    mov     edi, 8
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_V]
+    mov     r8,  [rbx + CTX_KV_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+.qkv_done:
 
     ; --- 3c. Qwen3 QK-Norm (RMSNorm per head over head_dim, in-place) ---
     cmp     dword [rbx + CTX_QK_NORM], 0
@@ -837,8 +1301,8 @@ transformer_forward:
     mov     rsi, r12
     mov     rdx, [rsp + 32]             ; q_norm
     mov     rcx, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    movss   xmm0, [rbx + CTX_RMS_EPS]
+    call    FN_RMSNORM
     add     r12, r14
     dec     r13
     jnz     .qnorm_lp
@@ -850,8 +1314,8 @@ transformer_forward:
     mov     rsi, r12
     mov     rdx, [rsp + 40]             ; k_norm
     mov     rcx, [rbx + CTX_HEAD_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    movss   xmm0, [rbx + CTX_RMS_EPS]
+    call    FN_RMSNORM
     add     r12, r14
     dec     r13
     jnz     .knorm_lp
@@ -863,14 +1327,14 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_SIN]
     mov     rcx, [rbx + CTX_N_HEADS]
     mov     r8,  [rbx + CTX_HEAD_DIM]
-    call    rope_apply_avx2
+    call    FN_ROPE_APPLY
 
     mov     rdi, [rbx + CTX_BUF_K]
     mov     rsi, [rbx + CTX_BUF_COS]
     mov     rdx, [rbx + CTX_BUF_SIN]
     mov     rcx, [rbx + CTX_N_KV_HEADS]
     mov     r8,  [rbx + CTX_HEAD_DIM]
-    call    rope_apply_avx2
+    call    FN_ROPE_APPLY
 
     ; --- 3e. Store K, V at contiguous cache[l, kv_h, pos, head_dim] ---
     ; layer_kv_base_bytes = l * max_seq * kv_dim * 4
@@ -903,11 +1367,19 @@ transformer_forward:
 .kv_copy_lp:
     cmp     r9, r14
     jae     .kv_head_next
+%if SAFE_CPU
+    mov     rax, [rsi + r9]
+    mov     [rdi + r9], rax
+    mov     rax, [r8 + r9]
+    mov     [rdx + r9], rax
+    add     r9, 8
+%else
     vmovups ymm0, [rsi + r9]
     vmovups ymm1, [r8 + r9]
     vmovups [rdi + r9], ymm0
     vmovups [rdx + r9], ymm1
     add     r9, 32
+%endif
     jmp     .kv_copy_lp
 .kv_head_next:
     add     rsi, r14
@@ -945,11 +1417,19 @@ transformer_forward:
 .kv_copy_lp:
     cmp     r9, rcx
     jae     .kv_copy_done
+%if SAFE_CPU
+    mov     rax, [rsi + r9]
+    mov     [rdi + r9], rax
+    mov     rax, [r8 + r9]
+    mov     [rdx + r9], rax
+    add     r9, 8
+%else
     vmovups ymm0, [rsi + r9]
     vmovups ymm1, [r8 + r9]
     vmovups [rdi + r9], ymm0
     vmovups [rdx + r9], ymm1
     add     r9, 32
+%endif
     jmp     .kv_copy_lp
 .kv_copy_done:
 
@@ -991,11 +1471,11 @@ transformer_forward:
     mov     rdi, r14                    ; q_head
     mov     rsi, r15                    ; k_vec
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    dot_f32_avx2                ; xmm0 = dot
+    call    FN_DOT                ; xmm0 = dot
     pop     r11
     pop     rcx
-    vmulss  xmm0, xmm0, [rsp + 112]     ; * att_scale
-    vmovss  [r11 + rcx*4], xmm0
+    mulss   xmm0, [rsp + 112]     ; * att_scale
+    movss   [r11 + rcx*4], xmm0
     add     r15, rbp
     inc     rcx
     jmp     .score_lp
@@ -1005,7 +1485,7 @@ transformer_forward:
     mov     rdi, [rbx + CTX_BUF_ATT_SCR]
     mov     rsi, [rsp + 0]
     inc     rsi
-    call    softmax_avx2
+    call    FN_SOFTMAX
 
     ; Zero att_head = buf_att_out + h * head_dim * 4
     mov     rax, r12
@@ -1016,13 +1496,22 @@ transformer_forward:
 
     mov     rcx, [rbx + CTX_HEAD_DIM]
     shl     rcx, 2
+%if SAFE_CPU
+    xor     eax, eax
+%else
     vxorps  ymm0, ymm0, ymm0
     xor     eax, eax
+%endif
 .zero_att:
     cmp     rax, rcx
     jae     .val_accum
+%if SAFE_CPU
+    mov     qword [r14 + rax], 0
+    add     rax, 8
+%else
     vmovups [r14 + rax], ymm0
     add     rax, 32
+%endif
     jmp     .zero_att
 
 .val_accum:
@@ -1035,13 +1524,13 @@ transformer_forward:
 .val_lp:
     cmp     rcx, [rsp + 0]
     ja      .head_next
-    vmovss  xmm0, [r11 + rcx*4]         ; prob[t]
+    movss   xmm0, [r11 + rcx*4]         ; prob[t]
     push    rcx
     push    r11
     mov     rdi, r14                    ; att_head
     mov     rsi, r15                    ; v_vec
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    saxpy_f32_avx2
+    call    FN_SAXPY
     pop     r11
     pop     rcx
     add     r15, rbp
@@ -1060,35 +1549,66 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_XB]
     mov     rcx, [rbx + CTX_DIM]
     mov     r8,  [rbx + CTX_Q_DIM]
-    call    tp_matmul_q8_0
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_o_proj
+    call    FN_TP_MATMUL
+    jmp     .o_proj_done
+.v3_o_proj:
+    mov     edi, 9
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_ATT_OUT]
+    mov     rcx, [rbx + CTX_BUF_XB]
+    mov     r8,  [rbx + CTX_DIM]
+    mov     r9,  [rbx + CTX_Q_DIM]
+    call    tensor_matmul
+.o_proj_done:
 
     mov     rdi, [rbx + CTX_BUF_X]
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_DIM]
-    call    vec_add_avx2
+    call    FN_VEC_ADD
 
     ; --- 3h. Post-attention RMSNorm + SwiGLU MLP + residual ---
     mov     rdi, [rbx + CTX_BUF_XB]
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rsp + 48]             ; post_norm
     mov     rcx, [rbx + CTX_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    movss   xmm0, [rbx + CTX_RMS_EPS]
+    call    FN_RMSNORM
 
-    ; Fused gate_proj + up_proj in ONE parallel matmul (contiguous in weights & arena!)
+    ; Fused legacy gate/up or descriptor-dispatched v3 projections.
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_gate_up
     mov     rdi, [rsp + 88]             ; gate_proj (contiguous with up_proj)
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_BUF_GATE]   ; buf_gate (contiguous with buf_up)
     mov     rcx, [rbx + CTX_HIDDEN_DIM]
     add     rcx, rcx                    ; M = 2 * hidden_dim (6144)
     mov     r8,  [rbx + CTX_DIM]        ; K = dim (1024)
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
+    jmp     .gate_up_done
+.v3_gate_up:
+    mov     edi, 10
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_GATE]
+    mov     r8,  [rbx + CTX_HIDDEN_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+    mov     edi, 11
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_XB]
+    mov     rcx, [rbx + CTX_BUF_UP]
+    mov     r8,  [rbx + CTX_HIDDEN_DIM]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+.gate_up_done:
 
     ; SwiGLU: buf_gate = silu(buf_gate) * buf_up
     mov     rdi, [rbx + CTX_BUF_GATE]
     mov     rsi, [rbx + CTX_BUF_UP]
     mov     rdx, [rbx + CTX_HIDDEN_DIM]
-    call    silu_mul_avx2
+    call    FN_SILU
 
     ; down_proj + residual
     mov     rdi, [rsp + 104]            ; down_proj
@@ -1096,12 +1616,24 @@ transformer_forward:
     mov     rdx, [rbx + CTX_BUF_XB]
     mov     rcx, [rbx + CTX_DIM]
     mov     r8,  [rbx + CTX_HIDDEN_DIM]
-    call    tp_matmul_q8_0
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_down_proj
+    call    FN_TP_MATMUL
+    jmp     .down_proj_done
+.v3_down_proj:
+    mov     edi, 12
+    mov     rsi, [rsp + 16]
+    mov     rdx, [rbx + CTX_BUF_GATE]
+    mov     rcx, [rbx + CTX_BUF_XB]
+    mov     r8,  [rbx + CTX_DIM]
+    mov     r9,  [rbx + CTX_HIDDEN_DIM]
+    call    tensor_matmul
+.down_proj_done:
 
     mov     rdi, [rbx + CTX_BUF_X]
     mov     rsi, [rbx + CTX_BUF_XB]
     mov     rdx, [rbx + CTX_DIM]
-    call    vec_add_avx2
+    call    FN_VEC_ADD
 
     inc     qword [rsp + 16]
     jmp     .layer_lp
@@ -1115,15 +1647,34 @@ transformer_forward:
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rbx + CTX_FINAL_NORM_PTR]
     mov     rcx, [rbx + CTX_DIM]
-    vmovss  xmm0, [rbx + CTX_RMS_EPS]
-    call    rmsnorm_avx2
+    movss   xmm0, [rbx + CTX_RMS_EPS]
+    call    FN_RMSNORM
 
+    cmp     qword [rbx + CTX_META_TABLE_PTR], 0
+    jne     .v3_lm_head
     mov     rdi, [rbx + CTX_LM_HEAD_PTR] ; = embeddings when tied
     mov     rsi, [rbx + CTX_BUF_X]
     mov     rdx, [rbx + CTX_BUF_LOGITS]
     mov     rcx, [rbx + CTX_VOCAB_SIZE]
     mov     r8,  [rbx + CTX_DIM]
-    call    tp_matmul_q8_0
+    call    FN_TP_MATMUL
+    jmp     .logits_done
+.v3_lm_head:
+    mov     rdi, [rbx + CTX_MMAP_BASE]
+    test    dword [rdi + HDR_FLAGS], HDR_FLAG_TIED_EMB
+    jz      .v3_untied_head
+    mov     edi, 1
+    jmp     .v3_head_call
+.v3_untied_head:
+    mov     edi, 14
+.v3_head_call:
+    mov     rsi, -1
+    mov     rdx, [rbx + CTX_BUF_X]
+    mov     rcx, [rbx + CTX_BUF_LOGITS]
+    mov     r8,  [rbx + CTX_VOCAB_SIZE]
+    mov     r9,  [rbx + CTX_DIM]
+    call    tensor_matmul
+.logits_done:
 
 .done:
     add     rsp, 136
@@ -1132,6 +1683,66 @@ transformer_forward:
     pop     r13
     pop     r12
     pop     rbp
+    pop     rbx
+    ret
+
+; Per-tensor v3 projection dispatch.
+; Args: id, layer, x, out, rows, cols. Descriptors have been validated by
+; model_init; offsets are relative to the .asmbin mmap base.
+tensor_matmul:
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    push    r15
+    sub     rsp, 16
+    mov     r12d, edi
+    mov     r13d, esi
+    mov     r14, rdx
+    mov     r15, rcx
+    mov     [rsp], r8
+    mov     [rsp + 8], r9
+    lea     rbx, [rel g_ctx]
+    mov     rdi, [rbx + CTX_META_TABLE_PTR]
+    mov     esi, [rbx + CTX_N_LAYERS]
+    mov     edx, r12d
+    mov     ecx, r13d
+    call    tensor_metadata_find
+    test    rax, rax
+    jz      .invalid
+    mov     r10, rax
+    movzx   r11d, word [r10 + 8]
+    mov     rdi, [rbx + CTX_MMAP_BASE]
+    add     rdi, [r10 + 24]
+    mov     rsi, r14
+    mov     rdx, r15
+    mov     rcx, [rsp]
+    mov     r8,  [rsp + 8]
+    cmp     r11d, 3
+    je      .q4
+    cmp     r11d, 2
+    jne     .invalid
+%if SAFE_CPU
+    call    tp_matmul_q8_0_scalar_safe
+%else
+    call    tp_matmul_q8_0
+%endif
+    jmp     .return
+.q4:
+%if SAFE_CPU
+    call    tp_matmul_q4_0_scalar_safe
+%else
+    call    tp_matmul_q4_0
+%endif
+    jmp     .return
+.invalid:
+    ; Impossible after metadata validation; fail closed if context is corrupted.
+.return:
+    add     rsp, 16
+    pop     r15
+    pop     r14
+    pop     r13
+    pop     r12
     pop     rbx
     ret
 
@@ -1209,11 +1820,11 @@ gqa_attn_range:
     mov     rdi, r14
     mov     rsi, r15
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    dot_f32_avx2
+    call    FN_DOT
     pop     r11
     pop     rcx
-    vmulss  xmm0, xmm0, [rsp + 16]
-    vmovss  [r11 + rcx*4], xmm0
+    mulss   xmm0, [rsp + 16]
+    movss   [r11 + rcx*4], xmm0
     add     r15, rbp                    ; contiguous +512B!
     inc     rcx
     jmp     .sc_lp
@@ -1224,7 +1835,7 @@ gqa_attn_range:
     mov     rdi, r11
     mov     rsi, [rsp + 24]             ; pos (rsp+8 + 16 = rsp+24)
     inc     rsi
-    call    softmax_avx2
+    call    FN_SOFTMAX
     add     rsp, 8
     pop     r11
 
@@ -1233,13 +1844,22 @@ gqa_attn_range:
     imul    rax, rbp
     mov     r14, [rbx + CTX_BUF_ATT_OUT]
     add     r14, rax
+%if SAFE_CPU
+    xor     eax, eax
+%else
     vxorps  ymm0, ymm0, ymm0
     xor     eax, eax
+%endif
 .z_lp:
     cmp     rax, rbp
     jae     .v_acc
+%if SAFE_CPU
+    mov     qword [r14 + rax], 0
+    add     rax, 8
+%else
     vmovups [r14 + rax], ymm0
     add     rax, 32
+%endif
     jmp     .z_lp
 
 .v_acc:
@@ -1249,13 +1869,13 @@ gqa_attn_range:
 .v_lp:
     cmp     rcx, [rsp + 8]
     ja      .h_next
-    vmovss  xmm0, [r11 + rcx*4]
+    movss   xmm0, [r11 + rcx*4]
     push    rcx
     push    r11
     mov     rdi, r14
     mov     rsi, r15
     mov     rdx, [rbx + CTX_HEAD_DIM]
-    call    saxpy_f32_avx2
+    call    FN_SAXPY
     pop     r11
     pop     rcx
     add     r15, rbp                    ; contiguous +512B!
@@ -1292,6 +1912,7 @@ vm_tokoffs: db "invalid .asmbin: tokenizer string table out of range or not sort
 vm_tokht:  db "invalid .asmbin: tokenizer merge table out of range", 0
 vm_embed:  db "invalid .asmbin: embedding table out of range", 0
 vm_layers: db "invalid .asmbin: layer / final-norm section out of range", 0
+vm_meta:   db "invalid .asmbin: tensor metadata malformed or incompatible", 0
 
 section .bss
 alignb 64

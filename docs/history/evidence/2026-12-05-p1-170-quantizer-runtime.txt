@@ -1,0 +1,6 @@
+python3 scripts/audit_isa.py --no-avx build/q5_k_matmul.o
+build/q5_k_matmul.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_q5_k_q8_k
+build/test_q5_k_q8_k: no VEX/AVX instructions found
+python3 scripts/test_q8_k_quantize_assembly.py --bin build/test_q5_k_q8_k
+PASS Q8_K assembly quantizer: synthetic vectors and model activation match C/Python; model packed SHA256 b55e04125f2c71535b4c2c8864e0cb3d45f5583f01e36a07d2a87bb8ca2ba1ae

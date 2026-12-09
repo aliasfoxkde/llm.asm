@@ -1,0 +1,33 @@
+{
+  "task": "P1.367",
+  "result": "PASS layer-0 gate and gated attention same-run composition",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "p174_q5_trace_sha256": "6eee5f7bd0816da1966d980b93cd8955e5b496f7d2194ff49affb3d14a1c4438",
+  "gate_capture_sha256": "a9dba1085f7de5426892fac057482d162ed00631694775ca007efc9c71e677d6",
+  "p174_gate_activation_sha256": "d4ea6aa9348b27dc47aa11a276e2f3bdcdebf2a70c18dac5921c15f9563ef924",
+  "p1366_flash_capture_sha256": "34dbc1a70211620ef6dd6090d767f28cc4a8c7ce3fafd3a9b9845e4106d0044f",
+  "visit_index": 0,
+  "state_slot": 0,
+  "flash_callback_requests": 48,
+  "flash_callback_observations": 48,
+  "gate_projection_last_token_max_absolute_error_vs_p174": 1.430511474609375e-06,
+  "sigmoid_max_absolute_error_vs_f64": 5.960464477539063e-08,
+  "flash_max_absolute_error_vs_p1366_dense_reference": 1.9073486328125e-06,
+  "gated_attention_max_absolute_error_vs_dense_times_sigmoid": 7.152557373046875e-07,
+  "absolute_tolerance": 2e-05,
+  "elements": 24576,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

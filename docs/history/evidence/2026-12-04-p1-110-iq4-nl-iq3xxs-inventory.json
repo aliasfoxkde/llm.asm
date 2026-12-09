@@ -1,0 +1,284 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "data_offset": 11977856,
+  "metadata_source": "P1.105 exact header-only inventory",
+  "tensor_count": 18,
+  "iq4_nl_tensor_count": 18,
+  "total_iq4_nl_payload_bytes": 3439853568,
+  "tensors": [
+    {
+      "name": "blk.6.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 2887227520,
+      "data_offset_relative": 2875249664,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.7.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 3283314816,
+      "data_offset_relative": 3271336960,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.8.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 3700746368,
+      "data_offset_relative": 3688768512,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.9.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 4117846144,
+      "data_offset_relative": 4105868288,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.10.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 4629833856,
+      "data_offset_relative": 4617856000,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.11.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 5071024256,
+      "data_offset_relative": 5059046400,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.12.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 5490391168,
+      "data_offset_relative": 5478413312,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.13.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 5971247232,
+      "data_offset_relative": 5959269376,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.14.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 6368200832,
+      "data_offset_relative": 6356222976,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.15.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 6807382144,
+      "data_offset_relative": 6795404288,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.16.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 7248701568,
+      "data_offset_relative": 7236723712,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.17.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 7730626688,
+      "data_offset_relative": 7718648832,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.18.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 8167098496,
+      "data_offset_relative": 8155120640,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.19.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 8551131264,
+      "data_offset_relative": 8539153408,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.20.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 8957485184,
+      "data_offset_relative": 8945507328,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.21.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 9362880640,
+      "data_offset_relative": 9350902784,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.22.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 9790394496,
+      "data_offset_relative": 9778416640,
+      "byte_size": 191102976,
+      "alignment": 0
+    },
+    {
+      "name": "blk.23.ffn_down_exps.weight",
+      "shape": [
+        1152,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 20,
+      "type_name": "IQ4_NL",
+      "offset": 10198222976,
+      "data_offset_relative": 10186245120,
+      "byte_size": 191102976,
+      "alignment": 0
+    }
+  ]
+}

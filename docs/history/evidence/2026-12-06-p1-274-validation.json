@@ -1,0 +1,38 @@
+{
+  "task": "P1.274",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "trace_sha256": "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635",
+  "visits": [
+    {
+      "state_slot": 29,
+      "probabilities": 24,
+      "mix_outputs": 18432,
+      "probability_max_error_f64": 3.521767028002998e-08,
+      "probability_capture_max_error": 8.940696716308594e-08,
+      "scaled_score_max_error_f64": 1.0209574918818021e-07,
+      "mix_max_error_f64": 1.2199568182325038e-06,
+      "mix_capture_max_error": 1.9073486328125e-06,
+      "controller_output_max_error": 7.62939453125e-06
+    },
+    {
+      "state_slot": 41,
+      "probabilities": 24,
+      "mix_outputs": 18432,
+      "probability_max_error_f64": 3.9906281501522756e-08,
+      "probability_capture_max_error": 5.960464477539063e-08,
+      "scaled_score_max_error_f64": 9.987302895808625e-08,
+      "mix_max_error_f64": 2.7250894696351224e-06,
+      "mix_capture_max_error": 3.814697265625e-06,
+      "controller_output_max_error": 3.814697265625e-06
+    }
+  ],
+  "probability_elements": 48,
+  "mix_elements": 36864,
+  "controller_output_max_error": 7.62939453125e-06,
+  "failure_atomicity": true,
+  "no_avx": true,
+  "full_runtime_claim": false,
+  "pinned_scalar_product_order": "F32 multiply then double accumulate",
+  "gpu_claim": false
+}

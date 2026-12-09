@@ -1,0 +1,49 @@
+{
+  "task": "P1.385",
+  "host": "T5500",
+  "host_address": "192.168.0.203",
+  "observed_at_utc": "2026-12-07T17:41:18Z",
+  "cpu": "Intel Xeon X5675 @ 3.07 GHz",
+  "logical_cpus": 12,
+  "process_cpu_affinity": [0],
+  "llama_threads": 1,
+  "llama_batch_threads": 1,
+  "llama_batch_size": 16,
+  "compiler": "GCC 13.3.0",
+  "compile_flags": "-O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror",
+  "upstream_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "inkling2_cpp_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_source_sha256": "75188f63f1ad859b500efd06b99c02bc4dd8a191603bd1c27382e88e03c80261",
+  "capture_binary_sha256": "8ecdcefbea778526992bee488007eba77fb3a19f4da335434392fbd5943e5e5a",
+  "capture_sha256_gzip": "7b75978a6af582914509a9ac86e8f87c468aa17854a055a636f02e78e0940062",
+  "capture_sha256_raw_tsv": "aeeb0635bf25f68e2049b0792ff70013b3bace6d1b066f4303dc4d1c46898918",
+  "capture_bytes_raw_tsv": 4288279,
+  "cpu_only": true,
+  "n_gpu_layers": 0,
+  "cuda_visible_devices": "",
+  "gpu_snapshot_after_capture": [
+    {
+      "index": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": "7.0",
+      "gpu_utilization_percent": 0,
+      "memory_used_mib": 14855,
+      "memory_total_mib": 16384,
+      "temperature_celsius": 50,
+      "power_watts": 44.46
+    },
+    {
+      "index": 1,
+      "name": "Tesla V100-SXM2-16GB",
+      "compute_capability": "7.0",
+      "gpu_utilization_percent": 0,
+      "memory_used_mib": 0,
+      "memory_total_mib": 16384,
+      "temperature_celsius": 40,
+      "power_watts": 25.46
+    }
+  ],
+  "benchmark_claim": false,
+  "measurement_scope": "single fixed eight-token prompt, initial cache, one-thread layer-1 attention residual and ffn_inp capture; no throughput claim"
+}

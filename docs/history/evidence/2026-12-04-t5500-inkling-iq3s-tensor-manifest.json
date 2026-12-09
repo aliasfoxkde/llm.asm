@@ -1,0 +1,60 @@
+{
+  "run_id": "2026-12-04-t5500-inkling-iq3s-tensor-metadata-crosscheck",
+  "project": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "source_commit": "f6cea48"
+  },
+  "model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "bytes": 11425259648,
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+  },
+  "runtime_source": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "generic_c_api_dumper_source": "docs/history/evidence/2026-12-04-p0-13-gguf-c-api-dump.cpp",
+    "generic_c_api_dumper_binary_sha256": "739ddba7ec389c8fcb21ab87c71dd9fa2ab7833bc5d2ac4c970650fd978e59c3",
+    "generic_c_api_tsv_sha256": "eaa3dda6637cb54a8d5c6b9c8e4fa7f0004e3fc451432f2ff44d4e4ba375fac4"
+  },
+  "independent_reader": {
+    "script": "scripts/gguf_raw_metadata_inventory.py",
+    "script_sha256": "6025b565197d366e95c436e542ceffc1133a7b0a928142867079f6708d98e0d2",
+    "inventory_sha256": "5111c9a615b34c2ad8d91490d63fb97c952ea56e4f0a39c8645b71a29da55dea",
+    "payload_read": false,
+    "raw_type_ids": true,
+    "repeat_output_byte_identical": true
+  },
+  "gguf": {
+    "version": 3,
+    "alignment": 32,
+    "data_offset": 11977856,
+    "architecture": "inkling2_loop",
+    "tensor_count": 704,
+    "type_counts": {
+      "0": 478,
+      "8": 11,
+      "12": 22,
+      "13": 29,
+      "14": 49,
+      "16": 6,
+      "17": 2,
+      "18": 6,
+      "19": 3,
+      "20": 21,
+      "21": 4,
+      "22": 3,
+      "23": 10,
+      "30": 57,
+      "42": 3
+    }
+  },
+  "comparison": {
+    "checker": "scripts/check_gguf_crosscheck.py",
+    "result": "passed; all names, shapes, raw type IDs, absolute offsets and byte sizes matched",
+    "timestamp_utc": "2026-12-04T22:50:04Z"
+  },
+  "scope": "header and tensor metadata only; no model runtime, tensor payload load, GPU use, or semantic quality claim"
+}

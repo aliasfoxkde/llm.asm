@@ -1,0 +1,5 @@
+P1.257 C down-projection + weighted aggregation composition
+Command: python3 scripts/verify_inkling_c_down_weighted_aggregate.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --gate-up-trace docs/history/evidence/2026-12-06-p1-244-gate-up-input.tsv.gz --situ-trace docs/history/evidence/2026-12-06-p1-240-situ.tsv.gz --down-trace build/p1-185-alltoken-projection-routes.tsv.gz --aggregate-trace docs/history/evidence/2026-12-06-p1-237-aggregate.tsv.gz --topk-trace docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz --conv-traces docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass0.tsv.gz docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass1.tsv.gz docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass2.tsv.gz --out docs/history/evidence/2026-12-06-p1-257-validation.json
+Result: PASS, 192 routes / 55,296 aggregate values; maximum error 0.00038266927003860474, tolerance 0.005.
+The verifier runs the P1.254 actual GGUF IQ3_XXS/IQ4_NL chain and invokes the P1.256 C weighted aggregation API on its route-major outputs.
+Aggregation library uses baseline x86-64 C11 flags with AVX/AVX2/FMA/F16C disabled; no VEX/AVX instructions found.

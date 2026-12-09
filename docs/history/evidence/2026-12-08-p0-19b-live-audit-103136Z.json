@@ -1,0 +1,35 @@
+{
+  "timestamp_utc": "2026-12-08T10:31:36.273727Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "pilot_pid": 442520,
+  "pilot_pid_alive": true,
+  "manifest_status": "running",
+  "active_arm": "qwen4_iq3_xxs_base",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "response_sha256_snapshot": "d04288c6d089aa9d83784fdba46f6ebbb77343a59e9a2da5b551d4853943bae6",
+  "completed_rows": 11,
+  "expected_rows": 100,
+  "trailing_partial_line_ignored": false,
+  "dataset_unique_ids_prompts_gold_validated": true,
+  "valid_available_answers": 11,
+  "normal_stops": 11,
+  "request_errors": 0,
+  "scored": false,
+  "aggregate": null,
+  "host": {
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675; 6 physical cores / 12 threads",
+    "server_pid": 490356,
+    "server_affinity": "0-5",
+    "server_threads": 6,
+    "sampled_cpu_core_temperatures_c": [72, 72, 71, 67, 73, 75],
+    "sensor_high_c": 80
+  },
+  "gpu_snapshot": [
+    {"index": 0, "pci": "00000000:03:00.0", "memory_used_mib": 14855, "utilization_pct": 0, "temperature_c": 51, "owner": "user service; unchanged"},
+    {"index": 1, "pci": "00000000:04:00.0", "memory_used_mib": 0, "utilization_pct": 0, "temperature_c": 41, "owner": "idle"}
+  ],
+  "validation": "Exact pinned v7 runner validated the dataset hash, unique IDs, prompts, gold labels, available options and normal stops. No partial score or aggregate was calculated."
+}

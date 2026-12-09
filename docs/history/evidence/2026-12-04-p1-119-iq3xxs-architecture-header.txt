@@ -1,0 +1,2 @@
+PASS: exact GGUF header range (11977856 bytes), SHA256 7f05c23c2604e70ab30dc7ee9d86e1da0d8820454608043a72a07a4f8d1c008b
+PASS: 704 tensors / 15 GGML types; header only

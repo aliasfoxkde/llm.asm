@@ -1,0 +1,12 @@
+P1.284 quality checks
+
+PASS make test-inkling-controller-output INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+PASS baseline dispatcher ISA audit: no VEX/AVX instructions
+PASS isolated AVX2/FMA helper contains vfmadd231ps
+PASS runtime dispatch availability and forced-scalar control checks
+PASS ruff check scripts/test_inkling_controller_output.py scripts/test_inkling_f32_matvec.py scripts/test_inkling_controller_gates.py scripts/verify_inkling_control_projection_capture.py
+PASS python3 -m py_compile scripts/test_inkling_controller_output.py scripts/test_inkling_f32_matvec.py scripts/test_inkling_controller_gates.py scripts/verify_inkling_control_projection_capture.py
+PASS make docs-check
+PASS git diff --check
+
+Results: ctrl_down, computed gates, and C controller outputs match bytewise at slots 29 and 41. No full model runtime, GPU run, or performance benchmark was run.

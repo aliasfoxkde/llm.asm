@@ -1,0 +1,41 @@
+{
+  "task": "P1.256",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "p231_trace_sha256": "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0",
+  "p237_trace_sha256": "b5b81b53fea7b65ad2fe7ac3e0e707874b210bb92b39ca2a1adbbafeae6067cb",
+  "visits": [
+    {
+      "state_slot": 11,
+      "tokens": 8,
+      "selected_routes": 64,
+      "output_values": 18432,
+      "aggregate_bitwise_match": true,
+      "convolution_input_bitwise_match": true,
+      "selected_ids_sha256": "a0115dbe190558cb7b9878d8344a36f209525ff5c39cab87f90f1a24c3ee6128"
+    },
+    {
+      "state_slot": 29,
+      "tokens": 8,
+      "selected_routes": 64,
+      "output_values": 18432,
+      "aggregate_bitwise_match": true,
+      "convolution_input_bitwise_match": true,
+      "selected_ids_sha256": "999649e2c6003cc4aaa2513b6e41085f11e524f4aeccc96b5cf2185aa4c634a6"
+    },
+    {
+      "state_slot": 41,
+      "tokens": 8,
+      "selected_routes": 64,
+      "output_values": 18432,
+      "aggregate_bitwise_match": true,
+      "convolution_input_bitwise_match": true,
+      "selected_ids_sha256": "20db8c29e3e504d07f230edfa7b064dbf730a828adaea93d36ea180b9db9e5ba"
+    }
+  ],
+  "routes_validated": 192,
+  "aggregate_values_validated": 55296,
+  "selection_order": "ascending top-k selection position (biased-score rank)",
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}

@@ -1,0 +1,10 @@
+Pinned upstream source: llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+
+Build command:
+g++ -O2 -std=c++17 -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_q5_projection_trace.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_q5_projection_trace
+
+Run command:
+build/inkling_q5_projection_trace /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --all-q5 'What is 1 + 1?' build/p1-174-all-q5.tsv
+
+CPU-only (n_gpu_layers=0), one CPU thread. Build succeeded with deprecation warnings for llama_batch_get_one and llama_decode.
+5ffb3a344145e8fad12adb97cf79597d768190deda145c3117d546df0f0b1265  build/inkling_q5_projection_trace

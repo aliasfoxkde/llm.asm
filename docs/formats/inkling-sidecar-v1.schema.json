@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:llm.asm:schema:inkling-sidecar:v1",
+  "title": "llm.asm Inkling metadata sidecar v1",
+  "description": "Metadata-only source map. It does not authorize tensor decoding or inference.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "execution", "source", "architecture", "tensors"],
+  "properties": {
+    "format": {"const": "llm.asm.inkling-sidecar"},
+    "version": {"const": 1},
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executable", "payload_transformed", "runtime_family_status"],
+      "properties": {
+        "executable": {"const": false},
+        "payload_transformed": {"const": false},
+        "runtime_family_status": {"const": "unsupported"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "revision", "file", "sha256", "file_size", "gguf_version", "data_offset", "inventory_sha256"],
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "file": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "file_size": {"type": "integer", "minimum": 1},
+        "gguf_version": {"const": 3},
+        "data_offset": {"type": "integer", "minimum": 0},
+        "inventory_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "model_revision", "metadata_sha256", "physical_layer_count", "loop_start", "loop_end_exclusive", "loop_passes"],
+      "properties": {
+        "name": {"const": "inkling2_loop"},
+        "model_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "metadata_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "physical_layer_count": {"type": "integer", "minimum": 1},
+        "loop_start": {"type": "integer", "minimum": 0},
+        "loop_end_exclusive": {"type": "integer", "minimum": 1},
+        "loop_passes": {"type": "integer", "minimum": 1}
+      }
+    },
+    "tensors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_name", "shape", "rank", "ggml_type_id", "ggml_type_name", "source_offset", "data_offset_relative", "byte_size", "alignment", "runtime_supported"],
+        "properties": {
+          "source_name": {"type": "string", "minLength": 1},
+          "shape": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "integer", "minimum": 1}},
+          "rank": {"type": "integer", "minimum": 1, "maximum": 4},
+          "ggml_type_id": {"type": "integer", "minimum": 0},
+          "ggml_type_name": {"type": "string", "minLength": 1},
+          "source_offset": {"type": "integer", "minimum": 0},
+          "data_offset_relative": {"type": "integer", "minimum": 0},
+          "byte_size": {"type": "integer", "minimum": 1},
+          "alignment": {"type": "integer", "minimum": 0},
+          "runtime_supported": {"const": false}
+        }
+      }
+    },
+    "unsupported_features": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "artifact_file_size": 11425259648,
+  "artifact_sha256_pinned_not_recomputed": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensor_count": 3,
+  "total_payload_bytes": 652935168,
+  "all_python_c_bitwise_equal": true,
+  "retrieval": "sequential immutable-revision HTTP ranges; tensor payloads not persisted",
+  "chunk_blocks": 16384,
+  "tensors": [
+    {
+      "name": "blk.16.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 22,
+      "offset": 8068593792,
+      "payload_bytes": 217645056,
+      "blocks": 2654208,
+      "payload_sha256": "6bb5362e14c4667e68e7be8541d7b244a481fa07e3282aef562de0ed6f6a706f",
+      "decoded_f32_sha256": "24f4c47c4c36f54ef7d948e7d150035ff185f2d7a78f3bb0b6df80f1a385c2f0",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.23.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 22,
+      "offset": 11207559296,
+      "payload_bytes": 217645056,
+      "blocks": 2654208,
+      "payload_sha256": "61c5020951bfecdd7f65bd461e7fd0563f92e7129772b551d789cd94fc5fd151",
+      "decoded_f32_sha256": "34792e7b26257f72238fb808045bbfebe743834ffc0aea912251c8014d0498c9",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.6.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "type_id": 22,
+      "offset": 3388209280,
+      "payload_bytes": 217645056,
+      "blocks": 2654208,
+      "payload_sha256": "28f907c2046b8be05290a8dbcc701e16c4077316f5552ba068ddacbd8e0e2ff3",
+      "decoded_f32_sha256": "df929295a238f5f744f13a3071e606408e0560c90afa3b341020110355efb809",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    }
+  ]
+}

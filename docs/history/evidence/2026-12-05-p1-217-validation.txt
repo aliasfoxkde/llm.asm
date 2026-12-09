@@ -1,0 +1,1 @@
+PASS residual/FFN callback map slots 11/29/41; residual branch is ADD

@@ -1,0 +1,23 @@
+P1.240 validation commands
+
+python3 scripts/test_inkling_ffn_situ_capture.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+OK
+
+ruff check scripts/verify_inkling_ffn_situ_capture.py scripts/test_inkling_ffn_situ_capture.py
+All checks passed!
+
+python3 -m py_compile scripts/verify_inkling_ffn_situ_capture.py scripts/test_inkling_ffn_situ_capture.py
+PASS
+
+g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror ... scripts/reference/inkling_ffn_situ_capture.cpp ...
+PASS
+
+make docs-check
+PASS; documentation checks and all 6 checker tests
+
+git diff --check
+PASS

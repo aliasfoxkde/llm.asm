@@ -1,0 +1,1 @@
+PASS: blk.5.attn_k_conv.weight dynamic heads=8 tokens=8, max error 3.814697e-06

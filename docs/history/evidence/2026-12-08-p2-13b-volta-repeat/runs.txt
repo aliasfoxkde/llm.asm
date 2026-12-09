@@ -1,0 +1,28 @@
+All five runs used the same 22 prompt token IDs and generated eight greedy tokens.
+
+RUN 1
+GEN_TOKENS:70293,14324,7269,6172,65192,44378,553,3070
+prefill: 22 tok, 521.56 tok/s
+decode: 8 tok, 466.68 tok/s
+
+RUN 2
+GEN_TOKENS:70293,14324,7269,6172,65192,44378,553,3070
+prefill: 22 tok, 569.78 tok/s
+decode: 8 tok, 484.33 tok/s
+
+RUN 3
+GEN_TOKENS:70293,14324,7269,6172,65192,44378,553,3070
+prefill: 22 tok, 568.99 tok/s
+decode: 8 tok, 483.60 tok/s
+
+RUN 4
+GEN_TOKENS:70293,14324,7269,6172,65192,44378,553,3070
+prefill: 22 tok, 569.16 tok/s
+decode: 8 tok, 483.24 tok/s
+
+RUN 5
+GEN_TOKENS:70293,14324,7269,6172,65192,44378,553,3070
+prefill: 22 tok, 568.70 tok/s
+decode: 8 tok, 484.40 tok/s
+
+All processes exited successfully. The timing data is not a baseline because the CPU-only pilot remained active on SMT sibling CPUs.

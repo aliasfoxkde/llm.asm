@@ -1,0 +1,9 @@
+ruff check scripts/test_inkling_state_mix_c.py scripts/verify_inkling_control_norm_ffn_branch.py: PASS
+python3 -m py_compile scripts/test_inkling_state_mix_c.py scripts/verify_inkling_control_norm_ffn_branch.py: PASS
+make test-inkling-state-mix: PASS; native dispatch exact capture parity and forced scalar fallback checks pass
+No-AVX baseline object audit: PASS
+AVX2/FMA helper instruction presence check: PASS
+Full C FFN branch command: PASS (see p1-278-ffn-validation.json)
+make docs-check: PASS
+git diff --check: PASS
+No end-to-end full model inference or performance benchmark claim.

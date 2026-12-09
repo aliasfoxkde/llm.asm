@@ -1,0 +1,48 @@
+{
+  "task": "P2.13f",
+  "date_utc": "2026-12-08",
+  "start_commit": "ce6798b",
+  "source_dirty_during_validation": true,
+  "source_change": "GPU_VOLTA checks cuDeviceGetCount == 1 after cuInit and before cuDeviceGet/context/module operations",
+  "host": "T5500 at 192.168.0.203",
+  "gpu0": {
+    "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+    "pci": "0000:03:00.0",
+    "post_memory_mib": 14855,
+    "post_utilization_percent": 0
+  },
+  "gpu1": {
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "pci": "0000:04:00.0",
+    "compute_capability": "7.0",
+    "configured_power_limit_w": 150,
+    "post_memory_mib": 0,
+    "post_utilization_percent": 0,
+    "post_temperature_c": 42
+  },
+  "unfiltered_guard": {
+    "visible_device_count": 2,
+    "exit_status": 1,
+    "expected_message": "refusing ambiguous GPU route",
+    "context_retained": false,
+    "module_loaded": false
+  },
+  "uuid_filtered_operator": {
+    "visible_selector": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "selected_visible_ordinal": 0,
+    "selected_pci": "0000:04:00.0",
+    "kernel": "matvec_q8",
+    "rows": 37,
+    "k": 2048,
+    "max_absolute_error": 0.0000011097636,
+    "max_relative_error": 0.00000076224842,
+    "result": "pass"
+  },
+  "volta_ptx_sha256": "093cf5ba5f83e66fd26489fef214f034679ff4be17d308eae2d53fab121a6397",
+  "remote_binary_sha256": "c383cb336e1c3d3ff88c02f9710544a58f86c3f57ec83185dd18147ed0fdbcc0",
+  "guard_fixture_object_sha256": "67854816f3ca07e4df462f1f3ce62369a74b16bf69960d871b54c5af0933741b",
+  "remote_guard_harness_sha256": "12047ebc1fab5bcb1fcb45e3692c95b5b15e5a45cf7d73f1818bedaa4b708c98",
+  "performance_baseline": false,
+  "model_inference_run": false,
+  "sustained_or_dual_gpu_load": false
+}

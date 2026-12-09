@@ -1,0 +1,8 @@
+Fedora scratch checkout, supported i5-13600K, model `qwen3-0.6b-q8_0.asmbin`:
+
+- `nice -n 19 taskset -c 0-3 python3 scripts/regress.py --model models/qwen3-0.6b-q8_0.asmbin --ppl-chunks 1 --skip kernels,arch,fuzz`
+  Result: 5/5 checks passed; four exact golden prompts passed and snapshot SAVE/LOAD round trip passed 27/27 checks. This regression run did not run the PPL check due the explicit skip list.
+- `LLMASM_BIN=$PWD/build-p1-3-clean/asm-llm LLMASM_MODEL=$PWD/models/qwen3-0.6b-q8_0.asmbin LLMASM_TOKENIZER=$PWD/models/qwen3-0.6b-tokenizer.json nice -n 19 taskset -c 0-3 python3 scripts/test_server_responses.py`
+  Result: 16/16 tests passed in 45.092 seconds.
+
+No GPU tests, Volta load tests, X5675 execution, or hybrid scheduling were run.

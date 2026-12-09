@@ -1,0 +1,17 @@
+P1.232 upstream CPU model-backed Inkling router-weight gather capture
+Date: 2026-12-06
+Repository branch: planning/inkling-cpu-quant-hybrid-autotune
+Upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Capture binary SHA-256: 66dbdc0c3a95ebc8dda14d3280c30ec5e274713db351df8c4ca3c00869cadc50
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_router_weights_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_router_weights_capture
+
+Capture:
+build/inkling_ffn_router_weights_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-232-weights.tsv
+python3 scripts/verify_inkling_ffn_router_weights_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-232-weights.tsv --probabilities-trace docs/history/evidence/2026-12-05-p1-229-probs.tsv.gz --topk-trace docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz --out /tmp/p1-232-validation.json
+
+Result: passed. At slots 11/29/41, GGML GET_ROWS gathers the F32 sigmoid probability at each selected expert ID. Its src[1] is pointer-identical to the captured top-k result; src[0] traces through reshape/view/cont wrappers to the captured probability tensor. All 64 gathered values per slot equal the P1.229 probabilities indexed by P1.231 IDs bitwise. Output type/shape is F32 [1,8,8,1].
+
+Pinned source audit: src/llama-graph.cpp calls ggml_get_rows(ctx0, probs, selected_experts) and labels it `ffn_moe_weights`. src/models/inkling2.cpp supplies `norm_w=true`, `w_scale=hparams.expert_weights_scale`, sigmoid gating, and model parameter epsilon 1e-20. Subsequent normalization and expert projections are outside P1.232.

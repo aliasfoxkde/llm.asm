@@ -1,0 +1,24 @@
+Pinned source: ggml-org/llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+File: ggml/src/ggml-quants.c
+Lines 273-293:
+273: void quantize_row_q8_0_ref(const float * GGML_RESTRICT x, block_q8_0 * GGML_RESTRICT y, int64_t k) {
+274:     assert(k % QK8_0 == 0);
+275:     const int nb = k / QK8_0;
+276: 
+277:     for (int i = 0; i < nb; i++) {
+278:         float amax = 0.0f; // absolute max
+279: 
+280:         for (int j = 0; j < QK8_0; j++) {
+281:             const float v = x[i*QK8_0 + j];
+282:             amax = MAX(amax, fabsf(v));
+283:         }
+284: 
+285:         const float d = amax / ((1 << 7) - 1);
+286:         const float id = d ? 1.0f/d : 0.0f;
+287: 
+288:         y[i].d = GGML_FP32_TO_FP16(d);
+289: 
+290:         for (int j = 0; j < QK8_0; ++j) {
+291:             const float x0 = x[i*QK8_0 + j]*id;
+292: 
+293:             y[i].qs[j] = roundf(x0);

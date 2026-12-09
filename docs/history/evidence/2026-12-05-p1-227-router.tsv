@@ -1,0 +1,41 @@
+format	inkling-ffn-router-input-audit-v1
+source_revision	171527522610996f5f0acf12334e185156ca8f44
+prompt	What is 1 + 1?
+prompt_token_count	8
+state_slots	11,29,41
+visit	11
+norm_node	norm-11
+activation_node	node_2050
+activation_op	MUL
+activation_type	f32
+activation_shape	2304,8,1,1
+router_op	MUL_MAT
+router_type	f32
+router_shape	128,8,1,1
+router_weight_name	blk.11.ffn_gate_inp.weight
+activation_pointer_matches_norm_weight_mul	true
+visit_end
+visit	29
+norm_node	norm-29
+activation_node	node_4655
+activation_op	MUL
+activation_type	f32
+activation_shape	2304,8,1,1
+router_op	MUL_MAT
+router_type	f32
+router_shape	128,8,1,1
+router_weight_name	blk.11.ffn_gate_inp.weight
+activation_pointer_matches_norm_weight_mul	true
+visit_end
+visit	41
+norm_node	norm-41
+activation_node	node_7760
+activation_op	MUL
+activation_type	f32
+activation_shape	2304,8,1,1
+router_op	MUL_MAT
+router_type	f32
+router_shape	128,8,1,1
+router_weight_name	blk.11.ffn_gate_inp.weight
+activation_pointer_matches_norm_weight_mul	true
+visit_end

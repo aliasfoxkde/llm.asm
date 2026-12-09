@@ -1,0 +1,489 @@
+{
+  "task": "P1.421",
+  "date_utc": "2026-12-07",
+  "result": "PASS: SSE4.1 path passed output parity and repeated T5500 A/B microbenchmarks",
+  "source_commit": "8484b7b5d0cce8d616ea5512fffbf3ebdd1dd0d9",
+  "source_tree_dirty_during_run": true,
+  "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "source_hashes": {
+    "iq4_xs_nasm_sha256": "2ea81761f3400d16b0600632436094eb13a8acc3118bf7aedfb2dadf7c7d2ac1",
+    "runtime_dispatch_c_sha256": "9c7d586f8534fa01595acf45a986f75b0cdbd23234641832ed1a6a50d90c6470",
+    "benchmark_harness_sha256": "defc1f189141c73c2f94a3118c773f3bd9f498013098e5f39eb024affb70ec7f",
+    "assembled_kernel_sha256": "aacbc339d1ad653312f6f7269b8d7b570a33f944f952a7774ba4b480e92b477c",
+    "benchmark_binary_sha256": "d212537b754db8eae373b23e3d98ad47a8c77ff24ce6304f9c11d9e103402420",
+    "runtime_test_c_sha256": "f8f56dc2de209b5e5599f163e1858a7c65fda96b670f378b605ade024e72c4a5"
+  },
+  "build": {
+    "compiler": "GCC 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1)",
+    "linker": "GNU ld 2.42",
+    "nasm": "NASM 2.16.03 (local object build)",
+    "flags": "-O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+    "gnu_stack": "RW, not executable",
+    "isa_audit": "no VEX/AVX instructions found"
+  },
+  "hardware": {
+    "host": "T5500 at 192.168.0.203",
+    "os_kernel": "Ubuntu; Linux 6.8.0-151-generic",
+    "cpu": "Intel Xeon X5675, stepping 2, 1 socket, 6 cores, 12 logical CPUs",
+    "isa": "SSSE3, SSE4.1, SSE4.2; no AVX/AVX2",
+    "allowed_cpus": "0-11",
+    "benchmark_affinity": "CPU 0",
+    "threads": 1,
+    "governor": "ondemand",
+    "frequency_observed_khz_before_run1": 1729067,
+    "memory_observed": "94 GiB total; 90 GiB available before run 1",
+    "gpu_use": "none; CUDA_VISIBLE_DEVICES empty",
+    "gpu_pre_post_observed": "GPU0 V100 SXM2 14855 MiB, 0% utilization; GPU1 V100 SXM2 0 MiB, 0% utilization",
+    "temperature_pre_post_celsius": "GPU0 50 C; GPU1 40 C",
+    "cpu_utilization": "one CPU-bound thread pinned to CPU 0; aggregate percent not separately sampled"
+  },
+  "fixture": {
+    "model": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "adapter": "none",
+    "prompt": "What is 1 + 1?",
+    "prompt_tokens": 8,
+    "weight_tensor": "blk.4.attn_q.weight",
+    "weight_format": "IQ4_XS",
+    "weight_shape_gguf_order": [
+      2304,
+      3072
+    ],
+    "weight_payload_sha256": "69a4f1c18709b406ef168f510714fa439d9c4c6b43fabbd2f101d9fed6742e08",
+    "activation_format": "Q8_K",
+    "capture_sha256": "c403d71482fc86bbc01f589058ec3191ba5668ab0e35e384e64591147dbe0ae9",
+    "binary_fixture_sha256": "f347f1ffdbaa6f0615b23d6dd9cc394aa17820eb6bd8324651c72c3a04fd5578",
+    "quality_gate": "Q assembly vs upstream max absolute error 0; vs decoded F64 max absolute error 1.2527305219833806e-6"
+  },
+  "metric": "projection-only warm-run elapsed time for all 3072 Q rows over eight captured 2304-wide inputs; activation packing excluded",
+  "runs": [
+    {
+      "metric": "warm-cache projection-only latency for 8 fixed layer-4 Q inputs",
+      "rows": 3072,
+      "width": 2304,
+      "tokens_per_sample": 8,
+      "macs_per_sample": 56623104,
+      "warmup_runs_per_kernel": 1,
+      "measurement_repetitions_per_kernel": 11,
+      "order": "alternating scalar-first and SSE4.1-first",
+      "scalar": {
+        "samples_ns": [
+          104764496,
+          104650723,
+          104678424,
+          104673975,
+          104506468,
+          104646447,
+          104645780,
+          104738851,
+          104644899,
+          104734431,
+          104665086
+        ],
+        "median_ns": 104665086,
+        "mad_ns": 19306,
+        "min_ns": 104506468,
+        "max_ns": 104764496,
+        "mac_per_second_at_median": 540993240.0953647
+      },
+      "sse41": {
+        "samples_ns": [
+          21712623,
+          21696513,
+          21705032,
+          21695903,
+          21701244,
+          21690842,
+          21685395,
+          21696623,
+          21701097,
+          21699802,
+          21699716
+        ],
+        "median_ns": 21699716,
+        "mad_ns": 3203,
+        "min_ns": 21685395,
+        "max_ns": 21712623,
+        "mac_per_second_at_median": 2609393781.927837
+      },
+      "sse41_speedup_over_scalar": 4.823338978261282,
+      "raw_rows": [
+        {
+          "rep": 0,
+          "order": 0,
+          "duration_ns": 104764496,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 1,
+          "order": 1,
+          "duration_ns": 104650723,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 2,
+          "order": 0,
+          "duration_ns": 104678424,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 3,
+          "order": 1,
+          "duration_ns": 104673975,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 4,
+          "order": 0,
+          "duration_ns": 104506468,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 5,
+          "order": 1,
+          "duration_ns": 104646447,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 6,
+          "order": 0,
+          "duration_ns": 104645780,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 7,
+          "order": 1,
+          "duration_ns": 104738851,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 8,
+          "order": 0,
+          "duration_ns": 104644899,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 9,
+          "order": 1,
+          "duration_ns": 104734431,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 10,
+          "order": 0,
+          "duration_ns": 104665086,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 0,
+          "order": 1,
+          "duration_ns": 21712623,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 1,
+          "order": 0,
+          "duration_ns": 21696513,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 2,
+          "order": 1,
+          "duration_ns": 21705032,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 3,
+          "order": 0,
+          "duration_ns": 21695903,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 4,
+          "order": 1,
+          "duration_ns": 21701244,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 5,
+          "order": 0,
+          "duration_ns": 21690842,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 6,
+          "order": 1,
+          "duration_ns": 21685395,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 7,
+          "order": 0,
+          "duration_ns": 21696623,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 8,
+          "order": 1,
+          "duration_ns": 21701097,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 9,
+          "order": 0,
+          "duration_ns": 21699802,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 10,
+          "order": 1,
+          "duration_ns": 21699716,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        }
+      ],
+      "full_model_performance_claim": false
+    },
+    {
+      "metric": "warm-cache projection-only latency for 8 fixed layer-4 Q inputs",
+      "rows": 3072,
+      "width": 2304,
+      "tokens_per_sample": 8,
+      "macs_per_sample": 56623104,
+      "warmup_runs_per_kernel": 1,
+      "measurement_repetitions_per_kernel": 11,
+      "order": "alternating scalar-first and SSE4.1-first",
+      "scalar": {
+        "samples_ns": [
+          104695725,
+          104607353,
+          104592413,
+          104621739,
+          104735997,
+          104675808,
+          104728572,
+          104770960,
+          104596581,
+          104781048,
+          104755580
+        ],
+        "median_ns": 104695725,
+        "mad_ns": 73986,
+        "min_ns": 104592413,
+        "max_ns": 104781048,
+        "mac_per_second_at_median": 540834919.4773712
+      },
+      "sse41": {
+        "samples_ns": [
+          21645049,
+          21643955,
+          21709623,
+          21638848,
+          21718741,
+          21865438,
+          21774410,
+          21744662,
+          21759593,
+          21775030,
+          21715338
+        ],
+        "median_ns": 21718741,
+        "mad_ns": 55669,
+        "min_ns": 21638848,
+        "max_ns": 21865438,
+        "mac_per_second_at_median": 2607108027.1181464
+      },
+      "sse41_speedup_over_scalar": 4.8205245874979585,
+      "raw_rows": [
+        {
+          "rep": 0,
+          "order": 0,
+          "duration_ns": 104695725,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 1,
+          "order": 1,
+          "duration_ns": 104607353,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 2,
+          "order": 0,
+          "duration_ns": 104592413,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 3,
+          "order": 1,
+          "duration_ns": 104621739,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 4,
+          "order": 0,
+          "duration_ns": 104735997,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 5,
+          "order": 1,
+          "duration_ns": 104675808,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 6,
+          "order": 0,
+          "duration_ns": 104728572,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 7,
+          "order": 1,
+          "duration_ns": 104770960,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 8,
+          "order": 0,
+          "duration_ns": 104596581,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 9,
+          "order": 1,
+          "duration_ns": 104781048,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 10,
+          "order": 0,
+          "duration_ns": 104755580,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 0,
+          "order": 1,
+          "duration_ns": 21645049,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 1,
+          "order": 0,
+          "duration_ns": 21643955,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 2,
+          "order": 1,
+          "duration_ns": 21709623,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 3,
+          "order": 0,
+          "duration_ns": 21638848,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 4,
+          "order": 1,
+          "duration_ns": 21718741,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 5,
+          "order": 0,
+          "duration_ns": 21865438,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 6,
+          "order": 1,
+          "duration_ns": 21774410,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 7,
+          "order": 0,
+          "duration_ns": 21744662,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 8,
+          "order": 1,
+          "duration_ns": 21759593,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 9,
+          "order": 0,
+          "duration_ns": 21775030,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        },
+        {
+          "rep": 10,
+          "order": 1,
+          "duration_ns": 21715338,
+          "output_rows": 24576,
+          "checksum": -5257.200367981219
+        }
+      ],
+      "full_model_performance_claim": false
+    }
+  ],
+  "run_raw_artifacts": [
+    {
+      "path": "2026-12-07-p1-421-scalar-sse-run1.tsv",
+      "sha256": "d1f1a9a5116a7111809b685c8ce6e20cbdff8b0480aa51e2f9aea9146ddddbd1"
+    },
+    {
+      "path": "2026-12-07-p1-421-scalar-sse-run2.tsv",
+      "sha256": "918dc48736de1063b46314477b81ede06b783b888cfd65d0742aca303a6a072a"
+    }
+  ],
+  "full_model_performance_claim": false,
+  "gpu_performance_claim": false
+}

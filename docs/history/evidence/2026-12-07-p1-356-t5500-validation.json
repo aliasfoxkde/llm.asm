@@ -1,0 +1,324 @@
+{
+  "task": "P1.356",
+  "source_commit": "b95de16",
+  "dirty_tree": null,
+  "host": {
+    "node": "t5500",
+    "system": "Linux",
+    "release": "6.8.0-151-generic",
+    "machine": "x86_64",
+    "cpu": {
+      "model": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+      "family": "6",
+      "model_number": "44",
+      "stepping": "2",
+      "microcode": "0x1f",
+      "flags": [
+        "fpu",
+        "vme",
+        "de",
+        "pse",
+        "tsc",
+        "msr",
+        "pae",
+        "mce",
+        "cx8",
+        "apic",
+        "sep",
+        "mtrr",
+        "pge",
+        "mca",
+        "cmov",
+        "pat",
+        "pse36",
+        "clflush",
+        "dts",
+        "acpi",
+        "mmx",
+        "fxsr",
+        "sse",
+        "sse2",
+        "ht",
+        "tm",
+        "pbe",
+        "syscall",
+        "nx",
+        "pdpe1gb",
+        "rdtscp",
+        "lm",
+        "constant_tsc",
+        "arch_perfmon",
+        "pebs",
+        "bts",
+        "rep_good",
+        "nopl",
+        "xtopology",
+        "nonstop_tsc",
+        "cpuid",
+        "aperfmperf",
+        "pni",
+        "pclmulqdq",
+        "dtes64",
+        "monitor",
+        "ds_cpl",
+        "smx",
+        "est",
+        "tm2",
+        "ssse3",
+        "cx16",
+        "xtpr",
+        "pdcm",
+        "pcid",
+        "dca",
+        "sse4_1",
+        "sse4_2",
+        "popcnt",
+        "aes",
+        "lahf_lm",
+        "epb",
+        "pti",
+        "ssbd",
+        "ibrs",
+        "ibpb",
+        "stibp",
+        "dtherm",
+        "ida",
+        "arat",
+        "flush_l1d"
+      ],
+      "allowed_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "process_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "logical_cpus_online": 12,
+      "cpu_cores_reported": "6",
+      "siblings_reported": "12",
+      "thread_count": 1,
+      "core_id": "0",
+      "package_id": "0",
+      "thread_siblings": "0,6",
+      "numa_nodes": [
+        "node0"
+      ],
+      "memory": {
+        "MemTotal": "98873832 kB",
+        "MemAvailable": "94492104 kB"
+      },
+      "cgroup_limits": {},
+      "cache_hierarchy": [
+        {
+          "index": "index0",
+          "level": "1",
+          "type": "Data",
+          "size": "32K",
+          "shared_cpu_list": "0,6"
+        },
+        {
+          "index": "index1",
+          "level": "1",
+          "type": "Instruction",
+          "size": "32K",
+          "shared_cpu_list": "0,6"
+        },
+        {
+          "index": "index2",
+          "level": "2",
+          "type": "Unified",
+          "size": "256K",
+          "shared_cpu_list": "0,6"
+        },
+        {
+          "index": "index3",
+          "level": "3",
+          "type": "Unified",
+          "size": "12288K",
+          "shared_cpu_list": "0-11"
+        }
+      ],
+      "thermal_zones": [],
+      "sampled_mhz": "1596.856",
+      "governor": "ondemand",
+      "min_frequency_khz": "1596000",
+      "max_frequency_khz": "3060000"
+    }
+  },
+  "runtime_binary_sha256": "2d5bd9a8f016a8b870501ce2059ed169ea705f9f9cd0be48b1b7052fda4ab183",
+  "source_sha256": {
+    "shared/inkling_bf16_runtime.c": "97db0644096f0c5df2275c7c0639f89228431327d15c42a887573ede51c7c8e7",
+    "shared/inkling_bf16_runtime.h": "192e9d4fe9b4ec1c543075a4b7c0cc72712c83294dfde1989413ac92513f47f5",
+    "shared/inkling_bf16_batch8_avx2.c": "7356afa7d0073ad2b482ae4d5298274b26db7a089a12de55474d68cc1a3062bc",
+    "scripts/test_inkling_bf16_generic_dispatch.py": "0fd5964ca45d87a5547d58a2182dbd7e706fcc15561cf35dc7d463f9d24786be"
+  },
+  "fixture": {
+    "weight_sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e",
+    "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+    "tokens_tested": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "output_rows": 384
+  },
+  "runtime_avx2_available": false,
+  "staged_candidate_linked_and_runtime_available": false,
+  "zero_count_and_mismatched_width_rejected_without_output_write": true,
+  "results": [
+    {
+      "tokens": 1,
+      "outputs": 384,
+      "max_abs_error_vs_upstream": 9.5367431640625e-07,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 2,
+      "outputs": 768,
+      "max_abs_error_vs_upstream": 1.430511474609375e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 3,
+      "outputs": 1152,
+      "max_abs_error_vs_upstream": 1.430511474609375e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 4,
+      "outputs": 1536,
+      "max_abs_error_vs_upstream": 1.430511474609375e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 5,
+      "outputs": 1920,
+      "max_abs_error_vs_upstream": 1.430511474609375e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 6,
+      "outputs": 2304,
+      "max_abs_error_vs_upstream": 1.430511474609375e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 7,
+      "outputs": 2688,
+      "max_abs_error_vs_upstream": 1.430511474609375e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 8,
+      "outputs": 3072,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 9,
+      "outputs": 3456,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 10,
+      "outputs": 3840,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 11,
+      "outputs": 4224,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 12,
+      "outputs": 4608,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 13,
+      "outputs": 4992,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 14,
+      "outputs": 5376,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 15,
+      "outputs": 5760,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 16,
+      "outputs": 6144,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    },
+    {
+      "tokens": 17,
+      "outputs": 6528,
+      "max_abs_error_vs_upstream": 1.9073486328125e-06,
+      "max_abs_error_vs_explicit_sse2": 0.0,
+      "guards_preserved": true
+    }
+  ]
+}

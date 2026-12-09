@@ -1,0 +1,18 @@
+P1.225 upstream CPU RMS capture build and verification
+Date: 2026-12-05
+Repository branch: planning/inkling-cpu-quant-hybrid-autotune
+Upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_norm_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_norm_capture
+
+Run:
+build/inkling_ffn_norm_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-225-norm.tsv
+python3 scripts/verify_inkling_ffn_norm_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-225-norm.tsv --control-trace docs/history/evidence/2026-12-05-p1-223-control.tsv.gz --out /tmp/p1-225-validation.json
+
+Result: capture exited 0 and verifier passed. RMS max errors at slots 11/29/41 were 1.64e-6, 1.57e-6, 2.39e-6. P1.223 control outputs match later normalization inputs bitwise at slots 29/41.
+
+A first capture attempt exited 2 because the input tensor callback preceded selection of the fourth same-named norm callback. The corrected capture snapshots only a bounded rolling window of recent F32 candidate tensors, preserving execution-time input values without retaining all graph activations.
+
+No GPU was used. Learned norm weight application is outside this capture.

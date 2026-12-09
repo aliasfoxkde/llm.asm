@@ -1,0 +1,62 @@
+{
+  "task_id": "P1.62",
+  "status": "complete: standalone decoder and synthetic oracle parity only",
+  "source": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "block_definition": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-common.h#L413-L422",
+    "iq3s_grid": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-common.h#L1052-L1117",
+    "dequantizer": "https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-quants.c#L2623-L2662",
+    "ggml_common_h_sha256": "0061131b615c5721fc88a78feeb22c1f8c450f1c2646a317d80796a653bf595c",
+    "ggml_quants_c_sha256": "1665bffa9c0ef0e692f8799523a729879960a6aa07adaa32f9efb41f7076a3da"
+  },
+  "format": {
+    "type_id": 21,
+    "type_name": "IQ3_S",
+    "values_per_block": 256,
+    "bytes_per_block": 110,
+    "block_fields": [
+      "fp16 d",
+      "64 qs bytes",
+      "8 qh bytes",
+      "32 signs bytes",
+      "4 packed scale bytes"
+    ]
+  },
+  "codebook": {
+    "entries": 512,
+    "packed_little_endian_sha256": "bd1af4945a1717c65610b0284e4628b9a1ba3b306fae3a06f6e5f597356e349f"
+  },
+  "implementation": {
+    "decoder": "scripts/gguf_iq3_s.py",
+    "decoder_sha256": "3615b2d59a968b266c70c3c336a7f36c69560f2640b3e038c8975c065ea6efc6",
+    "compiled_c_oracle": "scripts/reference/iq3_s_upstream_oracle.c",
+    "oracle_sha256": "d946433d27dc555420bc8902ba644a71bea15413489dbf04e26581aa7bfe8c1a",
+    "tests": "scripts/test_gguf_iq3_s_oracle.py",
+    "tests_sha256": "704226a42ea179a07bfa07b9202d38974967265a5268c35d65b5d823fc476380"
+  },
+  "validation": {
+    "command": "python3 scripts/test_gguf_iq3_s_oracle.py",
+    "result": "6 tests passed; Python and compiled C outputs bitwise equal on deterministic fixtures",
+    "coverage": [
+      "codebook hash and size",
+      "ninth grid-index bit",
+      "sign mask",
+      "low/high scale nibbles",
+      "seeded five-block parity",
+      "negative FP16 scale",
+      "zero block",
+      "invalid shapes and exact lengths",
+      "vectorized 257-block batch with non-multiple-of-chunk size"
+    ],
+    "py_compile": "passed"
+  },
+  "scope_limits": [
+    "No actual tensor payload decoded",
+    "No generic GGUF reader integration",
+    "No exporter/converter changes",
+    "No model inference or quality claim",
+    "No benchmark",
+    "No GPU operation"
+  ]
+}

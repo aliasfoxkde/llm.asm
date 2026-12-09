@@ -1,0 +1,23 @@
+Task: P1.243
+Date: 2026-12-06 UTC
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model: Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Layer-11 `ffn_gate_up_exps.weight`: GGML type 18 / IQ3_XXS; shape [2304,2304,128]; payload 260112384 bytes. Model inventory: docs/history/evidence/2026-12-04-t5500-inkling-iq3s-tensors.json. Type ID confirmed by docs/history/evidence/2026-12-04-p0-13-t5500-gguf-c-api.tsv.
+
+Pinned source paths:
+src/models/inkling2.cpp:418 — merged gate/up tensor passed to build_moe_ffn with LLM_FFN_SITU.
+src/llama-graph.cpp:1781-1809 — optional Hadamard input transform; returns original activation if no transform is configured for this weight.
+src/llama-graph.cpp:1924-1936 — build_lora_mm_id applies the transform and then invokes ggml_mul_mat_id.
+src/llama-graph.cpp:2565-2580 — merged expert projection and gate/up views.
+ggml/src/ggml-cpu/ggml-cpu.c:358-363 — IQ3_XXS vec_dot is ggml_vec_dot_iq3_xxs_q8_K; vec_dot_type is GGML_TYPE_Q8_K.
+ggml/src/ggml-cpu/tiled/tiled.cpp:1189-1190 — indexed tiled IQ3_XXS dispatch.
+
+Pinned source SHA-256:
+8cfa027b1bf853723bd76c82c22d8a253a40a785dda05c002a67d09dc51204c1  src/llama-graph.cpp
+bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8  src/models/inkling2.cpp
+012cff9868263676063f3e56918495b519586c8ed668be0d0e9f6b1f6c66bc52  ggml/src/ggml-cpu/ggml-cpu.c
+a5d92ce8f617696778e225de6658180649143fec3792c5cfef84170641f2d06e  ggml/src/ggml-cpu/tiled/tiled.cpp
+
+Project arithmetic inventory: Q4_K, Q5_K, Q6_K, IQ4_NL in-tree row/range kernels exist; no IQ3_XXS row-dot or indexed route kernel exists. Python IQ3_XXS decoder/reader are reference/export tooling only. Q8_K assembly quantizer was validated in P1.170.

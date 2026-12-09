@@ -1,0 +1,4 @@
+ruff check scripts/test_inkling_state_mix_c.py: PASS
+python3 -m py_compile scripts/test_inkling_state_mix_c.py: PASS
+make test-inkling-state-mix: PASS
+python3 -m json.tool docs/history/evidence/2026-12-06-p1-274-validation.json: PASS

@@ -1,0 +1,1 @@
+PASS matrix metadata: 1073 operations; 785 source-tensor uses / 393 source tensors; 15 GGML types mapped

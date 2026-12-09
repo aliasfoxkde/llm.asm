@@ -1,0 +1,36 @@
+{
+  "task": "P1.335",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "capture_sha256": "efe6b2cea052804e96bccb9a08b9e59a00e3f61b1280c7a2d0eaec1c325781d7",
+  "normalization_weight": "blk.0.attn_norm.weight",
+  "normalization_path": "layer-0 is sliding-window attention; on the initial no-message prompt K aliases the shared attention-normalized input",
+  "k_input_aliases_p1_332_q_input_node_and_values": true,
+  "projection_tensor": "blk.0.attn_k.weight",
+  "projection_type": "Q5_K",
+  "projection_shape": [
+    2304,
+    1024
+  ],
+  "input_shape": [
+    2304,
+    8
+  ],
+  "raw_projection_output_shape": [
+    1024,
+    8
+  ],
+  "post_convolution_kcur_shape": [
+    128,
+    8,
+    8
+  ],
+  "input_values": 18432,
+  "raw_projection_values": 8192,
+  "input_sha256": "9d9ad8e945e8f5f45a31903da7214ac3b014d694bfc85867c8297b8b5ca3f216",
+  "raw_projection_output_sha256": "79cbf084131e94cda60259fa978e94da2c91593e312964299202e85351078d1b",
+  "all_capture_roles_finite": true,
+  "projection_operator_parity_claim": false,
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

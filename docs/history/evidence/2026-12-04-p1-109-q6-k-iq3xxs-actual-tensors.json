@@ -1,0 +1,449 @@
+{
+  "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "artifact_file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "q6_k_tensor_count": 29,
+  "excluded_tensor_names": [],
+  "total_payload_bytes": 106444800,
+  "all_python_c_bitwise_equal": true,
+  "retrieval": "sequential immutable-revision HTTP ranges",
+  "chunk_blocks": 16384,
+  "tensors": [
+    {
+      "name": "blk.1.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 1518698112,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "cf87bb3c2a079d50c829cf0ac9a553d396f23e0b3419ae8b8f87f340545e61e9",
+      "decoded_f32_sha256": "f17d53006c1138801e6e359b7696dcd0c7f1a0ebc3fd36b76c4b11cf026dbad7",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.10.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 4615602304,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "daa7b18706e8fd0fa3b9cf569d05bb4f0b9a1cfab7e12c761a3f354e6a29ab29",
+      "decoded_f32_sha256": "e83be14651ab7b92a113706b867fd27e956cdd23de409c6ee2901169af61360b",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.11.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 5054698624,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "b728b0848f4f7338fff285955897971532fce2d3573903e614044d66bee2e9aa",
+      "decoded_f32_sha256": "6fe47d4302fe8f3792538867f49509a1f8ff089bacb5a2ef3e2e0da3d08f4ac6",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.11.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "type_id": 14,
+      "offset": 5060541568,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "3ac663c99fbdd1308dfb0c057a54f85ad3a7a5012657e6ea6a79bc6519ef70cf",
+      "decoded_f32_sha256": "ea370d6a935170c9f63ebaef01f612a7f05e26b4f62cab72d8a486a729d225cc",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.12.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 5474113664,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "4f00c957de794a9780efc3ae2521006e7650f05159e497fd503b041d906c7980",
+      "decoded_f32_sha256": "2695206b68a737ee34ffa7c57d2192eed356bb9ff5c854814e4a9486371af83d",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.12.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 5476074624,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "7586369ef5db2f8e2d133f29f6b268a8612851396f91e48163b2c6cd0a177b59",
+      "decoded_f32_sha256": "0bedab44f59e20da83aefc70c2520cb9e7f3295fe0f39eeb909f264389bac75e",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.13.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 5956075648,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "e2f5d281ca41128e50b2c00bbb5062f2a6b56cd64732d24a94478157928f904f",
+      "decoded_f32_sha256": "47abdce36b52b42916f14a79a2d5117a70b6988b440c7c5462552095a36881e0",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.13.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 5958036608,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "3d4c966f601f97087dc756b6a2250e50ba822ac2a9e4b84d3c11a591f4ba64ba",
+      "decoded_f32_sha256": "fbb08b60d1783d8a4d49ca5bbb2e99da731d74a2b5f0684c64decfe05fcc3312",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.14.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 6353570944,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "14c4bfb825df2c58b9525f9c9c4acd8fb0a43226940fa23fb97307de77d4347a",
+      "decoded_f32_sha256": "22e055f9daa84eb9718fff279195b348283055521e1f93cd7f8ef2a78ac1dbd8",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.14.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 6366248576,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "d982eaa20d00de314921d4ad3faf74ba6291406db2a621689c4a8f17fcac45c2",
+      "decoded_f32_sha256": "b2f910687603decdb2235e3af6b6ec72db079807535f6266b3d60b6bc359e04c",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.15.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 6793065600,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "7c25eaa86db6accab45f0003fddf5f54d9c3e821ee0c069f64cf352b511919df",
+      "decoded_f32_sha256": "dfa6f822b60be110eb073bd1c7ed7d8e9e4f655794beb670e7ab30cf9daf34e3",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.16.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "type_id": 14,
+      "offset": 7226839168,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "23e00c977a36167c2f4a8b4e5187475f6460d52c4ab962e55a4147c2737b92f8",
+      "decoded_f32_sha256": "5ecb7d357ac86927a79226020ce502c403227402608db04d417dfbdf7b13b955",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.16.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 7232645248,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "7ce697122bf8e1452f7e5bae9d2a0782eb0087c57fa3d0b047620a93ef8e6e12",
+      "decoded_f32_sha256": "adf69e921cc82de5f932423a8ea5267b3bc452d94962a8aec8c01af08bb1b961",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.16.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 7234606208,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "86fec75d4e501d083eae0d2ddbc624a31ddb77690c1f97dd902f72e84c1eed1c",
+      "decoded_f32_sha256": "1232d871bb8084cb29b9d07c8beb0535ba415f1de88ee375252dac4f39767f48",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.17.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 7715812480,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "9d51d61144beff00de74b00de193c0cab2f0712cb66517bd2f27de5eb1e3e55d",
+      "decoded_f32_sha256": "ffebbb186c3fba9fe0c294cab5e91ed1d4b08e77eabfd1feebffee7af4cc3256",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.17.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 7728517760,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "cd996d17f290012b8b29b700d07996e0b23f5ea7b5166557fa117e28fdd4f9c4",
+      "decoded_f32_sha256": "8b3fcd01dce133f36e1ecfd031185cd63958b35c9c77e93624d7bbe19f84a2da",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.19.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 8549179008,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "e7a8dd38d68a3572b615aecca81a6ff57d0cf67cc1a92a4fb9f9abe43bd16d96",
+      "decoded_f32_sha256": "2e0151b137724fc8bc29d821859337f11ede8770987daf1cb568b9ac72af230d",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.23.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 10183125120,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "0f5b1e2672bdc358c635ec066dc98e817fea33f2c60ece5df3ffeda872e8b419",
+      "decoded_f32_sha256": "3b9eec62741bf01abc88905a605abe828dd84d72a2f31967e0de31ace3c15d85",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.23.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 10196114048,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "0d1e1a71056fcbd4a1a052a642d98eaee780b6828b17d1ecea7381cbbd65123d",
+      "decoded_f32_sha256": "cf6faa0a49a8dec492b3a83badd40e1807907e4631135a81d345f294b482b017",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.3.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 2011960960,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "a9128e72556a1e8c96ed098594b689fd48281409cfa28aa95faea797b6ef5a67",
+      "decoded_f32_sha256": "099798d3b5c6ba0d4816bd1063e1f4dcce0f7794ffd41657810e572c6d0aa748",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.4.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 2291137664,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "47fc1b585dbb681e2642f7fd6dcdabb630ea196d8d6a4a501d0d1adcd6e00983",
+      "decoded_f32_sha256": "7811a3394fa4308abf7d178ea4c4ababe4064d20d5725b0fa54519745bf0fa56",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.4.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 2302709376,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "7f6453477d1239e6f5393c9e1f333595feeac19b9ebf44419c677526d06fadf7",
+      "decoded_f32_sha256": "0d101130ebaa36122f4347002e5f4399797871128a81eebe1002c9a930ab07ff",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.5.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 2580385920,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "63f57d08c47344e116f0f548db850f4985e1274aac7812f16af644bbe31e707e",
+      "decoded_f32_sha256": "88aea7ec2163ba0550d58ed916e5232f4659211cb03cdc1201894aeace15c30a",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.6.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 2871657600,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "8399e21c986f670db94c430a8e8f550890869e19c9c3cb535cf7898698dc3c91",
+      "decoded_f32_sha256": "38113a6f45212ad48a6d49894c7e6bb4381671e5377b2046dc6bdfd5084bbe18",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.6.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "type_id": 14,
+      "offset": 2877500544,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "8cb482446aa69eb701d21ba7d9d3d8cb80ba4c9d32c8f39c36a0b33cf8c65cda",
+      "decoded_f32_sha256": "354f717244be77fee9bf4b5648185122d16635218165b6d537de34b5c429e0fb",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.6.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 2885275264,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "017386817a431cc70fda74c7a3376ba19d91a910ea9de4fe02e903b2fbc670b9",
+      "decoded_f32_sha256": "05bd88c1d4cac91cf276beda13aca18ce6080a15ee8d13f97e748f2e79338a28",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.7.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 3281362560,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "32f4702c2a6567041579a6ae80655fef818f0dacacbac80e49a06a8debe090c1",
+      "decoded_f32_sha256": "ce111419662be13fef0381a0a9fe1ebb7b58de26f34f5eb450e9a124ab05fc3a",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.8.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "type_id": 14,
+      "offset": 3686651008,
+      "payload_bytes": 5806080,
+      "blocks": 27648,
+      "payload_sha256": "578f75544ff21fbe594e6e476463f4746242241ec78f629959606d66ca51ce35",
+      "decoded_f32_sha256": "c160cce607941be09fe3ff66c0dbad8d7ed2b7a24f68163434ee5bd6bb5d0fcf",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    },
+    {
+      "name": "blk.9.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "type_id": 14,
+      "offset": 4115893888,
+      "payload_bytes": 1935360,
+      "blocks": 9216,
+      "payload_sha256": "f173e258aa3f2a2694f1365b399c558d3437cb8ace7fae9825489ddc7c4af8d1",
+      "decoded_f32_sha256": "aef3f9adb69e93d0635fa15de2850e265956f3a8b5e697ad66a325fed811fc07",
+      "python_c_bitwise_equal": true,
+      "chunk_blocks": 16384
+    }
+  ]
+}

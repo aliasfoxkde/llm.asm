@@ -1,0 +1,33 @@
+{
+  "output": "p1-61-t5500-qwen3-safe-cpu.json",
+  "summary": {
+    "x5675/threads=1": {
+      "runs": 3,
+      "median_tok_s": 0.78,
+      "min_tok_s": 0.78,
+      "max_tok_s": 0.78,
+      "range_tok_s": 0.0
+    },
+    "x5675/threads=4": {
+      "runs": 3,
+      "median_tok_s": 2.84,
+      "min_tok_s": 2.78,
+      "max_tok_s": 2.89,
+      "range_tok_s": 0.11
+    },
+    "x5675/threads=6": {
+      "runs": 3,
+      "median_tok_s": 3.68,
+      "min_tok_s": 3.65,
+      "max_tok_s": 3.69,
+      "range_tok_s": 0.04
+    },
+    "x5675/threads=12": {
+      "runs": 3,
+      "median_tok_s": 6.03,
+      "min_tok_s": 6.0,
+      "max_tok_s": 6.04,
+      "range_tok_s": 0.04
+    }
+  }
+}

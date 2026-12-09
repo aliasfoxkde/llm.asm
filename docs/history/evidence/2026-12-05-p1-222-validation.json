@@ -1,0 +1,37 @@
+{
+  "task": "P1.222",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "visit": {
+    "graph_index": 11,
+    "state_slot": 11,
+    "tokens": 8,
+    "states": 3
+  },
+  "reference": "independent F64 RMS normalization with epsilon 1e-6; concatenation compared bitwise",
+  "states": [
+    {
+      "concat_position": 0,
+      "elements": 18432,
+      "max_abs_error": 1.759361495601297e-06,
+      "tolerance": 0.0005
+    },
+    {
+      "concat_position": 1,
+      "elements": 18432,
+      "max_abs_error": 8.928899770666021e-07,
+      "tolerance": 0.0005
+    },
+    {
+      "concat_position": 2,
+      "elements": 18432,
+      "max_abs_error": 1.663025720688438e-06,
+      "tolerance": 0.0005
+    }
+  ],
+  "normalized_stack_elements": 55296,
+  "normalized_stack_bitwise_equal_to_three_source_order_norm_outputs": true,
+  "current_ffn_input_bitwise_equal_to_p1_218_residual_output": true,
+  "stack_bitwise_equal_to_p1_221_downstream_capture": true,
+  "full_runtime_claim": false
+}

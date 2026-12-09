@@ -1,0 +1,9 @@
+ruff check scripts/verify_inkling_control_norm_ffn_branch.py: PASS
+python3 -m py_compile scripts/verify_inkling_control_norm_ffn_branch.py: PASS
+Full C FFN branch with catalog-bound query: PASS
+Catalog query payload/capture bridge: bytewise PASS at slots 29/41
+Native AVX2/FMA state-mix capture parity: PASS
+No-AVX baseline dispatcher and runtime-guarded helper audits: PASS
+make docs-check: PASS
+git diff --check: PASS
+No full-model inference or performance benchmark claim.

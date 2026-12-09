@@ -1,0 +1,2 @@
+1/1 blk.9.ffn_gate_up_exps.weight PASS (291962880 bytes)
+PASS: 1 IQ3_S tensors / 291962880 bytes; all blocks match

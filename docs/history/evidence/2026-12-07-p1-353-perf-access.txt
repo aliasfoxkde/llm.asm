@@ -1,0 +1,19 @@
+P1.353 performance counter access check — 2026-12-07 UTC
+
+Command on local Ryzen 7 5700U and T5500 Xeon X5675:
+  perf stat -e cycles,instructions,cache-references,cache-misses -- taskset -c 0 sleep 0.1
+
+Local perf version: 6.12.111
+Local /proc/sys/kernel/perf_event_paranoid: 3
+T5500 perf version: 6.8.12
+T5500 /proc/sys/kernel/perf_event_paranoid: 4
+
+Both hosts returned exit status 255 before starting the payload and reported:
+  Access to performance monitoring and observability operations is limited.
+  The kernel setting disallows CPU event access without CAP_PERFMON, CAP_SYS_PTRACE,
+  or CAP_SYS_ADMIN.
+
+No permissions or sysctls were changed. Hardware counter measurements are unavailable
+to this session; source-derived load operand counts are recorded separately in
+2026-12-07-p1-353-static-weight-load-model.json. These modeled counts are not physical
+DRAM/cache traffic measurements.

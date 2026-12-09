@@ -1,0 +1,11 @@
+test_adapter_pair_count_or_execution_claim_rejected (__main__.ContractTests.test_adapter_pair_count_or_execution_claim_rejected) ... ok
+test_changed_tokenizer_pin_rejected (__main__.ContractTests.test_changed_tokenizer_pin_rejected) ... ok
+test_inventory_crosswalk_mismatch_rejected (__main__.ContractTests.test_inventory_crosswalk_mismatch_rejected) ... ok
+test_runtime_enabled_sidecar_rejected (__main__.ContractTests.test_runtime_enabled_sidecar_rejected) ... ok
+test_valid_contract_is_metadata_only_and_non_executable (__main__.ContractTests.test_valid_contract_is_metadata_only_and_non_executable) ... ok
+test_wrong_base_revision_rejected (__main__.ContractTests.test_wrong_base_revision_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.042s
+
+OK

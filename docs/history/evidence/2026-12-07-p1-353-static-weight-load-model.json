@@ -1,0 +1,161 @@
+{
+  "task": "P1.353",
+  "evidence_type": "deterministic source-derived load operand model; not hardware traffic counters",
+  "assembly_sha256": "d0f66f4abce321a7e92548e02f67dbf56ff0606efdf350f25a85b01e95b8d8ac",
+  "dimensions": {
+    "input_width": 2304,
+    "rows": 384,
+    "bf16_matrix_bytes": 1769472,
+    "bf16_vector_load_bytes": 8,
+    "bf16_scalar_tail_load_bytes": 2,
+    "tokens_modeled": 17
+  },
+  "verified_loop_structure": {
+    "one_weight_movq_per_four_input_values": true,
+    "activation_vector_loads_per_weight_vector": {
+      "single": 1,
+      "batch4": 4,
+      "batch8": 8
+    },
+    "scalar_tail_loads_per_remaining_input": true
+  },
+  "results_by_token_count": [
+    {
+      "tokens": 1,
+      "single_token_matrix_passes": 1,
+      "variable_api_matrix_passes": 1,
+      "single_token_load_operand_bytes": 1769472,
+      "variable_api_load_operand_bytes": 1769472,
+      "modeled_load_operand_reduction_ratio": 1.0
+    },
+    {
+      "tokens": 2,
+      "single_token_matrix_passes": 2,
+      "variable_api_matrix_passes": 2,
+      "single_token_load_operand_bytes": 3538944,
+      "variable_api_load_operand_bytes": 3538944,
+      "modeled_load_operand_reduction_ratio": 1.0
+    },
+    {
+      "tokens": 3,
+      "single_token_matrix_passes": 3,
+      "variable_api_matrix_passes": 3,
+      "single_token_load_operand_bytes": 5308416,
+      "variable_api_load_operand_bytes": 5308416,
+      "modeled_load_operand_reduction_ratio": 1.0
+    },
+    {
+      "tokens": 4,
+      "single_token_matrix_passes": 4,
+      "variable_api_matrix_passes": 1,
+      "single_token_load_operand_bytes": 7077888,
+      "variable_api_load_operand_bytes": 1769472,
+      "modeled_load_operand_reduction_ratio": 4.0
+    },
+    {
+      "tokens": 5,
+      "single_token_matrix_passes": 5,
+      "variable_api_matrix_passes": 2,
+      "single_token_load_operand_bytes": 8847360,
+      "variable_api_load_operand_bytes": 3538944,
+      "modeled_load_operand_reduction_ratio": 2.5
+    },
+    {
+      "tokens": 6,
+      "single_token_matrix_passes": 6,
+      "variable_api_matrix_passes": 3,
+      "single_token_load_operand_bytes": 10616832,
+      "variable_api_load_operand_bytes": 5308416,
+      "modeled_load_operand_reduction_ratio": 2.0
+    },
+    {
+      "tokens": 7,
+      "single_token_matrix_passes": 7,
+      "variable_api_matrix_passes": 4,
+      "single_token_load_operand_bytes": 12386304,
+      "variable_api_load_operand_bytes": 7077888,
+      "modeled_load_operand_reduction_ratio": 1.75
+    },
+    {
+      "tokens": 8,
+      "single_token_matrix_passes": 8,
+      "variable_api_matrix_passes": 1,
+      "single_token_load_operand_bytes": 14155776,
+      "variable_api_load_operand_bytes": 1769472,
+      "modeled_load_operand_reduction_ratio": 8.0
+    },
+    {
+      "tokens": 9,
+      "single_token_matrix_passes": 9,
+      "variable_api_matrix_passes": 2,
+      "single_token_load_operand_bytes": 15925248,
+      "variable_api_load_operand_bytes": 3538944,
+      "modeled_load_operand_reduction_ratio": 4.5
+    },
+    {
+      "tokens": 10,
+      "single_token_matrix_passes": 10,
+      "variable_api_matrix_passes": 3,
+      "single_token_load_operand_bytes": 17694720,
+      "variable_api_load_operand_bytes": 5308416,
+      "modeled_load_operand_reduction_ratio": 3.3333333333333335
+    },
+    {
+      "tokens": 11,
+      "single_token_matrix_passes": 11,
+      "variable_api_matrix_passes": 4,
+      "single_token_load_operand_bytes": 19464192,
+      "variable_api_load_operand_bytes": 7077888,
+      "modeled_load_operand_reduction_ratio": 2.75
+    },
+    {
+      "tokens": 12,
+      "single_token_matrix_passes": 12,
+      "variable_api_matrix_passes": 2,
+      "single_token_load_operand_bytes": 21233664,
+      "variable_api_load_operand_bytes": 3538944,
+      "modeled_load_operand_reduction_ratio": 6.0
+    },
+    {
+      "tokens": 13,
+      "single_token_matrix_passes": 13,
+      "variable_api_matrix_passes": 3,
+      "single_token_load_operand_bytes": 23003136,
+      "variable_api_load_operand_bytes": 5308416,
+      "modeled_load_operand_reduction_ratio": 4.333333333333333
+    },
+    {
+      "tokens": 14,
+      "single_token_matrix_passes": 14,
+      "variable_api_matrix_passes": 4,
+      "single_token_load_operand_bytes": 24772608,
+      "variable_api_load_operand_bytes": 7077888,
+      "modeled_load_operand_reduction_ratio": 3.5
+    },
+    {
+      "tokens": 15,
+      "single_token_matrix_passes": 15,
+      "variable_api_matrix_passes": 5,
+      "single_token_load_operand_bytes": 26542080,
+      "variable_api_load_operand_bytes": 8847360,
+      "modeled_load_operand_reduction_ratio": 3.0
+    },
+    {
+      "tokens": 16,
+      "single_token_matrix_passes": 16,
+      "variable_api_matrix_passes": 2,
+      "single_token_load_operand_bytes": 28311552,
+      "variable_api_load_operand_bytes": 3538944,
+      "modeled_load_operand_reduction_ratio": 8.0
+    },
+    {
+      "tokens": 17,
+      "single_token_matrix_passes": 17,
+      "variable_api_matrix_passes": 3,
+      "single_token_load_operand_bytes": 30081024,
+      "variable_api_load_operand_bytes": 5308416,
+      "modeled_load_operand_reduction_ratio": 5.666666666666667
+    }
+  ],
+  "physical_memory_traffic_claim": false
+}

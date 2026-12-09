@@ -1,0 +1,17 @@
+Command: make test-iq4-nl-dispatch
+Result: PASS
+
+Build flags: -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c
+Fixture: 3 experts; 2 tokens; 3 selections/token; input width 64; output width 5; 5 active routes; 1 inactive route.
+Oracle comparison: all route outputs and final output slots exactly equal the independent C Q8_0/IQ4_NL oracle.
+Edge cases: all six routes inactive -> zero outputs; invalid expert ID rejected without output mutation; incorrect weight payload size rejected; non-aligned width rejected; overflowing dimensions rejected.
+ISA audit: build/test_inkling_iq4_nl_dispatch: no VEX/AVX instructions found.
+Program output: P1.183 IQ4_NL indexed projection composition: PASS
+
+Command: make test-iq4-nl-runtime
+Result: PASS; row assembly/C max error 0; independent Python FP64-dot max error 1.239777e-5; no-AVX audits passed.
+
+Command: make docs-check
+Result: PASS (6 documentation test cases; check_docs.py passed).
+Command: git diff --check
+Result: PASS

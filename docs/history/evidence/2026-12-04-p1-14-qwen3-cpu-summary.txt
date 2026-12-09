@@ -1,0 +1,56 @@
+P1.14 matched Q8 vs quality-screen-passing Q4-embedding/Q8-projection CPU comparison
+Date: 2026-12-04
+Branch source commit: b42f275 (paired runner)
+Model source: Qwen/Qwen3-0.6B BF16 revision c1899de289a04d12100db370d81485cdf75e47ca
+Workload: same 16-token chat prompt, 16 greedy output tokens, fixed token IDs,
+same Q8/Q4 model artifacts, randomized paired order; 115-token continuation-context
+checks are also recorded. No GPU execution.
+
+Models
+- Q8 v3: 643,481,984 bytes; SHA256 9ffcd5e57dd4cb3c5fbe8f8503a5085a2ba5171e3561168095ccdc43d1b30f41.
+- Q4 embedding + Q8 projections v3: 565,690,752 bytes; SHA256
+  e447eaf7c3555653a7f321a83cb290392c28855900ae1b1959acf056f57698ef (-12.1%).
+- Optimized binary SHA256 4d4660759b6c03a7a6fe3dc78b112ce3024afb92b12bd09764a33de019df9295.
+- SAFE_CPU binary SHA256 6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee.
+
+Fedora target: Intel Core i5-13600K, AVX2/FMA/F16C, production optimized binary
+- Physical P-core affinity (0,2,4,6,8,10), 16-token prompt, 4 paired runs per model/profile:
+  Q8 20.88 tok/s (15.17–27.52) / Q4-mixed 24.90 (20.90–25.06), 1 thread.
+  Q8 42.40 (42.01–42.65) / Q4-mixed 45.27 (44.11–49.25), 4 threads.
+- E-core affinity (12–19), 2 paired runs per profile:
+  Q8 12.45 (11.01–13.88) / Q4-mixed 9.50 (9.10–9.90), 1 thread.
+  Q8 16.58 (16.39–16.76) / Q4-mixed 22.38 (12.44–32.31), 4 threads.
+- Physical P-core affinity, 115-token prompt, 2 paired runs per profile:
+  Q8 21.88 (21.87–21.89) / Q4-mixed 19.01 (18.52–19.50), 1 thread.
+  Q8 39.49 (38.26–40.71) / Q4-mixed 41.94 (38.46–45.42), 4 threads.
+- Host load and per-CPU activity are included per run in the raw manifests. The large
+  one-thread and E-core spreads prevent a reliable speedup conclusion on this shared host.
+
+T5500 target: Xeon X5675, SAFE_CPU/no-AVX binary, pinned physical cores 0–5
+- 16-token prompt, 3 paired runs per profile:
+  Q8 0.79 tok/s (0.72–0.79) / Q4-mixed 0.79 (0.79–0.79), 1 thread.
+  Q8 2.92 (2.85–2.93) / Q4-mixed 2.93 (2.93–2.94), 4 threads.
+- 115-token prompt, one paired run at 4 threads: Q8 2.59 / Q4-mixed 2.32 tok/s.
+  This single long-context pair is descriptive only.
+- In all 23 same-prompt/profile paired repetitions, Q8 and Q4-mixed generated-token
+  sequence hashes matched exactly. The safe Q4 path therefore executes the real
+  Qwen3 candidate on X5675, in addition to the earlier Q4 synthetic parity matrix.
+
+Decision
+- The mixed candidate reduced file size by 12.1%. T5500 short-context throughput is
+  effectively unchanged. Fedora medians vary by affinity/context and show no stable
+  general speedup. Do not claim Q4 improves CPU throughput or change defaults.
+- All-Q4 was excluded because it failed P1.13 quality screening. No Q5/Q6 candidate
+  was benchmarked. P1.15 further-format prototyping is deferred pending a stronger
+  quality/size/performance Pareto case.
+
+Run caveats retained
+- The current local shell was an AMD Ryzen 7 5700U, not the Fedora target; those
+  exploratory results are excluded. The actual i5-13600K was reached by SSH alias
+  `fedora` and is the source of the Fedora-target manifests above.
+- An initial T5500 128-token/32-output run was stopped during its first >2-minute
+  warmup. A shorter test using token IDs 100–131 terminated after one token (EOS)
+  and was rejected. The final fixed prompt avoids early termination and is identical
+  across all benchmark candidates.
+- T5500 remote manifests record `source_commit` supplied by the runner; the remote
+  benchmark directory was not a Git checkout, so remote `git_state` is unknown.

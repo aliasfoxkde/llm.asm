@@ -1,0 +1,4 @@
+298938 tokens, 1 chunks x 512, scoring 255/chunk
+[1]12.2721 
+build/asm-llm: PPL = 12.2721 +/- 2.6910
+255 tokens scored in 73s
