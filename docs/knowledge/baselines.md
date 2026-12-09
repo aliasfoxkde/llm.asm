@@ -138,4 +138,10 @@ The isolated `gpu-volta` PTX6.0/`sm_70` build ran pinned Qwen3-0.6B Q8_0 on phys
 
 These numbers are provisional: the T5500 CPU pilot ran on CPU0–5 while benchmark affinity was CPU6–11, which are SMT siblings on the same six physical cores. A separate context-2048 smoke passed at 507.02 tok/s prefill and 456.63 tok/s decode but is not a repeated baseline. This supports only bounded experimental Qwen3 Q8_0 execution; it does not establish Qwen4/Inkling, ternary full-model, KV8/KV16, sustained or multi-GPU support. Repeat after the CPU pilot completes and the host is quiet.
 
+### Synthetic mapped-host table reads — T5500 V100 GPU1
+
+At 2026-12-09, three current-branch quiet-host runs compared direct mapped reads with CPU gather plus synchronous H2D for deterministic synthetic hot (64 KiB), sequential (2 MiB) and random (8 MiB) patterns. Median-of-run-medians were respectively 299.867/351.811/351.209 µs direct and 660.741/680.747/775.920 µs staged; exact XOR parity passed all nine pattern/run pairs. GPU1 peak sampled power was 47.83 W and post-run usage returned to zero. This is a synthetic microbenchmark, not a model trace, end-to-end baseline, or production policy selection. RTX comparison remains gated by P0.10.
+
+Evidence: [P3.6b.1 report](../history/2026-12-09-p3-6b-t5500-quiet-repeat.md), [machine manifest and raw evidence](../history/evidence/2026-12-09-p3-6b-t5500-quiet/).
+
 Evidence: [P2.9 report](../history/2026-12-08-p2-9-volta-model.md), [raw logs, telemetry, model hash and logits](../history/evidence/2026-12-08-p2-9-volta-model/), and [capability matrix](gpu-kernel-capability.md).

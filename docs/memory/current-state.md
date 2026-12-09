@@ -1,11 +1,11 @@
 # Current project state
 
-Updated 2026-12-09 after the repeated Inkling GPU1 reference. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b.1 quiet-host mapped-read benchmark. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `f7b5dc2` — repeated Inkling CPU reference baseline and refreshed evidence.
+- Latest pushed commit: pending P3.6b.1 evidence commit.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
@@ -21,6 +21,7 @@ Updated 2026-12-09 after the repeated Inkling GPU1 reference. This is a compact 
 - The requested ISTA-DASLab Qwen4-35B-A3B GSQ-RCO IQ3_XXS model, BF16 n-gram shard and Pi-Agent v2 adapter are present at `/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/` on T5500. Their hashes and immutable revisions are recorded in [P0.19f artifact evidence](../history/evidence/2026-12-07-qwen4-ista-pi-artifact-validation.txt).
 - That exact model completed a full-offload upstream `llama.cpp` smoke on physical GPU1 at context 512: answer `42`, 51.40 prompt and 33.51 decode tok/s, peak 13,941 MiB, 80%, 54°C and 96.58 W. These are one-request smoke timings collected during CPU-pilot contention, not an isolated baseline. See [report](../history/2026-12-08-qwen4-ista-gpu1-full-offload.md).
 - Inkling IQ3_S has now been measured in upstream `llama.cpp` on T5500 CPU and GPU1. Three CPU-only requests on six threads measured median 1.326/1.148 tok/s prefill/decode with 587% median process CPU utilization and 11.35 GiB peak RSS. Three GPU1 requests measured median decode 56.20 tok/s; GPU prefill has one uncached sample only. GPU1 sampled 149.98 W / 53°C / 10,529 MiB, then returned to 0 MiB after cooldown. **Inkling has not been run on GPU0**, and no GPU0 Inkling benchmark stats exist. See [CPU report](../history/2026-12-09-inkling-cpu-repeat.md) and [GPU1 report](../history/2026-12-09-inkling-gpu1-repeat.md).
+- **P3.6b.1:** three quiet-host synthetic T5500 GPU1 repeats passed exact checksum parity. Direct mapped-read medians for hot/sequential/random patterns were 299.867/351.811/351.209 µs versus staged gather+H2D at 660.741/680.747/775.920 µs. This is not model-derived and does not select a production policy. See [report and evidence](../history/2026-12-09-p3-6b-t5500-quiet-repeat.md).
 - Fresh live T5500 sample at 2026-12-09 00:14 UTC: GPU0 server PID 1164 remained allocated at 14,889 MiB and 0%; GPU1 was idle at 0 MiB / 0% / 25.94 W / 41°C; the shared GPU lock was free. The GPU0 process was not stopped or changed.
 - T5500 is reached by numeric IP `192.168.0.203`. GPU1 is V100-SXM2 16 GiB, UUID `GPU-027a17b6-6c89-5218-6011-b90f4980362d`, PCI `0000:04:00.0`, CC7.0. At the latest passive sample it was idle: 0 MiB, 0%, 24.96 W, 41°C.
 - At 20:50:59 UTC on 2026-12-08 GPU0 showed 14,889 MiB, 38%, 135.95 W and 79°C; the long-running process is user-hosted. Utilization and power vary across passive samples. Do not stop, query through, or reconfigure that service. Every project GPU1 workload must hide GPU0 and hold the T5500 GPU lock. See [passive snapshot](../history/evidence/2026-12-08-p0-7-gpu-refresh/passive-gpu-snapshot.txt).

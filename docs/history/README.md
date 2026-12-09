@@ -202,6 +202,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P3.6a exploratory V100 mapped-read benchmark, 2026-12-08](2026-12-08-p3-6a-v100-mapped-read-benchmark.md)
 - [AI work record — P3.6a mapped-read benchmark, 2026-12-08](2026-12-08-ai-work-p3-6a-v100-mapped-read-benchmark.md)
 - [P3.6a raw transcript and manifest](evidence/2026-12-08-p3-6a-v100-mapped-read-benchmark/)
+- [P3.6b.1 quiet-host T5500 mapped-read repeat, 2026-12-09](2026-12-09-p3-6b-t5500-quiet-repeat.md)
+- [AI work record — P3.6b.1 quiet-host mapped-read repeat](2026-12-09-ai-work-p3-6b-1.md)
+- [P3.6b.1 raw runs and manifest](evidence/2026-12-09-p3-6b-t5500-quiet/)
 
 - [P3.1 memory-region contract, 2026-12-08](2026-12-08-p3-1-memory-region-contract.md)
 - [AI work record — P3.1 memory-region contract, 2026-12-08](2026-12-08-ai-work-p3-1-memory-region-contract.md)
