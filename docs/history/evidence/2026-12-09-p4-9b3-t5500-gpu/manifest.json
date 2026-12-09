@@ -1,0 +1,344 @@
+{
+  "captured_at_utc": "2026-12-09T02:42:45.518042Z",
+  "host": {
+    "address": "192.168.0.203",
+    "compute_capability": "7.0",
+    "configured_power_limit_watts": 150.0,
+    "driver_version": "580.196.07",
+    "gpu_model": "Tesla V100-SXM2-16GB",
+    "gpu_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "hardware_fingerprint_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7"
+  },
+  "isolation": {
+    "cuda_visible_devices": "exact GPU1 UUID only in probes; empty in coordinator",
+    "gpu0_exposed": false,
+    "gpu0_preexisting_server_unchanged": true,
+    "gpu1_post_memory_mib": 0,
+    "gpu1_post_utilization_percent": 0,
+    "gpu_lock_released": true
+  },
+  "limitations": [
+    "Qwen3-0.6B Q8_0 only; not Inkling or Qwen4.",
+    "This validates the T5500 V100 GPU1 route only; no Inkling GPU0 run or metrics exist.",
+    "The final timed run used the preserved runtime binary from source commit 698fb32; GPU kernel/runtime source was unchanged since that commit in the current branch.",
+    "GPU telemetry was sampled once per second; shorter power/temperature peaks may be missed.",
+    "The search varies host thread count only. It does not tune kernel variants, GPU batch, KV format, streams, or multi-GPU behavior.",
+    "No profile was applied and the small observed differences do not establish a stable optimum or code speedup."
+  ],
+  "model": {
+    "context_tokens": 256,
+    "generated_tokens": 8,
+    "name": "Qwen3-0.6B Q8_0",
+    "prompt_tokens": 22,
+    "sampling": "greedy",
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "repository": {
+    "adapter_sha256": "e1674abe0d7e57920724ddaa15c3a4a9b73b23584baaaebb44c0f09c77885bd3",
+    "adapter_source_commit_before_change": "ffbfe89c1d405dd67f73e0ee1cd643d0f26604b9",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "runtime_sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b",
+    "runtime_source_commit": "698fb32"
+  },
+  "schema": "llm.asm.p4-9b3-t5500-bounded-gpu-search-v1",
+  "search": {
+    "budget_seconds": 60,
+    "candidate_graph_sha256": "045d2e74d942fb2ed589d6f517652df25534376e3174ea008ef4cfa06d8989d3",
+    "dimension": "GPU host thread count",
+    "final_run": {
+      "best_candidate_id": "t04",
+      "candidates": [
+        {
+          "all_valid": true,
+          "candidate_id": "t01",
+          "decode_tok_s": {
+            "median": 467.48,
+            "range": [
+              467.48,
+              467.48
+            ]
+          },
+          "prefill_tok_s": {
+            "median": 543.96,
+            "range": [
+              543.96,
+              543.96
+            ]
+          },
+          "process_cpu_percent": {
+            "median": 88.9
+          },
+          "repetitions": 1,
+          "threads": 1,
+          "token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        },
+        {
+          "all_valid": true,
+          "candidate_id": "t06",
+          "decode_tok_s": {
+            "median": 484.57,
+            "range": [
+              484.17,
+              484.82
+            ]
+          },
+          "prefill_tok_s": {
+            "median": 556.01,
+            "range": [
+              554.96,
+              556.07
+            ]
+          },
+          "process_cpu_percent": {
+            "median": 88.1
+          },
+          "repetitions": 3,
+          "threads": 6,
+          "token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        },
+        {
+          "all_valid": true,
+          "candidate_id": "t03",
+          "decode_tok_s": {
+            "median": 484.01,
+            "range": [
+              484.01,
+              484.01
+            ]
+          },
+          "prefill_tok_s": {
+            "median": 556.69,
+            "range": [
+              556.69,
+              556.69
+            ]
+          },
+          "process_cpu_percent": {
+            "median": 88.3
+          },
+          "repetitions": 1,
+          "threads": 3,
+          "token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        },
+        {
+          "all_valid": true,
+          "candidate_id": "t04",
+          "decode_tok_s": {
+            "median": 484.63,
+            "range": [
+              484.14,
+              484.74
+            ]
+          },
+          "prefill_tok_s": {
+            "median": 558.23,
+            "range": [
+              557.55,
+              559.29
+            ]
+          },
+          "process_cpu_percent": {
+            "median": 88.4
+          },
+          "repetitions": 3,
+          "threads": 4,
+          "token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        },
+        {
+          "all_valid": true,
+          "candidate_id": "t05",
+          "decode_tok_s": {
+            "median": 483.46,
+            "range": [
+              483.46,
+              483.46
+            ]
+          },
+          "prefill_tok_s": {
+            "median": 556.79,
+            "range": [
+              556.79,
+              556.79
+            ]
+          },
+          "process_cpu_percent": {
+            "median": 88.6
+          },
+          "repetitions": 1,
+          "threads": 5,
+          "token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        }
+      ],
+      "elapsed_seconds": 12.648,
+      "near_best_candidate_ids": [
+        "t04",
+        "t03",
+        "t06",
+        "t05",
+        "t01"
+      ],
+      "probe_count": 9
+    },
+    "runs": [
+      {
+        "best_candidate_id": "t04",
+        "captured_at_utc": "2026-12-09T02:38:53.600340Z",
+        "directory": "result",
+        "elapsed_seconds": 12.676,
+        "near_best_candidate_ids": [
+          "t04",
+          "t05",
+          "t06",
+          "t03"
+        ],
+        "probe_count": 9,
+        "search_tool_sha256": "d8cb0d1918e040bc9b201bceaca83ae82a101be6a85a00983cf4127e1a2e422d",
+        "status": "complete",
+        "token_sequences": [
+          [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        ],
+        "valid_probe_count": 9
+      },
+      {
+        "best_candidate_id": "t05",
+        "captured_at_utc": "2026-12-09T02:40:16.781156Z",
+        "directory": "result-repeat2",
+        "elapsed_seconds": 12.649,
+        "near_best_candidate_ids": [
+          "t05",
+          "t06",
+          "t04",
+          "t03",
+          "t01"
+        ],
+        "probe_count": 9,
+        "search_tool_sha256": "d8cb0d1918e040bc9b201bceaca83ae82a101be6a85a00983cf4127e1a2e422d",
+        "status": "complete",
+        "token_sequences": [
+          [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        ],
+        "valid_probe_count": 9
+      },
+      {
+        "best_candidate_id": "t04",
+        "captured_at_utc": "2026-12-09T02:42:45.518042Z",
+        "directory": "result-final",
+        "elapsed_seconds": 12.648,
+        "near_best_candidate_ids": [
+          "t04",
+          "t03",
+          "t06",
+          "t05",
+          "t01"
+        ],
+        "probe_count": 9,
+        "search_tool_sha256": "e1674abe0d7e57920724ddaa15c3a4a9b73b23584baaaebb44c0f09c77885bd3",
+        "status": "complete",
+        "token_sequences": [
+          [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ]
+        ],
+        "valid_probe_count": 9
+      }
+    ]
+  },
+  "telemetry_final_run": {
+    "framebuffer_mib": {
+      "max": 919,
+      "min": 0
+    },
+    "gpu_temperature_c": {
+      "max": 47,
+      "min": 41
+    },
+    "memory_temperature_c": {
+      "max": 42,
+      "min": 40
+    },
+    "memory_utilization_percent": {
+      "max": 2,
+      "min": 0
+    },
+    "power_watts": {
+      "max": 57,
+      "min": 25
+    },
+    "sample_interval_seconds": 1,
+    "samples": 13,
+    "sm_utilization_percent": {
+      "max": 58,
+      "min": 0
+    }
+  }
+}

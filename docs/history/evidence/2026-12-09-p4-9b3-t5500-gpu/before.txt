@@ -1,0 +1,16 @@
+2026-12-09T02:38:08Z
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, Tesla V100-SXM2-16GB, 7.0, 14889 MiB, 0 %, 50, 44.46 W, 150.00 W
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, Tesla V100-SXM2-16GB, 7.0, 0 MiB, 0 %, 40, 25.46 W, 150.00 W
+    PID COMMAND         %CPU %MEM COMMAND
+ 729769 sshd             8.8  0.0 sshd: mkinney [priv]
+   1164 llama-server     5.6 14.2 /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server -m /data/models/qwen4-test/UD-IQ2_XXS/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias Turbo --mmproj /data/models/qwen4-test/assets/mmproj-F16.gguf --no-mmproj-offload --host 192.168.0.203 --port 8180 --api-key-file /etc/t5500/llama-api-key --device CUDA0 --split-mode none --main-gpu 0 -ngl 999 --fit off -c 393216 -np 4 -b 512 -ub 128 -t 12 -tb 12 -fa on -ctk q4_0 -ctv q4_0 -ot per_layer_token_embd=CPU --predict 4096 --no-cache-prompt --jinja --chat-template-file /data/models/qwen4-test/templates/froggeric/chat_template.jinja --no-webui
+   1001 nv_queue         0.6  0.0 [nv_queue]
+   1055 systemd          0.1  0.0 /usr/lib/systemd/systemd --user
+ 727813 kworker/0:0-eve  0.1  0.0 [kworker/0:0-events]
+    919 amortyx-router   0.0  0.0 /home/mkinney/repos/Amortyx/target/release/amortyx-router -c /home/mkinney/.config/amortyx/amortyx-local.yaml
+   1026 containerd       0.0  0.0 /usr/bin/containerd
+   1140 nv_queue         0.0  0.0 [nv_queue]
+      1 systemd          0.0  0.0 /sbin/init
+   1166 python3          0.0  0.0 /usr/bin/python3 /home/mkinney/.local/bin/t5500-sample.py
+    922 dbus-daemon      0.0  0.0 @dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+gpu_lock=free

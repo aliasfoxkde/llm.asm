@@ -1,0 +1,828 @@
+{
+  "binary_sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b",
+  "budget_seconds": 60.0,
+  "candidates": [
+    {
+      "candidate_id": "t01",
+      "estimated_seconds": 2.0,
+      "failures": [],
+      "measurements": [
+        {
+          "decode_tokens_per_second": 467.7,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-48ebf35d9a9c-repeat-0.log",
+          "prefill_tokens_per_second": 540.16,
+          "process_cpu_percent": 87.0,
+          "repeat_index": 0,
+          "valid": true,
+          "wall_seconds": 0.4091
+        }
+      ],
+      "preflight": {
+        "detected_capabilities": {
+          "cpu_isa": [
+            "SSE4.2"
+          ],
+          "gpus": [
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+              "vram_bytes": 17179869184
+            },
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+              "vram_bytes": 17179869184
+            }
+          ],
+          "memory_bytes": 101246812160
+        },
+        "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+        "hardware_snapshot_generated_at_utc": "2026-12-08T19:26:38Z",
+        "host": "t5500",
+        "model_file_verified": true,
+        "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+        "rejection_reasons": [],
+        "schema_version": 1,
+        "selected_backend": "cuda-volta",
+        "selected_device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "selected_profile": null,
+        "status": "eligible",
+        "unsupported_options": [],
+        "visible_gpu_uuids": [
+          "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+        ]
+      },
+      "stage": 0,
+      "threads": 1
+    },
+    {
+      "candidate_id": "t06",
+      "estimated_seconds": 2.0,
+      "failures": [],
+      "measurements": [
+        {
+          "decode_tokens_per_second": 483.97,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-36bece3b6a6b-repeat-0.log",
+          "prefill_tokens_per_second": 557.08,
+          "process_cpu_percent": 88.3,
+          "repeat_index": 0,
+          "valid": true,
+          "wall_seconds": 0.4043
+        },
+        {
+          "decode_tokens_per_second": 484.53,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-36bece3b6a6b-repeat-1.log",
+          "prefill_tokens_per_second": 558.74,
+          "process_cpu_percent": 88.0,
+          "repeat_index": 1,
+          "valid": true,
+          "wall_seconds": 0.4011
+        },
+        {
+          "decode_tokens_per_second": 483.69,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-36bece3b6a6b-repeat-2.log",
+          "prefill_tokens_per_second": 555.43,
+          "process_cpu_percent": 88.2,
+          "repeat_index": 2,
+          "valid": true,
+          "wall_seconds": 0.4063
+        }
+      ],
+      "preflight": {
+        "detected_capabilities": {
+          "cpu_isa": [
+            "SSE4.2"
+          ],
+          "gpus": [
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+              "vram_bytes": 17179869184
+            },
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+              "vram_bytes": 17179869184
+            }
+          ],
+          "memory_bytes": 101246812160
+        },
+        "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+        "hardware_snapshot_generated_at_utc": "2026-12-08T19:26:38Z",
+        "host": "t5500",
+        "model_file_verified": true,
+        "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+        "rejection_reasons": [],
+        "schema_version": 1,
+        "selected_backend": "cuda-volta",
+        "selected_device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "selected_profile": null,
+        "status": "eligible",
+        "unsupported_options": [],
+        "visible_gpu_uuids": [
+          "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+        ]
+      },
+      "stage": 0,
+      "threads": 6
+    },
+    {
+      "candidate_id": "t02",
+      "estimated_seconds": 2.0,
+      "failures": [],
+      "measurements": [],
+      "parent_id": "t01",
+      "preflight": {
+        "detected_capabilities": {
+          "cpu_isa": [
+            "SSE4.2"
+          ],
+          "gpus": [
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+              "vram_bytes": 17179869184
+            },
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+              "vram_bytes": 17179869184
+            }
+          ],
+          "memory_bytes": 101246812160
+        },
+        "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+        "hardware_snapshot_generated_at_utc": "2026-12-08T19:26:38Z",
+        "host": "t5500",
+        "model_file_verified": true,
+        "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+        "rejection_reasons": [],
+        "schema_version": 1,
+        "selected_backend": "cuda-volta",
+        "selected_device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "selected_profile": null,
+        "status": "eligible",
+        "unsupported_options": [],
+        "visible_gpu_uuids": [
+          "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+        ]
+      },
+      "stage": 1,
+      "threads": 2
+    },
+    {
+      "candidate_id": "t03",
+      "estimated_seconds": 2.0,
+      "failures": [],
+      "measurements": [
+        {
+          "decode_tokens_per_second": 483.26,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-7ad0feb42386-repeat-0.log",
+          "prefill_tokens_per_second": 555.74,
+          "process_cpu_percent": 87.9,
+          "repeat_index": 0,
+          "valid": true,
+          "wall_seconds": 0.4091
+        }
+      ],
+      "parent_id": "t06",
+      "preflight": {
+        "detected_capabilities": {
+          "cpu_isa": [
+            "SSE4.2"
+          ],
+          "gpus": [
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+              "vram_bytes": 17179869184
+            },
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+              "vram_bytes": 17179869184
+            }
+          ],
+          "memory_bytes": 101246812160
+        },
+        "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+        "hardware_snapshot_generated_at_utc": "2026-12-08T19:26:38Z",
+        "host": "t5500",
+        "model_file_verified": true,
+        "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+        "rejection_reasons": [],
+        "schema_version": 1,
+        "selected_backend": "cuda-volta",
+        "selected_device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "selected_profile": null,
+        "status": "eligible",
+        "unsupported_options": [],
+        "visible_gpu_uuids": [
+          "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+        ]
+      },
+      "stage": 1,
+      "threads": 3
+    },
+    {
+      "candidate_id": "t04",
+      "estimated_seconds": 2.0,
+      "failures": [],
+      "measurements": [
+        {
+          "decode_tokens_per_second": 483.99,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-249264a2fb99-repeat-0.log",
+          "prefill_tokens_per_second": 556.56,
+          "process_cpu_percent": 88.2,
+          "repeat_index": 0,
+          "valid": true,
+          "wall_seconds": 0.4036
+        }
+      ],
+      "parent_id": "t06",
+      "preflight": {
+        "detected_capabilities": {
+          "cpu_isa": [
+            "SSE4.2"
+          ],
+          "gpus": [
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+              "vram_bytes": 17179869184
+            },
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+              "vram_bytes": 17179869184
+            }
+          ],
+          "memory_bytes": 101246812160
+        },
+        "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+        "hardware_snapshot_generated_at_utc": "2026-12-08T19:26:38Z",
+        "host": "t5500",
+        "model_file_verified": true,
+        "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+        "rejection_reasons": [],
+        "schema_version": 1,
+        "selected_backend": "cuda-volta",
+        "selected_device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "selected_profile": null,
+        "status": "eligible",
+        "unsupported_options": [],
+        "visible_gpu_uuids": [
+          "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+        ]
+      },
+      "stage": 1,
+      "threads": 4
+    },
+    {
+      "candidate_id": "t05",
+      "estimated_seconds": 2.0,
+      "failures": [],
+      "measurements": [
+        {
+          "decode_tokens_per_second": 484.07,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-9f40a8ba3baf-repeat-0.log",
+          "prefill_tokens_per_second": 559.6,
+          "process_cpu_percent": 88.7,
+          "repeat_index": 0,
+          "valid": true,
+          "wall_seconds": 0.3994
+        },
+        {
+          "decode_tokens_per_second": 483.42,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-9f40a8ba3baf-repeat-1.log",
+          "prefill_tokens_per_second": 566.34,
+          "process_cpu_percent": 88.8,
+          "repeat_index": 1,
+          "valid": true,
+          "wall_seconds": 0.4036
+        },
+        {
+          "decode_tokens_per_second": 484.28,
+          "generated_token_ids": [
+            70293,
+            14324,
+            7269,
+            6172,
+            65192,
+            44378,
+            553,
+            3070
+          ],
+          "log": "probe-9f40a8ba3baf-repeat-2.log",
+          "prefill_tokens_per_second": 560.21,
+          "process_cpu_percent": 88.5,
+          "repeat_index": 2,
+          "valid": true,
+          "wall_seconds": 0.4181
+        }
+      ],
+      "parent_id": "t06",
+      "preflight": {
+        "detected_capabilities": {
+          "cpu_isa": [
+            "SSE4.2"
+          ],
+          "gpus": [
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+              "vram_bytes": 17179869184
+            },
+            {
+              "compute_capability": "7.0",
+              "name": "Tesla V100-SXM2-16GB",
+              "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+              "vram_bytes": 17179869184
+            }
+          ],
+          "memory_bytes": 101246812160
+        },
+        "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+        "hardware_snapshot_generated_at_utc": "2026-12-08T19:26:38Z",
+        "host": "t5500",
+        "model_file_verified": true,
+        "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+        "rejection_reasons": [],
+        "schema_version": 1,
+        "selected_backend": "cuda-volta",
+        "selected_device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "selected_profile": null,
+        "status": "eligible",
+        "unsupported_options": [],
+        "visible_gpu_uuids": [
+          "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+        ]
+      },
+      "stage": 1,
+      "threads": 5
+    }
+  ],
+  "captured_at_utc": "2026-12-09T02:40:16.781156Z",
+  "configured_power_limit_watts": 150.0,
+  "elapsed_seconds": 12.649,
+  "gpu_live_checks": [
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_search",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t01_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t01_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t06_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t06_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t06_1",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t06_1",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t06_2",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t06_2",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t03_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t03_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t04_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t04_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t05_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t05_0",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t05_1",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t05_1",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "before_t05_2",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_t05_2",
+      "utilization_percent": 0.0
+    },
+    {
+      "compute_capability": "7.0",
+      "compute_processes": [],
+      "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "driver_version": "580.196.07",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 0,
+      "name": "Tesla V100-SXM2-16GB",
+      "power_limit_watts": 150.0,
+      "stage": "after_search",
+      "utilization_percent": 0.0
+    }
+  ],
+  "gpu_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+  "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+  "model_context": {
+    "backend": "cuda-volta",
+    "context_tokens": 256,
+    "max_new_tokens": 8,
+    "prompt_token_ids": [
+      151644,
+      872,
+      198,
+      840,
+      20772,
+      3170,
+      20579,
+      14324,
+      7269,
+      6172,
+      65192,
+      44378,
+      13,
+      151645,
+      198,
+      151644,
+      77091,
+      198,
+      151667,
+      271,
+      151668,
+      271
+    ]
+  },
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "observations": [
+    {
+      "candidate_id": "t01",
+      "elapsed_seconds": 1.099627962015802,
+      "repeat_index": 0,
+      "score": 502.62593645772,
+      "valid": true
+    },
+    {
+      "candidate_id": "t06",
+      "elapsed_seconds": 1.092817635013489,
+      "repeat_index": 0,
+      "score": 519.2398362991808,
+      "valid": true
+    },
+    {
+      "candidate_id": "t06",
+      "elapsed_seconds": 1.092483959015226,
+      "repeat_index": 1,
+      "score": 520.3136479086436,
+      "valid": true
+    },
+    {
+      "candidate_id": "t06",
+      "elapsed_seconds": 1.0903323449892923,
+      "repeat_index": 2,
+      "score": 518.3203031909901,
+      "valid": true
+    },
+    {
+      "candidate_id": "t03",
+      "elapsed_seconds": 1.0987403169856407,
+      "repeat_index": 0,
+      "score": 518.23441838612,
+      "valid": true
+    },
+    {
+      "candidate_id": "t04",
+      "elapsed_seconds": 1.0870892829843797,
+      "repeat_index": 0,
+      "score": 519.0081640976373,
+      "valid": true
+    },
+    {
+      "candidate_id": "t05",
+      "elapsed_seconds": 1.0888703310047276,
+      "repeat_index": 0,
+      "score": 520.466686734127,
+      "valid": true
+    },
+    {
+      "candidate_id": "t05",
+      "elapsed_seconds": 1.0901020130258985,
+      "repeat_index": 1,
+      "score": 523.2399858573502,
+      "valid": true
+    },
+    {
+      "candidate_id": "t05",
+      "elapsed_seconds": 1.1076667020097375,
+      "repeat_index": 2,
+      "score": 520.8632246569151,
+      "valid": true
+    }
+  ],
+  "policy": {
+    "budget_seconds": 60.0,
+    "max_probes": 10,
+    "minimum_improvement": 0.02,
+    "near_best_fraction": 0.05,
+    "plateau_patience": 2,
+    "promising_repeats": 3,
+    "top_k": 1
+  },
+  "schema": "llm.asm.bounded-gpu-search-v1",
+  "search": {
+    "best_candidate_id": "t05",
+    "elapsed_seconds": 12.586618313973304,
+    "near_best_candidate_ids": [
+      "t05",
+      "t06",
+      "t04",
+      "t03",
+      "t01"
+    ],
+    "probes": [],
+    "promising_candidate_ids": [
+      "t05"
+    ],
+    "remaining_seconds": 47.413381686026696,
+    "stop_reason": "complete"
+  },
+  "search_tool_sha256": "d8cb0d1918e040bc9b201bceaca83ae82a101be6a85a00983cf4127e1a2e422d",
+  "source_commit": "698fb32",
+  "status": "complete"
+}

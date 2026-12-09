@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P4.9b.3 bounded Qwen3 GPU search on T5500 GPU1, 2026-12-09](2026-12-09-p4-9b3-t5500-gpu-search.md)
+- [AI work record — P4.9b.3 GPU evaluator, 2026-12-09](2026-12-09-ai-work-p4-9b3.md)
+
 - [P4.9b.2b bounded Qwen3 CPU search on T5500, 2026-12-09](2026-12-09-p4-9b2-t5500-cpu-search.md)
 - [AI work record — P4.9b.2b T5500 CPU search, 2026-12-09](2026-12-09-ai-work-p4-9b2b.md)
 
