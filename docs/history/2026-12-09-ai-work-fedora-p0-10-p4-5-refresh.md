@@ -4,7 +4,7 @@
 - **Tasks:** P0.10 live gate refresh; P4.5b Fedora CPU-sweep preflight
 - **Repository/branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `897365f`
-- **End commit:** recorded in follow-up pointer after the documentation commit
+- **End commit:** `8dd12e7` — `docs(p0): refresh Fedora resource gate`
 - **Agent/runtime:** Codex API session; runtime version unavailable
 - **Skills:** repository `hardware-inventory`, `benchmarking`, `task-execution`, and `docs-maintenance` skills were read/applied in the active work sequence.
 - **Tools:** SSH to configured Fedora host `192.168.1.202`; lock-held `nvidia-smi`, `ps`, `free`, DMI/CPU/OS checks; local Git and docs validation.
