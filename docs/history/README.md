@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P4.14 Qwen4 DFlash2 GPU1 reference compatibility, 2026-12-09](2026-12-09-p4-14-qwen4-dflash2-reference.md)
+- [AI work record — P4.14 Qwen4 DFlash2 reference run, 2026-12-09](2026-12-09-ai-work-p4-14.md)
 - [P4.13 multi-metric Pareto frontier audit, 2026-12-09](2026-12-09-p4-13-multimetric-pareto-audit.md)
 - [AI work record — P4.13 Pareto frontier audit, 2026-12-09](2026-12-09-ai-work-p4-13.md)
 - [P4.12 runtime profile safety, 2026-12-09](2026-12-09-p4-12-runtime-profile-safety.md)
