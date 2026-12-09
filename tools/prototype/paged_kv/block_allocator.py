@@ -37,7 +37,17 @@ class BlockAllocator:
     """Block allocator with explicit lease tracking."""
     
     def __init__(self, num_blocks: int):
-        """Initialize allocator with fixed number of blocks."""
+        """Initialize allocator with fixed number of blocks.
+        
+        Args:
+            num_blocks: Number of blocks to allocate. Must be non-negative.
+            
+        Raises:
+            ValueError: If num_blocks is negative.
+        """
+        if num_blocks < 0:
+            raise ValueError(f"num_blocks must be non-negative, got {num_blocks}")
+        
         self.num_blocks = num_blocks
         self.block_pool: Dict[int, Block] = {
             i: Block(block_id=i) for i in range(num_blocks)

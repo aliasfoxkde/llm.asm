@@ -17,11 +17,8 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Optional
-
-
-from .types import Event, EventKind, Revision
 
 
 @dataclass(frozen=True)
@@ -55,9 +52,8 @@ class PromptSegment:
 
     @staticmethod
     def new_id() -> str:
-        return "seg_" + hashlib.sha256(
-            f"{time.time()}".encode()
-        ).hexdigest()[:16]
+        import uuid
+        return "seg_" + uuid.uuid4().hex[:16]
 
 
 @dataclass
