@@ -4,7 +4,7 @@
 - **Task IDs:** P4.9b.1 complete; P4.9b.2 and parent P4.9 remain open
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `b36e9e6`
-- **End commit:** pending
+- **End commit:** `c174aad` (runner and checklist milestone; pushed to `origin`)
 - **Agent/runtime:** Codex CLI; exact model/runtime version unknown
 - **Skills:** repository `task-execution`, `docs-maintenance`, shared `api-and-interface-design`, cached Matt Pocock `tdd`, and repository `hardware-inventory` were read/applied. The user accepted the runner-callback seam.
 - **Tools:** Python 3, `make`, Ruff, mypy, Git; no remote hardware was used.
