@@ -4,7 +4,7 @@
 - **Task:** P0.19f.5; P0.7 live-state refresh
 - **Repository/branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `f0ea8aa`
-- **End commit:** pending documentation commit
+- **End commit:** `cea5463` (`Record repeated Inkling GPU1 reference baseline`)
 - **Agent/runtime:** Codex API session; runtime version unavailable
 - **Skills:** `.agents/skills/hardware-inventory/SKILL.md`, `benchmarking/SKILL.md`, `task-execution/SKILL.md`, `docs-maintenance/SKILL.md` read and applied
 - **Tools:** SSH to numeric IP `192.168.0.203`; `nvidia-smi`, `lspci`, `lscpu`, `free`, `dmidecode`, `flock`, `sha256sum`, upstream `llama-server`, `curl`, `ps`, `scp`, Git, Python 3.
