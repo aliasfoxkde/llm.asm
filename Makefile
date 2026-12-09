@@ -3778,6 +3778,10 @@ test-runtime-profile-safety:
 	python3 scripts/test_runtime_profile_safety.py
 	python3 scripts/test_runtime_config_runner.py
 
+.PHONY: test-pareto-profiles
+test-pareto-profiles:
+	python3 scripts/test_pareto_profiles.py
+
 .PHONY: test-automatic-runtime
 test-automatic-runtime:
 	python3 scripts/test_automatic_runtime.py

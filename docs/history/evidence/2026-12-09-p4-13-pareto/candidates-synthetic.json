@@ -1,0 +1,50 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "balanced",
+      "metrics": {
+        "aggregate_tokens_per_second": 80,
+        "p95_latency_ms": 500,
+        "per_session_tokens_per_second": 40,
+        "quality_score": 0.95,
+        "ram_bytes": 8000000000,
+        "reliability_rate": 0.995,
+        "transfer_ms": 10,
+        "ttft_ms": 100,
+        "vram_bytes": 6000000000
+      },
+      "profile_ref": "synthetic-a"
+    },
+    {
+      "candidate_id": "throughput",
+      "metrics": {
+        "aggregate_tokens_per_second": 120,
+        "p95_latency_ms": 700,
+        "per_session_tokens_per_second": 48,
+        "quality_score": 0.9,
+        "ram_bytes": 10000000000,
+        "reliability_rate": 0.99,
+        "transfer_ms": 18,
+        "ttft_ms": 150,
+        "vram_bytes": 8000000000
+      },
+      "profile_ref": "synthetic-b"
+    },
+    {
+      "candidate_id": "dominated",
+      "metrics": {
+        "aggregate_tokens_per_second": 60,
+        "p95_latency_ms": 900,
+        "per_session_tokens_per_second": 30,
+        "quality_score": 0.8,
+        "ram_bytes": 12000000000,
+        "reliability_rate": 0.98,
+        "transfer_ms": 25,
+        "ttft_ms": 200,
+        "vram_bytes": 10000000000
+      },
+      "profile_ref": "synthetic-c"
+    }
+  ],
+  "schema": "llm.asm.pareto-candidate-set-v1"
+}

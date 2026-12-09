@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P4.13 multi-metric Pareto frontier audit, 2026-12-09](2026-12-09-p4-13-multimetric-pareto-audit.md)
+- [AI work record — P4.13 Pareto frontier audit, 2026-12-09](2026-12-09-ai-work-p4-13.md)
 - [P4.12 runtime profile safety, 2026-12-09](2026-12-09-p4-12-runtime-profile-safety.md)
 - [AI work record — P4.12 runtime profile safety, 2026-12-09](2026-12-09-ai-work-p4-12.md)
 - [P4.11 selective bounded-search invalidation, 2026-12-09](2026-12-09-p4-11-selective-invalidation.md)
