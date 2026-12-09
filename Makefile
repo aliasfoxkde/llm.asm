@@ -3758,6 +3758,7 @@ test-first-run-calibration:
 .PHONY: test-automatic-runtime
 test-automatic-runtime:
 	python3 scripts/test_automatic_runtime.py
+	python3 scripts/test_automatic_runtime_evidence.py
 
 .PHONY: test-p5-7b-workload-evidence
 test-p5-7b-workload-evidence:

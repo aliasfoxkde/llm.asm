@@ -1,0 +1,74 @@
+{
+  "schema": "llm.asm.p5-3d-evidence-v1",
+  "task": "P5.3d",
+  "workflow_commit": "8f3e59d",
+  "automatic_runtime_sha256": "b1eb2e7fdd4e30b0f925ed3ebc6b2d498a78c5b993c93bf75cbaa5cbcae3fbc8",
+  "runtime_live_check_sha256": "6a9f35e437cd1504a96b8b51fea38803d02af27b35919193fc77241b888a6535",
+  "runtime_binary_source_commit": "698fb32",
+  "runtime_binaries": {
+    "cpu_sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee",
+    "cuda_volta_sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b",
+    "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+  "target": {
+    "host": "T5500",
+    "connection": "192.168.0.203",
+    "gpu_index": 1,
+    "gpu_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "gpu_model": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "configured_power_limit_watts": 150
+  },
+  "workload": {
+    "model": "Qwen3-0.6B Q8_0 .asmbin",
+    "context_tokens": 256,
+    "max_new_tokens": 8,
+    "cpu_thread_candidates": [1, 6],
+    "cpu_repetitions": 1,
+    "gpu_repetitions": 3,
+    "application_prompt": "What is two plus two?",
+    "expected_output": "Two plus two is **four**."
+  },
+  "calibration": {
+    "status": "complete",
+    "elapsed_seconds": 42.203,
+    "cpu_1_thread_prefill_decode_tok_s": [1.01, 0.79],
+    "cpu_1_thread_process_cpu_percent": 99.9,
+    "cpu_1_thread_wall_seconds": 30.6474,
+    "cpu_6_thread_prefill_decode_tok_s": [4.8, 3.78],
+    "cpu_6_thread_process_cpu_percent": 550.9,
+    "cpu_6_thread_wall_seconds": 6.4567,
+    "gpu1_prefill_median_range_tok_s": [557.11, 513.65, 558.5],
+    "gpu1_decode_median_range_tok_s": [484.17, 467.52, 484.92],
+    "cpu_gpu_token_parity": true,
+    "selected_balanced_score": 519.3610966370122
+  },
+  "application": {
+    "status": "completed",
+    "exit_code": 0,
+    "prefill_tok_s": 499.7,
+    "decode_tok_s": 435.24,
+    "process_cpu_percent": 87.7,
+    "live_preflight": "passed"
+  },
+  "telemetry": {
+    "gpu1_dmon_samples": 51,
+    "gpu1_peak_sampled_power_watts": 55,
+    "gpu1_peak_sampled_temperature_c": 45,
+    "gpu1_peak_sampled_framebuffer_mib": 919,
+    "gpu1_immediate_post_run_utilization_percent": 16,
+    "gpu1_settled_memory_mib": 0,
+    "gpu1_settled_utilization_percent": 0,
+    "gpu0_before_after_unchanged": true,
+    "gpu0_hosted_server_pid": 1164,
+    "gpu0_memory_mib": 14889,
+    "gpu_lock_after_run": "free"
+  },
+  "limits": [
+    "The 1-second dmon sample interval did not capture active SM utilization during these short probes.",
+    "Runtime binaries are from previously validated commit 698fb32; this is workflow validation, not a latest-branch kernel baseline.",
+    "Only the supported Qwen3 runtime was exercised; no Qwen4 or Inkling support is implied.",
+    "P0.7 physical PSU/carrier/cabling qualification remains open; this was bounded GPU1 work only."
+  ]
+}

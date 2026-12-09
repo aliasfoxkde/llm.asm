@@ -1,0 +1,6 @@
+{
+  "application": "not_applied",
+  "reason": "calibration_failed:2",
+  "schema": "llm.asm.automatic-runtime-v1",
+  "status": "rejected"
+}

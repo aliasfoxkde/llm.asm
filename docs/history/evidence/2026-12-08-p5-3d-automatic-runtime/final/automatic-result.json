@@ -1,0 +1,45 @@
+{
+  "application": "applied",
+  "application_record": "/tmp/llm-asm-p5-3d-0533996/run-retry2/application.json",
+  "calibration": "/tmp/llm-asm-p5-3d-0533996/run-retry2/calibration/calibration.json",
+  "decision_reasons": [
+    "Calibration model, hardware and runtime binary identities match the supplied files and fingerprints.",
+    "The candidate's repeated measurements and generated-token IDs passed stability checks.",
+    "The selected candidate passed current offline capability and physical-gate validation.",
+    "The candidate has the highest geometric mean of median prefill and decode throughput among eligible candidates; ties prefer CPU."
+  ],
+  "mode": "automatic",
+  "plan_only": false,
+  "recommendation": "/tmp/llm-asm-p5-3d-0533996/run-retry2/recommendation.json",
+  "schema": "llm.asm.automatic-runtime-v1",
+  "selected_profile": {
+    "backend": "cuda-volta",
+    "balanced_score": 519.3610966370122,
+    "calibration_sha256": "9127c272ada5f25c18730d4b56de58ec7d737c5584b08680075a9ac3b8c34d42",
+    "candidate_index": 2,
+    "context_tokens": 256,
+    "cpu_affinity": null,
+    "decode_tokens_per_second": {
+      "median": 484.17,
+      "range": [
+        467.52,
+        484.92
+      ]
+    },
+    "device_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "max_new_tokens": 8,
+    "prefill_tokens_per_second": {
+      "median": 557.11,
+      "range": [
+        513.65,
+        558.5
+      ]
+    },
+    "profile_id": "3c86876a7fb8f7b4bc5aaf68f72b0af3b42788fd3c169ae643f108f7adabe249",
+    "source_calibration_sha256": "34c84f576088656add7d9b016507226cb7c25e4c5cad23eeb92ce5494f3db853",
+    "source_candidate_index": 2,
+    "threads": 1,
+    "token_parity_verified": true
+  },
+  "status": "completed"
+}
