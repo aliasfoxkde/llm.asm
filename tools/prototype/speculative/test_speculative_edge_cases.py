@@ -2,11 +2,12 @@
 """Edge case tests for speculative decoding."""
 
 import unittest
+
 from speculative_decoding import (
-    SpeculativeDecodingManager,
-    AlgorithmFamily,
     AcceptanceMethod,
+    AlgorithmFamily,
     DraftToken,
+    SpeculativeDecodingManager,
 )
 
 
@@ -31,7 +32,7 @@ class TestSpeculativeDecodingEdgeCases(unittest.TestCase):
             random_seed=42,
         )
         draft = DraftToken(token_id=0, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
-        
+
         with self.assertRaises(ValueError):
             manager.verify_draft([draft], [])
 
@@ -61,7 +62,7 @@ class TestSpeculativeDecodingEdgeCases(unittest.TestCase):
         ]
         logits = [0.1, 0.2, 0.9]
         results = manager.verify_draft(drafts, logits)
-        
+
         self.assertEqual(len(results), 3)
         self.assertTrue(results[0].accepted)  # token_id=2 matches argmax
         self.assertFalse(results[1].accepted)  # token_id=0 doesn't match
@@ -71,7 +72,7 @@ class TestSpeculativeDecodingEdgeCases(unittest.TestCase):
         """Test probability bounds."""
         draft = DraftToken(token_id=0, probability=0.0, algorithm_family=AlgorithmFamily.DFLASH2)
         self.assertGreaterEqual(draft.probability, 0.0)
-        
+
         draft = DraftToken(token_id=0, probability=1.0, algorithm_family=AlgorithmFamily.DFLASH2)
         self.assertLessEqual(draft.probability, 1.0)
 

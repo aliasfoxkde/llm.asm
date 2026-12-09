@@ -2,6 +2,7 @@
 """Edge case tests for kernel search."""
 
 import unittest
+
 from kernel_search import KernelSearchManager
 
 
@@ -36,7 +37,7 @@ class TestKernelSearchEdgeCases(unittest.TestCase):
         """Test with missing hardware model keys."""
         manager = KernelSearchManager(max_candidates=100, beam_width=10)
         candidates = manager.generate_candidates({"dtype": "float32"})
-        
+
         # Should use defaults
         estimates = manager.estimate_costs(candidates, {})
         self.assertEqual(len(estimates), len(candidates))

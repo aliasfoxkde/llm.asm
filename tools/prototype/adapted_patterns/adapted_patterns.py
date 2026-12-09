@@ -29,12 +29,12 @@ class PatternMetadata:
 
 class AdaptedPatternManager:
     """Manages adapted patterns from upstream research."""
-    
+
     def __init__(self):
         """Initialize adapted pattern manager."""
         self.patterns: Dict[str, PatternMetadata] = {}
         self._register_patterns()
-    
+
     def _register_patterns(self):
         """Register all adapted patterns."""
         patterns = [
@@ -87,53 +87,53 @@ class AdaptedPatternManager:
                 implementation_status="prototype",
             ),
         ]
-        
+
         for pattern in patterns:
             self.patterns[pattern.pattern_id] = pattern
-    
+
     def get_pattern(self, pattern_id: str) -> Optional[PatternMetadata]:
         """Get pattern metadata by ID.
-        
+
         Args:
             pattern_id: Pattern identifier.
-        
+
         Returns:
             Pattern metadata if found, None otherwise.
         """
         return self.patterns.get(pattern_id)
-    
+
     def list_patterns(self) -> List[PatternMetadata]:
         """List all registered patterns.
-        
+
         Returns:
             List of pattern metadata.
         """
         return list(self.patterns.values())
-    
+
     def get_patterns_by_source(self, source_project: str) -> List[PatternMetadata]:
         """Get patterns by source project.
-        
+
         Args:
             source_project: Source project name.
-        
+
         Returns:
             List of pattern metadata.
         """
         return [p for p in self.patterns.values() if p.source_project == source_project]
-    
+
     def get_pattern_count(self) -> int:
         """Get total number of patterns.
-        
+
         Returns:
             Number of patterns.
         """
         return len(self.patterns)
-    
+
     def get_source_count(self) -> int:
         """Get number of source projects.
-        
+
         Returns:
             Number of source projects.
         """
-        sources = set(p.source_project for p in self.patterns.values())
+        sources = {p.source_project for p in self.patterns.values()}
         return len(sources)

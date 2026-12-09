@@ -2,12 +2,13 @@
 """Unit tests for speculative decoding prototype."""
 
 import unittest
+
 from speculative_decoding import (
-    AlgorithmFamily,
     AcceptanceMethod,
-    SpeculativeDecodingManager,
-    DraftToken,
     AcceptanceResult,
+    AlgorithmFamily,
+    DraftToken,
+    SpeculativeDecodingManager,
 )
 
 
