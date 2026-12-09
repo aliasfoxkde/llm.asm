@@ -2233,6 +2233,10 @@ test-p1-442-benchmark-lifecycle: $(INKLING_MOE_PROJECT_BENCH)
 	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
 
 .PHONY: test-p2-13i-t5500-refresh
+.PHONY: test-p2-13k-long-context
+test-p2-13k-long-context:
+	python3 scripts/test_p2_13k_long_context.py
+
 test-p2-13i-t5500-refresh:
 	python3 -m py_compile scripts/verify_p2_13i_t5500_refresh.py
 	python3 scripts/verify_p2_13i_t5500_refresh.py

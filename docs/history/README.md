@@ -1,3 +1,7 @@
+- [P2.13k natural-text context-1024 CPU/Volta parity, 2026-12-09](2026-12-09-p2-13k-long-context.md)
+- [AI work record — P2.13k, 2026-12-09](2026-12-09-ai-work-p2-13k.md)
+- [P2.13k raw evidence and manifest](evidence/2026-12-09-p2-13k-long-context/)
+- [P0.7e sampled GPU1 power exceedance during P2.13k, 2026-12-09](2026-12-09-p2-13k-long-context.md)
 - [P0.7d passive T5500 availability refresh, 2026-12-09](2026-12-09-p0-7d-live-availability.md)
 - [P0.7d raw availability snapshot](evidence/2026-12-09-p0-7d-live-availability/snapshot.txt)
 - [P2.13j Volta KV8/KV16 bounded comparison, 2026-12-09](2026-12-09-p2-13j-volta-kv-variants.md)
