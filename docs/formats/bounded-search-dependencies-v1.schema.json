@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aliasfoxkde.github.io/llm.asm/formats/bounded-search-dependencies-v1.schema.json",
+  "title": "llm.asm bounded-search dependency snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "dimensions"],
+  "properties": {
+    "schema": {"const": "llm.asm.bounded-search-dependencies-v1"},
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_quantization_sha256", "adapter_sha256", "table_sha256",
+        "tokenizer_template_sha256", "runtime_binary_sha256", "source_commit",
+        "cpu_topology_sha256", "gpu_identity_sha256", "gpu_topology_sha256",
+        "driver_sha256", "cuda_runtime_sha256", "memory_policy_sha256"
+      ],
+      "properties": {
+        "model_quantization_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "adapter_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "table_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "tokenizer_template_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "runtime_binary_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "source_commit": {"type": ["string", "null"], "pattern": "^(?:[0-9a-f]{7,40})?$"},
+        "cpu_topology_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "gpu_identity_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "gpu_topology_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "driver_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "cuda_runtime_sha256": {"$ref": "#/$defs/digestOrUnknown"},
+        "memory_policy_sha256": {"$ref": "#/$defs/digestOrUnknown"}
+      }
+    }
+  },
+  "$defs": {
+    "digestOrUnknown": {
+      "oneOf": [
+        {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        {"type": "null"}
+      ]
+    }
+  }
+}

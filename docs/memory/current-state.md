@@ -39,7 +39,7 @@ Updated 2026-12-09 after the Qwen4 GPU1 chat smoke and P4.10 bounded-search arti
 - **P1.439:** project-owned SSSE3 IQ4_NL×Q8_0 expert down-projection validated and enabled on T5500 for the fixed layer-4 CPU slice. It does not establish full Inkling inference. See [T5500 report](../history/2026-12-08-p1-439-t5500-validation.md).
 - **P4.5a / P4.6a:** bounded T5500 CPU thread/affinity sweep and Qwen3 GPU prefill route source audit are recorded in the [history index](../history/README.md).
 - **P4.5b:** Fedora CPU tuning was blocked at preflight by the active `basalt` process and low available RAM; no workload was launched. Retry after a fresh low-load/available-memory check. See the [P0.10/P4.5 gate report](../history/2026-12-09-fedora-p0-10-p4-5-gate-refresh.md).
-- **P4.10:** bounded CPU/GPU search results and raw logs are stored, checksummed, and reusable with zero probe executions when identity matches. Current next P4 item is selective per-dimension invalidation (P4.11); broader GPU/kernel axes remain open. See [P4.10 report](../history/2026-12-09-p4-10-search-artifact-store.md).
+- **P4.10/P4.11:** checksummed CPU/GPU searches are reusable by identity; structured dependency snapshots now produce selective per-test invalidation plans. Legacy artifacts lack fine-grained snapshots, and automatic snapshot/reuse enforcement remains open. Next P4 item is runtime safety controls (P4.12); broader GPU/kernel axes remain open. See [P4.10](../history/2026-12-09-p4-10-search-artifact-store.md) and [P4.11](../history/2026-12-09-p4-11-selective-invalidation.md).
 
 For authoritative priorities and support claims use [tasks](../TASKS.md), [features](../FEATURES.md), [roadmap](../ROADMAP.md) and the [benchmark protocol](../benchmarks/README.md).
 
