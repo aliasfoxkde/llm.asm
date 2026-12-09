@@ -10,6 +10,7 @@ This directory is the human- and agent-facing knowledge system for llm.asm. Use 
 - [Roadmap](ROADMAP.md) — milestone-level priorities and progress.
 - [Engineering practices](PRACTICES.md) — correctness, testing, performance, safety and Git conventions.
 - [Benchmark platform/product plan](planning/2026-12-09-benchmark-platform-product-plan.md) — public benchmark, marketing site, CSR app and cross-project WebOS boundaries.
+- [Public benchmark run v1](formats/public-benchmark-run-v1.md) — proposed machine-readable run and trust contract.
 - [Canonical agent instructions](instructions/AGENT.md) — full reusable operating prompt.
 - [AI workflow](instructions/AI-WORKFLOW.md) — how to record AI, skills, tools and evidence.
 - [Concise handoff template](instructions/handoff-template.md) — short task prompt pointing back to the canonical instructions.

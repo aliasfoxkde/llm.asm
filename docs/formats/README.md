@@ -1,5 +1,7 @@
 # Format specifications
 
+- [Public benchmark run v1](public-benchmark-run-v1.md) — proposed public benchmark record semantics, cohort policy, metric definitions and trust levels; JSON Schema in [public-benchmark-run-v1.schema.json](public-benchmark-run-v1.schema.json).
+
 Versioned format and sidecar contracts live here. Proposals are explicitly labeled and do not imply runtime support.
 
 - [Hardware fingerprint v1](hardware-fingerprint-v1.md) — stable hardware and execution-environment cache-key schema with Fedora/T5500 golden samples; checked by `scripts/test_hardware_fingerprint.py`.

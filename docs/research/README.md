@@ -5,6 +5,7 @@ This folder contains source-backed investigations, technical analysis, compatibi
 ## Current research
 
 - [Community benchmark platforms and methodology](2026-12-09-community-benchmark-platforms.md)
+- [Agentic workload and inference-efficiency benchmark papers](2026-12-09-agentic-and-energy-benchmark-papers.md)
 - [Native / Direct Host performance deployment](2026-12-09-native-direct-host-performance.md)
 - [Browser CSR, WebAssembly and WebGPU inference](2026-12-09-browser-csr-inference.md)
 - [Bootable AI-native WebOS alignment](2026-12-09-bootable-webos-alignment.md)

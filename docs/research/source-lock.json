@@ -66,12 +66,39 @@
     {
       "name": "ArtCraft-WebOS",
       "repository": "aliasfoxkde/ArtCraft-WebOS",
-      "commit": "5e6dbcc1fdfb202b72703f1348a9a7640af97eed",
+      "commit": "225a92cde0f62e89c02bd084c738533756bc286a",
       "files": {
-        "docs/planning/PLATFORM-ARCHITECTURE-ROADMAP.md": "944c729dd7f869f42092085b4b3f3c1edbbf623e",
-        "docs/planning/product-vision.md": "4e7869a5306e2b9b69c7c3b47b9b191b77f0c3b3"
+        "docs/planning/LOCAL-AI-OS-PLATFORM.md": "2112b3c8ec2da7acfd20f428321b0d7a86e66447",
+        "docs/tasks/NATIVE-AI-OS-PLATFORM.md": "10659a08bd8af4955b005f78e949f096c150ae13",
+        "docs/planning/NATIVE-AI-OS-HANDOFF.md": "ff88f947e714a7bbd08f5e436dc7490b40f45367",
+        "docs/research/LOCAL-AI-OS-BASE-DISTRO-AND-ARCHITECTURE.md": "16ae04d717ff94604e807b4b295f12f5bedff646"
       },
       "reference": "https://github.com/aliasfoxkde/ArtCraft-WebOS"
+    },
+    {
+      "name": "AgentSysBench",
+      "paper": "arXiv:2608.15127",
+      "reference": "https://arxiv.org/abs/2608.15127"
+    },
+    {
+      "name": "AgencyBench",
+      "paper": "arXiv:2601.11044",
+      "reference": "https://arxiv.org/abs/2601.11044"
+    },
+    {
+      "name": "TRAJECT-Bench",
+      "paper": "ICLR 2026",
+      "reference": "https://openreview.net/forum?id=TZWnWvsQ0X"
+    },
+    {
+      "name": "TokenPowerBench",
+      "paper": "arXiv:2512.03024",
+      "reference": "https://arxiv.org/abs/2512.03024"
+    },
+    {
+      "name": "Energy Use of AI Inference",
+      "paper": "arXiv:2509.20241",
+      "reference": "https://arxiv.org/abs/2509.20241"
     }
   ],
   "official_references": [

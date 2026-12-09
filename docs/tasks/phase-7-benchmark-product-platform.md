@@ -1,7 +1,7 @@
 # Phase 7 — Benchmark platform, product website and cross-platform application
 
 **Status:** todo — planning branch proposal. **Priority:** parallel planning; implementation after ownership reconciliation.  
-**Research:** [community benchmarks](../research/2026-12-09-community-benchmark-platforms.md), [native deployment](../research/2026-12-09-native-direct-host-performance.md), [browser inference](../research/2026-12-09-browser-csr-inference.md), [WebOS alignment](../research/2026-12-09-bootable-webos-alignment.md).  
+**Research:** [community benchmarks](../research/2026-12-09-community-benchmark-platforms.md), [agent/energy papers](../research/2026-12-09-agentic-and-energy-benchmark-papers.md), [native deployment](../research/2026-12-09-native-direct-host-performance.md), [browser inference](../research/2026-12-09-browser-csr-inference.md), [WebOS alignment](../research/2026-12-09-bootable-webos-alignment.md).  
 **Plans:** [product/platform](../planning/2026-12-09-benchmark-platform-product-plan.md), [deployment](../planning/2026-12-09-deployment-and-cross-platform-architecture.md), [CSR app](../planning/2026-12-09-csr-first-web-app.md), [marketing](../planning/2026-12-09-brand-and-marketing-site.md).
 
 ## Purpose
@@ -24,7 +24,7 @@ All start todo. Complete only with linked evidence.
 |---|---|---|---|
 | P7.0 | todo | Reconcile scope, owners and current evidence | File ownership matrix across runtime/scripts/formats/P3/P5/P6/P7/P8 and PRs #5–#7; no shared hot-path edit |
 | P7.1 | todo | Define B0–B8 and comparison rules | Versioned protocol, formulas, distinct deployment/execution cohorts |
-| P7.2 | todo | Define public run schema | JSON Schema + fixtures for native, container, VM, WebOS, browser, mobile, remote |
+| P7.2 | todo | Define public run schema | Validate and freeze [public-benchmark-run-v1](../formats/public-benchmark-run-v1.md) and [JSON Schema](../formats/public-benchmark-run-v1.schema.json) with positive/negative fixtures for native, container, VM, WebOS, browser, mobile and remote |
 | P7.3 | todo | Map current harness to schema | Field compatibility matrix; missing data remains missing |
 | P7.4 | todo | Add local manifest/trace emitter | Offline deterministic output, artifact digests, raw timing, no inference changes |
 | P7.5 | todo | Add privacy sanitizer/export preview | Allowlist and redaction tests for host/user/serial/path/IP/token/prompt/response |
