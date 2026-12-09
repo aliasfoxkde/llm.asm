@@ -3773,6 +3773,11 @@ test-bounded-search:
 	python3 scripts/test_bounded_search_artifacts.py
 	python3 scripts/test_bounded_search_invalidation.py
 
+.PHONY: test-runtime-profile-safety
+test-runtime-profile-safety:
+	python3 scripts/test_runtime_profile_safety.py
+	python3 scripts/test_runtime_config_runner.py
+
 .PHONY: test-automatic-runtime
 test-automatic-runtime:
 	python3 scripts/test_automatic_runtime.py

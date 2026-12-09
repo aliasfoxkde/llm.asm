@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [P4.12 runtime profile safety, 2026-12-09](2026-12-09-p4-12-runtime-profile-safety.md)
+- [AI work record — P4.12 runtime profile safety, 2026-12-09](2026-12-09-ai-work-p4-12.md)
 - [P4.11 selective bounded-search invalidation, 2026-12-09](2026-12-09-p4-11-selective-invalidation.md)
 - [AI work record — P4.11 selective invalidation, 2026-12-09](2026-12-09-ai-work-p4-11.md)
 - [P4.10 bounded-search artifact persistence and reuse, 2026-12-09](2026-12-09-p4-10-search-artifact-store.md)

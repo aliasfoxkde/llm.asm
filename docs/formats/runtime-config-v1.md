@@ -2,6 +2,8 @@
 
 **Status:** configuration contract plus offline read/validate/dump and fixed-probe recommendation commands. `scripts/runtime_config_runner.py` can validate an Automatic recommendation and construct a launch plan; `--execute` performs fresh local runtime checks before applying it to the existing Qwen3 CLI. It does not increase model/backend support.
 
+For opt-in profile lifecycle protection, `--execute --safety-state <path>` applies the P4.12 hysteresis, cooldown, active-session and last-known-good rollback policy. The state is guarded by a process lock and atomically persisted. Failed executions roll back immediately when safe; if another protected session is active, rollback waits until its session closes. Without this flag, existing runner behavior is unchanged. See [runtime profile safety v1](runtime-profile-safety-v1.md).
+
 The [JSON Schema](runtime-config-v1.schema.json) exposes only controls represented by the existing Qwen3 `.asmbin` executable: global manual policy, model path and identity, backend/device selection, worker threads, context, output cap and sampling. Defaults, types, ranges, scope and manual ownership are attached to schema fields. Hardware, driver, model hash/shape and safety eligibility must be checked before execution with the capability preflight.
 
 ## Support boundary

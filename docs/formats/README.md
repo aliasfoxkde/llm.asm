@@ -12,5 +12,6 @@ Versioned format and sidecar contracts live here. Proposals are explicitly label
 - [Runtime profile bundle v1](runtime-profile-bundle-v1.md) — fingerprint-bound capture export/import with replay validation and no automatic application.
 - [Bounded-search artifact v1](bounded-search-artifact-v1.md) — immutable search results, measured candidate summaries and raw logs with provenance-bound verification and restart reuse; checked by `scripts/test_bounded_search_artifacts.py`.
 - [Bounded-search dependencies v1](bounded-search-dependencies-v1.md) — per-test dependency snapshots and selective invalidation rules; checked by `scripts/test_bounded_search_invalidation.py`.
+- [Runtime profile safety v1](runtime-profile-safety-v1.md) — deterministic hysteresis, cooldown, in-flight session protection and last-known-good rollback policy; checked by `scripts/test_runtime_profile_safety.py`.
 - [First-run calibration and measured profile v1](calibrated-profile-v1.md) — bounded, capability-gated Qwen3 probes and a manual, fingerprint-bound output profile; regression tests are in `scripts/test_first_run_calibration.py`.
 - [Inkling metadata sidecar v1](inkling-sidecar-v1.md) — non-executable source metadata map; separate from `.asmbin`.

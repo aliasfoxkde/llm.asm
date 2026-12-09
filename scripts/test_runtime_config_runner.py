@@ -16,9 +16,18 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from runtime_config_cli import combine_calibrations, file_sha256, recommend_profile  # noqa: E402
-from runtime_config_runner import ApplyError, _live_gpu_check, main, prepare_launch  # noqa: E402
-import test_runtime_config_cli as runtime_config_tests  # noqa: E402
+import test_runtime_config_cli as runtime_config_tests
+from runtime_config_cli import (
+    combine_calibrations,
+    file_sha256,
+    recommend_profile,
+)
+from runtime_config_runner import (
+    ApplyError,
+    _live_gpu_check,
+    main,
+    prepare_launch,
+)
 
 
 class RuntimeConfigRunnerTests(unittest.TestCase):
@@ -157,6 +166,7 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
                 "--runtime-binary", str(binary),
                 "--prompt", "What is 2 + 2?",
             ]
+            safety_state_path = root / "runtime-safety.json"
             output = io.StringIO()
             process = CompletedProcess([], 0, "generated response\n", "")
             with contextlib.redirect_stdout(output):
@@ -171,15 +181,33 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
                 mock.patch("runtime_config_runner.subprocess.run", return_value=process) as run,
                 contextlib.redirect_stdout(output),
             ):
-                result = main([*common_args, "--execute"])
+                result = main([*common_args, "--execute", "--safety-state", str(safety_state_path)])
             report = json.loads(output.getvalue())
-        self.assertEqual(result, 0)
-        self.assertEqual(report["status"], "completed")
-        self.assertEqual(report["application"], "applied")
-        self.assertEqual(report["runtime_stdout"], "generated response\n")
-        self.assertTrue(run.call_args.args[0][0].endswith("asm-llm-safe"))
-        self.assertNotIn("shell", run.call_args.kwargs)
-        self.assertEqual(run.call_args.kwargs["env"]["CUDA_VISIBLE_DEVICES"], "")
+            self.assertEqual(result, 0)
+            self.assertEqual(report["status"], "completed")
+            self.assertEqual(report["application"], "applied")
+            self.assertEqual(report["runtime_stdout"], "generated response\n")
+            from runtime_profile_safety import load_state
+            safety_state = load_state(safety_state_path)
+            self.assertEqual(safety_state["last_known_good_profile_id"], report["profile_id"])
+            self.assertEqual(safety_state["active_sessions"], [])
+            output = io.StringIO()
+            with (
+                mock.patch("runtime_config_runner._live_cpu_check"),
+                mock.patch("runtime_config_runner.subprocess.run", return_value=CompletedProcess([], 1, "", "simulated fault")),
+                contextlib.redirect_stdout(output),
+            ):
+                failed_result = main([*common_args, "--execute", "--safety-state", str(safety_state_path)])
+            failed_report = json.loads(output.getvalue())
+            self.assertEqual(failed_result, 1)
+            self.assertEqual(failed_report["status"], "runtime_failed")
+            safety_state = load_state(safety_state_path)
+            self.assertEqual(safety_state["active_profile_id"], report["profile_id"])
+            self.assertEqual(safety_state["last_known_good_profile_id"], report["profile_id"])
+            self.assertEqual(safety_state["active_sessions"], [])
+            self.assertTrue(run.call_args.args[0][0].endswith("asm-llm-safe"))
+            self.assertNotIn("shell", run.call_args.kwargs)
+            self.assertEqual(run.call_args.kwargs["env"]["CUDA_VISIBLE_DEVICES"], "")
 
     def test_execute_gpu_profile_is_uuid_pinned_and_lock_held(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

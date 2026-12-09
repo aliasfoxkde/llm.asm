@@ -11,9 +11,12 @@ import os
 import shlex
 import subprocess
 import sys
+import time
+import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from runtime_config_cli import (
     combine_calibrations,
@@ -23,6 +26,17 @@ from runtime_config_cli import (
     validate_config,
 )
 from runtime_config_live import LiveCheckError, check_live_cpu, check_live_gpu
+from runtime_profile_safety import (
+    SafetyPolicyError,
+    begin_session,
+    end_session,
+    initial_state,
+    load_state,
+    mark_success,
+    propose_profile,
+    report_failure,
+    save_state,
+)
 
 
 class ApplyError(ValueError):
@@ -183,6 +197,42 @@ def _live_gpu_check(
 
 
 @contextmanager
+def _profile_safety_lock(path: Path) -> Iterator[None]:
+    lock_path = path.with_name(path.name + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(descriptor)
+
+
+def _safety_start(path: Path, profile_id: str, score: float, now: float, cooldown: float, hysteresis: float, session_id: str) -> None:
+    with _profile_safety_lock(path):
+        state = load_state(path) if path.exists() else initial_state()
+        state, decision = propose_profile(
+            state, profile_id, score, now=now, cooldown_seconds=cooldown,
+            hysteresis_fraction=hysteresis,
+        )
+        if decision["status"] not in {"accepted", "unchanged"}:
+            raise ApplyError("profile_safety_" + decision["reason"])
+        state, _ = begin_session(state, session_id)
+        save_state(path, state)
+
+
+def _safety_finish(path: Path, session_id: str, success: bool) -> None:
+    with _profile_safety_lock(path):
+        state = load_state(path)
+        state, _ = end_session(state, session_id, now=time.time())
+        if success:
+            state = mark_success(state)
+        else:
+            state, _ = report_failure(state, now=time.time())
+        save_state(path, state)
+
+
+@contextmanager
 def _gpu_lock(path: Path) -> Iterator[None]:
     descriptor = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
     try:
@@ -216,6 +266,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--gpu-lock", type=Path)
     parser.add_argument("--expected-power-limit-watts", type=float)
+    parser.add_argument("--safety-state", type=Path, help="persist hysteresis/cooldown/session/rollback state for profile transitions")
+    parser.add_argument("--safety-cooldown-seconds", type=float, default=300)
+    parser.add_argument("--safety-hysteresis-fraction", type=float, default=0.05)
     parser.add_argument("--execute", action="store_true", help="run after fresh live checks; default only prints a launch plan")
     parser.add_argument("--timeout-seconds", type=float, default=300)
     args = parser.parse_args(argv)
@@ -253,16 +306,42 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(plan, indent=2, sort_keys=True))
             return 0
         _require(0 < args.timeout_seconds <= 3600, "timeout_out_of_range")
+        _require(args.safety_cooldown_seconds >= 0, "safety_cooldown_out_of_range")
+        _require(0 <= args.safety_hysteresis_fraction < 1, "safety_hysteresis_out_of_range")
         profile = recommendation["selected_profile"]
+        safety_session_id = str(uuid.uuid4())
+
+        def run_with_safety() -> subprocess.CompletedProcess[str]:
+            if args.safety_state is not None:
+                score = profile.get("balanced_score")
+                _require(isinstance(score, (int, float)) and not isinstance(score, bool), "safety_profile_score_missing")
+                try:
+                    _safety_start(
+                        args.safety_state, profile["profile_id"], float(score), time.time(),
+                        args.safety_cooldown_seconds, args.safety_hysteresis_fraction,
+                        safety_session_id,
+                    )
+                except SafetyPolicyError as exc:
+                    raise ApplyError(str(exc)) from exc
+            try:
+                process = subprocess.run(plan["argv"], env=child_environment, check=False, timeout=args.timeout_seconds, capture_output=True, text=True)
+            except BaseException:
+                if args.safety_state is not None:
+                    _safety_finish(args.safety_state, safety_session_id, False)
+                raise
+            if args.safety_state is not None:
+                _safety_finish(args.safety_state, safety_session_id, process.returncode == 0)
+            return process
+
         if profile["backend"] == "cpu":
             _live_cpu_check(hardware, profile["threads"])
-            process = subprocess.run(plan["argv"], env=child_environment, check=False, timeout=args.timeout_seconds, capture_output=True, text=True)
+            process = run_with_safety()
         else:
             _require(args.gpu_lock is not None, "gpu_lock_path_required")
             with _gpu_lock(args.gpu_lock):
                 _live_gpu_check(hardware, profile["backend"], profile["device_uuid"], args.expected_power_limit_watts)
-                process = subprocess.run(plan["argv"], env=child_environment, check=False, timeout=args.timeout_seconds, capture_output=True, text=True)
-        plan.update({"status": "completed" if process.returncode == 0 else "runtime_failed", "application": "applied", "runtime_exit_code": process.returncode, "runtime_stdout": process.stdout, "runtime_stderr": process.stderr, "live_preflight": "passed"})
+                process = run_with_safety()
+        plan.update({"status": "completed" if process.returncode == 0 else "runtime_failed", "application": "applied", "runtime_exit_code": process.returncode, "runtime_stdout": process.stdout, "runtime_stderr": process.stderr, "live_preflight": "passed", "safety_state": str(args.safety_state) if args.safety_state else "disabled"})
         print(json.dumps(plan, indent=2, sort_keys=True))
         return process.returncode
     except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError, ValueError, KeyError) as exc:
