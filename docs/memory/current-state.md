@@ -5,7 +5,7 @@ Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b quie
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `d879c85` — Qwen4 prompt-prefill PLE trace with offset-aware GGUF page accounting.
+- Latest substantive task commit: `d879c85` — Qwen4 prompt-prefill PLE trace with offset-aware GGUF page accounting; `13df46b` only refreshes this pointer.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
