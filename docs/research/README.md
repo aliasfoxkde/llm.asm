@@ -4,9 +4,13 @@ This folder contains source-backed investigations, technical analysis, compatibi
 
 ## Current research
 
+- [Community benchmark platforms and methodology](2026-12-09-community-benchmark-platforms.md)
+- [Native / Direct Host performance deployment](2026-12-09-native-direct-host-performance.md)
+- [Browser CSR, WebAssembly and WebGPU inference](2026-12-09-browser-csr-inference.md)
+- [Bootable AI-native WebOS alignment](2026-12-09-bootable-webos-alignment.md)
 - [CUDA mapping of read-only host-file pages](2026-12-08-cuda-mapped-readonly-host-pages.md)
 - [Mapped-host row-read benchmark: interpretation and follow-up](2026-12-08-mapped-host-read-benchmark.md)
-- [Qwen4 PLE table lookup contract](2026-12-08-qwen4-ple-lookup-contract.md)
+- [Qwen4 PLE lookup contract](2026-12-08-qwen4-ple-lookup-contract.md)
 - [Qwen4-35B-A3B target model and implementation readiness](2026-12-05-qwen4-model-target.md)
 - [P0.19b MMLU-Pro CPU comparison protocol](2026-12-07-mmlu-pro-cpu-comparison-protocol.md)
 - [GPU kernel memory and throughput strategy](2026-12-05-gpu-kernel-memory-throughput-strategy.md)
