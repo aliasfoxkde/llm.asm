@@ -10,6 +10,10 @@
 
 # History and work ledger
 
+- [P0.7 passive T5500 availability refresh, 2026-12-09 07:16 UTC](2026-12-09-p0-7-availability-refresh-0716.md)
+- [AI work record — P0.7 availability refresh](2026-12-09-ai-work-p0-7-refresh-0716.md)
+- [P0.7 raw passive snapshot](evidence/2026-12-09-p0-7-t5500-availability-0716.txt)
+
 - [P2.13i current-source T5500 CPU/Volta refresh, 2026-12-09](2026-12-09-p2-13i-t5500-current-source-refresh.md)
 - [AI work record — P2.13i Volta refresh, 2026-12-09](2026-12-09-ai-work-p2-13i.md)
 - [P2.13i raw evidence and artifacts](evidence/2026-12-09-p2-13i-t5500-current-source-refresh/)
