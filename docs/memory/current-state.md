@@ -5,7 +5,7 @@ Updated 2026-12-09 after P1.442 benchmark lifecycle sanitizer validation, P1.441
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest substantive task commit: pending P1.442 benchmark lifecycle cleanup and sanitizer evidence. P1.441 six-worker pool improved fixed-slice time 6.12% and process-wall time 3.69% over spawn/join; benchmark-only. P1.442 removed 98.8 MB of successful-exit retained allocations; ASan/UBSan pass, while T5500 TSAN startup is unsupported.
+- Latest substantive task commit: `c748666` — P1.442 benchmark lifecycle cleanup and sanitizer evidence; pushed. P1.441 six-worker pool improved fixed-slice time 6.12% and process-wall time 3.69% over spawn/join; benchmark-only. P1.442 removed 98.8 MB of successful-exit retained allocations; ASan/UBSan pass, while T5500 TSAN startup is unsupported.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
