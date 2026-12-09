@@ -1,0 +1,8 @@
+repository=/home/mkinney/repos/llama-qwen4-test
+commit=72a780e6a6b5e64aee96379f67765760003d7948
+source_file=tools/llama-bench/llama-bench.cpp
+source_sha256=97f7b3d4d6a889d0c67f6f1298eb47f729976cf3c68190aaea52e3ecd886b5d6
+warmup_source=tools/llama-bench/llama-bench.cpp:2402
+warmup_policy=default behavior runs one full prompt warmup and one generation warmup before the three measured repetitions; --no-warmup was not set
+prompt_source=tools/llama-bench/llama-bench.cpp:2139-2154
+prompt_policy=synthetic vocabulary token IDs from std::rand; this file has no srand call; each thread arm is a fresh process, so each candidate starts from the default random stream
