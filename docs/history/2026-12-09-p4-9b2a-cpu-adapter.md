@@ -4,7 +4,7 @@
 - **Task IDs:** P4.9b.2a code/test complete; P4.9b.2b actual T5500 run and P4.9b.3 GPU integration remain open
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `1aad222`
-- **End commit:** pending
+- **End commit:** `96a3a79` (CPU calibration adapter and task-state milestone; pushed to `origin`)
 - **Agent/runtime:** Codex CLI; exact model/runtime version unknown
 - **Skills:** repository `task-execution`, `docs-maintenance`, `hardware-inventory`, shared `api-and-interface-design`, cached Matt Pocock `tdd` were read/applied. The runner callback seam was accepted by the user.
 - **Tools:** Python 3, `make`, Ruff, mypy, Git, SSH to `192.168.0.203` for read-only host-state checks. No T5500 workload was launched in this adapter task.
