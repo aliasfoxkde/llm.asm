@@ -1,11 +1,11 @@
 # Current project state
 
-Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b.3 Qwen4 PLE GPU1 trace benchmark. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-09 after the Qwen4 GPU1 chat smoke and P4.10 bounded-search artifact store. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest substantive task commit: `c4cac56` — P3.6b.3 Qwen4 PLE trace-driven V100 mapped-read benchmark; the task and evidence are pushed to the active branch.
+- Latest substantive task commit: `b9fe7f8` — P4.10 immutable bounded-search artifact store and verified CPU/GPU restart reuse; pushed to the active branch.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
@@ -19,6 +19,7 @@ Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b.3 Qw
 ## Verified model and GPU facts
 
 - The requested ISTA-DASLab Qwen4-35B-A3B GSQ-RCO IQ3_XXS model, BF16 n-gram shard and Pi-Agent v2 adapter are present at `/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/` on T5500. Their hashes and immutable revisions are recorded in [P0.19f artifact evidence](../history/evidence/2026-12-07-qwen4-ista-pi-artifact-validation.txt).
+- The exact ISTA Qwen4 IQ3_XXS model plus BF16 n-gram sidecar completed four repeated 50/128-token OpenAI-compatible chat completions using upstream llama.cpp on UUID-pinned T5500 GPU1. The completions were identical; warm decode median was 73.88 tok/s and cold prefill was 102.51 tok/s. Six inference threads were configured; sampled process CPU averaged 0.57 cores. GPU1 briefly sampled 155 W against the configured 150 W cap, while violation flags stayed zero; P0.7 remains open. GPU0 was hidden and left untouched. This is upstream llama.cpp evidence, not llm.asm support. See [P0.19f.7 report](../history/2026-12-09-qwen4-ista-gpu1-chat-smoke.md).
 - That exact model completed a full-offload upstream `llama.cpp` smoke on physical GPU1 at context 512: answer `42`, 51.40 prompt and 33.51 decode tok/s, peak 13,941 MiB, 80%, 54°C and 96.58 W. These are one-request smoke timings collected during CPU-pilot contention, not an isolated baseline. See [report](../history/2026-12-08-qwen4-ista-gpu1-full-offload.md).
 - Inkling IQ3_S has now been measured in upstream `llama.cpp` on T5500 CPU and GPU1. Three CPU-only requests on six threads measured median 1.326/1.148 tok/s prefill/decode with 587% median process CPU utilization and 11.35 GiB peak RSS. Three GPU1 requests measured median decode 56.20 tok/s; GPU prefill has one uncached sample only. GPU1 sampled 149.98 W / 53°C / 10,529 MiB, then returned to 0 MiB after cooldown. **Inkling has not been run on GPU0**, and no GPU0 Inkling benchmark stats exist. See [CPU report](../history/2026-12-09-inkling-cpu-repeat.md) and [GPU1 report](../history/2026-12-09-inkling-gpu1-repeat.md).
 - **P3.6b.1:** three quiet-host synthetic T5500 GPU1 repeats passed exact checksum parity. Direct mapped-read medians for hot/sequential/random patterns were 299.867/351.811/351.209 µs versus staged gather+H2D at 660.741/680.747/775.920 µs. This is not model-derived and does not select a production policy. See [report and evidence](../history/2026-12-09-p3-6b-t5500-quiet-repeat.md).
@@ -38,6 +39,7 @@ Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b.3 Qw
 - **P1.439:** project-owned SSSE3 IQ4_NL×Q8_0 expert down-projection validated and enabled on T5500 for the fixed layer-4 CPU slice. It does not establish full Inkling inference. See [T5500 report](../history/2026-12-08-p1-439-t5500-validation.md).
 - **P4.5a / P4.6a:** bounded T5500 CPU thread/affinity sweep and Qwen3 GPU prefill route source audit are recorded in the [history index](../history/README.md).
 - **P4.5b:** Fedora CPU tuning was blocked at preflight by the active `basalt` process and low available RAM; no workload was launched. Retry after a fresh low-load/available-memory check. See the [P0.10/P4.5 gate report](../history/2026-12-09-fedora-p0-10-p4-5-gate-refresh.md).
+- **P4.10:** bounded CPU/GPU search results and raw logs are stored, checksummed, and reusable with zero probe executions when identity matches. Current next P4 item is selective per-dimension invalidation (P4.11); broader GPU/kernel axes remain open. See [P4.10 report](../history/2026-12-09-p4-10-search-artifact-store.md).
 
 For authoritative priorities and support claims use [tasks](../TASKS.md), [features](../FEATURES.md), [roadmap](../ROADMAP.md) and the [benchmark protocol](../benchmarks/README.md).
 
