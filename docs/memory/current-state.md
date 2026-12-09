@@ -5,7 +5,7 @@ Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b.1 qu
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: pending P3.6b.1 evidence commit.
+- Latest pushed commit: `4974506` — quiet-host synthetic T5500 mapped-read repeats and current task evidence.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
