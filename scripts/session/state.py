@@ -7,7 +7,6 @@ from typing import Optional
 
 from .types import (
     Event,
-    EventKind,
     InvalidStateError,
     Revision,
     SessionIdentity,

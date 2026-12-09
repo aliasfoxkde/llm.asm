@@ -1,8 +1,6 @@
 """Transaction support: commit/rollback and idempotency handling."""
 from __future__ import annotations
 
-import hashlib
-import json
 import threading
 import time
 from dataclasses import dataclass, field
@@ -23,6 +21,7 @@ class IdempotencyRecord:
     payload_hash: str
     operation_id: str
     status: OperationStatus
+    payload: Optional[dict[str, Any]] = None
     result: Optional[dict[str, Any]] = None
     error: Optional[str] = None
     created_at: float = field(default_factory=time.time)
@@ -77,6 +76,7 @@ class TransactionManager:
                 payload_hash=payload_hash,
                 operation_id=operation.operation_id,
                 status=OperationStatus.QUEUED,
+                payload=operation.payload,
             )
             self._records[operation.idempotency_key] = record
             self._evict_old_records()
@@ -139,9 +139,8 @@ class Transaction:
 
     @staticmethod
     def new_id() -> str:
-        return "txn_" + hashlib.sha256(
-            f"{time.time()}".encode()
-        ).hexdigest()[:16]
+        import uuid
+        return "txn_" + uuid.uuid4().hex[:16]
 
     def add_mutation(self, mutation: dict[str, Any]) -> None:
         """Add a mutation to this transaction."""

@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 from typing import Any, Optional
 
-from .types import Event, EventKind, Revision
+from .types import Event, EventKind
 
 
 class EventLedger:
@@ -59,7 +59,7 @@ class EventLedger:
         """Get all events up to and including the given revision."""
         result = []
         for event in self._events:
-            if event.parent_revision.number <= revision.number:
+            if event.sequence <= revision.number:
                 result.append(event)
             else:
                 break
@@ -84,7 +84,7 @@ class EventLedger:
         """
         events = self.all_events()
         if up_to:
-            events = [e for e in events if e.parent_revision.number <= up_to.number]
+            events = [e for e in events if e.sequence <= up_to.number]
 
         messages = []
         for event in events:

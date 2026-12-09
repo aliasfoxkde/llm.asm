@@ -11,9 +11,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import tempfile
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Optional
 
 from .types import (
@@ -23,7 +22,6 @@ from .types import (
     Revision,
     SessionIdentity,
     SessionState,
-    ToolBatch,
 )
 
 

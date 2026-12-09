@@ -14,13 +14,9 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from .types import (
-    Event,
-    EventKind,
-    Revision,
+    InvalidStateError,
     ToolCall,
     ToolResult,
-    InvalidStateError,
-    StaleRevisionError,
 )
 
 
@@ -58,9 +54,8 @@ class ToolBatchTransaction:
 
     @staticmethod
     def new_id() -> str:
-        return "batch_" + hashlib.sha256(
-            f"{time.time()}".encode()
-        ).hexdigest()[:16]
+        import uuid
+        return "batch_" + uuid.uuid4().hex[:16]
 
     @property
     def is_complete(self) -> bool:
@@ -202,6 +197,14 @@ class ToolBatchManager:
         self._completed_batches.append(self._active_batch)
         self._active_batch = None
         return results
+
+    def peek_batch(self) -> Optional[ToolBatchTransaction]:
+        """Return the active batch without consuming it."""
+        return self._active_batch
+
+    def restore_batch(self, batch: Optional[ToolBatchTransaction]) -> None:
+        """Restore a batch after a rejected commit."""
+        self._active_batch = batch
 
     def cancel_batch(self) -> None:
         """Cancel the active batch without committing."""
