@@ -66,14 +66,14 @@
     {
       "name": "ArtCraft-WebOS",
       "repository": "aliasfoxkde/ArtCraft-WebOS",
-      "commit": "225a92cde0f62e89c02bd084c738533756bc286a",
+      "commit": "e117ae9e406f4f0a96a8c82c479393172968e35f",
       "files": {
-        "docs/planning/LOCAL-AI-OS-PLATFORM.md": "2112b3c8ec2da7acfd20f428321b0d7a86e66447",
-        "docs/tasks/NATIVE-AI-OS-PLATFORM.md": "10659a08bd8af4955b005f78e949f096c150ae13",
-        "docs/planning/NATIVE-AI-OS-HANDOFF.md": "ff88f947e714a7bbd08f5e436dc7490b40f45367",
-        "docs/research/LOCAL-AI-OS-BASE-DISTRO-AND-ARCHITECTURE.md": "16ae04d717ff94604e807b4b295f12f5bedff646"
+        "docs/planning/AI-NATIVE-BOOTABLE-OS-ROADMAP.md": "15466f09c95b5704cedef03ee886b015ac91db82",
+        "docs/tasks/active/AI-NATIVE-BOOTABLE-OS.md": "65b096aaa0c55033c18f23f60f2e7e078e819710",
+        "docs/planning/AI-NATIVE-BOOTABLE-OS-HANDOFF.md": "fd2024cc28672c539bdca61fedb4cae2d8e44432",
+        "docs/research/AI-NATIVE-OS-BASE-DISTRO-DECISION.md": "86a9f3e983f449b8470093fae78a800548dd229f"
       },
-      "reference": "https://github.com/aliasfoxkde/ArtCraft-WebOS"
+      "reference": "https://github.com/aliasfoxkde/ArtCraft-WebOS/pull/96"
     },
     {
       "name": "AgentSysBench",
