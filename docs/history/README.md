@@ -1,3 +1,5 @@
+- [P0.7d passive T5500 availability refresh, 2026-12-09](2026-12-09-p0-7d-live-availability.md)
+- [P0.7d raw availability snapshot](evidence/2026-12-09-p0-7d-live-availability/snapshot.txt)
 - [P2.13j Volta KV8/KV16 bounded comparison, 2026-12-09](2026-12-09-p2-13j-volta-kv-variants.md)
 - [AI work record — P2.13j Volta KV comparison, 2026-12-09](2026-12-09-ai-work-p2-13j.md)
 - [P2.13j raw evidence and artifacts](evidence/2026-12-09-p2-13j-volta-kv-variants/)
