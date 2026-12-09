@@ -1,0 +1,20 @@
+2026-12-09T02:23:22Z
+ 02:23:22 up 2 days,  3:08,  2 users,  load average: 2.40, 0.88, 0.31
+               total        used        free      shared  buff/cache   available
+Mem:     101246803968 12322783232   845139968    65007616 89162063872 88924020736
+Swap:     8589930496      262144  8589668352
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14889 MiB, 16384 MiB, 0 %, 50, 44.94 W, 150.00 W
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 16384 MiB, 0 %, 40, 25.46 W, 150.00 W
+    PID COMMAND         %CPU %MEM   RSS
+ 727090 ps               100  0.0  4228
+ 726985 sshd             8.3  0.0 10440
+   1164 llama-server     5.7 14.2 14047008
+ 726986 sshd             5.5  0.0 10456
+   1001 nv_queue         0.6  0.0     0
+   1055 systemd          0.1  0.0 12024
+    919 amortyx-router   0.0  0.0 15548
+   1026 containerd       0.0  0.0 51828
+   1140 nv_queue         0.0  0.0     0
+      1 systemd          0.0  0.0 13824
+   1166 python3          0.0  0.0 13184
+calibration_processes=none

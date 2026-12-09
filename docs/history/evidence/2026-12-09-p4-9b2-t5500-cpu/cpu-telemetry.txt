@@ -1,0 +1,41 @@
+2026-12-09T02:24:10Z
+coretemp-isa-0000
+Adapter: ISA adapter
+Core 0:       +25.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +28.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +25.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +24.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +30.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +24.0°C  (high = +80.0°C, crit = +96.0°C)
+
+dell_smm-isa-0000
+Adapter: ISA adapter
+Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
+Motherboard Fan: 1889 RPM  (min =    0 RPM, max = 1500 RPM)
+Chipset Fan:     4570 RPM  (min =    0 RPM, max = 3700 RPM)
+Ambient:           +0.0°C  
+
+processor	: 0
+cpuMHz		: 1975.281
+processor	: 1
+cpuMHz		: 1994.995
+processor	: 2
+cpuMHz		: 1596.000
+processor	: 3
+cpuMHz		: 1994.980
+processor	: 4
+cpuMHz		: 1596.000
+processor	: 5
+cpuMHz		: 1985.982
+processor	: 6
+cpuMHz		: 1596.000
+processor	: 7
+cpuMHz		: 1862.000
+processor	: 8
+cpuMHz		: 1596.000
+processor	: 9
+cpuMHz		: 1596.000
+processor	: 10
+cpuMHz		: 1993.889
+processor	: 11
+cpuMHz		: 1991.547
