@@ -1,0 +1,86 @@
+{
+  "task": "P0.19f.8",
+  "captured_at_utc": "2026-12-09T05:32:37Z",
+  "repository": "aliasfoxkde/llm.asm",
+  "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "host": {
+    "hostname": "t5500",
+    "address": "192.168.0.203",
+    "cpu": "Intel Xeon X5675",
+    "physical_cores": 6,
+    "logical_cpus": 12
+  },
+  "model": {
+    "repository": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+    "revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+    "variant": "IQ3_XXS",
+    "first_shard_bytes": 15537914144,
+    "first_shard_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+    "ngram_sidecar": "Qwen4-35B-A3B-ngram-BF16.gguf",
+    "ngram_sidecar_bytes": 40960917696,
+    "ngram_sidecar_sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "hashes_rechecked_this_run": false,
+    "hash_evidence": "../2026-12-09-qwen4-ista-gpu1-chat-smoke/manifest.json"
+  },
+  "runtime": {
+    "name": "upstream llama.cpp",
+    "source_commit": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "version": "1.1.0-dev (build 1, commit 72a780e)",
+    "binary_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+    "inference_threads": 6,
+    "context": 512,
+    "batch": 128,
+    "microbatch": 128,
+    "slots": 1,
+    "gpu_layers_requested": 99,
+    "temperature": 0,
+    "seed": 42
+  },
+  "gpu": {
+    "visible_devices": ["GPU-027a17b6-6c89-5218-6011-b90f4980362d"],
+    "device": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "configured_power_limit_w": 150,
+    "gpu1_peak_framebuffer_mib": 13961,
+    "gpu1_peak_sm_percent": 85,
+    "gpu1_peak_temperature_c": 46,
+    "gpu1_peak_memory_temperature_c": 42,
+    "gpu1_peak_instantaneous_power_w": 60,
+    "gpu1_pviol_percent_at_peak": 0,
+    "gpu1_tviol_at_peak": 0,
+    "gpu1_after_framebuffer_mib": 0,
+    "gpu1_settled_utilization_percent": 0,
+    "gpu0_visible_to_test": false,
+    "gpu0_before_after_framebuffer_mib": 14889,
+    "gpu0_before_after_utilization_percent": 0
+  },
+  "execution": {
+    "exclusive_lock": "/home/mkinney/LLM/.gpu.lock",
+    "http_status": 200,
+    "health_status": "ok",
+    "prompt": "What is 19 plus 23? Reply with only the number.",
+    "response": "42",
+    "finish_reason": "stop",
+    "prompt_tokens": 38,
+    "completion_tokens": 15,
+    "prompt_tokens_per_second": 3.2275,
+    "decode_tokens_per_second": 35.6219,
+    "samples": 20,
+    "lock_released": true,
+    "gpu1_memory_released": true
+  },
+  "limitations": [
+    "One cold functional request only; throughput values are not a stable baseline.",
+    "Upstream llama.cpp evidence, not llm.asm Qwen4 support.",
+    "Artifact hashes were carried forward from P0.19f.7 and were not recomputed in this run.",
+    "Server reports unused blk.40 tensors; adapter, MTP, vision and long-context paths were not tested.",
+    "No sustained stress, dual-GPU run or GPU0 inference was performed.",
+    "One immediate post-shutdown utilization query was stale (100% with zero framebuffer); a later sample settled to zero."
+  ],
+  "evidence_files": [
+    "remote-run.txt",
+    "raw/remote-artifacts.txt",
+    "wrapper-failure-dmon.txt",
+    "post-cleanup-check.txt"
+  ]
+}

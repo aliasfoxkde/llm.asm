@@ -1,0 +1,83 @@
+---server.log
+0.00.057.254 I srv  llama_server: initializing ...
+0.00.057.275 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.057.557 I srv  init_listene: The UI is disabled
+0.00.057.561 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.057.736 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.060.739 I srv    load_model: loading model '/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'
+0.01.143.553 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.01.143.564 W model has unused tensor blk.40.hc_attn_up.weight (size = 1179648 bytes) -- ignoring
+0.01.143.605 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.01.143.706 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.01.143.714 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1179648 bytes) -- ignoring
+0.01.143.749 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.01.143.884 W model has unused tensor blk.40.attn_q.weight (size = 9437184 bytes) -- ignoring
+0.01.143.919 W model has unused tensor blk.40.attn_k.weight (size = 589824 bytes) -- ignoring
+0.01.143.951 W model has unused tensor blk.40.attn_v.weight (size = 589824 bytes) -- ignoring
+0.01.143.998 W model has unused tensor blk.40.attn_output.weight (size = 4718592 bytes) -- ignoring
+0.01.144.033 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.01.144.039 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.01.144.046 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.01.144.081 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.01.144.116 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.01.144.124 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.01.144.131 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.01.144.165 W model has unused tensor blk.40.ffn_down_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.144.231 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.144.267 W model has unused tensor blk.40.ffn_up_exps.weight (size = 150994944 bytes) -- ignoring
+0.01.144.301 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.01.144.337 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.144.372 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.144.406 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 589824 bytes) -- ignoring
+0.01.144.442 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+0.01.144.479 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.01.144.487 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.01.144.495 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.01.144.503 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring
+0.01.144.539 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring
+0.05.103.377 I cmn          init: llama threadpool init, n_threads = 6
+0.05.322.549 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 512, kv_unified = 'false'
+0.05.329.583 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.05.329.667 I srv  server_run_i: model loaded
+0.05.329.980 I srv  server_on_li: listening on http://127.0.0.1:18889
+0.06.072.344 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.06.072.443 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.17.688.049 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     34, progress = 0.89, t =  11.62 s / 2.93 tokens per second
+0.18.239.268 I slot print_timing: id  0 | task 0 | prompt eval time =   11773.77 ms /    38 tokens (  309.84 ms per token,     3.23 tokens per second)
+0.18.239.273 I slot print_timing: id  0 | task 0 |        eval time =     393.02 ms /    15 tokens (   28.07 ms per token,    35.62 tokens per second)
+0.18.239.275 I slot print_timing: id  0 | task 0 |       total time =   12166.78 ms /    53 tokens
+0.18.239.280 I slot print_timing: id  0 | task 0 |    graphs reused =         14
+0.18.239.281 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.18.239.322 I slot      release: id  0 | task 0 | stop processing: n_tokens = 52, truncated = 0
+0.21.278.984 I srv    operator(): operator(): cleaning up before exit...
+---gpu-dmon.txt
+# gpu    pwr  gtemp  mtemp     sm    mem    enc    dec    jpg    ofa   mclk   pclk  pviol  tviol     fb   bar1   ccpm  sbecc  dbecc    pci  rxpci  txpci 
+# Idx      W      C      C      %      %      %      %      %      %    MHz    MHz      %   bool     MB     MB     MB   errs   errs   errs   MB/s   MB/s 
+    1     25     41     39      0      0      0      0      -      -    877    300      0      0      0      2      0      0      0      0      0      0 
+    1     44     43     40      0      0      0      0      -      -    877   1312      0      0    311      5      0      0      0      0      0      0 
+    1     50     43     40     85      3      0      0      -      -    877   1447      0      0  13685      5      0      0      0      0   5082    401 
+    1     57     44     40     83      3      0      0      -      -    877   1530      0      0  13685      5      0      0      0      0   4995    410 
+    1     57     45     41     83      3      0      0      -      -    877   1530      0      0  13685      5      0      0      0      0   5161    445 
+    1     60     45     41      0      0      0      0      -      -    877   1530      0      0  13863      5      0      0      0      0     46     10 
+    1     58     45     41      0      0      0      0      -      -    877   1530      0      0  13961      5      0      0      0      0     37     10 
+    1     56     45     41      0      0      0      0      -      -    877   1530      0      0  13961      5      0      0      0      0      0      0 
+    1     44     44     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     44     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     44     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     44     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     44     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     44     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     44     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     45     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     44     45     41      0      0      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0      0      0 
+    1     60     46     42     25      4      0      0      -      -    877   1312      0      0  13961      5      0      0      0      0     24      4 
+    1     55     46     42      0      0      0      0      -      -    877   1522      0      0  13961      5      0      0      0      0      0      0 
+    1     55     46     42      0      0      0      0      -      -    877   1522      0      0  13961      5      0      0      0      0      0      0 
+    1     56     47     42      0      0      0      0      -      -    877   1522      0      0  13961      5      0      0      0      0      0      0 
+---health.json
+{"status":"ok"}---response.txt
+{"choices":[{"finish_reason":"stop","index":0,"message":{"role":"assistant","content":"42","reasoning_content":"19 + 23 = 42."}}],"created":1796794375,"model":"qwen4-ista-refresh","system_fingerprint":"b1-72a780e","object":"chat.completion","usage":{"completion_tokens":15,"prompt_tokens":38,"total_tokens":53,"prompt_tokens_details":{"cached_tokens":0}},"id":"chatcmpl-iPubO4ZJpitozh6hi8cSiOvNhIgSGyMj","timings":{"cache_n":0,"prompt_n":38,"prompt_ms":11773.768,"prompt_per_token_ms":309.836,"prompt_per_second":3.2275139105849546,"predicted_n":15,"predicted_ms":393.017,"predicted_per_token_ms":28.072642857142856,"predicted_per_second":35.62186877412428}}
+http_status=200
+---process.txt
+    PID    PPID NLWP %CPU   RSS     ELAPSED COMMAND
+ 782840  782820   18 33.5 2842028     00:18 /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server -m /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf -ngl 99 -c 512 -b 128 -ub 128 -np 1 -t 6 --host 127.0.0.1 --port 18889 --no-webui --alias qwen4-ista-refresh --temp 0 --seed 42

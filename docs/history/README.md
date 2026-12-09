@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P0.19f.8 current ISTA Qwen4 GPU1 smoke refresh, 2026-12-09](2026-12-09-qwen4-ista-gpu1-current-refresh.md)
+- [AI work record — P0.19f.8 Qwen4 GPU1 refresh, 2026-12-09](2026-12-09-ai-work-p0-19f-8.md)
+- [P0.19f.8 raw evidence](evidence/2026-12-09-qwen4-ista-gpu1-current-refresh/)
 - [P1.440 layer-4 CPU worker scaling, 2026-12-09](2026-12-09-p1-440-layer4-cpu-worker-scaling.md)
 - [AI work record — P1.440 layer-4 CPU worker scaling, 2026-12-09](2026-12-09-ai-work-p1-440.md)
 
