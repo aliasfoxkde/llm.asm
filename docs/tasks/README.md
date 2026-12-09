@@ -17,10 +17,12 @@ Each phase file is authoritative for task status, prerequisites, evidence and ac
 
 ## Future and stretch phases
 
-- [P6 — ARM64, Android and low-power mobile/edge inference](phase-6-arm64-android-mobile.md) — downstream future phase; feasibility first, implementation only after a go/no-go review.
+- [P6 — ARM64, Android and low-power mobile/edge inference](phase-6-arm64-android-mobile.md) — downstream feasibility-first phase.
+- [P7 — Benchmark platform, public website and cross-platform application](phase-7-benchmark-product-platform.md) — public benchmark, marketing/docs site, CSR app and deployment architecture.
+- The long-term bootable WebOS alignment is described in [the P7 plan](../planning/2026-12-09-benchmark-platform-product-plan.md). The ArtCraft-WebOS repository owns OS boot/install/system work; llm.asm is a possible local inference provider.
 
-P6 does not gate P0–P5. Keep it visible as a deliberate expansion target without fragmenting the current delivery sequence.
+P6/P7 do not silently gate P0–P5. Keep future scope visible without fragmenting current delivery.
 
 ## Checklist format
 
-Every task has a stable ID, status, prerequisite, single primary action, expected artifact and explicit acceptance criteria. Subtasks may use suffixes when independently verifiable. Check an item only after evidence is linked. Record commit/PR and concise completion notes. If blocked, record the blocker and unblock condition.
+Every task has a stable ID, status, prerequisite, single primary action, expected artifact and explicit acceptance criteria. Check an item only after evidence is linked. Record commit/PR and concise completion notes. If blocked, record the blocker and unblock condition.

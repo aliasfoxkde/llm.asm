@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-09",
+  "repository": "aliasfoxkde/llm.asm",
+  "base_branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "base_commit": "e842430df9b0f2719ffaf86af41f3983543b0d26",
+  "references": [
+    {
+      "name": "Basalt",
+      "repository": "jesdga95/basalt",
+      "commit": "36ce9ad1ca45b403f552015334df72a6998cf5bc",
+      "files": {
+        "docs/community/preset.json": "f1029ebb411afc04508ef7de70b3bf01d7104d8b",
+        "docs/community/runs/inkling-2-mini/1824e81c9486.json": "527710545c2e6edf092021e7200bc5e1ac579bd6",
+        "tools/check_benchmarks.py": "35967e211cde3cda1d1adb0a353a6b2c1d485af9",
+        "docs/ci/community-automerge.md": "6262e2cabde1a8eb1455a9bd5ba459eaca84f88d"
+      },
+      "reference": "https://github.com/jesdga95/basalt"
+    },
+    {
+      "name": "vLLM",
+      "repository": "vllm-project/vllm",
+      "commit": "1785f8e0df295c59def127fb84c3d0b771a113cd",
+      "reference": "https://docs.vllm.ai/en/stable/benchmarking/cli/"
+    },
+    {
+      "name": "SGLang",
+      "repository": "sgl-project/sglang",
+      "commit": "170a88755a47c8228fdfb4ad4364979c38760ef0",
+      "reference": "https://github.com/sgl-project/sglang/blob/main/docs/docs/developer_guide/bench_serving.mdx"
+    },
+    {
+      "name": "MLPerf Inference",
+      "repository": "mlcommons/inference_policies",
+      "commit": "d3eba2f21026d868ad65cdcad2bb81e4a17ce3d3",
+      "reference": "https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc"
+    },
+    {
+      "name": "wllama",
+      "repository": "ngxson/wllama",
+      "commit": "2a188bcb40e115973c119605589a3f97c6048220",
+      "reference": "https://github.com/ngxson/wllama"
+    },
+    {
+      "name": "WebLLM",
+      "repository": "mlc-ai/web-llm",
+      "commit": "df83db6cb05bd78daf0cb1afd8c5da550c4a7c6e",
+      "reference": "https://github.com/mlc-ai/web-llm"
+    },
+    {
+      "name": "webgpu-bench",
+      "repository": "abhijitramesh/webgpu-bench",
+      "commit": "c5c7d19cf69587aa679e6c31aeca08b94ad5a7d3",
+      "reference": "https://github.com/abhijitramesh/webgpu-bench"
+    },
+    {
+      "name": "AgentPerfBench",
+      "paper": "arXiv:2609.34683",
+      "reference": "https://arxiv.org/abs/2609.34683"
+    },
+    {
+      "name": "Sequential isolation benchmark study",
+      "paper": "arXiv:2610.09778",
+      "reference": "https://arxiv.org/abs/2610.09778"
+    },
+    {
+      "name": "ArtCraft-WebOS",
+      "repository": "aliasfoxkde/ArtCraft-WebOS",
+      "commit": "5e6dbcc1fdfb202b72703f1348a9a7640af97eed",
+      "files": {
+        "docs/planning/PLATFORM-ARCHITECTURE-ROADMAP.md": "944c729dd7f869f42092085b4b3f3c1edbbf623e",
+        "docs/planning/product-vision.md": "4e7869a5306e2b9b69c7c3b47b9b191b77f0c3b3"
+      },
+      "reference": "https://github.com/aliasfoxkde/ArtCraft-WebOS"
+    }
+  ],
+  "official_references": [
+    "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/",
+    "https://docs.kernel.org/admin-guide/cpu-isolation.html",
+    "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria",
+    "https://www.w3.org/TR/wasm-core/",
+    "https://component-model.bytecodealliance.org/",
+    "https://fedoraproject.org/atomic-desktops/silverblue/",
+    "https://nixos.org/manual/nixos/stable/"
+  ]
+}

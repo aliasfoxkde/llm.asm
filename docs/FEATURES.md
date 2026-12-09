@@ -123,3 +123,16 @@ P1.278 resolves the native capture arithmetic for the later-pass state mix: runt
 P1.279 replaces the captured learned state-mix query with a verified catalog payload; it matches bytewise and the existing CPU C FFN branch remains green. State stack, controller, routing and recurrent inputs remain capture-fed. See [P1.279 results](history/2026-12-06-p1-279-catalog-state-query.md).
 
 P1.280 identifies the remaining loop-controller matrices and missing normalized-input/down-projection captures. The controller still consumes captured gates/message; C F32 matrix projection and full graph execution remain unsupported. See [P1.280 audit](history/2026-12-06-p1-280-controller-connector-audit.md).
+
+
+## Planned P7 surfaces — not implemented
+
+| Capability | Status | Boundary |
+|---|---|---|
+| Public benchmark submission and explorer | Planned | Versioned records, local runner, privacy sanitizer, trusted artifact-only validation and generated static pages |
+| Product/marketing website | Planned | Claims link to exact runs; support state stays explicit |
+| CSR-first browser application | Planned | UI works without backend; browser inference is a separate WASM/WebGPU provider |
+| Native / Direct Host performance profile | Recommended deployment strategy | No universal speed advantage claimed; compare against portable/container/VM on matched hardware |
+| Installed AI-native WebOS | Cross-project future scope | ArtCraft-WebOS owns boot/ISO/install/system services; llm.asm may be a local inference provider |
+
+These plans add no current runtime capability. Browser inference, broad cross-vendor support and the bootable WebOS require separate implementation and acceptance evidence.

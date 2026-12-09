@@ -9,6 +9,7 @@ This directory is the human- and agent-facing knowledge system for llm.asm. Use 
 - [Feature matrix](FEATURES.md) — implemented, experimental, planned, blocked and unsupported capabilities.
 - [Roadmap](ROADMAP.md) — milestone-level priorities and progress.
 - [Engineering practices](PRACTICES.md) — correctness, testing, performance, safety and Git conventions.
+- [Benchmark platform/product plan](planning/2026-12-09-benchmark-platform-product-plan.md) — public benchmark, marketing site, CSR app and cross-project WebOS boundaries.
 - [Canonical agent instructions](instructions/AGENT.md) — full reusable operating prompt.
 - [AI workflow](instructions/AI-WORKFLOW.md) — how to record AI, skills, tools and evidence.
 - [Concise handoff template](instructions/handoff-template.md) — short task prompt pointing back to the canonical instructions.
@@ -24,7 +25,7 @@ This directory is the human- and agent-facing knowledge system for llm.asm. Use 
 | instructions/ | Long-form agent instructions, workflow and handoff policy | [Instructions index](instructions/README.md) |
 | history/ | Milestones, decision outcomes and evidence-oriented AI work records | [History index](history/README.md) |
 | memory/ | Compact, curated state for resuming work across sessions | [Memory index](memory/README.md) |
-| knowledge/ | Validated facts, glossary, historical baselines and primary references | [Knowledge index](knowledge/README.md) |
+| knowledge/ | Validated concepts, glossary, historical baselines and primary references | [Knowledge index](knowledge/README.md) |
 | skills/ | Skill authoring rules, registry and integration policy | [Skills index](skills/README.md) |
 | tools/ | Tool discovery, capability inventory and evidence requirements | [Tools index](tools/README.md) |
 | benchmarks/ | Benchmark protocol and required result schema | [Benchmark protocol](benchmarks/README.md) |
