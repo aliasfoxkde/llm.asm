@@ -1,5 +1,11 @@
 # Historical performance baselines
 
+## 2026-12-09 — T5500 Inkling IQ3_S upstream GPU1 repeated decode
+
+Three identical pinned Inkling IQ3_S requests ran through upstream llama.cpp on the UUID-selected T5500 V100 GPU1. Each generated the answer `2`, stopped normally and emitted 52 tokens. Median decode throughput was 56.20 tok/s (55.54–56.50). The second and third requests reused 24 prompt KV tokens, so only one uncached prefill value is available and no repeated prefill rate is claimed. GPU1 peaked at 10,529 MiB, 95%, 53°C and 149.98 W under the configured 150 W limit, then returned to 0 MiB after cooldown. The hosted GPU0 server remained allocated and untouched. This is an upstream reference only; `llm.asm` still has no Inkling model inference route.
+
+Evidence: [report](../history/2026-12-09-inkling-gpu1-repeat.md) and [raw manifest/logs](../history/evidence/2026-12-09-inkling-gpu1-repeat/manifest.json).
+
 ## 2026-12-08 — Qwen3 short workload microprofiles on T5500
 
 At runtime source commit `698fb32` (no inference-source file differences from workspace commit `0924421`), Qwen3-0.6B Q8_0 produced three-repeat CPU and V100 GPU1 measurements for one general-chat response, one tiny Python function, and one arithmetic prompt. The official `.asmbin` SHA-256 is `20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8`. General chat measured 4.61/3.04 tok/s prefill/decode on five X5675 threads and 557.70/396.38 tok/s on one-thread Volta GPU1. The coding microtask measured 4.66/3.38 CPU and 559.05/451.43 GPU1. The fixed 32-token arithmetic probe measured 4.71/3.62 CPU and 559.82/483.12 GPU1, but its answer was cut off before completion. A separate 128-token arithmetic response generated 112 tokens and answered correctly (`60 km/h`) with byte-identical CPU/GPU output; that longer probe measured 4.71/3.58 CPU and 517.34/460.84 GPU1. All repeated stdout results matched across backends. GPU1 sampled 132 W peak, 47°C, 74% SM and 1,039 MiB framebuffer against its configured 150 W cap, then returned to 0 MiB. The existing GPU0 server was untouched. These short Qwen3 microtasks do not establish batch/concurrent service, long-context, broad quality, Qwen4, or Inkling performance.

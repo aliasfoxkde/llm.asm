@@ -1,5 +1,7 @@
 # History and work ledger
 
+- [Inkling IQ3_S repeated T5500 GPU1 reference, 2026-12-09](2026-12-09-inkling-gpu1-repeat.md)
+- [AI work record — P0.19f.5 Inkling GPU1 repeated reference, 2026-12-09](2026-12-09-ai-work-inkling-gpu1-repeat.md)
 - [P4.4b bounded GPU telemetry settling, 2026-12-08](2026-12-08-p4-4b-live-gpu-settle.md)
 - [P5.3d one-command live Automatic workflow, 2026-12-08](2026-12-08-p5-3d-automatic-runtime.md)
 - [AI work record — P4.4b bounded GPU telemetry settling, 2026-12-08](2026-12-08-ai-work-p4-4b.md)

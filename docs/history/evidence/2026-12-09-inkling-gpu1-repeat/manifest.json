@@ -1,0 +1,118 @@
+{
+  "format": "inkling-iq3s-t5500-gpu1-repeat-v1",
+  "captured_utc": "2026-12-09T00:12:05Z/2026-12-09T00:12:57Z",
+  "repository": {
+    "name": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "f0ea8aa",
+    "working_tree_before_run": "clean"
+  },
+  "host": {
+    "address": "192.168.0.203",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic",
+    "cpu": "Intel Xeon X5675",
+    "sockets": 1,
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "inference_threads": 1,
+    "server_process_cpu_percent_samples": [95.0, 95.2, 95.3]
+  },
+  "model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "bytes": 11425259648,
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "architecture": "inkling2_loop",
+    "tensor_count": 704
+  },
+  "engine": {
+    "kind": "upstream llama.cpp reference; not llm.asm",
+    "source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "binary_version": "1.1.0-dev build 1 commit 72a780e",
+    "binary_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+    "compiler": "GNU 13.3.0, Linux x86_64",
+    "arguments": "-ngl all -sm none -t 1 -c 512 -b 128 -ub 64 -np 1"
+  },
+  "gpu": {
+    "physical_index": 1,
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "pci_bus_id": "00000000:04:00.0",
+    "compute_capability": "7.0",
+    "visible_device_to_test": "GPU1 UUID only",
+    "power_limit_configured_w": 150.0,
+    "telemetry_interval_seconds": 1,
+    "telemetry_samples": 9,
+    "peak_sampled_power_w": 149.98,
+    "peak_sampled_temperature_c": 53,
+    "peak_sampled_utilization_percent": 95,
+    "peak_sampled_memory_mib": 10529,
+    "settled_after_two_seconds": {
+      "power_w": 25.94,
+      "temperature_c": 41,
+      "utilization_percent": 0,
+      "memory_mib": 0
+    }
+  },
+  "gpu0_isolation": {
+    "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+    "existing_process": "llama-server PID 1164",
+    "memory_mib_before_during_after": 14889,
+    "utilization_percent_before_and_after": 0,
+    "exposed_to_test_cuda_context": false,
+    "modified_or_stopped": false
+  },
+  "execution": {
+    "command_exit_status": 0,
+    "lock": "/home/mkinney/LLM/.gpu.lock",
+    "lock_held_during_server_and_requests": true,
+    "requests": 3,
+    "prompt": "What is 1 + 1? Reply with one digit.",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 64,
+    "prompt_tokens_each": 28,
+    "completion_tokens_each": 52,
+    "finish_reason_each": "stop",
+    "answer_each": "2",
+    "prompt_cache_enabled": true,
+    "cached_prompt_tokens": [0, 24, 24],
+    "per_request": [
+      {"prompt_tok_s": 56.9182, "decode_tok_s": 55.5365, "http_seconds": 1.417473},
+      {"prompt_tok_s": 43.7115, "decode_tok_s": 56.2024, "http_seconds": 1.020330},
+      {"prompt_tok_s": 47.4496, "decode_tok_s": 56.5029, "http_seconds": 0.994194}
+    ],
+    "decode_tok_s_median": 56.2024,
+    "decode_tok_s_min_max": [55.5365, 56.5029],
+    "uncached_prefill_samples": 1,
+    "uncached_prefill_tok_s": 56.9182,
+    "output_token_sequence_captured": false
+  },
+  "limitations": [
+    "Upstream llama.cpp reference execution only; no llm.asm Inkling runtime exists.",
+    "GPU0 was occupied by the user's hosted service and was intentionally not used; no GPU0 Inkling result exists.",
+    "Prompt KV caching affected requests 2 and 3, so prefill is not a repeated comparable baseline; only decode throughput is summarized across repeats.",
+    "This is a short three-request reference, not a sustained load, quality screen, or model-support claim.",
+    "One-second power sampling peaked at 149.98 W under the configured 150 W limit; this does not rule out briefer unsampled peaks or resolve P0.7 physical qualification."
+  ],
+  "evidence": [
+    "artifact-sha256.txt",
+    "binary-version.txt",
+    "request.json",
+    "response-1.json",
+    "response-2.json",
+    "response-3.json",
+    "gpu-before.csv",
+    "gpu-during-after-requests.csv",
+    "gpu1-telemetry.csv",
+    "gpu-after.csv",
+    "processes-before.csv",
+    "processes-after.csv",
+    "server-process-start.csv",
+    "server-process-samples.csv",
+    "server.log",
+    "post-settle-host-snapshot.txt"
+  ]
+}

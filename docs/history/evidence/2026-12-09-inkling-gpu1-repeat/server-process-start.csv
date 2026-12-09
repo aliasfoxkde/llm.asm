@@ -1,0 +1,2 @@
+    PID PSR %CPU   RSS    VSZ ELAPSED COMMAND
+ 694925   5  0.0 30596 1142404      0 /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server -m /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf -ngl all -sm none -t 1 -c 512 -b 128 -ub 64 -np 1 --host 127.0.0.1 --port 18185

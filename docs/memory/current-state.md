@@ -1,11 +1,11 @@
 # Current project state
 
-Updated 2026-12-08 after T5500 P5.3d validation. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-09 after the repeated Inkling GPU1 reference. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest pushed commit: `8f3e59d` — bounded GPU telemetry settling for live preflight.
+- Latest pushed commit before this update: `f0ea8aa` — end-to-end Qwen3 Automatic runtime workflow validation.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
@@ -20,7 +20,8 @@ Updated 2026-12-08 after T5500 P5.3d validation. This is a compact handoff, not 
 
 - The requested ISTA-DASLab Qwen4-35B-A3B GSQ-RCO IQ3_XXS model, BF16 n-gram shard and Pi-Agent v2 adapter are present at `/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/` on T5500. Their hashes and immutable revisions are recorded in [P0.19f artifact evidence](../history/evidence/2026-12-07-qwen4-ista-pi-artifact-validation.txt).
 - That exact model completed a full-offload upstream `llama.cpp` smoke on physical GPU1 at context 512: answer `42`, 51.40 prompt and 33.51 decode tok/s, peak 13,941 MiB, 80%, 54°C and 96.58 W. These are one-request smoke timings collected during CPU-pilot contention, not an isolated baseline. See [report](../history/2026-12-08-qwen4-ista-gpu1-full-offload.md).
-- Inkling IQ3_S was run only in an upstream `llama.cpp` smoke on GPU1: answer `2`, 46.67 prompt and 50.01 decode tok/s. **Inkling has not been run on GPU0**, and no GPU0 Inkling performance/utilization stats exist. See [GPU1 report](../history/2026-12-08-inkling-gpu1-smoke.md).
+- Inkling IQ3_S was run only in upstream `llama.cpp` on GPU1. A fresh three-request run returned `2` each time and measured median decode 56.20 tok/s (55.54–56.50); prompt-cache reuse on requests 2–3 prevents a repeated prefill claim. GPU1 sampled 149.98 W / 53°C / 10,529 MiB, then returned to 0 MiB after cooldown. **Inkling has not been run on GPU0**, and no GPU0 Inkling benchmark stats exist. See [repeated GPU1 report](../history/2026-12-09-inkling-gpu1-repeat.md).
+- Fresh live T5500 sample at 2026-12-09 00:14 UTC: GPU0 server PID 1164 remained allocated at 14,889 MiB and 0%; GPU1 was idle at 0 MiB / 0% / 25.94 W / 41°C; the shared GPU lock was free. The GPU0 process was not stopped or changed.
 - T5500 is reached by numeric IP `192.168.0.203`. GPU1 is V100-SXM2 16 GiB, UUID `GPU-027a17b6-6c89-5218-6011-b90f4980362d`, PCI `0000:04:00.0`, CC7.0. At the latest passive sample it was idle: 0 MiB, 0%, 24.96 W, 41°C.
 - At 20:50:59 UTC on 2026-12-08 GPU0 showed 14,889 MiB, 38%, 135.95 W and 79°C; the long-running process is user-hosted. Utilization and power vary across passive samples. Do not stop, query through, or reconfigure that service. Every project GPU1 workload must hide GPU0 and hold the T5500 GPU lock. See [passive snapshot](../history/evidence/2026-12-08-p0-7-gpu-refresh/passive-gpu-snapshot.txt).
 - The pinned CPU-only Qwen4/Inkling constrained-choice pilot finished: Qwen4 base 49/100, Pi-Agent 49/100, Inkling 14/100. This 100-item multiple-choice pilot does not establish broad capability superiority. See [final report](../history/2026-12-08-p0-19b-cpu-pilot-v7-final.md).
@@ -39,11 +40,11 @@ For authoritative priorities and support claims use [tasks](../TASKS.md), [featu
 - **P5.3b/c, commit `b7737f8`:** provenance-checked runner applied a Qwen3 recommendation once on SAFE_CPU and once on UUID-pinned GPU1; short smoke only, GPU0 unchanged. See [report](../history/2026-12-08-p5-3b-runtime-application.md).
 - **P5.3d, commits `0533996`, `7f8dfc9`, `8f3e59d`:** one-command calibration/recommend/apply completed a T5500 GPU1 run with token parity and unchanged GPU0; exact results and source-binary limits are in the [P5.3d report](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - **P4.4a, commit `76c9ad8`:** calibration records live selected-GPU identity/idle checks before startup and before each GPU probe; runtime profile application shares the same check. Mocked regression and docs tests pass. See [report](../history/2026-12-08-p4-4a-live-gpu-preflight.md).
-- **P5.3d in progress:** `scripts/automatic_runtime.py` composes calibration, recommendation and runner execution, preserves stage results, supports plan-only mode, and binds config path/hash/workload to the exact model. Deterministic tests pass; bounded target execution is pending.
+- **P5.3d complete for Qwen3:** `scripts/automatic_runtime.py` composes calibration, recommendation and runner execution, preserves stage results, supports plan-only mode, and binds config path/hash/workload to the exact model. See the [target run report](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - **P5.4:** deterministic Pareto selector replays the archived T5500 calibration with GPU1-selected and CPU-only constrained results; offline only. Committed with the P5.4 report/evidence. See [report](../history/2026-12-08-p5-4-optimal-profile.md).
 
 - **P5.5:** Custom objective-weight CLI accepts the four requested dimensions. The speed-only T5500 replay selected the recorded GPU1 profile; mixed weights returned `needs_measurements` for intelligence/quality, concurrency and latency. No inference ran. See [report](../history/2026-12-08-p5-5-custom-preferences.md).
 
 - **P5.6:** T5500 validated the reversible Expert path (5 threads, context reset to 256) and safely rejected `runtime.cpu_isa`; no inference was launched. See [report](../history/2026-12-08-p5-6-expert-mode.md).
 
-- **P5.7a:** profile evidence audit found no class-matched batch/concurrency or long-context data and no supported-runtime coding/reasoning profile evidence. P5.7b remains open; no benchmark ran. See [audit](../history/2026-12-08-p5-7a-workload-evidence-audit.md).
+- **P5.7a:** the initial profile audit found no class-matched batch/concurrency or long-context data and no supported-runtime coding/reasoning profile evidence. P5.7b later added bounded Qwen3 profiles; broader workload coverage remains open. See the [audit](../history/2026-12-08-p5-7a-workload-evidence-audit.md) and [profile report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md).
