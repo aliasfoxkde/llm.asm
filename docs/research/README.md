@@ -4,6 +4,7 @@ This folder contains source-backed investigations, technical analysis, compatibi
 
 ## Current research
 
+- [Runtime systems, Vulkan and inference research](runtime-systems/README.md)
 - [CUDA mapping of read-only host-file pages](2026-12-08-cuda-mapped-readonly-host-pages.md)
 - [Mapped-host row-read benchmark: interpretation and follow-up](2026-12-08-mapped-host-read-benchmark.md)
 - [Qwen4 PLE table lookup contract](2026-12-08-qwen4-ple-lookup-contract.md)
@@ -26,6 +27,6 @@ Each substantial note includes date, status, question, summary, confirmed facts,
 
 Use primary sources where practical: upstream source, vendor manuals/specifications, CUDA documentation, model metadata and papers. Record exact version/commit/date. A web page does not prove local implementation support.
 
-Move durable validated conclusions into [../knowledge/](../knowledge/README.md), linking back to research. Keep execution tasks in [../tasks/](../tasks/README.md).
+Move durable validated conclusions into [knowledge](../knowledge/README.md), linking back to research. Keep execution tasks in [tasks](../tasks/README.md).
 
 - [Pinned ggml CPU state-mix arithmetic](2026-12-06-pinned-ggml-state-mix-arithmetic.md) — source-ordered scalar/SIMD dot and softmax behavior for the Inkling later-pass state mix.
