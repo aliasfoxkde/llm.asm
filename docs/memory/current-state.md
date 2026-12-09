@@ -12,7 +12,7 @@ Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b.3 Qw
 ## Active priorities and gates
 
 - P0 remains accepted with explicit blockers. The active atomic item is **P0.7**, T5500 V100 platform and power qualification. The exact carrier, PSU, cabling and auxiliary-power routing remain unknown, and the historical 188 W `dmon` sample versus the configured 150 W limit is unreconciled. Bounded single-GPU1 tests are user-authorized; sustained stress and dual-GPU tests remain gated. Do not change the cap or touch GPU0.
-- P0.10 RTX runtime remains blocked by the retained allocation on the Fedora RTX 5060 Ti.
+- P0.10 RTX runtime remains blocked. At 2026-12-09 01:46 UTC the lock-held Fedora snapshot found the RTX at 100% with 15,046 MiB attributed to PID 3632761 (`basalt`); no project GPU workload ran. The service also used 171% CPU and host RAM had 2.36 GB available, so the Fedora P4.5 CPU sweep was deferred. See the [gate refresh](../history/2026-12-09-fedora-p0-10-p4-5-gate-refresh.md).
 - `llm.asm` still has no complete Inkling or Qwen4 inference runtime. P1 contains many validated CPU graph/operator slices, not full-model generation.
 - P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3 is now complete for the validated Qwen3 Automatic workflow; P5.4 adds an offline constrained profile selector; P5.5 captures Custom weights while declining to score unsupported dimensions; P5.6 exposes reversible allowlisted Expert edits; P5.10 documents these controls. None implies Inkling/Qwen4 runtime support or changes physical GPU gates.
 
@@ -37,6 +37,7 @@ Updated 2026-12-09 after the repeated Inkling CPU/GPU1 references and P3.6b.3 Qw
 - **P5.3a, commit `57df4ff`:** deterministic offline profile recommendation. GPU-visible input selected Volta GPU1; GPU-hidden input selected unpinned CPU with five threads. The replay hashes existing calibration artifacts and does not run inference. `make test-runtime-config`, `make docs-check`, bytecode compilation and `git diff --check` passed. Evidence: [report](../history/2026-12-08-p5-3a-automatic-profile-recommendation.md).
 - **P1.439:** project-owned SSSE3 IQ4_NL×Q8_0 expert down-projection validated and enabled on T5500 for the fixed layer-4 CPU slice. It does not establish full Inkling inference. See [T5500 report](../history/2026-12-08-p1-439-t5500-validation.md).
 - **P4.5a / P4.6a:** bounded T5500 CPU thread/affinity sweep and Qwen3 GPU prefill route source audit are recorded in the [history index](../history/README.md).
+- **P4.5b:** Fedora CPU tuning was blocked at preflight by the active `basalt` process and low available RAM; no workload was launched. Retry after a fresh low-load/available-memory check. See the [P0.10/P4.5 gate report](../history/2026-12-09-fedora-p0-10-p4-5-gate-refresh.md).
 
 For authoritative priorities and support claims use [tasks](../TASKS.md), [features](../FEATURES.md), [roadmap](../ROADMAP.md) and the [benchmark protocol](../benchmarks/README.md).
 

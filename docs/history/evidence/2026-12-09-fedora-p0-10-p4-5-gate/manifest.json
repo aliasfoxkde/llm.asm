@@ -1,0 +1,40 @@
+{
+  "format": "fedora-p0-10-p4-5-live-resource-gate-v1",
+  "captured_utc": "2026-12-09T01:46:07Z",
+  "repository_branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "host": {
+    "alias": "fedora",
+    "address": "192.168.1.202",
+    "os": "Fedora Linux 44 Workstation"
+  },
+  "gpu": {
+    "index": 0,
+    "uuid": "GPU-9b9761ed-3e79-ef75-167b-10d3a905532f",
+    "model": "NVIDIA GeForce RTX 5060 Ti",
+    "memory_used_mib": 15126,
+    "memory_total_mib": 16311,
+    "utilization_percent": 100,
+    "power_w": 126.59,
+    "configured_power_limit_w": 180,
+    "temperature_c": 74
+  },
+  "process": {
+    "pid": 3632761,
+    "name": "basalt",
+    "gpu_memory_mib": 15046,
+    "cpu_percent": 171
+  },
+  "host_memory": {
+    "available_bytes": 2361151488,
+    "free_bytes": 467972096
+  },
+  "gpu_lock_held_for_query": true,
+  "project_workload_launched": false,
+  "disposition": {
+    "P0.10": "blocked: RTX is occupied",
+    "P4.5b": "blocked at preflight: active CPU/RAM load would contaminate the sweep"
+  },
+  "evidence_sha256": {
+    "lock-held-snapshot.txt": "9882147d9b63863b1eef3870bd4d5c2770dc83e00d8829be53c93cd41a74f40f"
+  }
+}
