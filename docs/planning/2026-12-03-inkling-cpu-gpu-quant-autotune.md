@@ -270,7 +270,7 @@ Use hierarchical, bounded search rather than a full Cartesian product:
 
 Use repeated measurements and robust summaries. Do not stop on one noisy flat result. CPU threads, GPU workers, device streams and sequence concurrency are independent tuning axes.
 
-The initial pure planner contract is implemented in `scripts/bounded_search.py` (P4.9a). A caller supplies stable candidate IDs, contiguous refinement stages, estimated probe durations, and eligibility results produced by capability/quality preflight. Each later-stage candidate names its parent in the prior stage. The planner returns the next deterministic probe batch, repeat indices, stop reason, current leader and near-best alternatives; it does not execute commands, apply profiles, or acquire GPU locks. P4.9 remains open until P4.9b connects this contract to a bounded evaluator and preserves actual measurements.
+The initial pure planner contract is implemented in `scripts/bounded_search.py` (P4.9a). A caller supplies stable candidate IDs, contiguous refinement stages, estimated probe durations, and eligibility results produced by capability/quality preflight. Each later-stage candidate names its parent in the prior stage. The planner returns the next deterministic probe batch, repeat indices, stop reason, current leader and near-best alternatives; it does not execute commands, apply profiles, or acquire GPU locks. The evaluator loop in `scripts/bounded_search_runner.py` (P4.9b.1) repeatedly requests one planned probe, measures its duration and passes a remaining-time timeout to the caller-owned evaluator. P4.9b.2 still needs to bind this loop to capability-gated supported calibration probes and preserve actual raw measurements.
 
 ### User preference model
 

@@ -3767,6 +3767,7 @@ test-first-run-calibration:
 .PHONY: test-bounded-search
 test-bounded-search:
 	python3 scripts/test_bounded_search.py
+	python3 scripts/test_bounded_search_runner.py
 
 .PHONY: test-automatic-runtime
 test-automatic-runtime:
