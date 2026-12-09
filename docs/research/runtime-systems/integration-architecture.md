@@ -11,7 +11,7 @@ The active inference base is branch planning/inkling-cpu-quant-hybrid-autotune a
 3. The current GPU attention path addresses KV through contiguous position rows. The token cache ledger is a dense prefix.
 4. ASKV stores a dense token prefix with corresponding K/V rows. It does not store transcript, instructions, tools or session revisions.
 5. No target/draft speculative protocol exists in the inspected runtime.
-6. The session core in PR #5 is a standalone Python prototype on a divergent branch; SA7 is the bridge to the real engine and remains gated by ownership review.
+6. The session core in [PR #5](https://github.com/aliasfoxkde/llm.asm/pull/5) is a standalone Python prototype on a divergent branch; SA7 is the bridge to the real engine and remains gated. [PR #6](https://github.com/aliasfoxkde/llm.asm/pull/6) contains separate TriAttention scorer research and must pass upstream parity before runtime integration.
 
 Do not create a second KV owner or copy cache rows into the session manager. The session layer asks the engine adapter for its authoritative committed KV boundary.
 
@@ -28,7 +28,7 @@ Owns logical conversation state:
 - working context budget and compaction boundary;
 - lifecycle, cancellation and failure state.
 
-Use the normative contract in docs/sessions. Keep the coordinator independent of the GPU backend.
+Use the normative contract in [the session workstream](../../sessions/README.md). Keep the coordinator independent of the GPU backend.
 
 ### B. Narrow engine adapter
 

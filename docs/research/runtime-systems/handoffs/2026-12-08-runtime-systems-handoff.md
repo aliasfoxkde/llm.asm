@@ -2,6 +2,7 @@
 
 **Repository:** aliasfoxkde/llm.asm  
 **Branch:** research/runtime-systems-vulkan-arxiv-2026-12  
+**Draft PR:** [#7](https://github.com/aliasfoxkde/llm.asm/pull/7)  
 **Base:** planning/inkling-cpu-quant-hybrid-autotune  
 **Base commit:** f7e0257800df47a6f43b1a7cf95e103cb0179664  
 **Scope:** research extraction, architecture and atomic implementation planning. Do not port code from reference projects.
@@ -18,8 +19,8 @@ This is not authorization to implement every candidate. Start with correctness, 
 2. runtime-landscape.md, papers.md, vulkan-backend-feasibility.md, integration-architecture.md and roadmap.md
 3. tasks/phase-rs-runtime-research.md
 4. docs/PRACTICES.md, docs/FEATURES.md, docs/ROADMAP.md and docs/TASKS.md
-5. docs/sessions/README.md, session contract, SA checklist and PR #5 handoff
-6. docs/research/triattention/README.md and PR #6 task/handoff, if present on the relevant branch
+5. docs/sessions/README.md, session contract, SA checklist and [PR #5](https://github.com/aliasfoxkde/llm.asm/pull/5) handoff
+6. [PR #6](https://github.com/aliasfoxkde/llm.asm/pull/6) TriAttention task/handoff on its branch
 7. Existing DFlash2/adapter and P7/P8 plans linked from this pack
 8. docs/research/runtime-systems/source-lock.json
 

@@ -8,10 +8,10 @@
 | P1 | RS1 baseline instrumentation and benchmark contract | RS0 | Measure bottlenecks before choosing kernels or allocators. |
 | P2 | RS2 operation capability and fallback design | RS0, RS1 | Make hardware/model support explicit. |
 | P3 | RS3 memory budget and contiguous VMM feasibility | RS1, RS2 | Candidate allocation improvement that preserves contiguous addressing. |
-| P4 | RS4 session/engine/KV checkpoint integration | PR #5 and P7/P8 ownership review | One authority for transcript and KV. |
+| P4 | RS4 session/engine/KV checkpoint integration | [PR #5](https://github.com/aliasfoxkde/llm.asm/pull/5) and P7/P8 ownership review | One authority for transcript and KV. |
 | P5 | RS5 fixed-depth DFlash2 experiment | RS4 plus compatible target/draft | Measure net single-stream benefit with exact verification. |
 | P6 | RS6 adaptive speculative scheduling | RS5 | A controller is meaningful only after fixed-depth data exists. |
-| P7 | RS7 retention and sparse-attention evaluation | PR #6 scorer parity plus RS1/RS2 | Evaluate selector policies with trustworthy scoring and workloads. |
+| P7 | RS7 retention and sparse-attention evaluation | [PR #6](https://github.com/aliasfoxkde/llm.asm/pull/6) scorer parity plus RS1/RS2 | Evaluate selector policies with trustworthy scoring and workloads. |
 | P8 | RS8 host staging, paging and MSA decision | RS1, RS3 | Add only when VRAM pressure justifies non-contiguous access. |
 | P9 | RS9 Vulkan feasibility spike | RS1, RS2 and actual non-NVIDIA hardware | Keep optional and independent of CUDA runtime. |
 
@@ -39,7 +39,7 @@ Promote research only when source revisions and hardware/model identity are pinn
 ## Branch relationship
 
 - This branch is based on planning/inkling-cpu-quant-hybrid-autotune at the commit in source-lock.json.
-- PR #5 (single-agent session) and PR #6 (TriAttention) remain separate drafts. Do not merge their branches into this research branch or duplicate their implementation.
+- [PR #5](https://github.com/aliasfoxkde/llm.asm/pull/5) (single-agent session) and [PR #6](https://github.com/aliasfoxkde/llm.asm/pull/6) (TriAttention) remain separate drafts. Do not merge their branches into this research branch or duplicate their implementation.
 - PR #5 SA7/SA8 and P7/P8 ownership must be reconciled before scripts/server.py or production NASM is touched.
 - PR #6 must complete scorer parity and calibration before TriAttention integration.
 - Existing DFlash2/adapter/Engram research is reference material; this pack does not recreate those reports.

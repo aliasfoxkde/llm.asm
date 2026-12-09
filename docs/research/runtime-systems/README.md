@@ -30,7 +30,7 @@ The inspected base is branch **planning/inkling-cpu-quant-hybrid-autotune**, com
 - Prompt construction and tokenization currently process the full rendered conversation per request; full prompt token IDs are sent even when KV prefix rows are reused.
 - The current server/engine path does not expose target/draft speculative decoding.
 
-These are integration constraints. They must not be bypassed by a second session/KV owner or unreviewed production edits.
+These are integration constraints. They must not be bypassed by a second session/KV owner or unreviewed production edits. The open [single-agent session PR #5](https://github.com/aliasfoxkde/llm.asm/pull/5) contains the separate coordinator prototype; its SA7/SA8 integration remains gated.
 
 ## Contents
 
