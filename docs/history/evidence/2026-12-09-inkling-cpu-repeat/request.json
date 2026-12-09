@@ -1,0 +1,1 @@
+{"model":"local","messages":[{"role":"user","content":"What is 1 + 1? Reply with one digit."}],"temperature":0,"seed":42,"max_tokens":64,"cache_prompt":false,"return_tokens":true}

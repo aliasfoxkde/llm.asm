@@ -1,5 +1,11 @@
 # Historical performance baselines
 
+## 2026-12-09 — T5500 Inkling IQ3_S upstream CPU repeated reference
+
+Three cache-disabled CPU-only requests through upstream llama.cpp ran on six X5675 threads with the pinned ISTA IQ3_S model and a 28-token arithmetic prompt. All returned `2` with normal stop and 51 completion tokens. Median prefill/decode were 1.326/1.148 tok/s (prefill range 1.317–1.328; decode 1.144–1.173). The server process reached 587% median / 592% maximum CPU utilization and 11.35 GiB peak RSS. Both GPUs remained at 0%/0 MiB; the GPU0 hosted service allocation was unchanged. This is a short upstream reference, not an `llm.asm` model route or quality claim. The outer runner returned 1 during telemetry-sampler cleanup after all three requests and server shutdown succeeded.
+
+Evidence: [report](../history/2026-12-09-inkling-cpu-repeat.md) and [raw manifest/logs](../history/evidence/2026-12-09-inkling-cpu-repeat/manifest.json).
+
 ## 2026-12-09 — T5500 Inkling IQ3_S upstream GPU1 repeated decode
 
 Three identical pinned Inkling IQ3_S requests ran through upstream llama.cpp on the UUID-selected T5500 V100 GPU1. Each generated the answer `2`, stopped normally and emitted 52 tokens. Median decode throughput was 56.20 tok/s (55.54–56.50). The second and third requests reused 24 prompt KV tokens, so only one uncached prefill value is available and no repeated prefill rate is claimed. GPU1 peaked at 10,529 MiB, 95%, 53°C and 149.98 W under the configured 150 W limit, then returned to 0 MiB after cooldown. The hosted GPU0 server remained allocated and untouched. This is an upstream reference only; `llm.asm` still has no Inkling model inference route.
