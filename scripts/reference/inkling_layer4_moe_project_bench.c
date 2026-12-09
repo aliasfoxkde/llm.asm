@@ -218,6 +218,23 @@ static benchmark_data load_bundle(const char *path) {
     return data;
 }
 
+static void free_bundle(benchmark_data *data) {
+    for (uint32_t i = 0; i < data->unique_expert_count; ++i) {
+        free(data->experts[i].iq2);
+        free(data->experts[i].iq4);
+    }
+    free(data->expected_output);
+    free(data->expected_weighted);
+    free(data->expected_down);
+    free(data->expected_situ);
+    free(data->expected_gate);
+    free(data->experts);
+    free(data->route_weights);
+    free(data->expert_ids);
+    free(data->gate_input);
+    memset(data, 0, sizeof(*data));
+}
+
 static const expert_weights *find_expert(const benchmark_data *data, int32_t id) {
     for (uint32_t i = 0; i < data->unique_expert_count; ++i) {
         if (data->experts[i].id == id) return &data->experts[i];
@@ -667,5 +684,13 @@ int main(int argc, char **argv) {
         fail("measured output differs from pinned P1.433 capture beyond 1e-3");
     }
     route_pool_destroy(pool);
+    free(unit_weights);
+    free(q8_k);
+    free(moe_output);
+    free(weighted_output);
+    free(down_output);
+    free(situ_output);
+    free(gate_output);
+    free_bundle(&data);
     return EXIT_SUCCESS;
 }

@@ -1,5 +1,9 @@
 # History and work ledger
 
+- [P1.442 benchmark lifecycle sanitizer validation, 2026-12-09](2026-12-09-p1-442-benchmark-lifecycle.md)
+- [AI work record — P1.442 benchmark lifecycle, 2026-12-09](2026-12-09-ai-work-p1-442.md)
+- [P1.442 sanitizer evidence](evidence/2026-12-09-p1-442-benchmark-lifecycle/)
+
 - [P1.441 persistent route-worker pool, 2026-12-09](2026-12-09-p1-441-persistent-route-worker-pool.md)
 - [AI work record — P1.441 worker pool, 2026-12-09](2026-12-09-ai-work-p1-441.md)
 - [P1.441 two-run evidence](evidence/2026-12-09-p1-441-worker-pool/)

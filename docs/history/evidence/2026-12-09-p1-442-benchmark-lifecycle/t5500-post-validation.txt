@@ -1,0 +1,8 @@
+2026-12-09T06:08:18Z
+ 06:08:18 up 2 days,  6:53,  1 user,  load average: 0.16, 0.12, 0.18
+0, Tesla V100-SXM2-16GB, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14889 MiB, 0 %, 44.46 W, 150.00 W, 50
+1, Tesla V100-SXM2-16GB, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 25.46 W, 150.00 W, 40
+   1164 llama-server    /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server -m /data/models/qwen4-test/UD-IQ2_XXS/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias Turbo --mmproj /data/models/qwen4-test/assets/mmproj-F16.gguf --no-mmproj-offload --host 192.168.0.203 --port 8180 --api-key-file /etc/t5500/llama-api-key --device CUDA0 --split-mode none --main-gpu 0 -ngl 999 --fit off -c 393216 -np 4 -b 512 -ub 128 -t 12 -tb 12 -fa on -ctk q4_0 -ctv q4_0 -ot per_layer_token_embd=CPU --predict 4096 --no-cache-prompt --jinja --chat-template-file /data/models/qwen4-test/templates/froggeric/chat_template.jinja --no-webui
+ 793955 bash            bash -c date -u +%FT%TZ; uptime; nvidia-smi --query-gpu=index,name,uuid,memory.used,utilization.gpu,power.draw,power.limit,temperature.gpu --format=csv,noheader; ps -eo pid,comm,args | grep -E "[l]lama-server|[i]nkling_layer4" | head -12; sha256sum /tmp/p1-441-worker-pool/inkling_layer4_asan /tmp/p1-441-worker-pool/p1-437-bench.bundle
+17360c835e0e48f78765e7ef6670032a5d3a6389a492e841b8f14256d42b56c1  /tmp/p1-441-worker-pool/inkling_layer4_asan
+0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114  /tmp/p1-441-worker-pool/p1-437-bench.bundle

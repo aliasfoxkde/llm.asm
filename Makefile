@@ -2186,6 +2186,14 @@ test-p1-441-worker-pool: $(INKLING_MOE_PROJECT_BENCH)
 	python3 scripts/test_p1_441_worker_pool_evidence.py
 	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
 
+.PHONY: test-p1-442-benchmark-lifecycle
+test-p1-442-benchmark-lifecycle: $(INKLING_MOE_PROJECT_BENCH)
+	python3 -m py_compile scripts/test_p1_441_worker_pool_evidence.py \
+		scripts/test_p1_442_benchmark_lifecycle_evidence.py
+	python3 scripts/test_p1_441_worker_pool_evidence.py
+	python3 scripts/test_p1_442_benchmark_lifecycle_evidence.py
+	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
+
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
 INKLING_LAYER2_WO_REMOTE_BIN ?= /tmp/p1-397-output-projection

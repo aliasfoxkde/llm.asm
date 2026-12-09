@@ -51,7 +51,7 @@ def verify_run(manifest_path: Path, raw_dir: Path) -> None:
     if sha256(ROOT / "runner.bin") != manifest["artifacts"]["runner_sha256"]:
         raise SystemExit("preserved runner hash differs from manifest")
     provenance = manifest["source_provenance"]
-    if sha256(Path("scripts/reference/inkling_layer4_moe_project_bench.c")) != provenance["native_source_sha256"]:
+    if sha256(ROOT / "runner-source-p1-441.c") != provenance["native_source_sha256"]:
         raise SystemExit("native source hash differs from measured provenance")
     if sha256(Path("scripts/benchmark_inkling_layer4_moe_scaling.py")) != provenance["matrix_driver_sha256"]:
         raise SystemExit("matrix driver hash differs from measured provenance")

@@ -1,0 +1,7 @@
+Build command:
+gcc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared scripts/reference/inkling_layer4_moe_project_bench.c -Lbuild -Wl,-rpath,'$ORIGIN' -linkling_iq2_xxs_q8_k -linkling_iq4_nl_dispatch -linkling_situ -linkling_moe_aggregate -lm -o /tmp/inkling_layer4_asan
+
+T5500 command shape (once for each worker count 2, 3, 6, 12):
+LD_LIBRARY_PATH="$PWD" ASAN_OPTIONS="halt_on_error=1:detect_leaks=1" UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" timeout 120 ./inkling_layer4_asan p1-437-bench.bundle 5 9 auto auto "$workers" pool
+
+The T5500 bundle is pinned P1.437 input SHA-256 0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114. CUDA was not initialized by this CPU-only harness. GPU1 remained idle; the existing GPU0 llama-server stayed unchanged.
