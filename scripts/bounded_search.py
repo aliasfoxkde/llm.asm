@@ -114,6 +114,8 @@ def _validate(
             raise ValueError("candidate_id_required")
         if candidate.candidate_id in by_id:
             raise ValueError("candidate_ids_must_be_unique")
+        if candidate.parent_id is not None and not isinstance(candidate.parent_id, str):
+            raise TypeError("candidate_parent_id_must_be_string_or_none")
         if (
             not isinstance(candidate.stage, int)
             or isinstance(candidate.stage, bool)
@@ -140,6 +142,8 @@ def _validate(
     seen_repeats: set[tuple[str, int]] = set()
     repeats_by_candidate: dict[str, list[int]] = {}
     for observation in observations:
+        if not isinstance(observation.candidate_id, str):
+            raise TypeError("observation_candidate_id_must_be_string")
         observation_candidate = by_id.get(observation.candidate_id)
         if observation_candidate is None:
             raise ValueError("observation_candidate_unknown")

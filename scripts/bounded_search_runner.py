@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -36,6 +37,7 @@ def run_search(
     evaluate: ProbeEvaluator,
     *,
     clock: Callable[[], float] = time.monotonic,
+    elapsed_before_start: float = 0.0,
 ) -> SearchRun:
     """Run one planner-selected probe at a time within the wall-time budget.
 
@@ -44,7 +46,9 @@ def run_search(
     artifact capture. Returning an invalid outcome records a failed probe and
     excludes that candidate from further selection.
     """
-    started = clock()
+    if not math.isfinite(elapsed_before_start) or elapsed_before_start < 0:
+        raise ValueError("elapsed_before_start_must_be_finite_and_nonnegative")
+    started = clock() - elapsed_before_start
     observations: list[SearchObservation] = []
     candidates_by_id = {candidate.candidate_id: candidate for candidate in candidates}
 

@@ -97,6 +97,29 @@ class BoundedSearchRunnerTests(unittest.TestCase):
         self.assertEqual(result.plan.stop_reason, "complete")
         self.assertEqual([item.candidate_id for item in result.observations], calls)
 
+    def test_preflight_time_is_counted_before_first_probe(self) -> None:
+        candidates = [SearchCandidate("coarse", 0, 1.0)]
+        policy = SearchPolicy(2.5, 10, 1, 2, 0.02, 2, 0.05)
+        calls: list[str] = []
+
+        def evaluate(
+            candidate: SearchCandidate, repeat_index: int, timeout_seconds: float
+        ) -> ProbeOutcome:
+            calls.append(candidate.candidate_id)
+            return ProbeOutcome(1.0, valid=True)
+
+        result = run_search(
+            candidates,
+            policy,
+            evaluate,
+            clock=lambda: 10.0,
+            elapsed_before_start=2.0,
+        )
+
+        self.assertEqual(calls, [])
+        self.assertEqual(result.plan.stop_reason, "budget_exhausted")
+        self.assertEqual(result.plan.elapsed_seconds, 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()
