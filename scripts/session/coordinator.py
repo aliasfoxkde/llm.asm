@@ -9,6 +9,7 @@ from typing import Any, Callable, Optional
 from .adapter import SessionEngineAdapter
 from .ledger import EventLedger
 from .state import SessionState_
+from .tool_batch import ToolBatchManager
 from .transactions import TransactionManager
 from .types import (
     CancelledError,
@@ -44,6 +45,7 @@ class SessionCoordinator:
         self._state = SessionState_(identity)
         self._ledger = EventLedger()
         self._transactions = TransactionManager()
+        self._tool_batch_manager = ToolBatchManager()
         self._queue_capacity = queue_capacity
         self._queue: deque[Operation] = deque()
         self._lock = threading.RLock()
@@ -128,6 +130,59 @@ class SessionCoordinator:
             expected_revision=expected_revision,
             idempotency_key=idempotency_key,
         )
+
+    def add_tool_result(self, result: ToolResult) -> bool:
+        """Add a single tool result to the active batch.
+
+        Returns True if the batch is now complete and will be committed.
+        Raises InvalidStateError if no active batch or invalid call_id.
+        """
+        with self._lock:
+            self._tool_batch_manager.add_result(result)
+            return self._tool_batch_manager.active_batch.is_complete
+
+    def commit_tool_batch(
+        self,
+        expected_revision: Revision,
+        idempotency_key: str,
+    ) -> Operation:
+        """Commit the active tool batch and queue continuation generation.
+
+        The batch must be complete. Results are serialized in declared order.
+        Exactly one continuation generation is triggered.
+        """
+        if expected_revision.number != self._state.revision.number:
+            raise StaleRevisionError(
+                f"Expected revision {expected_revision}, "
+                f"current is {self._state.revision}"
+            )
+
+        results = self._tool_batch_manager.commit_batch()
+
+        # Build payload with ordered results
+        payload = {"results": [
+            {"call_id": r.call_id, "output": r.output,
+             "is_error": r.is_error, "error_message": r.error_message}
+            for r in results
+        ]}
+
+        return self._submit_mutation(
+            kind=EventKind.TOOL_RESULT,
+            payload=payload,
+            expected_revision=expected_revision,
+            idempotency_key=idempotency_key,
+        )
+
+    @property
+    def has_pending_tool_batch(self) -> bool:
+        """Check if there is an active tool batch awaiting results."""
+        with self._lock:
+            return self._tool_batch_manager.has_active_batch
+
+    def get_pending_tool_calls(self) -> list[str]:
+        """Get call IDs still missing results in the active batch."""
+        with self._lock:
+            return self._tool_batch_manager.get_missing_calls()
 
     def _submit_mutation(
         self,
@@ -320,6 +375,13 @@ class SessionCoordinator:
                 # Transition state
                 if result.tool_calls:
                     self._state.mark_awaiting_tools()
+                    # Use ToolBatchManager for atomic batch tracking
+                    assistant_msg_id = self._ledger.last_event().event_id
+                    self._tool_batch_manager.begin_batch(
+                        assistant_message_id=assistant_msg_id,
+                        tool_calls=result.tool_calls,
+                    )
+                    # Also keep legacy ToolBatch for state compatibility
                     batch = ToolBatch(
                         parent_revision=self._state.revision,
                         calls=result.tool_calls,
