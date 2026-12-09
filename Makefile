@@ -2194,6 +2194,13 @@ test-p1-442-benchmark-lifecycle: $(INKLING_MOE_PROJECT_BENCH)
 	python3 scripts/test_p1_442_benchmark_lifecycle_evidence.py
 	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
 
+.PHONY: test-p2-13i-t5500-refresh
+test-p2-13i-t5500-refresh:
+	python3 -m py_compile scripts/verify_p2_13i_t5500_refresh.py
+	python3 scripts/verify_p2_13i_t5500_refresh.py
+	python3 scripts/audit_isa.py --no-avx build/asm-llm-safe
+	python3 scripts/audit_isa.py --no-avx docs/history/evidence/2026-12-09-p2-13i-t5500-current-source-refresh/asm-llm-gpu-volta.bin
+
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
 INKLING_LAYER2_WO_REMOTE_BIN ?= /tmp/p1-397-output-projection

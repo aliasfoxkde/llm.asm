@@ -1,5 +1,9 @@
 # History and work ledger
 
+- [P2.13i current-source T5500 CPU/Volta refresh, 2026-12-09](2026-12-09-p2-13i-t5500-current-source-refresh.md)
+- [AI work record — P2.13i Volta refresh, 2026-12-09](2026-12-09-ai-work-p2-13i.md)
+- [P2.13i raw evidence and artifacts](evidence/2026-12-09-p2-13i-t5500-current-source-refresh/)
+
 - [P1.442 benchmark lifecycle sanitizer validation, 2026-12-09](2026-12-09-p1-442-benchmark-lifecycle.md)
 - [AI work record — P1.442 benchmark lifecycle, 2026-12-09](2026-12-09-ai-work-p1-442.md)
 - [P1.442 sanitizer evidence](evidence/2026-12-09-p1-442-benchmark-lifecycle/)
