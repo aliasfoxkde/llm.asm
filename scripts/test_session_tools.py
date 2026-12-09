@@ -147,5 +147,54 @@ class TestToolBatchManager(unittest.TestCase):
         self.assertIsNotNone(state["active_batch"])
 
 
+
+class TestCoordinatorToolBatchIntegration(unittest.TestCase):
+    """Tests for coordinator tool batch integration paths."""
+
+    def _make_coordinator(self):
+        from session.coordinator import SessionCoordinator
+        from session.adapter import FakeEngineAdapter
+        from session.types import SessionIdentity
+
+        identity = SessionIdentity(
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
+        )
+        adapter = FakeEngineAdapter()
+        return SessionCoordinator(identity, adapter)
+
+    def test_has_pending_tool_batch_initially_false(self):
+        coord = self._make_coordinator()
+        self.assertFalse(coord.has_pending_tool_batch)
+
+    def test_get_pending_tool_calls_empty(self):
+        coord = self._make_coordinator()
+        self.assertEqual(coord.get_pending_tool_calls(), [])
+
+    def test_add_tool_result_no_batch_raises(self):
+        coord = self._make_coordinator()
+        with self.assertRaises(InvalidStateError):
+            coord.add_tool_result(ToolResult(call_id="c1", output="done"))
+
+    def test_commit_tool_batch_no_batch_raises(self):
+        coord = self._make_coordinator()
+        from session.types import Revision
+        with self.assertRaises(InvalidStateError):
+            coord.commit_tool_batch(Revision(0), "key1")
+
+    def test_commit_tool_batch_stale_revision_raises(self):
+        coord = self._make_coordinator()
+        from session.types import Revision, StaleRevisionError
+        # Stale revision check happens before batch check
+        with self.assertRaises(StaleRevisionError):
+            coord.commit_tool_batch(Revision(999), "key1")
+
 if __name__ == "__main__":
     unittest.main()

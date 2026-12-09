@@ -159,5 +159,125 @@ class TestBuildPromptSegments(unittest.TestCase):
         self.assertIn("tool", kinds)
 
 
+
+class TestEventLedger(unittest.TestCase):
+    """Tests for EventLedger (ledger.py)."""
+
+    def _make_ledger(self):
+        from session.ledger import EventLedger
+        from session.types import EventKind, Revision
+        return EventLedger(), EventKind, Revision
+
+    def test_append_and_get(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        event = ledger.append(
+            kind=EventKind.USER_MESSAGE,
+            content={"text": "Hello"},
+            parent_revision=Revision(0),
+        )
+        self.assertEqual(len(ledger), 1)
+        retrieved = ledger.get(event.event_id)
+        self.assertIsNotNone(retrieved)
+        self.assertEqual(retrieved.content["text"], "Hello")
+
+    def test_get_range(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        for i in range(5):
+            ledger.append(
+                kind=EventKind.USER_MESSAGE,
+                content={"text": f"msg{i}"},
+                parent_revision=Revision(i),
+            )
+        events = ledger.get_range(1, 3)
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0].content["text"], "msg1")
+
+    def test_up_to_revision(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        for i in range(5):
+            ledger.append(
+                kind=EventKind.USER_MESSAGE,
+                content={"text": f"msg{i}"},
+                parent_revision=Revision(i),
+            )
+        events = ledger.up_to_revision(Revision(2))
+        self.assertEqual(len(events), 3)  # revisions 0, 1, 2
+
+    def test_last_event(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        self.assertIsNone(ledger.last_event())
+        ledger.append(
+            kind=EventKind.USER_MESSAGE,
+            content={"text": "first"},
+            parent_revision=Revision(0),
+        )
+        last = ledger.last_event()
+        self.assertIsNotNone(last)
+        self.assertEqual(last.content["text"], "first")
+
+    def test_reconstruct_messages(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        ledger.append(
+            kind=EventKind.USER_MESSAGE,
+            content={"text": "Hello"},
+            parent_revision=Revision(0),
+        )
+        ledger.append(
+            kind=EventKind.ASSISTANT_MESSAGE,
+            content={"text": "Hi there"},
+            parent_revision=Revision(1),
+        )
+        messages = ledger.reconstruct_messages()
+        self.assertEqual(len(messages), 2)
+        self.assertEqual(messages[0]["role"], "user")
+        self.assertEqual(messages[1]["role"], "assistant")
+
+    def test_reconstruct_messages_with_tool_calls(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        ledger.append(
+            kind=EventKind.ASSISTANT_MESSAGE,
+            content={
+                "text": "Let me check",
+                "tool_calls": [{"call_id": "c1", "name": "search", "arguments": {}}],
+            },
+            parent_revision=Revision(0),
+        )
+        messages = ledger.reconstruct_messages()
+        self.assertEqual(len(messages), 1)
+        self.assertIn("tool_calls", messages[0])
+
+    def test_reconstruct_messages_with_tool_result(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        ledger.append(
+            kind=EventKind.TOOL_RESULT,
+            content={"call_id": "c1", "output": "result data"},
+            parent_revision=Revision(0),
+        )
+        messages = ledger.reconstruct_messages()
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0]["role"], "tool")
+        self.assertEqual(messages[0]["tool_call_id"], "c1")
+
+    def test_verify_integrity(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        ledger.append(
+            kind=EventKind.USER_MESSAGE,
+            content={"text": "Hello"},
+            parent_revision=Revision(0),
+        )
+        errors = ledger.verify_integrity()
+        self.assertEqual(len(errors), 0)
+
+    def test_all_events(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        for i in range(3):
+            ledger.append(
+                kind=EventKind.USER_MESSAGE,
+                content={"text": f"msg{i}"},
+                parent_revision=Revision(i),
+            )
+        events = ledger.all_events()
+        self.assertEqual(len(events), 3)
+
 if __name__ == "__main__":
     unittest.main()

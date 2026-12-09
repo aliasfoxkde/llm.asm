@@ -63,7 +63,7 @@ Implemented SA3 (prompt/token ledger), SA4 (tool-batch transactions), SA5 (check
 ```
 $ python3 -m pytest scripts/test_session_*.py -v
 ============================== 80 passed in 0.55s ==============================
-
+```
 ## Guarantees demonstrated
 
 ### SA3 (Prompt/Token Ledger)
