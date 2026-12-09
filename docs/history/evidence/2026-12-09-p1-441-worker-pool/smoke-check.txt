@@ -1,0 +1,12 @@
+03fe79cdabdd9b299e97dfc0e9c1534f9ba79e91e75d9357a19d67968e5f2172  spawn-smoke.stdout
+7b02efde276fea1e26f74e3838ab3e9789a547f712565c55d87e399ad43130b7  pool-smoke.stdout
+selected_isa iq2_xxs=ssse3 iq4_nl=ssse3
+worker_mode=spawn
+parity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0
+peak_rss_kib=98944 repeats=1 warmups=1 routes_per_iteration=64 tokens_per_iteration=8
+measured_process_cpu_ns=416232416 measured_wall_ns=220115552 worker_threads=2
+selected_isa iq2_xxs=ssse3 iq4_nl=ssse3
+worker_mode=pool
+parity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0
+peak_rss_kib=98944 repeats=1 warmups=1 routes_per_iteration=64 tokens_per_iteration=8
+measured_process_cpu_ns=401785352 measured_wall_ns=204415841 worker_threads=2

@@ -1,0 +1,216 @@
+{
+  "bundle_sha256": "0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114",
+  "independent_runs": 2,
+  "pairs_per_worker_per_run": 7,
+  "repeat_manifest_files": [
+    "manifest.json",
+    "repeat-2-manifest.json"
+  ],
+  "runner_sha256": "f4e3d96aae3eeb4d15878dca98eff14b7c6bdbf1c27fb4ea82d192e628f13768",
+  "source_provenance": {
+    "build_flags": "-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -pthread -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+    "commit_before_measurement": "69c7083e9a4666205b274fa3e32092c322de2792",
+    "matrix_driver_sha256": "b6ba2602ee101eb12702dd19c7937abeefb5cc407df3784bd19996cfb27985b0",
+    "native_source_sha256": "aedd5c9a081f8c3284e52420eb4787cb7d1a07898fa2ad8c63fbdc6b5f00ad6c",
+    "working_tree_dirty": true
+  },
+  "summary_method": "median and median absolute deviation across all 14 paired ratios; raw per-run summaries remain in the run manifests",
+  "task": "P1.441",
+  "worker_counts": {
+    "12": {
+      "maximum_pool_parity_error": 1.43051147e-06,
+      "pool_over_spawn_process_wall_speedup_mad": 0.009114135882628105,
+      "pool_over_spawn_process_wall_speedup_median": 1.0228128331714956,
+      "pool_over_spawn_slice_speedup_mad": 0.01692610001956396,
+      "pool_over_spawn_slice_speedup_median": 1.066511104548288,
+      "repeatable_slice_win": true,
+      "run_profiles": [
+        {
+          "pool": {
+            "cpu_equivalent_cores": 9.482400154446971,
+            "median_slice_ms": 80.468676,
+            "peak_rss_kib": 98048,
+            "routes_per_second": 795.3405372296669
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 8.830782231156519,
+            "median_slice_ms": 85.397742,
+            "peak_rss_kib": 98176,
+            "routes_per_second": 749.4343351607587
+          }
+        },
+        {
+          "pool": {
+            "cpu_equivalent_cores": 9.355488401571595,
+            "median_slice_ms": 80.648703,
+            "peak_rss_kib": 98048,
+            "routes_per_second": 793.5651488406453
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 8.73646652582162,
+            "median_slice_ms": 86.199748,
+            "peak_rss_kib": 98176,
+            "routes_per_second": 742.4615672890366
+          }
+        }
+      ],
+      "slice_win_exceeds_two_mad": true
+    },
+    "2": {
+      "maximum_pool_parity_error": 1.43051147e-06,
+      "pool_over_spawn_process_wall_speedup_mad": 0.005606904830210091,
+      "pool_over_spawn_process_wall_speedup_median": 1.0121512754160822,
+      "pool_over_spawn_slice_speedup_mad": 0.0017831462840913748,
+      "pool_over_spawn_slice_speedup_median": 1.017392051889046,
+      "repeatable_slice_win": true,
+      "run_profiles": [
+        {
+          "pool": {
+            "cpu_equivalent_cores": 1.9655473758225446,
+            "median_slice_ms": 204.244592,
+            "peak_rss_kib": 98816,
+            "routes_per_second": 313.3497899420514
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 1.9416929694224747,
+            "median_slice_ms": 208.015566,
+            "peak_rss_kib": 99072,
+            "routes_per_second": 307.6692827881929
+          }
+        },
+        {
+          "pool": {
+            "cpu_equivalent_cores": 1.9662803717454944,
+            "median_slice_ms": 204.164659,
+            "peak_rss_kib": 98816,
+            "routes_per_second": 313.4724702770424
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 1.937489465933999,
+            "median_slice_ms": 208.405892,
+            "peak_rss_kib": 99072,
+            "routes_per_second": 307.09304514288874
+          }
+        }
+      ],
+      "slice_win_exceeds_two_mad": true
+    },
+    "3": {
+      "maximum_pool_parity_error": 1.43051147e-06,
+      "pool_over_spawn_process_wall_speedup_mad": 0.008160186034646189,
+      "pool_over_spawn_process_wall_speedup_median": 1.0119284277947322,
+      "pool_over_spawn_slice_speedup_mad": 0.005083312595096534,
+      "pool_over_spawn_slice_speedup_median": 1.0270828671206391,
+      "repeatable_slice_win": true,
+      "run_profiles": [
+        {
+          "pool": {
+            "cpu_equivalent_cores": 2.8023929706280137,
+            "median_slice_ms": 144.417033,
+            "peak_rss_kib": 98816,
+            "routes_per_second": 443.161022425935
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 2.7605292929845446,
+            "median_slice_ms": 148.122504,
+            "peak_rss_kib": 98944,
+            "routes_per_second": 432.0747912822214
+          }
+        },
+        {
+          "pool": {
+            "cpu_equivalent_cores": 2.8066064128323784,
+            "median_slice_ms": 144.373174,
+            "peak_rss_kib": 98816,
+            "routes_per_second": 443.295649924549
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 2.762721667695962,
+            "median_slice_ms": 148.953068,
+            "peak_rss_kib": 98944,
+            "routes_per_second": 429.6655373355586
+          }
+        }
+      ],
+      "slice_win_exceeds_two_mad": true
+    },
+    "4": {
+      "maximum_pool_parity_error": 1.43051147e-06,
+      "pool_over_spawn_process_wall_speedup_mad": 0.011573638098942518,
+      "pool_over_spawn_process_wall_speedup_median": 1.0126706483146308,
+      "pool_over_spawn_slice_speedup_mad": 0.005238923264939466,
+      "pool_over_spawn_slice_speedup_median": 1.0407816932349672,
+      "repeatable_slice_win": true,
+      "run_profiles": [
+        {
+          "pool": {
+            "cpu_equivalent_cores": 3.812999891549563,
+            "median_slice_ms": 105.357816,
+            "peak_rss_kib": 98944,
+            "routes_per_second": 607.4537460039984
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 3.687898708688189,
+            "median_slice_ms": 109.575358,
+            "peak_rss_kib": 99072,
+            "routes_per_second": 584.0729263234531
+          }
+        },
+        {
+          "pool": {
+            "cpu_equivalent_cores": 3.809187649469435,
+            "median_slice_ms": 105.441386,
+            "peak_rss_kib": 98816,
+            "routes_per_second": 606.972294540969
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 3.7029414962800877,
+            "median_slice_ms": 109.822365,
+            "peak_rss_kib": 98944,
+            "routes_per_second": 582.7592585535742
+          }
+        }
+      ],
+      "slice_win_exceeds_two_mad": true
+    },
+    "6": {
+      "maximum_pool_parity_error": 1.43051147e-06,
+      "pool_over_spawn_process_wall_speedup_mad": 0.017859979816014837,
+      "pool_over_spawn_process_wall_speedup_median": 1.0368774198347228,
+      "pool_over_spawn_slice_speedup_mad": 0.019639835940638006,
+      "pool_over_spawn_slice_speedup_median": 1.0611988560513983,
+      "repeatable_slice_win": true,
+      "run_profiles": [
+        {
+          "pool": {
+            "cpu_equivalent_cores": 5.339709926530595,
+            "median_slice_ms": 77.102818,
+            "peak_rss_kib": 98560,
+            "routes_per_second": 830.0604525245757
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 5.050645034412699,
+            "median_slice_ms": 80.994959,
+            "peak_rss_kib": 98816,
+            "routes_per_second": 790.1726328424958
+          }
+        },
+        {
+          "pool": {
+            "cpu_equivalent_cores": 5.365336178417001,
+            "median_slice_ms": 77.119761,
+            "peak_rss_kib": 98560,
+            "routes_per_second": 829.8780905194973
+          },
+          "spawn": {
+            "cpu_equivalent_cores": 5.012927659085192,
+            "median_slice_ms": 82.154975,
+            "peak_rss_kib": 98816,
+            "routes_per_second": 779.0155130593126
+          }
+        }
+      ],
+      "slice_win_exceeds_two_mad": true
+    }
+  }
+}

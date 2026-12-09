@@ -37,6 +37,21 @@ class ScalingHarnessTests(unittest.TestCase):
         self.assertEqual(parsed["selected_isa"]["iq4_nl"], "ssse3")
         self.assertEqual(parsed["stages_ns"]["total_ns"], 150)
 
+    def test_parses_persistent_worker_mode(self):
+        stdout = (
+            "iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns\n"
+            "0,1,10,20,30,40,50,150\n"
+        )
+        stderr = (
+            "worker_mode=pool\n"
+            "selected_isa iq2_xxs=ssse3 iq4_nl=ssse3\n"
+            "parity_max_abs gate_up=0 situ=0 down=0 weighted=0 output=0\n"
+            "peak_rss_kib=123 repeats=1 warmups=2 routes_per_iteration=64 "
+            "tokens_per_iteration=8\n"
+            "measured_process_cpu_ns=100 measured_wall_ns=200 worker_threads=2\n"
+        )
+        self.assertEqual(SCALING.parse_native(stdout, stderr)["worker_mode"], "pool")
+
     def test_rejects_parity_failure(self):
         stdout = (
             "iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns\n"
@@ -90,23 +105,31 @@ class ScalingHarnessTests(unittest.TestCase):
                     "baseline_total_ns": 100.0,
                     "candidate_total_ns": 50.0,
                     "selected_isa": {"iq2_xxs": "ssse3", "iq4_nl": "ssse3"},
+                    "baseline_process_wall_ns": 120,
+                    "candidate_process_wall_ns": 80,
                 },
                 {
                     "speedup": 2.2,
                     "baseline_total_ns": 110.0,
                     "candidate_total_ns": 50.0,
                     "selected_isa": {"iq2_xxs": "ssse3", "iq4_nl": "ssse3"},
+                    "baseline_process_wall_ns": 130,
+                    "candidate_process_wall_ns": 85,
                 },
                 {
                     "speedup": 1.8,
                     "baseline_total_ns": 90.0,
                     "candidate_total_ns": 50.0,
                     "selected_isa": {"iq2_xxs": "ssse3", "iq4_nl": "ssse3"},
+                    "baseline_process_wall_ns": 110,
+                    "candidate_process_wall_ns": 75,
                 },
             ]
         )
         self.assertEqual(result["median_speedup"], 2.0)
         self.assertAlmostEqual(result["speedup_mad"], 0.2)
+        self.assertEqual(result["median_candidate_process_wall_ns"], 80)
+        self.assertAlmostEqual(result["median_process_wall_speedup"], 120 / 80)
 
 
 if __name__ == "__main__":

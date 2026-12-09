@@ -1,5 +1,9 @@
 # History and work ledger
 
+- [P1.441 persistent route-worker pool, 2026-12-09](2026-12-09-p1-441-persistent-route-worker-pool.md)
+- [AI work record — P1.441 worker pool, 2026-12-09](2026-12-09-ai-work-p1-441.md)
+- [P1.441 two-run evidence](evidence/2026-12-09-p1-441-worker-pool/)
+
 - [P0.19f.8 current ISTA Qwen4 GPU1 smoke refresh, 2026-12-09](2026-12-09-qwen4-ista-gpu1-current-refresh.md)
 - [AI work record — P0.19f.8 Qwen4 GPU1 refresh, 2026-12-09](2026-12-09-ai-work-p0-19f-8.md)
 - [P0.19f.8 raw evidence](evidence/2026-12-09-qwen4-ista-gpu1-current-refresh/)

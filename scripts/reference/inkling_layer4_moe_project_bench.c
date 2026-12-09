@@ -80,6 +80,29 @@ typedef struct {
     int cpu;
 } route_job;
 
+typedef struct route_worker_pool route_worker_pool;
+
+typedef struct {
+    route_worker_pool *pool;
+    unsigned index;
+    int cpu;
+} route_pool_worker;
+
+struct route_worker_pool {
+    unsigned worker_count;
+    pthread_t *threads;
+    route_pool_worker *workers;
+    route_job *jobs;
+    pthread_mutex_t mutex;
+    pthread_cond_t work_ready;
+    pthread_cond_t state_changed;
+    uint64_t generation;
+    unsigned initialized;
+    unsigned completed;
+    int stop;
+    int initialization_failed;
+};
+
 typedef struct {
     const benchmark_data *data;
     const uint8_t *quantized_inputs;
@@ -213,6 +236,15 @@ static double max_abs_error(const float *actual, const float *expected, size_t c
     return maximum;
 }
 
+static void run_route_range(route_job *job) {
+    for (size_t route = job->begin; route < job->end; ++route) {
+        if (job->operation(job->context, route) != 0) {
+            job->failed = 1;
+            break;
+        }
+    }
+}
+
 static void *run_route_job(void *opaque) {
     route_job *job = opaque;
     cpu_set_t affinity;
@@ -222,20 +254,151 @@ static void *run_route_job(void *opaque) {
         job->failed = 1;
         return NULL;
     }
-    for (size_t route = job->begin; route < job->end; ++route) {
-        if (job->operation(job->context, route) != 0) {
-            job->failed = 1;
-            break;
-        }
-    }
+    run_route_range(job);
     return NULL;
 }
 
+static void *route_pool_thread(void *opaque) {
+    route_pool_worker *worker = opaque;
+    route_worker_pool *pool = worker->pool;
+    cpu_set_t affinity;
+    CPU_ZERO(&affinity);
+    CPU_SET(worker->cpu, &affinity);
+    const int affinity_status = pthread_setaffinity_np(
+        pthread_self(), sizeof(affinity), &affinity);
+
+    pthread_mutex_lock(&pool->mutex);
+    if (affinity_status != 0) pool->initialization_failed = 1;
+    ++pool->initialized;
+    pthread_cond_broadcast(&pool->state_changed);
+    uint64_t observed_generation = 0;
+    while (!pool->stop) {
+        while (!pool->stop && pool->generation == observed_generation) {
+            pthread_cond_wait(&pool->work_ready, &pool->mutex);
+        }
+        if (pool->stop) break;
+        observed_generation = pool->generation;
+        route_job *job = &pool->jobs[worker->index];
+        pthread_mutex_unlock(&pool->mutex);
+        run_route_range(job);
+        pthread_mutex_lock(&pool->mutex);
+        ++pool->completed;
+        pthread_cond_broadcast(&pool->state_changed);
+    }
+    pthread_mutex_unlock(&pool->mutex);
+    return NULL;
+}
+
+static void route_pool_stop(route_worker_pool *pool, unsigned started) {
+    pthread_mutex_lock(&pool->mutex);
+    pool->stop = 1;
+    pthread_cond_broadcast(&pool->work_ready);
+    pthread_mutex_unlock(&pool->mutex);
+    for (unsigned worker = 0; worker < started; ++worker) {
+        (void)pthread_join(pool->threads[worker], NULL);
+    }
+    pthread_cond_destroy(&pool->state_changed);
+    pthread_cond_destroy(&pool->work_ready);
+    pthread_mutex_destroy(&pool->mutex);
+    free(pool->jobs);
+    free(pool->workers);
+    free(pool->threads);
+    free(pool);
+}
+
+static route_worker_pool *route_pool_create(unsigned worker_count) {
+    if (worker_count <= 1) return NULL;
+    route_worker_pool *pool = allocate(1, sizeof(*pool));
+    memset(pool, 0, sizeof(*pool));
+    pool->worker_count = worker_count;
+    pool->threads = allocate(worker_count - 1, sizeof(*pool->threads));
+    pool->workers = allocate(worker_count - 1, sizeof(*pool->workers));
+    pool->jobs = allocate(worker_count, sizeof(*pool->jobs));
+    if (pthread_mutex_init(&pool->mutex, NULL) != 0 ||
+        pthread_cond_init(&pool->work_ready, NULL) != 0 ||
+        pthread_cond_init(&pool->state_changed, NULL) != 0) {
+        fail("could not initialize persistent route pool synchronization");
+    }
+    unsigned started = 0;
+    for (unsigned worker = 1; worker < worker_count; ++worker) {
+        pool->workers[worker - 1] = (route_pool_worker){
+            pool, worker, route_cpu_ids[worker]
+        };
+        const int status = pthread_create(&pool->threads[worker - 1], NULL,
+                                          route_pool_thread,
+                                          &pool->workers[worker - 1]);
+        if (status != 0) {
+            route_pool_stop(pool, started);
+            fail("could not create persistent route worker");
+        }
+        ++started;
+    }
+    pthread_mutex_lock(&pool->mutex);
+    while (pool->initialized != worker_count - 1) {
+        pthread_cond_wait(&pool->state_changed, &pool->mutex);
+    }
+    const int initialization_failed = pool->initialization_failed;
+    pthread_mutex_unlock(&pool->mutex);
+    if (initialization_failed) {
+        route_pool_stop(pool, started);
+        fail("could not pin persistent route worker");
+    }
+    return pool;
+}
+
+static void route_pool_destroy(route_worker_pool *pool) {
+    if (!pool) return;
+    route_pool_stop(pool, pool->worker_count - 1);
+}
+
+static void run_routes_pool(size_t route_count, unsigned worker_count,
+                            route_operation operation, void *context,
+                            route_worker_pool *pool) {
+    if (worker_count == 1) {
+        route_job job = {operation, context, 0, route_count, 0, route_cpu_ids[0]};
+        (void)run_route_job(&job);
+        if (job.failed) fail("route operation failed");
+        return;
+    }
+    if (!pool || pool->worker_count != worker_count) {
+        fail("persistent route pool does not match worker count");
+    }
+    pthread_mutex_lock(&pool->mutex);
+    for (unsigned worker = 0; worker < worker_count; ++worker) {
+        pool->jobs[worker] = (route_job){
+            operation, context,
+            route_count * worker / worker_count,
+            route_count * (worker + 1) / worker_count,
+            0,
+            route_cpu_ids[worker]
+        };
+    }
+    pool->completed = 0;
+    ++pool->generation;
+    pthread_cond_broadcast(&pool->work_ready);
+    pthread_mutex_unlock(&pool->mutex);
+
+    (void)run_route_job(&pool->jobs[0]);
+    pthread_mutex_lock(&pool->mutex);
+    while (pool->completed != worker_count - 1) {
+        pthread_cond_wait(&pool->state_changed, &pool->mutex);
+    }
+    pthread_mutex_unlock(&pool->mutex);
+    for (unsigned worker = 0; worker < worker_count; ++worker) {
+        if (pool->jobs[worker].failed) fail("route operation failed");
+    }
+}
+
 static void run_routes(size_t route_count, unsigned worker_count,
-                       route_operation operation, void *context) {
+                       route_operation operation, void *context,
+                       route_worker_pool *pool) {
     if (!route_count || !worker_count || worker_count > route_count ||
         worker_count > route_cpu_count) {
         fail("invalid route worker count");
+    }
+    if (pool) {
+        run_routes_pool(route_count, worker_count, operation, context, pool);
+        return;
     }
     if (worker_count == 1) {
         route_job job = {operation, context, 0, route_count, 0, route_cpu_ids[0]};
@@ -327,7 +490,8 @@ static sample run_once(const benchmark_data *data, float *gate_output,
                        float *weighted_output, float *moe_output,
                        uint8_t *q8_k, float *unit_weights,
                        inkling_iq2_xxs_isa iq2_isa,
-                       inkling_iq4_nl_isa iq4_isa, unsigned worker_count) {
+                       inkling_iq4_nl_isa iq4_isa, unsigned worker_count,
+                       route_worker_pool *pool) {
     sample result = {0};
     uint64_t start = monotonic_ns();
     for (uint32_t token = 0; token < TOKEN_COUNT; ++token) {
@@ -339,7 +503,8 @@ static sample run_once(const benchmark_data *data, float *gate_output,
         }
     }
     gate_up_context gate_context = {data, q8_k, gate_output, iq2_isa};
-    run_routes(ROUTE_COUNT, worker_count, project_gate_up_route, &gate_context);
+    run_routes(ROUTE_COUNT, worker_count, project_gate_up_route, &gate_context,
+               pool);
     result.gate_up_ns = (double)(monotonic_ns() - start);
 
     start = monotonic_ns();
@@ -351,7 +516,8 @@ static sample run_once(const benchmark_data *data, float *gate_output,
 
     start = monotonic_ns();
     down_context down_context_value = {data, situ_output, down_output, iq4_isa};
-    run_routes(ROUTE_COUNT, worker_count, project_down_route, &down_context_value);
+    run_routes(ROUTE_COUNT, worker_count, project_down_route,
+               &down_context_value, pool);
     result.down_ns = (double)(monotonic_ns() - start);
 
     start = monotonic_ns();
@@ -377,18 +543,19 @@ static sample run_once(const benchmark_data *data, float *gate_output,
 }
 
 static void usage(const char *name) {
-    fprintf(stderr, "usage: %s BUNDLE WARMUPS REPEATS [iq2-isa [iq4-isa [workers]]]\n", name);
+    fprintf(stderr, "usage: %s BUNDLE WARMUPS REPEATS [iq2-isa [iq4-isa [workers [spawn|pool]]]]\n", name);
     exit(EXIT_FAILURE);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 4 || argc > 7) usage(argv[0]);
+    if (argc < 4 || argc > 8) usage(argv[0]);
     const unsigned warmups = (unsigned)strtoul(argv[2], NULL, 10);
     const unsigned repeats = (unsigned)strtoul(argv[3], NULL, 10);
     if (!repeats || repeats > 1000 || warmups > 1000) usage(argv[0]);
     inkling_iq2_xxs_isa iq2_isa = INKLING_IQ2_XXS_ISA_AUTO;
     inkling_iq4_nl_isa iq4_isa = INKLING_IQ4_NL_ISA_SCALAR;
     unsigned worker_count = 1;
+    int persistent_workers = 0;
     if (argc >= 5) {
         if (strcmp(argv[4], "scalar") == 0) iq2_isa = INKLING_IQ2_XXS_ISA_SCALAR;
         else if (strcmp(argv[4], "ssse3") == 0) iq2_isa = INKLING_IQ2_XXS_ISA_SSSE3;
@@ -400,13 +567,17 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[5], "auto") == 0) iq4_isa = INKLING_IQ4_NL_ISA_AUTO;
         else usage(argv[0]);
     }
-    if (argc == 7) {
+    if (argc >= 7) {
         char *end = NULL;
         const unsigned long parsed = strtoul(argv[6], &end, 10);
         if (!argv[6][0] || !end || *end || parsed < 1 || parsed > ROUTE_COUNT) {
             usage(argv[0]);
         }
         worker_count = (unsigned)parsed;
+    }
+    if (argc == 8) {
+        if (strcmp(argv[7], "pool") == 0) persistent_workers = 1;
+        else if (strcmp(argv[7], "spawn") != 0) usage(argv[0]);
     }
     if (iq2_isa == INKLING_IQ2_XXS_ISA_SSSE3 &&
         !inkling_iq2_xxs_runtime_has_ssse3()) fail("SSSE3 requested on an unsupported CPU");
@@ -428,6 +599,8 @@ int main(int argc, char **argv) {
         if (CPU_ISSET(cpu, &allowed_cpus)) route_cpu_ids[route_cpu_count++] = cpu;
     }
     if (worker_count > route_cpu_count) fail("worker count exceeds allowed CPU affinity");
+    route_worker_pool *pool = persistent_workers
+        ? route_pool_create(worker_count) : NULL;
     benchmark_data data = load_bundle(argv[1]);
     const size_t route_gate_values = ROUTE_COUNT * GATE_OUTPUT_WIDTH;
     const size_t route_down_values = ROUTE_COUNT * DOWN_OUTPUT_WIDTH;
@@ -443,7 +616,7 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < warmups; ++i) {
         (void)run_once(&data, gate_output, situ_output, down_output,
                        weighted_output, moe_output, q8_k, unit_weights,
-                       iq2_isa, iq4_isa, worker_count);
+                       iq2_isa, iq4_isa, worker_count, pool);
     }
     const uint64_t measured_wall_start = monotonic_ns();
     struct timespec process_start_time;
@@ -455,7 +628,8 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < repeats; ++i) {
         const sample measured = run_once(&data, gate_output, situ_output, down_output,
                                          weighted_output, moe_output, q8_k,
-                                         unit_weights, iq2_isa, iq4_isa, worker_count);
+                                         unit_weights, iq2_isa, iq4_isa,
+                                         worker_count, pool);
         printf("%u,%d,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n", i, measured.cpu,
                measured.gate_up_ns, measured.situ_ns, measured.down_ns,
                measured.weighting_ns, measured.aggregate_ns, measured.total_ns);
@@ -478,10 +652,12 @@ int main(int argc, char **argv) {
     if (getrusage(RUSAGE_SELF, &usage_stats) != 0) fail("getrusage failed");
     fprintf(stderr,
             "selected_isa iq2_xxs=%s iq4_nl=%s\n"
+            "worker_mode=%s\n"
             "parity_max_abs gate_up=%.9g situ=%.9g down=%.9g weighted=%.9g output=%.9g\n"
             "peak_rss_kib=%ld repeats=%u warmups=%u routes_per_iteration=%u tokens_per_iteration=%u\n"
             "measured_process_cpu_ns=%llu measured_wall_ns=%llu worker_threads=%u\n",
             selected_iq2_isa, selected_iq4_isa,
+            persistent_workers ? "pool" : "spawn",
             gate_error, situ_error, down_error, weighted_error, output_error,
             usage_stats.ru_maxrss, repeats, warmups, ROUTE_COUNT, TOKEN_COUNT,
             (unsigned long long)(process_end_ns - process_start_ns),
@@ -490,5 +666,6 @@ int main(int argc, char **argv) {
         weighted_error > 1e-3 || output_error > 1e-3) {
         fail("measured output differs from pinned P1.433 capture beyond 1e-3");
     }
+    route_pool_destroy(pool);
     return EXIT_SUCCESS;
 }

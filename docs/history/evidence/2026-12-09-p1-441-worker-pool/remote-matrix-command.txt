@@ -1,0 +1,5 @@
+2a856ff48129ad4d0fd06a18394234a724acc9ce0831f7df78a89dcdd2ef599f  ./matrix-manifest.json
+2a856ff48129ad4d0fd06a18394234a724acc9ce0831f7df78a89dcdd2ef599f  ./matrix.stdout
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./matrix.stderr
+140
+matrix_exit=0

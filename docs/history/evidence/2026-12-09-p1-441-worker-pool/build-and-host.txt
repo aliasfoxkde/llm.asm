@@ -1,0 +1,4 @@
+Compiler: gcc
+Flags: -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -pthread -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c
+CPU: Intel Xeon X5675; six physical cores / twelve logical CPUs
+Affinity: CPUs 0-11
