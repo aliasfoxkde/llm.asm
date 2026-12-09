@@ -1,0 +1,4 @@
+2d10a8e1ac37d4243a1224fc21a8ba272cad1d36bf8df6a6c2b4df7adc8f74bc  docs/history/evidence/2026-12-09-p2-13j-volta-kv-variants/asm-llm-gpu-volta-kv8
+73ccae26278fbe1c4ce82622ef2ce558733bdf6699701e1a3d2d3ad40373be72  docs/history/evidence/2026-12-09-p2-13j-volta-kv-variants/asm-llm-gpu-volta-kv16
+2c282e38b0d3ca6e5810156b0303639e99bc52823e17f50a90516d521abe337d  docs/history/evidence/2026-12-09-p2-13j-volta-kv-variants/gpu-kv8.o
+0f66877255e38c1ea1dbcb0555a01b2710cdd93b822bd909ab28913ca2b7d3cb  docs/history/evidence/2026-12-09-p2-13j-volta-kv-variants/gpu-kv16.o

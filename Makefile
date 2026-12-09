@@ -146,7 +146,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/tui.o \
 	$(TRAIN_BUILD)/main.o
 
-PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test gpu-volta-module-test
+PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta gpu-volta-kv8 gpu-volta-kv16 gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test gpu-volta-module-test
 .PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-f32-matvec test-inkling-controller-gates test-inkling-controller-output test-inkling-loop-message test-inkling-controller-loop-message test-inkling-controller-loop-message-raw test-inkling-loop-message-raw capture-inkling-loop-message-raw audit-inkling-loop-message-sources audit-inkling-ffn-mix-sources capture-inkling-ffn-mix-raw test-inkling-ffn-mix-raw test-inkling-controller-ffn-mix-raw test-inkling-controller-ffn-mix-raw-computed-topk test-inkling-controller-ffn-router-logits test-inkling-router-probabilities test-inkling-router-bias test-inkling-computed-router-ffn test-inkling-router-gather test-inkling-router-gather-kernel test-inkling-router-normalize-kernel test-inkling-router-normalize test-inkling-router-normalize-aggregate test-inkling-current-residual-mix test-inkling-initial-token-state-mix test-inkling-layer5-state-mix audit-inkling-router-weight-normalization audit-inkling-ffn-raw-state-sources audit-inkling-ffn-block-state-sources audit-inkling-ffn-layer5-state-source capture-inkling-ffn-layer5-operands test-inkling-ffn-layer5-operands test-inkling-bf16-gather verify-inkling-token-embedding test-inkling-residual-add-kernel test-inkling-residual-add audit-inkling-controller-message audit-inkling-control-connector audit-inkling-remaining-router-inputs audit-inkling-router-score-sources test-audit-inkling-remaining-router-inputs test-inkling-topk test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 .PHONY: audit-inkling-ffn-layer4-state-source
 .PHONY: capture-inkling-ffn-layer4-operands test-inkling-ffn-layer4-operands
@@ -253,6 +253,44 @@ GPU_TEST_DEVICE ?= $(GPU_VOLTA_DEVICE)
 GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
 
 gpu-volta: $(GPU_VOLTA_TARGET) check-cuda-driver-lib
+
+# Reuse the audited CC7 host objects with explicit reduced-precision KV layouts.
+GPU_VOLTA_CPU_OBJS := $(filter-out $(GPU_VOLTA_BUILD)/gpu.o,$(GPU_VOLTA_OBJS))
+GPU_VOLTA_KV8_BUILD := $(BUILD)/gpu-volta-safe-kv8/host
+GPU_VOLTA_KV16_BUILD := $(BUILD)/gpu-volta-safe-kv16/host
+GPU_VOLTA_KV8_GPU_OBJ := $(GPU_VOLTA_KV8_BUILD)/gpu.o
+GPU_VOLTA_KV16_GPU_OBJ := $(GPU_VOLTA_KV16_BUILD)/gpu.o
+GPU_VOLTA_KV8_TARGET := $(BUILD)/asm-llm-gpu-volta-kv8
+GPU_VOLTA_KV16_TARGET := $(BUILD)/asm-llm-gpu-volta-kv16
+
+$(GPU_VOLTA_KV8_BUILD) $(GPU_VOLTA_KV16_BUILD):
+	mkdir -p $@
+
+$(GPU_VOLTA_KV8_GPU_OBJ): $(SHARED_DIR)/gpu.asm $(BUILD)/gpu-volta/kernels_volta.ptx $(SHARED_DIR)/constants.inc | $(GPU_VOLTA_KV8_BUILD)
+	$(NASM) $(GPU_VOLTA_AFLAGS) -DKV8 $< -o $@
+
+$(GPU_VOLTA_KV16_GPU_OBJ): $(SHARED_DIR)/gpu.asm $(BUILD)/gpu-volta/kernels_volta.ptx $(SHARED_DIR)/constants.inc | $(GPU_VOLTA_KV16_BUILD)
+	$(NASM) $(GPU_VOLTA_AFLAGS) -DKV16 $< -o $@
+
+$(GPU_VOLTA_KV8_TARGET): $(GPU_VOLTA_CPU_OBJS) $(GPU_VOLTA_KV8_GPU_OBJ) | check-cuda-driver-lib
+	$(LD) $^ $(GPU_LDFLAGS) -o $@
+	@ls -l $@
+
+$(GPU_VOLTA_KV16_TARGET): $(GPU_VOLTA_CPU_OBJS) $(GPU_VOLTA_KV16_GPU_OBJ) | check-cuda-driver-lib
+	$(LD) $^ $(GPU_LDFLAGS) -o $@
+	@ls -l $@
+
+gpu-volta-kv8: $(GPU_VOLTA_KV8_TARGET) check-cuda-driver-lib
+gpu-volta-kv16: $(GPU_VOLTA_KV16_TARGET) check-cuda-driver-lib
+
+.PHONY: test-volta-kv-build test-p2-13j-volta-kv-evidence
+test-volta-kv-build: $(GPU_VOLTA_KV8_GPU_OBJ) $(GPU_VOLTA_KV16_GPU_OBJ)
+	python3 scripts/test_volta_kv_targets.py
+	python3 scripts/audit_isa.py --no-avx $(GPU_VOLTA_KV8_GPU_OBJ)
+	python3 scripts/audit_isa.py --no-avx $(GPU_VOLTA_KV16_GPU_OBJ)
+
+test-p2-13j-volta-kv-evidence: test-volta-kv-build
+	python3 scripts/test_p2_13j_volta_kv_evidence.py
 
 $(GPU_VOLTA_BUILD):
 	mkdir -p $@

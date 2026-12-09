@@ -1,0 +1,154 @@
+{
+  "schema": "llm.asm.p2-13i-t5500-current-source-refresh-v1",
+  "task": "P2.13i",
+  "captured_at_utc": "2026-12-09T06:16-06:19Z",
+  "source": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "2c770eea418e4118748b4a894777373af5b703f4",
+    "source_archive_sha256": "8d5c40246cae153ef950085b8c4d81075a653af08a794b99a326024aa97d5435",
+    "artifact_archive_sha256": "8422d92ce8e730af1badccfa44ae25e9be093b51508dd2576336970b42fe08b7"
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "source": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "format": ".asmbin v2",
+    "bytes": 643469504,
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "artifacts": {
+    "cpu_binary_sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee",
+    "gpu_binary_sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b",
+    "cpu_binary_matches_prior": true,
+    "gpu_binary_matches_prior": true
+  },
+  "host": {
+    "name": "t5500",
+    "cpu": "Intel Xeon X5675, 6 physical cores / 12 logical CPUs",
+    "cpu_isa": "SSE4.2; AVX/AVX2/FMA/F16C unavailable",
+    "gpu1": {
+      "name": "Tesla V100-SXM2-16GB",
+      "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "pci": "0000:04:00.0",
+      "compute_capability": "7.0",
+      "power_limit_w": 150
+    },
+    "gpu0_hidden_from_project": true,
+    "gpu0_hosted_server_unchanged": true
+  },
+  "execution": {
+    "prompt_tokens": 22,
+    "prompt_token_ids": [
+      151644,
+      872,
+      198,
+      840,
+      20772,
+      3170,
+      20579,
+      14324,
+      7269,
+      6172,
+      65192,
+      44378,
+      13,
+      151645,
+      198,
+      151644,
+      77091,
+      198,
+      151667,
+      271,
+      151668,
+      271
+    ],
+    "context_tokens": 256,
+    "generated_tokens": 8,
+    "sampling": "greedy",
+    "cpu": {
+      "threads": 6,
+      "affinity": "CPUs 0-5",
+      "process_cpu_percent": 563,
+      "elapsed_seconds": 6.01,
+      "max_rss_kib": 636544,
+      "prefill_tok_s": 5.15,
+      "decode_tok_s": 4.07
+    },
+    "gpu": {
+      "host_threads": 1,
+      "repetitions": 3,
+      "cpu_utilization_percent": [
+        89,
+        88,
+        88
+      ],
+      "elapsed_seconds": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "max_rss_kib": [
+        733932,
+        733804,
+        733712
+      ],
+      "prefill_tok_s": [
+        539.06,
+        558.09,
+        555.91
+      ],
+      "decode_tok_s": [
+        466.13,
+        484.95,
+        485.09
+      ],
+      "median_prefill_tok_s": 555.91,
+      "median_decode_tok_s": 484.95,
+      "telemetry_sample_interval_ms": 100,
+      "sample_count": 10,
+      "sampled_max_memory_mib": 983,
+      "sampled_max_utilization_percent": 70,
+      "sampled_max_power_w": 64.44,
+      "sampled_max_temperature_c": 45,
+      "power_cap_unchanged_w": 150,
+      "gpu1_after_cooldown_mib": 0
+    }
+  },
+  "cpu_gpu_parity": [
+    {
+      "run": 1,
+      "tokens_match": true,
+      "logits_count": 151936,
+      "cosine": 0.999999999999496,
+      "max_abs": 3.0040740966796875e-05,
+      "rmse": 6.00335127950128e-06,
+      "kl_cpu_to_gpu": 1.8574304928356146e-12
+    },
+    {
+      "run": 2,
+      "tokens_match": true,
+      "logits_count": 151936,
+      "cosine": 0.999999999999496,
+      "max_abs": 3.0040740966796875e-05,
+      "rmse": 6.00335127950128e-06,
+      "kl_cpu_to_gpu": 1.8574304928356146e-12
+    },
+    {
+      "run": 3,
+      "tokens_match": true,
+      "logits_count": 151936,
+      "cosine": 0.999999999999496,
+      "max_abs": 3.0040740966796875e-05,
+      "rmse": 6.00335127950128e-06,
+      "kl_cpu_to_gpu": 1.8574304928356146e-12
+    }
+  ],
+  "limitations": [
+    "llm.asm Qwen3 bounded baseline only; does not establish Qwen4/Inkling project support",
+    "short fixed prompt and eight greedy tokens; not broad quality or long-context validation",
+    "GPU telemetry sampled at 100 ms and may miss short peaks",
+    "P0.7 physical PSU/carrier/wiring and historical over-limit evidence remains open",
+    "GPU0 hosted service remained resident and was not exposed to the project process"
+  ]
+}

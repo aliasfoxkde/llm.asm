@@ -1,3 +1,7 @@
+- [P2.13j Volta KV8/KV16 bounded comparison, 2026-12-09](2026-12-09-p2-13j-volta-kv-variants.md)
+- [AI work record — P2.13j Volta KV comparison, 2026-12-09](2026-12-09-ai-work-p2-13j.md)
+- [P2.13j raw evidence and artifacts](evidence/2026-12-09-p2-13j-volta-kv-variants/)
+
 # History and work ledger
 
 - [P2.13i current-source T5500 CPU/Volta refresh, 2026-12-09](2026-12-09-p2-13i-t5500-current-source-refresh.md)
