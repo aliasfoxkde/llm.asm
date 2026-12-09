@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P0.19f.7 Qwen4 ISTA IQ3_XXS GPU1 chat smoke, 2026-12-09](2026-12-09-qwen4-ista-gpu1-chat-smoke.md)
+- [AI work record — P0.19f.7 Qwen4 GPU1 chat smoke, 2026-12-09](2026-12-09-ai-work-p0-19f-7.md)
+
 - [P4.9b.3 bounded Qwen3 GPU search on T5500 GPU1, 2026-12-09](2026-12-09-p4-9b3-t5500-gpu-search.md)
 - [AI work record — P4.9b.3 GPU evaluator, 2026-12-09](2026-12-09-ai-work-p4-9b3.md)
 
