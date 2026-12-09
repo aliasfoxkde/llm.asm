@@ -4,7 +4,7 @@
 - **Task IDs:** P4.9a complete; P4.9b and parent P4.9 remain open
 - **Repository / branch:** `aliasfoxkde/llm.asm`, `planning/inkling-cpu-quant-hybrid-autotune`
 - **Start commit:** `e066b8a`
-- **End commit:** pending
+- **End commit:** `7464d96` (implementation and task-state milestone; pushed to `origin`)
 - **Agent/runtime:** Codex CLI; exact model/runtime version unknown
 - **Skills:** repository `task-execution` and `docs-maintenance`; shared `api-and-interface-design`; cached Matt Pocock `tdd` were read and applied. The proposed pure-planner seam was accepted in the preceding user interaction.
 - **Tools:** repository shell, Python 3, `make`, Ruff, mypy, Git; no remote hardware was used.
