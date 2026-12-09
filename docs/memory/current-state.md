@@ -5,7 +5,7 @@ Updated 2026-12-09 after P2.13i current-source T5500 Volta refresh, P1.442 bench
 ## Repository
 
 - Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
-- Latest substantive task commit: pending P2.13i current-source Qwen3 CPU/Volta refresh. P1.442 lifecycle cleanup commit `c748666` and follow-up record `2c770ee` are pushed. P1.441 six-worker pool improved fixed-slice time 6.12% and process-wall time 3.69% over spawn/join; benchmark-only. P1.442 removed 98.8 MB of successful-exit retained allocations; ASan/UBSan pass, while T5500 TSAN startup is unsupported.
+- Latest substantive task commit: `a0e44aa` — P2.13i current-source Qwen3 CPU/Volta refresh; pushed. P1.442 lifecycle cleanup commit `c748666` and follow-up record `2c770ee` are pushed. P1.441 six-worker pool improved fixed-slice time 6.12% and process-wall time 3.69% over spawn/join; benchmark-only. P1.442 removed 98.8 MB of successful-exit retained allocations; ASan/UBSan pass, while T5500 TSAN startup is unsupported.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
 
