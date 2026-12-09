@@ -20,6 +20,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="JSON from upstream /apply-template and /tokenize")
     parser.add_argument("output", type=Path, help="path for machine-readable row trace")
+    parser.add_argument("--rows-output", type=Path,
+                        help="optional one-row-index-per-line CUDA input")
     parser.add_argument("--model-sha256", required=True, help="SHA-256 of pinned model shard")
     parser.add_argument("--llama-commit", required=True, help="upstream llama.cpp source commit")
     parser.add_argument("--runtime-sha256", required=True, help="SHA-256 of runtime binary")
@@ -74,6 +76,8 @@ def main() -> int:
         ],
     }
     args.output.write_text(json.dumps(output, indent=2) + "\n")
+    if args.rows_output:
+        args.rows_output.write_text("".join(f"{row}\n" for row in flat_rows))
     print(f"Qwen4 PLE trace: {len(token_ids)} tokens, {len(flat_rows)} row accesses, "
           f"{len(set(flat_rows))} unique rows, "
           f"{len(unique_pages)} source pages")

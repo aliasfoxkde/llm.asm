@@ -79,6 +79,7 @@
     "p3-ple-rendered-prompt.txt": "5fcf3cc8e636663e46659c78cce92f43e513593d229a3e4299f375eddd4b448f",
     "p3-ple-tokenized.json": "049f56d99f28b13f8b84a15ec5a4f78e99d4af39f8e55897cd1d7d6f1c91c45d",
     "row-access-trace.json": "53f1663b7c001dc34c1ee3f795cba089b88c5bf554b3435ff508416e52ac8b50",
+    "rows-for-cuda.txt": "633e7616057d420edfaec98cc2bf8887937ea7d76d35f2d959ff67e7985ef99c",
     "runtime-provenance.txt": "08e164f2564962c62a859bed3aafa9d0f4e9ccbbefb78fe201fbe8027391b487",
     "server-cpu-only.log": "1c5342ab624be05d06ef841a8d4ea906c10fb57eb9f268e3a95e8de18532d781",
     "server-stopped.txt": "6b058c3981b6a14bb7e293b33b415ba1f71a63d2bd4c9797a22cb33117d845db",

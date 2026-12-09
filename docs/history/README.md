@@ -208,6 +208,9 @@ This folder records durable project changes and AI-assisted work outcomes. It is
 - [P3.6b.2 Qwen4 PLE prompt-prefill trace, 2026-12-09](2026-12-09-p3-6b-qwen4-ple-prompt-trace.md)
 - [AI work record — P3.6b.2 Qwen4 PLE prompt trace](2026-12-09-ai-work-p3-6b-2.md)
 - [P3.6b.2 upstream token IDs, row trace and manifest](evidence/2026-12-09-p3-6b-qwen4-ple-trace/)
+- [P3.6b.3 Qwen4 PLE GPU1 trace-driven mapped-read benchmark, 2026-12-09](2026-12-09-p3-6b-qwen4-ple-gpu-trace-benchmark.md)
+- [AI work record — P3.6b.3 Qwen4 PLE GPU1 trace benchmark](2026-12-09-ai-work-p3-6b-3.md)
+- [P3.6b.3 raw runs, telemetry and manifest](evidence/2026-12-09-p3-6b-qwen4-ple-gpu/)
 
 - [P3.1 memory-region contract, 2026-12-08](2026-12-08-p3-1-memory-region-contract.md)
 - [AI work record — P3.1 memory-region contract, 2026-12-08](2026-12-08-ai-work-p3-1-memory-region-contract.md)

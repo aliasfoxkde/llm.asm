@@ -72,6 +72,9 @@ EXPERT_HOST_STAGING_TEST := $(BUILD)/test_expert_host_staging
 EXPERT_HOST_PROMOTION_CUDA_TEST := $(BUILD)/test_expert_host_promotion_cuda
 EXPERT_DEVICE_PROMOTION_TEST := $(BUILD)/test_expert_device_promotion
 PINNED_STAGING_CUDA_TEST := $(BUILD)/test_pinned_staging_cuda
+QWEN4_PLE_TRACE_CUDA_TEST := $(BUILD)/test_qwen4_ple_trace_cuda
+QWEN4_PLE_TABLE ?= /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/ngram/Qwen4-35B-A3B-ngram-BF16.gguf
+QWEN4_PLE_TRACE_ROWS ?= docs/history/evidence/2026-12-09-p3-6b-qwen4-ple-trace/rows-for-cuda.txt
 INKLING_CONV_TEST := $(BUILD)/test_inkling_conv
 INKLING_CONV_LIB := $(BUILD)/libinkling_conv.so
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
@@ -341,7 +344,7 @@ test-inkling-moe-dispatch: $(MOE_DISPATCH_TEST)
 $(INKLING_STATE_TEST): 01-qwen3-inference/test_inkling_state.c shared/inkling_state.c shared/inkling_state.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/inkling_state.c -o $@
 
-.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency test-expert-host-staging test-expert-host-promotion-cuda test-expert-device-promotion gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test
+.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency test-expert-host-staging test-expert-host-promotion-cuda test-expert-device-promotion gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test gpu-qwen4-ple-trace-benchmark
 $(MEMORY_REGION_TEST): 01-qwen3-inference/test_memory_region.c shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/memory_region.c -o $@
 
@@ -416,6 +419,12 @@ gpu-host-mapped-read-test: $(PINNED_STAGING_CUDA_TEST)
 
 gpu-mapped-read-benchmark: $(PINNED_STAGING_CUDA_TEST)
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(PINNED_STAGING_CUDA_TEST) --benchmark-mapped-read
+
+$(QWEN4_PLE_TRACE_CUDA_TEST): 01-qwen3-inference/test_qwen4_ple_trace_cuda.c | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< -ldl -o $@
+
+gpu-qwen4-ple-trace-benchmark: $(QWEN4_PLE_TRACE_CUDA_TEST)
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(QWEN4_PLE_TRACE_CUDA_TEST) $(QWEN4_PLE_TABLE) $(QWEN4_PLE_TRACE_ROWS)
 
 gpu-async-staging-test: $(PINNED_STAGING_CUDA_TEST)
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(PINNED_STAGING_CUDA_TEST) --async-staging-pipeline

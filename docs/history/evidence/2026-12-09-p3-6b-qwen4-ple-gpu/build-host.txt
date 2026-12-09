@@ -1,0 +1,4 @@
+cc (Debian 14.2.0-19) 14.2.0
+Linux 6.12.107+deb13-amd64 x86_64 GNU/Linux
+35d4e84ed1480096aa131dec1e1efc0a84e63027
+planning/inkling-cpu-quant-hybrid-autotune
