@@ -3770,6 +3770,7 @@ test-bounded-search:
 	python3 scripts/test_bounded_search_runner.py
 	python3 scripts/test_bounded_cpu_calibration.py
 	python3 scripts/test_bounded_gpu_calibration.py
+	python3 scripts/test_bounded_search_artifacts.py
 
 .PHONY: test-automatic-runtime
 test-automatic-runtime:

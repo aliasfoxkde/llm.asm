@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P4.10 bounded-search artifact persistence and reuse, 2026-12-09](2026-12-09-p4-10-search-artifact-store.md)
+- [AI work record — P4.10 search artifact store, 2026-12-09](2026-12-09-ai-work-p4-10.md)
+
 - [P0.19f.7 Qwen4 ISTA IQ3_XXS GPU1 chat smoke, 2026-12-09](2026-12-09-qwen4-ista-gpu1-chat-smoke.md)
 - [AI work record — P0.19f.7 Qwen4 GPU1 chat smoke, 2026-12-09](2026-12-09-ai-work-p0-19f-7.md)
 

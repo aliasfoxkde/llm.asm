@@ -202,16 +202,16 @@ Autotune runs hardware/model discovery and a short calibration on first launch. 
 | P4.2 | Discover each GPU's model, CC, VRAM, driver, PCIe, BAR1, peer access and mapped-host capabilities | Per-device and topology fingerprints |
 | P4.3 | Inspect model architecture, tensor types, quantization, adapter and lookup tables | Model/runtime compatibility report |
 | P4.4 | Run safe CPU and supported single-GPU calibration | Initial usable profile with bounded calibration budget |
-| P4.5 | Keep CPU worker count, GPU streams, and active sequences as independent dimensions | Independent measurements and configuration fields |
-| P4.6 | Tune supported quantization, KV formats, context, batch and per-device concurrency | Invalid configurations excluded; results reproducible |
-| P4.7 | Tune table staging batch sizes, pinned window size, per-GPU row-cache capacity and lookup policy | Measurements persisted by table/model and hardware fingerprint |
-| P4.8 | Tune expert placement/residency with transfer costs and expert frequency | Cache hit rate and end-to-end benefit measured |
-| P4.9 | Run hybrid scheduling experiments only after independent CPU/GPU baselines | Hybrid candidate must beat best single backend |
-| P4.10 | Add DFlash2 experiments after target/draft compatibility is established | Draft length/quant sweeps include net throughput and quality |
-| P4.11 | Persist winning/alternate profiles, raw measurements, confidence and provenance | Restart reuses valid profiles |
-| P4.12 | Implement dependency-aware invalidation | Driver change invalidates GPU tests but not CPU results; model/table change invalidates only dependent measurements |
-| P4.13 | Add hysteresis, cooldown, rollback and safe profile promotion | No oscillation or unsafe reload during active sessions |
-| P4.14 | Add quality gates and last-known-good profiles | No automatic promotion that violates quality limits |
+| P4.5 | Tune CPU worker count, affinity, ISA routes and CPU expert workload independently | Repeated per-CPU measurements with quality/parity gates |
+| P4.6 | Tune supported GPU kernels, batch, streams and per-device concurrency | Valid route and resource limits established before timing |
+| P4.7 | Tune table staging, pinned windows, row caches and lookup policy | Transfer/cache metrics tied to table/model/hardware identity |
+| P4.8 | Keep CPU workers, GPU streams, active sequences and engines independent | Separate measurements for each concurrency dimension |
+| P4.9 | Run bounded hierarchical search only over preflight-eligible candidates | Budgeted repeated search preserves best and near-best alternatives |
+| P4.10 | Persist winning/alternate profiles, raw measurements, confidence and provenance | Restart verifies and reuses results without a full rescan |
+| P4.11 | Implement selective dependency invalidation | Driver change invalidates GPU tests but not CPU results; model/table changes invalidate only dependent measurements |
+| P4.12 | Add hysteresis, cooldown, rollback and safe profile promotion | No oscillation or unsafe reload during active sessions |
+| P4.13 | Maintain a multi-objective Pareto frontier | Explainable selection across quality, latency, throughput, memory and reliability |
+| P4.14 | Add DFlash2 only after target/draft compatibility is established | Draft length/quant sweeps include net throughput, memory and quality |
 
 ### Phase 5 — Configuration UX
 
