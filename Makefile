@@ -3866,5 +3866,9 @@ test-automatic-runtime:
 test-p5-7b-workload-evidence:
 	python3 scripts/test_p5_7b_workload_evidence.py
 
+.PHONY: test-p4-5c-qwen4-cpu-thread-sweep
+test-p4-5c-qwen4-cpu-thread-sweep:
+	python3 scripts/verify_qwen4_cpu_thread_sweep.py --evidence docs/history/evidence/2026-12-09-p4-5c-qwen4-cpu-thread-sweep
+
 clean:
 	rm -rf $(BUILD)
