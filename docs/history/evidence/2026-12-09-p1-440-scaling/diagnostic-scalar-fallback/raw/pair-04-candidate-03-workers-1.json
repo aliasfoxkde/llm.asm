@@ -1,0 +1,31 @@
+{
+  "cpu_equivalent_cores": 0.9996028336702906,
+  "measured_process_cpu_ns": 730476645,
+  "measured_wall_ns": 730766881,
+  "native_stderr": "parity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0\npeak_rss_kib=98944 repeats=1 warmups=2 routes_per_iteration=64 tokens_per_iteration=8\nmeasured_process_cpu_ns=730476645 measured_wall_ns=730766881 worker_threads=1\n",
+  "native_stdout": "iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns\n0,0,323292179,5035053,401713121,152707,530381,730723441\n",
+  "order_in_pair": 1,
+  "pair": 4,
+  "parity_max_abs": {
+    "down": 0.0,
+    "gate_up": 0.0,
+    "output": 0.0,
+    "situ": 1.43051147e-06,
+    "weighted": 0.0
+  },
+  "peak_rss_kib": 98944,
+  "process_wall_ns_including_startup": 2325501154,
+  "repeats": 1,
+  "routes_per_iteration": 64,
+  "stages_ns": {
+    "aggregation_ns": 530381.0,
+    "down_ns": 401713121.0,
+    "gate_up_ns": 323292179.0,
+    "situ_ns": 5035053.0,
+    "total_ns": 730723441.0,
+    "weighting_ns": 152707.0
+  },
+  "tokens_per_iteration": 8,
+  "warmups": 2,
+  "worker_threads": 1
+}

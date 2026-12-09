@@ -129,9 +129,11 @@ def run(args: argparse.Namespace) -> dict:
     if not args.runner.is_file() or not args.bundle.is_file():
         raise FileNotFoundError("native runner or prepared benchmark bundle is missing")
     cpu_before_pin = cpu_manifest()
-    if args.cpu not in os.sched_getaffinity(0):
-        raise ValueError(f"requested CPU {args.cpu} is outside the allowed CPU set")
-    os.sched_setaffinity(0, {args.cpu})
+    requested_cpus = set(args.cpus)
+    allowed_cpus = os.sched_getaffinity(0)
+    if not requested_cpus or not requested_cpus.issubset(allowed_cpus):
+        raise ValueError("requested CPU set is empty or outside the allowed CPU set")
+    os.sched_setaffinity(0, requested_cpus)
     env = os.environ.copy()
     env.update(
         {
@@ -155,6 +157,7 @@ def run(args: argparse.Namespace) -> dict:
                 str(args.repeats),
                 args.iq2_isa,
                 args.iq4_isa,
+                str(args.worker_threads),
             ],
             check=True,
             stdout=raw,
@@ -166,6 +169,9 @@ def run(args: argparse.Namespace) -> dict:
     if len(records) != args.repeats:
         raise ValueError("native benchmark produced the wrong number of samples")
     raw_summary = parse_log(args.log)
+    cpu_equivalent_cores = (
+        raw_summary["measured_process_cpu_ns"] / raw_summary["measured_wall_ns"]
+    )
     metrics = {
         field: median_mad([float(row[field]) for row in records])
         for field in (
@@ -179,7 +185,7 @@ def run(args: argparse.Namespace) -> dict:
     }
     total_seconds = metrics["total_ns"]["median"] / 1e9
     summary = {
-        "task": "P1.437",
+        "task": args.task,
         "result": "PASS CPU-only native layer-4 expert FFN benchmark",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "host": platform.node(),
@@ -196,7 +202,8 @@ def run(args: argparse.Namespace) -> dict:
             "backend": "project-owned C/NASM CPU operators",
             "iq2_xxs_isa": args.iq2_isa,
             "iq4_nl_isa": args.iq4_isa,
-            "affinity": [args.cpu],
+            "affinity": sorted(requested_cpus),
+            "requested_worker_threads": args.worker_threads,
             "worker_threads": raw_summary["worker_threads"],
             "openmp_openblas_mkl_threads": 1,
             "cuda_visible_devices": "empty",
@@ -232,9 +239,11 @@ def run(args: argparse.Namespace) -> dict:
             "graph_positions_per_second": 8.0 / total_seconds,
             "note": "positions processed through one FFN slice, not generated tokens",
         },
-        "cpu_utilization_one_core_percent": 100.0
-        * raw_summary["measured_process_cpu_ns"]
-        / raw_summary["measured_wall_ns"],
+        "cpu_utilization_one_core_percent": 100.0 * cpu_equivalent_cores,
+        "cpu_equivalent_cores_used": cpu_equivalent_cores,
+        "cpu_utilization_percent_of_allowed_capacity": (
+            100.0 * cpu_equivalent_cores / len(requested_cpus)
+        ),
         "peak_rss_kib": raw_summary["peak_rss_kib"],
         "parity_max_abs": raw_summary["parity_max_abs"],
         "gpu_after": gpu_snapshot(),
@@ -268,7 +277,13 @@ def main() -> int:
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--build-flags", required=True)
     parser.add_argument("--dirty-tree", choices=("true", "false"), required=True)
-    parser.add_argument("--cpu", type=int, default=0)
+    parser.add_argument(
+        "--cpus",
+        type=lambda value: [int(cpu) for cpu in value.split(",")],
+        default=[0],
+    )
+    parser.add_argument("--task", default="P1.437")
+    parser.add_argument("--worker-threads", type=int, default=1)
     parser.add_argument("--warmups", type=int, default=3)
     parser.add_argument("--repeats", type=int, default=11)
     parser.add_argument(
@@ -278,6 +293,12 @@ def main() -> int:
         "--iq4-isa", choices=("auto", "scalar", "ssse3"), default="scalar"
     )
     args = parser.parse_args()
+    if (
+        args.worker_threads < 1
+        or len(set(args.cpus)) != len(args.cpus)
+        or len(args.cpus) < args.worker_threads
+    ):
+        parser.error("worker threads must be positive and no greater than the requested CPU set")
     run(args)
     return 0
 

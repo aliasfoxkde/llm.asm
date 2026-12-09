@@ -2123,7 +2123,7 @@ INKLING_WORKTREE_DIRTY := $(shell if test -z "$$(git status --porcelain)"; then 
 
 $(INKLING_MOE_PROJECT_BENCH): scripts/reference/inkling_layer4_moe_project_bench.c \
 		$(INKLING_IQ2_XXS_LIB) $(IQ4NL_DISPATCH_LIB) $(INKLING_SITU_LIB) $(INKLING_MOE_AGGREGATE_LIB)
-	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize \
+	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -pthread \
 		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared $< \
 		-L$(BUILD) -Wl,-rpath,'$$ORIGIN' -linkling_iq2_xxs_q8_k \
 		-linkling_iq4_nl_dispatch -linkling_situ -linkling_moe_aggregate -lm -o $@
@@ -2167,6 +2167,15 @@ test-inkling-layer4-moe-ffn-benchmark: test-inkling-layer4-moe-ffn-project \
 	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.json build/p1-437-t5500.json
 	python3 scripts/compare_inkling_layer4_moe_benchmarks.py build/p1-437-local.json \
 		build/p1-437-t5500.json --out build/p1-437-parity.json
+
+.PHONY: test-p1-440-scaling-runner
+test-p1-440-scaling-runner: $(INKLING_MOE_PROJECT_BENCH)
+	python3 -m py_compile scripts/benchmark_inkling_layer4_moe_scaling.py \
+		scripts/test_inkling_layer4_moe_scaling.py \
+		scripts/test_p1_440_scaling_evidence.py
+	python3 scripts/test_inkling_layer4_moe_scaling.py
+	python3 scripts/test_p1_440_scaling_evidence.py
+	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
 
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp

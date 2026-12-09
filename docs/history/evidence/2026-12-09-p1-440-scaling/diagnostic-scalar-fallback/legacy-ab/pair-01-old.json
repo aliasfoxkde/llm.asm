@@ -1,0 +1,7 @@
+{
+  "pair": 1,
+  "runner": "old",
+  "wall_ns_including_startup": 1275527096,
+  "stdout": "iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns\n0,0,323657482,5041870,73138559,167259,603544,402608714\n",
+  "stderr": "parity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0\npeak_rss_kib=99072 repeats=1 warmups=2 routes_per_iteration=64 tokens_per_iteration=8\nmeasured_process_cpu_ns=402450169 measured_wall_ns=402650272 worker_threads=1\n"
+}

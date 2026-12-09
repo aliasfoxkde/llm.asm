@@ -1,0 +1,4 @@
+selected_isa iq2_xxs=ssse3 iq4_nl=ssse3
+parity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0
+peak_rss_kib=98944 repeats=1 warmups=2 routes_per_iteration=64 tokens_per_iteration=8
+measured_process_cpu_ns=403660341 measured_wall_ns=208859837 worker_threads=2

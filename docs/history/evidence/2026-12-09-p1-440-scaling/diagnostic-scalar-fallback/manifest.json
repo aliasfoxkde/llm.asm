@@ -1,0 +1,976 @@
+{
+  "artifacts": {
+    "bundle_sha256": "0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114",
+    "runner_sha256": "dcf76d636ac0bb4d891663d52b5b76ec92954442d2436d3b16129c2db3e1ee9c"
+  },
+  "captured_at_utc": "2026-12-09T05:11:04.231355+00:00",
+  "claim": "thread-scaling measurement only; no whole-model performance claim",
+  "data_lineage": {
+    "bundle_identity": "matches the P1.437 T5500 benchmark bundle hash recorded in P1.439 evidence",
+    "input_bundle_sha256": "0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114",
+    "model_capture": "Inkling-2-Mini-GSQ-RCO-IQ3_S, pinned source revision 171527522610996f5f0acf12334e185156ca8f44"
+  },
+  "execution": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "backend": "CPU only; project-owned fixed layer-4 Inkling operator slice",
+    "baseline_sample_count": 35,
+    "baseline_workers": 1,
+    "cuda_visible_devices": "empty",
+    "interleaving_order": [
+      {
+        "pair": 1,
+        "workers": 1
+      },
+      {
+        "pair": 1,
+        "workers": 2
+      },
+      {
+        "pair": 1,
+        "workers": 3
+      },
+      {
+        "pair": 1,
+        "workers": 1
+      },
+      {
+        "pair": 1,
+        "workers": 1
+      },
+      {
+        "pair": 1,
+        "workers": 4
+      },
+      {
+        "pair": 1,
+        "workers": 1
+      },
+      {
+        "pair": 1,
+        "workers": 6
+      },
+      {
+        "pair": 1,
+        "workers": 1
+      },
+      {
+        "pair": 1,
+        "workers": 12
+      },
+      {
+        "pair": 2,
+        "workers": 12
+      },
+      {
+        "pair": 2,
+        "workers": 1
+      },
+      {
+        "pair": 2,
+        "workers": 6
+      },
+      {
+        "pair": 2,
+        "workers": 1
+      },
+      {
+        "pair": 2,
+        "workers": 4
+      },
+      {
+        "pair": 2,
+        "workers": 1
+      },
+      {
+        "pair": 2,
+        "workers": 1
+      },
+      {
+        "pair": 2,
+        "workers": 3
+      },
+      {
+        "pair": 2,
+        "workers": 2
+      },
+      {
+        "pair": 2,
+        "workers": 1
+      },
+      {
+        "pair": 3,
+        "workers": 1
+      },
+      {
+        "pair": 3,
+        "workers": 2
+      },
+      {
+        "pair": 3,
+        "workers": 3
+      },
+      {
+        "pair": 3,
+        "workers": 1
+      },
+      {
+        "pair": 3,
+        "workers": 1
+      },
+      {
+        "pair": 3,
+        "workers": 4
+      },
+      {
+        "pair": 3,
+        "workers": 1
+      },
+      {
+        "pair": 3,
+        "workers": 6
+      },
+      {
+        "pair": 3,
+        "workers": 1
+      },
+      {
+        "pair": 3,
+        "workers": 12
+      },
+      {
+        "pair": 4,
+        "workers": 12
+      },
+      {
+        "pair": 4,
+        "workers": 1
+      },
+      {
+        "pair": 4,
+        "workers": 6
+      },
+      {
+        "pair": 4,
+        "workers": 1
+      },
+      {
+        "pair": 4,
+        "workers": 4
+      },
+      {
+        "pair": 4,
+        "workers": 1
+      },
+      {
+        "pair": 4,
+        "workers": 1
+      },
+      {
+        "pair": 4,
+        "workers": 3
+      },
+      {
+        "pair": 4,
+        "workers": 2
+      },
+      {
+        "pair": 4,
+        "workers": 1
+      },
+      {
+        "pair": 5,
+        "workers": 1
+      },
+      {
+        "pair": 5,
+        "workers": 2
+      },
+      {
+        "pair": 5,
+        "workers": 3
+      },
+      {
+        "pair": 5,
+        "workers": 1
+      },
+      {
+        "pair": 5,
+        "workers": 1
+      },
+      {
+        "pair": 5,
+        "workers": 4
+      },
+      {
+        "pair": 5,
+        "workers": 1
+      },
+      {
+        "pair": 5,
+        "workers": 6
+      },
+      {
+        "pair": 5,
+        "workers": 1
+      },
+      {
+        "pair": 5,
+        "workers": 12
+      },
+      {
+        "pair": 6,
+        "workers": 12
+      },
+      {
+        "pair": 6,
+        "workers": 1
+      },
+      {
+        "pair": 6,
+        "workers": 6
+      },
+      {
+        "pair": 6,
+        "workers": 1
+      },
+      {
+        "pair": 6,
+        "workers": 4
+      },
+      {
+        "pair": 6,
+        "workers": 1
+      },
+      {
+        "pair": 6,
+        "workers": 1
+      },
+      {
+        "pair": 6,
+        "workers": 3
+      },
+      {
+        "pair": 6,
+        "workers": 2
+      },
+      {
+        "pair": 6,
+        "workers": 1
+      },
+      {
+        "pair": 7,
+        "workers": 1
+      },
+      {
+        "pair": 7,
+        "workers": 2
+      },
+      {
+        "pair": 7,
+        "workers": 3
+      },
+      {
+        "pair": 7,
+        "workers": 1
+      },
+      {
+        "pair": 7,
+        "workers": 1
+      },
+      {
+        "pair": 7,
+        "workers": 4
+      },
+      {
+        "pair": 7,
+        "workers": 1
+      },
+      {
+        "pair": 7,
+        "workers": 6
+      },
+      {
+        "pair": 7,
+        "workers": 1
+      },
+      {
+        "pair": 7,
+        "workers": 12
+      }
+    ],
+    "note": "not full-model or generated-token throughput",
+    "pairs_per_comparison": 7,
+    "warmups_per_invocation": 2,
+    "worker_counts": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      12
+    ]
+  },
+  "frequency_observation_note": "Per-core scaling frequencies in host-post-run.txt were sampled after the matrix and are not synchronized to individual benchmark samples.",
+  "gpu_after": {
+    "available": true,
+    "raw": [
+      "0, Tesla V100-SXM2-16GB, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14889 MiB, 0 %, 44.46 W, 150.00 W, 50",
+      "1, Tesla V100-SXM2-16GB, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 25.46 W, 150.00 W, 40"
+    ]
+  },
+  "gpu_before": {
+    "available": true,
+    "raw": [
+      "0, Tesla V100-SXM2-16GB, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14889 MiB, 0 %, 44.46 W, 150.00 W, 50",
+      "1, Tesla V100-SXM2-16GB, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 25.46 W, 150.00 W, 40"
+    ]
+  },
+  "host_after": {
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "hostname": "t5500",
+    "load_average": [
+      1.6806640625,
+      0.6396484375,
+      0.38818359375
+    ],
+    "logical_cpus": 12,
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39"
+  },
+  "host_before": {
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "hostname": "t5500",
+    "load_average": [
+      0.001953125,
+      0.0224609375,
+      0.1806640625
+    ],
+    "logical_cpus": 12,
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39"
+  },
+  "paired_comparisons": {
+    "12": {
+      "median_baseline_total_ns": 730518951.0,
+      "median_candidate_total_ns": 143641582.0,
+      "median_speedup": 5.081983815800636,
+      "pair_results": [
+        {
+          "baseline_total_ns": 729984195.0,
+          "candidate_total_ns": 143641582.0,
+          "pair": 1,
+          "speedup": 5.081983815800636
+        },
+        {
+          "baseline_total_ns": 732245983.0,
+          "candidate_total_ns": 142930741.0,
+          "pair": 2,
+          "speedup": 5.123082535477795
+        },
+        {
+          "baseline_total_ns": 729991561.0,
+          "candidate_total_ns": 142545724.0,
+          "pair": 3,
+          "speedup": 5.121104586764034
+        },
+        {
+          "baseline_total_ns": 730518951.0,
+          "candidate_total_ns": 151094842.0,
+          "pair": 4,
+          "speedup": 4.834837121706643
+        },
+        {
+          "baseline_total_ns": 730055109.0,
+          "candidate_total_ns": 143920276.0,
+          "pair": 5,
+          "speedup": 5.072635554145268
+        },
+        {
+          "baseline_total_ns": 743695639.0,
+          "candidate_total_ns": 143595618.0,
+          "pair": 6,
+          "speedup": 5.1790970320556715
+        },
+        {
+          "baseline_total_ns": 731368882.0,
+          "candidate_total_ns": 146981654.0,
+          "pair": 7,
+          "speedup": 4.975919525303477
+        }
+      ],
+      "pairs": 7,
+      "speedup_mad": 0.04109871967715861
+    },
+    "2": {
+      "median_baseline_total_ns": 730546550.0,
+      "median_candidate_total_ns": 389106039.0,
+      "median_speedup": 1.881319256655194,
+      "pair_results": [
+        {
+          "baseline_total_ns": 729721667.0,
+          "candidate_total_ns": 389427683.0,
+          "pair": 1,
+          "speedup": 1.8738310059996428
+        },
+        {
+          "baseline_total_ns": 746043466.0,
+          "candidate_total_ns": 386197248.0,
+          "pair": 2,
+          "speedup": 1.9317679498327238
+        },
+        {
+          "baseline_total_ns": 730546550.0,
+          "candidate_total_ns": 387408153.0,
+          "pair": 3,
+          "speedup": 1.8857283832124203
+        },
+        {
+          "baseline_total_ns": 728450731.0,
+          "candidate_total_ns": 389699886.0,
+          "pair": 4,
+          "speedup": 1.8692608265222843
+        },
+        {
+          "baseline_total_ns": 736970413.0,
+          "candidate_total_ns": 389106039.0,
+          "pair": 5,
+          "speedup": 1.894009188071224
+        },
+        {
+          "baseline_total_ns": 730282905.0,
+          "candidate_total_ns": 400006852.0,
+          "pair": 6,
+          "speedup": 1.825675988670314
+        },
+        {
+          "baseline_total_ns": 730779003.0,
+          "candidate_total_ns": 388439655.0,
+          "pair": 7,
+          "speedup": 1.881319256655194
+        }
+      ],
+      "pairs": 7,
+      "speedup_mad": 0.012058430132909637
+    },
+    "3": {
+      "median_baseline_total_ns": 730631275.0,
+      "median_candidate_total_ns": 272781001.0,
+      "median_speedup": 2.6759923748785455,
+      "pair_results": [
+        {
+          "baseline_total_ns": 738455388.0,
+          "candidate_total_ns": 272162058.0,
+          "pair": 1,
+          "speedup": 2.7132929307875826
+        },
+        {
+          "baseline_total_ns": 730631275.0,
+          "candidate_total_ns": 275176875.0,
+          "pair": 2,
+          "speedup": 2.6551332665581002
+        },
+        {
+          "baseline_total_ns": 734203503.0,
+          "candidate_total_ns": 275584617.0,
+          "pair": 3,
+          "speedup": 2.6641672201899427
+        },
+        {
+          "baseline_total_ns": 730723441.0,
+          "candidate_total_ns": 273066339.0,
+          "pair": 4,
+          "speedup": 2.6759923748785455
+        },
+        {
+          "baseline_total_ns": 729513585.0,
+          "candidate_total_ns": 272781001.0,
+          "pair": 5,
+          "speedup": 2.674356287005487
+        },
+        {
+          "baseline_total_ns": 730238574.0,
+          "candidate_total_ns": 271188621.0,
+          "pair": 6,
+          "speedup": 2.6927330922192345
+        },
+        {
+          "baseline_total_ns": 730080273.0,
+          "candidate_total_ns": 272774918.0,
+          "pair": 7,
+          "speedup": 2.6764934193839625
+        }
+      ],
+      "pairs": 7,
+      "speedup_mad": 0.01182515468860279
+    },
+    "4": {
+      "median_baseline_total_ns": 728776719.0,
+      "median_candidate_total_ns": 198802662.0,
+      "median_speedup": 3.665694114570795,
+      "pair_results": [
+        {
+          "baseline_total_ns": 724617697.0,
+          "candidate_total_ns": 201374832.0,
+          "pair": 1,
+          "speedup": 3.5983528318970865
+        },
+        {
+          "baseline_total_ns": 729685782.0,
+          "candidate_total_ns": 197405085.0,
+          "pair": 2,
+          "speedup": 3.6963879729845863
+        },
+        {
+          "baseline_total_ns": 724264633.0,
+          "candidate_total_ns": 197776852.0,
+          "pair": 3,
+          "speedup": 3.662029330914823
+        },
+        {
+          "baseline_total_ns": 728776719.0,
+          "candidate_total_ns": 198470965.0,
+          "pair": 4,
+          "speedup": 3.6719563438410248
+        },
+        {
+          "baseline_total_ns": 728516329.0,
+          "candidate_total_ns": 199727589.0,
+          "pair": 5,
+          "speedup": 3.6475498084543543
+        },
+        {
+          "baseline_total_ns": 730045144.0,
+          "candidate_total_ns": 198802662.0,
+          "pair": 6,
+          "speedup": 3.6722101035045496
+        },
+        {
+          "baseline_total_ns": 728982384.0,
+          "candidate_total_ns": 198866125.0,
+          "pair": 7,
+          "speedup": 3.665694114570795
+        }
+      ],
+      "pairs": 7,
+      "speedup_mad": 0.006515988933754713
+    },
+    "6": {
+      "median_baseline_total_ns": 729297947.0,
+      "median_candidate_total_ns": 142420342.0,
+      "median_speedup": 5.085028963067649,
+      "pair_results": [
+        {
+          "baseline_total_ns": 729297947.0,
+          "candidate_total_ns": 140232880.0,
+          "pair": 1,
+          "speedup": 5.20062018978716
+        },
+        {
+          "baseline_total_ns": 729019012.0,
+          "candidate_total_ns": 143478637.0,
+          "pair": 2,
+          "speedup": 5.0810282787952605
+        },
+        {
+          "baseline_total_ns": 724211564.0,
+          "candidate_total_ns": 142420342.0,
+          "pair": 3,
+          "speedup": 5.085028963067649
+        },
+        {
+          "baseline_total_ns": 736266509.0,
+          "candidate_total_ns": 141819552.0,
+          "pair": 4,
+          "speedup": 5.191572661292852
+        },
+        {
+          "baseline_total_ns": 723956004.0,
+          "candidate_total_ns": 144778773.0,
+          "pair": 5,
+          "speedup": 5.000429199658986
+        },
+        {
+          "baseline_total_ns": 730317300.0,
+          "candidate_total_ns": 140628589.0,
+          "pair": 6,
+          "speedup": 5.193234926078936
+        },
+        {
+          "baseline_total_ns": 730099928.0,
+          "candidate_total_ns": 145238223.0,
+          "pair": 7,
+          "speedup": 5.026913115013808
+        }
+      ],
+      "pairs": 7,
+      "speedup_mad": 0.08459976340866326
+    }
+  },
+  "profiles": {
+    "1": {
+      "median_cpu_equivalent_cores": 0.9995475381873639,
+      "median_peak_rss_kib": 98944,
+      "pairs": 35,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 1.43051147e-06,
+        "weighted": 0.0
+      },
+      "positions_per_second": 10.957699167965329,
+      "routes_per_second": 87.66159334372263,
+      "stages": {
+        "aggregation_ns": {
+          "mad_ns": 2452.0,
+          "max_ns": 542100.0,
+          "median_ns": 532360.0,
+          "min_ns": 524570.0
+        },
+        "down_ns": {
+          "mad_ns": 848281.0,
+          "max_ns": 417265221.0,
+          "median_ns": 401013979.0,
+          "min_ns": 395390080.0
+        },
+        "gate_up_ns": {
+          "mad_ns": 216198.0,
+          "max_ns": 324063882.0,
+          "median_ns": 323247555.0,
+          "min_ns": 322845340.0
+        },
+        "situ_ns": {
+          "mad_ns": 7899.0,
+          "max_ns": 5223044.0,
+          "median_ns": 5024587.0,
+          "min_ns": 4972538.0
+        },
+        "total_ns": {
+          "mad_ns": 782326.0,
+          "max_ns": 746043466.0,
+          "median_ns": 730080273.0,
+          "min_ns": 723956004.0
+        },
+        "weighting_ns": {
+          "mad_ns": 2669.0,
+          "max_ns": 191697.0,
+          "median_ns": 145776.0,
+          "min_ns": 141282.0
+        }
+      }
+    },
+    "12": {
+      "median_cpu_equivalent_cores": 9.669223185737506,
+      "median_peak_rss_kib": 98176,
+      "pairs": 7,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 1.43051147e-06,
+        "weighted": 0.0
+      },
+      "positions_per_second": 55.69417914096769,
+      "routes_per_second": 445.5534331277415,
+      "stages": {
+        "aggregation_ns": {
+          "mad_ns": 9884.0,
+          "max_ns": 1163428.0,
+          "median_ns": 1147679.0,
+          "min_ns": 911126.0
+        },
+        "down_ns": {
+          "mad_ns": 502929.0,
+          "max_ns": 84881352.0,
+          "median_ns": 77622385.0,
+          "min_ns": 75611006.0
+        },
+        "gate_up_ns": {
+          "mad_ns": 110955.0,
+          "max_ns": 58172357.0,
+          "median_ns": 57806961.0,
+          "min_ns": 57159259.0
+        },
+        "situ_ns": {
+          "mad_ns": 1002857.0,
+          "max_ns": 9733531.0,
+          "median_ns": 7826716.0,
+          "min_ns": 6472835.0
+        },
+        "total_ns": {
+          "mad_ns": 710841.0,
+          "max_ns": 151094842.0,
+          "median_ns": 143641582.0,
+          "min_ns": 142545724.0
+        },
+        "weighting_ns": {
+          "mad_ns": 24923.0,
+          "max_ns": 324036.0,
+          "median_ns": 290626.0,
+          "min_ns": 236878.0
+        }
+      }
+    },
+    "2": {
+      "median_cpu_equivalent_cores": 1.9630458783774274,
+      "median_peak_rss_kib": 98944,
+      "pairs": 7,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 1.43051147e-06,
+        "weighted": 0.0
+      },
+      "positions_per_second": 20.559948184201787,
+      "routes_per_second": 164.4795854736143,
+      "stages": {
+        "aggregation_ns": {
+          "mad_ns": 8789.0,
+          "max_ns": 711859.0,
+          "median_ns": 605333.0,
+          "min_ns": 594719.0
+        },
+        "down_ns": {
+          "mad_ns": 1244303.0,
+          "max_ns": 219769896.0,
+          "median_ns": 217974290.0,
+          "min_ns": 216575682.0
+        },
+        "gate_up_ns": {
+          "mad_ns": 483415.0,
+          "max_ns": 176898563.0,
+          "median_ns": 164540187.0,
+          "min_ns": 163566472.0
+        },
+        "situ_ns": {
+          "mad_ns": 69639.0,
+          "max_ns": 5702546.0,
+          "median_ns": 5096738.0,
+          "min_ns": 5027099.0
+        },
+        "total_ns": {
+          "mad_ns": 666384.0,
+          "max_ns": 400006852.0,
+          "median_ns": 389106039.0,
+          "min_ns": 386197248.0
+        },
+        "weighting_ns": {
+          "mad_ns": 3021.0,
+          "max_ns": 226557.0,
+          "median_ns": 223536.0,
+          "min_ns": 176302.0
+        }
+      }
+    },
+    "3": {
+      "median_cpu_equivalent_cores": 2.826993190188452,
+      "median_peak_rss_kib": 98816,
+      "pairs": 7,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 1.43051147e-06,
+        "weighted": 0.0
+      },
+      "positions_per_second": 29.327555697326588,
+      "routes_per_second": 234.6204455786127,
+      "stages": {
+        "aggregation_ns": {
+          "mad_ns": 108598.0,
+          "max_ns": 867698.0,
+          "median_ns": 716829.0,
+          "min_ns": 596473.0
+        },
+        "down_ns": {
+          "mad_ns": 971395.0,
+          "max_ns": 152784818.0,
+          "median_ns": 151402212.0,
+          "min_ns": 150261488.0
+        },
+        "gate_up_ns": {
+          "mad_ns": 525172.0,
+          "max_ns": 115724908.0,
+          "median_ns": 115014440.0,
+          "min_ns": 113896477.0
+        },
+        "situ_ns": {
+          "mad_ns": 301009.0,
+          "max_ns": 6455389.0,
+          "median_ns": 6142462.0,
+          "min_ns": 5368380.0
+        },
+        "total_ns": {
+          "mad_ns": 618943.0,
+          "max_ns": 275584617.0,
+          "median_ns": 272781001.0,
+          "min_ns": 271188621.0
+        },
+        "weighting_ns": {
+          "mad_ns": 12315.0,
+          "max_ns": 253303.0,
+          "median_ns": 232153.0,
+          "min_ns": 219838.0
+        }
+      }
+    },
+    "4": {
+      "median_cpu_equivalent_cores": 3.8442792654382134,
+      "median_peak_rss_kib": 98944,
+      "pairs": 7,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 1.43051147e-06,
+        "weighted": 0.0
+      },
+      "positions_per_second": 40.2409098526055,
+      "routes_per_second": 321.927278820844,
+      "stages": {
+        "aggregation_ns": {
+          "mad_ns": 2448.0,
+          "max_ns": 639918.0,
+          "median_ns": 605248.0,
+          "min_ns": 596458.0
+        },
+        "down_ns": {
+          "mad_ns": 221624.0,
+          "max_ns": 111108474.0,
+          "median_ns": 109348357.0,
+          "min_ns": 108974862.0
+        },
+        "gate_up_ns": {
+          "mad_ns": 400090.0,
+          "max_ns": 84366552.0,
+          "median_ns": 83431436.0,
+          "min_ns": 82282830.0
+        },
+        "situ_ns": {
+          "mad_ns": 133936.0,
+          "max_ns": 5532948.0,
+          "median_ns": 5201048.0,
+          "min_ns": 5067112.0
+        },
+        "total_ns": {
+          "mad_ns": 924927.0,
+          "max_ns": 201374832.0,
+          "median_ns": 198802662.0,
+          "min_ns": 197405085.0
+        },
+        "weighting_ns": {
+          "mad_ns": 8537.0,
+          "max_ns": 229061.0,
+          "median_ns": 218909.0,
+          "min_ns": 169413.0
+        }
+      }
+    },
+    "6": {
+      "median_cpu_equivalent_cores": 5.394718192052932,
+      "median_peak_rss_kib": 98688,
+      "pairs": 7,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 1.43051147e-06,
+        "weighted": 0.0
+      },
+      "positions_per_second": 56.171751083142325,
+      "routes_per_second": 449.3740086651386,
+      "stages": {
+        "aggregation_ns": {
+          "mad_ns": 76674.0,
+          "max_ns": 908896.0,
+          "median_ns": 725573.0,
+          "min_ns": 632642.0
+        },
+        "down_ns": {
+          "mad_ns": 949930.0,
+          "max_ns": 78185525.0,
+          "median_ns": 76754946.0,
+          "min_ns": 75789639.0
+        },
+        "gate_up_ns": {
+          "mad_ns": 232058.0,
+          "max_ns": 59524077.0,
+          "median_ns": 58843615.0,
+          "min_ns": 57912812.0
+        },
+        "situ_ns": {
+          "mad_ns": 713458.0,
+          "max_ns": 7244139.0,
+          "median_ns": 5861755.0,
+          "min_ns": 5072953.0
+        },
+        "total_ns": {
+          "mad_ns": 1791753.0,
+          "max_ns": 145238223.0,
+          "median_ns": 142420342.0,
+          "min_ns": 140232880.0
+        },
+        "weighting_ns": {
+          "mad_ns": 6129.0,
+          "max_ns": 264372.0,
+          "median_ns": 223454.0,
+          "min_ns": 206380.0
+        }
+      }
+    }
+  },
+  "raw_sample_files": 70,
+  "runtime_libraries": {
+    "iq2_xxs_q8_k_sha256": "a85183888463ddb2eb5ffc070cd9e0da208203147c7fe0c39847fb46e19a35aa",
+    "iq4_nl_dispatch_sha256": "b8b5db83e461c3d7923130bf3d91470610aaf8a6a78695c43a80f796b52e245b",
+    "moe_aggregate_sha256": "8aee126ed86d20cc4e859b560b8760457d705e243d5253c1fc9a17520f58dd1b",
+    "situ_sha256": "88b930b92e5b6c4feaf0047edf4a19efe2dc7ae6204cb9aa13dbc037b6f54f92"
+  },
+  "scope": "fixed 8-position, 64-route layer-4 expert FFN capture",
+  "source": {
+    "base_commit": "639ee5c",
+    "benchmark_c_source_sha256": "4103bbb7c21670f7a5487919ddd7f513de64997f7707aa4e6890af2c4974fe1a",
+    "benchmark_driver_sha256_after_reporting_update": "a34aea1bdbf65b5bc42181583e16222c48406c9a69567db4b2d1e04433c96800",
+    "build_flags": "cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -pthread -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+    "dirty_tree_during_build": true
+  },
+  "task": "P1.440"
+}

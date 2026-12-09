@@ -1,0 +1,2 @@
+iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns
+0,0,164239165,5076231,38676132,226546,606507,208824581

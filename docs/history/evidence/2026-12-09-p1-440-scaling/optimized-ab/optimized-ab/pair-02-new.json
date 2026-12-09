@@ -1,0 +1,7 @@
+{
+  "pair": 2,
+  "runner": "new",
+  "wall_ns_including_startup": 1272206358,
+  "stdout": "iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns\n0,0,323388955,5034704,73182478,158164,603255,402367556\n",
+  "stderr": "selected_isa iq2_xxs=ssse3 iq4_nl=ssse3\nparity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0\npeak_rss_kib=99072 repeats=1 warmups=2 routes_per_iteration=64 tokens_per_iteration=8\nmeasured_process_cpu_ns=402216240 measured_wall_ns=402412973 worker_threads=1\n"
+}

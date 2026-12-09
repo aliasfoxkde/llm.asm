@@ -1,5 +1,8 @@
 # History and work ledger
 
+- [P1.440 layer-4 CPU worker scaling, 2026-12-09](2026-12-09-p1-440-layer4-cpu-worker-scaling.md)
+- [AI work record — P1.440 layer-4 CPU worker scaling, 2026-12-09](2026-12-09-ai-work-p1-440.md)
+
 - [P4.14 Qwen4 DFlash2 GPU1 reference compatibility, 2026-12-09](2026-12-09-p4-14-qwen4-dflash2-reference.md)
 - [AI work record — P4.14 Qwen4 DFlash2 reference run, 2026-12-09](2026-12-09-ai-work-p4-14.md)
 - [P4.13 multi-metric Pareto frontier audit, 2026-12-09](2026-12-09-p4-13-multimetric-pareto-audit.md)
