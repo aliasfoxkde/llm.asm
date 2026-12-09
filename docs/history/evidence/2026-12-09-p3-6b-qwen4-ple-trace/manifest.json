@@ -1,0 +1,85 @@
+{
+  "format": "qwen4-ple-prompt-prefill-trace-v1",
+  "captured_utc": "2026-12-09T00:49Z/2026-12-09T00:51Z",
+  "repository": {
+    "name": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "start_commit": "9b89a4e"
+  },
+  "host": {
+    "address": "192.168.0.203",
+    "os": "Ubuntu 24.04.5 LTS",
+    "cpu": "Intel Xeon X5675",
+    "cpu_only": true,
+    "server_stopped_after_capture": true
+  },
+  "upstream": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "qwen4exp_cpp_sha256": "8b6400ba9ceea98338c6d567d5ae2c18aa6882e1c3ee540cde639bfb1edf174c",
+    "llama_server_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+    "llama_tokenize_sha256": "71c3cb9bfca1ea2d8d24b32f640f31f5d98b411e22420d349d27cf3b06411568"
+  },
+  "artifacts": {
+    "model_first_shard_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+    "ple_table_shard_sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "ple_table_rows": 160003584,
+    "row_bytes": 256
+  },
+  "capture": {
+    "prompt": "What is 19 + 23?",
+    "template_and_tokens": "upstream /apply-template and /tokenize",
+    "tokenizer_cross_check": "llama-tokenize --ids --no-bos; exact 32-ID match",
+    "inference_executed": false,
+    "ple_tensor_rows_read": false
+  },
+  "trace": {
+    "token_count": 32,
+    "row_count": 512,
+    "unique_rows": 488,
+    "unique_4k_pages": 488,
+    "payload_bytes": 131072,
+    "all_rows_in_bounds": true
+  },
+  "gpu": {
+    "gpu0_before_after": [
+      "14889 MiB",
+      "0%",
+      "44.46 W",
+      "50 C"
+    ],
+    "gpu1_before_after": [
+      "0 MiB",
+      "0%",
+      "25.46 W",
+      "40 C"
+    ],
+    "gpu1_used": false,
+    "gpu0_service_touched": false
+  },
+  "validation": {
+    "make_test_qwen4_ple": "passed",
+    "no_avx_audit": "passed",
+    "python_bytecode_compile": "passed",
+    "tokenizer_endpoint_vs_cli": "passed",
+    "row_bounds_and_deterministic_counts": "passed"
+  },
+  "limits": [
+    "One prompt-prefill trace only.",
+    "Rows were derived with the project reference contract from upstream runtime token IDs; no model graph callback was instrumented.",
+    "No n-gram table payload access, CUDA benchmark, performance claim, or llm.asm Qwen4 execution."
+  ],
+  "evidence": {
+    "capture-command.txt": "da8ebd8f229dfeb240b3df60f73d94349a145c79a87c0912cfdee008e1f95c6b",
+    "p3-ple-binaries.sha256": "61fccc2308d1792e64b042ad74568e0bedc65279b2d329605cbb10ea0773fd05",
+    "p3-ple-gpu-after.csv": "1181d6b311c7d8210cacb84f156ee08f80d925cc6791c806781413c46b952e64",
+    "p3-ple-gpu-before.csv": "1181d6b311c7d8210cacb84f156ee08f80d925cc6791c806781413c46b952e64",
+    "p3-ple-rendered-prompt.txt": "5fcf3cc8e636663e46659c78cce92f43e513593d229a3e4299f375eddd4b448f",
+    "p3-ple-tokenized.json": "049f56d99f28b13f8b84a15ec5a4f78e99d4af39f8e55897cd1d7d6f1c91c45d",
+    "row-access-trace.json": "5999eba47b63a9a057174b77fb64671760ed6f4b879faf8f33391b4d46292b82",
+    "runtime-provenance.txt": "08e164f2564962c62a859bed3aafa9d0f4e9ccbbefb78fe201fbe8027391b487",
+    "server-cpu-only.log": "1c5342ab624be05d06ef841a8d4ea906c10fb57eb9f268e3a95e8de18532d781",
+    "server-stopped.txt": "6b058c3981b6a14bb7e293b33b415ba1f71a63d2bd4c9797a22cb33117d845db",
+    "upstream-ple-row-construction.cpp.txt": "3d98769e4b0132e27dfe196e04b6fe44475d8f734853f197b5ede810e829b58c"
+  }
+}

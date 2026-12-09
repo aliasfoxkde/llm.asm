@@ -1,0 +1,4 @@
+llama.cpp commit: 72a780e6a6b5e64aee96379f67765760003d7948
+qwen4exp.cpp sha256: 8b6400ba9ceea98338c6d567d5ae2c18aa6882e1c3ee540cde639bfb1edf174c  /home/mkinney/repos/llama-qwen4-test/src/models/qwen4exp.cpp
+server binary sha256: d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba  /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server
+tokenizer parity: PASS (32 IDs match /tokenize and llama-tokenize)
