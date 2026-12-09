@@ -192,3 +192,12 @@ A source audit found a gap between the UUID-pinned runbook and the Makefile: all
 ## 2026-12-08 fingerprint, capability and configuration contracts
 
 P4.1–P4.4b define deterministic hardware/model fingerprints, fail-closed capability preflight, bounded calibration and live GPU checks. P5.1–P5.6 provide a versioned Qwen3 CLI config, offline recommendation and constrained Pareto selector, bounded profile application, a one-command live Automatic calibrate/recommend/apply workflow on T5500, Custom objective-weight capture, and a reversible allowlisted Expert editor. Broad workload profiles and multi-objective score data remain open; unsupported Expert controls are rejected until runtime evidence exists. Qwen4 and Inkling remain upstream-reference-only; the current `llm.asm` model runtime is Qwen3-specific. See the [P4 checklist](tasks/phase-4-autotuning-profiles.md), [P5 checklist](tasks/phase-5-configuration-ux.md), and [runtime config contract](formats/runtime-config-v1.md).
+
+
+## Future product program: benchmark platform, CSR client and WebOS integration
+
+[P7 benchmark/product plan](planning/2026-12-09-benchmark-platform-product-plan.md) is a planning-only workstream for versioned public benchmark records, privacy-safe community submissions, a generated static benchmark explorer, a separate marketing site, a CSR-first client, and matched deployment-mode studies.
+
+Native / Direct Host is the primary llm.asm performance lane on general host operating systems. The separate long-range ArtCraft-WebOS product is intended to be a bootable ISO-installed operating system; it may manage llm.asm as a local inference provider. Browser/PWA remains an alternate access and trial mode, not the full installed OS deployment. See [WebOS alignment](research/2026-12-09-bootable-webos-alignment.md).
+
+P7 does not claim a universal hardware backend, browser parity, a custom kernel or measured native/OS speedups. Implementation follows ownership reconciliation with PRs #5–#7 and active P3/P7/P8 tasks.
