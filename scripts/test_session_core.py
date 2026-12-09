@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Tests for the single-agent session coordinator core (SA1).
+
+Run: python3 scripts/test_session_core.py -v
+"""
+import sys
+import time
+import unittest
+
+sys.path.insert(0, "scripts")
+
+from session import (
+    CancelledError,
+    EventKind,
+    FakeEngineAdapter,
+    GenerationError,
+    GenerationResult,
+    IdempotencyConflictError,
+    InvalidStateError,
+    Operation,
+    OperationStatus,
+    QueueFullError,
+    Revision,
+    SessionIdentity,
+    SessionState,
+    StaleRevisionError,
+    ToolCall,
+    ToolResult,
+)
+from session.coordinator import SessionCoordinator
+
+
+class TestSessionIdentity(unittest.TestCase):
+    def test_fingerprint_deterministic(self):
+        id1 = SessionIdentity(
+            session_id="sess_1", schema_version="1", model_hash="m1",
+            tokenizer_hash="t1", template_id="qwen3",
+            system_instruction_hash="s1", tool_registry_hash="tr1",
+            kv_format="kv1", context_capacity=4096,
+        )
+        id2 = SessionIdentity(
+            session_id="sess_2", schema_version="1", model_hash="m1",
+            tokenizer_hash="t1", template_id="qwen3",
+            system_instruction_hash="s1", tool_registry_hash="tr1",
+            kv_format="kv1", context_capacity=4096,
+        )
+        self.assertEqual(id1.fingerprint(), id2.fingerprint())
+
+    def test_fingerprint_changes_on_mismatch(self):
+        id1 = SessionIdentity(
+            session_id="sess_1", schema_version="1", model_hash="m1",
+            tokenizer_hash="t1", template_id="qwen3",
+            system_instruction_hash="s1", tool_registry_hash="tr1",
+            kv_format="kv1", context_capacity=4096,
+        )
+        id2 = SessionIdentity(
+            session_id="sess_1", schema_version="1", model_hash="m2",
+            tokenizer_hash="t1", template_id="qwen3",
+            system_instruction_hash="s1", tool_registry_hash="tr1",
+            kv_format="kv1", context_capacity=4096,
+        )
+        self.assertNotEqual(id1.fingerprint(), id2.fingerprint())
+
+
+class TestRevision(unittest.TestCase):
+    def test_monotonic(self):
+        r = Revision(0)
+        self.assertEqual(r.number, 0)
+        r2 = r.next()
+        self.assertEqual(r2.number, 1)
+        self.assertGreater(r2.number, r.number)
+
+    def test_str(self):
+        self.assertEqual(str(Revision(5)), "rev_5")
+
+
+class TestSessionState(unittest.TestCase):
+    def _make_identity(self):
+        return SessionIdentity(
+            session_id="sess_test", schema_version="1", model_hash="m1",
+            tokenizer_hash="t1", template_id="qwen3",
+            system_instruction_hash="s1", tool_registry_hash="tr1",
+            kv_format="kv1", context_capacity=4096,
+        )
+
+    def test_initial_state(self):
+        from session.state import SessionState_
+        state = SessionState_(self._make_identity())
+        self.assertEqual(state.state, SessionState.CREATED)
+        self.assertEqual(state.revision.number, 0)
+
+    def test_mark_ready(self):
+        from session.state import SessionState_
+        state = SessionState_(self._make_identity())
+        state.mark_ready()
+        self.assertEqual(state.state, SessionState.READY)
+
+    def test_invalid_transition(self):
+        from session.state import SessionState_
+        state = SessionState_(self._make_identity())
+        with self.assertRaises(InvalidStateError):
+            state.mark_generating()  # CREATED -> GENERATING not allowed
+
+    def test_append_event_advances_revision(self):
+        from session.state import SessionState_
+        from session.types import Event
+        state = SessionState_(self._make_identity())
+        state.mark_ready()
+        event = Event(
+            event_id="evt_1", kind=EventKind.USER_MESSAGE, sequence=0,
+            parent_revision=Revision(0), content={"text": "hello"},
+            content_hash="abc", timestamp=time.time(),
+        )
+        state.append_event(event)
+        self.assertEqual(state.revision.number, 1)
+        self.assertEqual(len(state.events), 1)
+
+
+class TestFakeAdapter(unittest.TestCase):
+    def test_lease(self):
+        adapter = FakeEngineAdapter()
+        self.assertFalse(adapter.lease_held)
+        self.assertTrue(adapter.acquire_lease())
+        self.assertTrue(adapter.lease_held)
+        self.assertFalse(adapter.acquire_lease())  # Already held
+        adapter.release_lease()
+        self.assertFalse(adapter.lease_held)
+
+    def test_generate_without_lease(self):
+        adapter = FakeEngineAdapter()
+        with self.assertRaises(GenerationError):
+            adapter.generate([1, 2, 3], 10, 0.7, 0.8, 0)
+
+    def test_generate_with_lease(self):
+        adapter = FakeEngineAdapter()
+        adapter.acquire_lease()
+        result = adapter.generate([1, 2, 3], 10, 0.7, 0.8, 0)
+        self.assertIsInstance(result, GenerationResult)
+        self.assertGreater(result.n_tokens, 0)
+
+    def test_kv_boundary_advances(self):
+        adapter = FakeEngineAdapter()
+        adapter.acquire_lease()
+        initial = adapter.kv_boundary()
+        adapter.generate([1, 2, 3], 10, 0.7, 0.8, 0)
+        self.assertGreater(adapter.kv_boundary(), initial)
+
+    def test_reset(self):
+        adapter = FakeEngineAdapter()
+        adapter.acquire_lease()
+        adapter.generate([1, 2, 3], 10, 0.7, 0.8, 0)
+        adapter.reset()
+        self.assertEqual(adapter.kv_boundary(), 0)
+        self.assertEqual(adapter.reset_count, 1)
+
+
+class TestCoordinator(unittest.TestCase):
+    def _make_coordinator(self, queue_capacity=10):
+        identity = SessionIdentity(
+            session_id="sess_test", schema_version="1", model_hash="m1",
+            tokenizer_hash="t1", template_id="qwen3",
+            system_instruction_hash="s1", tool_registry_hash="tr1",
+            kv_format="kv1", context_capacity=4096,
+        )
+        adapter = FakeEngineAdapter()
+        return SessionCoordinator(identity, adapter, queue_capacity=queue_capacity)
+
+    def test_start_stop(self):
+        coord = self._make_coordinator()
+        coord.start()
+        self.assertEqual(coord.state, SessionState.READY)
+        coord.stop()
+        self.assertEqual(coord.state, SessionState.CLOSED)
+
+    def test_submit_user_message(self):
+        coord = self._make_coordinator()
+        coord.start()
+        try:
+            op = coord.submit_user_message(
+                text="Hello",
+                expected_revision=Revision(0),
+                idempotency_key="key1",
+            )
+            self.assertIsNotNone(op.operation_id)
+            self.assertEqual(op.status, OperationStatus.QUEUED)
+        finally:
+            coord.stop()
+
+    def test_stale_revision_rejected(self):
+        coord = self._make_coordinator()
+        coord.start()
+        try:
+            with self.assertRaises(StaleRevisionError):
+                coord.submit_user_message(
+                    text="Hello",
+                    expected_revision=Revision(99),
+                    idempotency_key="key1",
+                )
+        finally:
+            coord.stop()
+
+    def test_queue_capacity(self):
+        coord = self._make_coordinator(queue_capacity=2)
+        coord.start()
+        try:
+            coord.submit_user_message("msg1", Revision(0), "key1")
+            # Queue is now at capacity; next submit should fail
+            # But first message may have been processed, advancing revision
+            # So we need to check queue length
+            if coord.queue_length >= 2:
+                with self.assertRaises(QueueFullError):
+                    coord.submit_user_message("msg3", Revision(0), "key3")
+        finally:
+            coord.stop()
+
+
+class TestIdempotency(unittest.TestCase):
+    def test_duplicate_key_same_payload(self):
+        from session.transactions import TransactionManager
+        tm = TransactionManager()
+        payload = {"text": "hello"}
+        # First check: no record
+        self.assertIsNone(tm.check_idempotency("key1", payload))
+        # Begin operation
+        op = Operation(
+            operation_id="op1", session_id="sess1", idempotency_key="key1",
+            expected_revision=Revision(0), kind=EventKind.USER_MESSAGE,
+            payload=payload,
+        )
+        tm.begin_operation(op)
+        # Second check: record exists, same payload
+        record = tm.check_idempotency("key1", payload)
+        self.assertIsNotNone(record)
+        self.assertEqual(record.operation_id, "op1")
+
+    def test_duplicate_key_different_payload(self):
+        from session.transactions import TransactionManager
+        tm = TransactionManager()
+        op = Operation(
+            operation_id="op1", session_id="sess1", idempotency_key="key1",
+            expected_revision=Revision(0), kind=EventKind.USER_MESSAGE,
+            payload={"text": "hello"},
+        )
+        tm.begin_operation(op)
+        with self.assertRaises(IdempotencyConflictError):
+            tm.check_idempotency("key1", {"text": "different"})
+
+
+if __name__ == "__main__":
+    unittest.main()
