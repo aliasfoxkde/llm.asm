@@ -1,55 +1,117 @@
 # Contributing to llm.asm
 
-Thank you for checking out **llm.asm**! This repository explores how far extreme low-level AI can go without runtime bloat: tens of kilobytes, zero libc, deterministic math, and hard hardware verification.
+Thank you for your interest in contributing to llm.asm!
 
-To keep `main` focused and maintainable, please review our scope and pull request guidelines before contributing.
+## How to Contribute
 
-## Project Ethos
+### Reporting Bugs
 
-Every component in this repository is built around four rules:
+1. Check if the bug has already been reported in [Issues](https://github.com/aliasfoxkde/llm.asm/issues)
+2. If not, create a new issue with:
+   - Clear title and description
+   - Steps to reproduce
+   - Expected vs actual behavior
+   - System information (OS, CPU, GPU, Python version)
+   - Build information (make, nasm versions)
 
-- **Zero runtime bloat:** Core binaries must ship with zero dynamic libraries (`readelf -d` reports no dynamic section) and zero unnecessary runtime dependencies.
-- **Phases `01–03` (Pure Assembly):** Strictly **100% pure x86-64 NASM** (`nasm` + `ld`). Zero C, zero C++, zero Rust, zero libc, zero libm.
-- **Phases `04+` (Kernel, Hypervisor & Bare-Metal AI):** Bare-metal OSes, Ring `-1` hypervisors (NASM + zero-libc C), firmware/boot-sector AI, and verifier-clean in-kernel ML (`0` floats, bounded loops, verifiable safety).
-- **Hard verification:** Every math kernel, binary format change, and performance claim must be backed by reproducible parity and benchmark evidence.
+### Suggesting Enhancements
 
-## What Belongs Upstream (In Scope)
+1. Check if the enhancement has already been suggested in [Issues](https://github.com/aliasfoxkde/llm.asm/issues)
+2. If not, create a new issue with:
+   - Clear title and description
+   - Use case and motivation
+   - Proposed implementation (if applicable)
 
-PRs that directly strengthen the existing phases and core ethos are welcome:
+### Pull Requests
 
-- **Bug fixes & safety:** Bounds checks, argument parsing safety, ELF/Multiboot/NPT edge cases, register/ABI preservation, and crash or leak fixes.
-- **Docs & size accuracy:** Fixing broken commands, clarifying reproduction steps, and keeping binary sizes and benchmark numbers strictly factual.
-- **Pure x86-64 NASM optimizations & ISA fallbacks:** Faster AVX2/FMA/F16C kernels, clean fallback paths (e.g., AVX1) that preserve `FAST_Q8=1|0` and bit-exactness, and compact zero-dependency kernel or model work.
-- **Unified bare-metal boot & hardware fixes:** Real-hardware ACPI/APIC, VGA/serial, and loader fixes - please check open PRs first so we do not duplicate loaders.
-- **CI & automated verification:** Clean scripts and CI workflows covering `make all`, `make check-all`, and existing parity harnesses.
+1. **Fork the repository** and create a new branch from `stable`
+2. **Make your changes**:
+   - Follow the existing code style
+   - Add tests for new functionality
+   - Update documentation as needed
+3. **Test your changes**:
+   ```bash
+   make all
+   make test-math
+   pytest tests/
+   ```
+4. **Commit your changes**:
+   - Use clear, descriptive commit messages
+   - Reference related issues (e.g., "Fixes #123")
+5. **Push to your fork** and create a Pull Request
 
-## What Belongs in Your Own Fork / Repo (Out of Scope for `main`)
+## Development Setup
 
-To keep `llm.asm` tight and true to its scope, we do **not** merge the following into `main`:
+### Prerequisites
 
-- **Ports to other CPU/GPU stacks or languages:** ARM64, RISC-V, C++, Rust, Metal, CUDA, or WebGPU rewrites.
-- **Heavy host-side wrappers:** HTTP/OpenAI API proxies, agent framework glue, GUIs, or desktop installers.
-- **General-purpose multi-model USB OS distributions:** Broad hardware-enablement distros, package managers, or multi-engine live USB images.
+- Linux (x86-64) or WSL2
+- NASM assembler
+- GCC/Clang
+- Python 3.8+
+- CUDA toolkit (optional, for GPU support)
 
-> **Cool ports and wrappers are genuinely welcome!** Build them in your own repository and open an issue or PR adding a link to the **Ecosystem** section of [`README.md`](README.md) so the community can discover your project.
-
-## Pull Request Checklist
-
-Before opening a PR, please confirm all of the following:
-
-1. **Small, focused diff:** One cohesive change per PR. Avoid unrelated formatting sweeps or edits to untouched phases.
-2. **Zero new runtime dependencies:** Do not introduce libc, shared libraries, or new runtime tools into core binaries.
-3. **Reproducible numbers only:** Include the exact commands and measured parity/benchmark outputs in your PR description. Never alter benchmark tables or binary size claims in `README.md` without an independently reproducible run.
-4. **Preserve formats & builds:** Keep `.asmbin` v1/v2 compatibility intact and verify that builds and checks pass cleanly:
+### Building
 
 ```bash
-# Phases 1–3 build, ELF inspection, and assembly math kernel tests
-make all && make check-all
-python3 scripts/test_math.py build/test_math
+# Clone the repository
+git clone https://github.com/aliasfoxkde/llm.asm.git
+cd llm.asm
 
-# Phase 4 verifier selftest (when touching 04-ring1-kernel-surgeon/)
-python3 04-ring1-kernel-surgeon/verifier/kvm_verifier.py --selftest
+# Install dependencies
+sudo apt-get install nasm build-essential python3-pip
 
-# Phase 5 KVM verification (when touching 05-ebpf-jev/)
-python3 05-ebpf-jev/testbed/verify_demo.py
+# Install Python dependencies
+pip install -r requirements-dev.txt
+
+# Build
+make all
+
+# Run tests
+make test-math
+pytest tests/
 ```
+
+### Code Style
+
+- **Python**: Follow PEP 8, use ruff for formatting
+- **Assembly**: Follow existing style in the codebase
+- **Documentation**: Use Markdown, follow existing structure
+
+### Testing
+
+```bash
+# Run all tests
+pytest tests/
+
+# Run specific test
+pytest tests/test_basic.py::test_build_exists
+
+# Run with coverage
+pytest tests/ --cov=scripts --cov-report=html
+```
+
+## Code Review Process
+
+1. All submissions require review
+2. A maintainer will review your PR
+3. Address any feedback or requested changes
+4. Once approved, a maintainer will merge your PR
+
+## Community Guidelines
+
+- Be respectful and constructive
+- Focus on the code, not the person
+- Accept constructive criticism gracefully
+- Help others learn and grow
+
+## License
+
+By contributing, you agree that your contributions will be licensed under the MIT License.
+
+## Questions?
+
+- Check the [documentation](https://github.com/aliasfoxkde/llm.asm/wiki)
+- Search [existing issues](https://github.com/aliasfoxkde/llm.asm/issues)
+- Start a [discussion](https://github.com/aliasfoxkde/llm.asm/discussions)
+
+Thank you for contributing! 🎉
