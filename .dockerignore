@@ -1,0 +1,63 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+build/
+models/
+01-qwen3-inference/
+02-baremetal-os/
+03-minigpt-train/
+04-ring1-kernel-surgeon/
+05-ebpf-jev/
+shared/
+tools/
+
+# Documentation (except formats)
+docs/
+!docs/formats/
+
+# Site (except data)
+site/
+!site/benchmarks/data/

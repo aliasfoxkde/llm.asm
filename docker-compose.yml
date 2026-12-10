@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  benchmark-tools:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./docs/formats/fixtures:/app/fixtures:ro
+      - ./site/benchmarks/data:/app/output:rw
+    command: >
+      sh -c "
+        echo '=== Benchmark Platform Container ===' &&
+        echo 'Available scripts:' &&
+        ls -1 /app/scripts/*.py &&
+        echo '' &&
+        echo 'Example: Generate dataset from fixtures' &&
+        python3 /app/scripts/generate_benchmark_dataset.py /app/fixtures /app/output
+      "
+
+  benchmark-workflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./docs/formats/fixtures:/app/fixtures:ro
+      - ./site/benchmarks/data:/app/output:rw
+    command: >
+      sh -c "
+        echo '=== Running Benchmark Workflow ===' &&
+        python3 /app/scripts/run_benchmark_workflow.py \
+          /app/fixtures/manifest-submitted.json \
+          /app/output/workflow \
+          /app/output/dataset
+      "
