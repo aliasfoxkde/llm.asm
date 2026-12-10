@@ -120,7 +120,7 @@ def generate_dataset(
 def main():
     """Main entry point."""
     if len(sys.argv) < 3:
-        print("Usage: generate_benchmark_dataset.py <input_dir> <output_dir> [version]")
+        print("Usage: generate_benchmark_dataset.py <input_dir> <output_dir> [version]", file=sys.stderr)
         sys.exit(1)
     
     input_dir = Path(sys.argv[1])
@@ -128,10 +128,21 @@ def main():
     version = sys.argv[3] if len(sys.argv) > 3 else None
     
     if not input_dir.exists():
-        print(f"❌ Input directory not found: {input_dir}")
-        sys.exit(1)
+        print(f"❌ Input directory not found: {input_dir}", file=sys.stderr)
+        sys.exit(2)
     
-    generate_dataset(input_dir, output_dir, version=version)
+    if not input_dir.is_dir():
+        print(f"❌ Input path is not a directory: {input_dir}", file=sys.stderr)
+        sys.exit(2)
+    
+    try:
+        generate_dataset(input_dir, output_dir, version=version)
+    except PermissionError:
+        print(f"❌ Permission denied writing to: {output_dir}", file=sys.stderr)
+        sys.exit(2)
+    except Exception as e:
+        print(f"❌ Error generating dataset: {e}", file=sys.stderr)
+        sys.exit(2)
 
 
 if __name__ == "__main__":

@@ -134,23 +134,34 @@ def validate_manifest(
 def main():
     """Main entry point."""
     if len(sys.argv) < 2:
-        print("Usage: validate_benchmark_manifest.py <manifest.json>")
+        print("Usage: validate_benchmark_manifest.py <manifest.json>", file=sys.stderr)
         sys.exit(1)
     
     manifest_path = Path(sys.argv[1])
     if not manifest_path.exists():
-        print(f"❌ Manifest file not found: {manifest_path}")
+        print(f"❌ Manifest file not found: {manifest_path}", file=sys.stderr)
         sys.exit(2)
     
     # Load manifest
-    with open(manifest_path) as f:
-        manifest = json.load(f)
+    try:
+        with open(manifest_path) as f:
+            manifest = json.load(f)
+    except json.JSONDecodeError as e:
+        print(f"❌ Invalid JSON in manifest file: {e}", file=sys.stderr)
+        sys.exit(2)
+    except Exception as e:
+        print(f"❌ Error reading manifest file: {e}", file=sys.stderr)
+        sys.exit(2)
     
     # Validate
     schema_path = Path("docs/formats/public-benchmark-run-v1.schema.json")
     presets_path = Path("docs/formats/presets.json")
     
-    errors = validate_manifest(manifest, schema_path, presets_path)
+    try:
+        errors = validate_manifest(manifest, schema_path, presets_path)
+    except Exception as e:
+        print(f"❌ Error during validation: {e}", file=sys.stderr)
+        sys.exit(2)
     
     if errors:
         print("=== Validation Errors ===")

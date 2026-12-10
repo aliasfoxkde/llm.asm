@@ -94,7 +94,7 @@ def run_deployment_baseline(
 def main():
     """Main entry point."""
     if len(sys.argv) < 4:
-        print("Usage: benchmark_deployment_baseline.py <host> <model_path> <output_dir> [modes...]")
+        print("Usage: benchmark_deployment_baseline.py <host> <model_path> <output_dir> [modes...]", file=sys.stderr)
         sys.exit(1)
     
     host = sys.argv[1]
@@ -102,13 +102,24 @@ def main():
     output_dir = Path(sys.argv[3])
     modes = sys.argv[4:] if len(sys.argv) > 4 else ["native_tuned", "native_portable"]
     
+    if not model_path.exists():
+        print(f"❌ Model path not found: {model_path}", file=sys.stderr)
+        sys.exit(2)
+    
     workload = {
         "input_tokens": 128,
         "requested_output_tokens": 128,
         "concurrency": 1
     }
     
-    run_deployment_baseline(host, model_path, workload, modes, output_dir=output_dir)
+    try:
+        run_deployment_baseline(host, model_path, workload, modes, output_dir=output_dir)
+    except PermissionError:
+        print(f"❌ Permission denied writing to: {output_dir}", file=sys.stderr)
+        sys.exit(2)
+    except Exception as e:
+        print(f"❌ Error running deployment baseline: {e}", file=sys.stderr)
+        sys.exit(2)
 
 
 if __name__ == "__main__":

@@ -167,19 +167,26 @@ def preview_export(manifest: dict, allowlist: set[str] = None) -> dict:
 def main():
     """Main entry point."""
     if len(sys.argv) < 2:
-        print("Usage: sanitize_benchmark_export.py <input_manifest.json> [output_manifest.json]")
+        print("Usage: sanitize_benchmark_export.py <input_manifest.json> [output_manifest.json]", file=sys.stderr)
         sys.exit(1)
     
     input_path = Path(sys.argv[1])
     output_path = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     
     if not input_path.exists():
-        print(f"❌ Input file not found: {input_path}")
-        sys.exit(1)
+        print(f"❌ Input file not found: {input_path}", file=sys.stderr)
+        sys.exit(2)
     
     # Load manifest
-    with open(input_path) as f:
-        manifest = json.load(f)
+    try:
+        with open(input_path) as f:
+            manifest = json.load(f)
+    except json.JSONDecodeError as e:
+        print(f"❌ Invalid JSON in input file: {e}", file=sys.stderr)
+        sys.exit(2)
+    except Exception as e:
+        print(f"❌ Error reading input file: {e}", file=sys.stderr)
+        sys.exit(2)
     
     # Preview export
     preview = preview_export(manifest)
@@ -193,9 +200,17 @@ def main():
     
     # Output
     if output_path:
-        with open(output_path, "w") as f:
-            json.dump(sanitized, f, indent=2)
-        print(f"✅ Sanitized manifest written: {output_path}")
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(output_path, "w") as f:
+                json.dump(sanitized, f, indent=2)
+            print(f"✅ Sanitized manifest written: {output_path}")
+        except PermissionError:
+            print(f"❌ Permission denied writing to: {output_path}", file=sys.stderr)
+            sys.exit(2)
+        except Exception as e:
+            print(f"❌ Error writing output file: {e}", file=sys.stderr)
+            sys.exit(2)
     else:
         print(json.dumps(sanitized, indent=2))
 
