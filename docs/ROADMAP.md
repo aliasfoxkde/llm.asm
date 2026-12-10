@@ -44,7 +44,7 @@ Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
 | R13 | LoRA adapter support -> parametric memory (RPMem-style) | todo | L | candidate |
 | R14 | Capability-enforced agent OS (CaMeL rules in the bare-metal OS / ring -1) | todo | L | candidate |
 | R15 | Sleep-time memory consolidation using idle GPU time | todo | M | candidate; depends on a memory store |
-| R16 | **Optional SSD-backed MoE expert working set**: repacked byte-preserving experts, phase-specific residency, demand cache and advisory lookahead | todo (feasibility-gated) | M-L | R16.0 proves an executable MoE baseline and measured capacity problem; any prototype passes exactness, I/O, memory and energy gates |
+| R16 | **Optional SSD-backed MoE expert working set**: versioned expert store, bounded SSD→host→GPU path, phase budgets, demand cache and advisory lookahead ([tasks](tasks/2026-12-moeshift-integration.md), [audit](research/2026-12-moeshift-ssd-expert-offload.md)) | todo (R16.0 gate) | L | R16.0 proves a resident MoE baseline and measured capacity case; R16.1–R16.10 pass exactness, lifecycle, resource-bound, performance/capacity and energy gates |
 
 Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from the embedded PTX
 (smaller binary).
@@ -54,13 +54,13 @@ Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from
 - Is the model useful beyond 32K (R5)? If not, R7 (RLM) is the better route to long documents.
 - 4-bit KV accuracy on a 1.7B ternary model is unknown; published results are on 4B-70B models.
 - Harness2's local-endpoint path is undocumented; R2 may need a LiteLLM bridge as a fallback.
-- Is SSD-backed expert offload justified for any currently supported llm.asm MoE model/backend? R16.0 must establish the model, router, quantization, memory deficit and storage/transfer/energy budget before implementation.
+- Is SSD-backed expert offload justified for any currently supported llm.asm MoE model/backend? R16.0 must establish the exact model, router, quantization, resident reference, memory deficit and measured SSD/host-to-device/energy budget before implementation. If there is no executable MoE baseline, stop and record the missing prerequisite.
 
 ## Progress log
 
 Newest first. One line per meaningful step: date, ID, what changed, commit.
 
-- 2026-12-09 — R16 research: audited MoEShift SSD-backed MoE expert residency at `0c54edd`; recorded architecture, risks, related research and a feasibility-gated R16.0–R16.8 task plan. Documentation only; no runtime implementation or benchmark was performed.
+- 2026-12-09 — R16 research refresh: tightened the MoEShift audit, verified related-paper claims and limitations, formalized the R16.0 GO/NO-GO/INCONCLUSIVE gate, split implementation into R16.1–R16.10 atomic milestones, and expanded correctness, lifecycle and benchmark requirements. Documentation/planning only; no runtime implementation or hardware benchmark was performed (see research PR history).
 - 2026-12-01 — GPU sampling: temperature + top-p on the GPU (`sample_tp` after argmax, inside the graphs, device chaining kept), bit-exact with the CPU sampler (84/84 CLI sequences, 8/8 server replies, 200/200 kernel cases); sampled decode +22-24% (int8 KV short 287 -> 357, 2.3K ctx 251 -> 309 tok/s), within 3-5% of greedy. Found via asmcode's tok/s readout.
 - 2026-11-30 — R10: promoted Temper run 20261129-215337-matmul_t2q_mma3 (vectorized-permuted-xscale-smem-loads) onto `4aa52a0`: re-judged there, class exact, matmul_t2q_glu x1.012, matmul_t2q_mma3 x1.027 (replicated x1.032), identical120 passed; test_ptx ALL PASS, regress 19/19; branch `promote/20261129-215337-matmul_t2q_mma3` (cherry-picked `72815af`).
 - 2026-11-29 — R10: Temper run 6 kept its first real change: mma3 vectorized scale loads, bit-exact, x1.023 replicated (`72815af` on `temper/20261129-215337-matmul_t2q_mma3`, not promoted); near-miss x1.016 queued for composition.

@@ -126,7 +126,7 @@ The README reports Qwen4-35B-A3B UD-Q4_K_M on an M4 Pro Mac mini with 24 GB unif
 | Generation | 20.00 tok/s | 19.08 tok/s |
 | Wall time for a 512-token reply | 27.35 s | 47.65 s |
 
-The README says each column is the median of three runs after one warmup, with prompt caching disabled. This is a useful demonstration of the capacity tradeoff, but it is an author-reported result on one Apple Silicon system, one model/quantization and two prompt sizes. It is not a cross-backend comparison.
+The README says each column is the median of three runs after one warmup, with prompt caching disabled. This is a useful demonstration of the capacity tradeoff, but it is an author-reported result on one Apple Silicon system, one model/quantization and two prompt sizes. It is not a cross-backend comparison. The summary table labels 3.5–3.7 GB as total RAM occupied but does not, by itself, make the measurement boundary sufficiently clear for comparison with another runtime (for example, process RSS versus mapped/resident file pages, compressed memory or system-wide use). Treat those values as project-reported telemetry, not a directly comparable model-working-set figure, until the underlying measurement method is confirmed.
 
 The community runner is privacy-conscious and deterministic enough to reproduce its fixed requests: two saved prompts, temperature 0, seed 42, prompt cache disabled, one warmup and three measured repetitions. It stores an allowlisted JSON report with the prompt payload hashes, timing fields, usage, finish reason and per-run/median values; it does not upload automatically or include raw prompts/responses, configuration or machine identity.
 
@@ -162,17 +162,17 @@ The protocol is intentionally small. It does not measure concurrency, multiple a
 
 | Work | Relevance | Implication |
 |---|---|---|
-| [FlashMoE: SSD offloading for edge MoE inference (arXiv:2601.17063)](https://arxiv.org/abs/2601.17063) | Closest direct comparison: SSD-resident experts and a lightweight learned cache policy combining recency and frequency. | Compare MoEShift-style fixed LRFU against trace-trained cache replacement. Keep the predictor cheaper than the I/O it aims to save. |
+| [FlashMoE: Reducing SSD I/O Bottlenecks via ML-Based Cache Replacement (arXiv:2601.17063, 2026-01-22)](https://arxiv.org/abs/2601.17063) | Closest direct comparison: SSD-resident inactive experts and a lightweight learned cache replacement policy combining recency and frequency. Its abstract reports up to 51% higher cache hit rate than LRU/LFU and up to 2.6× speedup over the evaluated systems. | Compare trace-trained replacement with LRU/LFU/LRFU only after collecting representative traces. The paper's hardware, workload and baselines differ; hit-rate and speedup figures are not transferable guarantees. |
 | [SSD Offloading for LLM MoE Weights Considered Harmful in Energy Efficiency (arXiv:2508.06978)](https://arxiv.org/abs/2508.06978) | Quantifies the power cost of moving expert weights from HBM/DRAM to SSD; reports up to roughly 12× per-token energy versus an HBM baseline for analyzed cases. | Measure tokens/joule and I/O bytes/token. Prefetch may hide time, but it does not remove the energy cost of flash reads. |
 | [Diff-MoE (SC 2025)](https://doi.org/10.1145/3712285.3759903) | Priority-tiered global-hot, local-hot and cold expert caches plus a predictor; specifically addresses batched inference and communication bottlenecks. | A multi-request design needs shared/global locality and per-request temporal locality, not just one per-layer cache copied from a single-stream implementation. |
-| [DuoServe-MoE (arXiv:2509.07379)](https://arxiv.org/abs/2509.07379) | Explicitly separates prefill and decode scheduling; uses a two-stream CUDA prefill pipeline and layer-level lookahead prediction for decode. | Strong cross-backend precedent for phase-specific budgets and async transfer/compute overlap. |
-| [PowerInfer (SOSP 2024)](https://arxiv.org/abs/2312.12456) | GPU/CPU hybrid execution that exploits activation locality and adaptive prediction. | The storage hierarchy need not be only GPU vs SSD; CPU/DRAM is an intermediate tier for hot/cold placement. It is not the same as routed-expert SSD paging. |
-| [DynamicInfer (ICLR 2026)](https://proceedings.iclr.cc/paper_files/paper/2026/hash/0b9762d1f15c68057275fa18d384c1a8-Abstract-Conference.html) | Runtime-aware hierarchical neuron caching and activation-aware prefetch for consumer GPUs. | Supports profiling and dynamically adapting placement rather than relying exclusively on static hot/cold partitions. Its neuron setting is adjacent, not identical to MoE expert paging. |
+| [DuoServe-MoE (arXiv:2509.07379, 2025-09-09)](https://arxiv.org/abs/2509.07379) | Dual-phase expert scheduling: a two-stream CUDA prefill pipeline plus an activation-trace-trained, next-layer decode predictor. The arXiv abstract reports 4-bit Mixtral-8x7B/8x22B experiments and 1.42–7.54× end-to-end latency improvements in its evaluated settings. | Strong precedent for separate prefill/decode policy and overlapped transfers. Treat the paper's speed and memory figures as author-reported results, not a forecast for llm.asm or SSD-backed paging. |
+| [PowerInfer (SOSP 2024)](https://doi.org/10.1145/3694715.3695964) | GPU/CPU hybrid inference that exploits power-law neuron activation, keeping hot neurons on GPU and computing cold neurons on CPU. | Supports a GPU↔host-memory tier and locality-aware scheduling. It is neuron-level sparse execution, not routed-expert SSD paging; do not transfer its speedup claims to MoE. |
+| [DynamicInfer (ICLR 2026)](https://proceedings.iclr.cc/paper_files/paper/2026/hash/0b9762d1f15c68057275fa18d384c1a8-Abstract-Conference.html) | Consumer-GPU neuron offloading with hierarchical caching, load-aware activation scheduling and activation-aware prefetch; evaluated on ReLU/sparse FFN models. The paper reports up to 253% speedup over llama.cpp and 59% over PowerInfer in selected settings. | Supports runtime-aware placement and load-aware scheduling. It is neuron-level sparse FFN execution, not a routed-expert SSD system; its results are not directly comparable to MoEShift. |
 | [FlashMoE: Fast Distributed MoE in a Single Kernel (NeurIPS 2025)](https://proceedings.neurips.cc/paper_files/paper/2025/hash/918d938bd209e5b56072777366f8a211-Abstract-Conference.html) | A separate project with the same name, focused on GPU-resident inter-GPU communication and a persistent kernel—not SSD offload. | Do not conflate it with the SSD-offload FlashMoE paper. Its persistent-kernel and communication/compute fusion ideas are a later, multi-GPU optimization lane. |
 
 ## Fit for llm.asm
 
-The present llm.asm inference path is a compact x86-64/NVIDIA-oriented engine and does not yet provide the general MoE model/route/quantization contract that this feature requires. SSD paging is therefore not an immediate kernel task. Before implementation, confirm that a target model can already execute correctly in a fully resident baseline or define the missing MoE architecture support as a separate prerequisite.
+This audit does not establish a currently executable, fully resident MoE target on the llm.asm mainline. Treat that as an open feasibility question, not an assumption. R16.0 must inspect the exact implementation branch and prove a supported model, router, expert tensor layout and quantization in a resident run. If no such target exists, SSD paging is blocked; record the missing model/backend support as a separate prerequisite rather than smuggling it into the offload task.
 
 For a discrete NVIDIA target, the likely data path is:
 
@@ -195,7 +195,8 @@ Keep three explicit tiers in the design: GPU-resident active experts, host-resid
 - Report prefill and decode separately: prompt throughput, TTFT, decode tok/s at several context depths, bytes read/token, cache hit rate, prefetch usefulness, exposed I/O wait, peak VRAM/RAM and CPU overhead.
 - Measure warm and cold storage conditions separately. Report SSD model, filesystem, power state and measured read throughput.
 - Measure GPU board power and whole-system power where available; report tokens/joule as well as tokens/second.
-- Test one stream first, then 2/4/8 concurrent streams only after cache ownership and scheduler semantics support it.
+- Qualify one request/stream first. Run 2/4/8-stream and arrival-rate tests only after the serving scheduler and cache ownership explicitly support concurrent requests; otherwise record concurrency as unsupported rather than benchmarking an unsafe configuration.
+- Define the success threshold before collecting results. Performance mode must beat the resident/offload baseline repeatably under the repo's A/B rules; capacity-only mode must state the memory/OOM problem it solves and the minimum acceptable latency/throughput floor.
 - Require a repeatable end-to-end improvement or a clearly justified capacity-only use case. Do not accept a cache-hit-rate improvement as proof of inference speedup.
 
 ## Source map
@@ -214,3 +215,145 @@ Pinned MoEShift files reviewed:
 - [benchmarks/README.md](https://github.com/davide-troiani/moeshift/blob/0c54edd935f9166ac3a79ed099b132fbec0a4454/benchmarks/README.md) and [benchmarks/run.py](https://github.com/davide-troiani/moeshift/blob/0c54edd935f9166ac3a79ed099b132fbec0a4454/benchmarks/run.py) — benchmark protocol and privacy.
 - [docs/build.md](https://github.com/davide-troiani/moeshift/blob/0c54edd935f9166ac3a79ed099b132fbec0a4454/docs/build.md) — focused test commands and real-model validation boundaries.
 
+
+
+## Final design synthesis
+
+The three strongest systems in this audit address different layers of the problem and should not be collapsed into one implementation:
+
+| System | Primary contribution | What llm.asm should extract | What not to copy |
+|---|---|---|---|
+| MoEShift | SSD-resident expert store, phase-specific residency, demand-LRFU decode cache, asynchronous read scheduling and resident/missing overlap | Data integrity, bounded I/O, pending-slot ownership, demand fallback, prefill/decode split and explicit phase lifecycle | Metal buffer APIs, Apple Silicon memory reclamation, fixed profile capacities |
+| DuoServe-MoE / Diff-MoE | Serving-time scheduling, prefill/decode specialization, multi-tier expert locality and predictor-driven movement | Separate phase policy; distinguish global-hot from request/temporal-hot locality; overlap migration with independent compute | Their model-specific predictor/training assumptions or paper-reported throughput as an expected result |
+| FlashMoE (SSD) | SSD-specific cache replacement using recency/frequency signals | Trace-driven cache-policy evaluation; consider learned policy only after simple baselines | A learned policy before we have local traces and an established demand baseline |
+
+PowerInfer and DynamicInfer provide adjacent GPU/host locality lessons, but they operate on neuron/FFN sparsity rather than the routed-expert lifecycle. They are useful design references, not direct MoE implementations.
+
+A practical hierarchy for a discrete GPU is:
+
+1. **GPU-resident active set:** the only tier used directly by the GPU expert kernels.
+2. **Host-resident cache and bounded pinned staging:** absorbs reuse and decouples file I/O from device-transfer scheduling.
+3. **SSD-backed cold store:** capacity tier, not assumed to be a performance tier.
+
+Before SSD is introduced, compare a simpler host-DRAM expert cache. If host RAM can hold the required working set, it is likely to avoid repeated flash reads and may be a better energy/latency tradeoff. The decision is workload- and hardware-dependent; measure rather than assume.
+
+## Transferability matrix
+
+| MoEShift mechanism | Portable contract | Backend-specific implementation | llm.asm priority |
+|---|---|---|---|
+| Byte-preserving expert packer | Versioned manifest, exact tensor slices, checkpoint identity, checksums and verifier | GGUF parsing and file layout | High, but only after a supported MoE target is proven |
+| Prefill/decode residency split | Phase budgets, explicit transitions and separate metrics | Model graph shape and backend allocator | High |
+| Demand-LRFU cache | Policy interface and trace replay | Locking, slot ownership and cache data structures | Medium |
+| Async SSD read | Bounded queue, cancellation, generation IDs and completion state | POSIX I/O, pinned host memory and filesystem behavior | High if R16.0 justifies SSD |
+| Host-to-device movement | Transfer submission and readiness contract | CUDA streams/events, Metal command buffers, Vulkan/SYCL equivalents | High for a selected backend |
+| Resident/missing graph split | Compute useful resident work before waiting for missing data | Graph capture, tensor layout and kernel dispatch | Medium; only after transfer path works |
+| Phase memory reclamation | Explicitly budgeted/released memory | OS and backend VM APIs | Low; do not port Apple-specific behavior |
+| Next-layer prediction | Advisory hint with demand fallback | Router/model-specific predictor | Low; last, not first |
+| PLE SSD rows | Generic paged auxiliary-data concept | Qwen4-specific lookup semantics | Out of current scope |
+
+## Proposed storage and slot contract
+
+Treat the expert files as immutable, content-addressed data. The offline preparation pipeline must write a complete generation into a temporary output location, verify it, then publish a manifest/ready marker last. A partially written or mixed-generation directory must never be loadable as a valid expert store.
+
+At minimum, a manifest needs:
+
+- Schema version and packer version.
+- Model architecture/config identity, tokenizer identity where relevant, immutable source checkpoint/shard hashes and source quantization.
+- Layer ID, expert ID, tensor-family name, tensor shape, quantization/block format, byte length, alignment, packed offset and stride.
+- Per-file and per-expert checksums; source-to-packed mapping sufficient for independent verification.
+- A compatibility rule that rejects unknown schema versions, missing tensor families, shape/quantization mismatches and mixed checkpoint shards.
+- No absolute source paths, usernames, home directories or other machine-specific paths in distributable metadata.
+
+A slot must have explicit ownership and readiness. A suitable conceptual lifecycle is:
+
+    EMPTY -> RESERVED -> READ_PENDING -> HOST_READY
+          -> H2D_PENDING -> DEVICE_READY -> IN_USE
+          -> DEVICE_READY -> EMPTY
+
+Error/cancellation states must be explicit. Use generation or request IDs so a late completion cannot publish bytes into a slot that has been reassigned. A slot may be evicted only when no compute operation, DMA transfer, reader or request holds a reference to it. A device slot must not be marked ready until its matching transfer event has completed.
+
+Required scheduler behavior:
+
+- Demand requests have priority over prefetch.
+- Reads and transfers use bounded queues and bounded host/pinned/device memory.
+- Concurrent requests for the same expert may share one in-flight read only if ownership and cancellation semantics are defined.
+- No blocking storage operation while holding the cache/global scheduler lock.
+- No wait for an entire speculative batch. Wait only at the exact dependency for the actually routed expert that is not ready.
+- On prediction miss, queue saturation, cancellation or read failure, fall back to demand loading or fail the request cleanly; never use stale/partial data.
+- Prefetch must be throttled or disabled when it competes with demand I/O, CPU, PCIe or device-memory pressure.
+- Keep the fully resident path and a runtime kill switch until the offload path is independently qualified.
+
+The precise implementation may differ by backend. The contract must not expose CUDA types or Metal APIs to the model-independent cache/policy layer.
+
+## R16.0 feasibility decision rubric
+
+R16.0 is a hard gate, not a planning formality. Record each item as measured, source-verified, unavailable or not applicable. Never fill a missing measurement with a theoretical peak or a guess.
+
+| Question | GO evidence | NO-GO / stop condition |
+|---|---|---|
+| Model support | A named, exact MoE checkpoint runs correctly on the selected llm.asm branch/backend | No executable MoE target; architecture/router/quantization is unsupported |
+| Router contract | Actual top-k expert IDs, weights, layer mapping and dispatch are observable and tested | Expert IDs must be guessed, inferred from text or substituted by a predictor |
+| Tensor layout | Expert tensor families, offsets, shapes, strides and quant format are known and independently checked | Packed tensors cannot be mapped to the exact source checkpoint |
+| Resident baseline | Fully resident inference runs with repo accuracy gates and deterministic reference output | No trustworthy baseline exists |
+| Memory pressure | Measured VRAM/RAM breakdown shows a real, reproducible capacity deficit | Target fits comfortably, or paging does not relieve the constrained resource |
+| I/O path | Sustained and random read behavior, queue depth, host staging and host-to-device transfer are measured on the target hardware | Only advertised SSD/PCIe bandwidth is available, or transfer path is unmeasured |
+| Economics | A plausible performance or capacity-only success criterion is defined before implementation | Expected cost/energy/latency is incompatible with the intended use and no accepted capacity case exists |
+| Safety | Bounded memory, fallback, correctness and lifecycle design are implementable | Correctness depends on speculative route decisions or unbounded staging |
+
+The decision must be one of:
+
+- **GO:** all required model, router, tensor, baseline and memory facts are established; a measured use case exists; implementation may begin in a separate branch.
+- **NO-GO:** a prerequisite is absent or measured economics fail. Record the blocker and stop R16 runtime work.
+- **INCONCLUSIVE:** the environment or evidence is insufficient. Record exactly what could not be measured; do not implement based on optimism.
+
+A GO for SSD paging is not automatic approval for a learned predictor, multi-request scheduler or platform-wide memory manager. Those remain separate decisions.
+
+## Benchmark protocol for any prototype
+
+Keep capacity, latency, throughput and energy claims separate. A system can be useful because it runs a model that otherwise fails to fit while still being slower and less energy-efficient. Do not label that as a speedup.
+
+### Controlled arms
+
+- Resident baseline: same model, checkpoint, quantization, tokenizer, runtime settings and workload.
+- Host-DRAM offload: where feasible, to determine whether SSD is actually required.
+- SSD offload: cold and warm storage conditions reported separately.
+- Cache-policy arms: LRU, LFU and demand-LRFU first; add a learned policy only after trace replay shows a gap.
+
+### Workload and environment
+
+- Record exact model/checkpoint hashes, quantization, backend, device, driver/runtime versions, power profile, context length, prompt/output lengths, batch size, concurrency, sampling and cache state.
+- Include short and long prompts, short and long generations, varied expert-routing traces and repeated multi-turn requests. Use synthetic route traces for policy replay, but do not substitute synthetic-only evaluation for an end-to-end model run.
+- A cold run must actually bypass or evict relevant OS/page caches and confirm physical SSD reads. Reopening a file is not proof of a cold read. Record the exact procedure and whether it requires elevated privileges.
+- Run an interleaved A/B sequence on an otherwise idle GPU. Retain every sample and report median, spread and tail latency; repeat enough to distinguish noise from the repo's existing >2% practical win threshold.
+- Qualify one active request first. Test concurrency only after the scheduler explicitly supports it.
+
+### Required measurements
+
+- TTFT, prompt/prefill throughput, decode tok/s by context depth, end-to-end latency and p50/p95/p99 where request volume supports tails.
+- Bytes requested/read per token, read size distribution, queue depth, device-transfer bytes, cache hit/miss rate, prefetch hit/waste rate, demand wait time and exposed I/O wait.
+- Peak and steady-state GPU memory, host RSS, pinned memory, mapped/file-backed resident pages, page-cache use where measurable, KV/state memory and other process overhead.
+- CPU utilization, SSD throughput/IOPS, GPU utilization and device-copy overlap.
+- GPU and whole-system energy where available; tokens/joule. If drive energy cannot be measured independently, label the limitation and do not invent it.
+
+Set pass thresholds before the benchmark. A cache-hit improvement alone is not a pass. A performance pass requires repeatable end-to-end improvement without accuracy or memory regressions. A capacity-only pass requires a declared target model that newly fits within the intended memory ceiling and stays above a predeclared minimum service level.
+
+## Engineering invariants and test expectations
+
+1. **Router truth:** only the actual model router determines experts that contribute to the result. Prediction may move bytes, never decide computation.
+2. **Byte truth:** packed expert bytes map exactly to source tensors. Any format conversion is a separate, explicitly tested change.
+3. **Readiness truth:** partial reads and incomplete DMA transfers are never consumable.
+4. **Lifetime truth:** cancellation, generation rollover, slot reuse, phase changes and process shutdown cannot produce stale writes or use-after-free.
+5. **Resource bounds:** every cache, staging pool, queue, worker count and prefetch window has a hard cap and backpressure behavior.
+6. **Demand priority:** a speculative request cannot block or starve a real routed expert.
+7. **Fallback:** unsupported graph shapes, disabled SSD, I/O errors and memory pressure route to a correct resident or demand-load path, or return a clear error.
+8. **Accuracy:** bit-exact where arithmetic is unchanged; otherwise retain the existing KL/perplexity/reference gates. Never relax quality to disguise transfer cost.
+9. **Observability:** counters distinguish demand read, prefetch read, useful prefetch, wasted prefetch, hit, miss, eviction, wait and failure.
+10. **Reversibility:** keep the feature opt-in and removable without changing the default execution path.
+
+Required fault-injection cases include short/partial read, corrupt checksum, truncated file, wrong checkpoint hash, unknown manifest version, duplicate request, simultaneous slot claim, cancelled read, late completion after slot reuse, queue saturation, SSD removal/error, transfer failure, phase switch with outstanding work, process shutdown and unsupported graph fallback.
+
+## Audit limits and confidence
+
+This document is a static source/documentation audit of the pinned MoEShift revision, not a full independent code review. It did not compile MoEShift, run its tests, profile its I/O path, reproduce the M4 Pro numbers or benchmark on NVIDIA hardware. The reported profile capacities and performance figures are source-reported. The related papers are cited for design context; their results use different hardware, models, workloads and baselines and must not be compared as if they were one benchmark.
+
+Before implementation, re-check the pinned MoEShift source links and the exact llm.asm base branch. Do not assume upstream behavior or llm.asm capabilities have remained unchanged since this audit.
