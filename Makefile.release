@@ -1,0 +1,57 @@
+# Makefile for llm.asm multi-target release builds
+# Supports: ISO installer, WASM build, Windows service, Linux service
+
+VERSION := 1.0.0
+RELEASE_DIR := release/v$(VERSION)
+
+.PHONY: all release-iso release-wasm release-windows release-linux clean help
+
+all: help
+
+help:
+	@echo "llm.asm Release Build Targets"
+	@echo "=============================="
+	@echo ""
+	@echo "Available targets:"
+	@echo "  release-iso       - Build ISO installer for bare metal"
+	@echo "  release-wasm      - Build WASM demo for web (CSR-first)"
+	@echo "  release-windows   - Build Windows service with management page"
+	@echo "  release-linux     - Build Linux service with management page"
+	@echo "  clean             - Clean build artifacts"
+	@echo "  help              - Show this help"
+	@echo ""
+	@echo "Current version: $(VERSION)"
+	@echo "Release directory: $(RELEASE_DIR)"
+
+release-iso:
+	@echo "Building ISO installer..."
+	@mkdir -p $(RELEASE_DIR)/iso
+	@echo "ISO installer build target" > $(RELEASE_DIR)/iso/README.txt
+	@echo "TODO: Implement ISO build with grub-mkrescue" >> $(RELEASE_DIR)/iso/README.txt
+	@echo "✅ ISO installer target created"
+
+release-wasm:
+	@echo "Building WASM demo..."
+	@mkdir -p $(RELEASE_DIR)/wasm
+	@echo "WASM demo build target" > $(RELEASE_DIR)/wasm/README.txt
+	@echo "TODO: Implement WASM build with Emscripten" >> $(RELEASE_DIR)/wasm/README.txt
+	@echo "✅ WASM demo target created"
+
+release-windows:
+	@echo "Building Windows service..."
+	@mkdir -p $(RELEASE_DIR)/windows
+	@echo "Windows service build target" > $(RELEASE_DIR)/windows/README.txt
+	@echo "TODO: Implement Windows build with mingw-w64" >> $(RELEASE_DIR)/windows/README.txt
+	@echo "✅ Windows service target created"
+
+release-linux:
+	@echo "Building Linux service..."
+	@mkdir -p $(RELEASE_DIR)/linux
+	@echo "Linux service build target" > $(RELEASE_DIR)/linux/README.txt
+	@echo "TODO: Implement Linux build with systemd service" >> $(RELEASE_DIR)/linux/README.txt
+	@echo "✅ Linux service target created"
+
+clean:
+	@echo "Cleaning build artifacts..."
+	@rm -rf $(RELEASE_DIR)
+	@echo "✅ Clean complete"

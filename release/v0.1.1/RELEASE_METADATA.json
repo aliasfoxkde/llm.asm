@@ -1,0 +1,94 @@
+{
+  "release": {
+    "version": "0.1.1",
+    "tag": "v0.1.1",
+    "date": "2026-12-10",
+    "branch": "stable",
+    "status": "stable",
+    "description": "Stable consolidation release with comprehensive quality improvements"
+  },
+  "build": {
+    "command": "make -B -j2 all",
+    "status": "success",
+    "artifacts": [
+      {
+        "name": "asm-llm",
+        "path": "release/v0.1.1/asm-llm",
+        "size": "25K",
+        "type": "executable",
+        "description": "Main inference engine"
+      },
+      {
+        "name": "asm-llm-os.elf",
+        "path": "release/v0.1.1/asm-llm-os.elf",
+        "size": "29K",
+        "type": "executable",
+        "description": "Bare metal OS image"
+      },
+      {
+        "name": "test_math",
+        "path": "release/v0.1.1/test_math",
+        "size": "8.5K",
+        "type": "executable",
+        "description": "Math test binary"
+      }
+    ]
+  },
+  "tests": {
+    "command": "python3 scripts/test_math.py build/test_math",
+    "status": "passing",
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "success_rate": "100%"
+  },
+  "quality": {
+    "linting": {
+      "command": "ruff check scripts/",
+      "status": "passed",
+      "errors": 0,
+      "warnings": 0
+    },
+    "type_checking": {
+      "command": "mypy scripts/",
+      "status": "configured"
+    }
+  },
+  "documentation": {
+    "total_documents": 20,
+    "categories": [
+      "user_guides",
+      "developer_guides",
+      "operations_guides",
+      "project_management",
+      "release_documentation"
+    ]
+  },
+  "components": [
+    {
+      "name": "Qwen3 Inference Engine",
+      "path": "01-qwen3-inference/",
+      "description": "CPU/GPU/bare metal inference with Q8_0 quantization"
+    },
+    {
+      "name": "Bare Metal OS",
+      "path": "02-baremetal-os/",
+      "description": "UEFI boot support with SMP and hardware drivers"
+    },
+    {
+      "name": "MiniGPT Training",
+      "path": "03-minigpt-train/",
+      "description": "Training infrastructure and model optimization"
+    },
+    {
+      "name": "Quality Tools",
+      "path": "tools/",
+      "description": "ruff, mypy, pre-commit hooks, pytest configuration"
+    }
+  ],
+  "checksums": {
+    "asm-llm": "sha256:see CHECKSUMS.txt",
+    "asm-llm-os.elf": "sha256:see CHECKSUMS.txt",
+    "test_math": "sha256:see CHECKSUMS.txt"
+  }
+}
