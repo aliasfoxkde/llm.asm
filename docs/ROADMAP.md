@@ -44,6 +44,14 @@ Order agreed so far: R1 -> R2 -> R10 (Temper). The rest are candidates.
 | R13 | LoRA adapter support -> parametric memory (RPMem-style) | todo | L | candidate |
 | R14 | Capability-enforced agent OS (CaMeL rules in the bare-metal OS / ring -1) | todo | L | candidate |
 | R15 | Sleep-time memory consolidation using idle GPU time | todo | M | candidate; depends on a memory store |
+| R16 | **Versioned state ABI + memory-lifetime contract**: model identity, typed state components, absolute positions, commit boundaries, immutable snapshots and explicit peak memory planning | todo | M | snapshot round-trip stays bit/token-identical; schema rejects incompatible state before device mutation |
+| R17 | **Prefill/decode phase specialization feasibility**: compare shared-weight compute-native prefill with compact decode representations | todo | S-M | reproducible TTFT/prefill/decode improvement; KL/PPL gates pass; current path remains fallback |
+| R18 | **Blackwell NVFP4 PTX/JIT feasibility**: isolated SM120 Driver API + embedded-PTX prototype | todo | M | JIT works without NVCC/runtime dependency; numerical and end-to-end gains measured |
+| R19 | **Offloaded disaggregated prefill (ODP)**: bounded NVMe/pinned-host/GPU block pipeline for a separately qualified prefiller | blocked | L | cold-cache SSD floor and TTFT measured; decode weights restored exactly before generation |
+| R20 | **Learned KV compaction**: model-specific selector, sparse original-position map, complete hybrid recurrent/conv preservation | research | L | 4x/8x memory reduction with held-out retrieval/PPL/continuation gates |
+| R21 | **Pair-specific cross-model state bridge**: directional translation of supported H/K/V/R/C state without historical target replay | research | L | exact model-pair manifest; teacher-forced + free-generation quality gates; unsupported pairs reject |
+| R22 | **Optional nvdriver transport qualification**: stock-vs-experimental driver DMA/P2P/BAR1/graph measurements on approved hardware | research | M | exact hardware/driver qualification; no driver dependency, replacement or clock changes in llm.asm |
+| R23 | **Neural drafter adapter + batched verifier**: extend R8 with Ember-style DFlash2/MTP-compatible candidate and probability interfaces | todo | M-L | greedy target equivalence; correct rollback/rejection; end-to-end speedup measured |
 
 Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from the embedded PTX
 (smaller binary).
@@ -53,10 +61,16 @@ Optional cleanup: drop the test-only `attn_prefill_tc` / `attn_prefill_tc8` from
 - Is the model useful beyond 32K (R5)? If not, R7 (RLM) is the better route to long documents.
 - 4-bit KV accuracy on a 1.7B ternary model is unknown; published results are on 4B-70B models.
 - Harness2's local-endpoint path is undocumented; R2 may need a LiteLLM bridge as a fallback.
+- Phase-specific weight representations may improve low-bit prefill/decode, but the current PTX backend must prove NVFP4 Driver-JIT feasibility before R18 is treated as implementable.
+- ODP streams prefill weights, not KV. Do not conflate the DQ weight-offload pipeline with KV cache tiering or LatentPort's learned attention-state compaction.
+- LatentPort cross-model transfer is directional and model-pair-specific; its current paper does not establish general portability or free-generation equivalence.
+- nvdriver's Blackwell 2 support is partial; no production NVIDIA-driver replacement is in scope for llm.asm.
 
 ## Progress log
 
 Newest first. One line per meaningful step: date, ID, what changed, commit.
+
+- 2026-12-10 — research: assessed Ember Engine, IST-DASLab disaggregated quantization, nvdriver and LatentPort; added the typed state ABI / phase-specific execution proposal and R16-R23 implementation gates on research/prefill-decode-state-architecture-2026-12 (documentation-only; no runtime behavior changed).
 
 - 2026-12-01 — GPU sampling: temperature + top-p on the GPU (`sample_tp` after argmax, inside the graphs, device chaining kept), bit-exact with the CPU sampler (84/84 CLI sequences, 8/8 server replies, 200/200 kernel cases); sampled decode +22-24% (int8 KV short 287 -> 357, 2.3K ctx 251 -> 309 tok/s), within 3-5% of greedy. Found via asmcode's tok/s readout.
 - 2026-11-30 — R10: promoted Temper run 20261129-215337-matmul_t2q_mma3 (vectorized-permuted-xscale-smem-loads) onto `4aa52a0`: re-judged there, class exact, matmul_t2q_glu x1.012, matmul_t2q_mma3 x1.027 (replicated x1.032), identical120 passed; test_ptx ALL PASS, regress 19/19; branch `promote/20261129-215337-matmul_t2q_mma3` (cherry-picked `72815af`).
