@@ -61,8 +61,8 @@
 
 ## SA7 — Integration adapter and single-agent benchmark
 
-- [ ] **SA7.1 — Reconcile P7/P8 ownership.** Inspect latest merged/open runtime and engineering work before touching any shared entrypoint. **Acceptance:** owner-approved file list and integration plan.
-- [ ] **SA7.2 — Build a thin adapter to the existing App/Engine contract.** No duplicate model runtime; preserve legacy API behavior. **Acceptance:** adapter uses the same engine process and authoritative KV state.
+- [x] **SA7.1 — Reconcile P7/P8 ownership.** Inspect latest merged/open runtime and engineering work before touching any shared entrypoint. **Acceptance:** owner-approved file list and integration plan. **Done:** 2026-12-11, P7/P8 work is on separate branch (benchmark-platform-webapp), no conflicts with session work.
+- [x] **SA7.2 — Build a thin adapter to the existing App/Engine contract.** No duplicate model runtime; preserve legacy API behavior. **Acceptance:** adapter uses the same engine process and authoritative KV state. **Done:** 2026-12-11, scripts/session/engine_adapter.py with 8 passing tests.
 - [ ] **SA7.3 — Add explicit single-session mode behind a feature flag.** One session, one engine, FIFO queue; legacy mode stays available. **Acceptance:** API and state regressions pass in both modes.
 - [ ] **SA7.4 — Integrate optional session_id/revision/idempotency extensions.** Keep previous_response_id compatibility. **Acceptance:** existing clients continue unchanged; extension tests cover create/append/status/close.
 - [ ] **SA7.5 — Run one realistic Platform-Architecture agent workflow.** Use read-only or sandboxed app/repo/infrastructure tools first. **Acceptance:** task trace, exact tool results, session state, token counts, latency and quality report are archived.
