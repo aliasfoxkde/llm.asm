@@ -1,4 +1,13 @@
 """Single-agent session coordinator package."""
+from .adapter import FakeEngineAdapter, SessionEngineAdapter
+from .checkpoint import CheckpointManager, SessionManifest
+from .context_budget import AgentProfile, ContextBudget, ContextBudgetManager, ProfileName
+from .coordinator import SessionCoordinator
+from .engine_adapter import ServerEngineAdapter
+from .ledger import EventLedger
+from .prompt_ledger import SegmentIdentity, TokenLedger, build_prompt_segments
+from .state import SessionState_
+from .transactions import TransactionManager
 from .types import (
     CancelledError,
     Event,
@@ -21,14 +30,6 @@ from .types import (
     ToolCall,
     ToolResult,
 )
-from .state import SessionState_
-from .adapter import FakeEngineAdapter, SessionEngineAdapter
-from .ledger import EventLedger
-from .transactions import TransactionManager
-from .coordinator import SessionCoordinator
-from .checkpoint import CheckpointManager, SessionManifest
-from .context_budget import AgentProfile, ContextBudget, ContextBudgetManager, ProfileName
-from .prompt_ledger import SegmentIdentity, TokenLedger, build_prompt_segments
 
 __all__ = [
     "AgentProfile",
@@ -50,9 +51,10 @@ __all__ = [
     "QueueFullError",
     "Revision",
     "SegmentIdentity",
+    "ServerEngineAdapter",
     "SessionCoordinator",
-    "SessionError",
     "SessionEngineAdapter",
+    "SessionError",
     "SessionIdentity",
     "SessionManifest",
     "SessionNotFoundError",

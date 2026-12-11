@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 from typing import Any, Optional
 
-from .types import Event, EventKind
+from .types import Event, EventKind, Revision
 
 
 class EventLedger:
@@ -89,10 +89,12 @@ class EventLedger:
         messages = []
         for event in events:
             if event.kind == EventKind.USER_MESSAGE:
-                messages.append({
-                    "role": "user",
-                    "content": event.content.get("text", ""),
-                })
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": event.content.get("text", ""),
+                    }
+                )
             elif event.kind == EventKind.ASSISTANT_MESSAGE:
                 msg: dict[str, Any] = {
                     "role": "assistant",
@@ -102,11 +104,26 @@ class EventLedger:
                     msg["tool_calls"] = event.content["tool_calls"]
                 messages.append(msg)
             elif event.kind == EventKind.TOOL_RESULT:
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": event.content.get("call_id"),
-                    "content": str(event.content.get("output", "")),
-                })
+                # Two payload shapes exist: a single result ({call_id, output, ...})
+                # and a committed batch ({"results": [{call_id, output, ...}, ...]}).
+                results = event.content.get("results")
+                if results is not None:
+                    for r in results:
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": r.get("call_id"),
+                                "content": str(r.get("output", "")),
+                            }
+                        )
+                else:
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": event.content.get("call_id"),
+                            "content": str(event.content.get("output", "")),
+                        }
+                    )
             # COMPACTION and SYSTEM events are not included in message reconstruction
         return messages
 

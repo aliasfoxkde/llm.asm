@@ -5,7 +5,7 @@ import hashlib
 import threading
 import time
 from collections import deque
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from .adapter import SessionEngineAdapter
 from .ledger import EventLedger
@@ -39,14 +39,20 @@ class SessionCoordinator:
         identity: SessionIdentity,
         adapter: SessionEngineAdapter,
         queue_capacity: int = 100,
+        prompt_builder: Optional[
+            Callable[[list[dict[str, Any]], dict[str, Any]], list[int]]
+        ] = None,
+        generation_defaults: Optional[dict[str, Any]] = None,
     ):
         self._identity = identity
         self._adapter = adapter
+        self._prompt_builder = prompt_builder
         self._state = SessionState_(identity)
         self._ledger = EventLedger()
         self._transactions = TransactionManager()
         self._tool_batch_manager = ToolBatchManager()
         self._queue_capacity = queue_capacity
+        self._generation_defaults = dict(generation_defaults or {})
         self._queue: deque[Operation] = deque()
         self._lock = threading.RLock()
         self._cv = threading.Condition(self._lock)
@@ -82,9 +88,7 @@ class SessionCoordinator:
             if self._running:
                 return
             self._running = True
-            self._worker_thread = threading.Thread(
-                target=self._worker_loop, daemon=True
-            )
+            self._worker_thread = threading.Thread(target=self._worker_loop, daemon=True)
             self._worker_thread.start()
         self._state.mark_ready()
 
@@ -102,9 +106,17 @@ class SessionCoordinator:
         text: str,
         expected_revision: Revision,
         idempotency_key: str,
+        generation: Optional[dict[str, Any]] = None,
     ) -> Operation:
-        """Submit a user message for generation."""
-        payload = {"text": text}
+        """Submit a user message for generation.
+
+        `generation` optionally carries sampling parameters (max_tokens, temperature,
+        top_p, seed, stop) applied to this operation only; omitted keys use the
+        coordinator defaults.
+        """
+        payload: dict[str, Any] = {"text": text}
+        if generation:
+            payload["generation"] = generation
         return self._submit_mutation(
             kind=EventKind.USER_MESSAGE,
             payload=payload,
@@ -119,11 +131,17 @@ class SessionCoordinator:
         idempotency_key: str,
     ) -> Operation:
         """Submit tool results for continuation."""
-        payload = {"results": [
-            {"call_id": r.call_id, "output": r.output,
-             "is_error": r.is_error, "error_message": r.error_message}
-            for r in results
-        ]}
+        payload = {
+            "results": [
+                {
+                    "call_id": r.call_id,
+                    "output": r.output,
+                    "is_error": r.is_error,
+                    "error_message": r.error_message,
+                }
+                for r in results
+            ]
+        }
         return self._submit_mutation(
             kind=EventKind.TOOL_RESULT,
             payload=payload,
@@ -161,11 +179,17 @@ class SessionCoordinator:
                 )
 
             results = batch.get_ordered_results()
-            payload = {"results": [
-                {"call_id": r.call_id, "output": r.output,
-                 "is_error": r.is_error, "error_message": r.error_message}
-                for r in results
-            ]}
+            payload = {
+                "results": [
+                    {
+                        "call_id": r.call_id,
+                        "output": r.output,
+                        "is_error": r.is_error,
+                        "error_message": r.error_message,
+                    }
+                    for r in results
+                ]
+            }
 
             # Submit mutation (this checks revision and may fail)
             op = self._submit_mutation(
@@ -221,6 +245,16 @@ class SessionCoordinator:
                 )
                 return op
 
+            # Tool results must correspond to a pending batch (new submissions only;
+            # idempotent retries above return the original operation untouched).
+            if kind == EventKind.TOOL_RESULT:
+                if not self._tool_batch_manager.has_active_batch:
+                    raise InvalidStateError("No pending tool batch to submit results for")
+                pending = {pc.call_id for pc in self._tool_batch_manager.active_batch.pending_calls}
+                for r in payload.get("results", []):
+                    if r.get("call_id") not in pending:
+                        raise InvalidStateError(f"No pending tool call with id {r.get('call_id')}")
+
             # Check revision
             if expected_revision.number != self._state.revision.number:
                 raise StaleRevisionError(
@@ -230,9 +264,7 @@ class SessionCoordinator:
 
             # Check queue capacity
             if len(self._queue) >= self._queue_capacity:
-                raise QueueFullError(
-                    f"Queue at capacity ({self._queue_capacity})"
-                )
+                raise QueueFullError(f"Queue at capacity ({self._queue_capacity})")
 
             # Check state allows queuing. While one operation is generating,
             # additional operations may still be queued for later processing.
@@ -243,9 +275,7 @@ class SessionCoordinator:
                 SessionState.GENERATING,
                 SessionState.AWAITING_TOOLS,
             ):
-                raise InvalidStateError(
-                    f"Cannot queue in state {current_state.value}"
-                )
+                raise InvalidStateError(f"Cannot queue in state {current_state.value}")
 
             # Create operation
             op = Operation(
@@ -266,6 +296,8 @@ class SessionCoordinator:
             # another operation is already active.
             if current_state == SessionState.READY:
                 self._state.mark_queued()
+            elif current_state == SessionState.AWAITING_TOOLS:
+                self._state.mark_queued_from_tools()
 
             return op
 
@@ -327,6 +359,38 @@ class SessionCoordinator:
 
         return False
 
+    # Terminal operation statuses: no further transition is possible.
+    _TERMINAL_STATUSES = frozenset(
+        {
+            OperationStatus.COMPLETED,
+            OperationStatus.FAILED,
+            OperationStatus.CANCELLED,
+        }
+    )
+
+    def wait_for_operation(
+        self, operation_id: str, timeout: Optional[float] = None
+    ) -> Optional[Operation]:
+        """Block until the operation reaches a terminal status or `timeout` elapses.
+
+        Returns the operation (possibly still non-terminal on timeout), or None if
+        the operation id is unknown. Safe to call for already-completed operations
+        (returns immediately).
+        """
+        deadline = None if timeout is None else time.time() + timeout
+        with self._cv:
+            while True:
+                op = self.get_operation(operation_id)
+                if op is None or op.status in self._TERMINAL_STATUSES:
+                    return op
+                if deadline is None:
+                    self._cv.wait(timeout=0.1)
+                else:
+                    remaining = deadline - time.time()
+                    if remaining <= 0:
+                        return op
+                    self._cv.wait(timeout=min(remaining, 0.1))
+
     def _worker_loop(self) -> None:
         """Main worker loop: process queued operations."""
         while self._running:
@@ -374,15 +438,17 @@ class SessionCoordinator:
                     self._state.mark_generating()
 
                 # Build prompt from current committed state
-                prompt_ids = self._build_prompt_ids()
+                prompt_ids = self._build_prompt_ids(op.payload)
 
-                # Generate response
+                # Generate response with per-operation sampling parameters
+                gen = {**self._generation_defaults, **(op.payload.get("generation") or {})}
                 result = self._adapter.generate(
                     prompt_ids=prompt_ids,
-                    max_tokens=512,
-                    temperature=0.7,
-                    top_p=0.8,
-                    seed=0,
+                    max_tokens=gen.get("max_tokens", 512),
+                    temperature=gen.get("temperature", 0.7),
+                    top_p=gen.get("top_p", 0.8),
+                    seed=gen.get("seed", 0),
+                    stop=gen.get("stop"),
                     cancel_event=cancel_event,
                 )
 
@@ -400,6 +466,14 @@ class SessionCoordinator:
                     )
                     self._state.append_event(event)
 
+                    # Consume any pending tool batch: the simple submit paths
+                    # (submit_tool_results, or a user message abandoning the tool
+                    # flow) do not go through commit_tool_batch, and leaving the
+                    # batch active would block the next begin_batch.
+                    if self._tool_batch_manager.has_active_batch:
+                        self._tool_batch_manager.cancel_batch()
+                        self._state.set_pending_tool_batch(None)
+
                     self._commit_generation(op, result)
 
                     # Update KV boundary
@@ -412,6 +486,8 @@ class SessionCoordinator:
                         "text": result.text,
                         "finish_reason": result.finish_reason,
                         "n_tokens": result.n_tokens,
+                        "n_cached": result.n_cached,
+                        "prompt_tokens": len(prompt_ids),
                     }
                     self._transactions.update_operation(
                         op.idempotency_key, OperationStatus.COMPLETED, result=op.result
@@ -462,14 +538,19 @@ class SessionCoordinator:
             with self._lock:
                 self._active_operation = None
                 self._cancel_events.pop(op.operation_id, None)
+                self._cv.notify_all()
 
-    def _build_prompt_ids(self) -> list[int]:
+    def _build_prompt_ids(self, payload: Optional[dict[str, Any]] = None) -> list[int]:
         """Build prompt token IDs from the ledger.
 
-        For the fake adapter, we use a simple deterministic mapping.
-        In production, this would use the real tokenizer.
+        With an injected `prompt_builder` (production), the reconstructed messages
+        and the operation payload are rendered by the caller's real tokenizer and
+        chat template. Without one, a deterministic hash-based mapping stands in
+        for the tokenizer in tests.
         """
         messages = self._ledger.reconstruct_messages()
+        if self._prompt_builder is not None:
+            return self._prompt_builder(messages, payload or {})
         # Simple hash-based token IDs for testing
         ids = []
         for msg in messages:
@@ -485,6 +566,8 @@ class SessionCoordinator:
             "text": result.text,
             "finish_reason": result.finish_reason,
         }
+        if result.reasoning:
+            content["reasoning"] = result.reasoning
         if result.tool_calls:
             content["tool_calls"] = [
                 {"call_id": tc.call_id, "name": tc.name, "arguments": tc.arguments}
@@ -505,7 +588,9 @@ class SessionCoordinator:
                 "state": self._state.state.value,
                 "revision": self._state.revision.number,
                 "queue_length": len(self._queue),
-                "active_operation": self._active_operation.operation_id if self._active_operation else None,
+                "active_operation": self._active_operation.operation_id
+                if self._active_operation
+                else None,
                 "event_count": len(self._state.events),
                 "kv_boundary": self._state.kv_boundary,
             }

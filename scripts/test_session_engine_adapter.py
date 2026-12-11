@@ -1,18 +1,18 @@
 """Tests for ServerEngineAdapter integration with session coordinator."""
-import pytest
-import sys
 import os
+import sys
+
+import pytest
 
 # Add scripts directory to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 
-from session.engine_adapter import ServerEngineAdapter
 from session.coordinator import SessionCoordinator
+from session.engine_adapter import ServerEngineAdapter
 from session.types import (
-    SessionIdentity,
-    GenerationResult,
     GenerationError,
-    CancelledError,
+    GenerationResult,
+    SessionIdentity,
 )
 
 
@@ -23,7 +23,9 @@ class MockEngine:
         self.max_seq = max_seq
         self.tok = MockTokenizer()
 
-    def generate(self, prompt_ids, max_tokens, temperature, top_p, seed, penalty, lp_mode, stops, chooser):
+    def generate(
+        self, prompt_ids, max_tokens, temperature, top_p, seed, penalty, lp_mode, stops, chooser
+    ):
         """Simulate engine generation with events."""
         # Prefill event
         yield ("P", len(prompt_ids))
@@ -32,8 +34,8 @@ class MockEngine:
         for i in range(min(max_tokens, 5)):
             yield ("T", 1000 + i, None)
 
-        # Done event
-        yield ("D", "eos", 5, 1000, 2000)
+        # Done event (real Engine protocol: ("E", reason, n_gen, prefill_us, decode_us))
+        yield ("E", "eos", 5, 1000, 2000)
 
 
 class MockTokenizer:
@@ -246,6 +248,7 @@ class TestServerEngineAdapter:
 
         # Submit a user message
         from session.types import Revision
+
         op = coordinator.submit_user_message(
             text="Hello",
             expected_revision=Revision(0),
@@ -254,6 +257,7 @@ class TestServerEngineAdapter:
 
         # Wait for completion
         import time
+
         time.sleep(0.1)
 
         # Should have generated a response

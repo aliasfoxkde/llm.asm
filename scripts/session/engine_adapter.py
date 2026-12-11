@@ -9,10 +9,10 @@ from __future__ import annotations
 import hashlib
 import os
 import threading
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from .adapter import SessionEngineAdapter
-from .types import CancelledError, GenerationError, GenerationResult
+from .types import CancelledError, GenerationError, GenerationResult, ToolCall
 
 
 class ServerEngineAdapter(SessionEngineAdapter):
@@ -31,6 +31,10 @@ class ServerEngineAdapter(SessionEngineAdapter):
         model_path: str,
         tokenizer_path: str,
         context_capacity: int,
+        tokenizer: Optional[Any] = None,
+        extract_tool_calls: Optional[
+            Callable[[str], tuple[str, Optional[str], list[ToolCall]]]
+        ] = None,
     ):
         """Initialize adapter with existing Pool and model/tokenizer paths.
 
@@ -39,11 +43,16 @@ class ServerEngineAdapter(SessionEngineAdapter):
             model_path: Path to model file (for hashing)
             tokenizer_path: Path to tokenizer file (for hashing)
             context_capacity: Maximum context tokens
+            tokenizer: Tokenizer used to decode output (defaults to engine.tok)
+            extract_tool_calls: Optional (content, reasoning, tool_calls) extractor
+                applied to generated text; template-specific parsing lives server-side
         """
         self._pool = pool
         self._model_path = model_path
         self._tokenizer_path = tokenizer_path
         self._context_capacity = context_capacity
+        self._tokenizer = tokenizer
+        self._extract_tool_calls = extract_tool_calls
 
         # Compute identity hashes
         self._model_hash = self._compute_file_hash(model_path)
@@ -136,7 +145,8 @@ class ServerEngineAdapter(SessionEngineAdapter):
                     raise CancelledError("Generation cancelled before start")
 
                 # Generate using existing Engine.generate()
-                # The engine yields events: ("P", n_cached), ("T", token_id, logprobs), ("D", reason, ...)
+                # The engine yields events: ("P", n_cached), ("T", token_id, logprobs),
+                # ("E", reason, n_gen, prefill_us, decode_us)
                 out_ids = []
                 n_cached = 0
                 finish_reason = "length"
@@ -148,7 +158,7 @@ class ServerEngineAdapter(SessionEngineAdapter):
                     top_p,
                     seed,
                     1.0,  # repetition_penalty
-                    0,    # lp_mode (no logprobs)
+                    0,  # lp_mode (no logprobs)
                     stop or [],
                     None,  # chooser (no constrained decoding)
                 ):
@@ -162,8 +172,8 @@ class ServerEngineAdapter(SessionEngineAdapter):
                     elif event[0] == "T":
                         # Token event: ("T", token_id, logprobs)
                         out_ids.append(event[1])
-                    elif event[0] == "D":
-                        # Done event: ("D", reason, n_gen, prefill_us, decode_us)
+                    elif event[0] == "E":
+                        # Done event: ("E", reason, n_gen, prefill_us, decode_us)
                         reason = event[1]
                         finish_reason = {
                             "eos": "stop",
@@ -173,17 +183,28 @@ class ServerEngineAdapter(SessionEngineAdapter):
                         }.get(reason, "length")
 
                 # Decode output tokens
-                text = engine.tok.decode(out_ids, skip_special_tokens=True)
+                tok = self._tokenizer if self._tokenizer is not None else engine.tok
+                text = tok.decode(out_ids, skip_special_tokens=True)
 
-                # Update KV boundary
+                # Update KV boundary: the engine's cache holds the prompt plus every
+                # generated token except the last; fall back to prompt+output length
+                # when the engine does not track its cache.
+                cached = getattr(engine, "cached", None)
+                boundary = len(cached) if cached is not None else len(prompt_ids) + len(out_ids)
                 with self._kv_lock:
-                    self._kv_boundary += len(prompt_ids) + len(out_ids)
+                    self._kv_boundary = max(self._kv_boundary, boundary)
+
+                content, reasoning, calls = text, None, []
+                if self._extract_tool_calls is not None:
+                    content, reasoning, calls = self._extract_tool_calls(text)
 
                 return GenerationResult(
-                    text=text,
-                    finish_reason=finish_reason,
+                    text=content,
+                    finish_reason="tool_calls" if calls else finish_reason,
                     n_tokens=len(out_ids),
                     n_cached=n_cached,
+                    tool_calls=calls,
+                    reasoning=reasoning,
                 )
 
             finally:
