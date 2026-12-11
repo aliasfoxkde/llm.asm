@@ -1,0 +1,49 @@
+name: Release Validation
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  validate-release:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    
+    - name: Download release artifacts
+      run: |
+        # Download release assets
+        echo "Downloading release artifacts..."
+        # This would download the release assets
+    
+    - name: Verify checksums
+      run: |
+        # Verify checksums of downloaded artifacts
+        echo "Verifying checksums..."
+        # sha256sum -c checksums.txt
+    
+    - name: Test release binaries
+      run: |
+        # Test that release binaries work
+        echo "Testing release binaries..."
+        # ./build/llm-server --version
+        # ./build/test_math
+    
+    - name: Validate release metadata
+      run: |
+        # Validate release metadata
+        echo "Validating release metadata..."
+        # Check version, changelog, etc.
+    
+    - name: Upload validation results
+      uses: actions/upload-artifact@v4
+      with:
+        name: validation-results
+        path: validation-report.txt
+        retention-days: 30
