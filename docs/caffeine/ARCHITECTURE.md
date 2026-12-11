@@ -146,6 +146,8 @@ For each supported adapter, measure:
 
 Keep an adapter fixed for a request initially. Router accuracy alone is not a deployment win; the routed system must beat the general baseline on held-out end-to-end tasks.
 
+**Loop/LoRA composition is a specific risk, not a guaranteed feature.** The public Qwen4 v2.2 loop evaluation used bridge-only recurrent parameters with no ordinary in-layer LoRAs; the author reports that jointly trained layer LoRAs previously suppressed loop-gate activation. Do not infer that all separately trained inference-time LoRAs fail, but require an explicit compatibility experiment for each intended domain-adapter + loop-adapter composition. Begin with the loop adapter alone, then test one compatible domain adapter at a time and verify that recurrent behavior and task quality remain intact.
+
 ## 6. Speculative decoding and candidate verification
 
 Expose replaceable interfaces for:
