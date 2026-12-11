@@ -1,0 +1,285 @@
+{
+  "schema": "llm.asm.workload-profile-probe-v1",
+  "captured_date_utc": "2026-12-08",
+  "source": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "workspace_commit": "0924421",
+    "runtime_source_commit": "698fb32",
+    "runtime_source_diff_from_workspace": "No differences in tracked *.c, *.h, *.asm, *.inc, *.cu, or *.cpp files; the intervening commits changed runtime tooling/docs only.",
+    "binary_sha256": {
+      "cpu": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee",
+      "gpu": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b"
+    },
+    "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+    "build_recipes": {
+      "cpu": "make inference-safe at source commit 698fb32",
+      "gpu": "assemble Volta host objects from source commit 698fb32 and link against T5500 CUDA driver libcuda.so.1"
+    }
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "format": ".asmbin v2",
+    "bytes": 643469504,
+    "model_fingerprint_sha256": "acd3a463f434a80598e9077e436d9d56a19942b95629b4242c2cef247ef78308",
+    "tokenizer_metadata": "not separately recorded in the model fingerprint; no tokenizer revision is claimed by this run",
+    "adapter": "none",
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "host": {
+    "name": "t5500",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic",
+    "cpu": "Intel Xeon X5675, 6 cores / 12 threads, SSE4.2",
+    "ram_bytes": 101246803968,
+    "current_cpu_affinity": "6-11 for every inference process",
+    "gpu1": {
+      "name": "Tesla V100-SXM2-16GB",
+      "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "compute_capability": "7.0",
+      "driver": "580.196.07",
+      "configured_power_limit_w": 150
+    },
+    "gpu0": "Hosted llama-server retained 14889 MiB throughout; not exposed, stopped, or modified."
+  },
+  "protocol": {
+    "concurrency": 1,
+    "context_tokens": 512,
+    "sampling": "greedy, temperature 0, seed 42",
+    "max_new_tokens": 32,
+    "cpu_threads": 5,
+    "gpu_host_threads": 1,
+    "gpu_cuda_visible_devices": [
+      "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+    ],
+    "gpu_lock": "/home/mkinney/LLM/.gpu.lock",
+    "repetitions_per_task_backend": 3,
+    "workloads": {
+      "general_chat": {
+        "prompt": "What is two plus two? Reply with one short sentence."
+      },
+      "interactive_coding_microtask": {
+        "prompt": "Output only one Python line defining square(n) to return n times n."
+      },
+      "arithmetic_reasoning_microtask": {
+        "prompt": "Compute 60 kilometers divided by 45 minutes converted to km/h. Reply only with the numeric answer."
+      }
+    }
+  },
+  "measurements": {
+    "general_chat": {
+      "backends": {
+        "cpu": {
+          "repetitions": 3,
+          "median_prefill_tokens_per_second": 4.61,
+          "prefill_range_tokens_per_second": [
+            4.51,
+            4.65
+          ],
+          "median_decode_tokens_per_second": 3.04,
+          "decode_range_tokens_per_second": [
+            3.03,
+            3.04
+          ],
+          "median_process_wall_seconds": 6.87,
+          "max_peak_rss_kib": 636928,
+          "process_cpu_percent_range": [
+            477.0,
+            479.0
+          ],
+          "all_exit_zero": true,
+          "repeat_output_stable": true,
+          "sample_output": "Two plus two is four.\n"
+        },
+        "gpu1": {
+          "repetitions": 3,
+          "median_prefill_tokens_per_second": 557.7,
+          "prefill_range_tokens_per_second": [
+            537.3,
+            560.3
+          ],
+          "median_decode_tokens_per_second": 396.38,
+          "decode_range_tokens_per_second": [
+            382.11,
+            397.86
+          ],
+          "median_process_wall_seconds": 0.41,
+          "max_peak_rss_kib": 733920,
+          "process_cpu_percent_range": [
+            85.0,
+            86.0
+          ],
+          "all_exit_zero": true,
+          "repeat_output_stable": true,
+          "sample_output": "Two plus two is four.\n"
+        }
+      },
+      "cross_backend_output_equal": true,
+      "quality_status": "pass",
+      "quality_note": "Exact expected answer; repeat-stable and CPU/GPU output identical."
+    },
+    "interactive_coding_microtask": {
+      "backends": {
+        "cpu": {
+          "repetitions": 3,
+          "median_prefill_tokens_per_second": 4.66,
+          "prefill_range_tokens_per_second": [
+            4.65,
+            4.68
+          ],
+          "median_decode_tokens_per_second": 3.38,
+          "decode_range_tokens_per_second": [
+            3.37,
+            3.38
+          ],
+          "median_process_wall_seconds": 9.65,
+          "max_peak_rss_kib": 638848,
+          "process_cpu_percent_range": [
+            479.0,
+            480.0
+          ],
+          "all_exit_zero": true,
+          "repeat_output_stable": true,
+          "sample_output": "```python\ndef square(n):\n    return n * n\n```\n"
+        },
+        "gpu1": {
+          "repetitions": 3,
+          "median_prefill_tokens_per_second": 559.05,
+          "prefill_range_tokens_per_second": [
+            557.44,
+            559.14
+          ],
+          "median_decode_tokens_per_second": 451.43,
+          "decode_range_tokens_per_second": [
+            449.69,
+            451.49
+          ],
+          "median_process_wall_seconds": 0.42,
+          "max_peak_rss_kib": 733920,
+          "process_cpu_percent_range": [
+            83.0,
+            85.0
+          ],
+          "all_exit_zero": true,
+          "repeat_output_stable": true,
+          "sample_output": "```python\ndef square(n):\n    return n * n\n```\n"
+        }
+      },
+      "cross_backend_output_equal": true,
+      "quality_status": "pass",
+      "quality_note": "Complete square function; repeat-stable and CPU/GPU output identical."
+    },
+    "arithmetic_reasoning_microtask": {
+      "backends": {
+        "cpu": {
+          "repetitions": 3,
+          "median_prefill_tokens_per_second": 4.71,
+          "prefill_range_tokens_per_second": [
+            4.65,
+            4.72
+          ],
+          "median_decode_tokens_per_second": 3.62,
+          "decode_range_tokens_per_second": [
+            3.55,
+            3.63
+          ],
+          "median_process_wall_seconds": 16.01,
+          "max_peak_rss_kib": 646016,
+          "process_cpu_percent_range": [
+            480.0,
+            481.0
+          ],
+          "all_exit_zero": true,
+          "repeat_output_stable": true,
+          "sample_output": "60 kilometers divided by 45 minutes equals:\n\n$$\n\\frac{60}{45} = 1.333\\ldots\n"
+        },
+        "gpu1": {
+          "repetitions": 3,
+          "median_prefill_tokens_per_second": 559.82,
+          "prefill_range_tokens_per_second": [
+            559.44,
+            562.18
+          ],
+          "median_decode_tokens_per_second": 483.12,
+          "decode_range_tokens_per_second": [
+            482.55,
+            483.3
+          ],
+          "median_process_wall_seconds": 0.46,
+          "max_peak_rss_kib": 733924,
+          "process_cpu_percent_range": [
+            84.0,
+            87.0
+          ],
+          "all_exit_zero": true,
+          "repeat_output_stable": true,
+          "sample_output": "60 kilometers divided by 45 minutes equals:\n\n$$\n\\frac{60}{45} = 1.333\\ldots\n"
+        }
+      },
+      "cross_backend_output_equal": true,
+      "quality_status": "incomplete_at_32_token_perf_cap",
+      "quality_note": "Performance probe reached 32-token cap before completing requested conversion; longer answer check below completed exactly on CPU and GPU."
+    }
+  },
+  "answer_quality_followup": {
+    "reasoning_128_token_probe": {
+      "cpu": {
+        "prompt": "A car travels 90 km in 1.5 hours. What is its average speed in km/h? Explain briefly.",
+        "max_new_tokens": 128,
+        "actual_generated_tokens": 112,
+        "answer": "To find the average speed of the car, we use the formula:\n\n$$\n\\text{Average speed} = \\frac{\\text{Distance}}{\\text{Time}}\n$$\n\nGiven:\n- Distance = 90 km  \n- Time = 1.5 hours\n\n$$\n\\text{Average speed} = \\frac{90 \\text{ km}}{1.5 \\text{ hours}} = 60 \\text{ km/h}\n$$\n\n**Answer:** The car's average speed is **60 km/h**.\n",
+        "answer_exactly_matches_across_backends": true,
+        "exit_zero": true,
+        "decode_tokens_per_second": 3.58
+      },
+      "gpu1": {
+        "prompt": "A car travels 90 km in 1.5 hours. What is its average speed in km/h? Explain briefly.",
+        "max_new_tokens": 128,
+        "actual_generated_tokens": 112,
+        "answer": "To find the average speed of the car, we use the formula:\n\n$$\n\\text{Average speed} = \\frac{\\text{Distance}}{\\text{Time}}\n$$\n\nGiven:\n- Distance = 90 km  \n- Time = 1.5 hours\n\n$$\n\\text{Average speed} = \\frac{90 \\text{ km}}{1.5 \\text{ hours}} = 60 \\text{ km/h}\n$$\n\n**Answer:** The car's average speed is **60 km/h**.\n",
+        "answer_exactly_matches_across_backends": true,
+        "exit_zero": true,
+        "decode_tokens_per_second": 460.84
+      }
+    },
+    "result": "Completed correct answer at 112 generated tokens on CPU and GPU1; outputs byte-identical. The 32-token performance probe is throughput-only and fails usefulness at that output cap."
+  },
+  "gpu1_telemetry": {
+    "dmon_samples": 98,
+    "sampled_maxima": {
+      "power_w": 132.0,
+      "temperature_c": 47.0,
+      "sm_percent": 74.0,
+      "memory_util_percent": 27.0,
+      "framebuffer_mib": 1039.0
+    },
+    "configured_power_limit_w": 150,
+    "before_csv": "gpu-before.csv",
+    "after_csv": "gpu-after.csv",
+    "raw_dmon": "gpu1-dmon.csv"
+  },
+  "limitations": [
+    "Qwen3-only; does not validate Inkling or Qwen4 in llm.asm.",
+    "Single sequence only; no batch/concurrent service measurements.",
+    "No long-context profile; context fixed at 512.",
+    "Simple coding microtask and arithmetic reasoning probe do not establish broad task quality.",
+    "Initial longer free-form prompts are preserved in the adjacent fixed-budget evidence; incomplete answers remain failures."
+  ],
+  "evidence_files": "All raw stdout/stderr, /usr/bin/time -v reports, artifact hashes and GPU telemetry are in this directory.",
+  "execution_artifacts": {
+    "first_fixed_budget_capture": "../2026-12-08-p5-7b-qwen3-workloads/",
+    "concise_profile_capture": ".",
+    "quality_followups": [
+      "cpu/gpu1-reasoning-answer128.*",
+      "cpu/gpu1-reasoning-mcq.*",
+      "cpu/gpu1-reasoning-answercheck-*"
+    ]
+  },
+  "captured_window_utc": {
+    "concise_profile_and_telemetry_start": "2026-12-08T22:25:51Z",
+    "concise_profile_and_telemetry_end": "2026-12-08T22:27:34Z",
+    "quality_followups_start": "2026-12-08T22:28:30Z",
+    "quality_followups_end": "2026-12-08T22:32:04Z"
+  }
+}

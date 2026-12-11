@@ -1,0 +1,7 @@
+Linux 6.8.0-151-generic (t5500) 	12/09/26 	_x86_64_	(12 CPU)
+
+07:21:51      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:21:52     1000      1164    0.00    0.00    0.00    0.00    0.00     0  llama-server
+07:21:53     1000      1164    0.00    0.00    0.00    0.00    0.00     0  llama-server
+07:21:54     1000      1164    0.00    0.00    0.00    0.00    0.00     0  llama-server
+Average:     1000      1164    0.00    0.00    0.00    0.00    0.00     -  llama-server

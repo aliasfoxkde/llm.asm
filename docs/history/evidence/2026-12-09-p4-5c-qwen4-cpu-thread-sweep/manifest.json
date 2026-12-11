@@ -1,0 +1,97 @@
+{
+  "cpu": "Intel Xeon X5675; affinity restricted to logical CPUs 0-11",
+  "cuda_visible_devices": "empty",
+  "gpu_layers": 0,
+  "host": "Dell Precision T5500",
+  "limitations": [
+    "Upstream llama.cpp reference only; does not establish llm.asm Qwen4 support.",
+    "One-token prefill is not representative of prompt throughput.",
+    "Sampled CPU and RSS peaks are observations, not whole-run integrals.",
+    "This thread sweep does not qualify sustained GPU power or the P0.7 physical power path."
+  ],
+  "model": "ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS",
+  "model_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+  "model_shard_1_bytes": 15537914144,
+  "runs": [
+    {
+      "decode_16_tokens_tok_s": 0.381329,
+      "decode_repetitions_tok_s": [
+        0.391163,
+        0.38571,
+        0.367114
+      ],
+      "decode_stddev_tok_s": 0.012609,
+      "elapsed_seconds": 140.691,
+      "peak_sampled_cpu_percent": 101.0,
+      "peak_sampled_rss_bytes": 16441651200,
+      "prefill_1_token_tok_s": 0.384756,
+      "prefill_stddev_tok_s": 0.015973,
+      "threads": 1
+    },
+    {
+      "decode_16_tokens_tok_s": 0.780124,
+      "decode_repetitions_tok_s": [
+        0.77998,
+        0.779726,
+        0.780666
+      ],
+      "decode_stddev_tok_s": 0.000486,
+      "elapsed_seconds": 69.8696,
+      "peak_sampled_cpu_percent": 201.0,
+      "peak_sampled_rss_bytes": 16441896960,
+      "prefill_1_token_tok_s": 0.768156,
+      "prefill_stddev_tok_s": 0.007185,
+      "threads": 2
+    },
+    {
+      "decode_16_tokens_tok_s": 1.456184,
+      "decode_repetitions_tok_s": [
+        1.45531,
+        1.45682,
+        1.45642
+      ],
+      "decode_stddev_tok_s": 0.000785,
+      "elapsed_seconds": 38.2986,
+      "peak_sampled_cpu_percent": 400.0,
+      "peak_sampled_rss_bytes": 16422866944,
+      "prefill_1_token_tok_s": 1.429303,
+      "prefill_stddev_tok_s": 0.007162,
+      "threads": 4
+    },
+    {
+      "decode_16_tokens_tok_s": 2.006423,
+      "decode_repetitions_tok_s": [
+        1.99504,
+        2.016,
+        2.00822
+      ],
+      "decode_stddev_tok_s": 0.010594,
+      "elapsed_seconds": 28.4249,
+      "peak_sampled_cpu_percent": 600.0,
+      "peak_sampled_rss_bytes": 16422805504,
+      "prefill_1_token_tok_s": 1.855821,
+      "prefill_stddev_tok_s": 0.001105,
+      "threads": 6
+    },
+    {
+      "decode_16_tokens_tok_s": 1.888975,
+      "decode_repetitions_tok_s": [
+        1.89463,
+        1.96667,
+        1.80563
+      ],
+      "decode_stddev_tok_s": 0.080665,
+      "elapsed_seconds": 29.9066,
+      "peak_sampled_cpu_percent": 1202.0,
+      "peak_sampled_rss_bytes": 16442728448,
+      "prefill_1_token_tok_s": 1.890372,
+      "prefill_stddev_tok_s": 0.005733,
+      "threads": 12
+    }
+  ],
+  "runtime": "upstream llama.cpp 1.1.0-dev commit 72a780e",
+  "runtime_reported_model_bytes": 56487824896,
+  "runtime_sha256": "dde7bb1394075cc07db042c5735c8ac8455d04f38f155891e617a748545ff6da",
+  "task": "P4.5c",
+  "workload": "-p 1 -n 16 -r 3; F16 KV; batch 512; ubatch 128"
+}

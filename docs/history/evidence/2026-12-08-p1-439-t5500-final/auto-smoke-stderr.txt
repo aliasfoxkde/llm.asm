@@ -1,0 +1,3 @@
+parity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0
+peak_rss_kib=99072 repeats=1 warmups=3 routes_per_iteration=64 tokens_per_iteration=8
+measured_process_cpu_ns=402833790 measured_wall_ns=403043960 worker_threads=1

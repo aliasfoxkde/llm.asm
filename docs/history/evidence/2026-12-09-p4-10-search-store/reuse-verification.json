@@ -1,0 +1,27 @@
+{
+  "cpu": {
+    "artifact_id": "323c9fec3e480cc5a7676b25",
+    "search_key": "6f33f8cea372c514a9d9010934d0ff5cd5cc1d3c3b1072b9ae11497851967fb9",
+    "verified": true,
+    "reused": true,
+    "probes_replayed": 0,
+    "raw_log_count": 9,
+    "best_candidate": "t06",
+    "alternates": []
+  },
+  "gpu": {
+    "artifact_id": "43cfa7554332be0fca3ba33f",
+    "search_key": "1210feb0707e3f56e8ada20ab95850f0166142ce26027d552eb194f9e3439861",
+    "verified": true,
+    "reused": true,
+    "probes_replayed": 0,
+    "raw_log_count": 9,
+    "best_candidate": "t04",
+    "alternates": [
+      "t03",
+      "t06",
+      "t05",
+      "t01"
+    ]
+  }
+}

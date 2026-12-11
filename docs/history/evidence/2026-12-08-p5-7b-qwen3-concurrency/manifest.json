@@ -1,0 +1,196 @@
+{
+  "schema": "llm.asm.cpu-concurrency-probe-v1",
+  "captured_window_utc": {
+    "start": "2026-12-08T22:46:44Z",
+    "end": "2026-12-08T22:53:18Z"
+  },
+  "source": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "workspace_commit": "b72e42f",
+    "runtime_source_commit": "698fb32",
+    "inference_source_diff": "No tracked C, assembly, PTX or C++ inference source differences.",
+    "cpu_binary_sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b3d110f719dbee"
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "host": {
+    "name": "T5500",
+    "cpu": "Xeon X5675, 6 physical cores / 12 threads",
+    "physical_core_pinning": {
+      "request_a": "logical CPU 2, physical core 2",
+      "request_b": "logical CPU 3, physical core 3"
+    },
+    "hosted_gpu0_server_cpu_percent_before_after": [
+      6.1,
+      6.1
+    ],
+    "gpus": "No GPU inference or device allocation in this CPU-only experiment."
+  },
+  "workload": {
+    "prompt": "Output only one Python line defining square(n) to return n times n.",
+    "sequence_count": 2,
+    "context_tokens": 512,
+    "max_new_tokens": 32,
+    "sampling": "greedy, temperature 0, seed 42",
+    "per_request_threads": 1,
+    "serial_order": "A then B",
+    "concurrent_order": "A and B launched simultaneously",
+    "repetitions": 3,
+    "expected_response": "```python\ndef square(n):\n    return n * n\n```\n"
+  },
+  "measurements": {
+    "serial_pair_wall_seconds": {
+      "median": 86.922,
+      "range": [
+        86.905,
+        87.064
+      ]
+    },
+    "concurrent_pair_wall_seconds": {
+      "median": 43.769,
+      "range": [
+        43.764,
+        43.774
+      ]
+    },
+    "completed_output_tokens_per_pair": 28,
+    "serial_aggregate_output_tokens_per_second": 0.3221,
+    "concurrent_aggregate_output_tokens_per_second": 0.6397,
+    "aggregate_throughput_speedup": 1.986,
+    "median_per_request_wall_seconds": {
+      "serial": 43.455,
+      "concurrent": 43.76
+    },
+    "max_single_process_peak_rss_kib": 638976,
+    "process_observations": {
+      "serial-1-a": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.05,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.46,
+        "cpu_pct": 99.0
+      },
+      "serial-1-b": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.05,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.44,
+        "cpu_pct": 99.0
+      },
+      "serial-2-a": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.05,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.52,
+        "cpu_pct": 99.0
+      },
+      "serial-2-b": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.05,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.53,
+        "cpu_pct": 99.0
+      },
+      "serial-3-a": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.05,
+        "decode_tok_s": 0.74,
+        "wall_s": 43.44,
+        "cpu_pct": 99.0
+      },
+      "serial-3-b": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.05,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.45,
+        "cpu_pct": 99.0
+      },
+      "concurrent-1-a": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.04,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.75,
+        "cpu_pct": 99.0
+      },
+      "concurrent-1-b": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.04,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.75,
+        "cpu_pct": 99.0
+      },
+      "concurrent-2-a": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.04,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.76,
+        "cpu_pct": 99.0
+      },
+      "concurrent-2-b": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.04,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.76,
+        "cpu_pct": 99.0
+      },
+      "concurrent-3-a": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.04,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.76,
+        "cpu_pct": 99.0
+      },
+      "concurrent-3-b": {
+        "output": "```python\ndef square(n):\n    return n * n\n```\n",
+        "generated_tokens": 14,
+        "prefill_tokens": 27,
+        "prefill_tok_s": 1.04,
+        "decode_tok_s": 0.73,
+        "wall_s": 43.76,
+        "cpu_pct": 99.0
+      }
+    }
+  },
+  "quality": {
+    "all_outputs_equal_expected": true,
+    "repeat_stable": true,
+    "all_exit_zero": true,
+    "cpu_only": true
+  },
+  "gpu_observations": {
+    "before_csv": "gpu-before.csv",
+    "after_csv": "gpu-after.csv",
+    "no_gpu_load": true
+  },
+  "limitations": [
+    "Only one short coding task and two independent CLI processes; this is not server-side batching or a scheduler test.",
+    "No GPU concurrency, long-context concurrency or multi-session quality benchmark.",
+    "Two process cores are dedicated to separate requests; the result does not imply linear scaling at higher concurrency."
+  ]
+}

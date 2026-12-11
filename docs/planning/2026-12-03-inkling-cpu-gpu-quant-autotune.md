@@ -202,16 +202,16 @@ Autotune runs hardware/model discovery and a short calibration on first launch. 
 | P4.2 | Discover each GPU's model, CC, VRAM, driver, PCIe, BAR1, peer access and mapped-host capabilities | Per-device and topology fingerprints |
 | P4.3 | Inspect model architecture, tensor types, quantization, adapter and lookup tables | Model/runtime compatibility report |
 | P4.4 | Run safe CPU and supported single-GPU calibration | Initial usable profile with bounded calibration budget |
-| P4.5 | Keep CPU worker count, GPU streams, and active sequences as independent dimensions | Independent measurements and configuration fields |
-| P4.6 | Tune supported quantization, KV formats, context, batch and per-device concurrency | Invalid configurations excluded; results reproducible |
-| P4.7 | Tune table staging batch sizes, pinned window size, per-GPU row-cache capacity and lookup policy | Measurements persisted by table/model and hardware fingerprint |
-| P4.8 | Tune expert placement/residency with transfer costs and expert frequency | Cache hit rate and end-to-end benefit measured |
-| P4.9 | Run hybrid scheduling experiments only after independent CPU/GPU baselines | Hybrid candidate must beat best single backend |
-| P4.10 | Add DFlash2 experiments after target/draft compatibility is established | Draft length/quant sweeps include net throughput and quality |
-| P4.11 | Persist winning/alternate profiles, raw measurements, confidence and provenance | Restart reuses valid profiles |
-| P4.12 | Implement dependency-aware invalidation | Driver change invalidates GPU tests but not CPU results; model/table change invalidates only dependent measurements |
-| P4.13 | Add hysteresis, cooldown, rollback and safe profile promotion | No oscillation or unsafe reload during active sessions |
-| P4.14 | Add quality gates and last-known-good profiles | No automatic promotion that violates quality limits |
+| P4.5 | Tune CPU worker count, affinity, ISA routes and CPU expert workload independently | Repeated per-CPU measurements with quality/parity gates |
+| P4.6 | Tune supported GPU kernels, batch, streams and per-device concurrency | Valid route and resource limits established before timing |
+| P4.7 | Tune table staging, pinned windows, row caches and lookup policy | Transfer/cache metrics tied to table/model/hardware identity |
+| P4.8 | Keep CPU workers, GPU streams, active sequences and engines independent | Separate measurements for each concurrency dimension |
+| P4.9 | Run bounded hierarchical search only over preflight-eligible candidates | Budgeted repeated search preserves best and near-best alternatives |
+| P4.10 | Persist winning/alternate profiles, raw measurements, confidence and provenance | Restart verifies and reuses results without a full rescan |
+| P4.11 | Implement selective dependency invalidation | Driver change invalidates GPU tests but not CPU results; model/table changes invalidate only dependent measurements |
+| P4.12 | Add hysteresis, cooldown, rollback and safe profile promotion | No oscillation or unsafe reload during active sessions |
+| P4.13 | Maintain a multi-objective Pareto frontier | Explainable selection across quality, latency, throughput, memory and reliability |
+| P4.14 | Add DFlash2 only after target/draft compatibility is established | Draft length/quant sweeps include net throughput, memory and quality |
 
 ### Phase 5 — Configuration UX
 
@@ -269,6 +269,8 @@ Use hierarchical, bounded search rather than a full Cartesian product:
 10. Keep a Pareto frontier across quality, throughput, latency, memory, transfers, and reliability.
 
 Use repeated measurements and robust summaries. Do not stop on one noisy flat result. CPU threads, GPU workers, device streams and sequence concurrency are independent tuning axes.
+
+The pure planner contract is implemented in `scripts/bounded_search.py` (P4.9a). A caller supplies stable candidate IDs, contiguous refinement stages, estimated probe durations, and eligibility results produced by capability/quality preflight. Each later-stage candidate names its parent in the prior stage. The planner returns the next deterministic probe batch, repeat indices, stop reason, current leader and near-best alternatives; it does not execute commands, apply profiles, or acquire GPU locks. The evaluator loop in `scripts/bounded_search_runner.py` (P4.9b.1) repeatedly requests one planned probe, measures its duration and passes a remaining-time timeout to the caller-owned evaluator. `scripts/bounded_cpu_calibration.py` (P4.9b.2a) and `scripts/bounded_gpu_calibration.py` (P4.9b.3) bind the loop to supported Qwen3 CPU and Volta probes with capability, quality, exact-UUID, exclusive-lock and live-state gates. Real bounded T5500 CPU and GPU1 searches are recorded in the P4.9b.2b and P4.9b.3 reports. These evaluators do not add Inkling/Qwen4 runtime support or tune unsupported model/backend combinations.
 
 ### User preference model
 

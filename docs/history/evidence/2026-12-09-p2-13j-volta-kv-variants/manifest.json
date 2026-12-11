@@ -1,0 +1,288 @@
+{
+  "schema": "llm.asm.p2-13j-volta-kv-variants-v1",
+  "task": "P2.13j",
+  "captured_at_utc": "2026-12-09T06:29Z",
+  "source": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "base_commit": "ac3804c",
+    "shared_gpu_asm_sha256": "72b02783220eea8538a1256ef5e997f8cb198c0ec6a31a34f07405d494c3a137",
+    "makefile_variant_rules_patch_sha256": "520e0a2c387419fad66ed4a3cd54e35d9f0d75ae3ccaa1a945925ce2836c350a"
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "source": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "format": ".asmbin v2",
+    "bytes": 643469504,
+    "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
+  },
+  "device": {
+    "name": "Tesla V100-SXM2-16GB",
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "pci": "0000:04:00.0",
+    "compute_capability": "7.0",
+    "power_limit_w": 150
+  },
+  "execution": {
+    "prompt_tokens": 22,
+    "prompt_token_ids": [
+      151644,
+      872,
+      198,
+      840,
+      20772,
+      3170,
+      20579,
+      14324,
+      7269,
+      6172,
+      65192,
+      44378,
+      13,
+      151645,
+      198,
+      151644,
+      77091,
+      198,
+      151667,
+      271,
+      151668,
+      271
+    ],
+    "context_tokens": 256,
+    "generated_tokens": 8,
+    "sampling": "greedy",
+    "host_threads": 1,
+    "repetitions_per_variant": 3,
+    "measurement_order": [
+      "fp32,kv8,kv16",
+      "kv16,fp32,kv8",
+      "kv8,kv16,fp32"
+    ],
+    "gpu_uuid_visibility": [
+      "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+    ],
+    "gpu_lock": "/home/mkinney/LLM/.gpu.lock",
+    "power_cap_w": 150
+  },
+  "fp32_reference": {
+    "prefill_tok_s": [
+      515.4,
+      557.25,
+      561.22
+    ],
+    "median_prefill_tok_s": 557.25,
+    "decode_tok_s": [
+      466.6,
+      484.68,
+      484.5
+    ],
+    "median_decode_tok_s": 484.5,
+    "same_window_matched_repeats": true
+  },
+  "variants": {
+    "kv8": {
+      "binary_sha256": "2d10a8e1ac37d4243a1224fc21a8ba272cad1d36bf8df6a6c2b4df7adc8f74bc",
+      "gpu_object_sha256": "2c282e38b0d3ca6e5810156b0303639e99bc52823e17f50a90516d521abe337d",
+      "generated_tokens": "70293,14324,7269,6172,65192,44378,553,3070",
+      "repeat_logits_bitwise_equal": true,
+      "prefill_tok_s": [
+        541.03,
+        549.49,
+        550.75
+      ],
+      "decode_tok_s": [
+        477.13,
+        476.81,
+        476.63
+      ],
+      "median_prefill_tok_s": 549.49,
+      "median_decode_tok_s": 476.81,
+      "relative_prefill_vs_fp32": 0.9884513680271987,
+      "relative_decode_vs_fp32": 0.9832147644087019,
+      "fp32_logit_comparison": {
+        "logits_count": 151936,
+        "cosine": 0.9987366431249933,
+        "max_abs": 1.708475112915039,
+        "rmse": 0.40319002465677817,
+        "kl_fp32_to_variant": 0.0025108264569783513,
+        "top1_match": true
+      },
+      "paired_metrics": [
+        {
+          "logits_count": 151936,
+          "cosine": 0.9987366431249933,
+          "max_abs": 1.708475112915039,
+          "rmse": 0.40319002465677817,
+          "kl_fp32_to_variant": 0.0025108264569783513,
+          "top1_match": true
+        },
+        {
+          "logits_count": 151936,
+          "cosine": 0.9987366431249933,
+          "max_abs": 1.708475112915039,
+          "rmse": 0.40319002465677817,
+          "kl_fp32_to_variant": 0.0025108264569783513,
+          "top1_match": true
+        },
+        {
+          "logits_count": 151936,
+          "cosine": 0.9987366431249933,
+          "max_abs": 1.708475112915039,
+          "rmse": 0.40319002465677817,
+          "kl_fp32_to_variant": 0.0025108264569783513,
+          "top1_match": true
+        }
+      ],
+      "runs": [
+        {
+          "pair": 1,
+          "fp32_prefill_tok_s": 515.4,
+          "fp32_decode_tok_s": 466.6,
+          "variant_prefill_tok_s": 541.03,
+          "variant_decode_tok_s": 477.13,
+          "elapsed": "elapsed_s=0.41 cpu_pct=88% maxrss_kib=734572",
+          "logits_sha256": "8bee0e74e787b98dda41e9fed87adf0f9e6322bb957a9f45d39700094486bd75"
+        },
+        {
+          "pair": 2,
+          "fp32_prefill_tok_s": 557.25,
+          "fp32_decode_tok_s": 484.68,
+          "variant_prefill_tok_s": 549.49,
+          "variant_decode_tok_s": 476.81,
+          "elapsed": "elapsed_s=0.41 cpu_pct=89% maxrss_kib=734420",
+          "logits_sha256": "8bee0e74e787b98dda41e9fed87adf0f9e6322bb957a9f45d39700094486bd75"
+        },
+        {
+          "pair": 3,
+          "fp32_prefill_tok_s": 561.22,
+          "fp32_decode_tok_s": 484.5,
+          "variant_prefill_tok_s": 550.75,
+          "variant_decode_tok_s": 476.63,
+          "elapsed": "elapsed_s=0.40 cpu_pct=88% maxrss_kib=734444",
+          "logits_sha256": "8bee0e74e787b98dda41e9fed87adf0f9e6322bb957a9f45d39700094486bd75"
+        }
+      ]
+    },
+    "kv16": {
+      "binary_sha256": "73ccae26278fbe1c4ce82622ef2ce558733bdf6699701e1a3d2d3ad40373be72",
+      "gpu_object_sha256": "0f66877255e38c1ea1dbcb0555a01b2710cdd93b822bd909ab28913ca2b7d3cb",
+      "generated_tokens": "70293,14324,7269,6172,65192,44378,553,3070",
+      "repeat_logits_bitwise_equal": true,
+      "prefill_tok_s": [
+        555.23,
+        554.34,
+        559.19
+      ],
+      "decode_tok_s": [
+        482.89,
+        483.18,
+        483.31
+      ],
+      "median_prefill_tok_s": 555.23,
+      "median_decode_tok_s": 483.18,
+      "relative_prefill_vs_fp32": 0.9987767804140959,
+      "relative_decode_vs_fp32": 0.9963501391896072,
+      "fp32_logit_comparison": {
+        "logits_count": 151936,
+        "cosine": 0.9999999447630303,
+        "max_abs": 0.009601116180419922,
+        "rmse": 0.001981048595004073,
+        "kl_fp32_to_variant": 4.772197488486364e-08,
+        "top1_match": true
+      },
+      "paired_metrics": [
+        {
+          "logits_count": 151936,
+          "cosine": 0.9999999447630303,
+          "max_abs": 0.009601116180419922,
+          "rmse": 0.001981048595004073,
+          "kl_fp32_to_variant": 4.772197488486364e-08,
+          "top1_match": true
+        },
+        {
+          "logits_count": 151936,
+          "cosine": 0.9999999447630303,
+          "max_abs": 0.009601116180419922,
+          "rmse": 0.001981048595004073,
+          "kl_fp32_to_variant": 4.772197488486364e-08,
+          "top1_match": true
+        },
+        {
+          "logits_count": 151936,
+          "cosine": 0.9999999447630303,
+          "max_abs": 0.009601116180419922,
+          "rmse": 0.001981048595004073,
+          "kl_fp32_to_variant": 4.772197488486364e-08,
+          "top1_match": true
+        }
+      ],
+      "runs": [
+        {
+          "pair": 1,
+          "fp32_prefill_tok_s": 515.4,
+          "fp32_decode_tok_s": 466.6,
+          "variant_prefill_tok_s": 555.23,
+          "variant_decode_tok_s": 482.89,
+          "elapsed": "elapsed_s=0.42 cpu_pct=89% maxrss_kib=733804",
+          "logits_sha256": "a7ef7e7c62644c928971941c22834d76fc699a11a5220ece45564541a76b79bb"
+        },
+        {
+          "pair": 2,
+          "fp32_prefill_tok_s": 557.25,
+          "fp32_decode_tok_s": 484.68,
+          "variant_prefill_tok_s": 554.34,
+          "variant_decode_tok_s": 483.18,
+          "elapsed": "elapsed_s=0.40 cpu_pct=88% maxrss_kib=733932",
+          "logits_sha256": "a7ef7e7c62644c928971941c22834d76fc699a11a5220ece45564541a76b79bb"
+        },
+        {
+          "pair": 3,
+          "fp32_prefill_tok_s": 561.22,
+          "fp32_decode_tok_s": 484.5,
+          "variant_prefill_tok_s": 559.19,
+          "variant_decode_tok_s": 483.31,
+          "elapsed": "elapsed_s=0.40 cpu_pct=89% maxrss_kib=733804",
+          "logits_sha256": "a7ef7e7c62644c928971941c22834d76fc699a11a5220ece45564541a76b79bb"
+        }
+      ]
+    }
+  },
+  "telemetry": {
+    "sample_interval_ms": 100,
+    "sample_count": 47,
+    "max_memory_mib": 1099,
+    "max_utilization_percent": 72,
+    "max_power_w": 133.67,
+    "max_temperature_c": 46,
+    "power_limit_w": 150,
+    "gpu1_after_cooldown_mib": 0,
+    "captures": [
+      {
+        "file": "kv-telemetry.csv",
+        "sample_count": 19,
+        "max_memory_mib": 1099,
+        "max_utilization_percent": 69,
+        "max_power_w": 133.67,
+        "max_temperature_c": 46,
+        "power_limit_w": 150
+      },
+      {
+        "file": "matched-telemetry.csv",
+        "sample_count": 28,
+        "max_memory_mib": 983,
+        "max_utilization_percent": 72,
+        "max_power_w": 129.24,
+        "max_temperature_c": 46,
+        "power_limit_w": 150
+      }
+    ]
+  },
+  "limitations": [
+    "one fixed 22-token prompt at context 256; does not validate long-context quality or memory savings",
+    "KV8 produced identical greedy tokens but material logit drift (max abs about 1.71, RMSE about 0.403); broad quality is unvalidated",
+    "no model-level quality screen or downstream task evaluation was run",
+    "T5500 physical power path and historical above-limit telemetry remain unresolved"
+  ]
+}

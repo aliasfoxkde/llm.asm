@@ -37,8 +37,8 @@ the Volta-specific `gpu-volta-*` targets on T5500 GPU1.
 `make gpu-volta` builds a separate PTX 6.0 / `sm_70` image and a `SAFE_CPU=1` host binary for
 Volta-class devices. It keeps the normal sm_80 build unchanged and excludes Tensor Core attention,
 MMA3 and fused MMA GLU kernels. Qwen3-0.6B Q8_0 execution, same-host CPU/GPU logit parity and a
-bounded V100 GPU1 baseline passed. The currently validated support boundary is Qwen3 Q8_0; this
-does not add Qwen4 or Inkling support, and does not validate ternary full-model execution, KV8/KV16,
+bounded V100 GPU1 baseline passed. The validated model boundary is Qwen3 Q8_0 with FP32 KV. Separate KV8/KV16 binaries have only a fixed-prompt context-256 experiment: KV8 shows material logit drift and neither variant improved throughput, so they are not recommended for production. See the [P2.13j report](../../docs/history/2026-12-09-p2-13j-volta-kv-variants.md). This
+does not add Qwen4 or Inkling support, and does not validate ternary full-model execution or broad KV8/KV16 quality,
 long-context quality, sustained stress or multi-GPU operation.
 
 ```bash

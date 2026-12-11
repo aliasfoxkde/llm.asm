@@ -1,0 +1,8 @@
+# AI work record — P5.3b/c runtime application
+
+- **Objective:** apply provenance-checked Automatic recommendations to the already supported Qwen3 CLI runtime on T5500.
+- **Implementation:** added `runtime_config_runner.py` with plan-only default, calibration/profile/model/binary digest validation, recommendation replay, live CPU checks, UUID/driver/idle/power-limit GPU checks, exclusive GPU lock, exact child CUDA visibility, argv-based launch and structured results. Added deterministic tests and `make test-runtime-config` integration.
+- **Target validation:** ran the recommended 5-thread SAFE_CPU route and 1-thread Volta route using the runner, with the pinned Qwen3-0.6B Q8_0 model and 8 output tokens. Both exited 0 and answered the fixed arithmetic prompt correctly. CPU measured 4.30 prefill / 3.33 decode tok/s; GPU1 measured 533.88 / 467.97 tok/s. Short smoke only; see [run report](2026-12-08-p5-3b-runtime-application.md) and [raw evidence](evidence/2026-12-08-p5-3b-runtime-application/).
+- **Isolation:** GPU1 was pinned by UUID, lock-held for execution and idle afterward. GPU0 stayed at 14,889 MiB/0% with the existing server PID 1164 before and after; it was not selected or changed. GPU1's sampled peak was 66% SM, 983 MiB and 64 W instantaneous under its unchanged 150 W configured limit.
+- **Validation:** `make test-runtime-config` passed (8 migration/config, 19 CLI and 5 runner tests); `python3 -m py_compile scripts/runtime_config_runner.py scripts/test_runtime_config_runner.py`, `make docs-check`, and `git diff --check` passed.
+- **Limitations:** this does not run Inkling or Qwen4, does not represent a sustained benchmark, and does not complete parent P5.3 live Automatic mode. It does not change the P0.7 stress-test gate.

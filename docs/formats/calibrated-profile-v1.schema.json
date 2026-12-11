@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm.asm/schemas/calibrated-profile-v1.schema.json",
+  "title": "llm.asm measured calibration profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "policy", "source_commit", "cpu_binary_sha256", "gpu_binary_sha256",
+    "model_sha256", "hardware_sha256", "runtime_contract_sha256", "backend",
+    "device_uuid", "threads", "context_tokens", "max_new_tokens", "cpu_affinity",
+    "selection_rule", "measured_candidate", "cross_backend_token_parity"
+  ],
+  "properties": {
+    "schema": {"const": "llm.asm.calibrated-profile-v1"},
+    "policy": {"const": "manual"},
+    "source_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{7,40}$"},
+    "cpu_binary_sha256": {"$ref": "#/$defs/sha256"},
+    "gpu_binary_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "model_sha256": {"$ref": "#/$defs/sha256"},
+    "hardware_sha256": {"$ref": "#/$defs/sha256"},
+    "runtime_contract_sha256": {"$ref": "#/$defs/sha256"},
+    "backend": {"enum": ["cpu", "cuda-volta", "cuda-sm80"]},
+    "device_uuid": {"anyOf": [{"type": "string", "pattern": "^GPU-[0-9a-fA-F-]{36}$"}, {"type": "null"}]},
+    "threads": {"type": "integer", "minimum": 1, "maximum": 256},
+    "context_tokens": {"type": "integer", "minimum": 1, "maximum": 32768},
+    "max_new_tokens": {"type": "integer", "minimum": 1, "maximum": 32768},
+    "cpu_affinity": {"type": ["string", "null"]},
+    "selection_rule": {"type": "string", "minLength": 1},
+    "measured_candidate": {"type": "object"},
+    "cross_backend_token_parity": {"type": ["boolean", "null"]}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"backend": {"const": "cpu"}}},
+      "then": {"properties": {"device_uuid": {"type": "null"}, "gpu_binary_sha256": {"type": "null"}}},
+      "else": {"properties": {"device_uuid": {"type": "string"}, "gpu_binary_sha256": {"$ref": "#/$defs/sha256"}}}
+    }
+  ]
+}

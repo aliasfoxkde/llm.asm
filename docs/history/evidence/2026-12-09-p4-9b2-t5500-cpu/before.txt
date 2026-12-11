@@ -1,0 +1,33 @@
+Wed Dec  9 02:20:24 UTC 2026
+t5500
+Linux t5500 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+CPU(s):                                  12
+On-line CPU(s) list:                     0-11
+Model name:                              Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+NUMA node(s):                            1
+12
+12
+Cpus_allowed_list:	0-11
+               total        used        free      shared  buff/cache   available
+Mem:     101246803968 12349906944  1463881728    65007616 88516214784 88896897024
+Swap:     8589930496      262144  8589668352
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv  937G  810G   88G  91% /
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, Tesla V100-SXM2-16GB, 00000000:03:00.0, 14889 MiB, 16384 MiB, 0 %, 50, 44.46 W, 150.00 W
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, Tesla V100-SXM2-16GB, 00000000:04:00.0, 0 MiB, 16384 MiB, 0 %, 40, 25.46 W, 150.00 W
+    PID COMMAND         %CPU %MEM   RSS
+ 726010 landscape-sysin  100  0.0 35164
+   1164 llama-server     5.7 14.2 14047008
+ 725968 sshd             3.9  0.0 10456
+ 725991 sshd             2.3  0.0 10504
+   1001 nv_queue         0.6  0.0     0
+   1055 systemd          0.1  0.0 12024
+ 723880 kworker/0:0-eve  0.1  0.0     0
+    919 amortyx-router   0.0  0.0 15548
+   1026 containerd       0.0  0.0 51828
+   1140 nv_queue         0.0  0.0     0
+      1 systemd          0.0  0.0 13824
+output_path_available

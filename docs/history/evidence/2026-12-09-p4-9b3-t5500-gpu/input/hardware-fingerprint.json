@@ -1,0 +1,209 @@
+{
+  "execution_environment": {
+    "backends": [
+      {
+        "build": {
+          "artifacts": [
+            {
+              "role": "cpu_operator_benchmark_executable",
+              "sha256": "a7a3a2b49b492e5a85c28c1da89c54825d851873bc7fbc9120b35105915b54da"
+            }
+          ],
+          "build_host": null,
+          "compiler_flags": "cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+          "source_commit": "f9f86291588b44fcfb17e102b63db75527b911dd",
+          "tree_clean": true
+        },
+        "driver_version": null,
+        "name": "cpu-inkling-operator",
+        "runtime_version": null,
+        "status": "tested"
+      },
+      {
+        "build": {
+          "artifacts": [
+            {
+              "role": "gpu_executable",
+              "sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b"
+            },
+            {
+              "role": "ptx_module",
+              "sha256": "093cf5ba5f83e66fd26489fef214f034679ff4be17d308eae2d53fab121a6397"
+            }
+          ],
+          "build_host": "NASM 2.16.03 on WSL2; linked on T5500 Ubuntu 24.04.5 with GNU ld 2.42",
+          "compiler_flags": "FAST_Q8=1 SAFE_CPU=1 GPU=1 GPU_VOLTA=1 NO_TC_ATTN=1 NO_MMA3=1",
+          "source_commit": "698fb32",
+          "tree_clean": false
+        },
+        "driver_version": "580.196.07",
+        "name": "cuda-volta-qwen3",
+        "runtime_version": null,
+        "status": "tested"
+      },
+      {
+        "build": {
+          "artifacts": [
+            {
+              "role": "qwen3_cpu_executable",
+              "sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee"
+            }
+          ],
+          "build_host": "NASM 2.16.03 and GNU ld 2.44 on WSL2; run on T5500 Ubuntu 24.04.5",
+          "compiler_flags": "FAST_Q8=1 SAFE_CPU=1",
+          "source_commit": "698fb32",
+          "tree_clean": false
+        },
+        "driver_version": null,
+        "name": "cpu",
+        "runtime_version": null,
+        "status": "tested"
+      }
+    ],
+    "gpu_peer_access": [
+      {
+        "can_access_peer": true,
+        "source_uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+        "target_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+      },
+      {
+        "can_access_peer": true,
+        "source_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "target_uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182"
+      }
+    ],
+    "toolchain": {
+      "assembler": "NASM 2.16.03 (WSL2 build host)",
+      "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "linker": "GNU ld 2.42 (T5500 GPU link); GNU ld 2.44 (WSL2 CPU link)",
+      "python": "3.12.3"
+    }
+  },
+  "fingerprints": {
+    "environment_sha256": "87a1c05299b1ae08090db45ef166e89bc8bb50437c36f50e73990fb8a72e0c8d",
+    "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7"
+  },
+  "generated_at_utc": "2026-12-08T19:26:38Z",
+  "hardware": {
+    "cpu": {
+      "family": 6,
+      "logical_processors": 12,
+      "model": "Intel Xeon X5675",
+      "model_id": 44,
+      "numa_nodes": 1,
+      "physical_cores": 6,
+      "runtime_isa": [
+        "SSE4.2"
+      ],
+      "sockets": 1,
+      "stepping": 2,
+      "topology": "6 cores with SMT",
+      "vendor": "Intel"
+    },
+    "gpus": [
+      {
+        "bar1_bytes": 17179869184,
+        "compute_capability": "7.0",
+        "name": "Tesla V100-SXM2-16GB",
+        "nvlink": "all links inactive",
+        "pci_bdf": "00000000:03:00.0",
+        "pci_id": "10de:1db1",
+        "pcie": {
+          "device_reported_max": {
+            "generation": 2,
+            "width": 16
+          },
+          "host_port_capability": {
+            "generation": 3,
+            "width": 16
+          }
+        },
+        "subsystem_id": null,
+        "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+        "vram_bytes": 17179869184
+      },
+      {
+        "bar1_bytes": 17179869184,
+        "compute_capability": "7.0",
+        "name": "Tesla V100-SXM2-16GB",
+        "nvlink": "all links inactive",
+        "pci_bdf": "00000000:04:00.0",
+        "pci_id": "10de:1db1",
+        "pcie": {
+          "device_reported_max": {
+            "generation": 2,
+            "width": 16
+          },
+          "host_port_capability": {
+            "generation": 3,
+            "width": 16
+          }
+        },
+        "subsystem_id": null,
+        "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "vram_bytes": 17179869184
+      }
+    ],
+    "memory_bytes": 101246812160,
+    "numa_nodes": [
+      {
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "id": 0,
+        "memory_bytes": 101246812160
+      }
+    ]
+  },
+  "runtime_observations": [
+    {
+      "captured_at_utc": "2026-12-08T19:26:38Z",
+      "gpus": [
+        {
+          "configured_power_limit_w": 150.0,
+          "memory_used_bytes": 15612248064,
+          "pcie_negotiated": null,
+          "power_draw_w": 87.08,
+          "temperature_c": 82.0,
+          "utilization_percent": 99.0,
+          "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182"
+        },
+        {
+          "configured_power_limit_w": 150.0,
+          "memory_used_bytes": 0,
+          "pcie_negotiated": null,
+          "power_draw_w": 24.96,
+          "temperature_c": 41.0,
+          "utilization_percent": 0.0,
+          "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+        }
+      ]
+    }
+  ],
+  "schema": "llm.asm.hardware-fingerprint",
+  "source_evidence": [
+    "2026-12-04-t5500-manifest.json",
+    "2026-12-04-t5500-p2-2-gpu-inventory.json",
+    "2026-12-07-p1-437-t5500-manifest.json",
+    "2026-12-08-p2-9-volta-model/manifest.json",
+    "2026-12-08-p2-13h-t5500-current-source/host-observation-after.txt"
+  ],
+  "system": {
+    "architecture": "x86_64",
+    "host_alias": "t5500",
+    "kernel": "6.8.0-151-generic",
+    "os": "Ubuntu 24.04.5 LTS"
+  },
+  "version": 1
+}

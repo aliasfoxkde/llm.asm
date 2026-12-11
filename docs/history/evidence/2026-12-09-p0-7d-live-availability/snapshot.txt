@@ -1,0 +1,19 @@
+Task: P0.7d passive T5500 availability refresh
+Captured: 2026-12-09T06:41:56Z
+Host: t5500 at 192.168.0.203
+Command scope: read-only date/uname/nvidia-smi GPU and compute-process queries plus nonblocking acquisition check on /home/mkinney/LLM/.gpu.lock
+
+$ uname -a
+Linux t5500 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+$ nvidia-smi --query-gpu=index,name,uuid,pci.bus_id,memory.used,memory.total,utilization.gpu,power.draw,power.limit,temperature.gpu --format=csv,noheader
+0, Tesla V100-SXM2-16GB, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 00000000:03:00.0, 14889 MiB, 16384 MiB, 0 %, 44.46 W, 150.00 W, 50
+1, Tesla V100-SXM2-16GB, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 00000000:04:00.0, 0 MiB, 16384 MiB, 0 %, 25.46 W, 150.00 W, 40
+
+$ nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader
+GPU-cdc2564a-ac60-dcd0-0664-580086167182, 1164, /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server, 14886 MiB
+
+$ flock -n /home/mkinney/LLM/.gpu.lock -c true
+lock_available=yes
+
+No process was stopped, no limit/clock changed, and no workload launched.

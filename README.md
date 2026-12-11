@@ -16,7 +16,7 @@ The currently documented PTX path requires NVIDIA compute capability 8.0 or newe
 
 ## Current status
 
-The Qwen4-35B-A3B model is a planned target, not a supported `llm.asm` runtime. The pinned v7 CPU-only upstream comparison passed its all-arm preflight and cap probe. Its Pi-Agent arm passed 100/100 response-integrity checks, and the base Qwen4 arm is running; no score or aggregate is available yet. Expanded T5500 V100 load remains blocked by unresolved physical/power evidence. See [task status](docs/TASKS.md), [feature matrix](docs/FEATURES.md), and [roadmap](docs/ROADMAP.md).
+The Qwen4-35B-A3B model is not supported by an `llm.asm` inference runtime. The pinned upstream CPU pilot completed (Qwen4 base 49/100, Pi-Agent adapter 49/100, Inkling 14/100), and the ISTA IQ3_XXS artifact passed a bounded full-offload smoke on T5500 GPU1 through upstream `llama.cpp`. Inkling was not run on GPU0. T5500 sustained/dual-GPU validation remains gated by unresolved physical and power evidence. See [task status](docs/TASKS.md), [feature matrix](docs/FEATURES.md), [roadmap](docs/ROADMAP.md), and the [current handoff](docs/memory/current-state.md).
 
 ## Navigation
 
@@ -26,6 +26,7 @@ The Qwen4-35B-A3B model is a planned target, not a supported `llm.asm` runtime. 
 | **Roadmap** | [Roadmap](docs/ROADMAP.md) | Milestones, priorities and project-level progress |
 | **Tasks** | [Task index](docs/TASKS.md) | Current execution order and links to atomic phase checklists |
 | **GPU reference** | [GPU guide](01-qwen3-inference/GPU.md) | Build, supported models, API, benchmarks and tests |
+| **Runtime configuration** | [User guide](docs/user-guides/runtime-configuration.md) | Automatic, Optimal, Custom and Expert workflows and current support limits |
 | **Benchmarks** | [Historical baselines](docs/knowledge/baselines.md) · [Benchmark protocol](docs/benchmarks/README.md) | Existing measurements and how new results must be captured |
 | **Research** | [Research index](docs/research/README.md) | Source-backed technical investigations and open questions |
 | **Planning** | [Planning index](docs/planning/README.md) | Architecture plans and decision log |

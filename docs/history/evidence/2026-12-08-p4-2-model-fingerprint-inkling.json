@@ -1,0 +1,87 @@
+{
+  "format": "llm-asm-model-fingerprint-v1",
+  "generated_at_utc": "2026-12-08T00:00:00Z",
+  "model": {
+    "family": "Inkling-2-Mini",
+    "architecture": {
+      "name": "inkling2_loop",
+      "reported_by": "pinned Hugging Face config and GGUF metadata",
+      "layers": 24,
+      "total_parameters": null,
+      "active_parameters": null,
+      "context_limit_tokens": 1048576
+    },
+    "weights": [
+      {
+        "role": "base-model",
+        "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+        "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+        "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+        "bytes": 11425259648,
+        "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+        "quantization": "IQ3_S",
+        "tensor_count": 704,
+        "tensor_type_counts": {
+          "0": 478,
+          "8": 11,
+          "12": 22,
+          "13": 29,
+          "14": 49,
+          "16": 6,
+          "17": 2,
+          "18": 6,
+          "19": 3,
+          "20": 21,
+          "21": 4,
+          "22": 3,
+          "23": 10,
+          "30": 57,
+          "42": 3
+        }
+      }
+    ],
+    "adapter": null,
+    "lookup_table": null,
+    "tokenizer": {
+      "role": "tokenizer",
+      "repository": "thinkingmachines/Inkling-2-Mini",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "file": "tokenizer.json",
+      "bytes": 26178678,
+      "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "quantization": null,
+      "tensor_count": null,
+      "tensor_type_counts": null
+    },
+    "chat_template": {
+      "role": "chat-template",
+      "repository": "thinkingmachines/Inkling-2-Mini",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "file": "chat_template.jinja",
+      "bytes": 6868,
+      "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+      "quantization": null,
+      "tensor_count": null,
+      "tensor_type_counts": null
+    }
+  },
+  "runtime_contract": {
+    "context_tokens": null,
+    "kv_cache_key_type": null,
+    "kv_cache_value_type": null,
+    "batch_tokens": null,
+    "microbatch_tokens": null
+  },
+  "fingerprints": {
+    "model_sha256": "c144a311558ebca1b599d8c95b7311af0f24e52c9bf41331c1b5435ce5285496",
+    "runtime_contract_sha256": "7cfd0f2a66b0396c0e8ff5c24bca350d0fb0cd47951ac6810e795e26432c387b"
+  },
+  "support_status": {
+    "llm_asm_model_runtime": "not_tested",
+    "evidence_class": "pinned source metadata and GGUF header inventory; no llm.asm model runtime"
+  },
+  "source_evidence": [
+    "2026-12-04-inkling-model-manifest.json",
+    "2026-12-04-t5500-inkling-iq3s-tensor-manifest.json"
+  ]
+}

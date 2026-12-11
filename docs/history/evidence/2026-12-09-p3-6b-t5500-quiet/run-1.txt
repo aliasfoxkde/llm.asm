@@ -1,0 +1,10 @@
+visible_device=Tesla V100-SXM2-16GB compute_capability=7.0 visible_filter=GPU-027a17b6-6c89-5218-6011-b90f4980362d
+workload=hot_64k table_bytes=8388608 rows=8192 direct_median_us=298.951 direct_ns_per_row=36.49 direct_logical_GB_s=7.015 staged_gather_h2d_median_us=662.496 staged_ns_per_row=80.87 staging_bytes=2097152 parity=PASS
+samples workload=hot_64k direct_us=295.648,296.800,298.951,299.878,304.387 staged_gather_h2d_us=661.191,662.496,668.365
+workload=sequential_2m table_bytes=8388608 rows=8192 direct_median_us=352.013 direct_ns_per_row=42.97 direct_logical_GB_s=5.958 staged_gather_h2d_median_us=686.170 staged_ns_per_row=83.76 staging_bytes=2097152 parity=PASS
+samples workload=sequential_2m direct_us=351.362,351.592,352.013,352.027,352.774 staged_gather_h2d_us=675.771,686.170,686.529
+workload=random_8m table_bytes=8388608 rows=8192 direct_median_us=351.150 direct_ns_per_row=42.86 direct_logical_GB_s=5.972 staged_gather_h2d_median_us=775.920 staged_ns_per_row=94.72 staging_bytes=2097152 parity=PASS
+samples workload=random_8m direct_us=350.948,350.993,351.150,351.741,352.123 staged_gather_h2d_us=774.934,775.920,785.326
+mapped_table_bytes=8388608 query_rows=8192 pinned_staging_peak_bytes=2097152
+Mapped-host versus gather+H2D benchmark: PASS
+Bounded V100 host registration and copy: PASS

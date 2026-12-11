@@ -1,0 +1,5 @@
+Cached weights improve matrix-vector inference by **
+PROMPT_TOKENS:151644,872,198,840,20772,3170,20579,14324,7269,6172,65192,44378,13,151645,198,151644,77091,198,151667,271,151668,271
+GEN_TOKENS:70293,14324,7269,6172,65192,44378,553,3070
+[asm-llm] prefill: 22 tok in 5815.35 ms (3.78 tok/s)
+[asm-llm] decode : 8 tok in 2368.12 ms (2.96 tok/s, threads=4)

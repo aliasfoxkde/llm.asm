@@ -1,0 +1,236 @@
+{
+  "comparisons": [
+    {
+      "candidate_id": "balanced",
+      "metrics": {
+        "aggregate_tokens_per_second": 80.0,
+        "p95_latency_ms": 500.0,
+        "per_session_tokens_per_second": 40.0,
+        "quality_score": 0.95,
+        "ram_bytes": 8000000000.0,
+        "reliability_rate": 0.995,
+        "transfer_ms": 10.0,
+        "ttft_ms": 100.0,
+        "vram_bytes": 6000000000.0
+      },
+      "relative_to_selected": {
+        "aggregate_tokens_per_second": 0.0,
+        "p95_latency_ms": 0.0,
+        "per_session_tokens_per_second": 0.0,
+        "quality_score": 0.0,
+        "ram_bytes": 0.0,
+        "reliability_rate": 0.0,
+        "transfer_ms": 0.0,
+        "ttft_ms": 0.0,
+        "vram_bytes": 0.0
+      },
+      "weighted_score": 0.8222222222222223
+    },
+    {
+      "candidate_id": "throughput",
+      "metrics": {
+        "aggregate_tokens_per_second": 120.0,
+        "p95_latency_ms": 700.0,
+        "per_session_tokens_per_second": 48.0,
+        "quality_score": 0.9,
+        "ram_bytes": 10000000000.0,
+        "reliability_rate": 0.99,
+        "transfer_ms": 18.0,
+        "ttft_ms": 150.0,
+        "vram_bytes": 8000000000.0
+      },
+      "relative_to_selected": {
+        "aggregate_tokens_per_second": 40.0,
+        "p95_latency_ms": 200.0,
+        "per_session_tokens_per_second": 8.0,
+        "quality_score": -0.04999999999999993,
+        "ram_bytes": 2000000000.0,
+        "reliability_rate": -0.0050000000000000044,
+        "transfer_ms": 8.0,
+        "ttft_ms": 50.0,
+        "vram_bytes": 2000000000.0
+      },
+      "weighted_score": 0.6900000000000001
+    }
+  ],
+  "excluded_incomplete_candidates": [],
+  "limitations": [
+    "Missing metrics exclude a candidate from the frontier; no metric is inferred from another dimension.",
+    "The current repository has no real candidate set with measured values for every declared metric.",
+    "Quality and reliability are supplied measurements, not inferred from token parity or repeat count.",
+    "Weighted scores use normalization over this candidate set and are not comparable across sets."
+  ],
+  "metric_directions": {
+    "aggregate_tokens_per_second": "max",
+    "p95_latency_ms": "min",
+    "per_session_tokens_per_second": "max",
+    "quality_score": "max",
+    "ram_bytes": "min",
+    "reliability_rate": "max",
+    "transfer_ms": "min",
+    "ttft_ms": "min",
+    "vram_bytes": "min"
+  },
+  "objective_weights": {
+    "aggregate_tokens_per_second": 0.2,
+    "p95_latency_ms": 0.1,
+    "per_session_tokens_per_second": 0.1,
+    "quality_score": 0.2,
+    "ram_bytes": 0.1,
+    "reliability_rate": 0.05,
+    "transfer_ms": 0.05,
+    "ttft_ms": 0.1,
+    "vram_bytes": 0.1
+  },
+  "pareto_frontier": [
+    {
+      "candidate_id": "balanced",
+      "metrics": {
+        "aggregate_tokens_per_second": 80.0,
+        "p95_latency_ms": 500.0,
+        "per_session_tokens_per_second": 40.0,
+        "quality_score": 0.95,
+        "ram_bytes": 8000000000.0,
+        "reliability_rate": 0.995,
+        "transfer_ms": 10.0,
+        "ttft_ms": 100.0,
+        "vram_bytes": 6000000000.0
+      },
+      "profile_ref": "synthetic-a"
+    },
+    {
+      "candidate_id": "throughput",
+      "metrics": {
+        "aggregate_tokens_per_second": 120.0,
+        "p95_latency_ms": 700.0,
+        "per_session_tokens_per_second": 48.0,
+        "quality_score": 0.9,
+        "ram_bytes": 10000000000.0,
+        "reliability_rate": 0.99,
+        "transfer_ms": 18.0,
+        "ttft_ms": 150.0,
+        "vram_bytes": 8000000000.0
+      },
+      "profile_ref": "synthetic-b"
+    }
+  ],
+  "ranked_frontier": [
+    {
+      "candidate_id": "balanced",
+      "metrics": {
+        "aggregate_tokens_per_second": 80.0,
+        "p95_latency_ms": 500.0,
+        "per_session_tokens_per_second": 40.0,
+        "quality_score": 0.95,
+        "ram_bytes": 8000000000.0,
+        "reliability_rate": 0.995,
+        "transfer_ms": 10.0,
+        "ttft_ms": 100.0,
+        "vram_bytes": 6000000000.0
+      },
+      "normalized_metrics": {
+        "aggregate_tokens_per_second": 0.3333333333333333,
+        "p95_latency_ms": 1.0,
+        "per_session_tokens_per_second": 0.5555555555555556,
+        "quality_score": 1.0,
+        "ram_bytes": 1.0,
+        "reliability_rate": 1.0,
+        "transfer_ms": 1.0,
+        "ttft_ms": 1.0,
+        "vram_bytes": 1.0
+      },
+      "profile_ref": "synthetic-a",
+      "weighted_contributions": {
+        "aggregate_tokens_per_second": 0.06666666666666667,
+        "p95_latency_ms": 0.1,
+        "per_session_tokens_per_second": 0.05555555555555556,
+        "quality_score": 0.2,
+        "ram_bytes": 0.1,
+        "reliability_rate": 0.05,
+        "transfer_ms": 0.05,
+        "ttft_ms": 0.1,
+        "vram_bytes": 0.1
+      },
+      "weighted_score": 0.8222222222222223
+    },
+    {
+      "candidate_id": "throughput",
+      "metrics": {
+        "aggregate_tokens_per_second": 120.0,
+        "p95_latency_ms": 700.0,
+        "per_session_tokens_per_second": 48.0,
+        "quality_score": 0.9,
+        "ram_bytes": 10000000000.0,
+        "reliability_rate": 0.99,
+        "transfer_ms": 18.0,
+        "ttft_ms": 150.0,
+        "vram_bytes": 8000000000.0
+      },
+      "normalized_metrics": {
+        "aggregate_tokens_per_second": 1.0,
+        "p95_latency_ms": 0.5,
+        "per_session_tokens_per_second": 1.0,
+        "quality_score": 0.666666666666667,
+        "ram_bytes": 0.5,
+        "reliability_rate": 0.6666666666666666,
+        "transfer_ms": 0.4666666666666667,
+        "ttft_ms": 0.5,
+        "vram_bytes": 0.5
+      },
+      "profile_ref": "synthetic-b",
+      "weighted_contributions": {
+        "aggregate_tokens_per_second": 0.2,
+        "p95_latency_ms": 0.05,
+        "per_session_tokens_per_second": 0.1,
+        "quality_score": 0.1333333333333334,
+        "ram_bytes": 0.05,
+        "reliability_rate": 0.03333333333333333,
+        "transfer_ms": 0.023333333333333334,
+        "ttft_ms": 0.05,
+        "vram_bytes": 0.05
+      },
+      "weighted_score": 0.6900000000000001
+    }
+  ],
+  "schema": "llm.asm.pareto-profile-comparison-v1",
+  "selected_profile": {
+    "candidate_id": "balanced",
+    "metrics": {
+      "aggregate_tokens_per_second": 80.0,
+      "p95_latency_ms": 500.0,
+      "per_session_tokens_per_second": 40.0,
+      "quality_score": 0.95,
+      "ram_bytes": 8000000000.0,
+      "reliability_rate": 0.995,
+      "transfer_ms": 10.0,
+      "ttft_ms": 100.0,
+      "vram_bytes": 6000000000.0
+    },
+    "normalized_metrics": {
+      "aggregate_tokens_per_second": 0.3333333333333333,
+      "p95_latency_ms": 1.0,
+      "per_session_tokens_per_second": 0.5555555555555556,
+      "quality_score": 1.0,
+      "ram_bytes": 1.0,
+      "reliability_rate": 1.0,
+      "transfer_ms": 1.0,
+      "ttft_ms": 1.0,
+      "vram_bytes": 1.0
+    },
+    "profile_ref": "synthetic-a",
+    "weighted_contributions": {
+      "aggregate_tokens_per_second": 0.06666666666666667,
+      "p95_latency_ms": 0.1,
+      "per_session_tokens_per_second": 0.05555555555555556,
+      "quality_score": 0.2,
+      "ram_bytes": 0.1,
+      "reliability_rate": 0.05,
+      "transfer_ms": 0.05,
+      "ttft_ms": 0.1,
+      "vram_bytes": 0.1
+    },
+    "weighted_score": 0.8222222222222223
+  },
+  "selection_method": "weighted mean of per-dataset min-max normalized metrics; weights are explicit; candidate-set dependent",
+  "status": "selected"
+}

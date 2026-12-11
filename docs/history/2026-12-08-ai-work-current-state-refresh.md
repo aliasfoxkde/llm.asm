@@ -1,0 +1,9 @@
+# AI work record — current-state documentation refresh
+
+- **Task:** resume the active roadmap on planning/inkling-cpu-quant-hybrid-autotune and reconcile stale handoff/status text with committed task reports and live T5500 state.
+- **Skills:** docs-maintenance (.agents/skills/docs-maintenance/SKILL.md); prerequisites docs/instructions/AGENT.md, docs/instructions/AI-WORKFLOW.md, docs/README.md, and docs/tasks/README.md were reviewed.
+- **Read-only discovery:** verified HEAD 57df4ff, clean worktree before edits, the T5500 by numeric IP, GPU model directory and pinned artifact report, upstream full-offload report, and current nvidia-smi snapshot. The Hugging Face model card was checked to confirm the exact ISTA-DASLab repository and shard naming. Existing committed hashes and run output already covered the target model, so no repeat model download or redundant inference was started.
+- **Hardware observation:** at 20:50:59 UTC, GPU1 was idle at 0 MiB / 0% / 24.98 W / 41°C; GPU0 retained 14,889 MiB and sampled 38% / 135.95 W / 79°C. GPU0 power/utilization varied across passive samples. No GPU process was changed.
+- **Changes:** replaced stale docs/memory/current-state.md, corrected root README's obsolete CPU-pilot status, clarified that historical GPU0 power telemetry blocks GPU0/sustained/dual work while bounded GPU1 remains separately user-authorized, and added a timestamped passive snapshot/report. No task was marked complete.
+- **Evidence:** [GPU snapshot](evidence/2026-12-08-p0-7-gpu-refresh/passive-gpu-snapshot.txt), [Qwen4 GPU1 full-offload report](2026-12-08-qwen4-ista-gpu1-full-offload.md), [Inkling GPU1 report](2026-12-08-inkling-gpu1-smoke.md), and official [ISTA model card](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF).
+- **Validation:** make docs-check and git diff --check are run for this documentation change before commit.

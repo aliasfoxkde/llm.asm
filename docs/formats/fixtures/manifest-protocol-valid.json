@@ -1,0 +1,80 @@
+{
+  "schema_version": "llm.asm.public-run/v1",
+  "run_id": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4",
+  "created_at": "2026-12-09T13:00:00Z",
+  "protocol": {
+    "id": "llm-asm-benchmark",
+    "version": "1.0.0"
+  },
+  "suite": {
+    "id": "b1-cpu-quantized",
+    "version": "1.0.0",
+    "scenario": "cpu_quantized"
+  },
+  "runtime": {
+    "name": "llm.asm",
+    "version": "1.0.0",
+    "commit": "4dffed2",
+    "binary_sha256": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4",
+    "build_profile": "native_tuned",
+    "dirty_tree": false
+  },
+  "model": {
+    "id": "qwen3-8b",
+    "revision": "v1.0.0",
+    "sha256": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5",
+    "quantization": "q4_k_m"
+  },
+  "deployment": {
+    "mode": "native_host",
+    "backend": "cpu_simd",
+    "locality": "local"
+  },
+  "hardware": {
+    "cpu": {
+      "vendor": "Intel",
+      "model": "Core i5-13600K",
+      "isa": "avx2"
+    },
+    "memory_gib": 32
+  },
+  "workload": {
+    "input_tokens": 128,
+    "requested_output_tokens": 128,
+    "concurrency": 1,
+    "warmups": 1,
+    "repetitions": 3
+  },
+  "measurements": [
+    {
+      "metric": "prefill_time_ms",
+      "unit": "milliseconds",
+      "statistic": "median",
+      "value": 120.2
+    },
+    {
+      "metric": "decode_time_ms",
+      "unit": "milliseconds",
+      "statistic": "median",
+      "value": 10.1
+    },
+    {
+      "metric": "tokens_per_second",
+      "unit": "tokens/second",
+      "statistic": "median",
+      "value": 99.0
+    }
+  ],
+  "quality": {
+    "gate_result": "pass"
+  },
+  "reliability": {
+    "sample_count": 3,
+    "spread": "std_dev"
+  },
+  "status": "completed",
+  "validation": {
+    "trust_label": "protocol-valid",
+    "trust_label_timestamp": "2026-12-09T13:05:00Z"
+  }
+}

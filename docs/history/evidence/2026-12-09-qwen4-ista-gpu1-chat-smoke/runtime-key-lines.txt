@@ -1,0 +1,5 @@
+6:0.00.060.419 I srv    load_model: loading model '/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'
+37:0.05.138.158 I cmn          init: llama threadpool init, n_threads = 6
+38:0.05.597.172 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 512, kv_unified = 'false'
+40:0.05.605.080 I srv  server_run_i: model loaded
+41:0.05.605.417 I srv  server_on_li: listening on http://127.0.0.1:18888

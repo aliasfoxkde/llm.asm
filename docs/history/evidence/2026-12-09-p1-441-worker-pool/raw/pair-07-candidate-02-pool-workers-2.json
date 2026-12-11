@@ -1,0 +1,36 @@
+{
+  "cpu_equivalent_cores": 1.9670200674593417,
+  "measured_process_cpu_ns": 401341325,
+  "measured_wall_ns": 204035196,
+  "native_stderr": "selected_isa iq2_xxs=ssse3 iq4_nl=ssse3\nworker_mode=pool\nparity_max_abs gate_up=0 situ=1.43051147e-06 down=0 weighted=0 output=0\npeak_rss_kib=98816 repeats=1 warmups=2 routes_per_iteration=64 tokens_per_iteration=8\nmeasured_process_cpu_ns=401341325 measured_wall_ns=204035196 worker_threads=2\n",
+  "native_stdout": "iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns\n0,0,161743098,5020009,36421669,206763,608272,203999811\n",
+  "order_in_pair": 2,
+  "pair": 7,
+  "parity_max_abs": {
+    "down": 0.0,
+    "gate_up": 0.0,
+    "output": 0.0,
+    "situ": 1.43051147e-06,
+    "weighted": 0.0
+  },
+  "peak_rss_kib": 98816,
+  "process_wall_ns_including_startup": 691648455,
+  "repeats": 1,
+  "routes_per_iteration": 64,
+  "selected_isa": {
+    "iq2_xxs": "ssse3",
+    "iq4_nl": "ssse3"
+  },
+  "stages_ns": {
+    "aggregation_ns": 608272.0,
+    "down_ns": 36421669.0,
+    "gate_up_ns": 161743098.0,
+    "situ_ns": 5020009.0,
+    "total_ns": 203999811.0,
+    "weighting_ns": 206763.0
+  },
+  "tokens_per_iteration": 8,
+  "warmups": 2,
+  "worker_mode": "pool",
+  "worker_threads": 2
+}

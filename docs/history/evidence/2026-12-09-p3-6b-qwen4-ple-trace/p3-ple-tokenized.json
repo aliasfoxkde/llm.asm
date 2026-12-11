@@ -1,0 +1,135 @@
+{
+  "rendered_prompt": "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n<|im_start|>user\nWhat is 19 + 23?<|im_end|>\n<|im_start|>assistant\n<think>",
+  "tokenized": {
+    "tokens": [
+      {
+        "id": 248045,
+        "piece": "<|im_start|>"
+      },
+      {
+        "id": 8678,
+        "piece": "system"
+      },
+      {
+        "id": 198,
+        "piece": "\n"
+      },
+      {
+        "id": 24342,
+        "piece": "Reason"
+      },
+      {
+        "id": 286,
+        "piece": "ing"
+      },
+      {
+        "id": 4879,
+        "piece": " effort"
+      },
+      {
+        "id": 369,
+        "piece": " is"
+      },
+      {
+        "id": 716,
+        "piece": " set"
+      },
+      {
+        "id": 310,
+        "piece": " to"
+      },
+      {
+        "id": 1496,
+        "piece": " high"
+      },
+      {
+        "id": 13,
+        "piece": "."
+      },
+      {
+        "id": 248046,
+        "piece": "<|im_end|>"
+      },
+      {
+        "id": 198,
+        "piece": "\n"
+      },
+      {
+        "id": 248045,
+        "piece": "<|im_start|>"
+      },
+      {
+        "id": 846,
+        "piece": "user"
+      },
+      {
+        "id": 198,
+        "piece": "\n"
+      },
+      {
+        "id": 3710,
+        "piece": "What"
+      },
+      {
+        "id": 369,
+        "piece": " is"
+      },
+      {
+        "id": 220,
+        "piece": " "
+      },
+      {
+        "id": 16,
+        "piece": "1"
+      },
+      {
+        "id": 24,
+        "piece": "9"
+      },
+      {
+        "id": 478,
+        "piece": " +"
+      },
+      {
+        "id": 220,
+        "piece": " "
+      },
+      {
+        "id": 17,
+        "piece": "2"
+      },
+      {
+        "id": 18,
+        "piece": "3"
+      },
+      {
+        "id": 30,
+        "piece": "?"
+      },
+      {
+        "id": 248046,
+        "piece": "<|im_end|>"
+      },
+      {
+        "id": 198,
+        "piece": "\n"
+      },
+      {
+        "id": 248045,
+        "piece": "<|im_start|>"
+      },
+      {
+        "id": 74455,
+        "piece": "assistant"
+      },
+      {
+        "id": 198,
+        "piece": "\n"
+      },
+      {
+        "id": 248068,
+        "piece": "<think>"
+      }
+    ]
+  }
+}

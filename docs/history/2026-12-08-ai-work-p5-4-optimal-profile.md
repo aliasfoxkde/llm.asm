@@ -1,0 +1,8 @@
+# AI work record — P5.4 Optimal profile selection
+
+- **Task:** implement a bounded, evidence-backed Optimal selector for the existing Qwen3 runtime configuration flow.
+- **Implementation:** added `optimal` CLI mode, deterministic Pareto filtering over repeated-run median prefill/decode rates, duplicate-point collapse, explicit thread/backend constraints, output JSON Schema and contract docs. It reuses P5.3a provenance, output parity, capability and gate validation. Output is not applied.
+- **Target evidence:** replayed exact recorded T5500 calibration inputs and binary/model fingerprints offline. GPU-enabled declaration selected GPU1/1 thread at historical 567.68/484.88 tok/s medians (score 524.6491); CPU-only max-six-thread constraint selected 5-thread CPU at historical 3.87/2.96 tok/s (score 3.3846). These are archived capture values; no GPU/model run occurred during P5.4.
+- **Staging correction:** the first remote staging attempt used colliding basenames for calibration files and exited before evaluation. Inputs were restaged with unique names; subsequent GPU-enabled and CPU-constrained command replays both exited 0 and the merged calibration digest matched the committed P5.3a output. No inference ran during the failed attempt.
+- **Validation:** 22 CLI tests, complete runtime-config suite, py_compile, Ruff, Mypy, schema checks, docs checks and diff whitespace checks pass.
+- **Limitations:** output reflects one fixed Qwen3 workload and recorded candidates; no live state discovery, new benchmarking, global optimum, Qwen4 or Inkling route is implied. Parent P5 remains in progress.

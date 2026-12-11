@@ -1,0 +1,12 @@
+{
+  "schema": "llm.asm.bounded-cpu-candidate-graph-v1",
+  "description": "T5500 Qwen3 CPU thread search: coarse 1/6 threads, refine only below the best coarse candidate.",
+  "candidates": [
+    {"candidate_id": "t01", "stage": 0, "threads": 1, "estimated_seconds": 34.0},
+    {"candidate_id": "t06", "stage": 0, "threads": 6, "estimated_seconds": 10.0},
+    {"candidate_id": "t02", "stage": 1, "threads": 2, "parent_id": "t01", "estimated_seconds": 18.0},
+    {"candidate_id": "t03", "stage": 1, "threads": 3, "parent_id": "t06", "estimated_seconds": 13.0},
+    {"candidate_id": "t04", "stage": 1, "threads": 4, "parent_id": "t06", "estimated_seconds": 10.0},
+    {"candidate_id": "t05", "stage": 1, "threads": 5, "parent_id": "t06", "estimated_seconds": 9.0}
+  ]
+}

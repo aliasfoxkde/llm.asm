@@ -1,0 +1,585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm.asm/schemas/hardware-fingerprint-v1.schema.json",
+  "title": "llm.asm hardware and execution environment fingerprint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "generated_at_utc",
+    "system",
+    "hardware",
+    "execution_environment",
+    "runtime_observations",
+    "fingerprints",
+    "source_evidence"
+  ],
+  "properties": {
+    "schema": {
+      "const": "llm.asm.hardware-fingerprint"
+    },
+    "version": {
+      "const": 1
+    },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_alias",
+        "architecture",
+        "os",
+        "kernel"
+      ],
+      "properties": {
+        "host_alias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kernel": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu",
+        "memory_bytes",
+        "numa_nodes",
+        "gpus"
+      ],
+      "properties": {
+        "cpu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vendor",
+            "model",
+            "family",
+            "model_id",
+            "stepping",
+            "sockets",
+            "physical_cores",
+            "logical_processors",
+            "topology",
+            "numa_nodes",
+            "runtime_isa"
+          ],
+          "properties": {
+            "vendor": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "family": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "model_id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "stepping": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "sockets": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "physical_cores": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "logical_processors": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "topology": {
+              "type": "string"
+            },
+            "numa_nodes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "runtime_isa": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "numa_nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/numa"
+          }
+        },
+        "gpus": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gpu"
+          }
+        }
+      }
+    },
+    "execution_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolchain",
+        "gpu_peer_access",
+        "backends"
+      ],
+      "properties": {
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compiler",
+            "assembler",
+            "linker",
+            "python"
+          ],
+          "properties": {
+            "compiler": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "assembler": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "linker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "python": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "gpu_peer_access": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/peer"
+          }
+        },
+        "backends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/backend"
+          }
+        }
+      }
+    },
+    "fingerprints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hardware_sha256",
+        "environment_sha256"
+      ],
+      "properties": {
+        "hardware_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "environment_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "source_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Time this normalized example was generated; source observation times are retained in evidence records."
+    },
+    "runtime_observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/runtime_observation"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "numa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "memory_bytes",
+        "cpus"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cpus": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generation",
+        "width"
+      ],
+      "properties": {
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "gpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uuid",
+        "pci_bdf",
+        "pci_id",
+        "subsystem_id",
+        "name",
+        "compute_capability",
+        "vram_bytes",
+        "pcie",
+        "bar1_bytes",
+        "nvlink"
+      ],
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pci_bdf": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pci_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{4}:[0-9a-fA-F]{4}$"
+        },
+        "subsystem_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compute_capability": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "vram_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pcie": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "device_reported_max",
+            "host_port_capability"
+          ],
+          "properties": {
+            "device_reported_max": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "host_port_capability": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "bar1_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "nvlink": {
+          "type": "string"
+        }
+      }
+    },
+    "peer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_uuid",
+        "target_uuid",
+        "can_access_peer"
+      ],
+      "properties": {
+        "source_uuid": {
+          "type": "string"
+        },
+        "target_uuid": {
+          "type": "string"
+        },
+        "can_access_peer": {
+          "type": "boolean"
+        }
+      }
+    },
+    "backend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "status",
+        "driver_version",
+        "runtime_version",
+        "build"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "tested",
+            "available_unvalidated",
+            "unavailable"
+          ]
+        },
+        "driver_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/build"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_commit",
+        "tree_clean",
+        "compiler_flags",
+        "artifacts",
+        "build_host"
+      ],
+      "properties": {
+        "source_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tree_clean": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "compiler_flags": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build_host": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "sha256"
+            ],
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        }
+      }
+    },
+    "runtime_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captured_at_utc",
+        "gpus"
+      ],
+      "properties": {
+        "captured_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "gpus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uuid",
+              "pcie_negotiated",
+              "memory_used_bytes",
+              "utilization_percent",
+              "temperature_c",
+              "power_draw_w",
+              "configured_power_limit_w"
+            ],
+            "properties": {
+              "uuid": {
+                "type": "string"
+              },
+              "pcie_negotiated": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/link"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "memory_used_bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "utilization_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100
+              },
+              "temperature_c": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "power_draw_w": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "configured_power_limit_w": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

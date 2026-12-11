@@ -1,0 +1,8 @@
+T5500 pre-run settled sample captured at 2026-12-09T02:20:47Z
+
+Uptime/load: 2 days 3:06, load average 0.00, 0.01, 0.00.
+Top processes: no non-test process above 5.7% CPU; the hosted llama-server used 5.7% CPU and remained the only resident GPU workload.
+GPU0 UUID GPU-cdc2564a-ac60-dcd0-0664-580086167182: 14,889 MiB, 0%, 50 C, 44.46 W, 150 W configured limit.
+GPU1 UUID GPU-027a17b6-6c89-5218-6011-b90f4980362d: 0 MiB, 0%, 40 C, 25.46 W, 150 W configured limit.
+
+This is the read-only sample taken after a transient `landscape-sysin` process seen at 100% CPU in the 02:20:24Z snapshot had exited. The benchmark was started only after this settled sample.

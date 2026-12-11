@@ -1,5 +1,27 @@
 # Historical performance baselines
 
+## 2026-12-09 — T5500 Inkling IQ3_S upstream CPU repeated reference
+
+Three cache-disabled CPU-only requests through upstream llama.cpp ran on six X5675 threads with the pinned ISTA IQ3_S model and a 28-token arithmetic prompt. All returned `2` with normal stop and 51 completion tokens. Median prefill/decode were 1.326/1.148 tok/s (prefill range 1.317–1.328; decode 1.144–1.173). The server process reached 587% median / 592% maximum CPU utilization and 11.35 GiB peak RSS. Both GPUs remained at 0%/0 MiB; the GPU0 hosted service allocation was unchanged. This is a short upstream reference, not an `llm.asm` model route or quality claim. The outer runner returned 1 during telemetry-sampler cleanup after all three requests and server shutdown succeeded.
+
+Evidence: [report](../history/2026-12-09-inkling-cpu-repeat.md) and [raw manifest/logs](../history/evidence/2026-12-09-inkling-cpu-repeat/manifest.json).
+
+## 2026-12-09 — T5500 Inkling IQ3_S upstream GPU1 repeated decode
+
+Three identical pinned Inkling IQ3_S requests ran through upstream llama.cpp on the UUID-selected T5500 V100 GPU1. Each generated the answer `2`, stopped normally and emitted 52 tokens. Median decode throughput was 56.20 tok/s (55.54–56.50). The second and third requests reused 24 prompt KV tokens, so only one uncached prefill value is available and no repeated prefill rate is claimed. GPU1 peaked at 10,529 MiB, 95%, 53°C and 149.98 W under the configured 150 W limit, then returned to 0 MiB after cooldown. The hosted GPU0 server remained allocated and untouched. This is an upstream reference only; `llm.asm` still has no Inkling model inference route.
+
+Evidence: [report](../history/2026-12-09-inkling-gpu1-repeat.md) and [raw manifest/logs](../history/evidence/2026-12-09-inkling-gpu1-repeat/manifest.json).
+
+## 2026-12-08 — Qwen3 short workload microprofiles on T5500
+
+At runtime source commit `698fb32` (no inference-source file differences from workspace commit `0924421`), Qwen3-0.6B Q8_0 produced three-repeat CPU and V100 GPU1 measurements for one general-chat response, one tiny Python function, and one arithmetic prompt. The official `.asmbin` SHA-256 is `20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8`. General chat measured 4.61/3.04 tok/s prefill/decode on five X5675 threads and 557.70/396.38 tok/s on one-thread Volta GPU1. The coding microtask measured 4.66/3.38 CPU and 559.05/451.43 GPU1. The fixed 32-token arithmetic probe measured 4.71/3.62 CPU and 559.82/483.12 GPU1, but its answer was cut off before completion. A separate 128-token arithmetic response generated 112 tokens and answered correctly (`60 km/h`) with byte-identical CPU/GPU output; that longer probe measured 4.71/3.58 CPU and 517.34/460.84 GPU1. All repeated stdout results matched across backends. GPU1 sampled 132 W peak, 47°C, 74% SM and 1,039 MiB framebuffer against its configured 150 W cap, then returned to 0 MiB. The existing GPU0 server was untouched. These short Qwen3 microtasks do not establish batch/concurrent service, long-context, broad quality, Qwen4, or Inkling performance.
+
+Evidence: [report](../history/2026-12-08-p5-7b-qwen3-workload-microprofiles.md), [machine manifest and raw captures](../history/evidence/2026-12-08-p5-7b-qwen3-concise/), and [initial fixed-budget prompts](../history/evidence/2026-12-08-p5-7b-qwen3-workloads/).
+
+A separate synthetic long-context probe on the same V100 GPU1 repeated token ID `14324` 1,024 times at context 2,048, generating one token. Three runs measured median 516.85 tok/s prefill (515.43–517.52), 2.34 s wall time and 734,068 KiB peak RSS. Sampled maxima were 147 W and 54°C; GPU1 returned to 0 MiB after 10 seconds. This does not compare CPU performance or model useful natural-language long-context processing. [Manifest and raw logs](../history/evidence/2026-12-08-p5-7b-qwen3-long-context/).
+
+Two independent one-thread CPU CLI requests on physical X5675 cores 2 and 3 completed a short coding prompt in a median 43.77 s concurrently versus 86.92 s when serialized, yielding 0.640 vs 0.322 aggregate output tokens/s (1.99×) across three repeat pairs. Each request still took roughly 43.5–43.8 s and outputs matched exactly. This is a process-level CPU concurrency observation, not server batching or a multi-session service feature. [Manifest and raw logs](../history/evidence/2026-12-08-p5-7b-qwen3-concurrency/).
+
 These are existing repository-reported comparison points. They are **not** results from the two newly identified target systems unless explicitly stated. Re-run under the new benchmark protocol before using them to claim present-day performance.
 
 ## 2026-11-29 — Ternary-Bonsai-1.7B GPU
@@ -115,5 +137,11 @@ Evidence: [P1.438 report](../history/2026-12-07-p1-438-ssse3-iq2-xxs.md), [SWARM
 The isolated `gpu-volta` PTX6.0/`sm_70` build ran pinned Qwen3-0.6B Q8_0 on physical V100 GPU1 (CC7.0, PCI `0000:04:00.0`, driver 580.196.07), with GPU0 invisible to the process. The model is the official Qwen3-0.6B revision `c1899de289a04d12100db370d81485cdf75e47ca`, `.asmbin` v2 SHA-256 `20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8`. Five repeated runs used the same 22 prompt tokens, greedy eight-token output, context 256, one host inference thread and single-request concurrency. Median prefill was 568.40 tok/s (546.94–569.49); median decode was 483.78 tok/s (464.01–484.69). Same-host CPU/GPU logits had cosine 1.0, max absolute error `3.01e-05`, RMSE `6.00e-06`, identical top-1 and KL `1.86e-12`. Sampled GPU1 peak was 138.7 W, 983 MiB and 48°C under the configured 150 W limit; it returned to 0 MiB after each run. GPU0 remained at 14,855 MiB/0%.
 
 These numbers are provisional: the T5500 CPU pilot ran on CPU0–5 while benchmark affinity was CPU6–11, which are SMT siblings on the same six physical cores. A separate context-2048 smoke passed at 507.02 tok/s prefill and 456.63 tok/s decode but is not a repeated baseline. This supports only bounded experimental Qwen3 Q8_0 execution; it does not establish Qwen4/Inkling, ternary full-model, KV8/KV16, sustained or multi-GPU support. Repeat after the CPU pilot completes and the host is quiet.
+
+### Synthetic mapped-host table reads — T5500 V100 GPU1
+
+At 2026-12-09, three current-branch quiet-host runs compared direct mapped reads with CPU gather plus synchronous H2D for deterministic synthetic hot (64 KiB), sequential (2 MiB) and random (8 MiB) patterns. Median-of-run-medians were respectively 299.867/351.811/351.209 µs direct and 660.741/680.747/775.920 µs staged; exact XOR parity passed all nine pattern/run pairs. GPU1 peak sampled power was 47.83 W and post-run usage returned to zero. This is a synthetic microbenchmark, not a model trace, end-to-end baseline, or production policy selection. RTX comparison remains gated by P0.10.
+
+Evidence: [P3.6b.1 report](../history/2026-12-09-p3-6b-t5500-quiet-repeat.md), [machine manifest and raw evidence](../history/evidence/2026-12-09-p3-6b-t5500-quiet/).
 
 Evidence: [P2.9 report](../history/2026-12-08-p2-9-volta-model.md), [raw logs, telemetry, model hash and logits](../history/evidence/2026-12-08-p2-9-volta-model/), and [capability matrix](gpu-kernel-capability.md).

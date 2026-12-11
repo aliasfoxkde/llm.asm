@@ -1,0 +1,343 @@
+Linux 6.8.0-151-generic (t5500) 	12/09/26 	_x86_64_	(12 CPU)
+
+07:06:50      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:51     1000    837734   44.00   56.00    0.00    0.00  100.00     4  llama-bench
+
+07:06:50      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:51     1000    837734 234159.00      0.00 16490860 12143180  12.28  llama-bench
+
+07:06:50      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:51     1000    837734      0.00      4.00      0.00       0  llama-bench
+
+07:06:51      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:52     1000    837734  310.00   18.00    0.00    0.00  328.00     7  llama-bench
+
+07:06:51      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:52     1000    837734  70354.00      0.00 56708576 15079640  15.25  llama-bench
+
+07:06:51      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:52     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:06:52      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:53     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:06:52      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:53     1000    837734     16.00      0.00 56708576 15098464  15.27  llama-bench
+
+07:06:52      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:53     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:06:53      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:54     1000    837734  399.00    0.00    0.00    0.00  399.00     7  llama-bench
+
+07:06:53      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:54     1000    837734     16.00      0.00 56708576 15117160  15.29  llama-bench
+
+07:06:53      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:54     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:06:54      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:55     1000    837734  374.00    4.00    0.00    0.00  378.00     7  llama-bench
+
+07:06:54      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:55     1000    837734  19223.00      0.00 56722688 15161284  15.33  llama-bench
+
+07:06:54      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:55     1000    837734      0.00      4.00      0.00       0  llama-bench
+
+07:06:55      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:56     1000    837734  398.00    0.00    0.00    0.00  398.00     7  llama-bench
+
+07:06:55      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:56     1000    837734     16.00      0.00 56722688 15179984  15.35  llama-bench
+
+07:06:55      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:56     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:06:56      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:57     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:06:56      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:57     1000    837734     32.00      0.00 56722688 15221592  15.39  llama-bench
+
+07:06:56      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:57     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:06:57      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:58     1000    837734  399.00    1.00    0.00    0.00  400.00     7  llama-bench
+
+07:06:57      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:58     1000    837734     16.00      0.00 56722688 15244444  15.42  llama-bench
+
+07:06:57      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:58     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:06:58      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:06:59     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:06:58      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:06:59     1000    837734     16.00      0.00 56722688 15263136  15.44  llama-bench
+
+07:06:58      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:06:59     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:06:59      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:00     1000    837734  399.00    0.00    0.00    0.00  399.00     7  llama-bench
+
+07:06:59      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:00     1000    837734     32.00      0.00 56722688 15308716  15.48  llama-bench
+
+07:06:59      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:00     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:00      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:01     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:00      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:01     1000    837734     16.00      0.00 56722688 15327412  15.50  llama-bench
+
+07:07:00      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:01     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:01      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:02     1000    837734  399.00    1.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:01      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:02     1000    837734     32.00      0.00 56722688 15366920  15.54  llama-bench
+
+07:07:01      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:02     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:02      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:03     1000    837734  399.00    0.00    0.00    1.00  399.00     7  llama-bench
+
+07:07:02      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:03     1000    837734     16.00      0.00 56722688 15385616  15.56  llama-bench
+
+07:07:02      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:03     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:03      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:04     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:03      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:04     1000    837734     31.00      0.00 56722688 15423072  15.60  llama-bench
+
+07:07:03      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:04     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:04      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:05     1000    837734  399.00    0.00    0.00    0.00  399.00     7  llama-bench
+
+07:07:04      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:05     1000    837734     16.00      0.00 56722688 15441892  15.62  llama-bench
+
+07:07:04      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:05     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:05      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:06     1000    837734  399.00    1.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:05      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:06     1000    837734     31.00      0.00 56722688 15479412  15.66  llama-bench
+
+07:07:05      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:06     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:06      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:07     1000    837734  398.00    0.00    0.00    0.00  398.00     7  llama-bench
+
+07:07:06      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:07     1000    837734     15.00      0.00 56722688 15496088  15.67  llama-bench
+
+07:07:06      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:07     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:07      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:08     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:07      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:08     1000    837734     32.00      0.00 56722688 15533612  15.71  llama-bench
+
+07:07:07      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:08     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:08      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:09     1000    837734  399.00    0.00    0.00    0.00  399.00     7  llama-bench
+
+07:07:08      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:09     1000    837734     15.00      0.00 56722688 15552304  15.73  llama-bench
+
+07:07:08      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:09     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:09      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:10     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:09      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:10     1000    837734     31.00      0.00 56722688 15591816  15.77  llama-bench
+
+07:07:09      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:10     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:10      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:11     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:10      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:11     1000    837734     16.00      0.00 56722688 15610636  15.79  llama-bench
+
+07:07:10      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:11     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:11      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:12     1000    837734  399.00    1.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:11      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:12     1000    837734     16.00      0.00 56722688 15627348  15.81  llama-bench
+
+07:07:11      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:12     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:12      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:13     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:12      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:13     1000    837734     32.00      0.00 56722688 15664868  15.84  llama-bench
+
+07:07:12      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:13     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:13      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:14     1000    837734  399.00    0.00    0.00    0.00  399.00     7  llama-bench
+
+07:07:13      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:14     1000    837734     16.00      0.00 56722688 15685736  15.86  llama-bench
+
+07:07:13      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:14     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:14      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:15     1000    837734  400.00    0.00    0.00    1.00  400.00     7  llama-bench
+
+07:07:14      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:15     1000    837734     32.00      0.00 56722688 15723252  15.90  llama-bench
+
+07:07:14      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:15     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:15      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:16     1000    837734  399.00    0.00    0.00    0.00  399.00     7  llama-bench
+
+07:07:15      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:16     1000    837734     16.00      0.00 56722688 15745984  15.93  llama-bench
+
+07:07:15      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:16     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:16      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:17     1000    837734  398.00    1.00    0.00    0.00  399.00     1  llama-bench
+
+07:07:16      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:17     1000    837734     30.00      0.00 56722688 15777312  15.96  llama-bench
+
+07:07:16      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:17     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:17      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:18     1000    837734  399.00    0.00    0.00    0.00  399.00     1  llama-bench
+
+07:07:17      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:18     1000    837734     16.00      0.00 56722688 15796136  15.98  llama-bench
+
+07:07:17      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:18     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:18      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:19     1000    837734  399.00    0.00    0.00    0.00  399.00     7  llama-bench
+
+07:07:18      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:19     1000    837734     32.00      0.00 56722688 15833784  16.01  llama-bench
+
+07:07:18      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:19     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:19      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:20     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:19      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:20     1000    837734     16.00      0.00 56722688 15852480  16.03  llama-bench
+
+07:07:19      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:20     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:20      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:21     1000    837734  399.00    1.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:20      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:21     1000    837734     31.00      0.00 56722688 15887952  16.07  llama-bench
+
+07:07:20      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:21     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:21      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:22     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:21      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:22     1000    837734     16.00      0.00 56722688 15908820  16.09  llama-bench
+
+07:07:21      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:22     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:22      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:23     1000    837734  399.00    0.00    0.00    0.00  399.00     1  llama-bench
+
+07:07:22      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:23     1000    837734     16.00      0.00 56722688 15927512  16.11  llama-bench
+
+07:07:22      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:23     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:23      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:24     1000    837734  400.00    0.00    0.00    0.00  400.00     1  llama-bench
+
+07:07:23      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:24     1000    837734     31.00      0.00 56722688 15964968  16.15  llama-bench
+
+07:07:23      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:24     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:24      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:25     1000    837734  399.00    1.00    0.00    0.00  400.00     1  llama-bench
+
+07:07:24      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:25     1000    837734     16.00      0.00 56722688 15983672  16.17  llama-bench
+
+07:07:24      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:25     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:25      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:26     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:25      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:26     1000    837734     32.00      0.00 56722688 16019200  16.20  llama-bench
+
+07:07:25      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:26     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:26      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:27     1000    837734  400.00    0.00    0.00    0.00  400.00     7  llama-bench
+
+07:07:26      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:27     1000    837734     15.00      0.00 56722688 16037956  16.22  llama-bench
+
+07:07:26      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:27     1000    837734      0.00      0.00      0.00       0  llama-bench
+
+07:07:27      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+07:07:28     1000    837734  332.00   17.00    0.00    1.00  349.00     7  llama-bench
+
+07:07:27      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+07:07:28     1000    837734     16.00      0.00 56022548 8337104   8.43  llama-bench
+
+07:07:27      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+07:07:28     1000    837734      0.00      4.00      0.00       0  llama-bench

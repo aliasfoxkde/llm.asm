@@ -1,0 +1,129 @@
+{
+  "format": "inkling-iq3s-t5500-cpu-repeat-v1",
+  "captured_utc": "2026-12-09T00:22:50Z/2026-12-09T00:28:35Z",
+  "repository": {
+    "name": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "b50567c",
+    "working_tree_before_run": "clean"
+  },
+  "host": {
+    "address": "192.168.0.203",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic",
+    "cpu": "Intel Xeon X5675",
+    "sockets": 1,
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "host_ram_gib": 94,
+    "inference_threads": 6,
+    "cpu_affinity": "not pinned",
+    "server_process_cpu_percent_samples": {
+      "count": 259,
+      "median": 587.0,
+      "max": 592.0,
+      "interpretation": "percent of one CPU; approximately six logical CPUs"
+    },
+    "server_process_rss_peak_mib": 11353.14
+  },
+  "model": {
+    "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "bytes": 11425259648,
+    "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "architecture": "inkling2_loop",
+    "tensor_count": 704
+  },
+  "engine": {
+    "kind": "upstream llama.cpp CPU reference; not llm.asm",
+    "source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "binary_version": "1.1.0-dev build 1 commit 72a780e",
+    "binary_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+    "compiler": "GNU 13.3.0, Linux x86_64",
+    "arguments": "-ngl 0 -sm none -t 6 -c 512 -b 128 -ub 64 -np 1",
+    "cuda_visible_devices": "empty",
+    "warmup_requests": 1,
+    "warmup_result": "answer 2, normal stop",
+    "kv_prompt_cache": false
+  },
+  "gpu_isolation": {
+    "nvidia_smi_reported_no_cuda_device_for_process": true,
+    "gpu_layers": 0,
+    "gpu1_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "gpu1_utilization_percent_max": 0,
+    "gpu1_memory_mib_max": 0,
+    "gpu0_uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+    "gpu0_utilization_percent_before_during_after": 0,
+    "gpu0_memory_mib_before_during_after": 14889,
+    "gpu0_hosted_server_pid": 1164,
+    "gpu0_exposed_to_test": false,
+    "gpu0_modified_or_stopped": false,
+    "lock_free_after_cleanup": true
+  },
+  "execution": {
+    "prompt": "What is 1 + 1? Reply with one digit.",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 64,
+    "requests": 3,
+    "prompt_tokens_each": 28,
+    "completion_tokens_each": 51,
+    "finish_reason_each": "stop",
+    "answer_each": "2",
+    "prompt_cache_hit_tokens_each": 0,
+    "per_request": [
+      {"prefill_tok_s": 1.325883, "decode_tok_s": 1.172528, "http_seconds": 63.782204},
+      {"prefill_tok_s": 1.328474, "decode_tok_s": 1.143699, "http_seconds": 64.802006},
+      {"prefill_tok_s": 1.317043, "decode_tok_s": 1.148306, "http_seconds": 64.809608}
+    ],
+    "prefill_tok_s_median": 1.325883,
+    "prefill_tok_s_min_max": [1.317043, 1.328474],
+    "decode_tok_s_median": 1.148306,
+    "decode_tok_s_min_max": [1.143699, 1.172528],
+    "http_seconds_median": 64.802006,
+    "http_seconds_min_max": [63.782204, 64.809608],
+    "all_response_payloads_present": true,
+    "server_log_records_all_three_normal_stops": true
+  },
+  "wrapper": {
+    "ssh_command_exit_status": 1,
+    "inference_request_status": "all three measured requests succeeded; warmup succeeded",
+    "cleanup_status": "server process exited; GPU telemetry sampler stopped; lock free",
+    "diagnosis": "set -e propagated the nonzero wait status from the deliberately terminated background nvidia-smi sampler after inference and server cleanup; see wrapper-exit-diagnosis.txt"
+  },
+  "comparison_with_pinned_gpu1_repeat": {
+    "gpu1_median_decode_tok_s": 56.2024,
+    "cpu_six_thread_median_decode_tok_s": 1.148306,
+    "ratio_gpu1_to_cpu": 48.94,
+    "interpretation": "descriptive only: CPU used six threads versus one GPU host thread; decode token counts differ by one, and the GPU run did not have an uncached prefill repeat"
+  },
+  "limitations": [
+    "Upstream llama.cpp reference only; no llm.asm Inkling inference route exists.",
+    "CPU affinity was not pinned and the process ran concurrently with the idle hosted GPU0 server.",
+    "Three responses match the expected arithmetic answer and stop behavior; no logits, token IDs, broad quality or semantic evaluation is claimed.",
+    "GPU0 remains occupied by the hosted server; no Inkling GPU0 result exists.",
+    "The outer wrapper returned 1 due to telemetry-process wait during cleanup despite successful inference requests."
+  ],
+  "evidence": [
+    "artifact-sha256.txt",
+    "binary-version.txt",
+    "request.json",
+    "warmup.json",
+    "response-1.json",
+    "response-2.json",
+    "response-3.json",
+    "gpu-before.csv",
+    "gpu-telemetry.csv",
+    "gpu-after.csv",
+    "processes-before.csv",
+    "processes-after.csv",
+    "server-process-start.csv",
+    "server-process-samples.csv",
+    "server.log",
+    "host-load-before.txt",
+    "post-run-host-snapshot.txt",
+    "lock-after.txt",
+    "wrapper-exit-diagnosis.txt"
+  ]
+}

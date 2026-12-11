@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aliasfoxkde.github.io/llm.asm/formats/runtime-profile-bundle-v1.schema.json",
+  "title": "llm.asm provenance-bound runtime profile bundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "created_at_utc", "source_revision", "config", "hardware_fingerprint", "model_fingerprint", "calibration_sources", "calibration_sha256", "runtime_binaries", "recommendation", "bundle_sha256"],
+  "properties": {
+    "schema": {"const": "llm.asm.runtime-profile-bundle-v1"},
+    "version": {"const": 1},
+    "created_at_utc": {"type": "string", "format": "date-time"},
+    "source_revision": {"type": "string", "minLength": 1},
+    "config": {"type": "object"},
+    "hardware_fingerprint": {"$ref": "hardware-fingerprint-v1.schema.json"},
+    "model_fingerprint": {"$ref": "model-fingerprint-v1.schema.json"},
+    "calibration_sources": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["sha256", "json_utf8_base64"], "properties": {"sha256": {"$ref": "#/$defs/hash"}, "json_utf8_base64": {"type": "string", "contentEncoding": "base64"}}}},
+    "calibration_sha256": {"$ref": "#/$defs/hash"},
+    "runtime_binaries": {"type": "object", "additionalProperties": false, "required": ["cpu_sha256", "gpu_sha256"], "properties": {"cpu_sha256": {"$ref": "#/$defs/hashOrNull"}, "gpu_sha256": {"$ref": "#/$defs/hashOrNull"}}},
+    "recommendation": {"type": "object", "required": ["status", "selected_profile"], "properties": {"status": {"const": "selected"}, "selected_profile": {"type": "object"}}},
+    "bundle_sha256": {"$ref": "#/$defs/hash"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hashOrNull": {"oneOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]}
+  }
+}

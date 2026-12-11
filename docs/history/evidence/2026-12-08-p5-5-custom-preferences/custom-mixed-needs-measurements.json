@@ -1,0 +1,97 @@
+{
+  "application": "not_applied",
+  "calibration_sha256": "16c868399f0a245149e093023dbff92fcb7efd4c72037d7b1bb18dc77bf9c1ab",
+  "constraints": {
+    "allowed_backends": null,
+    "max_threads": null
+  },
+  "decision_reasons": [
+    "At least one weighted objective has no compatible measurement, so no profile was selected."
+  ],
+  "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+  "limitations": [
+    "This offline result uses only the fixed calibration workload and caller-supplied hardware, visibility and physical-gate evidence.",
+    "Intelligence/quality, concurrency and request latency require separately validated measurement protocols before they can affect selection.",
+    "Custom weights express preference and never select or imply a quantization level by themselves."
+  ],
+  "metric_availability": {
+    "concurrency": "not measured by the fixed-probe calibration",
+    "intelligence_quality": "token identity is only a pass/fail parity gate; no intelligence or quality score is measured",
+    "latency": "not measured as request or time-to-first-token latency; decode throughput is not substituted",
+    "speed": "measured prefill and decode token rates; selected with their geometric mean"
+  },
+  "mode": "custom",
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "preference_weights": {
+    "concurrency": 0.2,
+    "intelligence_quality": 0.2,
+    "latency": 0.1,
+    "speed": 0.5
+  },
+  "rejected_candidates": [
+    {
+      "backend": "cpu",
+      "candidate_index": 1,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "adab5bc366c96a45be598feeb9b2492d221570adfeb2c68127cd5aa081403a92",
+      "source_candidate_index": 0,
+      "threads": 5
+    },
+    {
+      "backend": "cpu",
+      "candidate_index": 2,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "adab5bc366c96a45be598feeb9b2492d221570adfeb2c68127cd5aa081403a92",
+      "source_candidate_index": 1,
+      "threads": 6
+    },
+    {
+      "backend": "cpu",
+      "candidate_index": 3,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "cab42ab420c36b612b202c5efb298ad7c32bfce8dbd66cf5a7e9a14604eedc7b",
+      "source_candidate_index": 0,
+      "threads": 1
+    },
+    {
+      "backend": "cpu",
+      "candidate_index": 4,
+      "device_uuid": null,
+      "rejection_reasons": [
+        "cpu_affinity_not_representable_in_runtime_config"
+      ],
+      "source_calibration_sha256": "cab42ab420c36b612b202c5efb298ad7c32bfce8dbd66cf5a7e9a14604eedc7b",
+      "source_candidate_index": 1,
+      "threads": 6
+    }
+  ],
+  "schema": "llm.asm.custom-recommendation-v1",
+  "score_definition": null,
+  "selected_profile": null,
+  "status": "needs_measurements",
+  "suggested_config": null,
+  "unmeasured_weighted_objectives": [
+    "intelligence_quality",
+    "concurrency",
+    "latency"
+  ],
+  "weighted_objectives": [
+    "speed",
+    "intelligence_quality",
+    "concurrency",
+    "latency"
+  ],
+  "workload": {
+    "context_tokens": 256,
+    "max_new_tokens": 8
+  }
+}

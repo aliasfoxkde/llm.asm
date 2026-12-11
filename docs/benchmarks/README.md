@@ -125,3 +125,10 @@ Mapped host memory is shared host backing, not local VRAM. Direct remote reads s
 - Use enough repetitions to expose variance.
 - Preserve failed runs, benchmark logs, OOMs, fallbacks and unsupported-path errors.
 - A hybrid win must repeat against the best single-backend baseline under the same model, prompt, output length, quality gate and thermal state.
+
+
+## Public benchmark extension (planned)
+
+The [P7 plan](../planning/2026-12-09-benchmark-platform-product-plan.md) adds versioned public run artifacts, sanitizer, GitHub PR submission and a generated static explorer. This local protocol remains authoritative; extend it rather than creating a conflicting native schema.
+
+Every public run identifies protocol/preset/workload, model/tokenizer/template/adapter, runtime commit/build, hardware/driver and deployment cohort. Separate native-tuned, native-portable, container, VM, installed WebOS, live ISO, browser WebGPU/WASM, mobile and remote. The user previews redaction. Trusted base-branch CI validates artifacts only; never executes contributor code. Generated data comes from accepted immutable records. Protocol-valid is not reproduced. Keep speculative stream-event and accepted-token semantics explicit.

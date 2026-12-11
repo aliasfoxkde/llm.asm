@@ -1,0 +1,123 @@
+{
+  "format": "p3-6b-1-t5500-quiet-mapped-read-v1",
+  "captured_utc": "2026-12-09T00:37:00Z/2026-12-09T00:37:03Z",
+  "repository": {
+    "name": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "commit": "953cdce",
+    "working_tree_before_build": "clean",
+    "source_file": "01-qwen3-inference/test_pinned_staging_cuda.c",
+    "source_sha256": "6fde033fb5b2eb4e7f2210f948ef215f08f9eeec963c5a4cad05c176f6568487"
+  },
+  "build": {
+    "host": "SWARMONE Debian 13 x86_64",
+    "compiler": "GCC 14.2.0",
+    "flags": "-std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+    "binary_sha256": "2eb68ba68f9c2820bc98056fcb7e713b460d36bccfe8c487830fefdfb2ade1f4",
+    "no_avx_isa_audit": "passed"
+  },
+  "host": {
+    "address": "192.168.0.203",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic",
+    "cpu": "Intel Xeon X5675",
+    "sockets": 1,
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "load_average_before": [0.00, 0.58, 0.89],
+    "competing_cpu_pilot": false
+  },
+  "gpu": {
+    "physical_index": 1,
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "pci_bus_id": "00000000:04:00.0",
+    "driver": "580.196.07",
+    "configured_power_limit_w": 150.0,
+    "exclusive_lock": "/home/mkinney/LLM/.gpu.lock",
+    "gpu0_exposed_to_test": false,
+    "gpu0_hosted_server_pid": 1164,
+    "gpu0_memory_mib_before_after": [14889, 14889],
+    "gpu0_utilization_before_after_percent": [0, 0],
+    "gpu1_utilization_before_after_percent": [0, 0],
+    "gpu1_memory_mib_before_after": [0, 0],
+    "gpu1_telemetry_interval_ms": 100,
+    "gpu1_telemetry_samples": 6,
+    "gpu1_peak_sampled_power_w": 47.83,
+    "gpu1_peak_sampled_temperature_c": 43,
+    "gpu1_peak_sampled_utilization_percent": 12,
+    "gpu1_peak_sampled_memory_mib": 315,
+    "lock_free_after": true
+  },
+  "benchmark": {
+    "type": "synthetic mapped-host read vs CPU gather plus synchronous H2D",
+    "table_bytes": 8388608,
+    "row_bytes": 256,
+    "queries_per_pattern": 8192,
+    "payload_bytes_per_pattern": 2097152,
+    "direct_samples_per_pattern_per_run": 5,
+    "staged_samples_per_pattern_per_run": 3,
+    "warmup": "each path",
+    "process_runs": 3,
+    "correctness": "exact XOR checksum parity passed in all 9 pattern/runs and all 3 exit codes were zero",
+    "patterns": {
+      "hot_64k": {
+        "direct_run_medians_us": [298.951, 299.867, 300.243],
+        "direct_median_of_run_medians_us": 299.867,
+        "direct_range_of_run_medians_us": [298.951, 300.243],
+        "staged_run_medians_us": [662.496, 660.741, 658.946],
+        "staged_median_of_run_medians_us": 660.741,
+        "staged_range_of_run_medians_us": [658.946, 662.496],
+        "staged_to_direct_ratio": 2.203
+      },
+      "sequential_2m": {
+        "direct_run_medians_us": [352.013, 351.789, 351.811],
+        "direct_median_of_run_medians_us": 351.811,
+        "direct_range_of_run_medians_us": [351.789, 352.013],
+        "staged_run_medians_us": [686.170, 673.620, 680.747],
+        "staged_median_of_run_medians_us": 680.747,
+        "staged_range_of_run_medians_us": [673.620, 686.170],
+        "staged_to_direct_ratio": 1.935
+      },
+      "random_8m": {
+        "direct_run_medians_us": [351.150, 351.616, 351.209],
+        "direct_median_of_run_medians_us": 351.209,
+        "direct_range_of_run_medians_us": [351.150, 351.616],
+        "staged_run_medians_us": [775.920, 762.772, 797.537],
+        "staged_median_of_run_medians_us": 775.920,
+        "staged_range_of_run_medians_us": [762.772, 797.537],
+        "staged_to_direct_ratio": 2.209
+      }
+    }
+  },
+  "limitations": [
+    "The table and access patterns are synthetic; this is not a Qwen4 PLE or Inkling model-derived query trace.",
+    "Only the T5500 V100 GPU1 target was measured; RTX remains gated by P0.10.",
+    "These short microbenchmark results do not select a production memory policy or establish end-to-end inference improvement.",
+    "The hosted GPU0 service remained resident but sampled idle and was isolated from the test.",
+    "P0.7 physical PSU/carrier/cable qualification and historical above-limit telemetry remain unresolved."
+  ],
+  "evidence": [
+    "binary-sha256.txt",
+    "ldd.txt",
+    "uname.txt",
+    "lscpu.txt",
+    "uptime-before.txt",
+    "uptime-after.txt",
+    "gpu-before.csv",
+    "gpu-after.csv",
+    "processes-before.csv",
+    "processes-after.csv",
+    "gpu0-server-before.txt",
+    "gpu0-server-after.txt",
+    "gpu1-telemetry.csv",
+    "run-1.txt",
+    "run-2.txt",
+    "run-3.txt",
+    "run-1-exit.txt",
+    "run-2-exit.txt",
+    "run-3-exit.txt",
+    "lock-after.txt"
+  ]
+}

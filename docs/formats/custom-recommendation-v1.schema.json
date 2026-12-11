@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm.asm/schemas/custom-recommendation-v1.schema.json",
+  "title": "llm.asm custom objective preference result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "mode", "hardware_sha256", "model_sha256", "calibration_sha256", "workload", "constraints", "preference_weights", "weighted_objectives", "unmeasured_weighted_objectives", "metric_availability", "score_definition", "selected_profile", "suggested_config", "decision_reasons", "rejected_candidates", "application", "limitations"],
+  "properties": {
+    "schema": {"const": "llm.asm.custom-recommendation-v1"},
+    "status": {"enum": ["selected", "needs_measurements", "no_eligible_candidates"]},
+    "mode": {"const": "custom"},
+    "hardware_sha256": {"$ref": "#/$defs/sha256"},
+    "model_sha256": {"$ref": "#/$defs/sha256"},
+    "calibration_sha256": {"$ref": "#/$defs/sha256"},
+    "workload": {"type": "object", "additionalProperties": false, "required": ["context_tokens", "max_new_tokens"], "properties": {"context_tokens": {"type": "integer", "minimum": 1}, "max_new_tokens": {"type": "integer", "minimum": 1}}},
+    "constraints": {"type": "object", "additionalProperties": false, "required": ["max_threads", "allowed_backends"], "properties": {"max_threads": {"type": ["integer", "null"], "minimum": 1, "maximum": 256}, "allowed_backends": {"type": ["array", "null"], "items": {"enum": ["cpu", "cuda-volta", "cuda-sm80"]}, "uniqueItems": true}}},
+    "preference_weights": {"type": "object", "additionalProperties": false, "required": ["speed", "intelligence_quality", "concurrency", "latency"], "properties": {"speed": {"$ref": "#/$defs/weight"}, "intelligence_quality": {"$ref": "#/$defs/weight"}, "concurrency": {"$ref": "#/$defs/weight"}, "latency": {"$ref": "#/$defs/weight"}}},
+    "weighted_objectives": {"$ref": "#/$defs/objectives"},
+    "unmeasured_weighted_objectives": {"$ref": "#/$defs/objectives"},
+    "metric_availability": {"type": "object", "additionalProperties": false, "required": ["speed", "intelligence_quality", "concurrency", "latency"], "properties": {"speed": {"type": "string"}, "intelligence_quality": {"type": "string"}, "concurrency": {"type": "string"}, "latency": {"type": "string"}}},
+    "score_definition": {"type": ["string", "null"]},
+    "selected_profile": {"anyOf": [{"$ref": "#/$defs/profile"}, {"type": "null"}]},
+    "suggested_config": {"anyOf": [{"type": "object"}, {"type": "null"}]},
+    "decision_reasons": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "rejected_candidates": {"type": "array", "items": {"type": "object"}},
+    "application": {"const": "not_applied"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "weight": {"type": "number", "minimum": 0, "maximum": 1},
+    "objectives": {"type": "array", "uniqueItems": true, "items": {"enum": ["speed", "intelligence_quality", "concurrency", "latency"]}},
+    "profile": {"type": "object", "additionalProperties": false, "required": ["candidate_index", "source_calibration_sha256", "source_candidate_index", "backend", "device_uuid", "threads", "prefill_median", "decode_median", "balanced_score", "token_parity_verified"], "properties": {"candidate_index": {"type": "integer", "minimum": 0}, "source_calibration_sha256": {"$ref": "#/$defs/sha256"}, "source_candidate_index": {"type": "integer", "minimum": 0}, "backend": {"enum": ["cpu", "cuda-volta", "cuda-sm80"]}, "device_uuid": {"type": ["string", "null"]}, "threads": {"type": "integer", "minimum": 1, "maximum": 256}, "prefill_median": {"type": "number", "exclusiveMinimum": 0}, "decode_median": {"type": "number", "exclusiveMinimum": 0}, "balanced_score": {"type": "number", "exclusiveMinimum": 0}, "token_parity_verified": {"type": "boolean"}}}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "selected"}}}, "then": {"properties": {"selected_profile": {"$ref": "#/$defs/profile"}, "suggested_config": {"type": "object"}, "unmeasured_weighted_objectives": {"maxItems": 0}}}, "else": {"properties": {"selected_profile": {"type": "null"}, "suggested_config": {"type": "null"}}}}
+  ]
+}

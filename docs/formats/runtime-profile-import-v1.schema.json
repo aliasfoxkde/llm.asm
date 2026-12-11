@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aliasfoxkde.github.io/llm.asm/formats/runtime-profile-import-v1.schema.json",
+  "title": "llm.asm revalidated runtime profile import v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "bundle_sha256", "calibration_sha256", "selected_profile", "suggested_config", "rejection_reasons", "application"],
+  "properties": {
+    "schema": {"const": "llm.asm.runtime-profile-import-v1"},
+    "status": {"enum": ["eligible", "ineligible"]},
+    "bundle_sha256": {"$ref": "#/$defs/hash"},
+    "calibration_sha256": {"$ref": "#/$defs/hash"},
+    "selected_profile": {"type": ["object", "null"]},
+    "suggested_config": {"type": ["object", "null"]},
+    "rejection_reasons": {"type": "array", "items": {"type": "string"}},
+    "revalidation": {"type": "object"},
+    "application": {"const": "not_applied"}
+  },
+  "$defs": {"hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

@@ -1,0 +1,5 @@
+captured=2026-12-09T07:46:44Z
+ 07:46:44 up 2 days,  8:32,  1 user,  load average: 11.44, 6.79, 3.58
+               total        used        free      shared  buff/cache   available
+Mem:            94Gi        11Gi       2.1Gi        62Mi        81Gi        82Gi
+Swap:          8.0Gi       256Ki       8.0Gi

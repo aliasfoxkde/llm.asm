@@ -1,0 +1,8 @@
+{
+  "samples": 49,
+  "window_seconds": 10,
+  "one_core_pct_mean": 57.37959183673469,
+  "one_core_pct_max": 104.1,
+  "logical_cpus": 12,
+  "host_pct_mean": 4.781632653061224
+}

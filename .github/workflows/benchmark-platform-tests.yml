@@ -1,0 +1,66 @@
+name: Benchmark Platform Tests
+
+on:
+  push:
+    branches: [main, planning/benchmark-platform-webapp-crossplatform-2026-12]
+    paths:
+      - 'scripts/emit_benchmark_manifest.py'
+      - 'scripts/sanitize_benchmark_export.py'
+      - 'scripts/validate_benchmark_manifest.py'
+      - 'scripts/generate_benchmark_dataset.py'
+      - 'scripts/benchmark_deployment_baseline.py'
+      - 'scripts/run_benchmark_workflow.py'
+      - 'tests/test_emit_benchmark_manifest.py'
+      - 'tests/test_sanitize_benchmark_export.py'
+      - 'tests/test_validate_benchmark_manifest.py'
+      - '.github/workflows/benchmark-platform-tests.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/emit_benchmark_manifest.py'
+      - 'scripts/sanitize_benchmark_export.py'
+      - 'scripts/validate_benchmark_manifest.py'
+      - 'scripts/generate_benchmark_dataset.py'
+      - 'scripts/benchmark_deployment_baseline.py'
+      - 'scripts/run_benchmark_workflow.py'
+      - 'tests/test_emit_benchmark_manifest.py'
+      - 'tests/test_sanitize_benchmark_export.py'
+      - 'tests/test_validate_benchmark_manifest.py'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        python-version: ['3.8', '3.9', '3.10', '3.11']
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest
+    
+    - name: Run benchmark platform tests
+      run: |
+        python -m pytest tests/test_emit_benchmark_manifest.py tests/test_sanitize_benchmark_export.py tests/test_validate_benchmark_manifest.py -v
+    
+    - name: Test workflow script
+      run: |
+        python scripts/run_benchmark_workflow.py \
+          docs/formats/fixtures/manifest-submitted.json \
+          /tmp/test-output \
+          /tmp/test-dataset
+    
+    - name: Validate fixtures
+      run: |
+        python scripts/validate_benchmark_manifest.py docs/formats/fixtures/manifest-submitted.json
+        python scripts/validate_benchmark_manifest.py docs/formats/fixtures/manifest-protocol-valid.json
+        python scripts/validate_benchmark_manifest.py docs/formats/fixtures/manifest-reproduced.json

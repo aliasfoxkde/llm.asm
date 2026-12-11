@@ -1,0 +1,8 @@
+# T5500; CPU-only; no GPU visibility; loopback-only trace capture
+CUDA_VISIBLE_DEVICES='' llama-server \
+  -m /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf \
+  -ngl 0 -c 512 -t 1 -tb 1 -np 1 --host 127.0.0.1 --port 9932 --no-webui --no-warmup
+
+# POST /apply-template: {"messages":[{"role":"user","content":"What is 19 + 23?"}],"add_generation_prompt":true}
+# POST /tokenize: rendered prompt, add_special=false, parse_special=true, with_pieces=true
+# Cross-check: llama-tokenize -m <first-shard.gguf> -f <rendered-prompt.txt> --ids --no-bos

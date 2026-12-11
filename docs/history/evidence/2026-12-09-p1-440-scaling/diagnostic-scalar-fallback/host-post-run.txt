@@ -1,0 +1,48 @@
+2026-12-09T05:15:36+00:00
+ 05:15:36 up 2 days,  6:00,  1 user,  load average: 0.02, 0.25, 0.28
+CPU CORE SOCKET NODE ONLINE
+  0    0      0    0    yes
+  1    1      0    0    yes
+  2    2      0    0    yes
+  3    3      0    0    yes
+  4    4      0    0    yes
+  5    5      0    0    yes
+  6    0      0    0    yes
+  7    1      0    0    yes
+  8    2      0    0    yes
+  9    3      0    0    yes
+ 10    4      0    0    yes
+ 11    5      0    0    yes
+cpu0_scaling_cur_freq_khz=1596000
+cpu1_scaling_cur_freq_khz=1949249
+cpu2_scaling_cur_freq_khz=1596000
+cpu3_scaling_cur_freq_khz=2376441
+cpu4_scaling_cur_freq_khz=1830675
+cpu5_scaling_cur_freq_khz=1879161
+cpu6_scaling_cur_freq_khz=1596000
+cpu7_scaling_cur_freq_khz=1596000
+cpu8_scaling_cur_freq_khz=1695708
+cpu9_scaling_cur_freq_khz=1596000
+cpu10_scaling_cur_freq_khz=1596000
+cpu11_scaling_cur_freq_khz=1729611
+coretemp-isa-0000
+Adapter: ISA adapter
+Core 0:       +20.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +25.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +21.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +20.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +27.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +19.0°C  (high = +80.0°C, crit = +96.0°C)
+
+dell_smm-isa-0000
+Adapter: ISA adapter
+Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
+Motherboard Fan: 1887 RPM  (min =    0 RPM, max = 1500 RPM)
+Chipset Fan:     4563 RPM  (min =    0 RPM, max = 3700 RPM)
+Ambient:           +0.0°C  
+
+               total        used        free      shared  buff/cache   available
+Mem:            94Gi        11Gi       1.4Gi        61Mi        82Gi        82Gi
+Swap:          8.0Gi       256Ki       8.0Gi
+0, Tesla V100-SXM2-16GB, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14889 MiB, 0 %, 44.46 W, 150.00 W, 50
+1, Tesla V100-SXM2-16GB, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 25.46 W, 150.00 W, 40

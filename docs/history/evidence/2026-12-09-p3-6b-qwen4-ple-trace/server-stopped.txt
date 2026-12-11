@@ -1,0 +1,3 @@
+cpu-only-qwen4-server-stopped
+0, 14889 MiB, 0 %
+1, 0 MiB, 0 %

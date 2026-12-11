@@ -1,0 +1,50 @@
+{
+  "format": "llm-asm-model-fingerprint-v1",
+  "generated_at_utc": "2026-12-08T00:00:00Z",
+  "model": {
+    "family": "Qwen3-0.6B Q8_0",
+    "architecture": {
+      "name": "qwen3",
+      "reported_by": "P2.9 pinned .asmbin model report",
+      "layers": null,
+      "total_parameters": null,
+      "active_parameters": null,
+      "context_limit_tokens": null
+    },
+    "weights": [
+      {
+        "role": "base-model",
+        "repository": "Qwen/Qwen3-0.6B exported by llm.asm",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "file": "qwen3-0.6b-q8_0.asmbin",
+        "bytes": null,
+        "sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+        "quantization": "Q8_0",
+        "tensor_count": null,
+        "tensor_type_counts": null
+      }
+    ],
+    "adapter": null,
+    "lookup_table": null,
+    "tokenizer": null,
+    "chat_template": null
+  },
+  "runtime_contract": {
+    "context_tokens": null,
+    "kv_cache_key_type": null,
+    "kv_cache_value_type": null,
+    "batch_tokens": null,
+    "microbatch_tokens": null
+  },
+  "support_status": {
+    "llm_asm_model_runtime": "partial",
+    "evidence_class": "P2.9 bounded Qwen3-0.6B Q8_0 CPU/Volta reference; runtime integration pinned to report"
+  },
+  "source_evidence": [
+    "2026-12-08-p2-9-volta-model/manifest.json"
+  ],
+  "fingerprints": {
+    "model_sha256": "acd3a463f434a80598e9077e436d9d56a19942b95629b4242c2cef247ef78308",
+    "runtime_contract_sha256": "42fd819f55ecb7556300d886e0ee5a6eb8b453d23a81fabeb52a1ca6dca29073"
+  }
+}

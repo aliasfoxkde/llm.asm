@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aliasfoxkde.github.io/llm.asm/formats/pareto-profile-comparison-v1.schema.json",
+  "title": "llm.asm measured Pareto candidate set v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "candidates"],
+  "properties": {
+    "schema": {"const": "llm.asm.pareto-candidate-set-v1"},
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_id", "metrics"],
+        "properties": {
+          "candidate_id": {"type": "string", "minLength": 1},
+          "profile_ref": {"type": "string"},
+          "provenance": {"type": "object"},
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "quality_score": {"$ref": "#/$defs/rateOrMissing"},
+              "aggregate_tokens_per_second": {"$ref": "#/$defs/valueOrMissing"},
+              "per_session_tokens_per_second": {"$ref": "#/$defs/valueOrMissing"},
+              "ttft_ms": {"$ref": "#/$defs/valueOrMissing"},
+              "p95_latency_ms": {"$ref": "#/$defs/valueOrMissing"},
+              "ram_bytes": {"$ref": "#/$defs/valueOrMissing"},
+              "vram_bytes": {"$ref": "#/$defs/valueOrMissing"},
+              "transfer_ms": {"$ref": "#/$defs/valueOrMissing"},
+              "reliability_rate": {"$ref": "#/$defs/rateOrMissing"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "valueOrMissing": {
+      "oneOf": [
+        {"type": "number", "minimum": 0},
+        {"type": "null"}
+      ]
+    },
+    "rateOrMissing": {
+      "oneOf": [
+        {"type": "number", "minimum": 0, "maximum": 1},
+        {"type": "null"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aliasfoxkde.github.io/llm.asm/formats/model-fingerprint-v1.schema.json",
+  "title": "llm.asm model fingerprint v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "generated_at_utc", "model", "runtime_contract", "fingerprints", "support_status", "source_evidence"],
+  "properties": {
+    "format": {"const": "llm-asm-model-fingerprint-v1"},
+    "generated_at_utc": {"type": "string", "format": "date-time"},
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["family", "architecture", "weights", "adapter", "lookup_table", "tokenizer", "chat_template"],
+      "properties": {
+        "family": {"type": "string", "minLength": 1},
+        "architecture": {"type": ["object", "null"], "properties": {"name": {"type": ["string", "null"]}, "reported_by": {"type": ["string", "null"]}, "layers": {"type": ["integer", "null"], "minimum": 1}, "total_parameters": {"type": ["integer", "null"], "minimum": 1}, "active_parameters": {"type": ["integer", "null"], "minimum": 1}, "context_limit_tokens": {"type": ["integer", "null"], "minimum": 1}}, "required": ["name", "reported_by", "layers", "total_parameters", "active_parameters", "context_limit_tokens"], "additionalProperties": false},
+        "weights": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/artifact"}},
+        "adapter": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["artifact", "scale"], "properties": {"artifact": {"$ref": "#/$defs/artifact"}, "scale": {"type": ["number", "null"]}}}]},
+        "lookup_table": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["sha256", "layout", "entry_count"], "properties": {"sha256": {"$ref": "#/$defs/hashOrNull"}, "layout": {"type": ["string", "null"]}, "entry_count": {"type": ["integer", "null"], "minimum": 0}}}]},
+        "tokenizer": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifact"}]},
+        "chat_template": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifact"}]}
+      }
+    },
+    "runtime_contract": {"type": "object", "additionalProperties": false, "required": ["context_tokens", "kv_cache_key_type", "kv_cache_value_type", "batch_tokens", "microbatch_tokens"], "properties": {"context_tokens": {"type": ["integer", "null"], "minimum": 1}, "kv_cache_key_type": {"type": ["string", "null"]}, "kv_cache_value_type": {"type": ["string", "null"]}, "batch_tokens": {"type": ["integer", "null"], "minimum": 1}, "microbatch_tokens": {"type": ["integer", "null"], "minimum": 1}}},
+    "fingerprints": {"type": "object", "additionalProperties": false, "required": ["model_sha256", "runtime_contract_sha256"], "properties": {"model_sha256": {"$ref": "#/$defs/hash"}, "runtime_contract_sha256": {"$ref": "#/$defs/hash"}}},
+    "support_status": {"type": "object", "additionalProperties": false, "required": ["llm_asm_model_runtime", "evidence_class"], "properties": {"llm_asm_model_runtime": {"enum": ["validated", "partial", "unsupported", "not_tested"]}, "evidence_class": {"type": "string"}}},
+    "source_evidence": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hashOrNull": {"oneOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]},
+    "artifact": {"type": "object", "additionalProperties": false, "required": ["role", "repository", "revision", "file", "bytes", "sha256", "quantization", "tensor_count", "tensor_type_counts"], "properties": {"role": {"type": "string"}, "repository": {"type": ["string", "null"]}, "revision": {"type": ["string", "null"]}, "file": {"type": "string", "minLength": 1}, "bytes": {"type": ["integer", "null"], "minimum": 0}, "sha256": {"$ref": "#/$defs/hashOrNull"}, "quantization": {"type": ["string", "null"]}, "tensor_count": {"type": ["integer", "null"], "minimum": 0}, "tensor_type_counts": {"type": ["object", "null"], "additionalProperties": {"type": "integer", "minimum": 0}}}}
+  }
+}

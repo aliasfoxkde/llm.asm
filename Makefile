@@ -72,6 +72,9 @@ EXPERT_HOST_STAGING_TEST := $(BUILD)/test_expert_host_staging
 EXPERT_HOST_PROMOTION_CUDA_TEST := $(BUILD)/test_expert_host_promotion_cuda
 EXPERT_DEVICE_PROMOTION_TEST := $(BUILD)/test_expert_device_promotion
 PINNED_STAGING_CUDA_TEST := $(BUILD)/test_pinned_staging_cuda
+QWEN4_PLE_TRACE_CUDA_TEST := $(BUILD)/test_qwen4_ple_trace_cuda
+QWEN4_PLE_TABLE ?= /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/ngram/Qwen4-35B-A3B-ngram-BF16.gguf
+QWEN4_PLE_TRACE_ROWS ?= docs/history/evidence/2026-12-09-p3-6b-qwen4-ple-trace/rows-for-cuda.txt
 INKLING_CONV_TEST := $(BUILD)/test_inkling_conv
 INKLING_CONV_LIB := $(BUILD)/libinkling_conv.so
 SAFE_MATH_TEST := $(BUILD)/test_safe_math
@@ -143,7 +146,7 @@ TRAIN_OBJS := \
 	$(TRAIN_BUILD)/tui.o \
 	$(TRAIN_BUILD)/main.o
 
-PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test gpu-volta-module-test
+PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta gpu-volta-kv8 gpu-volta-kv16 gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test gpu-volta-module-test
 .PHONY: $(PHONY_GPU) all inference inference-safe test-math test-cpu-features test-cpu-gate test-cpu-topology test-q4-kernel test-q4-k-q8-k test-q4-k-runtime test-iq4-nl-runtime test-iq4-nl-dispatch test-iq4-nl-model-projection test-inkling-control test-inkling-norm test-inkling-state-mix test-inkling-f32-matvec test-inkling-controller-gates test-inkling-controller-output test-inkling-loop-message test-inkling-controller-loop-message test-inkling-controller-loop-message-raw test-inkling-loop-message-raw capture-inkling-loop-message-raw audit-inkling-loop-message-sources audit-inkling-ffn-mix-sources capture-inkling-ffn-mix-raw test-inkling-ffn-mix-raw test-inkling-controller-ffn-mix-raw test-inkling-controller-ffn-mix-raw-computed-topk test-inkling-controller-ffn-router-logits test-inkling-router-probabilities test-inkling-router-bias test-inkling-computed-router-ffn test-inkling-router-gather test-inkling-router-gather-kernel test-inkling-router-normalize-kernel test-inkling-router-normalize test-inkling-router-normalize-aggregate test-inkling-current-residual-mix test-inkling-initial-token-state-mix test-inkling-layer5-state-mix audit-inkling-router-weight-normalization audit-inkling-ffn-raw-state-sources audit-inkling-ffn-block-state-sources audit-inkling-ffn-layer5-state-source capture-inkling-ffn-layer5-operands test-inkling-ffn-layer5-operands test-inkling-bf16-gather verify-inkling-token-embedding test-inkling-residual-add-kernel test-inkling-residual-add audit-inkling-controller-message audit-inkling-control-connector audit-inkling-remaining-router-inputs audit-inkling-router-score-sources test-audit-inkling-remaining-router-inputs test-inkling-topk test-inkling-moe-dispatch test-q5-kernel test-q5-matvec test-q8-k-quantizer test-q6-kernel test-q6-runtime test-safe-q4-kernel test-safe-tp-q4 test-tp-q4 test-tensor-metadata test-q4-dequant test-inference-q4 test-safe-math test-safe-q8 test-safe-tp-q8 test-safe-dispatch test-inference-safe docs-check check os-check os-iso os-run train train-check check-all clean
 .PHONY: audit-inkling-ffn-layer4-state-source
 .PHONY: capture-inkling-ffn-layer4-operands test-inkling-ffn-layer4-operands
@@ -251,6 +254,44 @@ GPU_LOCK ?= $(HOME)/LLM/.gpu.lock
 
 gpu-volta: $(GPU_VOLTA_TARGET) check-cuda-driver-lib
 
+# Reuse the audited CC7 host objects with explicit reduced-precision KV layouts.
+GPU_VOLTA_CPU_OBJS := $(filter-out $(GPU_VOLTA_BUILD)/gpu.o,$(GPU_VOLTA_OBJS))
+GPU_VOLTA_KV8_BUILD := $(BUILD)/gpu-volta-safe-kv8/host
+GPU_VOLTA_KV16_BUILD := $(BUILD)/gpu-volta-safe-kv16/host
+GPU_VOLTA_KV8_GPU_OBJ := $(GPU_VOLTA_KV8_BUILD)/gpu.o
+GPU_VOLTA_KV16_GPU_OBJ := $(GPU_VOLTA_KV16_BUILD)/gpu.o
+GPU_VOLTA_KV8_TARGET := $(BUILD)/asm-llm-gpu-volta-kv8
+GPU_VOLTA_KV16_TARGET := $(BUILD)/asm-llm-gpu-volta-kv16
+
+$(GPU_VOLTA_KV8_BUILD) $(GPU_VOLTA_KV16_BUILD):
+	mkdir -p $@
+
+$(GPU_VOLTA_KV8_GPU_OBJ): $(SHARED_DIR)/gpu.asm $(BUILD)/gpu-volta/kernels_volta.ptx $(SHARED_DIR)/constants.inc | $(GPU_VOLTA_KV8_BUILD)
+	$(NASM) $(GPU_VOLTA_AFLAGS) -DKV8 $< -o $@
+
+$(GPU_VOLTA_KV16_GPU_OBJ): $(SHARED_DIR)/gpu.asm $(BUILD)/gpu-volta/kernels_volta.ptx $(SHARED_DIR)/constants.inc | $(GPU_VOLTA_KV16_BUILD)
+	$(NASM) $(GPU_VOLTA_AFLAGS) -DKV16 $< -o $@
+
+$(GPU_VOLTA_KV8_TARGET): $(GPU_VOLTA_CPU_OBJS) $(GPU_VOLTA_KV8_GPU_OBJ) | check-cuda-driver-lib
+	$(LD) $^ $(GPU_LDFLAGS) -o $@
+	@ls -l $@
+
+$(GPU_VOLTA_KV16_TARGET): $(GPU_VOLTA_CPU_OBJS) $(GPU_VOLTA_KV16_GPU_OBJ) | check-cuda-driver-lib
+	$(LD) $^ $(GPU_LDFLAGS) -o $@
+	@ls -l $@
+
+gpu-volta-kv8: $(GPU_VOLTA_KV8_TARGET) check-cuda-driver-lib
+gpu-volta-kv16: $(GPU_VOLTA_KV16_TARGET) check-cuda-driver-lib
+
+.PHONY: test-volta-kv-build test-p2-13j-volta-kv-evidence
+test-volta-kv-build: $(GPU_VOLTA_KV8_GPU_OBJ) $(GPU_VOLTA_KV16_GPU_OBJ)
+	python3 scripts/test_volta_kv_targets.py
+	python3 scripts/audit_isa.py --no-avx $(GPU_VOLTA_KV8_GPU_OBJ)
+	python3 scripts/audit_isa.py --no-avx $(GPU_VOLTA_KV16_GPU_OBJ)
+
+test-p2-13j-volta-kv-evidence: test-volta-kv-build
+	python3 scripts/test_p2_13j_volta_kv_evidence.py
+
 $(GPU_VOLTA_BUILD):
 	mkdir -p $@
 
@@ -341,7 +382,7 @@ test-inkling-moe-dispatch: $(MOE_DISPATCH_TEST)
 $(INKLING_STATE_TEST): 01-qwen3-inference/test_inkling_state.c shared/inkling_state.c shared/inkling_state.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/inkling_state.c -o $@
 
-.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency test-expert-host-staging test-expert-host-promotion-cuda test-expert-device-promotion gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test
+.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency test-expert-host-staging test-expert-host-promotion-cuda test-expert-device-promotion gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test gpu-qwen4-ple-trace-benchmark
 $(MEMORY_REGION_TEST): 01-qwen3-inference/test_memory_region.c shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/memory_region.c -o $@
 
@@ -416,6 +457,12 @@ gpu-host-mapped-read-test: $(PINNED_STAGING_CUDA_TEST)
 
 gpu-mapped-read-benchmark: $(PINNED_STAGING_CUDA_TEST)
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(PINNED_STAGING_CUDA_TEST) --benchmark-mapped-read
+
+$(QWEN4_PLE_TRACE_CUDA_TEST): 01-qwen3-inference/test_qwen4_ple_trace_cuda.c | $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< -ldl -o $@
+
+gpu-qwen4-ple-trace-benchmark: $(QWEN4_PLE_TRACE_CUDA_TEST)
+	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(QWEN4_PLE_TRACE_CUDA_TEST) $(QWEN4_PLE_TABLE) $(QWEN4_PLE_TRACE_ROWS)
 
 gpu-async-staging-test: $(PINNED_STAGING_CUDA_TEST)
 	flock -xn $(GPU_LOCK) env CUDA_VISIBLE_DEVICES=$(GPU_VOLTA_DEVICE) $(PINNED_STAGING_CUDA_TEST) --async-staging-pipeline
@@ -2114,7 +2161,7 @@ INKLING_WORKTREE_DIRTY := $(shell if test -z "$$(git status --porcelain)"; then 
 
 $(INKLING_MOE_PROJECT_BENCH): scripts/reference/inkling_layer4_moe_project_bench.c \
 		$(INKLING_IQ2_XXS_LIB) $(IQ4NL_DISPATCH_LIB) $(INKLING_SITU_LIB) $(INKLING_MOE_AGGREGATE_LIB)
-	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize \
+	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -pthread \
 		-march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c -Ishared $< \
 		-L$(BUILD) -Wl,-rpath,'$$ORIGIN' -linkling_iq2_xxs_q8_k \
 		-linkling_iq4_nl_dispatch -linkling_situ -linkling_moe_aggregate -lm -o $@
@@ -2158,6 +2205,43 @@ test-inkling-layer4-moe-ffn-benchmark: test-inkling-layer4-moe-ffn-project \
 	scp $(INKLING_LAYER1_BRIDGE_HOST):/tmp/p1-437-bench/p1-437-t5500.json build/p1-437-t5500.json
 	python3 scripts/compare_inkling_layer4_moe_benchmarks.py build/p1-437-local.json \
 		build/p1-437-t5500.json --out build/p1-437-parity.json
+
+.PHONY: test-p1-440-scaling-runner
+test-p1-440-scaling-runner: $(INKLING_MOE_PROJECT_BENCH)
+	python3 -m py_compile scripts/benchmark_inkling_layer4_moe_scaling.py \
+		scripts/test_inkling_layer4_moe_scaling.py \
+		scripts/test_p1_440_scaling_evidence.py
+	python3 scripts/test_inkling_layer4_moe_scaling.py
+	python3 scripts/test_p1_440_scaling_evidence.py
+	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
+
+.PHONY: test-p1-441-worker-pool
+test-p1-441-worker-pool: $(INKLING_MOE_PROJECT_BENCH)
+	python3 -m py_compile scripts/benchmark_inkling_layer4_moe_scaling.py \
+		scripts/test_inkling_layer4_moe_scaling.py \
+		scripts/test_p1_441_worker_pool_evidence.py
+	python3 scripts/test_inkling_layer4_moe_scaling.py
+	python3 scripts/test_p1_441_worker_pool_evidence.py
+	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
+
+.PHONY: test-p1-442-benchmark-lifecycle
+test-p1-442-benchmark-lifecycle: $(INKLING_MOE_PROJECT_BENCH)
+	python3 -m py_compile scripts/test_p1_441_worker_pool_evidence.py \
+		scripts/test_p1_442_benchmark_lifecycle_evidence.py
+	python3 scripts/test_p1_441_worker_pool_evidence.py
+	python3 scripts/test_p1_442_benchmark_lifecycle_evidence.py
+	python3 scripts/audit_isa.py --no-avx $(INKLING_MOE_PROJECT_BENCH)
+
+.PHONY: test-p2-13i-t5500-refresh
+.PHONY: test-p2-13k-long-context
+test-p2-13k-long-context:
+	python3 scripts/test_p2_13k_long_context.py
+
+test-p2-13i-t5500-refresh:
+	python3 -m py_compile scripts/verify_p2_13i_t5500_refresh.py
+	python3 scripts/verify_p2_13i_t5500_refresh.py
+	python3 scripts/audit_isa.py --no-avx build/asm-llm-safe
+	python3 scripts/audit_isa.py --no-avx docs/history/evidence/2026-12-09-p2-13i-t5500-current-source-refresh/asm-llm-gpu-volta.bin
 
 .PHONY: build-inkling-layer2-output-projection build-inkling-layer2-q5-runtime-runner capture-inkling-layer2-output-projection test-inkling-layer2-output-projection
 INKLING_LAYER2_WO_SRC ?= scripts/reference/inkling_layer2_output_projection_capture.cpp
@@ -3740,6 +3824,55 @@ train-check: $(TRAIN_TARGET)
 	wc -l $(P3_DIR)/*.asm $(P3_DIR)/*.inc
 
 check-all: check os-check train-check
+
+.PHONY: test-runtime-config
+test-runtime-config:
+	python3 scripts/test_runtime_config.py
+	python3 scripts/test_runtime_config_cli.py
+	python3 scripts/test_runtime_config_runner.py
+	python3 scripts/test_runtime_config_live.py
+	python3 scripts/test_runtime_config_expert.py
+	python3 scripts/test_runtime_profile_bundle.py
+
+.PHONY: test-first-run-calibration
+test-first-run-calibration:
+	python3 scripts/test_first_run_calibration.py
+	python3 scripts/test_runtime_config_live.py
+
+.PHONY: test-bounded-search
+test-bounded-search:
+	python3 scripts/test_bounded_search.py
+	python3 scripts/test_bounded_search_runner.py
+	python3 scripts/test_bounded_cpu_calibration.py
+	python3 scripts/test_bounded_gpu_calibration.py
+	python3 scripts/test_bounded_search_artifacts.py
+	python3 scripts/test_bounded_search_invalidation.py
+
+.PHONY: test-runtime-profile-safety
+test-runtime-profile-safety:
+	python3 scripts/test_runtime_profile_safety.py
+	python3 scripts/test_runtime_config_runner.py
+
+.PHONY: test-pareto-profiles
+test-pareto-profiles:
+	python3 scripts/test_pareto_profiles.py
+
+.PHONY: test-automatic-runtime
+test-automatic-runtime:
+	python3 scripts/test_automatic_runtime.py
+	python3 scripts/test_automatic_runtime_evidence.py
+
+.PHONY: test-p5-7b-workload-evidence
+test-p5-7b-workload-evidence:
+	python3 scripts/test_p5_7b_workload_evidence.py
+
+.PHONY: test-p4-5c-qwen4-cpu-thread-sweep
+test-p4-5c-qwen4-cpu-thread-sweep:
+	python3 scripts/verify_qwen4_cpu_thread_sweep.py --evidence docs/history/evidence/2026-12-09-p4-5c-qwen4-cpu-thread-sweep
+
+.PHONY: test-p4-5d-qwen4-cpu-representative
+test-p4-5d-qwen4-cpu-representative:
+	python3 scripts/verify_qwen4_cpu_representative_sweep.py --evidence docs/history/evidence/2026-12-09-p4-5d-qwen4-cpu-representative
 
 clean:
 	rm -rf $(BUILD)

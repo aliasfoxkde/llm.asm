@@ -1,0 +1,46 @@
+diff --git a/Makefile b/Makefile
+index b8dfaf1..9dc9a86 100644
+--- a/Makefile
++++ b/Makefile
+@@ -149 +149 @@ TRAIN_OBJS := \
+-PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test gpu-volta-module-test
++PHONY_GPU := gpu gpu-kv16 gpu-kv8 gpu-pdl gpu-test gpu-volta gpu-volta-kv8 gpu-volta-kv16 gpu-volta-smoke gpu-volta-matvec-test gpu-volta-matmul-test gpu-volta-q8-matvec-test gpu-volta-module-test
+@@ -256,0 +257,38 @@ gpu-volta: $(GPU_VOLTA_TARGET) check-cuda-driver-lib
++# Reuse the audited CC7 host objects with explicit reduced-precision KV layouts.
++GPU_VOLTA_CPU_OBJS := $(filter-out $(GPU_VOLTA_BUILD)/gpu.o,$(GPU_VOLTA_OBJS))
++GPU_VOLTA_KV8_BUILD := $(BUILD)/gpu-volta-safe-kv8/host
++GPU_VOLTA_KV16_BUILD := $(BUILD)/gpu-volta-safe-kv16/host
++GPU_VOLTA_KV8_GPU_OBJ := $(GPU_VOLTA_KV8_BUILD)/gpu.o
++GPU_VOLTA_KV16_GPU_OBJ := $(GPU_VOLTA_KV16_BUILD)/gpu.o
++GPU_VOLTA_KV8_TARGET := $(BUILD)/asm-llm-gpu-volta-kv8
++GPU_VOLTA_KV16_TARGET := $(BUILD)/asm-llm-gpu-volta-kv16
++
++$(GPU_VOLTA_KV8_BUILD) $(GPU_VOLTA_KV16_BUILD):
++	mkdir -p $@
++
++$(GPU_VOLTA_KV8_GPU_OBJ): $(SHARED_DIR)/gpu.asm $(BUILD)/gpu-volta/kernels_volta.ptx $(SHARED_DIR)/constants.inc | $(GPU_VOLTA_KV8_BUILD)
++	$(NASM) $(GPU_VOLTA_AFLAGS) -DKV8 $< -o $@
++
++$(GPU_VOLTA_KV16_GPU_OBJ): $(SHARED_DIR)/gpu.asm $(BUILD)/gpu-volta/kernels_volta.ptx $(SHARED_DIR)/constants.inc | $(GPU_VOLTA_KV16_BUILD)
++	$(NASM) $(GPU_VOLTA_AFLAGS) -DKV16 $< -o $@
++
++$(GPU_VOLTA_KV8_TARGET): $(GPU_VOLTA_CPU_OBJS) $(GPU_VOLTA_KV8_GPU_OBJ) | check-cuda-driver-lib
++	$(LD) $^ $(GPU_LDFLAGS) -o $@
++	@ls -l $@
++
++$(GPU_VOLTA_KV16_TARGET): $(GPU_VOLTA_CPU_OBJS) $(GPU_VOLTA_KV16_GPU_OBJ) | check-cuda-driver-lib
++	$(LD) $^ $(GPU_LDFLAGS) -o $@
++	@ls -l $@
++
++gpu-volta-kv8: $(GPU_VOLTA_KV8_TARGET) check-cuda-driver-lib
++gpu-volta-kv16: $(GPU_VOLTA_KV16_TARGET) check-cuda-driver-lib
++
++.PHONY: test-volta-kv-build test-p2-13j-volta-kv-evidence
++test-volta-kv-build: $(GPU_VOLTA_KV8_GPU_OBJ) $(GPU_VOLTA_KV16_GPU_OBJ)
++	python3 scripts/test_volta_kv_targets.py
++	python3 scripts/audit_isa.py --no-avx $(GPU_VOLTA_KV8_GPU_OBJ)
++	python3 scripts/audit_isa.py --no-avx $(GPU_VOLTA_KV16_GPU_OBJ)
++
++test-p2-13j-volta-kv-evidence: test-volta-kv-build
++	python3 scripts/test_p2_13j_volta_kv_evidence.py
++

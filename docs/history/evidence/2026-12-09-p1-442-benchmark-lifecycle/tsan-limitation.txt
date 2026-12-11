@@ -1,0 +1,7 @@
+ThreadSanitizer attempt — 2026-12-09 UTC
+
+The P1.441 runner was compiled with GCC -fsanitize=thread and launched on T5500 using its existing pinned P1.437 bundle and two persistent workers. The runtime exited 66 before executing the benchmark with:
+
+FATAL: ThreadSanitizer: unexpected memory mapping 0x70b494872000-0x70b494d00000
+
+This is a host/runtime compatibility limitation. It provides no ThreadSanitizer race verdict. AddressSanitizer and UndefinedBehaviorSanitizer were used separately for lifecycle and arithmetic checks; they do not replace a race detector.

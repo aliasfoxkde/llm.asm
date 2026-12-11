@@ -1,0 +1,158 @@
+{
+  "schema": "llm.asm.natural-context-retrieval-probe-v1",
+  "captured_window_utc": {
+    "start": "2026-12-08T23:13:11Z",
+    "end": "2026-12-08T23:19:32Z"
+  },
+  "source": {
+    "repository": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "workspace_commit": "ce257fa",
+    "runtime_source_commit": "698fb32",
+    "gpu_relevant_source_diff": "No Volta host, PTX or GPU assembly changes from the recorded runtime build; Makefile route-default updates only.",
+    "cpu_binary_sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee",
+    "gpu_binary_sha256": "748d423165cc7b8deee438f8da2c61dbe718255e0960e1f6bed5e41ea8d7e92b",
+    "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+    "prompt_sha256": "94cef39181ac43ef57eb3489dca1b05edbbc689d04c86610ce5a9c3a281c3b30",
+    "runner_sha256": "fdac24464006e74f3de8a9e5d9f491d619b71e109b629492e44efe083276f088"
+  },
+  "model": {
+    "name": "Qwen3-0.6B Q8_0",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "adapter": "none"
+  },
+  "host": {
+    "name": "T5500",
+    "cpu": "Intel Xeon X5675, 6 cores / 12 threads",
+    "cpu_affinity": "logical CPUs 6-11",
+    "cpu_thread_count": 5,
+    "gpu1_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "gpu1_power_limit_w": 150,
+    "gpu0_uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+    "gpu0_hosted_process": "PID 1164 llama-server",
+    "gpu0_memory_before_after_mib": [
+      14889,
+      14889
+    ],
+    "gpu0_compute_processes_before_after": [
+      "GPU-cdc2564a-ac60-dcd0-0664-580086167182, 1164, /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server, 14886 MiB"
+    ]
+  },
+  "workload": {
+    "kind": "natural-text retrieval microtask",
+    "prompt_file": "prompt.txt",
+    "prompt_sha256": "94cef39181ac43ef57eb3489dca1b05edbbc689d04c86610ce5a9c3a281c3b30",
+    "prompt_tokens": 567,
+    "context_tokens": 1024,
+    "max_new_tokens": 16,
+    "sampling": "greedy, temperature 0, seed 42",
+    "question": "What exact label was assigned to the replacement pump shipment? Reply with only the label.",
+    "expected_output": "RIVER-4821\n",
+    "repetitions_per_backend": 3,
+    "cpu_runtime_threads": 5,
+    "gpu_runtime_threads": 1,
+    "gpu_lock": "/home/mkinney/LLM/.gpu.lock",
+    "gpu_cuda_visible_devices": "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
+  },
+  "measurements": {
+    "cpu": {
+      "repetitions": 3,
+      "prompt_tokens": 567,
+      "median_prefill_tokens_per_second": 4.63,
+      "prefill_range_tokens_per_second": [
+        4.63,
+        4.64
+      ],
+      "median_decode_tokens_per_second": 2.91,
+      "decode_range_tokens_per_second": [
+        2.82,
+        2.92
+      ],
+      "median_wall_seconds": 124.66,
+      "wall_range_seconds": [
+        124.39,
+        124.69
+      ],
+      "median_process_cpu_percent": 476.0,
+      "maximum_peak_rss_kib": 758912,
+      "all_exit_zero": true,
+      "all_outputs_expected": true,
+      "output": "RIVER-4821\n"
+    },
+    "gpu1": {
+      "repetitions": 3,
+      "prompt_tokens": 567,
+      "median_prefill_tokens_per_second": 525.57,
+      "prefill_range_tokens_per_second": [
+        524.7,
+        527.36
+      ],
+      "median_decode_tokens_per_second": 370.67,
+      "decode_range_tokens_per_second": [
+        369.85,
+        370.71
+      ],
+      "median_wall_seconds": 1.49,
+      "wall_range_seconds": [
+        1.48,
+        1.49
+      ],
+      "median_process_cpu_percent": 95.0,
+      "maximum_peak_rss_kib": 733916,
+      "all_exit_zero": true,
+      "all_outputs_expected": true,
+      "output": "RIVER-4821\n"
+    }
+  },
+  "quality": {
+    "all_cpu_outputs_expected": true,
+    "all_gpu_outputs_expected": true,
+    "cpu_gpu_outputs_identical": true,
+    "all_runs_exit_zero": true
+  },
+  "gpu1_telemetry": {
+    "samples": 378,
+    "sampled_maxima": {
+      "power_w": 138,
+      "temperature_c": 49,
+      "sm_percent": 99,
+      "memory_utilization_percent": 42
+    },
+    "configured_power_limit_w": 150,
+    "before": {
+      "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "memory_used_mib": 0,
+      "utilization_percent": 0,
+      "power_w": 25.46,
+      "temperature_c": 40
+    },
+    "after": {
+      "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "memory_used_mib": 0,
+      "utilization_percent": 0,
+      "power_w": 56.38,
+      "temperature_c": 46
+    },
+    "gpu0_before": {
+      "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+      "memory_used_mib": 14889,
+      "utilization_percent": 0,
+      "power_w": 44.46,
+      "temperature_c": 50
+    },
+    "gpu0_after": {
+      "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+      "memory_used_mib": 14889,
+      "utilization_percent": 0,
+      "power_w": 44.94,
+      "temperature_c": 51
+    }
+  },
+  "limitations": [
+    "The passage is a controlled natural-language retrieval microtask, not a broad quality evaluation or external benchmark.",
+    "Only one prompt and three repeats per backend were measured.",
+    "The CPU/GPU binary source lineage is pinned to the recorded 698fb32 runtime build; this does not establish Qwen4 or Inkling support.",
+    "GPU1 was tested while the user-hosted GPU0 server remained active; GPU0 was not exposed or modified.",
+    "No sustained, dual-GPU or server-batching test was performed."
+  ]
+}

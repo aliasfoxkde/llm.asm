@@ -1,0 +1,865 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/llm-asm/public-benchmark-run-v1.schema.json",
+  "title": "llm.asm public benchmark run v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "created_at",
+    "protocol",
+    "suite",
+    "runtime",
+    "model",
+    "deployment",
+    "hardware",
+    "workload",
+    "status",
+    "validation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "llm.asm.public-run/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16,64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16,64}$"
+    },
+    "protocol": {
+      "$ref": "#/$defs/identity"
+    },
+    "suite": {
+      "$ref": "#/$defs/suite"
+    },
+    "runtime": {
+      "$ref": "#/$defs/runtime"
+    },
+    "model": {
+      "$ref": "#/$defs/model"
+    },
+    "deployment": {
+      "$ref": "#/$defs/deployment"
+    },
+    "hardware": {
+      "$ref": "#/$defs/hardware"
+    },
+    "workload": {
+      "$ref": "#/$defs/workload"
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measurement"
+      }
+    },
+    "quality": {
+      "$ref": "#/$defs/quality"
+    },
+    "reliability": {
+      "$ref": "#/$defs/reliability"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed",
+        "interrupted",
+        "unsupported",
+        "invalidated"
+      ]
+    },
+    "validation": {
+      "$ref": "#/$defs/validation"
+    },
+    "contributor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "project_link": {
+          "type": "string",
+          "format": "uri"
+        },
+        "publication_consent": {
+          "type": "boolean"
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "scenario",
+        "preset_sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "scenario": {
+          "enum": [
+            "capability",
+            "kernel",
+            "single_stream",
+            "offline",
+            "server",
+            "multistream",
+            "context",
+            "agent_trace",
+            "quality",
+            "energy",
+            "reliability",
+            "deployment",
+            "browser"
+          ]
+        },
+        "preset_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "dataset_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dataset_version": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "dataset_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "commit",
+        "binary_sha256",
+        "build_profile",
+        "dirty_tree"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{7,64}$"
+        },
+        "binary_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "build_flags_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "build_profile": {
+          "enum": [
+            "native_tuned",
+            "native_portable",
+            "container",
+            "browser",
+            "diagnostic",
+            "unknown"
+          ]
+        },
+        "dirty_tree": {
+          "type": "boolean"
+        },
+        "compiler": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "flags_summary": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "sha256",
+        "quantization",
+        "tokenizer_sha256",
+        "chat_template_sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "adapter_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "tokenizer_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "chat_template_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "quantization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kv_format": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "context_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "architecture": {
+          "type": "string",
+          "maxLength": 80
+        }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "backend",
+        "locality"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "native_host",
+            "installed_webos",
+            "live_iso",
+            "container",
+            "wsl2",
+            "virtual_machine",
+            "browser_webgpu",
+            "browser_wasm",
+            "mobile_native",
+            "remote_endpoint",
+            "unknown"
+          ]
+        },
+        "backend": {
+          "enum": [
+            "cpu_scalar",
+            "cpu_simd",
+            "cuda_ptx",
+            "rocm_hip",
+            "oneapi_level_zero",
+            "vulkan",
+            "webgpu",
+            "wasm_cpu",
+            "mixed",
+            "remote",
+            "unknown"
+          ]
+        },
+        "locality": {
+          "enum": [
+            "local_device",
+            "local_companion",
+            "remote_host"
+          ]
+        },
+        "os": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "kernel": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "image_digest": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "container_digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-fA-F0-9]{64}$"
+        },
+        "virtualization": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "browser": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "browser_version": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu",
+        "memory_gib",
+        "gpus"
+      ],
+      "properties": {
+        "cpu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vendor",
+            "model",
+            "isa"
+          ],
+          "properties": {
+            "vendor": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "isa": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "uniqueItems": true
+            },
+            "physical_cores": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "logical_threads": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "numa_nodes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "memory_gib": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gpus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vendor",
+              "model",
+              "memory_gib"
+            ],
+            "properties": {
+              "vendor": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "pci_id": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "uuid_hash": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "driver": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "api": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "compute_capability": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "memory_gib": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "pcie_link": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "power_limit_w": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "npu": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vendor",
+              "model"
+            ],
+            "properties": {
+              "vendor": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "model": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "driver": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "api": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "memory_gib": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "privacy_safe_host_id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ram_speed_gbps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "storage_gib": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_tokens",
+        "requested_output_tokens",
+        "concurrency",
+        "warmups",
+        "repetitions",
+        "sampling"
+      ],
+      "properties": {
+        "trace_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requested_output_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "request_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "duration_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "warmups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repetitions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "temperature": {
+              "type": "number",
+              "minimum": 0
+            },
+            "top_p": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "top_k": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "seed": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "unit",
+        "statistic",
+        "value",
+        "sample_count",
+        "source"
+      ],
+      "properties": {
+        "metric": {
+          "type": "string",
+          "enum": [
+            "ttft",
+            "tpot",
+            "itl",
+            "e2e_latency",
+            "prefill_tok_s",
+            "decode_tok_s_per_stream",
+            "decode_tok_s_aggregate",
+            "requests_per_second",
+            "goodput",
+            "queue_latency",
+            "model_load_time",
+            "peak_host_memory",
+            "peak_vram",
+            "power",
+            "energy",
+            "tokens_per_joule",
+            "temperature",
+            "thermal_throttles",
+            "failure_count",
+            "task_success",
+            "time_to_useful_result",
+            "tool_time"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "statistic": {
+          "enum": [
+            "min",
+            "max",
+            "mean",
+            "median",
+            "p50",
+            "p90",
+            "p95",
+            "p99",
+            "sum"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 10000
+        },
+        "spread_iqr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spread_mad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ci95_low": {
+          "type": "number"
+        },
+        "ci95_high": {
+          "type": "number"
+        },
+        "measurement_scope": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "measurement_source": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "suite_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "suite_version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "task_success_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "perplexity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "kl_divergence": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_logit_error": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "reliability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "completed_requests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_requests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "oom_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fallback_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeout_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "device_reset_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "throttled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256",
+        "media_type",
+        "size_bytes"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "media_type": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "redacted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "checks"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "submitted",
+            "protocol_valid",
+            "quality_validated",
+            "reproduced",
+            "hardware_attested"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "status": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_run",
+                  "waived"
+                ]
+              },
+              "evidence_uri": {
+                "type": "string",
+                "format": "uri"
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          }
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    }
+  }
+}

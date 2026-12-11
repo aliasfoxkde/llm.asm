@@ -1,0 +1,8 @@
+2026-12-09T05:51:15+00:00
+ 05:51:15 up 2 days,  6:36,  1 user,  load average: 1.55, 0.66, 0.30
+1164
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14889 MiB, 0 %, 50, 44.46 W, 150.00 W
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 40, 25.46 W, 150.00 W
+140
+2a856ff48129ad4d0fd06a18394234a724acc9ce0831f7df78a89dcdd2ef599f  /tmp/p1-441-worker-pool/matrix-manifest.json
+f4e3d96aae3eeb4d15878dca98eff14b7c6bdbf1c27fb4ea82d192e628f13768  /tmp/p1-441-worker-pool/inkling_layer4_moe_project_bench

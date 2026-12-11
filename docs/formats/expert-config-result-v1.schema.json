@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm.asm/schemas/expert-config-result-v1.schema.json",
+  "title": "llm.asm expert config editing result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "mode", "status", "config", "active_overrides", "reset_paths", "supported_override_paths", "unsupported_controls", "validation", "application"],
+  "properties": {
+    "schema": {"const": "llm.asm.expert-config-result-v1"},
+    "mode": {"const": "expert"},
+    "status": {"enum": ["eligible", "ineligible", "invalid"]},
+    "config": {"type": "object"},
+    "active_overrides": {"type": "object"},
+    "reset_paths": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/path"}},
+    "supported_override_paths": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/path"}},
+    "unsupported_controls": {"type": "array", "uniqueItems": true, "items": {"enum": ["cpu_isa", "cpu_affinity", "gpu_batch", "quantization", "kv_cache", "dflash2", "table_cache", "expert_placement"]}},
+    "validation": {"type": "object"},
+    "application": {"const": "not_applied"}
+  },
+  "$defs": {
+    "path": {"enum": ["selection.backend", "selection.device_uuid", "runtime.threads", "runtime.context_tokens", "runtime.max_new_tokens", "sampling.temperature", "sampling.top_p", "sampling.seed", "sampling.think"]}
+  }
+}

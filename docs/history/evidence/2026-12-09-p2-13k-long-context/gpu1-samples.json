@@ -1,0 +1,98 @@
+[
+  {
+    "timestamp": "2026/12/09 06:49:53.897",
+    "memory_mib": 1.0,
+    "utilization_percent": 0.0,
+    "power_w": 25.46,
+    "power_limit_w": 150.0,
+    "temperature_c": 40.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.038",
+    "memory_mib": 919.0,
+    "utilization_percent": 0.0,
+    "power_w": 45.45,
+    "power_limit_w": 150.0,
+    "temperature_c": 41.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.171",
+    "memory_mib": 919.0,
+    "utilization_percent": 19.0,
+    "power_w": 46.4,
+    "power_limit_w": 150.0,
+    "temperature_c": 42.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.302",
+    "memory_mib": 1151.0,
+    "utilization_percent": 51.0,
+    "power_w": 114.96,
+    "power_limit_w": 150.0,
+    "temperature_c": 43.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.431",
+    "memory_mib": 1151.0,
+    "utilization_percent": 91.0,
+    "power_w": 129.97,
+    "power_limit_w": 150.0,
+    "temperature_c": 45.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.559",
+    "memory_mib": 1151.0,
+    "utilization_percent": 91.0,
+    "power_w": 135.48,
+    "power_limit_w": 150.0,
+    "temperature_c": 47.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.689",
+    "memory_mib": 1151.0,
+    "utilization_percent": 99.0,
+    "power_w": 139.83,
+    "power_limit_w": 150.0,
+    "temperature_c": 48.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.818",
+    "memory_mib": 1151.0,
+    "utilization_percent": 99.0,
+    "power_w": 136.13,
+    "power_limit_w": 150.0,
+    "temperature_c": 48.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:54.956",
+    "memory_mib": 1151.0,
+    "utilization_percent": 99.0,
+    "power_w": 138.32,
+    "power_limit_w": 150.0,
+    "temperature_c": 49.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:55.085",
+    "memory_mib": 1151.0,
+    "utilization_percent": 99.0,
+    "power_w": 140.21,
+    "power_limit_w": 150.0,
+    "temperature_c": 49.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:55.214",
+    "memory_mib": 1151.0,
+    "utilization_percent": 99.0,
+    "power_w": 143.52,
+    "power_limit_w": 150.0,
+    "temperature_c": 50.0
+  },
+  {
+    "timestamp": "2026/12/09 06:49:55.346",
+    "memory_mib": 1151.0,
+    "utilization_percent": 99.0,
+    "power_w": 156.2,
+    "power_limit_w": 150.0,
+    "temperature_c": 50.0
+  }
+]

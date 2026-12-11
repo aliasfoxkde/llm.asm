@@ -1,0 +1,11 @@
+{
+  "samples": 34,
+  "power_W_min": 44,
+  "power_W_max": 155,
+  "gpu_C_max": 62,
+  "memory_C_max": 55,
+  "sm_pct_max": 93,
+  "fb_MiB_max": 13961,
+  "max_power_sample_pviol_pct": 0,
+  "max_power_sample_tviol": 0
+}

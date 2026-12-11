@@ -1,0 +1,2 @@
+8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb  /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba  /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server

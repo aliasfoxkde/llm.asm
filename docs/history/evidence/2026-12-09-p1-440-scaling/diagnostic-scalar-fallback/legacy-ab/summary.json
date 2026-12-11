@@ -1,0 +1,78 @@
+{
+  "pairs": [
+    {
+      "pair": 1,
+      "order": [
+        "old",
+        "new"
+      ],
+      "old_total_ns": 402608714.0,
+      "new_total_ns": 731538001.0,
+      "old_over_new": 0.55035926151429
+    },
+    {
+      "pair": 2,
+      "order": [
+        "new",
+        "old"
+      ],
+      "old_total_ns": 402433514.0,
+      "new_total_ns": 742404049.0,
+      "old_over_new": 0.5420680484462175
+    },
+    {
+      "pair": 3,
+      "order": [
+        "old",
+        "new"
+      ],
+      "old_total_ns": 402356878.0,
+      "new_total_ns": 724554420.0,
+      "old_over_new": 0.5553162977047328
+    },
+    {
+      "pair": 4,
+      "order": [
+        "new",
+        "old"
+      ],
+      "old_total_ns": 402720319.0,
+      "new_total_ns": 725293841.0,
+      "old_over_new": 0.555251259882131
+    },
+    {
+      "pair": 5,
+      "order": [
+        "old",
+        "new"
+      ],
+      "old_total_ns": 402401869.0,
+      "new_total_ns": 725086033.0,
+      "old_over_new": 0.5549712043618967
+    },
+    {
+      "pair": 6,
+      "order": [
+        "new",
+        "old"
+      ],
+      "old_total_ns": 402321228.0,
+      "new_total_ns": 725158033.0,
+      "old_over_new": 0.5548048972657523
+    },
+    {
+      "pair": 7,
+      "order": [
+        "old",
+        "new"
+      ],
+      "old_total_ns": 402872628.0,
+      "new_total_ns": 724697884.0,
+      "old_over_new": 0.5559180410136261
+    }
+  ],
+  "median_old_total_ns": 402433514.0,
+  "median_new_total_ns": 725158033.0,
+  "median_old_over_new": 0.5549712043618967,
+  "speedup_mad": 0.00034509334283605586
+}

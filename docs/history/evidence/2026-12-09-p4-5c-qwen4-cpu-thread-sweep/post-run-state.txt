@@ -1,0 +1,8 @@
+2026-12-09T07:08:37Z
+ 07:08:37 up 2 days,  7:53,  1 user,  load average: 6.09, 2.78, 1.65
+               total        used        free      shared  buff/cache   available
+Mem:            94Gi        11Gi       2.2Gi        62Mi        81Gi        82Gi
+Swap:          8.0Gi       256Ki       8.0Gi
+0, Tesla V100-SXM2-16GB, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14889 MiB, 0 %, 44.94 W, 150.00 W, 51
+1, Tesla V100-SXM2-16GB, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 25.94 W, 150.00 W, 41
+GPU-cdc2564a-ac60-dcd0-0664-580086167182, 1164, /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server, 14886 MiB

@@ -1,0 +1,5 @@
+exit_status=1
+error: truncated benchmark bundle
+remaining_runner_processes
+
+no_runner_process_remains

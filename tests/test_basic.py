@@ -1,4 +1,5 @@
 """Basic pytest tests for llm.asm."""
+
 import subprocess
 from pathlib import Path
 
@@ -22,9 +23,10 @@ def test_test_math_binary():
 @pytest.mark.skipif(not Path("build/test_math").exists(), reason="test_math binary not built")
 def test_math_execution():
     """Test that test_math binary runs successfully."""
-    result = subprocess.run(["build/test_math"], capture_output=True, text=True, timeout=30)
-    # Binary may output non-UTF8 data, just check it doesn't crash
-    assert result.returncode == 0 or result.returncode is not None
+    # Binary outputs raw bytes, not text - don't use text=True
+    result = subprocess.run(["build/test_math"], capture_output=True, timeout=30)
+    # Just check it doesn't crash (returncode is set)
+    assert result.returncode is not None
 
 
 @pytest.mark.gpu

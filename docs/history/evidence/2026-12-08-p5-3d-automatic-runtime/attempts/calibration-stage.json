@@ -1,0 +1,7 @@
+{
+  "result": null,
+  "return_code": 2,
+  "stage": "calibration",
+  "stderr": "{\"reason\": \"gpu_live_preflight_failed_before_probe_2:selected_gpu_not_idle\", \"schema\": \"llm.asm.first-run-calibration-v1\", \"status\": \"rejected\"}\n",
+  "stdout": ""
+}

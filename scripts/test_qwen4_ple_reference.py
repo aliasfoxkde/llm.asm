@@ -1,43 +1,17 @@
 #!/usr/bin/env python3
-"""Check the pinned Qwen4 PLE metadata and upstream-derived hash vector."""
+"""Check pinned Qwen4 PLE metadata and source-derived row-index vectors."""
 
-MULTIPLIERS = (23703573157769, 20109073645365, 8052911324071)
-OFFSETS = (
-    0,
-    10000019,
-    20000098,
-    30000201,
-    40000322,
-    50000461,
-    60000602,
-    70000771,
-    80000960,
-    90001183,
-    100001412,
-    110001659,
-    120001912,
-    130002173,
-    140002444,
-    150002747,
+from qwen4_ple_contract import (
+    EOS_TOKEN_ID,
+    OFFSETS,
+    PAGE_BYTES,
+    ROW_BYTES,
+    TENSOR_DATA_OFFSET,
+    VOCAB_SIZES,
+    build_access_trace,
+    reference_rows,
 )
-VOCAB_SIZES = (
-    10000019,
-    10000079,
-    10000103,
-    10000121,
-    10000139,
-    10000141,
-    10000169,
-    10000189,
-    10000223,
-    10000229,
-    10000247,
-    10000253,
-    10000261,
-    10000271,
-    10000303,
-    10000339,
-)
+
 CONTEXT = (12345, 6789, 54321)
 EXPECTED_ROWS = (
     6166569,
@@ -57,22 +31,6 @@ EXPECTED_ROWS = (
     141092477,
     159656236,
 )
-MASK64 = (1 << 64) - 1
-
-
-def reference_rows(context: tuple[int, ...]) -> tuple[int, ...]:
-    rows = []
-    for ngram_size in range(2, 4):
-        mixed = context[0] * MULTIPLIERS[0] & MASK64
-        for index in range(1, ngram_size):
-            mixed ^= context[index] * MULTIPLIERS[index] & MASK64
-        head_base = (ngram_size - 2) * 8
-        for group in range(8):
-            head = head_base + group
-            rows.append(OFFSETS[head] + mixed % VOCAB_SIZES[head])
-    return tuple(rows)
-
-
 def main() -> int:
     if len(OFFSETS) != 16 or len(VOCAB_SIZES) != 16:
         raise SystemExit("expected 16 Qwen4 PLE hash heads")
@@ -82,7 +40,24 @@ def main() -> int:
         raise SystemExit("Qwen4 PLE head-range total changed")
     if reference_rows(CONTEXT) != EXPECTED_ROWS:
         raise SystemExit("reference PLE hash vector mismatch")
+    trace = build_access_trace([11, 22, 33, 44])
+    if trace[0]["context"] != [11, EOS_TOKEN_ID, EOS_TOKEN_ID]:
+        raise SystemExit("missing-history EOS padding mismatch")
+    if trace[2]["context"] != [33, 22, 11]:
+        raise SystemExit("newest-first history ordering mismatch")
+    eos_trace = build_access_trace([11, EOS_TOKEN_ID, 33])
+    if eos_trace[2]["context"] != [33, EOS_TOKEN_ID, EOS_TOKEN_ID]:
+        raise SystemExit("prior-EOS history reset mismatch")
+    boundary_rows = {15, 16, 31}
+    pages = set()
+    for row in boundary_rows:
+        first = (TENSOR_DATA_OFFSET + row * ROW_BYTES) // PAGE_BYTES
+        last = (TENSOR_DATA_OFFSET + row * ROW_BYTES + ROW_BYTES - 1) // PAGE_BYTES
+        pages.update(range(first, last + 1))
+    if len(pages) != 3:
+        raise SystemExit("tensor-offset page-boundary calculation mismatch")
     print("Pinned Qwen4 PLE reference vector: PASS")
+    print("Qwen4 PLE model-token access-trace rules: PASS")
     return 0
 
 

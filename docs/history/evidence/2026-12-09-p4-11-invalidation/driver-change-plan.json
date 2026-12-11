@@ -1,0 +1,25 @@
+{
+  "changed_dimensions": [
+    "driver_sha256"
+  ],
+  "policy": "only tests declaring changed dependencies are invalidated; unknown required dependencies fail closed",
+  "rerun": {
+    "gpu_model_inference": {
+      "changed_or_unknown_dependencies": [
+        "driver_sha256"
+      ],
+      "reason": "dependency_changed"
+    },
+    "gpu_table_lookup": {
+      "changed_or_unknown_dependencies": [
+        "driver_sha256"
+      ],
+      "reason": "dependency_changed"
+    }
+  },
+  "reusable": [
+    "cpu_model_inference",
+    "cpu_table_lookup"
+  ],
+  "schema": "llm.asm.bounded-search-invalidation-result-v1"
+}

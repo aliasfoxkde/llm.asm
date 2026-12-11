@@ -1,0 +1,196 @@
+{
+  "schema": "llm.asm.hardware-fingerprint",
+  "version": 1,
+  "system": {
+    "host_alias": "t5500",
+    "architecture": "x86_64",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic"
+  },
+  "hardware": {
+    "cpu": {
+      "vendor": "Intel",
+      "model": "Intel Xeon X5675",
+      "family": 6,
+      "model_id": 44,
+      "stepping": 2,
+      "sockets": 1,
+      "physical_cores": 6,
+      "logical_processors": 12,
+      "topology": "6 cores with SMT",
+      "numa_nodes": 1,
+      "runtime_isa": [
+        "SSE4.2"
+      ]
+    },
+    "memory_bytes": 101246812160,
+    "numa_nodes": [
+      {
+        "id": 0,
+        "memory_bytes": 101246812160,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    ],
+    "gpus": [
+      {
+        "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+        "pci_bdf": "00000000:03:00.0",
+        "pci_id": "10de:1db1",
+        "subsystem_id": null,
+        "name": "Tesla V100-SXM2-16GB",
+        "compute_capability": "7.0",
+        "vram_bytes": 17179869184,
+        "pcie": {
+          "device_reported_max": {
+            "generation": 2,
+            "width": 16
+          },
+          "host_port_capability": {
+            "generation": 3,
+            "width": 16
+          }
+        },
+        "bar1_bytes": 17179869184,
+        "nvlink": "all links inactive"
+      },
+      {
+        "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "pci_bdf": "00000000:04:00.0",
+        "pci_id": "10de:1db1",
+        "subsystem_id": null,
+        "name": "Tesla V100-SXM2-16GB",
+        "compute_capability": "7.0",
+        "vram_bytes": 17179869184,
+        "pcie": {
+          "device_reported_max": {
+            "generation": 2,
+            "width": 16
+          },
+          "host_port_capability": {
+            "generation": 3,
+            "width": 16
+          }
+        },
+        "bar1_bytes": 17179869184,
+        "nvlink": "all links inactive"
+      }
+    ]
+  },
+  "execution_environment": {
+    "toolchain": {
+      "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "assembler": null,
+      "linker": "2.42",
+      "python": "3.12.3"
+    },
+    "gpu_peer_access": [
+      {
+        "source_uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+        "target_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "can_access_peer": true
+      },
+      {
+        "source_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+        "target_uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+        "can_access_peer": true
+      }
+    ],
+    "backends": [
+      {
+        "name": "cpu-inkling-operator",
+        "status": "tested",
+        "driver_version": null,
+        "runtime_version": null,
+        "build": {
+          "source_commit": "f9f86291588b44fcfb17e102b63db75527b911dd",
+          "tree_clean": true,
+          "compiler_flags": "cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+          "artifacts": [
+            {
+              "role": "cpu_operator_benchmark_executable",
+              "sha256": "a7a3a2b49b492e5a85c28c1da89c54825d851873bc7fbc9120b35105915b54da"
+            }
+          ],
+          "build_host": null
+        }
+      },
+      {
+        "name": "cuda-volta-qwen3",
+        "status": "tested",
+        "driver_version": "580.196.07",
+        "runtime_version": null,
+        "build": {
+          "source_commit": "2759723",
+          "tree_clean": false,
+          "compiler_flags": "FAST_Q8=1 SAFE_CPU=1 GPU=1 GPU_VOLTA=1 NO_TC_ATTN=1 NO_MMA3=1",
+          "artifacts": [
+            {
+              "role": "gpu_executable",
+              "sha256": "1261e52a37a4dbfcaf298877619dc204022dfc7d480de64e24e93743e94f2b46"
+            },
+            {
+              "role": "ptx_module",
+              "sha256": "093cf5ba5f83e66fd26489fef214f034679ff4be17d308eae2d53fab121a6397"
+            }
+          ],
+          "build_host": null
+        }
+      }
+    ]
+  },
+  "fingerprints": {
+    "hardware_sha256": "55854f4e2f5b2e71607fea768292cd4071768bd09da638ca11af8c88afbaa5b7",
+    "environment_sha256": "017ca507c0bfeb5836fcd1aa43f5ec5303f1c3ed49eae97f450e0ae4ca85764b"
+  },
+  "source_evidence": [
+    "2026-12-04-t5500-manifest.json",
+    "2026-12-04-t5500-p2-2-gpu-inventory.json",
+    "2026-12-07-p1-437-t5500-manifest.json",
+    "2026-12-08-p2-9-volta-model/manifest.json"
+  ],
+  "generated_at_utc": "2026-12-08T18:34:47Z",
+  "runtime_observations": [
+    {
+      "captured_at_utc": "2026-12-04T21:24:26Z",
+      "gpus": [
+        {
+          "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+          "pcie_negotiated": {
+            "generation": 2,
+            "width": 16
+          },
+          "memory_used_bytes": 0,
+          "utilization_percent": 0.0,
+          "temperature_c": 43.0,
+          "power_draw_w": 26.38,
+          "configured_power_limit_w": 150.0
+        },
+        {
+          "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+          "pcie_negotiated": {
+            "generation": 2,
+            "width": 16
+          },
+          "memory_used_bytes": 0,
+          "utilization_percent": 0.0,
+          "temperature_c": 41.0,
+          "power_draw_w": 25.94,
+          "configured_power_limit_w": 150.0
+        }
+      ]
+    }
+  ]
+}

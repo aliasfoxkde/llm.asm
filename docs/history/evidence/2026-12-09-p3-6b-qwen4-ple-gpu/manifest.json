@@ -1,0 +1,143 @@
+{
+  "format": "qwen4-ple-gpu-mapped-read-benchmark-v1",
+  "captured_utc": "2026-12-09T01:32Z",
+  "repository": {
+    "name": "aliasfoxkde/llm.asm",
+    "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "source_commit": "35d4e84"
+  },
+  "target": {
+    "host": "T5500",
+    "address": "192.168.0.203",
+    "gpu_index": 1,
+    "gpu_uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "gpu": "Tesla V100-SXM2-16GB",
+    "pci": "00000000:04:00.0",
+    "compute_capability": "7.0",
+    "driver": "580.196.07",
+    "configured_power_limit_w": 150
+  },
+  "source": {
+    "path": "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
+    "size_bytes": 40960917696,
+    "sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+    "sha256_provenance": "pinned artifact manifest from P3.6b.2; not rehashed during benchmark"
+  },
+  "trace": {
+    "source": "P3.6b.2 pinned Qwen4 CPU tokenizer trace",
+    "tokens": 32,
+    "row_accesses": 512,
+    "unique_rows": 488,
+    "unique_source_pages": 519,
+    "page_bytes": 4096,
+    "tensor_data_offset_bytes": 192,
+    "requested_row_bytes": 131072,
+    "registered_source_bytes": 2125824,
+    "rows_sha256": "633e7616057d420edfaec98cc2bf8887937ea7d76d35f2d959ff67e7985ef99c",
+    "row_trace_sha256": "53f1663b7c001dc34c1ee3f795cba089b88c5bf554b3435ff508416e52ac8b50"
+  },
+  "binary": {
+    "path": "test_qwen4_ple_trace_cuda",
+    "sha256": "bea03f7bf0bf7b4c4ac24afe237d00ac99e3cd7719a9d10c3d77e4b238dc75f6",
+    "build_flags": "-std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+    "isa_audit": "passed --no-avx"
+  },
+  "protocol": {
+    "gpu_lock": "/home/mkinney/LLM/.gpu.lock",
+    "visible_devices": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "samples_per_path_per_process": 9,
+    "process_repeats": 3,
+    "comparison": "direct mapped file page loads versus CPU gather + synchronous H2D + same PTX XOR kernel",
+    "parity": "exact CPU checksums; all three full runs passed"
+  },
+  "run_medians_us": {
+    "direct": [
+      36.452,
+      36.477,
+      36.856
+    ],
+    "gather_h2d": [
+      131.942,
+      131.471,
+      131.078
+    ],
+    "median_direct": 36.477,
+    "median_gather_h2d": 131.471,
+    "direct_speedup": 3.604
+  },
+  "setup_medians": {
+    "table_open_us": 11.614,
+    "source_page_map_ms": 1.47309,
+    "row_prefault_ms": 0.137871,
+    "source_page_registration_ms": 70.760166,
+    "staging_buffer_registration_ms": 0.242312
+  },
+  "telemetry_max_sampled": {
+    "gpu1_memory_mib": 311,
+    "gpu1_utilization_percent": 7,
+    "gpu1_power_w": 45.0,
+    "gpu1_temperature_c": 43
+  },
+  "final_state": {
+    "gpu0_memory_mib": 14889,
+    "gpu0_utilization_percent": 0,
+    "gpu1_memory_mib": 0,
+    "gpu_lock_free": true,
+    "run_exit_codes": [
+      0,
+      0,
+      0
+    ]
+  },
+  "limits": [
+    "one tokenizer-derived prompt only",
+    "checksum PTX is not Qwen4 PLE compute or inference",
+    "one V100 only; RTX pending P0.10",
+    "P0.7 physical power-path qualification remains open"
+  ],
+  "evidence_sha256": {
+    "build-host.txt": "46f285d2652c14ed4fbd65a1508455859e7c1bbbdb7269aa9fdbe02f91d9558e",
+    "development/full-run-pre-final-label/after.csv": "b018bd2157053c06cd93823513c8b16a32275bdecb562c0dfb00b1d83971b930",
+    "development/full-run-pre-final-label/before.csv": "8baacf7686129cb2cd44b59ad829a506363c100ebb3817e274a46a349e475f86",
+    "development/full-run-pre-final-label/run.log": "7ed01b37a0866d74a6a70a56e75d27b013efe22823c4d099631321e28d5e9b8f",
+    "development/full-run-pre-final-label/telemetry.txt": "b70ccdb5988b772d174fcdd3284c5214e1576cc3c2e8baccf70395a407ba51bf",
+    "development/repeats-pre-final-label/after.csv": "a1e0b16cef44775a014e8749c60428b50c0935df65ac11947c1940731ed910af",
+    "development/repeats-pre-final-label/before.csv": "f19a58d1eed3d2fb4cc281e06f4900c17c86c2043d93ce21f11ae80c8adddb44",
+    "development/repeats-pre-final-label/run-1.log": "3638d7b270a0626cfedd2aa0d6b070c6bae92c2578a8d25496264cadd60a6a70",
+    "development/repeats-pre-final-label/run-2.log": "8b260d13e7fbb52ed66f8f2118fcdfa8d05e27ccde45e607a7b5d61286e43638",
+    "development/repeats-pre-final-label/run-3.log": "5490d8e842424a29abac4249f224d4dd2bbd9dbd8d4e961fc18ce9f7d63ec9cc",
+    "development/repeats-pre-final-label/status.txt": "ceea5b3387b5b1361b5b4b2fe67d41a181ac8abf39a62cd864a119b6bb374a23",
+    "development/repeats-pre-final-label/telemetry.txt": "e728202a99d06899d6d46b07d68b9101e064ec15a32b6adf0ef4d9e90a66fb0a",
+    "development/smoke-32rows-pre-final-label/after.csv": "7cb63d990e36a5122e597e1c3b9cad142d321341bdf220660c6b9553df758d73",
+    "development/smoke-32rows-pre-final-label/before.csv": "dbf55565c0fbf8d84d3aaa0ecccc2e556dae7ab0a262bba5059f49614eb8994f",
+    "development/smoke-32rows-pre-final-label/run.log": "6e301b8b188bf91365633d6b4038fae296bd534fa5e0ec4b50d2263ab6028468",
+    "development/smoke-32rows-pre-final-label/telemetry.txt": "5fa157bc39fc9aaa4aa9259595f0a9ddf851a4ac1ec736b9e39ec9e1af2e6044",
+    "development/timeout-one-vma/after.csv": "d42efb2593168e2445c348c8ac438c3f1efe4babcc91998992a14c30cf8b17e3",
+    "development/timeout-one-vma/before.csv": "8c1015ec22909e69f64ed5f6fbfca9b10380f5a5e14a88685a486fefcf955d94",
+    "development/timeout-one-vma/run.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "development/timeout-one-vma/telemetry.txt": "8968fac90fe7bc4521526e9ce4c108f8def9ec9d77230b8922c0607a4fd519c8",
+    "final-repeats/after.csv": "e0a64a329530ed0267b0b30ce7efb81cc4f9489291c52a9e61d372ceab6b5351",
+    "final-repeats/before.csv": "dbf55565c0fbf8d84d3aaa0ecccc2e556dae7ab0a262bba5059f49614eb8994f",
+    "final-repeats/run-1.log": "f2656cdf22b7267a9c76e9f12514bb22f637ff6930a478c5fe528ddc476d7a4e",
+    "final-repeats/run-2.log": "ccc337465557a16ce0a8b9789a55a3d0b1a63581605df3c163796b4ace17bb68",
+    "final-repeats/run-3.log": "d0b1018ee7f703777fbab27cf9a225b4541d4ae843132b295bf16f15efa9caba",
+    "final-repeats/status.txt": "ceea5b3387b5b1361b5b4b2fe67d41a181ac8abf39a62cd864a119b6bb374a23",
+    "final-repeats/telemetry.txt": "eaf8ed42e54a487c5fa52aac4a23629f0123c752932406b9b18f25981cc28380",
+    "host-and-device.txt": "e860d811a578f73547b00b9b2b29804ae54fd9877bed17f0c24792bdd7046500",
+    "kernel-parity-failure/after.csv": "c62fca007186569e6246fadbda7032beaab98fb23d81ce83674cc567e5f47585",
+    "kernel-parity-failure/before.csv": "a890314b91632a6997c75ac4ca15d7e7a77dec81a5af8e9a09b10b72f02cee09",
+    "kernel-parity-failure/run.log": "c4a4a7f797cda45a34253f4eff5a8ec11eff3505164b92155c1b3918a0ceb692",
+    "kernel-parity-failure/telemetry.txt": "6c69e94298a9d2acae45f3177e9f9d2f207a62d5202e4e1b246bdd4928875640",
+    "make-target-t5500-binary.txt": "d200a81b7302022ac15674ada5d33db1fa96f60313aacd7ab425c08c646fee73",
+    "make-target-t5500.log": "ec57b3bd0303364bb41bc13042238044b0d3cfb24b149ecd39da7dc79743a2e6",
+    "rows-for-cuda.txt": "633e7616057d420edfaec98cc2bf8887937ea7d76d35f2d959ff67e7985ef99c",
+    "test_qwen4_ple_trace_cuda": "bea03f7bf0bf7b4c4ac24afe237d00ac99e3cd7719a9d10c3d77e4b238dc75f6"
+  },
+  "make_target_smoke": {
+    "host_build_compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "exit_code": 0,
+    "parity": "PASS",
+    "binary_sha256": "38fbdf869de558b372ec6963f08219e5d838a27e0f5c0aec6c371dc6a7fe07ef",
+    "timing_included_in_report_table": false
+  }
+}

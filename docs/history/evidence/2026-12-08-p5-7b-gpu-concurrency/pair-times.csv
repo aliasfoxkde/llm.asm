@@ -1,0 +1,7 @@
+mode,repetition,pair_wall_seconds
+serial,1,0.876463
+concurrent,1,0.713762
+serial,2,0.857792
+concurrent,2,0.710313
+serial,3,0.859271
+concurrent,3,0.729243

@@ -1,0 +1,13 @@
+P0.7 passive T5500 GPU availability refresh
+Captured: 2026-12-08T18:16:46Z
+Host: mkinney@192.168.0.203
+Method: read-only SSH; no CUDA context or GPU workload started
+
+Commands: `nvidia-smi --query-gpu=index,uuid,name,memory.used,utilization.gpu,temperature.gpu,power.draw,power.limit --format=csv,noheader`; `ps -p 1164 -o pid=,stat=,pcpu=,pmem=,etime=,comm=`; `ls -lah /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/`; `readlink -f` on the second-shard link.
+
+GPU0: Tesla V100-SXM2-16GB, UUID GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14,889 MiB allocated, 32% utilization, 67 C, 66.69 W, 150 W configured limit.
+GPU1: Tesla V100-SXM2-16GB, UUID GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB allocated, 0% utilization, 41 C, 24.98 W, 150 W configured limit.
+
+PID 1164 was a running llama-server process (0.7% CPU, 7.1% host memory, elapsed 1 day 19:01:55). The exact P0.19f ISTA IQ3_XXS first shard and Pi-Agent v2 adapter are present; the paired second-shard link resolves to the BF16 n-gram GGUF. No process arguments or prompts are included.
+
+Decision: GPU1 is idle, but GPU0 is actively serving the user's hosted model. Do not start GPU1 work in this state because it would create simultaneous two-GPU load. This is a point-in-time observation, not a stable availability claim. Existing bounded GPU1 ISTA smoke evidence remains valid as recorded in the P0.19f.1 report.

@@ -1,0 +1,2 @@
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-cdc2564a-ac60-dcd0-0664-580086167182, 1164, /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server, 14886 MiB
