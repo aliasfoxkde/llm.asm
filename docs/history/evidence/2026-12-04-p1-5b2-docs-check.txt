@@ -1,0 +1,4 @@
+python3 scripts/check_docs.py
+Documentation checks failed:
+- broken link: docs/tasks/phase-1-cpu-dispatch-quantization.md -> docs/history/2026-12-04-p1-5b2-transcendentals-rope.md
+make: *** [Makefile:204: docs-check] Error 1

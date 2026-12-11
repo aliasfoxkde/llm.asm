@@ -1,0 +1,11 @@
+P1.390 T5500 execution state
+Run date: 2026-12-07 (local task date)
+Host: t5500; Linux 6.8.0-151-generic x86_64
+CPU: Intel Xeon X5675 @ 3.07 GHz; 12 online logical CPUs, NUMA node 0 CPUs 0-11
+Execution: taskset CPU0; llama n_threads=1; n_threads_batch=1; n_gpu_layers=0; CUDA_VISIBLE_DEVICES empty
+Model: Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf; SHA-256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+GPU state sampled after capture (not a run-time peak sample):
+  GPU0 Tesla V100-SXM2-16GB: 0% utilization, 14,855 MiB allocated, 44.46 W
+  GPU1 Tesla V100-SXM2-16GB: 0% utilization, 0 MiB allocated, 25.46 W
+Capture scope: fixed prompt "What is 1 + 1?", eight prompt tokens, visit 0, slot 0; CPU reference graph validation only.
+No full-generation throughput/latency baseline or GPU benchmark was measured by this task.

@@ -1,0 +1,37 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.13b.1",
+  "status": "bounded_exact_uuid_v100_transfer_and_metadata_promotion_smoke_passed; P3.13b2_open",
+  "source": {
+    "file": "01-qwen3-inference/test_expert_host_promotion_cuda.c",
+    "sha256": "5473d6a38ba46a6ef95b42e834b208bdabe137f2d986982ad899ee870154e87"
+  },
+  "tested_binary_sha256": "d22fe213fd6719a221bf851e3df866b24acb2acbc7c5beaf5c11f0acc6d209cb",
+  "gpu": {
+    "host": "T5500 at 192.168.0.203",
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "logical_cuda_ordinal": 0,
+    "physical_gpu_index": 1,
+    "exclusive_lock": "/home/mkinney/LLM/.gpu.lock",
+    "visibility_filtered_to_exact_uuid": true,
+    "program_asserted_uuid": true,
+    "gpu0_touched": false,
+    "pre": {"gpu1_memory_mib": 0, "gpu1_utilization_percent": 0, "gpu1_power_w": 25.92, "gpu0_memory_mib": 14855, "gpu0_process_pid": 1164},
+    "post": {"gpu1_memory_mib": 0, "gpu1_utilization_percent": 0, "gpu1_power_w": 25.92, "gpu0_memory_mib": 14855, "gpu0_process_pid": 1164}
+  },
+  "transfer": {
+    "synthetic_bytes": 4096,
+    "method": "synchronous CUDA Driver API H2D, context synchronize, D2H, context synchronize",
+    "byte_parity": "exact",
+    "residency_move": "host to GPU and restored to host for cleanup",
+    "post_run_device_allocation": "released"
+  },
+  "limits": [
+    "Smoke test only; no persistent device residency manager",
+    "No allocation/copy/fence failure injection",
+    "No model weights or inference route",
+    "No throughput measurement",
+    "No sustained or dual-GPU testing"
+  ]
+}

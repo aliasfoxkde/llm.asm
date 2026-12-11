@@ -1,0 +1,387 @@
+{
+  "run_id": "qwen4-t5500-v100-gpu1-20261206",
+  "task": "P0.19d",
+  "captured_at_utc": "2026-12-06T03:32:47Z/03:41:38Z",
+  "classification": "upstream llama.cpp partial CPU/GPU-offload reference; not llm.asm support",
+  "host": {
+    "name": "t5500",
+    "os_kernel": "Ubuntu Linux 6.8.0-151-generic x86_64",
+    "cpu": "Intel Xeon X5675 @ 3.07 GHz",
+    "sockets": 1,
+    "physical_cores": 6,
+    "logical_cpus": 12,
+    "numa_nodes": 1,
+    "benchmark_affinity": "taskset -c 0-5",
+    "logical_cpu_siblings": "0/6, 1/7, 2/8, 3/9, 4/10, 5/11",
+    "inference_threads": 6,
+    "memory_total_reported": "94 GiB",
+    "cpu_affinity_policy": "one logical CPU from each physical core"
+  },
+  "model": {
+    "family": "Qwen4-35B-A3B",
+    "variant": "Unsloth UD-Q3_K_XL",
+    "architecture_reported_by_engine": "qwen4exp 35B.A3B Q3_K - Medium",
+    "upstream_parameter_count_reported": 56376690560,
+    "engine_model_size_bytes": 30869995008,
+    "active_model_path": "/data/models/qwen4-test/active",
+    "shards": [
+      {
+        "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+        "bytes": 19360743520,
+        "sha256": "3ecae346a732f093669d01389afa4f2c3a2cf5cc0642a4fc58e4cc2733050967"
+      },
+      {
+        "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+        "bytes": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "adapter_argument": null,
+    "draft_model_argument": null,
+    "sidecar_autoload_behavior_verified": false
+  },
+  "engine": {
+    "source_tree": "/home/mkinney/repos/llama-qwen4-test",
+    "source_branch": "master",
+    "source_commit": "72a780e6a6b5e64aee96379f67765760003d7948",
+    "source_tree_clean": true,
+    "binary": "build/bin/llama-bench",
+    "binary_sha256": "dde7bb1394075cc07db042c5735c8ac8455d04f38f155891e617a748545ff6da",
+    "version": "1.1.0-dev build 1 commit 72a780e",
+    "cmake": {
+      "build_type": "Release",
+      "GGML_CUDA": true,
+      "GGML_NATIVE": true,
+      "GGML_AVX": false,
+      "GGML_AVX2": false,
+      "GGML_F16C": false,
+      "GGML_FMA": false
+    }
+  },
+  "gpu": {
+    "physical_index": 1,
+    "pci_bus_id": "00000000:04:00.0",
+    "model": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "vram_mib": 16144,
+    "driver": "580.196.07",
+    "cuda_runtime_reported_by_driver": "13.0",
+    "power_limit_current_w": 150,
+    "default_power_limit_w": 300,
+    "max_power_limit_w": 300,
+    "concurrent_gpu0_visibility": "excluded with CUDA_VISIBLE_DEVICES=1",
+    "idle_and_lock_check": "GPU1 had no compute-app row and the exclusive ~/LLM/.gpu.lock was acquired before every run"
+  },
+  "user_hardware_attestation": "User stated the system is adequately cooled, the GPU cannot pass its 150 W cap, and authorized GPU1 testing. Independent carrier, cable and PSU identification remains unavailable.",
+  "workload": {
+    "command_template": "CUDA_VISIBLE_DEVICES=1 taskset -c 0-5 /usr/bin/time -v build/bin/llama-bench -m /data/models/qwen4-test/active/model-00001-of-00002.gguf -ngl {8|16|24|30|32} -t 6 -p 64 -n 16 -b 512 -ub 128 -r 3 -fa off -lm mmap -o json",
+    "gpu_visibility": "physical GPU1 only; it is remapped as process CUDA device 0",
+    "cpu_threads": 6,
+    "cpu_affinity": "logical CPU IDs 0-5, one per physical core",
+    "prefill_tokens": 64,
+    "generated_tokens": 16,
+    "batch": 512,
+    "ubatch": 128,
+    "kv_cache": "f16/f16",
+    "flash_attention": false,
+    "repetitions": 3,
+    "warmup": "llama-bench default enabled",
+    "cache_state": "warm model/page cache; CPU hash scan and earlier CPU baseline precede GPU runs",
+    "context_size": "not separately pinned by llama-bench"
+  },
+  "results": [
+    {
+      "gpu_layers": 8,
+      "lanes": {
+        "prefill": {
+          "tokens": 64,
+          "mean_tokens_per_second": 38.040413,
+          "sample_stddev_tokens_per_second": 2.131883,
+          "samples_tokens_per_second": [
+            35.7434,
+            38.4222,
+            39.9556
+          ]
+        },
+        "decode": {
+          "tokens": 16,
+          "mean_tokens_per_second": 3.076646,
+          "sample_stddev_tokens_per_second": 0.035263,
+          "samples_tokens_per_second": [
+            3.03717,
+            3.10503,
+            3.08774
+          ]
+        }
+      },
+      "gpu_telemetry": {
+        "samples": 26,
+        "max_sampled_power_w": 66,
+        "max_gpu_temp_c": 48,
+        "max_memory_temp_c": 44,
+        "max_sm_utilization_pct": 80,
+        "max_memory_used_mib": 3893,
+        "max_power_limit_throttle_pct": 0,
+        "thermal_violation_max": 0,
+        "mean_sm_utilization_pct": 18.69,
+        "max_memory_utilization_pct": 5,
+        "max_gpu_clock_mhz": 1530,
+        "memory_clock_mhz": 877,
+        "max_pcie_rx_mib_s": 5148,
+        "max_pcie_tx_mib_s": 658
+      },
+      "process": null,
+      "raw_bench": "2026-12-06-qwen4-v100-gpu1-ngl8-bench.json",
+      "raw_dmon": "2026-12-06-qwen4-v100-gpu1-ngl8-dmon.txt",
+      "raw_time": null
+    },
+    {
+      "gpu_layers": 16,
+      "lanes": {
+        "prefill": {
+          "tokens": 64,
+          "mean_tokens_per_second": 50.537407,
+          "sample_stddev_tokens_per_second": 3.002287,
+          "samples_tokens_per_second": [
+            47.0957,
+            51.8982,
+            52.6183
+          ]
+        },
+        "decode": {
+          "tokens": 16,
+          "mean_tokens_per_second": 3.8679,
+          "sample_stddev_tokens_per_second": 0.03373,
+          "samples_tokens_per_second": [
+            3.83523,
+            3.86587,
+            3.9026
+          ]
+        }
+      },
+      "gpu_telemetry": {
+        "samples": 22,
+        "max_sampled_power_w": 69,
+        "max_gpu_temp_c": 50,
+        "max_memory_temp_c": 45,
+        "max_sm_utilization_pct": 80,
+        "max_memory_used_mib": 7597,
+        "max_power_limit_throttle_pct": 0,
+        "thermal_violation_max": 0,
+        "mean_sm_utilization_pct": 21.68,
+        "max_memory_utilization_pct": 4,
+        "max_gpu_clock_mhz": 1530,
+        "memory_clock_mhz": 877,
+        "max_pcie_rx_mib_s": 5118,
+        "max_pcie_tx_mib_s": 636
+      },
+      "process": {
+        "wall_seconds": "0:21.70",
+        "user_cpu_seconds": 83.9,
+        "system_cpu_seconds": 1.74,
+        "process_cpu_percent": 394.0,
+        "peak_rss_kib": 19900772,
+        "major_faults": 0,
+        "swap_outs": 0,
+        "exit_status": 0
+      },
+      "raw_bench": "2026-12-06-qwen4-v100-gpu1-ngl16-bench.json",
+      "raw_dmon": "2026-12-06-qwen4-v100-gpu1-ngl16-dmon.txt",
+      "raw_time": "2026-12-06-qwen4-v100-gpu1-ngl16-time.txt"
+    },
+    {
+      "gpu_layers": 24,
+      "lanes": {
+        "prefill": {
+          "tokens": 64,
+          "mean_tokens_per_second": 67.363949,
+          "sample_stddev_tokens_per_second": 3.977117,
+          "samples_tokens_per_second": [
+            62.7725,
+            69.5793,
+            69.74
+          ]
+        },
+        "decode": {
+          "tokens": 16,
+          "mean_tokens_per_second": 5.132208,
+          "sample_stddev_tokens_per_second": 0.110069,
+          "samples_tokens_per_second": [
+            5.10245,
+            5.04007,
+            5.2541
+          ]
+        }
+      },
+      "gpu_telemetry": {
+        "samples": 18,
+        "max_sampled_power_w": 66,
+        "max_gpu_temp_c": 52,
+        "max_memory_temp_c": 48,
+        "max_sm_utilization_pct": 80,
+        "max_memory_used_mib": 10989,
+        "max_power_limit_throttle_pct": 0,
+        "thermal_violation_max": 0,
+        "mean_sm_utilization_pct": 27.94,
+        "max_memory_utilization_pct": 9,
+        "max_gpu_clock_mhz": 1530,
+        "memory_clock_mhz": 877,
+        "max_pcie_rx_mib_s": 5180,
+        "max_pcie_tx_mib_s": 590
+      },
+      "process": {
+        "wall_seconds": "0:18.07",
+        "user_cpu_seconds": 63.08,
+        "system_cpu_seconds": 1.69,
+        "process_cpu_percent": 358.0,
+        "peak_rss_kib": 19885048,
+        "major_faults": 0,
+        "swap_outs": 0,
+        "exit_status": 0
+      },
+      "raw_bench": "2026-12-06-qwen4-v100-gpu1-ngl24-bench.json",
+      "raw_dmon": "2026-12-06-qwen4-v100-gpu1-ngl24-dmon.txt",
+      "raw_time": "2026-12-06-qwen4-v100-gpu1-ngl24-time.txt"
+    },
+    {
+      "gpu_layers": 30,
+      "lanes": {
+        "prefill": {
+          "tokens": 64,
+          "mean_tokens_per_second": 90.880038,
+          "sample_stddev_tokens_per_second": 5.439309,
+          "samples_tokens_per_second": [
+            84.6027,
+            94.1984,
+            93.8391
+          ]
+        },
+        "decode": {
+          "tokens": 16,
+          "mean_tokens_per_second": 7.319524,
+          "sample_stddev_tokens_per_second": 0.250025,
+          "samples_tokens_per_second": [
+            7.03466,
+            7.5026,
+            7.42131
+          ]
+        }
+      },
+      "gpu_telemetry": {
+        "samples": 15,
+        "max_sampled_power_w": 139,
+        "max_gpu_temp_c": 54,
+        "max_memory_temp_c": 50,
+        "max_sm_utilization_pct": 97,
+        "max_memory_used_mib": 13459,
+        "max_power_limit_throttle_pct": 100,
+        "thermal_violation_max": 0,
+        "mean_sm_utilization_pct": 38.67,
+        "max_memory_utilization_pct": 13,
+        "max_gpu_clock_mhz": 1530,
+        "memory_clock_mhz": 877,
+        "max_pcie_rx_mib_s": 5189,
+        "max_pcie_tx_mib_s": 674
+      },
+      "process": {
+        "wall_seconds": "0:14.84",
+        "user_cpu_seconds": 44.53,
+        "system_cpu_seconds": 1.68,
+        "process_cpu_percent": 311.0,
+        "peak_rss_kib": 19882644,
+        "major_faults": 0,
+        "swap_outs": 0,
+        "exit_status": 0
+      },
+      "raw_bench": "2026-12-06-qwen4-v100-gpu1-ngl30-bench.json",
+      "raw_dmon": "2026-12-06-qwen4-v100-gpu1-ngl30-dmon.txt",
+      "raw_time": "2026-12-06-qwen4-v100-gpu1-ngl30-time.txt"
+    },
+    {
+      "gpu_layers": 32,
+      "lanes": {
+        "prefill": {
+          "tokens": 64,
+          "mean_tokens_per_second": 97.632498,
+          "sample_stddev_tokens_per_second": 4.92771,
+          "samples_tokens_per_second": [
+            93.6292,
+            103.136,
+            96.1324
+          ]
+        },
+        "decode": {
+          "tokens": 16,
+          "mean_tokens_per_second": 8.535533,
+          "sample_stddev_tokens_per_second": 0.22423,
+          "samples_tokens_per_second": [
+            8.27664,
+            8.66803,
+            8.66193
+          ]
+        }
+      },
+      "gpu_telemetry": {
+        "samples": 14,
+        "max_sampled_power_w": 188,
+        "max_gpu_temp_c": 49,
+        "max_memory_temp_c": 44,
+        "max_sm_utilization_pct": 100,
+        "max_memory_used_mib": 14281,
+        "max_power_limit_throttle_pct": 2,
+        "thermal_violation_max": 0,
+        "mean_sm_utilization_pct": 41.93,
+        "max_memory_utilization_pct": 13,
+        "max_gpu_clock_mhz": 1530,
+        "memory_clock_mhz": 877,
+        "max_pcie_rx_mib_s": 5177,
+        "max_pcie_tx_mib_s": 590
+      },
+      "process": {
+        "wall_seconds": "0:13.79",
+        "user_cpu_seconds": 38.35,
+        "system_cpu_seconds": 1.66,
+        "process_cpu_percent": 290.0,
+        "peak_rss_kib": 19879472,
+        "major_faults": 0,
+        "swap_outs": 0,
+        "exit_status": 0
+      },
+      "raw_bench": "2026-12-06-qwen4-v100-gpu1-ngl32-bench.json",
+      "raw_dmon": "2026-12-06-qwen4-v100-gpu1-ngl32-dmon.txt",
+      "raw_time": "2026-12-06-qwen4-v100-gpu1-ngl32-time.txt"
+    }
+  ],
+  "chat_validation": {
+    "server": "same upstream build; CUDA_VISIBLE_DEVICES=1; -ngl 30; six pinned threads; ctx 512; parallel 1",
+    "request": "temperature 0, prompt: What is 1 + 1? Reply with one digit.",
+    "prompt_tokens": 35,
+    "completion_tokens": 31,
+    "finish_reason": "stop",
+    "answer": "2",
+    "server_reported_eval_tokens_per_second": 7.27,
+    "response_file": "2026-12-06-qwen4-v100-gpu1-chat-response.json",
+    "note": "A first 16-token cap stopped before final answer; retry with 64 tokens completed. This is a one-example smoke check, not a quality evaluation."
+  },
+  "power_cap_anomaly": {
+    "observation": "The 32-layer dmon log contains a single 188 W sample although nvidia-smi reports current/requested power limit 150 W. The same run had max sampled GPU temperature 49 C, max sampled memory 14281 MiB, pviol field 2% in one row and no thermal violation. At idle afterward, nvidia-smi -q sampled 25.46 W and again reported current/requested limit 150 W.",
+    "interpretation": "Unresolved telemetry/cap-enforcement discrepancy; no follow-on GPU load was run. Treat 150 W as configured limit, not independently verified hard maximum."
+  },
+  "validation": {
+    "gpu_smoke_layers_1": "pass: V100 detected at CC7.0; 32-token prefill and 4-token decode completed",
+    "best_of_tested": "32 layers had highest measured throughput; 30 layers is the provisional comparison baseline with more VRAM headroom pending power-cap review",
+    "gpu_memory_freed_after_runs": true,
+    "current_gpu1_idle": "0 MiB, 0%, 43 C, 25.46 W after run",
+    "llm_asm_gpu_backend": "not tested; repository PTX module requires CC8.0+",
+    "ple_mtp_sidecars": "not passed to engine and autoload not verified",
+    "quality": "not established beyond the one-example chat smoke"
+  },
+  "limits": [
+    "This is upstream llama.cpp, not llm.asm inference.",
+    "The run is mixed CPU/GPU offload, not GPU-only; 8, 16, 24, 30 or 32 of 40 layers offloaded.",
+    "GPU cap discrepancy is unresolved.",
+    "No matched quality or model-family comparison was run.",
+    "No MTP, PLE or other sidecars were enabled.",
+    "Short 64-token prefill/16-token decode lanes are a narrow baseline, not a workload-wide optimum."
+  ]
+}

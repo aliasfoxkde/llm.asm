@@ -1,0 +1,17 @@
+P1.233 upstream CPU model-backed router-weight normalization capture
+Date: 2026-12-06
+Repository branch: planning/inkling-cpu-quant-hybrid-autotune
+Upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Capture binary SHA-256: 13256e335d094f8b6db90cf4b0eb8cbbdf80f5a33d4c8beb4a1a981383bc5c87
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_router_weight_norm_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_router_weight_norm_capture
+
+Capture:
+build/inkling_ffn_router_weight_norm_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-233-norm.tsv
+python3 scripts/verify_inkling_ffn_router_weight_norm_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-233-norm.tsv --gathered-trace docs/history/evidence/2026-12-06-p1-232-weights.tsv.gz --out /tmp/p1-233-validation.json
+
+Result: passed at state slots 11/29/41. Captured 64 selected weights and eight row sums/denominators per slot. F64 row-sum max errors are 1.0431e-7, 1.1921e-7 and 1.0431e-7; captured epsilon denominator matches F32(sum + 1e-20) exactly; all 64 normalized values per slot match independent F64 division rounded to F32 bitwise.
+
+Pinned source audit: src/models/inkling2.cpp passes norm_w=true, sigmoid gating and model epsilon 1e-20. src/llama-graph.cpp sums the gathered weights, applies `ggml_scale_bias(sum, 1.0f, epsilon)`, then divides selected weights by that denominator. The callback graph represents the epsilon transform with GGML_OP_SCALE. Captured pointer ancestry verifies GET_ROWS -> SUM_ROWS -> SCALE -> DIV at the named callbacks.

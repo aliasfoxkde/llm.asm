@@ -1,0 +1,18 @@
+P1.293 raw main FFN mix capture and RMS reconstruction
+
+Model: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Host: AMD Ryzen 7 5700U with Radeon Graphics, x86_64, 16 logical CPUs
+Capture runtime: CPU mapped, n_threads=1, n_threads_batch=1; no GPU used
+Pinned llama.cpp revision: 171527522610996f5f0acf12334e185156ca8f44
+Compiler: g++ 14.2.0, C++17, `-O2 -Wall -Wextra -Werror`; deprecated pinned llama.cpp API warnings explicitly suppressed
+Capture executable SHA256: 847062a6f59946d0c9b7adfc38f008251003675c18b9458abe5f6c37622007f4
+Raw main FFN sidecar SHA256: 764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0548
+
+Reproduction:
+`make capture-inkling-ffn-mix-raw INKLING_MODEL=/path/to/model.gguf`
+`make test-inkling-ffn-mix-raw INKLING_MODEL=/path/to/model.gguf`
+
+Capture also compares generated primary, projection, loop-message and raw loop-message outputs to their pinned decompressed artifacts; all pass. C RMS reconstructs 55,296 normalized values at each target state slot bytewise.
+
+This is not a throughput benchmark. SSH to T5500 IP `192.168.0.203` returns `No route to host`.

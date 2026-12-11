@@ -1,0 +1,9 @@
+P1.283 quality checks
+
+PASS python3 scripts/test_inkling_controller_gates.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --projection-sidecar docs/history/evidence/2026-12-06-p1-281-controller-projection.tsv.gz --control-trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --out docs/history/evidence/2026-12-06-p1-283-validation.json
+PASS ruff check scripts/verify_inkling_control_projection_capture.py scripts/test_inkling_controller_gates.py
+PASS python3 -m py_compile scripts/verify_inkling_control_projection_capture.py scripts/test_inkling_controller_gates.py
+PASS make docs-check
+PASS git diff --check
+
+Measured max absolute gate error: slot 29 gain 5.8412552e-6, forget 4.7087669e-6; slot 41 gain 4.6938658e-6, forget 3.3415854e-6. Fixed acceptance bound: 6e-6. Gate outputs are not bytewise equal. No GPU or runtime benchmark was run.

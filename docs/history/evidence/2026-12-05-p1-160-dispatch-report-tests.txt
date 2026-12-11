@@ -1,0 +1,12 @@
+test_collector_fails_closed_when_binary_rejects (test_cpu_dispatch_report.CpuDispatchReportTest.test_collector_fails_closed_when_binary_rejects) ... ok
+test_collector_invokes_binary_info_route (test_cpu_dispatch_report.CpuDispatchReportTest.test_collector_invokes_binary_info_route) ... ok
+test_malformed_and_unsupported_reports_reject (test_cpu_dispatch_report.CpuDispatchReportTest.test_malformed_and_unsupported_reports_reject) ... ok
+test_optimized_report (test_cpu_dispatch_report.CpuDispatchReportTest.test_optimized_report) ... ok
+test_safe_cpu_report (test_cpu_dispatch_report.CpuDispatchReportTest.test_safe_cpu_report) ... ok
+test_baseline_manifest_includes_raw_and_parsed_dispatch (test_cpu_benchmark_dispatch_manifest.CpuBenchmarkDispatchManifestTest.test_baseline_manifest_includes_raw_and_parsed_dispatch) ... ok
+test_paired_manifest_keeps_schema_and_adds_dispatch (test_cpu_benchmark_dispatch_manifest.CpuBenchmarkDispatchManifestTest.test_paired_manifest_keeps_schema_and_adds_dispatch) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.239s
+
+OK

@@ -1,0 +1,47 @@
+{
+  "task": "P1.227",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "evidence": "same-run pointer check from learned norm-weight MUL to router MUL_MAT activation; cross-run label checked against P1.226",
+  "visits": [
+    {
+      "state_slot": 11,
+      "norm_weighted_activation_node": "node_2050",
+      "router_weight": "blk.11.ffn_gate_inp.weight",
+      "router_logits_shape": [
+        128,
+        8,
+        1,
+        1
+      ],
+      "same_run_activation_pointer_bridge": true
+    },
+    {
+      "state_slot": 29,
+      "norm_weighted_activation_node": "node_4655",
+      "router_weight": "blk.11.ffn_gate_inp.weight",
+      "router_logits_shape": [
+        128,
+        8,
+        1,
+        1
+      ],
+      "same_run_activation_pointer_bridge": true
+    },
+    {
+      "state_slot": 41,
+      "norm_weighted_activation_node": "node_7760",
+      "router_weight": "blk.11.ffn_gate_inp.weight",
+      "router_logits_shape": [
+        128,
+        8,
+        1,
+        1
+      ],
+      "same_run_activation_pointer_bridge": true
+    }
+  ],
+  "router_arithmetic_validated": false,
+  "expert_execution_validated": false,
+  "full_runtime_claim": false
+}

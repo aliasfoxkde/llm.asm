@@ -1,0 +1,2 @@
+Q8 reference regression: tokens=128 vocab=151936 top1_ref=8835 top1_target=8835 cosine=1.000000000 rmse=6.9075836e-06 max_abs=3.2186508e-05
+Model: Qwen3-0.6B Q8, source baseline artifact; prompt IDs 100-227.

@@ -1,0 +1,12 @@
+Tue Dec  8 17:18:23 UTC 2026
+   1164  1-18:03:33  0.0  3.5 3522636 /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server -m /data/models/qwen4-test/UD-IQ2_XXS/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias Turbo --mmproj /data/models/qwen4-test/a
+ 442520    10:05:44  0.7  0.0 27196 python3 /tmp/run_mmlu_pro_cpu_pilot_v7.py --dataset /data/models/qwen4-test/tuning-20261205/mmlu-pro-100.json --server /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server --output /home/mkinney/be
+ 530831    04:26:06  598 20.6 20408392 /home/mkinney/repos/llama-qwen4-test/build/bin/llama-server --model /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --host 127.0.0.1 --port 18080 --n-gpu-layers 0 --t
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14855 MiB, 0 %, 52, 45.42 W
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 0 %, 44, 26.40 W
+inkling_iq3_s_base: 30/100 completed
+inkling_iq3_s_base: 40/100 completed
+inkling_iq3_s_base: 50/100 completed
+inkling_iq3_s_base: 60/100 completed
+inkling_iq3_s_base: 70/100 completed
+inkling_iq3_s_base: 80/100 completed

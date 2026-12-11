@@ -1,0 +1,15 @@
+ruff check scripts/test_inkling_iq3_xxs_q8_k_runtime.py
+PASS
+
+python3 -m py_compile scripts/test_inkling_iq3_xxs_q8_k_runtime.py
+PASS
+
+python3 scripts/test_inkling_iq3_xxs_q8_k_runtime.py -v
+Ran 3 tests; OK.
+Fixed-seed row-dot absolute errors for 1/2/3/9 blocks: 3.59e-6, 5.28e-5, 1.47e-4, 6.29e-4.
+
+make docs-check
+PASS (6 documentation checker tests)
+
+git diff --check
+PASS

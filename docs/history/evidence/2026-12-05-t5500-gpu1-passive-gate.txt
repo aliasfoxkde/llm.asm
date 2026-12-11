@@ -1,0 +1,11 @@
+T5500 passive GPU gate refresh (SSH alias t5500; 192.168.0.203)
+Captured: 2026-12-05T22:56:35Z
+Commands: nvidia-smi GPU query, compute-app query, topo -m, driver query, sensors, dmidecode -t 39.
+
+GPU0: Tesla V100-SXM2-16GB; 00000000:03:00.0; CC 7.0; 16384 MiB total, 2599 MiB used; 0% utilization; 52 C; 45.42 W observed; 150 W reported software power limit.
+GPU1: Tesla V100-SXM2-16GB; 00000000:04:00.0; CC 7.0; 16384 MiB total, 415 MiB used; 0% utilization; 49 C; 46.88 W observed; 150 W reported software power limit.
+Driver: 580.196.07. Topology: PHB between GPUs; no NVLink path shown.
+Compute process table: one llama-server process (PID 26417) had 2492 MiB on GPU0 and 308 MiB on GPU1. Thus GPU1 was not allocation-free at capture time. The process was not started, signaled, or stopped by this work.
+CPU core sensors: 28–36 C; Dell SMM fan readouts were present (some values exceed the reported sensor min/max). PSU DMI query was denied because the SSH account could not read SMBIOS tables.
+
+No GPU lock was acquired because no GPU execution was attempted. No module load, kernel launch, stress test, benchmark, power/clock change, or device reset was performed. This is passive inventory evidence only. It does not clear the physical P0.7 safety gate: carrier identity/wiring, installed PSU/cabling, airflow/cooling suitability for SXM2 boards still require verification and qualified review. The reported 150 W power limit does not establish board/carrier electrical safety.

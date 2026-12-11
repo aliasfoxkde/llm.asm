@@ -1,0 +1,6 @@
+Fedora RTX 5060 Ti passive status refresh
+Observed: 2026-12-04 14:48:32 local time
+Command: ssh fedora 'nvidia-smi --query-gpu=name,uuid,pci.bus_id,temperature.gpu,utilization.gpu,memory.used,memory.total,power.draw,power.limit --format=csv,noheader'
+Result: RTX 5060 Ti, 69 C, 100% utilization, 15265 MiB allocated / 16311 MiB total, 103.10 W draw / 180 W configured limit.
+Project lock: ~/LLM/.gpu.lock absent on Fedora (checked on same host).
+Decision: no project GPU test was started. P0.10 remains blocked until the RTX is idle and the repository lock exists.

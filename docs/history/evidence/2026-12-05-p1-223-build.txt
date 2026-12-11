@@ -1,0 +1,14 @@
+P1.223 upstream CPU reference capture build and run
+Date: 2026-12-05
+Repository branch: planning/inkling-cpu-quant-hybrid-autotune
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_control_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_control_capture
+
+Run:
+build/inkling_ffn_control_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-223-control.tsv
+python3 scripts/verify_inkling_ffn_control_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-223-control.tsv --out /tmp/p1-223-validation.json
+
+Result: capture command exited 0; independent verifier passed. No GPU was used. Capture is execution-time CPU callback data from upstream llama.cpp, not this repository's runtime.

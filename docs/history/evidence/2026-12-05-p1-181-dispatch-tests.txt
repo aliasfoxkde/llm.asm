@@ -1,0 +1,15 @@
+Command: make test-inkling-moe-dispatch
+Result: PASS
+
+cc -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c 01-qwen3-inference/test_inkling_moe_dispatch.c shared/inkling_moe_dispatch.c -o build/test_inkling_moe_dispatch
+python3 scripts/audit_isa.py --no-avx build/test_inkling_moe_dispatch
+build/test_inkling_moe_dispatch: no VEX/AVX instructions found
+build/test_inkling_moe_dispatch
+P1.181 indexed dispatch contract: PASS
+
+Additional fixture: all-inactive inputs permit a NULL route buffer, produce empty groups, and scatter to an all-zero output.
+
+Command: make docs-check
+Result: PASS (6 documentation test cases; check_docs.py passed).
+Command: git diff --check
+Result: PASS

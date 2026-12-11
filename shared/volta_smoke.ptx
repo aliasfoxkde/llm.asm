@@ -1,0 +1,29 @@
+.version 6.0
+.target sm_70
+.address_size 64
+
+.visible .entry add_seven_u32(
+    .param .u64 input_ptr,
+    .param .u64 output_ptr,
+    .param .u32 element_count
+)
+{
+    .reg .pred %p;
+    .reg .b32 %r<4>;
+    .reg .b64 %rd<5>;
+
+    ld.param.u64 %rd1, [input_ptr];
+    ld.param.u64 %rd2, [output_ptr];
+    ld.param.u32 %r1, [element_count];
+    mov.u32 %r2, %tid.x;
+    setp.ge.u32 %p, %r2, %r1;
+    @%p bra DONE;
+    mul.wide.u32 %rd3, %r2, 4;
+    add.u64 %rd4, %rd1, %rd3;
+    ld.global.u32 %r3, [%rd4];
+    add.u32 %r3, %r3, 7;
+    add.u64 %rd4, %rd2, %rd3;
+    st.global.u32 [%rd4], %r3;
+DONE:
+    ret;
+}

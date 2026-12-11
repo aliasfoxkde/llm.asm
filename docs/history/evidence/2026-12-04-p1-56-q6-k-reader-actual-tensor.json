@@ -1,0 +1,15 @@
+{
+  "tensor": "blk.1.attn_k.weight",
+  "shape": [
+    2304,
+    1024
+  ],
+  "type_id": 14,
+  "offset": 1510160512,
+  "payload_bytes": 1935360,
+  "payload_sha256": "6e7f77bf77b443255c5fca0e62c0bef486650f4a6ce349b68b103a32d1d4e42d",
+  "reader_decoded_f32_sha256": "60f901504c5309210cb0136b6d0956302706a75729d7e2717f6a347e44052130",
+  "matches_compiled_oracle_evidence": true,
+  "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "retrieval": "exact immutable-revision HTTP range"
+}

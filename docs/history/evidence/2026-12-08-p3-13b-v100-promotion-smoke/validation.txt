@@ -1,0 +1,17 @@
+P3.13b.1 bounded V100 host-to-device expert promotion smoke
+Date: 2026-12-08 UTC
+Host: T5500, accessed by numeric IP 192.168.0.203
+Lock: nonblocking exclusive /home/mkinney/LLM/.gpu.lock
+Visible CUDA UUID: GPU-027a17b6-6c89-5218-6011-b90f4980362d
+
+PASS: strict local C11 build with -Wall -Wextra -Werror
+PASS: no-AVX binary audit
+PASS: CUDA Driver UUID assertion
+PASS: 4096-byte deterministic host staging and H2D/D2H exact parity
+PASS: synchronous context fences completed before host lease release
+PASS: residency metadata host→GPU move and host restoration for cleanup
+PASS: device allocation/context released; GPU1 returned to 0 MiB
+PASS: GPU0 remained at 14855 MiB with hosted service PID 1164 unchanged
+PASS: no throughput or sustained load measured
+
+P3.13b.2 still needs persistent device ownership, device lease/eviction, and injected allocation/copy/fence rollback validation.

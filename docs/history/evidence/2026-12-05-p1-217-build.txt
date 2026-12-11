@@ -1,0 +1,14 @@
+P1.217 callback audit provenance
+Pinned llama.cpp: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_input_audit.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_input_audit
+Binary SHA256: e46ce58272ceb264740d46d970efbd91dc87728304c1220155a965a2606317cf
+
+Run:
+build/inkling_ffn_input_audit /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-217-ffn-audit.tsv
+Validator:
+python3 scripts/verify_inkling_ffn_input_audit.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace docs/history/evidence/2026-12-05-p1-217-ffn-audit.tsv.gz --out docs/history/evidence/2026-12-05-p1-217-validation.json
+
+Fixed prompt: "What is 1 + 1?" (8 tokens). CPU-only, n_gpu_layers=0, one thread. Run host: SWARMONE Debian 13, AMD Ryzen 7 5700U. The initial compile exposed a declaration-order issue in the assertion helper; a forward declaration fixed it before the successful build and capture.

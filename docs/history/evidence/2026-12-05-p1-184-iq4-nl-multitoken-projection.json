@@ -1,0 +1,388 @@
+{
+  "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "trace_sha256": "920ac4e5c56f25f9b35b01b296dd7e0d26acea25596fea32fd190dfb56637d58",
+  "source_capture_sha256": "e61706dead20702ad82ca8e860f7cc41436e8a7756b2252c1314394391b9d7a6",
+  "final_reference_sha256": "869eeae62e576de6b92f5b2f31dd13da4f771ec29113cd43865eb57a6ca5d22f",
+  "prompt": "What is 1 + 1?",
+  "prompt_token_count": 8,
+  "captured_token_indices": [
+    0,
+    7
+  ],
+  "iq4_nl_nodes": 45,
+  "iq4_nl_tensors": 21,
+  "active_routes": 720,
+  "inactive_routes": 0,
+  "assembly_c_max_absolute_error": 0.0,
+  "upstream_max_absolute_error": 1.9073486328125e-06,
+  "upstream_tolerance": 0.005,
+  "range_read_count": 1962,
+  "total_range_payload_bytes": 976416768,
+  "max_range_payload_bytes": 663552,
+  "max_rows_per_range": 1024,
+  "bounded_source_reads": true,
+  "performance_claim": false,
+  "records": [
+    {
+      "graph_order": 0,
+      "tensor": "blk.2.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 1,
+      "tensor": "blk.4.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 3.5762786865234375e-07
+    },
+    {
+      "graph_order": 2,
+      "tensor": "blk.5.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 3,
+      "tensor": "blk.6.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 8.940696716308594e-08
+    },
+    {
+      "graph_order": 4,
+      "tensor": "blk.7.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 5,
+      "tensor": "blk.8.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.682209014892578e-07
+    },
+    {
+      "graph_order": 6,
+      "tensor": "blk.9.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 7.152557373046875e-07
+    },
+    {
+      "graph_order": 7,
+      "tensor": "blk.10.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 8,
+      "tensor": "blk.11.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 5.960464477539062e-07
+    },
+    {
+      "graph_order": 9,
+      "tensor": "blk.12.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 10,
+      "tensor": "blk.13.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 11,
+      "tensor": "blk.14.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 12,
+      "tensor": "blk.15.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.980232238769531e-07
+    },
+    {
+      "graph_order": 13,
+      "tensor": "blk.16.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 14,
+      "tensor": "blk.17.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.9073486328125e-06
+    },
+    {
+      "graph_order": 15,
+      "tensor": "blk.6.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "graph_order": 16,
+      "tensor": "blk.7.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 17,
+      "tensor": "blk.8.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 18,
+      "tensor": "blk.9.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "graph_order": 19,
+      "tensor": "blk.10.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 20,
+      "tensor": "blk.11.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 21,
+      "tensor": "blk.12.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "graph_order": 22,
+      "tensor": "blk.13.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 23,
+      "tensor": "blk.14.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 3.5762786865234375e-07
+    },
+    {
+      "graph_order": 24,
+      "tensor": "blk.15.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 3.5762786865234375e-07
+    },
+    {
+      "graph_order": 25,
+      "tensor": "blk.16.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 26,
+      "tensor": "blk.17.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "graph_order": 27,
+      "tensor": "blk.6.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "graph_order": 28,
+      "tensor": "blk.7.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 29,
+      "tensor": "blk.8.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 30,
+      "tensor": "blk.9.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 31,
+      "tensor": "blk.10.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 32,
+      "tensor": "blk.11.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "graph_order": 33,
+      "tensor": "blk.12.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "graph_order": 34,
+      "tensor": "blk.13.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 2.980232238769531e-07
+    },
+    {
+      "graph_order": 35,
+      "tensor": "blk.14.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 3.5762786865234375e-07
+    },
+    {
+      "graph_order": 36,
+      "tensor": "blk.15.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 37,
+      "tensor": "blk.16.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 7.152557373046875e-07
+    },
+    {
+      "graph_order": 38,
+      "tensor": "blk.17.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "graph_order": 39,
+      "tensor": "blk.18.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 4.76837158203125e-07
+    },
+    {
+      "graph_order": 40,
+      "tensor": "blk.19.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 3.5762786865234375e-07
+    },
+    {
+      "graph_order": 41,
+      "tensor": "blk.20.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "graph_order": 42,
+      "tensor": "blk.21.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "graph_order": 43,
+      "tensor": "blk.22.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 8.940696716308594e-08
+    },
+    {
+      "graph_order": 44,
+      "tensor": "blk.23.ffn_down_exps.weight",
+      "active_routes": 16,
+      "inactive_routes": 0,
+      "assembly_c_max_abs_error": 0.0,
+      "upstream_max_abs_error": 1.7881393432617188e-07
+    }
+  ]
+}

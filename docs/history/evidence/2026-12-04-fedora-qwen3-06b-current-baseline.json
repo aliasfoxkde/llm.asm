@@ -1,0 +1,285 @@
+{
+  "run_id": "fedora-qwen3-06b-avx2-q8-reference",
+  "host": "fedora",
+  "os": "Linux-7.2.9-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "kernel": "7.2.9-200.fc44.x86_64",
+  "allowed_cpus": [
+    "cpu0",
+    "cpu1",
+    "cpu10",
+    "cpu11",
+    "cpu12",
+    "cpu13",
+    "cpu14",
+    "cpu15",
+    "cpu16",
+    "cpu17",
+    "cpu18",
+    "cpu19",
+    "cpu2",
+    "cpu3",
+    "cpu4",
+    "cpu5",
+    "cpu6",
+    "cpu7",
+    "cpu8",
+    "cpu9"
+  ],
+  "binary": "/var/tmp/llm.asm-p1-5e2-d2c4b2d/build/asm-llm",
+  "binary_sha256": "b614f9bf4554232714db5e34d014b68720b9773fcff2b5bf22427450f89654db",
+  "model": "/var/tmp/llm.asm-p0.11-97b2e54/models/qwen3-0.6b-q8_0.asmbin",
+  "model_sha256": "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8",
+  "source_commit": "3b8ca52",
+  "backend": "AVX2_Q8",
+  "build_flags": "FAST_Q8=1; assembled on Fedora NASM 3.02",
+  "workload": {
+    "prompt_token_ids": "100-227",
+    "prompt_tokens": 128,
+    "generation_tokens": 32,
+    "repetitions_per_profile": 3,
+    "warmup_runs": 1,
+    "temperature": 0,
+    "schedule_seed": 1404
+  },
+  "measurement": {
+    "nice": 19,
+    "per_cpu_busy_percent_scope": "whole host /proc/stat delta; includes unrelated activity",
+    "order": "seeded randomized schedule",
+    "clock": "binary-reported decode timing",
+    "limitations": [
+      "Shared-host load affects timings and per-CPU busy percentages.",
+      "CPU-only Q8 baseline; not an Inkling or quantization comparison."
+    ]
+  },
+  "policies": {
+    "P-cores": "0-11"
+  },
+  "threads": [
+    1
+  ],
+  "summary": {
+    "P-cores/threads=1": {
+      "runs": 3,
+      "median_tok_s": 21.08,
+      "min_tok_s": 17.83,
+      "max_tok_s": 21.12,
+      "range_tok_s": 3.29
+    }
+  },
+  "warmups": [
+    {
+      "policy": "warmup",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": true,
+      "decode_tokens": 32,
+      "decode_ms": 1486.29,
+      "decode_tok_s": 20.86,
+      "prefill": "128 tok in 4353.57 ms (29.40 tok/s)",
+      "wall_s": 5.896,
+      "process_time": {
+        "elapsed_s": 5.88,
+        "user_s": 5.48,
+        "system_s": 0.09,
+        "cpu_percent": "94%",
+        "max_rss_kb": 665448,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.42,
+        4.82,
+        4.98
+      ],
+      "host_loadavg_after": [
+        3.39,
+        4.79,
+        4.97
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 27.18,
+        "cpu1": 28.74,
+        "cpu2": 10.29,
+        "cpu3": 0.83,
+        "cpu4": 22.54,
+        "cpu5": 32.49,
+        "cpu6": 7.44,
+        "cpu7": 3.35,
+        "cpu8": 40.2,
+        "cpu9": 0.17,
+        "cpu10": 99.66,
+        "cpu11": 0.34,
+        "cpu12": 1.65,
+        "cpu13": 0.84,
+        "cpu14": 0.84,
+        "cpu15": 0.84,
+        "cpu16": 0.51,
+        "cpu17": 1.01,
+        "cpu18": 2.02,
+        "cpu19": 0.51
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    }
+  ],
+  "runs": [
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1739.08,
+      "decode_tok_s": 17.83,
+      "prefill": "128 tok in 4417.76 ms (28.97 tok/s)",
+      "wall_s": 6.165,
+      "process_time": {
+        "elapsed_s": 6.16,
+        "user_s": 6.13,
+        "system_s": 0.01,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665576,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.39,
+        4.79,
+        4.97
+      ],
+      "host_loadavg_after": [
+        3.44,
+        4.78,
+        4.97
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 15.25,
+        "cpu1": 12.18,
+        "cpu2": 71.77,
+        "cpu3": 0.16,
+        "cpu4": 43.94,
+        "cpu5": 0.0,
+        "cpu6": 20.55,
+        "cpu7": 32.05,
+        "cpu8": 37.12,
+        "cpu9": 7.64,
+        "cpu10": 61.55,
+        "cpu11": 0.0,
+        "cpu12": 1.12,
+        "cpu13": 0.65,
+        "cpu14": 0.32,
+        "cpu15": 0.32,
+        "cpu16": 0.0,
+        "cpu17": 0.0,
+        "cpu18": 0.33,
+        "cpu19": 0.32
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1467.96,
+      "decode_tok_s": 21.12,
+      "prefill": "128 tok in 4482.48 ms (28.56 tok/s)",
+      "wall_s": 5.958,
+      "process_time": {
+        "elapsed_s": 5.95,
+        "user_s": 5.92,
+        "system_s": 0.02,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665576,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.44,
+        4.78,
+        4.97
+      ],
+      "host_loadavg_after": [
+        3.4,
+        4.75,
+        4.96
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 10.07,
+        "cpu1": 2.52,
+        "cpu2": 22.18,
+        "cpu3": 0.17,
+        "cpu4": 47.14,
+        "cpu5": 42.11,
+        "cpu6": 21.91,
+        "cpu7": 0.17,
+        "cpu8": 0.34,
+        "cpu9": 100.0,
+        "cpu10": 48.41,
+        "cpu11": 0.0,
+        "cpu12": 1.17,
+        "cpu13": 1.17,
+        "cpu14": 0.84,
+        "cpu15": 0.5,
+        "cpu16": 0.5,
+        "cpu17": 3.19,
+        "cpu18": 1.17,
+        "cpu19": 0.34
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    },
+    {
+      "policy": "P-cores",
+      "affinity": "0-11",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 32,
+      "decode_ms": 1470.72,
+      "decode_tok_s": 21.08,
+      "prefill": "128 tok in 3929.90 ms (32.57 tok/s)",
+      "wall_s": 5.408,
+      "process_time": {
+        "elapsed_s": 5.4,
+        "user_s": 5.38,
+        "system_s": 0.01,
+        "cpu_percent": "99%",
+        "max_rss_kb": 665704,
+        "source": "usr-bin-time"
+      },
+      "host_loadavg_before": [
+        3.4,
+        4.75,
+        4.96
+      ],
+      "host_loadavg_after": [
+        3.37,
+        4.72,
+        4.95
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 2.58,
+        "cpu1": 2.76,
+        "cpu2": 1.46,
+        "cpu3": 1.66,
+        "cpu4": 13.08,
+        "cpu5": 87.25,
+        "cpu6": 7.31,
+        "cpu7": 6.47,
+        "cpu8": 1.84,
+        "cpu9": 98.34,
+        "cpu10": 12.25,
+        "cpu11": 15.68,
+        "cpu12": 0.91,
+        "cpu13": 0.73,
+        "cpu14": 0.74,
+        "cpu15": 0.18,
+        "cpu16": 0.37,
+        "cpu17": 0.37,
+        "cpu18": 5.34,
+        "cpu19": 0.55
+      },
+      "generated_token_ids_sha256": "83c22ce3cfcf01cb87feeac8727f005b24c99fe1034d40789959c0c2129cc2c9"
+    }
+  ]
+}

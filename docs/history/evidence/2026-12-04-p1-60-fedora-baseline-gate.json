@@ -1,0 +1,69 @@
+{
+  "task_id": "P1.60",
+  "observed_at": "2026-12-04T19:03:01-06:00",
+  "target": "fedora",
+  "purpose": "Check target availability and safety before refreshing the CPU-only Qwen3 baseline",
+  "hardware": {
+    "os": "Fedora Linux 44 Workstation",
+    "kernel": "7.2.9-200.fc44.x86_64",
+    "cpu": "Intel Core i5-13600K",
+    "logical_cpus": 20,
+    "cores": 14,
+    "threads_per_core": 2,
+    "numa_nodes": 1,
+    "load_average_1_5_15": [
+      3.09,
+      5.39,
+      5.02
+    ],
+    "memory_total_bytes": 33384955904,
+    "memory_available_bytes": 14877409280
+  },
+  "gpu_observation": {
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "utilization_percent": 100,
+    "memory_used_mib": 15015,
+    "memory_total_mib": 16311,
+    "temperature_c": 70,
+    "graphics_clock_mhz": 2820,
+    "power_draw_w": 137.09,
+    "power_limit_w": 180.0,
+    "reported_compute_processes": [
+      {
+        "name": "llama-server",
+        "memory_mib": 128
+      },
+      {
+        "name": "basalt",
+        "memory_mib": 14820
+      }
+    ],
+    "use_by_this_task": false
+  },
+  "required_assets": {
+    "fedora_llm_asm_checkout_present": false,
+    "asm_llm_binary_present": false,
+    "matching_qwen3_0_6b_q8_asmbin_present": false,
+    "only_found_model": "Qwen3-Embedding-0.6B-Q8_0.gguf (not the pinned baseline model or format)",
+    "tokenizer": "No matching tokenizer found with the absent checkout/model assets",
+    "exact_pinned_model_and_tokenizer_located_in_source_build_artifacts": true,
+    "staged_to_target_scratch": "yes; exact hashes verified after transfer",
+    "current_branch_source": "clean git archive of commit 6c5f289 built in /tmp/llm.asm-p1-60-6c5f289 on Fedora"
+  },
+  "existing_review_baseline": {
+    "path": "2026-12-04-fedora-qwen3-06b-baseline-manifest.json",
+    "run_type": "CPU-only Qwen3-0.6B Q8_0 decode smoke",
+    "threads": 2,
+    "repetitions": 3,
+    "median_decode_tokens_per_second": 36.85,
+    "spread_tokens_per_second": [
+      25.9,
+      38.6
+    ],
+    "limitations": "shared host load and only three short runs; noisy smoke, not a stable throughput benchmark"
+  },
+  "result": "RESOLVED: fresh CPU-only benchmark and selected model regressions completed; timing remains contended",
+  "safety": "No GPU operation performed. RTX occupancy gate remains closed. T5500 physical V100 safety gate P0.7 remains closed.",
+  "unblock": "Restore the exact pinned Qwen3 Q8 asmbin, tokenizer, and llm.asm binary/build on Fedora, then run the CPU-only protocol.",
+  "resolution": "P1.60 baseline subsequently completed using the exact model/tokenizer artifacts in the local ignored build tree and a clean source archive. The RTX remained busy and was not used."
+}

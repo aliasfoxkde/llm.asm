@@ -1,0 +1,6 @@
+P1.260 FFN output bridge verification
+- Integrated P1.258 verifier compares C-generated post-convolution outputs to the independent scalar causal-convolution reference: max 2.8404216e-6, tolerance 1e-4.
+- Captured upstream `ffn_out` comparison: all 55,296 values pass tolerance 0.005; per-visit max errors 5.2744150e-4 / 3.8146973e-6 / 7.8201294e-5.
+- State tail, channel-slice isolation, other graph slots, bulk/chunk parity and reset/replay pass.
+- `make test-inkling-conv`: PASS; no VEX/AVX instructions.
+- P1.258 was rerun with freshly rebuilt `build/libinkling_conv.so`.

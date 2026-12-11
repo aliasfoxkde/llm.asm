@@ -1,0 +1,11 @@
+P1.293 quality record
+
+Passed:
+- `make capture-inkling-ffn-mix-raw INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`: strict C++ build, capture, and bytewise comparisons with the primary, projection, loop-message and raw loop-message references.
+- `make test-inkling-ffn-mix-raw INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf`: C RMS reconstruction exactly matches the P1.263 normalized stack at slots 29/41.
+- `python3 -m ruff check scripts/audit_inkling_ffn_mix_sources.py scripts/verify_inkling_ffn_mix_raw.py`
+- `python3 -m py_compile scripts/audit_inkling_ffn_mix_sources.py scripts/verify_inkling_ffn_mix_raw.py`
+- `git diff --check`
+- `make docs-check`
+
+No full-runtime, GPU or performance claim. T5500 at IP `192.168.0.203` remains unreachable by SSH (`No route to host`).

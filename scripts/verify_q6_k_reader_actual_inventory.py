@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Stream pinned Q6_K tensors through GGUF.read_f32 and compare oracle hashes."""
+from __future__ import annotations
+
+import hashlib
+import json
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+from gguf_q2_to_asmbin import GGML_Q6_K, GGUF
+
+ROOT = Path(__file__).resolve().parents[1]
+ARTIFACT_URL = (
+    "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/resolve/"
+    "f0da1097633dd7c2f5733e4077cff861be122245/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf"
+)
+
+
+def verify_payload(tensor: dict, payload: bytes, expected: dict) -> dict:
+    if tensor["type_id"] != 14 or tensor["type_name"] != "Q6_K":
+        raise ValueError("tensor must be GGML Q6_K type ID 14")
+    if tensor["name"] != expected["name"] or tuple(tensor["shape"]) != tuple(expected["shape"]):
+        raise ValueError("tensor metadata disagrees with oracle evidence")
+    if tensor["offset"] != expected["offset"] or tensor["byte_size"] != expected["payload_bytes"]:
+        raise ValueError("tensor range disagrees with oracle evidence")
+    if len(payload) != tensor["byte_size"]:
+        raise ValueError("payload length mismatch")
+    payload_hash = hashlib.sha256(payload).hexdigest()
+    if payload_hash != expected["payload_sha256"]:
+        raise ValueError(f"payload hash mismatch: {tensor['name']}")
+    reader = GGUF.__new__(GGUF)
+    import io
+    reader.f = io.BytesIO(payload)
+    reader.tensors = {tensor["name"]: {"shape": tuple(tensor["shape"]), "type": GGML_Q6_K,
+                                       "start": 0, "nbytes": tensor["byte_size"]}}
+    values = reader.read_f32(tensor["name"])
+    decoded_hash = hashlib.sha256(np.asarray(values, dtype=np.float32).tobytes()).hexdigest()
+    if decoded_hash != expected["decoded_f32_sha256"]:
+        raise ValueError(f"generic-reader decoded hash mismatch: {tensor['name']}")
+    return {"name": tensor["name"], "shape": list(tensor["shape"]), "type_id": 14,
+            "offset": tensor["offset"], "payload_bytes": len(payload),
+            "payload_sha256": payload_hash, "reader_decoded_f32_sha256": decoded_hash,
+            "matches_compiled_oracle_evidence": True}
+
+
+def _expected_records(evidence: list[dict]) -> dict[str, dict]:
+    expected = {}
+    for doc in evidence:
+        if "verification" in doc:
+            records = [doc["verification"]]
+        else:
+            records = doc.get("tensors", [])
+        for item in records:
+            if item["name"] in expected:
+                raise ValueError(f"duplicate oracle evidence for {item['name']}")
+            expected[item["name"]] = item
+    if len(expected) != 49:
+        raise ValueError(f"expected 49 oracle records; found {len(expected)}")
+    return expected
+
+
+def verify_inventory(inventory: dict, evidence: list[dict], artifact_url: str = ARTIFACT_URL,
+                     opener=urllib.request.urlopen, progress=print) -> dict:
+    q6_tensors = sorted((t for t in inventory["tensors"] if t.get("type_id") == 14), key=lambda t: t["name"])
+    if len(q6_tensors) != 49:
+        raise ValueError(f"pinned Q6_K tensor count changed: {len(q6_tensors)}")
+    expected = _expected_records(evidence)
+    if {t["name"] for t in q6_tensors} != set(expected):
+        raise ValueError("pinned inventory and oracle evidence tensor names differ")
+    records = []
+    total = 0
+    for index, tensor in enumerate(q6_tensors, 1):
+        start = tensor["offset"]
+        end = start + tensor["byte_size"] - 1
+        request = urllib.request.Request(artifact_url, headers={"Range": f"bytes={start}-{end}",
+                                                                 "User-Agent": "llm.asm-readonly-validation"})
+        with opener(request, timeout=120) as response:
+            if response.status != 206:
+                raise ValueError(f"expected HTTP 206 for {tensor['name']}; received {response.status}")
+            if response.headers.get("Content-Range") != f"bytes {start}-{end}/{inventory['file_size']}":
+                raise ValueError(f"unexpected Content-Range for {tensor['name']}")
+            payload = response.read(tensor["byte_size"] + 1)
+        record = verify_payload(tensor, payload, expected[tensor["name"]])
+        records.append(record)
+        total += len(payload)
+        progress(f"{index}/{len(q6_tensors)} {tensor['name']} PASS ({len(payload)} bytes)")
+    return {"q6_k_tensor_count": len(records), "total_payload_bytes": total,
+            "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+            "retrieval": "sequential immutable-revision HTTP ranges",
+            "all_generic_reader_hashes_match_compiled_oracle_evidence": True, "tensors": records}
+
+
+def main() -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("inventory", type=Path)
+    parser.add_argument("oracle_evidence", nargs="+", type=Path)
+    parser.add_argument("--url", default=ARTIFACT_URL)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    result = verify_inventory(json.loads(args.inventory.read_text()),
+                              [json.loads(path.read_text()) for path in args.oracle_evidence], args.url)
+    args.out.write_text(json.dumps(result, indent=2) + "\n")
+    print(f"PASS: generic reader matched oracle hashes for {result['q6_k_tensor_count']} Q6_K tensors")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

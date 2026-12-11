@@ -1,0 +1,9 @@
+P1.281 quality checks
+
+PASS ruff check scripts/verify_inkling_control_projection_capture.py
+PASS python3 -m py_compile scripts/verify_inkling_control_projection_capture.py
+PASS python3 scripts/verify_inkling_control_projection_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --sidecar docs/history/evidence/2026-12-06-p1-281-controller-projection.tsv.gz --control-trace /tmp/p1-281-control-v2.tsv --baseline-control-trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --upstream-cpu-library build/p1-165-upstream-build/bin/libggml-cpu.so --out docs/history/evidence/2026-12-06-p1-281-validation.json
+PASS make docs-check
+PASS git diff --check
+
+Verifier results: control v2 unchanged bytewise; C RMS input parity exact at slots 29/41; ctrl_down output within 5e-6 absolute of pinned ggml_vec_dot_f32 (3.7551e-6 max at slot 29, 3.4571e-6 at slot 41). No GPU or runtime benchmark was run.

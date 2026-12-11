@@ -1,0 +1,5 @@
+P1.254 build and execution
+Command: python3 scripts/verify_inkling_iq3_situ_iq4_down_composition.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --gate-up-trace docs/history/evidence/2026-12-06-p1-244-gate-up-input.tsv.gz --situ-trace docs/history/evidence/2026-12-06-p1-240-situ.tsv.gz --down-trace build/p1-185-alltoken-projection-routes.tsv.gz --out docs/history/evidence/2026-12-06-p1-254-validation.json
+Result: PASS P1.254 composed IQ3_XXS + SITU + IQ4_NL: 192 routes, 442368 values, max error 0.000299528.
+Build: C GNU11, -O2 -Wall -Wextra -Werror -ffp-contract=off, x86-64 baseline, AVX/AVX2/FMA/F16C disabled; NASM scalar IQ4_NL and FP16 conversion routines.
+The GGUF model remains outside the repository. Full model and tensor hashes are stored in the validation JSON.

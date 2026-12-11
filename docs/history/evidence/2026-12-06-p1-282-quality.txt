@@ -1,0 +1,10 @@
+P1.282 quality checks
+
+PASS make test-inkling-f32-matvec INKLING_MODEL=/nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf (forced scalar fallback; max abs errors 3.2559037e-6/3.0426309e-6)
+PASS ruff check scripts/test_inkling_f32_matvec.py scripts/verify_inkling_control_projection_capture.py
+PASS python3 -m py_compile scripts/test_inkling_f32_matvec.py
+PASS python3 scripts/audit_isa.py --no-avx /tmp/libinkling_f32_matvec_p1_282.so
+PASS make docs-check
+PASS git diff --check
+
+Captured controller max absolute errors: 3.2559037e-6 at slot 29 and 3.0426309e-6 at slot 41. Bound: 5e-6. No GPU or runtime benchmark was run.

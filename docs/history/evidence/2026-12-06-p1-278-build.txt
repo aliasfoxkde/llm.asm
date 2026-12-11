@@ -1,0 +1,11 @@
+P1.278 build and validation
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Pinned capture source: 171527522610996f5f0acf12334e185156ca8f44
+Capture host/path: AMD Ryzen 7 5700U, ggml Release -O3 -march=native -fopenmp, n_threads=1
+
+State-mix command: make test-inkling-state-mix
+Result: 48 probabilities and 36,864 mix values byte-identical at slots 29/41; C controller output byte-identical; forced scalar fallback arithmetic assertions pass; baseline dispatcher object contains no AVX; AVX helper contains FMA instructions.
+
+Full branch command: python3 scripts/verify_inkling_control_norm_ffn_branch.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --control-trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --rms-trace docs/history/evidence/2026-12-05-p1-225-norm.tsv.gz --weight-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz --convolution-library build/libinkling_conv.so --normalized-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz --gate-trace docs/history/evidence/2026-12-06-p1-244-gate-up-input.tsv.gz --situ-trace docs/history/evidence/2026-12-06-p1-240-situ.tsv.gz --down-trace build/p1-185-alltoken-projection-routes.tsv.gz --aggregate-trace docs/history/evidence/2026-12-06-p1-237-aggregate.tsv.gz --topk-trace docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz --convolution-traces docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass0.tsv.gz docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass1.tsv.gz docs/history/evidence/2026-12-05-p1-202-layer11-ffn-pass2.tsv.gz --out docs/history/evidence/2026-12-06-p1-278-ffn-validation.json
+Result: PASS computed C controller/RMS/weight outputs through the CPU C FFN branch.
+SSH: 192.168.0.203:22 unreachable (No route to host); no T5500/GPU run.

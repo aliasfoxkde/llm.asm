@@ -1,0 +1,29 @@
+{
+  "timestamp_utc": "2026-12-08T10:08:13.704979Z",
+  "task": "P0.19b.2",
+  "status": "running; first arm integrity complete, no scoring",
+  "pilot_pid": 442520,
+  "manifest_status": "running",
+  "current_arm": "qwen4_iq3_xxs_base",
+  "completed_arm": "qwen4_iq3_xxs_pi_agent_v2",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "response_file_sha256": "53d935bfb95feb408e362d21481ece42cfd59614e35cadc48103f08d7dc1b864",
+  "rows": 100,
+  "expected_rows": 100,
+  "dataset_unique_ids_prompts_gold_labels_validated": true,
+  "available_valid_answers": 100,
+  "normal_stops": 100,
+  "request_errors": 0,
+  "score_computed": false,
+  "aggregate_computed": false,
+  "hardware": {
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675; 6 physical cores / 12 threads",
+    "server_affinity": "0-5",
+    "gpu0": "14855 MiB / 0% / 51 C; user allocation unchanged",
+    "gpu1": "0 MiB / 0% / 41 C",
+    "sampled_cpu_cores_c": [71, 72, 70, 66, 74, 75],
+    "cpu_sensor_high_c": 80
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "task": "P1.234",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "pinned F32 model graph operation order and exact broadcast MUL validation",
+  "visits": [
+    {
+      "tokens": 8,
+      "embedding_width": 2304,
+      "selected_experts_per_token": 8,
+      "weighted_values": 147456,
+      "router_weight_scale": 8.0,
+      "applied_weights_bitwise_match_scale": true,
+      "weighted_output_bitwise_match_f32_mul": true,
+      "state_slot": 11,
+      "graph": "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))"
+    },
+    {
+      "tokens": 8,
+      "embedding_width": 2304,
+      "selected_experts_per_token": 8,
+      "weighted_values": 147456,
+      "router_weight_scale": 8.0,
+      "applied_weights_bitwise_match_scale": true,
+      "weighted_output_bitwise_match_f32_mul": true,
+      "state_slot": 29,
+      "graph": "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))"
+    },
+    {
+      "tokens": 8,
+      "embedding_width": 2304,
+      "selected_experts_per_token": 8,
+      "weighted_values": 147456,
+      "router_weight_scale": 8.0,
+      "applied_weights_bitwise_match_scale": true,
+      "weighted_output_bitwise_match_f32_mul": true,
+      "state_slot": 41,
+      "graph": "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))"
+    }
+  ],
+  "next_ffn_post_convolution_validated": false,
+  "full_runtime_claim": false
+}

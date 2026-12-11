@@ -1,0 +1,36 @@
+{
+  "task": "P1.296",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference_trace_sha256": "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0",
+  "implementation": "portable baseline C; insertion into descending top-k; lower expert ID wins exact score ties",
+  "synthetic_tie_and_nonfinite_tests": true,
+  "visits": [
+    {
+      "state_slot": 11,
+      "rows": 8,
+      "expert_count": 128,
+      "top_k": 8,
+      "selected_ids_bitwise": true
+    },
+    {
+      "state_slot": 29,
+      "rows": 8,
+      "expert_count": 128,
+      "top_k": 8,
+      "selected_ids_bitwise": true
+    },
+    {
+      "state_slot": 41,
+      "rows": 8,
+      "expert_count": 128,
+      "top_k": 8,
+      "selected_ids_bitwise": true
+    }
+  ],
+  "input_scores_source": "pinned upstream biased F32 callback capture",
+  "router_score_generation_validated": false,
+  "full_runtime_claim": false,
+  "gpu_claim": false,
+  "performance_claim": false
+}

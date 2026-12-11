@@ -1,0 +1,15 @@
+0.00.010.471 E ggml_cuda_init: failed to initialize CUDA: no CUDA-capable device is detected
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.00.015.144 I srv  llama_server: initializing ...
+0.00.015.157 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.017.401 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.018.986 I srv    load_model: loading model '/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf'
+0.01.015.357 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.01.938.680 I cmn          init: llama threadpool init, n_threads = 6
+0.04.775.941 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.04.782.203 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.04.782.268 I srv  server_run_i: model loaded
+0.04.782.357 I srv  server_on_li: listening on http://127.0.0.1:18080
+0.05.175.151 I srv    operator(): operator(): cleaning up before exit...

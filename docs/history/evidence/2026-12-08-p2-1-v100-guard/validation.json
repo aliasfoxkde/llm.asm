@@ -1,0 +1,16 @@
+{
+  "test": "production gpu_init architecture guard on physical T5500 GPU1",
+  "branch": "planning/inkling-cpu-quant-hybrid-autotune",
+  "source_commit": "b7b1b7a",
+  "selected_by": "CUDA_VISIBLE_DEVICES=1; visible ordinal 0",
+  "selected_device": "Tesla V100-SXM2-16GB, PCI 0000:04:00.0, compute capability 7.0",
+  "expected": "reject before primary context retention and PTX module load",
+  "observed_output": "[asm-llm-gpu] unsupported GPU capability: this PTX module requires CC 8.0+; selected device reports CC 7.0",
+  "exit_status": 1,
+  "GPU_context_or_module_loaded": false,
+  "GPU1_after": "0 MiB, 0% utilization, 25.46 W idle, 40 C",
+  "GPU0_after": "14,855 MiB allocated, 0% utilization; existing user service untouched",
+  "power_limit_configured": "150 W on both V100s",
+  "production_kernel_launched": false,
+  "notes": "Temporary harness passed shape-valid metadata to production gpu_init. The binary used the modified GPU object and the T5500 system libcuda; it was not a model inference run."
+}

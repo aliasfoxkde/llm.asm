@@ -1,0 +1,6 @@
+1/5 blk.11.attn_v.weight PASS (2506752 bytes)
+2/5 blk.15.attn_v.weight PASS (2506752 bytes)
+3/5 blk.16.attn_v.weight PASS (2506752 bytes)
+4/5 blk.8.attn_v.weight PASS (2506752 bytes)
+5/5 blk.9.attn_k.weight PASS (2506752 bytes)
+PASS: 5 tensors / 12533760 bytes

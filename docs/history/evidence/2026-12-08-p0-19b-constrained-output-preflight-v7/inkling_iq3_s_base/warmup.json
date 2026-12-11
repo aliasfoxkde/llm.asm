@@ -1,0 +1,40 @@
+{
+  "error": null,
+  "latency_seconds": 51.97564133100968,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "content": "A",
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796713112,
+    "id": "chatcmpl-M2SD6gzrf0Hee4Dj4NSCQMHArTnMRvJa",
+    "model": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b1-72a780e",
+    "timings": {
+      "cache_n": 0,
+      "predicted_ms": 960.764,
+      "predicted_n": 2,
+      "predicted_per_second": 1.040838332826792,
+      "predicted_per_token_ms": 960.764,
+      "prompt_ms": 51006.183,
+      "prompt_n": 67,
+      "prompt_per_second": 1.313566239606677,
+      "prompt_per_token_ms": 761.2863134328358
+    },
+    "usage": {
+      "completion_tokens": 2,
+      "prompt_tokens": 67,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "total_tokens": 69
+    }
+  }
+}

@@ -1,0 +1,8 @@
+test_rejects_drifted_tensor_shape (__main__.InklingConvTraceVerifierTests.test_rejects_drifted_tensor_shape) ... ok
+test_rejects_duplicate_or_missing_trace_fields (__main__.InklingConvTraceVerifierTests.test_rejects_duplicate_or_missing_trace_fields) ... ok
+test_rejects_wrong_visit_state_slot (__main__.InklingConvTraceVerifierTests.test_rejects_wrong_visit_state_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.043s
+
+OK

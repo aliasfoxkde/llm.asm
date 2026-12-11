@@ -1,0 +1,4 @@
+python3 scripts/audit_isa.py --no-avx build/test_inkling_conv
+build/test_inkling_conv: no VEX/AVX instructions found
+build/test_inkling_conv
+P1.191/P1.197/P1.198 Inkling convolution slice/visit tests passed

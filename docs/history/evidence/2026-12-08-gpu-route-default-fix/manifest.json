@@ -1,0 +1,33 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P2.13d",
+  "host": "T5500",
+  "remote_address": "192.168.0.203",
+  "selected_gpu": {
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "pci_bus_id": "00000000:04:00.0",
+    "model": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "configured_power_limit_w": 150
+  },
+  "route": {
+    "make_default_variable": "GPU_VOLTA_DEVICE",
+    "make_default_value": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "visible_driver_ordinal": 0,
+    "gpu_lock": "/home/mkinney/LLM/.gpu.lock"
+  },
+  "validation": {
+    "make_database_and_dry_run": "passed",
+    "volta_ptx_extraction_tests": "5 passed",
+    "volta_module_builder_tests": "3 passed",
+    "physical_module_jit": "passed; 23 host exports resolved",
+    "gpu0_before_after": "14855 MiB, 0% utilization",
+    "gpu1_after": "0 MiB, 0% utilization"
+  },
+  "limitations": [
+    "No benchmark was run",
+    "P2.13 remains partial",
+    "P0.7 still blocks sustained and dual-GPU V100 testing",
+    "RTX runtime remains gated by P0.10"
+  ]
+}

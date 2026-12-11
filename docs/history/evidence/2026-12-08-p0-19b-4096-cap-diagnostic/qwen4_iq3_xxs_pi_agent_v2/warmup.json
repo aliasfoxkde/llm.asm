@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "latency_seconds": 31.080531262006843,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "content": "2",
+          "reasoning_content": "The user asks \"What is 1 + 1? Reply with one digit.\" The answer is 2, which is one digit. Simple.",
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1796704753,
+    "id": "chatcmpl-GM6DnRuL2oY3GqXyLyPNKGeogmNpHGcO",
+    "model": "/data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "object": "chat.completion",
+    "system_fingerprint": "b1-72a780e",
+    "timings": {
+      "cache_n": 0,
+      "predicted_ms": 16369.938,
+      "predicted_n": 33,
+      "predicted_per_second": 1.9548027610122898,
+      "predicted_per_token_ms": 511.5605625,
+      "prompt_ms": 14706.55,
+      "prompt_n": 35,
+      "prompt_per_second": 2.379891952905338,
+      "prompt_per_token_ms": 420.1871428571428
+    },
+    "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 35,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "total_tokens": 68
+    }
+  }
+}

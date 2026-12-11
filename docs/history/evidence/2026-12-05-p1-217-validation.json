@@ -1,0 +1,44 @@
+{
+  "task": "P1.217",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "attention_residual_block_size": 6,
+  "visits": [
+    {
+      "visit_index": 0,
+      "graph_index": 11,
+      "state_slot": 11,
+      "attn_out_callback": "attn_out-11",
+      "ffn_inp_callback": "ffn_inp-11",
+      "residual_op": "ADD",
+      "prior_layer_output": "l_out-10",
+      "attn_out_is_add_operand": true,
+      "ip_mod_residual_block_size": 5
+    },
+    {
+      "visit_index": 1,
+      "graph_index": 29,
+      "state_slot": 29,
+      "attn_out_callback": "attn_out-29",
+      "ffn_inp_callback": "ffn_inp-29",
+      "residual_op": "ADD",
+      "prior_layer_output": "l_out-28",
+      "attn_out_is_add_operand": true,
+      "ip_mod_residual_block_size": 5
+    },
+    {
+      "visit_index": 2,
+      "graph_index": 41,
+      "state_slot": 41,
+      "attn_out_callback": "attn_out-41",
+      "ffn_inp_callback": "ffn_inp-41",
+      "residual_op": "ADD",
+      "prior_layer_output": "l_out-40",
+      "attn_out_is_add_operand": true,
+      "ip_mod_residual_block_size": 5
+    }
+  ],
+  "audit_only": true,
+  "residual_arithmetic_validated": false,
+  "full_runtime_claim": false
+}

@@ -1,0 +1,17 @@
+ruff check scripts/verify_inkling_iq3_xxs_gate_up_row.py scripts/test_inkling_iq3_xxs_q8_k_runtime.py
+PASS
+
+python3 -m py_compile scripts/verify_inkling_iq3_xxs_gate_up_row.py scripts/test_inkling_iq3_xxs_q8_k_runtime.py
+PASS
+
+python3 scripts/test_inkling_iq3_xxs_q8_k_runtime.py -v
+Ran 4 tests; OK.
+
+Model-backed all-visit/indexed validation
+PASS: 192 routes / 442,368 outputs; maximum absolute error 7.152557373046875e-7.
+
+make docs-check
+PASS (6 documentation checker tests)
+
+git diff --check
+PASS

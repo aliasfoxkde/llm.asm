@@ -1,0 +1,65 @@
+{
+  "task": "P1.247",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "trace_sha256": "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71",
+  "state_slot": 11,
+  "token_index": 0,
+  "route_index": 0,
+  "expert_id": 68,
+  "input_width": 2304,
+  "activation_quantization": "validated Q8_K packer",
+  "packed_activation_sha256": "3eb336977c66304129224174198b20a3d8871f933540a54db6981f4d00204fc5",
+  "selected_expert_payload_sha256": "df264bdb138dacd677e3eae66e1f33599815131ec60252e80c6ec2ef7d719fcd",
+  "projection_mode": "bounded full-row range",
+  "output_rows_validated": 2304,
+  "checked_rows": [
+    {
+      "output_row": 0,
+      "scalar_output": -0.5292027592658997,
+      "upstream_output": -0.5292028188705444,
+      "absolute_error": 5.960464477539063e-08
+    },
+    {
+      "output_row": 1,
+      "scalar_output": -0.8706205487251282,
+      "upstream_output": -0.870620608329773,
+      "absolute_error": 5.960464477539063e-08
+    },
+    {
+      "output_row": 127,
+      "scalar_output": -0.8946430683135986,
+      "upstream_output": -0.8946430683135986,
+      "absolute_error": 0.0
+    },
+    {
+      "output_row": 192,
+      "scalar_output": -1.244665265083313,
+      "upstream_output": -1.2446649074554443,
+      "absolute_error": 3.5762786865234375e-07
+    },
+    {
+      "output_row": 575,
+      "scalar_output": -0.6898277997970581,
+      "upstream_output": -0.6898277997970581,
+      "absolute_error": 0.0
+    },
+    {
+      "output_row": 1151,
+      "scalar_output": -2.1774742603302,
+      "upstream_output": -2.177474021911621,
+      "absolute_error": 2.384185791015625e-07
+    },
+    {
+      "output_row": 2303,
+      "scalar_output": 0.357195109128952,
+      "upstream_output": 0.35719507932662964,
+      "absolute_error": 2.9802322387695312e-08
+    }
+  ],
+  "maximum_absolute_error": 3.5762786865234375e-07,
+  "tolerance": 1e-05,
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}

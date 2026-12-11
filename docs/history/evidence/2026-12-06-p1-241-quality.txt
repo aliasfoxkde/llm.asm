@@ -1,0 +1,16 @@
+Commands:
+
+ruff check scripts/audit_inkling_down_projection_coverage.py scripts/test_audit_inkling_down_projection_coverage.py
+PASS
+
+python3 -m py_compile scripts/audit_inkling_down_projection_coverage.py scripts/test_audit_inkling_down_projection_coverage.py
+PASS
+
+python3 scripts/test_audit_inkling_down_projection_coverage.py
+Ran 4 tests; OK
+
+make docs-check
+Documentation checks passed; 6 checker tests passed
+
+git diff --check
+PASS

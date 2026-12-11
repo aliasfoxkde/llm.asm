@@ -1,0 +1,9 @@
+{
+  "file":"Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf","repository":"ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF","revision":"f0da1097633dd7c2f5733e4077cff861be122245","file_size":10608205952,"artifact_sha256_pinned_not_recomputed":"f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "metadata_reader":"Python gguf 0.19.0; tensor-instantiation bypassed because this package rejects unrelated GGML type ID 42","header_range":"bytes=0-11977855; exact range ends at GGUF data start, no tensor payload included","header_range_sha256":"7f05c23c2604e70ab30dc7ee9d86e1da0d8820454608043a72a07a4f8d1c008b","tensor_count":704,"ggml_type_counts":{"0":478,"8":5,"12":21,"13":29,"14":29,"16":6,"17":6,"18":2,"19":3,"20":18,"21":1,"22":6,"23":37,"30":57,"42":6},"data_offset":11977856,"iq1_s_tensor_count":3,"total_iq1_s_payload_bytes":398131200,
+  "tensors":[
+    {"name":"blk.0.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":19,"type_name":"IQ1_S","data_offset_relative":1358799872,"offset":1370777728,"byte_size":132710400,"blocks":2654208},
+    {"name":"blk.1.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":19,"type_name":"IQ1_S","data_offset_relative":1605403648,"offset":1617381504,"byte_size":132710400,"blocks":2654208},
+    {"name":"blk.2.ffn_gate_up_exps.weight","shape":[2304,2304,128],"type_id":19,"type_name":"IQ1_S","data_offset_relative":1852431360,"offset":1864409216,"byte_size":132710400,"blocks":2654208}
+  ]
+}

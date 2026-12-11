@@ -1,0 +1,18 @@
+ruff check scripts/test_inkling_situ.py scripts/verify_inkling_situ_c_capture.py
+PASS
+
+python3 -m py_compile scripts/test_inkling_situ.py scripts/verify_inkling_situ_c_capture.py
+PASS
+
+python3 scripts/test_inkling_situ.py -v
+Ran 3 tests; OK.
+
+python3 scripts/test_inkling_iq3_xxs_q8_k_runtime.py -v
+Ran 4 tests; OK.
+
+Model-backed C SITU validation: 221,184 values; maximum absolute error 1.9073486328125e-6.
+make docs-check
+PASS (6 documentation checker tests)
+
+git diff --check
+PASS

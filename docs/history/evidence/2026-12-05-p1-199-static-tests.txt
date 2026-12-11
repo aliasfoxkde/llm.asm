@@ -1,0 +1,10 @@
+python3 scripts/test_verify_inkling_conv_trace.py -v
+test_rejects_drifted_tensor_shape (__main__.InklingConvTraceVerifierTests.test_rejects_drifted_tensor_shape) ... ok
+test_rejects_duplicate_or_missing_trace_fields (__main__.InklingConvTraceVerifierTests.test_rejects_duplicate_or_missing_trace_fields) ... ok
+test_rejects_wrong_planner_offset (__main__.InklingConvTraceVerifierTests.test_rejects_wrong_planner_offset) ... ok
+test_rejects_wrong_visit_state_slot (__main__.InklingConvTraceVerifierTests.test_rejects_wrong_visit_state_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.053s
+
+OK

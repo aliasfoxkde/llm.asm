@@ -1,0 +1,28 @@
+{
+  "task": "P1.282",
+  "operator": "baseline-safe scalar F32 row-major matvec",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "sidecar_sha256": "0e115b2a4aae7922f913033ddfc42b981092c07427ada3c7ff1252cb4ddb640c",
+  "catalog_bound_weight": {
+    "name": "blk.11.loop_ffn_ctrl_down.weight",
+    "ggml_type_id": 0,
+    "rank": 2,
+    "shape": [
+      4608,
+      64
+    ],
+    "byte_size": 1179648,
+    "offset": 6005489792,
+    "payload_sha256": "f4a4ad6d74b0da5d5ba0eb722a52a3776c8de2dd11a4ccb21698cb1afe67abb2"
+  },
+  "synthetic_exact": true,
+  "failure_atomicity": true,
+  "output_vector_alias_supported": true,
+  "capture_max_absolute_error": {
+    "29": 3.255903720855713e-06,
+    "41": 3.0426308512687683e-06
+  },
+  "capture_absolute_error_limit": 5e-06,
+  "full_runtime_claim": false,
+  "gpu_claim": false
+}

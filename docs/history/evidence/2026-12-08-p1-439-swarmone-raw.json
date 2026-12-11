@@ -1,0 +1,272 @@
+{
+  "scalar": [
+    {
+      "aggregation_ns": 496851.0,
+      "cpu_utilization_one_core_percent": 99.97014259802336,
+      "down_ns": 371345869.0,
+      "gate_up_ns": 262627722.0,
+      "measured_process_cpu_ns": 636543118,
+      "measured_wall_ns": 636733230,
+      "pair": 0,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2119613.0,
+      "total_ns": 636675820.0,
+      "weighting_ns": 85765.0
+    },
+    {
+      "aggregation_ns": 646521.0,
+      "cpu_utilization_one_core_percent": 99.99170686023999,
+      "down_ns": 302650337.0,
+      "gate_up_ns": 234162303.0,
+      "measured_process_cpu_ns": 539714620,
+      "measured_wall_ns": 539759383,
+      "pair": 1,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2108648.0,
+      "total_ns": 539700997.0,
+      "weighting_ns": 133188.0
+    },
+    {
+      "aggregation_ns": 472336.0,
+      "cpu_utilization_one_core_percent": 99.99106705910327,
+      "down_ns": 378262670.0,
+      "gate_up_ns": 257138896.0,
+      "measured_process_cpu_ns": 638109087,
+      "measured_wall_ns": 638166094,
+      "pair": 2,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2130089.0,
+      "total_ns": 638114759.0,
+      "weighting_ns": 110768.0
+    },
+    {
+      "aggregation_ns": 695759.0,
+      "cpu_utilization_one_core_percent": 99.9987818901527,
+      "down_ns": 430455407.0,
+      "gate_up_ns": 371817926.0,
+      "measured_process_cpu_ns": 806403492,
+      "measured_wall_ns": 806413315,
+      "pair": 3,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 3227994.0,
+      "total_ns": 806334115.0,
+      "weighting_ns": 137029.0
+    },
+    {
+      "aggregation_ns": 684305.0,
+      "cpu_utilization_one_core_percent": 99.94774409652004,
+      "down_ns": 359704027.0,
+      "gate_up_ns": 251930762.0,
+      "measured_process_cpu_ns": 617781330,
+      "measured_wall_ns": 618104326,
+      "pair": 4,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 5585138.0,
+      "total_ns": 618053134.0,
+      "weighting_ns": 148902.0
+    },
+    {
+      "aggregation_ns": 426870.0,
+      "cpu_utilization_one_core_percent": 99.99593710743034,
+      "down_ns": 339277758.0,
+      "gate_up_ns": 249750667.0,
+      "measured_process_cpu_ns": 591648017,
+      "measured_wall_ns": 591672056,
+      "pair": 5,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2071143.0,
+      "total_ns": 591623238.0,
+      "weighting_ns": 96800.0
+    },
+    {
+      "aggregation_ns": 466260.0,
+      "cpu_utilization_one_core_percent": 99.98038892840746,
+      "down_ns": 347874451.0,
+      "gate_up_ns": 250930705.0,
+      "measured_process_cpu_ns": 601480966,
+      "measured_wall_ns": 601598946,
+      "pair": 6,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2156279.0,
+      "total_ns": 601541257.0,
+      "weighting_ns": 113562.0
+    }
+  ],
+  "ssse3": [
+    {
+      "aggregation_ns": 480228.0,
+      "cpu_utilization_one_core_percent": 99.98500408651701,
+      "down_ns": 60016357.0,
+      "gate_up_ns": 250663632.0,
+      "measured_process_cpu_ns": 313931788,
+      "measured_wall_ns": 313978872,
+      "pair": 0,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2692032.0,
+      "total_ns": 313932986.0,
+      "weighting_ns": 80737.0
+    },
+    {
+      "aggregation_ns": 475829.0,
+      "cpu_utilization_one_core_percent": 99.81652136066944,
+      "down_ns": 66321977.0,
+      "gate_up_ns": 386262360.0,
+      "measured_process_cpu_ns": 454282785,
+      "measured_wall_ns": 455117829,
+      "pair": 1,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 1910438.0,
+      "total_ns": 455067404.0,
+      "weighting_ns": 96800.0
+    },
+    {
+      "aggregation_ns": 740597.0,
+      "cpu_utilization_one_core_percent": 99.98971307153111,
+      "down_ns": 108523429.0,
+      "gate_up_ns": 388887903.0,
+      "measured_process_cpu_ns": 501410053,
+      "measured_wall_ns": 501461638,
+      "pair": 2,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 3115061.0,
+      "total_ns": 501401993.0,
+      "weighting_ns": 135003.0
+    },
+    {
+      "aggregation_ns": 445448.0,
+      "cpu_utilization_one_core_percent": 99.98616752890364,
+      "down_ns": 65249214.0,
+      "gate_up_ns": 279792334.0,
+      "measured_process_cpu_ns": 347828985,
+      "measured_wall_ns": 347877105,
+      "pair": 3,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2233105.0,
+      "total_ns": 347818996.0,
+      "weighting_ns": 98895.0
+    },
+    {
+      "aggregation_ns": 427708.0,
+      "cpu_utilization_one_core_percent": 100.0045485999689,
+      "down_ns": 62349615.0,
+      "gate_up_ns": 244560622.0,
+      "measured_process_cpu_ns": 309603848,
+      "measured_wall_ns": 309589766,
+      "pair": 4,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2116331.0,
+      "total_ns": 309542276.0,
+      "weighting_ns": 88000.0
+    },
+    {
+      "aggregation_ns": 694991.0,
+      "cpu_utilization_one_core_percent": 99.9842808856012,
+      "down_ns": 64674142.0,
+      "gate_up_ns": 270991425.0,
+      "measured_process_cpu_ns": 338553636,
+      "measured_wall_ns": 338606862,
+      "pair": 5,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2058991.0,
+      "total_ns": 338552457.0,
+      "weighting_ns": 132908.0
+    },
+    {
+      "aggregation_ns": 450127.0,
+      "cpu_utilization_one_core_percent": 99.98116255344794,
+      "down_ns": 64643132.0,
+      "gate_up_ns": 258708020.0,
+      "measured_process_cpu_ns": 325985956,
+      "measured_wall_ns": 326047375,
+      "pair": 6,
+      "parity_max_abs": {
+        "down": 0.0,
+        "gate_up": 0.0,
+        "output": 0.0,
+        "situ": 2.86102295e-06,
+        "weighted": 0.0
+      },
+      "situ_ns": 2092444.0,
+      "total_ns": 325991431.0,
+      "weighting_ns": 97708.0
+    }
+  ]
+}

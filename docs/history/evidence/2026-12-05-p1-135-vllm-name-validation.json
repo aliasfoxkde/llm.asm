@@ -1,0 +1,31 @@
+{
+  "schema": "llm.asm.inkling-vllm-adapter-name-validation",
+  "schema_version": 1,
+  "adapter_revision": "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c",
+  "vllm_config_sha256": "689872ebad034e2e0dd5b933414840bb9c7697f2798016a74b18d94af1afdcf5",
+  "tensor_inventory_sha256": "8eb009cf78c42f73953c0214510995b58f483ffa1f9e596c9dfdd007fd635994",
+  "target_modules": [
+    "wk_dv",
+    "wo_ud",
+    "wq_du",
+    "wv_dv"
+  ],
+  "inventory_tensor_families": [
+    "wk_dv",
+    "wo_ud",
+    "wq_du",
+    "wv_dv"
+  ],
+  "tensor_count": 192,
+  "tensor_count_by_family": {
+    "wk_dv": 48,
+    "wo_ud": 48,
+    "wq_du": 48,
+    "wv_dv": 48
+  },
+  "vllm_config_matches_inventory_names": true,
+  "canonical_peft_target_crosswalk_verified": false,
+  "base_model_revision_pinned": false,
+  "runtime_executable": false,
+  "adapter_application_verified": false
+}

@@ -1,0 +1,9 @@
+P0.19a read-only audit command and validation
+
+From the llm.asm repository:
+
+python3 -m py_compile scripts/audit_qwen4_t5500.py
+ssh t5500 python3 - --root /data/models/qwen4-test < scripts/audit_qwen4_t5500.py > docs/history/evidence/2026-12-05-qwen4-t5500-audit.json
+python3 -m json.tool docs/history/evidence/2026-12-05-qwen4-t5500-audit.json >/dev/null
+
+The audit ran on T5500 at 2026-12-06T00:40:25Z. It performed filesystem metadata/config reads, existing JSON result summaries, and a passive `nvidia-smi` query. It did not read model weights or launch a workload. Exit status: 0.

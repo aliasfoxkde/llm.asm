@@ -1,0 +1,29 @@
+{
+  "task": "P1.372",
+  "result": "PASS layer-0 attn_out and ffn_inp are the same graph tensor",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "context_source_sha256": "f9cf3ba07ea190fad164e02d0518882274844cffb6aead52a0a79741615fc626",
+  "capture_sha256": "dd1c91915d71c39f22c50da97fad5ff729e04eb4b0bf8bdad954917977e56295",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit_index": 0,
+  "state_slot": 0,
+  "attn_out_node_final_name": "ffn_inp-0",
+  "same_tensor_source_proof": "cur is passed to attn_out callback; block-start branch pushes inpSA without changing cur; ffn_inp is assigned cur and passed to callback",
+  "block_start_branch_selected_for_layer_index": 0,
+  "residual_add_branch_selected": false,
+  "attn_out_elements": 18432,
+  "attn_out_sha256": "76628ee3096ef62bf023bb39085bceab016190a8e8c0331f08e67f34c3289d1d",
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

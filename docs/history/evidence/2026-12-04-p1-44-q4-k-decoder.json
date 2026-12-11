@@ -1,0 +1,38 @@
+{
+  "task_id": "P1.44",
+  "format": {
+    "name": "Q4_K",
+    "ggml_type_id": 12,
+    "tensor_count_in_pinned_model": 22,
+    "block_elements": 256,
+    "block_bytes": 144,
+    "layout": "fp16 d, fp16 dmin, twelve packed 6-bit scale/min fields, then 128 bytes of packed 4-bit quants",
+    "dequantization": "d * scale[group] * q - dmin * min[group]",
+    "quant_group_elements": 32,
+    "quant_groups_per_superblock": 8
+  },
+  "source": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "common_header_path": "ggml/src/ggml-common.h",
+    "common_header_sha256": "0061131b615c5721fc88a78feeb22c1f8c450f1c2646a317d80796a653bf595c",
+    "decoder_path": "ggml/src/ggml-quants.c",
+    "decoder_sha256": "1665bffa9c0ef0e692f8799523a729879960a6aa07adaa32f9efb41f7076a3da",
+    "block_lines": "325-338",
+    "scale_min_unpack_lines": "889-898",
+    "decoder_lines": "1539-1561"
+  },
+  "implementation": {
+    "python_decoder": "scripts/gguf_q4_k.py",
+    "compiled_oracle_transcription": "scripts/reference/q4_k_upstream_oracle.c",
+    "test": "scripts/test_gguf_q4_k_oracle.py",
+    "production_converter_integration": false,
+    "real_model_payload_validated": false,
+    "runtime_supported": false
+  },
+  "verification": {
+    "tests_passed": 3,
+    "python_vs_compiled_c": "bitwise exact on deterministic synthetic blocks",
+    "malformed_shape_and_payload_lengths_rejected": true
+  }
+}

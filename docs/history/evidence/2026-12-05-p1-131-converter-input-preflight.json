@@ -1,0 +1,59 @@
+{
+  "schema": "llm.asm.inkling-converter-input-preflight",
+  "schema_version": 1,
+  "architecture": "inkling2_loop",
+  "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "source_gguf": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "source_gguf_sha256_pinned": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_inventory_sha256": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+  "input_evidence_sha256": {
+    "model_manifest": "dad702a615a4507d91a4495a0a101b5c0925ba836977cc3f333ba1bb3b56d0be",
+    "inventory": "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39",
+    "role_map": "aa6e7992136cfdaf504c998e1d4bd4abbd695f6c9932499700ae6c493524993a",
+    "metadata_validation": "f7379c4d92d906f0f5d9dde36409c0eba92e91f3aebc33cb0808ac0113671b19",
+    "input_contract": "eba2afb80574e1bd5b62b8784ef1d5ed3b6fd7d29b46ec39310d43e7fece0d12",
+    "template_render": "39a6112910de90f506bce76fafece60b9a008c58acf9061b31d6324035a98fd5",
+    "stop_token_validation": "46c290a5e3749c8b6743df998dc9e726a36a0ca74fd5a4863460ffd0d60e09d3"
+  },
+  "tensor_count": 704,
+  "layer_tensor_count": 699,
+  "global_tensor_count": 5,
+  "reader_type_ids_present": [
+    0,
+    8,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    30,
+    42
+  ],
+  "metadata_variants_checked": [
+    "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf"
+  ],
+  "stop_token_variants_checked": [
+    "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf"
+  ],
+  "template_render_verified": true,
+  "preflight_passed": true,
+  "conversion_allowed": false,
+  "runtime_executable": false,
+  "blocked_runtime_families": [
+    "cross_pass_message_controller_execution",
+    "inkling2_loop_attention_and_relative_bias",
+    "inkling_quantized_tensor_decoding",
+    "inkling_tokenizer_chat_template_and_adapter_execution",
+    "recurrent_convolution_state_execution",
+    "sigmoid_top8_moe_execution"
+  ],
+  "reason_conversion_disabled": "architecture-specific graph, state, tokenizer, quantized-weight, and adapter execution are not implemented"
+}

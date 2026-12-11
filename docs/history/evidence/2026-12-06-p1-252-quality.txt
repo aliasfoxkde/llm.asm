@@ -1,0 +1,21 @@
+ruff check scripts/test_inkling_iq3_xxs_situ_composition.py scripts/verify_inkling_iq3_xxs_situ_composition.py
+PASS
+
+python3 -m py_compile scripts/test_inkling_iq3_xxs_situ_composition.py scripts/verify_inkling_iq3_xxs_situ_composition.py
+PASS
+
+python3 scripts/test_inkling_iq3_xxs_situ_composition.py -v
+Ran 1 integrated synthetic test; OK.
+
+python3 scripts/test_inkling_situ.py -v
+Ran 3 SITU tests; OK.
+
+python3 scripts/test_inkling_iq3_xxs_q8_k_runtime.py -v
+Ran 4 IQ3_XXS tests; OK.
+
+Model-backed composition: 192 routes, 442,368 projection values, 221,184 SITU values; all tolerances pass.
+make docs-check
+PASS (6 documentation checker tests)
+
+git diff --check
+PASS

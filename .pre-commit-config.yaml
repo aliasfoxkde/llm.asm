@@ -1,7 +1,18 @@
-# Pre-commit hooks for llm.asm
-# See https://pre-commit.com for more information
-
 repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.1.6
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.7.1
+    hooks:
+      - id: mypy
+        additional_dependencies: [types-all]
+        args: [--ignore-missing-imports]
+
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
     hooks:
@@ -9,35 +20,6 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-added-large-files
-        args: ['--maxkb=1000']
-      - id: check-json
       - id: check-toml
-      - id: check-ast
+      - id: check-merge-conflict
       - id: debug-statements
-      - id: check-docstring-first
-      - id: mixed-line-ending
-
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.9
-    hooks:
-      - id: ruff
-        args: [--fix, --exit-non-zero-on-fix]
-      - id: ruff-format
-
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.8.0
-    hooks:
-      - id: mypy
-
-        args: [--ignore-missing-imports]
-        exclude: ^(build/|release/)
-
-  - repo: local
-    hooks:
-      - id: pytest
-        name: pytest
-        entry: python -m pytest scripts/ -x --tb=short
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]

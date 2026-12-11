@@ -1,0 +1,131 @@
+{
+  "task": "P1.364",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "existing_attention_tracer_sha256": "2bcf66e2bb8f903e10f7681ba3c06ba3487619c2954f0f29baf90bc5bb6f9b39",
+  "existing_tracer_scope": "P1.211 hard-codes three layer-11 relative-table producers; it does not select physical layer 0",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_attention_order_verified": true,
+  "source_expression_count": 14,
+  "capture_sha256": {
+    "q": "a67564fcd7b3566dd2e1ee107c6c46b6db6d824f011e384b800e47fb67b53aa4",
+    "k": "efe6b2cea052804e96bccb9a08b9e59a00e3f61b1280c7a2d0eaec1c325781d7",
+    "v": "66cb80993d728121517f9f9ee4f73eca060305818c52687a6afc840793af206e",
+    "relative": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713"
+  },
+  "normalization": {
+    "input_values": 18432,
+    "q_k_v_relative_inputs_bitwise_equal": true,
+    "target_normalization_tensor": "blk.0.attn_norm.weight"
+  },
+  "layer0_tensor_contracts": {
+    "blk.0.attn_norm.weight": {
+      "type_id": 0,
+      "type_name": "F32",
+      "shape": [
+        2304
+      ],
+      "bytes": 9216
+    },
+    "blk.0.attn_q.weight": {
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "shape": [
+        2304,
+        3072
+      ],
+      "bytes": 3981312
+    },
+    "blk.0.attn_k.weight": {
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "shape": [
+        2304,
+        1024
+      ],
+      "bytes": 1622016
+    },
+    "blk.0.attn_v.weight": {
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "shape": [
+        2304,
+        1024
+      ],
+      "bytes": 1622016
+    },
+    "blk.0.attn_rel.weight": {
+      "type_id": 30,
+      "type_name": "BF16",
+      "shape": [
+        2304,
+        384
+      ],
+      "bytes": 1769472
+    },
+    "blk.0.attn_rel_clip.weight": {
+      "type_id": 0,
+      "type_name": "F32",
+      "shape": [
+        16,
+        24
+      ],
+      "bytes": 1536
+    },
+    "blk.0.attn_rel_bias.weight": {
+      "type_id": 0,
+      "type_name": "F32",
+      "shape": [
+        16,
+        1024
+      ],
+      "bytes": 65536
+    },
+    "blk.0.attn_sink_proj.weight": {
+      "type_id": 30,
+      "type_name": "BF16",
+      "shape": [
+        2304,
+        24
+      ],
+      "bytes": 110592
+    },
+    "blk.0.attn_gate.weight": {
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "shape": [
+        2304,
+        3072
+      ],
+      "bytes": 4866048
+    },
+    "blk.0.attn_output.weight": {
+      "type_id": 14,
+      "type_name": "Q6_K",
+      "shape": [
+        3072,
+        2304
+      ],
+      "bytes": 5806080
+    },
+    "blk.0.attn_post_conv.weight": {
+      "type_id": 0,
+      "type_name": "F32",
+      "shape": [
+        4,
+        2304
+      ],
+      "bytes": 36864
+    }
+  },
+  "existing_capture_gap": [
+    "same-run attn_sink_proj output and zero-sink tensor",
+    "padded relative-bias table matmul output",
+    "table-minus-sink SUB output",
+    "layer-0 FLASH_ATTN_EXT Q/K/V, mask, indices, sink, bias and output binding",
+    "attention gate and attn_out callback composed from the same run"
+  ],
+  "next_capture": "one CPU run selecting layer-0 visit 0 and capturing sink/table/SUB/fused-attention inputs and outputs alongside Q/K/V/Rcur",
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

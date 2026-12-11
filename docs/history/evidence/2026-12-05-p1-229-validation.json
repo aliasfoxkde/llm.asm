@@ -1,0 +1,32 @@
+{
+  "task": "P1.229",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "stable F64 sigmoid of P1.228 captured F32 router logits",
+  "visits": [
+    {
+      "state_slot": 11,
+      "probability_elements": 1024,
+      "max_abs_error_vs_f64_sigmoid": 4.0047607396953566e-08,
+      "tolerance": 5e-07,
+      "probabilities_within_unit_interval": true
+    },
+    {
+      "state_slot": 29,
+      "probability_elements": 1024,
+      "max_abs_error_vs_f64_sigmoid": 5.018471749274056e-08,
+      "tolerance": 5e-07,
+      "probabilities_within_unit_interval": true
+    },
+    {
+      "state_slot": 41,
+      "probability_elements": 1024,
+      "max_abs_error_vs_f64_sigmoid": 5.133453884198502e-08,
+      "tolerance": 5e-07,
+      "probabilities_within_unit_interval": true
+    }
+  ],
+  "selection_bias_and_top_k_validated": false,
+  "expert_ffn_validated": false,
+  "full_runtime_claim": false
+}

@@ -1,0 +1,12 @@
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+PASS: exact HTTP 206 bytes=0-11977855, 11977856 bytes; SHA256 7f05c23c2604e70ab30dc7ee9d86e1da0d8820454608043a72a07a4f8d1c008b
+PASS: parsed 704 tensor records; 15 type counts match P1.83; tensor payloads not read

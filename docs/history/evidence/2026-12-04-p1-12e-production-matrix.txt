@@ -1,0 +1,21 @@
+P1.12e production v3 Q4_0 matrix and precision reporting
+Date: 2026-12-04
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Fedora production matrix (`make test-inference-q4`):
+- Optimized AVX2 production binary and SAFE_CPU production binary execute v3 Q4-only, mixed Q4/Q8, all-Q4, tied and untied synthetic fixtures after a two-token prompt; generated logits are checked against the Python Q4 reference.
+- Optimized mixed/Q4-only logits preserve top-1 and cosine >=0.999. For all-Q4 tied/untied fixtures, cosine=1.0 and max_abs <=4.3e-6. SAFE_CPU tied/untied/mixed/all-Q4 cosine=1.0 and max_abs <=9.6e-6.
+- V1 and v2 Q8 fixtures and v3 Q8 outputs pass; v2 and v3 Q8 generated output is byte-identical. V3 FP32-scale descriptors also run.
+- Malformed identity, shape, byte length, offset, count, file-size and reserved-field cases reject.
+- `--model-info` output assertions cover legacy v1/v2 global Q8 scale modes, per-tensor v3 Q8 FP16/FP32 scale layouts, Q4_0 and F32 norms, and untied LM-head ID 14.
+- Full SAFE_CPU executable passes `scripts/audit_isa.py --no-avx`; standalone Q4 row decoder and AVX2/SAFE_CPU Q4 matvec/threadpool oracle tests pass.
+
+Actual T5500 X5675 SAFE_CPU validation:
+- Host: Xeon X5675, Ubuntu 24.04.5, 12 online CPUs; CPU flags include SSE4.2 and omit AVX.
+- SAFE_CPU binary SHA-256: `ed53a6797f6b895df8a87dcb5f0dca0af36b0fb516b258d10ac5411e7ae4a091` on Fedora and T5500.
+- Tied and untied all-Q4 fixtures executed with `-t 1`, two prompt tokens and logits dump; `--model-info` reported Q4_0 projections/head and F32 norms.
+- Tied logits: cosine=1.0, RMSE=1.7204186e-06, max_abs=7.6293945e-06, top1 match.
+- Untied logits: cosine=1.0, RMSE=2.2994225e-06, max_abs=5.8412552e-06, top1 match.
+- Remote output logs and precision reports were collected under `/var/tmp/llmasm-p1-12e/` locally; remote command outputs were copied for direct NumPy comparison to the reference.
+
+Scope: This closes implementation/format reporting acceptance using deterministic small synthetic models. It does not establish Q4 quality or throughput for the full 0.6B model; those are P1.13/P1.14.

@@ -1,0 +1,48 @@
+P1.164 validation transcript
+Date: 2026-12-05 UTC
+Host: current AMD-family validation host; not Fedora i5-13600K or T5500 benchmark hardware
+
+$ python3 scripts/verify_inkling_q5_k_projection_row.py /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --row 0 --out docs/history/evidence/2026-12-05-p1-164-output-row-projection.json
+PASS: output.weight row 0 (1584 bytes), projection 0x3f24fc1e
+exit_code=0
+
+$ python3 -m unittest test_inkling_q5_k_projection_row test_inkling_attention_residual_slice test_inkling_loop_reference test_inkling_control_reference -v
+test_deterministic_activation_and_shape_validation (test_inkling_q5_k_projection_row.InklingQ5KProjectionTests.test_deterministic_activation_and_shape_validation) ... ok
+test_python_and_compiled_c_projection_match (test_inkling_q5_k_projection_row.InklingQ5KProjectionTests.test_python_and_compiled_c_projection_match) ... ok
+test_both_branches_match_independent_literal_fixture (test_inkling_attention_residual_slice.InklingAttentionResidualSliceTest.test_both_branches_match_independent_literal_fixture) ... ok
+test_compiled_c_transcription_matches_all_fixture_values (test_inkling_attention_residual_slice.InklingAttentionResidualSliceTest.test_compiled_c_transcription_matches_all_fixture_values) ... ok
+test_shape_and_expected_value_mutations_reject (test_inkling_attention_residual_slice.InklingAttentionResidualSliceTest.test_shape_and_expected_value_mutations_reject) ... ok
+test_state_and_residual_branch_contract (test_inkling_attention_residual_slice.InklingAttentionResidualSliceTest.test_state_and_residual_branch_contract) ... ok
+test_invalid_or_varying_loop_fails_closed (test_inkling_loop_reference.InklingLoopReferenceTest.test_invalid_or_varying_loop_fails_closed) ... ok
+test_loop_passes_alias_physical_weights_but_not_state (test_inkling_loop_reference.InklingLoopReferenceTest.test_loop_passes_alias_physical_weights_but_not_state) ... ok
+test_pinned_model_visits_and_pass_isolated_state (test_inkling_loop_reference.InklingLoopReferenceTest.test_pinned_model_visits_and_pass_isolated_state) ... ok
+test_bad_shapes_and_pass_indices_fail_closed (test_inkling_control_reference.InklingControlReferenceTest.test_bad_shapes_and_pass_indices_fail_closed) ... ok
+test_controller_intermediates_match_source_pinned_scalar_fixture (test_inkling_control_reference.InklingControlReferenceTest.test_controller_intermediates_match_source_pinned_scalar_fixture) ... ok
+test_depth_message_matches_fixed_attention_vector (test_inkling_control_reference.InklingControlReferenceTest.test_depth_message_matches_fixed_attention_vector) ... ok
+test_each_pass_restarts_from_saved_prelude_output (test_inkling_control_reference.InklingControlReferenceTest.test_each_pass_restarts_from_saved_prelude_output) ... ok
+test_literal_fixture_matches_independent_compiled_c_transcription (test_inkling_control_reference.InklingControlReferenceTest.test_literal_fixture_matches_independent_compiled_c_transcription) ... ok
+test_operator_fixture_mutations_are_rejected (test_inkling_control_reference.InklingControlReferenceTest.test_operator_fixture_mutations_are_rejected) ... ok
+test_previous_pass_bank_skips_first_core_block_and_keeps_output (test_inkling_control_reference.InklingControlReferenceTest.test_previous_pass_bank_skips_first_core_block_and_keeps_output) ... ok
+test_rank_gate_controller_matches_fixed_vector (test_inkling_control_reference.InklingControlReferenceTest.test_rank_gate_controller_matches_fixed_vector) ... ok
+test_residual_mix_intermediates_match_source_pinned_scalar_fixture (test_inkling_control_reference.InklingControlReferenceTest.test_residual_mix_intermediates_match_source_pinned_scalar_fixture) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.309s
+
+OK
+exit_code=0
+
+$ make docs-check
+python3 scripts/check_docs.py
+Documentation checks passed.
+python3 scripts/test_check_docs.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.009s
+
+OK
+exit_code=0
+
+$ git diff --check
+
+exit_code=0

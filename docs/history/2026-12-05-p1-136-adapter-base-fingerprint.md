@@ -1,0 +1,10 @@
+# P1.136 Pi adapter base checkpoint fingerprint
+
+- **Date:** 2026-12-05
+- **Question:** do public base-model weight objects change across the published revisions available at first adapter publication?
+- **Method:** queried Hugging Face model commit history and each immutable base tree through the adapter's initial repository commit time (`2026-11-30T14:50:00Z`, revision `5f7b2e0e9b9f1fcde7a3b2b738981ca77ec91fab`). Compared the LFS pointer for `model-00001-of-00001.safetensors`; weights were not downloaded.
+- **Result:** all five public revisions from initial upload (`1fb4134...`) through latest pre-publication revision (`c9d0283...`) expose the same 19,526,019,168-byte checkpoint LFS SHA256 `65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1`.
+- **Interpretation:** this identifies stable public base weight content across the examined publication window. It does not prove which revision the training job resolved: both pinned PEFT and vLLM adapter configs say `revision: null`, and private/local training state cannot be ruled out. No adapter loading or inference is claimed.
+- **Validation:** `python3 scripts/test_validate_inkling_adapter_base_fingerprint.py` — 3 passed; captured evidence validation passed; compilation and whitespace checks passed.
+- **Evidence:** [revision/object comparison](evidence/2026-12-05-p1-136-adapter-base-fingerprint.json), [validation result](evidence/2026-12-05-p1-136-fingerprint-validation.json), [initial checkpoint tree](https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/1fb4134b9a74f9681054f4ef82e4bf1f458a2337), [latest pre-publication tree](https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/c9d028302cd0f035fdf8e7e91f089a4ce94d2195), [adapter initial commit](https://huggingface.co/harness-hub/Inkling-2-Mini-pi-adapted/commit/5f7b2e0e9b9f1fcde7a3b2b738981ca77ec91fab), [validator](../../scripts/validate_inkling_adapter_base_fingerprint.py), [tests](../../scripts/test_validate_inkling_adapter_base_fingerprint.py).
+- **Next:** P1.137 — inspect the pinned public training recipe for an explicit base revision.

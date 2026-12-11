@@ -1,0 +1,19 @@
+{
+  "task": "P1.213",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "visit_slots": [11, 29, 41],
+  "operations_in_order": [
+    "FLASH_ATTN_EXT",
+    "MUL(attention, sigmoid(wqkv_gate(inputs[0])))",
+    "MUL_MAT(wo, gated_attention)",
+    "SSM_CONV(attn_post_conv) with recurrent state offset 2*n_embd_k_gqa",
+    "callback attn_out"
+  ],
+  "gate_projection": {"weight_ne": [2304, 3072], "input_ne": [2304, 8], "output_ne": [3072, 8]},
+  "attention_output_projection": {"weight_ne": [3072, 2304], "input_ne": [3072, 8], "output_ne": [2304, 8]},
+  "projection_graph_orders_per_visit": [[175, 176], [440, 441], [792, 793]],
+  "audit_only": true,
+  "arithmetic_validated": false,
+  "full_runtime_claim": false
+}

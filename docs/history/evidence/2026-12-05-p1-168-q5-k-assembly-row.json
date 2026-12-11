@@ -1,0 +1,27 @@
+{
+  "synthetic_cases": [
+    1,
+    2,
+    9
+  ],
+  "synthetic_max_assembly_c_error": 0.0,
+  "invalid_abi_cases": "passed",
+  "cpu_isa": "baseline x86-64 SSE2 only",
+  "performance_claim": false,
+  "actual_model_row": {
+    "source_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "tensor": "output.weight",
+    "row_index": 0,
+    "row_bytes": 1584,
+    "row_sha256": "cd55d7646e8e90ba4d8e1a2caa041c1ca21fb90a7d5568318cfdedf471a107c4",
+    "activation_sha256": "172bee0b41909a65c7acfb9184126d88617d5d9ea9616eeebfc9d2df5d037335",
+    "q8_k_activation_sha256": "b55e04125f2c71535b4c2c8864e0cb3d45f5583f01e36a07d2a87bb8ca2ba1ae",
+    "q8_k_dequantized_activation_matches_p1_166": true,
+    "assembly_projection": 23.174270629882812,
+    "c_reference_projection": 23.174270629882812,
+    "assembly_c_absolute_error": 0.0,
+    "upstream_token0_logit": 19.45098876953125,
+    "softcapped_assembly_logit": 19.45100212097168,
+    "upstream_softcapped_absolute_error": 1.33514404296875e-05
+  }
+}

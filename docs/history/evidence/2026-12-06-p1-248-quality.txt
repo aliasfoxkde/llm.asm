@@ -1,0 +1,18 @@
+ruff check scripts/verify_inkling_iq3_xxs_gate_up_row.py scripts/test_inkling_iq3_xxs_q8_k_runtime.py
+PASS
+
+python3 -m py_compile scripts/verify_inkling_iq3_xxs_gate_up_row.py scripts/test_inkling_iq3_xxs_q8_k_runtime.py
+PASS
+
+python3 scripts/test_inkling_iq3_xxs_q8_k_runtime.py -v
+Ran 4 tests; OK. Includes two-token/two-route output-order and invalid expert-ID coverage.
+
+Strict C compile with AVX/AVX2/FMA/F16C disabled
+PASS
+
+Model-backed indexed validation: 64 routes, 147,456 outputs, max absolute error 4.76837158203125e-7.
+make docs-check
+PASS (6 documentation checker tests)
+
+git diff --check
+PASS

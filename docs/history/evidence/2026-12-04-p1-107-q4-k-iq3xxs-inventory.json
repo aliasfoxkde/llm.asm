@@ -1,0 +1,308 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "data_offset": 11977856,
+  "metadata_source": "P1.105 exact header-only inventory",
+  "tensor_count": 21,
+  "q4_k_tensor_count": 21,
+  "total_q4_k_payload_bytes": 75644928,
+  "tensors": [
+    {
+      "name": "blk.1.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 1508951168,
+      "data_offset_relative": 1496973312,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.2.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 1750147200,
+      "data_offset_relative": 1738169344,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.3.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 1997174912,
+      "data_offset_relative": 1985197056,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.4.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 2285877376,
+      "data_offset_relative": 2273899520,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.5.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 2586291328,
+      "data_offset_relative": 2574313472,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.6.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 2866028672,
+      "data_offset_relative": 2854050816,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.8.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 3685298304,
+      "data_offset_relative": 3673320448,
+      "byte_size": 1327104,
+      "alignment": 0
+    },
+    {
+      "name": "blk.10.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 4611620992,
+      "data_offset_relative": 4599643136,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.11.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 5049290880,
+      "data_offset_relative": 5037313024,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.14.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 6348236928,
+      "data_offset_relative": 6336259072,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.14.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 6352218240,
+      "data_offset_relative": 6340240384,
+      "byte_size": 1327104,
+      "alignment": 0
+    },
+    {
+      "name": "blk.15.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 6798908544,
+      "data_offset_relative": 6786930688,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.18.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 8150083712,
+      "data_offset_relative": 8138105856,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.18.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 8155712640,
+      "data_offset_relative": 8143734784,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.20.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 8939880576,
+      "data_offset_relative": 8927902720,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.20.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 8943861888,
+      "data_offset_relative": 8931884032,
+      "byte_size": 1327104,
+      "alignment": 0
+    },
+    {
+      "name": "blk.21.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 9346234496,
+      "data_offset_relative": 9334256640,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.21.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 9351494784,
+      "data_offset_relative": 9339516928,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.22.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 9772863616,
+      "data_offset_relative": 9760885760,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.23.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 10179143808,
+      "data_offset_relative": 10167165952,
+      "byte_size": 3981312,
+      "alignment": 0
+    },
+    {
+      "name": "blk.23.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 12,
+      "type_name": "Q4_K",
+      "offset": 10185233536,
+      "data_offset_relative": 10173255680,
+      "byte_size": 3981312,
+      "alignment": 0
+    }
+  ]
+}

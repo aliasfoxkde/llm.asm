@@ -1,0 +1,13 @@
+2026-12-08T15:20:25Z
+    PID    PPID     ELAPSED NLWP %CPU   RSS STAT
+ 442520       1    08:07:45    1  0.8 27000 S
+ 530831  442520    02:28:08   12  598 17566756 Rl
+pid 530831's current affinity list: 0-5
+Core 0:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +74.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +72.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +68.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +75.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +77.0°C  (high = +80.0°C, crit = +96.0°C)
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 00000000:03:00.0, 14855 MiB, 0 %, 45.42 W, 150.00 W, 52
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 00000000:04:00.0, 0 MiB, 0 %, 25.92 W, 150.00 W, 42

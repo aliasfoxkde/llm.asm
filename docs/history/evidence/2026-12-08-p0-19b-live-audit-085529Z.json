@@ -1,0 +1,59 @@
+{
+  "timestamp_utc": "2026-12-08T08:55:29Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "run_manifest_format": "p0-19b-cpu-mmlu-pro-run-v1",
+  "run_manifest_status": "running",
+  "source_revision": "72a780e6a6b5e64aee96379f67765760003d7948",
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "server_sha256": "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba",
+  "arm": "qwen4_iq3_xxs_pi_agent_v2",
+  "records": {
+    "count": 56,
+    "expected_total": 100,
+    "unique_question_ids": 56,
+    "available_valid_answers": 56,
+    "normal_stop": 56,
+    "request_errors": 0,
+    "scored": false,
+    "aggregate": null
+  },
+  "validation": "Pinned runner verified the dataset SHA-256 and loaded saved records against expected arm, question IDs, prompts and gold labels. Every saved response was checked for an available answer, parser consistency, finish_reason=stop, and no request error. This is an integrity check, not a score.",
+  "host": {
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675, 6 physical cores / 12 threads",
+    "pilot_pid": 442520,
+    "server_pid": 443499,
+    "server_affinity": "0-5",
+    "server_threads": 6,
+    "server_process_cpu_percent_reported_by_ps": 593,
+    "approx_percent_of_six_pinned_cores": 98.8,
+    "cpu_percent_note": "ps percentage is process CPU accumulated over elapsed runtime; no per-core utilization claim",
+    "cuda_visible_devices": "empty"
+  },
+  "gpu_snapshot": [
+    {
+      "index": 0,
+      "pci": "0000:03:00.0",
+      "memory_used_mib": 14855,
+      "utilization_pct": 0,
+      "temperature_c": 51,
+      "owner": "user service; unchanged"
+    },
+    {
+      "index": 1,
+      "pci": "0000:04:00.0",
+      "memory_used_mib": 0,
+      "utilization_pct": 0,
+      "temperature_c": 42,
+      "power_draw_w": 25.92,
+      "power_limit_w": 150
+    }
+  ],
+  "limitations": [
+    "The arm is incomplete; no accuracy or performance aggregate is accepted.",
+    "The pilot process remained active after the snapshot; validation did not modify or resume it."
+  ]
+}

@@ -1,0 +1,12 @@
+host=t5500
+time=2026-12-06T11:32:52+00:00
+uptime=up 7 minutes
+cpu=Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz
+0, Tesla V100-SXM2-16GB, 7.0, 16384 MiB, 311 MiB, 0 %, 43.99 W, 150.00 W
+1, Tesla V100-SXM2-16GB, 7.0, 16384 MiB, 0 MiB, 0 %, 24.98 W, 150.00 W
+active_qwen_shard_1=/data/models/qwen4-test/UD-Q3_K_XL/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf
+active_qwen_shard_2=/data/models/qwen4-test/UD-Q3_K_XL/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf
+torch=2.6.0+cu126 cuda_available= True device_count= 2
+cuda_visible_devices=1 smoke:
+logical_device=0 mapped_physical=1 Tesla V100-SXM2-16GB result= 490.34417724609375 peak_alloc_bytes= 42074112
+1, 0 MiB, 0 %, 44.52 W, 150.00 W

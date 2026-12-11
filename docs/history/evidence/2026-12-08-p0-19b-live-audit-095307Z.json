@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2026-12-08T09:53:07.316512Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "manifest_status": "running",
+  "pilot_pid": 442520,
+  "pilot_pid_alive": true,
+  "arm": "qwen4_iq3_xxs_pi_agent_v2",
+  "records": {
+    "complete_rows": 90,
+    "expected_total": 100,
+    "unique_ids_prompt_gold_validated": true,
+    "available_valid_answers": 90,
+    "normal_stop": 90,
+    "request_errors": 0,
+    "scored": false,
+    "aggregate": null
+  },
+  "response_file_sha256_snapshot": "0394918db81c06b65aec8340350267dc7625afafe49a62691894def4ce40523f",
+  "host": {
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675; 6 physical cores / 12 threads",
+    "server_affinity": "0-5",
+    "server_threads": 6,
+    "cuda_visible_devices": "empty"
+  },
+  "gpu_snapshot": [
+    {"index": 0, "pci": "0000:03:00.0", "memory_used_mib": 14855, "utilization_pct": 0, "temperature_c": 51, "owner": "user service; unchanged"},
+    {"index": 1, "pci": "0000:04:00.0", "memory_used_mib": 0, "utilization_pct": 0, "temperature_c": 42, "owner": "available; idle"}
+  ],
+  "validation": "Used the exact pinned v7 runner module to verify dataset hash, unique question IDs, prompts and gold labels, available answers, normal stop reasons, no request errors, and exact runner hash. No score was calculated. A snapshot copy excluded any trailing partial line; none was present."
+}

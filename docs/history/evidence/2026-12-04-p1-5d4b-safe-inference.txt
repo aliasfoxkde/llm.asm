@@ -1,0 +1,26 @@
+P1.5d4b/c SAFE_CPU end-to-end inference validation
+Host: SWARMONE (AMD Ryzen 7 5700U; not Fedora i5-13600K or Dell T5500 Xeon X5675)
+Branch: planning/inkling-cpu-quant-hybrid-autotune
+
+Build and audit:
+- make -B inference-safe: PASS; linked build/asm-llm-safe from CPU features, syscalls, scalar math, tokenizer, SAFE_CPU threadpool, transformer, main and serve objects; optimized math/matmul objects excluded.
+- python3 scripts/audit_isa.py --no-avx build/asm-llm-safe: PASS; no VEX/AVX instructions found.
+- objdump -d -Mintel build/asm-llm-safe | rg -n '\\bv[a-z][a-z0-9]*\\s': no VEX mnemonic matches.
+
+End-to-end synthetic model test:
+- A deterministic one-layer Qwen3-shaped Q8_0 fixture with FP16 scales, QK norm, YaRN, tied embeddings, vocab 151669, and prompt token IDs [1,2,3] was exported in a temporary build directory.
+- `build/asm-llm-safe` ran it with four threads and dumped logits.
+- Compared all logits with `scripts/verify_ref.py` via the existing `scripts/test_arch.py` model/reference helpers.
+- Result: cosine=1.000000000, maximum absolute logit difference=7.6293945e-06, top-1 matched.
+- Temporary model and tokenizer were removed after the test.
+
+Regression commands and outcomes:
+- make -B test-inference-safe: PASS; includes full executable no-AVX audit and synthetic forward test.
+- make -B inference: PASS; normal optimized binary unchanged and linked.
+- make test-math && python3 scripts/test_math.py build/test_math: PASS.
+- make test-cpu-gate: PASS; 9 mocked startup cases, unsupported request rejection and supported info/help routes.
+- make -B test-safe-math test-safe-q8 test-safe-tp-q8: PASS; no-AVX scalar tests, 128 attention/selection parity trials, Q8 tests and 1/3-thread scalar threadpool oracle checks.
+- make docs-check: PASS; documentation checks and 6 fixtures passed.
+- git diff --check: PASS.
+
+Limitations: the dispatcher remains unchanged and rejects X5675 inference. The safe binary reports `execution_backend=SCALAR_SAFE (inference dispatch remains CPU-gated)`. No actual target CPU, full Qwen3-0.6B model, production tokenizer, benchmark, or X5675 baseline was run. This is implementation and synthetic correctness evidence, not target support acceptance.

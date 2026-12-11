@@ -1,0 +1,11 @@
+P1.6 live T5500 optimized dispatch rejection
+Target: T5500, Intel Xeon X5675, family 6/model 44, SSE4.2 only, no AVX.
+Branch source commit: 3b8ca52ba92fdcce609276d661a3aca0cae9fd11.
+Optimized binary SHA-256: b614f9bf4554232714db5e34d014b68720b9773fcff2b5bf22427450f89654db.
+
+Actual target results:
+- `asm-llm-avx2 --cpu-info`: exit 0; `AVX2_USABLE=0`; `selected_kernel_family=unsupported (no compatible fallback)`.
+- `asm-llm-avx2 -m models/qwen3-0.6b-q8_0.asmbin -n 0`: exit 2 before model load; stderr says `error: CPU lacks AVX2/FMA/F16C with OS-enabled AVX state; inference is unavailable`.
+- The separate `asm-llm-safe` binary reports `SCALAR_Q8_SAFE`; it passed the full no-VEX/AVX audit before and after target inference.
+
+No unsupported optimized inference or GPU work was performed. The target was allowed to exercise only the startup diagnostics and fail-closed rejection path.

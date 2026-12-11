@@ -1,0 +1,13 @@
+{
+  "all_hashes_match": true,
+  "matching_output_hashes": {
+    "down_output_sha256": "2cd247b187f42e7e13eab5c95c9f90c7211fba08b2f0e9918e6acc9d3a59be02",
+    "moe_output_sha256": "0bfd17eb08ac07f8edd6fb12f308b0e2feb4978252b3f02dcf21a704649ca1b1",
+    "weighted_output_sha256": "628d7d2ff9d82e041a9c8d61490e299df80a24d027eaacbaf994d1f41d925d42"
+  },
+  "result": "PASS bitwise scalar/SSSE3 equality across 64 routes",
+  "route_count": 64,
+  "scalar_validation": "2026-12-08-p1-439-validation-scalar.json",
+  "ssse3_validation": "2026-12-08-p1-439-validation-ssse3.json",
+  "task": "P1.439"
+}

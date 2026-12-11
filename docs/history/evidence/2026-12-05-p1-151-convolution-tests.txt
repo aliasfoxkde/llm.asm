@@ -1,0 +1,11 @@
+test_dynamic_taps_use_current_to_oldest_window_order (__main__.InklingConvolutionReferenceTest.test_dynamic_taps_use_current_to_oldest_window_order) ... ok
+test_fixture_matches_independent_compiled_c_transcription (__main__.InklingConvolutionReferenceTest.test_fixture_matches_independent_compiled_c_transcription) ... ok
+test_fixture_mutations_are_rejected (__main__.InklingConvolutionReferenceTest.test_fixture_mutations_are_rejected) ... ok
+test_invalid_history_and_tap_shapes_fail_closed (__main__.InklingConvolutionReferenceTest.test_invalid_history_and_tap_shapes_fail_closed) ... ok
+test_reset_repeat_and_recurrent_history_advance (__main__.InklingConvolutionReferenceTest.test_reset_repeat_and_recurrent_history_advance) ... ok
+test_static_causal_convolution_and_history_tail (__main__.InklingConvolutionReferenceTest.test_static_causal_convolution_and_history_tail) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.133s
+
+OK

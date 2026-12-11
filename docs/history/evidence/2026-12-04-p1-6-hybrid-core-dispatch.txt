@@ -1,0 +1,7 @@
+Command: `nice -n 19 taskset -c 0-3 make BUILD=build-p1-6 FAST_Q8=1 test-cpu-topology`
+
+The test pins the production CPU binary to Fedora i5-13600K logical CPU 0 (P core) and CPU 12 (E core), runs standalone `--cpu-info` in each affinity, compares SSE4.2/AVX/AVX2/FMA/F16C/OSXSAVE/AVX_STATE/AVX2_USABLE, and requires `selected_kernel_family=AVX2_Q8` on both.
+
+Result: `PASS hybrid core dispatch: P CPU 0 and E CPU 12 both select AVX2_Q8 with matching ISA flags`.
+
+This verifies detected ISA consistency across these two core types on this host. It does not test another processor generation or an AVX-less CPU.

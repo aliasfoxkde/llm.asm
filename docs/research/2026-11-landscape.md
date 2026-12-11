@@ -243,7 +243,7 @@ Candidate builds (tracked in [../ROADMAP.md](../ROADMAP.md)):
 | KV document files (Cartridge-like, untrained) | Cartridges | KV quantization exists |
 | LoRA memory | RPMem | needs adapter kernels |
 | Capability-enforced agent OS | CaMeL | bare-metal OS + ring -1 hypervisor |
-| **Temper**: self-evolving kernel harness | Harness2, AHE, AMK, PTXBench, KernelBench-Verified | see [../temper.md](../temper.md) |
+| **Temper**: self-evolving kernel harness | Harness2, AHE, AMK, PTXBench, KernelBench-Verified | no local implementation plan is tracked |
 
 Novelty check for Temper: kernel agents are common; what was not found anywhere is the combination of
 hand-written PTX for a whole inference engine, a KL accuracy gate on real prompts, a

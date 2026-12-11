@@ -1,0 +1,45 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.4",
+  "pool": {
+    "max_registered_bytes": 4096,
+    "max_slots": 1,
+    "alignment_bytes": 4096,
+    "test_peak_registered_bytes": 4096
+  },
+  "gpu": {
+    "host": "T5500 at 192.168.0.203",
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "compute_capability": "7.0",
+    "exclusive_lock": "/home/mkinney/LLM/.gpu.lock",
+    "pre_state": {"memory_mib": 0, "utilization_percent": 0, "temperature_c": 41},
+    "post_state": {"memory_mib": 0, "utilization_percent": 1, "temperature_c": 42},
+    "visible_devices": "GPU1 UUID only"
+  },
+  "validation": {
+    "fake_backend_lifecycle": "passed",
+    "cuda_host_register_unregister": "passed",
+    "h2d_d2h_copy_bytes": 512,
+    "copy_parity": "passed",
+    "cleanup": "passed",
+    "no_avx_audit": "passed",
+    "asan_ubsan": "passed",
+    "p3_1_to_p3_3_regression": "passed",
+    "docs_check": "passed",
+    "performance_benchmark": "not run",
+    "kernel_launch": "none"
+  },
+  "source_sha256": {
+    "01-qwen3-inference/test_pinned_staging_cuda.c": "1356c5e7ad0ded1e9d82eebd1080c75efa2b4b75839cb09c7ed311609d166e67",
+    "shared/pinned_staging_pool.c": "999e9203b1ae399974c2ccf00dc2625647bad8d2e8cc0928df37866cd98e14fa",
+    "shared/pinned_staging_pool.h": "3f92a4ac6d41626c58071cc77002dbd89b7117d4c9fef2ad91b222a4f9fe7fa7",
+    "local_build/test_pinned_staging_cuda": "06ff1df938b61cfa3278a3152df43b33d7dabace9d9309cc7e9366c8764e9d06",
+    "remote_build/test_pinned_staging_cuda": "ba28d99526d4ff09ff5c6f42b24163387b9f61f4b62bd0a3aa6357a5f0dc284f"
+  },
+  "limitations": [
+    "CUDA adapter is test-only and not integrated with inference runtime",
+    "This verifies staging copies, not direct mapped-host kernel reads",
+    "No performance benchmark, sustained load, or dual-GPU load"
+  ]
+}

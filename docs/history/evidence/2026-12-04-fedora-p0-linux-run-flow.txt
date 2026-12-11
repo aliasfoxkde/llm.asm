@@ -1,0 +1,21 @@
+exit_status=1
+asm-llm (pure x86-64 AVX2/FMA Qwen3-0.6B Q8_0, zero libc)
+Usage: asm-llm -m <model.asmbin> [options]
+  -m <path>            Path to .asmbin model (required)
+  -p <prompt>          Prompt text (default: Hello!)
+  -n <max_tokens>      Max generated tokens (default: 128)
+  -t <threads>         Thread count (default: auto)
+  -c <ctx_len>         Max context / KV cache length (default: 2048)
+  --chat               Interactive multi-turn chat (preserves KV-cache)
+  --think              Enable Qwen3 <think> reasoning mode
+  --system <text>      System prompt (chat template only)
+  --serve              Line-protocol engine for scripts/server.py (see serve.asm)
+  --seq-prefill        GPU: prefill token by token (reference for the batched path)
+  --raw                Do not wrap prompt in Qwen3 chat template
+  --tokens <csv>       Pass exact comma-separated token IDs
+  --temp <float>       Temperature (0.0 = greedy, default: 0.0)
+  --topp <float>       Top-p threshold when temp > 0 (default: 0.95)
+  --seed <uint>        PRNG seed for sampling (default: 42)
+  --dump-logits <path> Dump float32 prefill logits to file
+  --dump-all-logits <path>  Dump float32 logits of every prompt position
+  --print-tokens       Print prompt & generated token IDs to stderr

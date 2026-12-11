@@ -1,0 +1,420 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "data_offset": 11977856,
+  "metadata_source": "P1.105 exact header-only inventory",
+  "tensor_count": 29,
+  "q5_k_tensor_count": 29,
+  "total_q5_k_payload_bytes": 406010880,
+  "tensors": [
+    {
+      "name": "output.weight",
+      "shape": [
+        2304,
+        201024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 11977856,
+      "data_offset_relative": 0,
+      "byte_size": 318422016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.0.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 1261785216,
+      "data_offset_relative": 1249807360,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.0.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 1272407680,
+      "data_offset_relative": 1260429824,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.1.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 1507303552,
+      "data_offset_relative": 1495325696,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.2.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 1755407488,
+      "data_offset_relative": 1743429632,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.2.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 1766039168,
+      "data_offset_relative": 1754061312,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.5.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 2592268928,
+      "data_offset_relative": 2580291072,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.6.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 2870009984,
+      "data_offset_relative": 2858032128,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.7.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 3264217216,
+      "data_offset_relative": 3252239360,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.7.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 3269083264,
+      "data_offset_relative": 3257105408,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.7.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 3270730880,
+      "data_offset_relative": 3258753024,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.9.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 4105262208,
+      "data_offset_relative": 4093284352,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.10.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 4621360256,
+      "data_offset_relative": 4609382400,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.10.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 4628194944,
+      "data_offset_relative": 4616217088,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.12.attn_gate.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 5469247616,
+      "data_offset_relative": 5457269760,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.12.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 5481917568,
+      "data_offset_relative": 5469939712,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.12.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 5488752256,
+      "data_offset_relative": 5476774400,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.13.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 5969608320,
+      "data_offset_relative": 5957630464,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.14.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 6359413888,
+      "data_offset_relative": 6347436032,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.15.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 6791417984,
+      "data_offset_relative": 6779440128,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.17.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 7721655424,
+      "data_offset_relative": 7709677568,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.18.attn_k.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 8154065024,
+      "data_offset_relative": 8142087168,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.18.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 8165459584,
+      "data_offset_relative": 8153481728,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.20.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 8945214592,
+      "data_offset_relative": 8933236736,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.20.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 8955846272,
+      "data_offset_relative": 8943868416,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.21.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 9361241728,
+      "data_offset_relative": 9349263872,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.22.attn_output.weight",
+      "shape": [
+        3072,
+        2304
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 9778123904,
+      "data_offset_relative": 9766146048,
+      "byte_size": 4866048,
+      "alignment": 0
+    },
+    {
+      "name": "blk.22.attn_v.weight",
+      "shape": [
+        2304,
+        1024
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 9788755584,
+      "data_offset_relative": 9776777728,
+      "byte_size": 1622016,
+      "alignment": 0
+    },
+    {
+      "name": "blk.23.attn_q.weight",
+      "shape": [
+        2304,
+        3072
+      ],
+      "dimensions": 2,
+      "type_id": 13,
+      "type_name": "Q5_K",
+      "offset": 10189251712,
+      "data_offset_relative": 10177273856,
+      "byte_size": 4866048,
+      "alignment": 0
+    }
+  ]
+}

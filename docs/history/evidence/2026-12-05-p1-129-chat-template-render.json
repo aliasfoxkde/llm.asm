@@ -1,0 +1,55 @@
+{
+  "schema": "llm.asm.inkling-chat-template-render",
+  "schema_version": 1,
+  "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+  "chat_template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+  "transformers_version": "5.2.0",
+  "tokenizers_version": "0.22.2",
+  "context": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is 1 + 1?"
+      }
+    ],
+    "add_generation_prompt": true,
+    "template_kwargs": {
+      "reasoning_effort": "high"
+    }
+  },
+  "rendered_prompt": "<|message_system|><|content_text|>Thinking effort level: 0.9<|end_message|><|message_user|><|content_text|>What is 1 + 1?<|end_message|>",
+  "rendered_prompt_sha256": "1f2a1e532da9b9c34891d7791a2773f70f1a050c9191ddb7315e9f10b3377bbb",
+  "token_ids": [
+    200002,
+    200004,
+    34182,
+    279,
+    154554,
+    150628,
+    25,
+    220,
+    15,
+    13,
+    24,
+    200010,
+    200000,
+    200004,
+    1775,
+    149884,
+    220,
+    16,
+    196986,
+    220,
+    16,
+    30,
+    200010
+  ],
+  "token_count": 23,
+  "alternate_generation_prompt_rendered_sha256": "1f2a1e532da9b9c34891d7791a2773f70f1a050c9191ddb7315e9f10b3377bbb",
+  "generation_prompt_changes_render": false,
+  "transformers_ids_match_direct_encoding": true,
+  "template_rendered": true,
+  "model_inference_performed": false,
+  "runtime_executable": false
+}

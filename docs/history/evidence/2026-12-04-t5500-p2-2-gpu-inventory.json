@@ -1,0 +1,98 @@
+{
+  "host": "t5500",
+  "observed_at": "2026-12-04T21:24:26+00:00",
+  "collection": "read-only; nvidia-smi, lspci, and PCI sysfs only; no CUDA context, module load, or kernel launch",
+  "lock": "exclusive ~/LLM/.gpu.lock held during collection",
+  "devices": [
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "uuid": "GPU-cdc2564a-ac60-dcd0-0664-580086167182",
+      "pci_bdf": "00000000:03:00.0",
+      "pci_id": "10de:1db1",
+      "compute_capability": "7.0",
+      "driver_version": "580.196.07",
+      "memory_total": "16384 MiB",
+      "memory_used": "0 MiB",
+      "temperature_c": "43",
+      "utilization": "0 %",
+      "power_draw": "26.38 W",
+      "power_limit": "150.00 W",
+      "pcie_nvidia_smi": {
+        "current_generation": "Gen2",
+        "current_width": "x16",
+        "reported_max_generation": "Gen2",
+        "reported_max_width": "x16"
+      },
+      "pcie_links": {
+        "lspci": {
+          "capability": null,
+          "negotiated": null
+        },
+        "sysfs": {
+          "capability": {
+            "speed": "8.0 GT/s PCIe",
+            "width": "x16"
+          },
+          "negotiated": {
+            "speed": "5.0 GT/s PCIe",
+            "width": "x16"
+          }
+        }
+      },
+      "bar1": {
+        "total": "16384 MiB",
+        "used": "2 MiB",
+        "free": "16382 MiB"
+      },
+      "selected_backend": "not selected; read-only diagnostics do not initialize CUDA",
+      "compatible_backend_candidate": null,
+      "architecture_eligible": false,
+      "compatibility_basis": "static compute-capability check only; no module load"
+    },
+    {
+      "name": "Tesla V100-SXM2-16GB",
+      "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+      "pci_bdf": "00000000:04:00.0",
+      "pci_id": "10de:1db1",
+      "compute_capability": "7.0",
+      "driver_version": "580.196.07",
+      "memory_total": "16384 MiB",
+      "memory_used": "0 MiB",
+      "temperature_c": "41",
+      "utilization": "0 %",
+      "power_draw": "25.94 W",
+      "power_limit": "150.00 W",
+      "pcie_nvidia_smi": {
+        "current_generation": "Gen2",
+        "current_width": "x16",
+        "reported_max_generation": "Gen2",
+        "reported_max_width": "x16"
+      },
+      "pcie_links": {
+        "lspci": {
+          "capability": null,
+          "negotiated": null
+        },
+        "sysfs": {
+          "capability": {
+            "speed": "8.0 GT/s PCIe",
+            "width": "x16"
+          },
+          "negotiated": {
+            "speed": "5.0 GT/s PCIe",
+            "width": "x16"
+          }
+        }
+      },
+      "bar1": {
+        "total": "16384 MiB",
+        "used": "2 MiB",
+        "free": "16382 MiB"
+      },
+      "selected_backend": "not selected; read-only diagnostics do not initialize CUDA",
+      "compatible_backend_candidate": null,
+      "architecture_eligible": false,
+      "compatibility_basis": "static compute-capability check only; no module load"
+    }
+  ]
+}

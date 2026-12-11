@@ -1,0 +1,8 @@
+python3 scripts/check_docs.py
+Documentation checks passed.
+python3 scripts/test_check_docs.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.009s
+
+OK

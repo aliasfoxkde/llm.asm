@@ -1,0 +1,35 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 10608205952,
+  "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+  "metadata_read": "GGUF v3 metadata and tensor table parsed with Python gguf 0.19.0 from a temporary sparse file; the parser's tensor-instantiation method was bypassed because this package rejects type ID 42. First 32 MiB immutable range fetched; data_offset=11977856, so the request also included about 20 MiB of the first tensor payload. The temporary sparse file was deleted; no payload was written to the repository. Only type 18 tensor records are retained here",
+  "tensor_count": 704,
+  "ggml_type_counts": {"0":478,"8":5,"12":21,"13":29,"14":29,"16":6,"17":6,"18":2,"19":3,"20":18,"21":1,"22":6,"23":37,"30":57,"42":6},
+  "data_offset": 11977856,
+  "iq3_xxs_tensor_count": 2,
+  "total_iq3_xxs_payload_bytes": 520224768,
+  "tensors": [
+    {
+      "name": "blk.12.ffn_gate_up_exps.weight",
+      "shape": [2304, 2304, 128],
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "data_offset_relative": 5670695936,
+      "offset": 5682673792,
+      "byte_size": 260112384,
+      "blocks": 2654208
+    },
+    {
+      "name": "blk.16.ffn_gate_up_exps.weight",
+      "shape": [2304, 2304, 128],
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "data_offset_relative": 7429006336,
+      "offset": 7440984192,
+      "byte_size": 260112384,
+      "blocks": 2654208
+    }
+  ]
+}

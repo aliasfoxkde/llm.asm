@@ -1,0 +1,4 @@
+python3 scripts/audit_isa.py --no-avx build/test_inkling_state
+build/test_inkling_state: no VEX/AVX instructions found
+build/test_inkling_state
+Inkling recurrent F32 state owner: PASS

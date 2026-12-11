@@ -1,0 +1,13 @@
+P1.269 quality and validation
+
+PASS: Ruff on all modified validators and the new composition harness.
+PASS: Python byte compilation on all modified validators and harness.
+PASS: C control/RMS library built with baseline x86-64 flags; no VEX/AVX instructions.
+PASS: nested C aggregation no-AVX audit.
+PASS: computed C controller/RMS/weight values match P1.263/P1.225/P1.226 exactly at slots 29/41.
+PASS: computed normalized arrays passed to IQ3_XXS projection after bytewise gate/up activation validation.
+PASS: 192 routes and 55,296 inputs validated through SITU/down/aggregate/convolution.
+PASS: independent scalar convolution error 2.8404216e-6 (<1e-4); captured ffn_out errors 5.2744150e-4 / 3.8146973e-6 / 7.8201294e-5 (<0.005).
+PASS: recurrent state slice/slot isolation, history-tail, chunk parity, and reset replay.
+
+No GPU workload or performance measurement. The harness remains capture-driven for model weights, top-k routes, later-pass gate operands, and recurrent references.

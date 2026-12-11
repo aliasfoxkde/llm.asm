@@ -1,0 +1,36 @@
+{
+  "task": "P1.425",
+  "result": "PASS project BF16 layer-4 R and sink projections",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_sha256": "051108d1b1da56b400942f574407b3e9bc574dbf79bc2e92be3f20f1f7e05353",
+  "capture_validation_sha256": "b7caa2a0e03dd4c3231680c00b3a042743513ce5cb77d79cf8afd0e4b21343c1",
+  "capture_source_sha256": "8f09c527afe52a8ef2101ed6257fecb62565f258c0ec3cdb7d9aa10367ff4d23",
+  "capture_binary_sha256": "fd8006aa0fa74d6637a7c598d3e1d3b6556480badd211690045ed9c1b30e2115",
+  "avx2_nasm_available": false,
+  "runtime_library_sha256": "575580704c30cd8113394d8e7c1997c45904c5797c99e4c106efa561e8f60bd2",
+  "projections": {
+    "r": {
+      "weight_sha256": "c60c2e0307fcf20e830455562e494bea9df13c69335edb861e8c7b9ab9273ead",
+      "payload_bytes": 1769472,
+      "output_values_checked": 3072,
+      "generic_dispatch_max_absolute_error": 1.430511474609375e-06,
+      "explicit_sse2_max_absolute_error": 1.430511474609375e-06,
+      "scalar_reference_max_absolute_error": 8.58306884765625e-06,
+      "generic_vs_sse2_max_absolute_error": 0.0,
+      "tolerance": 0.0002
+    },
+    "sink": {
+      "weight_sha256": "5e67b334fd08b9f81635fefc272b83e0f253d29b323cf70b0b40fc3a10b1fafb",
+      "payload_bytes": 110592,
+      "output_values_checked": 192,
+      "generic_dispatch_max_absolute_error": 2.86102294921875e-06,
+      "explicit_sse2_max_absolute_error": 2.86102294921875e-06,
+      "scalar_reference_max_absolute_error": 1.621246337890625e-05,
+      "generic_vs_sse2_max_absolute_error": 0.0,
+      "tolerance": 0.0002
+    }
+  },
+  "full_runtime_claim": false,
+  "gpu_claim": false,
+  "performance_claim": false
+}

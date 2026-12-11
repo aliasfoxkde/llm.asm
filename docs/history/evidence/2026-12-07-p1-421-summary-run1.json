@@ -1,0 +1,208 @@
+{
+  "metric": "warm-cache projection-only latency for 8 fixed layer-4 Q inputs",
+  "rows": 3072,
+  "width": 2304,
+  "tokens_per_sample": 8,
+  "macs_per_sample": 56623104,
+  "warmup_runs_per_kernel": 1,
+  "measurement_repetitions_per_kernel": 11,
+  "order": "alternating scalar-first and SSE4.1-first",
+  "scalar": {
+    "samples_ns": [
+      104764496,
+      104650723,
+      104678424,
+      104673975,
+      104506468,
+      104646447,
+      104645780,
+      104738851,
+      104644899,
+      104734431,
+      104665086
+    ],
+    "median_ns": 104665086,
+    "mad_ns": 19306,
+    "min_ns": 104506468,
+    "max_ns": 104764496,
+    "mac_per_second_at_median": 540993240.0953647
+  },
+  "sse41": {
+    "samples_ns": [
+      21712623,
+      21696513,
+      21705032,
+      21695903,
+      21701244,
+      21690842,
+      21685395,
+      21696623,
+      21701097,
+      21699802,
+      21699716
+    ],
+    "median_ns": 21699716,
+    "mad_ns": 3203,
+    "min_ns": 21685395,
+    "max_ns": 21712623,
+    "mac_per_second_at_median": 2609393781.927837
+  },
+  "sse41_speedup_over_scalar": 4.823338978261282,
+  "raw_rows": [
+    {
+      "rep": 0,
+      "order": 0,
+      "duration_ns": 104764496,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 1,
+      "order": 1,
+      "duration_ns": 104650723,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 2,
+      "order": 0,
+      "duration_ns": 104678424,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 3,
+      "order": 1,
+      "duration_ns": 104673975,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 4,
+      "order": 0,
+      "duration_ns": 104506468,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 5,
+      "order": 1,
+      "duration_ns": 104646447,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 6,
+      "order": 0,
+      "duration_ns": 104645780,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 7,
+      "order": 1,
+      "duration_ns": 104738851,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 8,
+      "order": 0,
+      "duration_ns": 104644899,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 9,
+      "order": 1,
+      "duration_ns": 104734431,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 10,
+      "order": 0,
+      "duration_ns": 104665086,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 0,
+      "order": 1,
+      "duration_ns": 21712623,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 1,
+      "order": 0,
+      "duration_ns": 21696513,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 2,
+      "order": 1,
+      "duration_ns": 21705032,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 3,
+      "order": 0,
+      "duration_ns": 21695903,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 4,
+      "order": 1,
+      "duration_ns": 21701244,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 5,
+      "order": 0,
+      "duration_ns": 21690842,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 6,
+      "order": 1,
+      "duration_ns": 21685395,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 7,
+      "order": 0,
+      "duration_ns": 21696623,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 8,
+      "order": 1,
+      "duration_ns": 21701097,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 9,
+      "order": 0,
+      "duration_ns": 21699802,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    },
+    {
+      "rep": 10,
+      "order": 1,
+      "duration_ns": 21699716,
+      "output_rows": 24576,
+      "checksum": -5257.200367981219
+    }
+  ],
+  "full_model_performance_claim": false
+}

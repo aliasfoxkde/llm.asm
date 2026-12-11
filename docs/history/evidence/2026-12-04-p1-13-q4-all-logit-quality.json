@@ -1,0 +1,140 @@
+{
+  "model_sha256": "de029e8523ac4236874d3f303c62cb56ee254f7b3f89a0a92e861fd2a0ccd51d",
+  "reference_model_safetensors_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+  "binary_sha256": "4d4660759b6c03a7a6fe3dc78b112ce3024afb92b12bd09764a33de019df9295",
+  "prompt_ids_sha256": "cec8a6df6aa5ab4fab7e3e10bb2e3298260020be2b1ee1287ca74b72179a5712",
+  "threads": 1,
+  "torch_threads": 4,
+  "thresholds": {
+    "min_mean_cosine": 0.99,
+    "min_top1_agreement": 0.95
+  },
+  "summary": {
+    "mean_cosine": 0.9687488723965233,
+    "minimum_cosine": 0.9532234477731649,
+    "top1_agreement": 0.9,
+    "passed": false
+  },
+  "prompts": [
+    {
+      "index": 0,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 15.028313084505498,
+      "max_abs_error": 3.782302141189575,
+      "mean_abs_error": 0.6031147837638855,
+      "rmse": 0.7646308760808553,
+      "cosine": 0.9701582884606841,
+      "kl_reference_to_candidate": 0.18615707648108692,
+      "top1_match": true,
+      "top5_overlap": 4
+    },
+    {
+      "index": 1,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 6.984637720510364,
+      "max_abs_error": 3.7249088287353516,
+      "mean_abs_error": 0.5533206462860107,
+      "rmse": 0.6980580239571539,
+      "cosine": 0.9663768013249313,
+      "kl_reference_to_candidate": 0.23676014431374892,
+      "top1_match": true,
+      "top5_overlap": 4
+    },
+    {
+      "index": 2,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.3335298700258136,
+      "max_abs_error": 4.018121719360352,
+      "mean_abs_error": 0.5997335910797119,
+      "rmse": 0.7571333974066816,
+      "cosine": 0.96372082154638,
+      "kl_reference_to_candidate": 0.09696266684093506,
+      "top1_match": true,
+      "top5_overlap": 4
+    },
+    {
+      "index": 3,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.266138800419867,
+      "max_abs_error": 4.224798202514648,
+      "mean_abs_error": 0.6478027701377869,
+      "rmse": 0.8143370804900472,
+      "cosine": 0.9646678148010489,
+      "kl_reference_to_candidate": 0.0670383799679929,
+      "top1_match": true,
+      "top5_overlap": 3
+    },
+    {
+      "index": 4,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.2097156289964914,
+      "max_abs_error": 3.2255311012268066,
+      "mean_abs_error": 0.5561460852622986,
+      "rmse": 0.6954246939796468,
+      "cosine": 0.9653795331829612,
+      "kl_reference_to_candidate": 0.05236872450367967,
+      "top1_match": true,
+      "top5_overlap": 5
+    },
+    {
+      "index": 5,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.1352506084367633,
+      "max_abs_error": 3.2877092361450195,
+      "mean_abs_error": 0.5476304292678833,
+      "rmse": 0.6884644686461869,
+      "cosine": 0.9809591369773946,
+      "kl_reference_to_candidate": 0.11712142505750012,
+      "top1_match": true,
+      "top5_overlap": 5
+    },
+    {
+      "index": 6,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.605787009000778,
+      "max_abs_error": 3.7328577041625977,
+      "mean_abs_error": 0.5617994666099548,
+      "rmse": 0.7043190076225584,
+      "cosine": 0.9791096214696723,
+      "kl_reference_to_candidate": 0.17031744179355726,
+      "top1_match": false,
+      "top5_overlap": 3
+    },
+    {
+      "index": 7,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.3956292271614075,
+      "max_abs_error": 3.9931817054748535,
+      "mean_abs_error": 0.6957053542137146,
+      "rmse": 0.8673097213331491,
+      "cosine": 0.9532234477731649,
+      "kl_reference_to_candidate": 0.24980670171979785,
+      "top1_match": true,
+      "top5_overlap": 3
+    },
+    {
+      "index": 8,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.080887475050986,
+      "max_abs_error": 3.465876579284668,
+      "mean_abs_error": 0.5491451621055603,
+      "rmse": 0.6922116547942282,
+      "cosine": 0.9692282539775864,
+      "kl_reference_to_candidate": 0.23251185038170116,
+      "top1_match": true,
+      "top5_overlap": 4
+    },
+    {
+      "index": 9,
+      "prompt_tokens": 32,
+      "assembly_elapsed_seconds": 3.099720798432827,
+      "max_abs_error": 3.376042366027832,
+      "mean_abs_error": 0.5496537089347839,
+      "rmse": 0.6948851518874031,
+      "cosine": 0.974665004451409,
+      "kl_reference_to_candidate": 0.13001512060913886,
+      "top1_match": true,
+      "top5_overlap": 4
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "task": "P1.230",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "F32 broadcast addition of P1.229 sigmoid probabilities and blk.11.exp_probs_b",
+  "visits": [
+    {
+      "state_slot": 11,
+      "biased_score_elements": 1024,
+      "selection_bias_elements": 128,
+      "max_abs_error_vs_f32_add": 0.0,
+      "bitwise_equal_to_f32_probability_plus_bias": true,
+      "tolerance": 1e-07
+    },
+    {
+      "state_slot": 29,
+      "biased_score_elements": 1024,
+      "selection_bias_elements": 128,
+      "max_abs_error_vs_f32_add": 0.0,
+      "bitwise_equal_to_f32_probability_plus_bias": true,
+      "tolerance": 1e-07
+    },
+    {
+      "state_slot": 41,
+      "biased_score_elements": 1024,
+      "selection_bias_elements": 128,
+      "max_abs_error_vs_f32_add": 0.0,
+      "bitwise_equal_to_f32_probability_plus_bias": true,
+      "tolerance": 1e-07
+    }
+  ],
+  "top_k_selection_validated": false,
+  "expert_ffn_validated": false,
+  "full_runtime_claim": false
+}

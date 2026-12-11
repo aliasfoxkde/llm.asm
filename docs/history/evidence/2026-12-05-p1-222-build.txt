@@ -1,0 +1,12 @@
+P1.222 capture build and run
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_stack_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_stack_capture
+
+Capture:
+build/inkling_ffn_stack_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-222-stack.tsv
+
+Verify:
+python3 scripts/verify_inkling_ffn_stack_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-222-stack.tsv --residual-trace docs/history/evidence/2026-12-05-p1-218-residual.tsv.gz --mix-trace docs/history/evidence/2026-12-05-p1-221-mix.tsv.gz --out docs/history/evidence/2026-12-05-p1-222-validation.json
+
+Result: PASS. Three RMS states are within 5e-4 of independent F64; source-order concatenation and P1.218/P1.221 bridges are bitwise equal.

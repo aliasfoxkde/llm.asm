@@ -1,0 +1,10 @@
+test_invalid_or_varying_loop_fails_closed (test_inkling_loop_reference.InklingLoopReferenceTest.test_invalid_or_varying_loop_fails_closed) ... ok
+test_loop_passes_alias_physical_weights_but_not_state (test_inkling_loop_reference.InklingLoopReferenceTest.test_loop_passes_alias_physical_weights_but_not_state) ... ok
+test_metadata_plan_rejects_missing_types_and_unsupported_variation (test_inkling_loop_reference.InklingLoopReferenceTest.test_metadata_plan_rejects_missing_types_and_unsupported_variation) ... ok
+test_pinned_gguf_metadata_builds_the_reference_plan (test_inkling_loop_reference.InklingLoopReferenceTest.test_pinned_gguf_metadata_builds_the_reference_plan) ... ok
+test_pinned_model_visits_and_pass_isolated_state (test_inkling_loop_reference.InklingLoopReferenceTest.test_pinned_model_visits_and_pass_isolated_state) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK

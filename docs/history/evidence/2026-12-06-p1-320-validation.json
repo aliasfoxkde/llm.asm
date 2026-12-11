@@ -1,0 +1,34 @@
+{
+  "task": "P1.320",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "capture_sha256": "3ec608198f47bd1f9509f0248cd3f78d085535f6424f19158fdc31f1999eea09",
+  "oracle_sha256": "03750fa6120058a2b401bee1f712f9957b6e5b8b36cf59c750eee65a5bb3da95",
+  "residual_operator_sha256": "bd0f2c92e953772dbccd8c3b082592005835c0b15833d7ed5a69d56b94e43717",
+  "visits": {
+    "29": {
+      "elements": 18432,
+      "operand_nodes": [
+        "l_out-2",
+        "attn_out-3",
+        "ffn_out-3"
+      ],
+      "output_node": "l_out-3",
+      "sequential_f32_adds": 2,
+      "bitwise_equal": true
+    },
+    "41": {
+      "elements": 18432,
+      "operand_nodes": [
+        "l_out-2",
+        "attn_out-3",
+        "ffn_out-3"
+      ],
+      "output_node": "l_out-3",
+      "sequential_f32_adds": 2,
+      "bitwise_equal": true
+    }
+  },
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

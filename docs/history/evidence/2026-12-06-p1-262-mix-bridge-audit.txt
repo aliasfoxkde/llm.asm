@@ -1,0 +1,5 @@
+P1.262 exact value bridge audit
+Inputs: P1.221 `mix_output` from docs/history/evidence/2026-12-05-p1-221-mix.tsv.gz and P1.223 `mixed_cur` from docs/history/evidence/2026-12-05-p1-223-control.tsv.gz.
+Trace SHA-256: P1.221 df28f51e6635ba0d9797b290fc5e043bdfef670e0e88b84c229e0a27ce46085f; P1.223 e41ab6a13b553ed23da3accb50d3dc45c34cce484784e8a4a8d40fcae1e9447a.
+Both roles are F32 vectors of 18,432 values. P1.221 slot-11 `mix_output` compared with P1.223 later `mixed_cur`: slot29 bitwise_match=false, max_abs_difference=9.73839; slot41 bitwise_match=false, max_abs_difference=9.678871.
+Interpretation: later passes need their own mix-state/query capture; the existing slot-11 output cannot be reused as their input. No source or runtime behavior changed.

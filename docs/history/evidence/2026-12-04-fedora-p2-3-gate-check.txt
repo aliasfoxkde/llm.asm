@@ -1,0 +1,4 @@
+host=fedora
+command=nonblocking repository lock plus passive nvidia-smi query
+2026-12-04T15:24:43-06:00
+NVIDIA GeForce RTX 5060 Ti, 15109 MiB, 16311 MiB, 99 %, 60, 87.15 W

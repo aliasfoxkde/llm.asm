@@ -1,0 +1,6 @@
+Command: make audit-inkling-control-connector
+Pinned model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Pinned source revision: 171527522610996f5f0acf12334e185156ca8f44
+Capture SHA256: 790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635
+Result: validated 3 layer-11 F32 controller tensor descriptors; confirmed captured mix/gates/message at slots 29/41 and absence of a checked C F32 matvec declaration.
+Next prerequisite: capture normalized concat(cur,message) and 64-value ctrl_down output.

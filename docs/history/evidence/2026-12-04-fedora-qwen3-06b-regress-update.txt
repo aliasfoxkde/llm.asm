@@ -1,0 +1,12 @@
+golden token ids
+  PASS asm-llm/chat_short           recorded 48 tokens
+  PASS asm-llm/chat_think           recorded 48 tokens
+  PASS asm-llm/raw                  recorded 32 tokens
+  PASS asm-llm/long                 recorded 32 tokens
+KV-cache snapshots (SAVE / LOAD round trip, invalid files)
+  PASS snapshot/roundtrip           0/0 snapshot checks passed
+wrote /var/tmp/llm.asm-p0.11-97b2e54/tests/golden.json
+
+5/5 checks passed
+
+exit_status=0

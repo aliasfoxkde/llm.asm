@@ -1,0 +1,7 @@
+ruff check scripts/audit_inkling_control_connector.py: PASS
+python3 -m py_compile scripts/audit_inkling_control_connector.py: PASS
+make audit-inkling-control-connector: PASS
+Validation JSON parse: PASS
+make docs-check: PASS
+git diff --check: PASS
+No code/runtime, GPU, or performance claim.

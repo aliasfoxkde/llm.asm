@@ -1,0 +1,5 @@
+python3 scripts/audit_isa.py --no-avx build/asm-llm-safe
+build/asm-llm-safe: no VEX/AVX instructions found
+build/test_cpu_safe_gate
+python3 scripts/test_safe_inference.py --bin build/asm-llm-safe
+SAFE_CPU synthetic Qwen3: cosine=1.000000000, max_abs=7.6293945e-06, top1=PASS, threads=4, one layer, Q8_0, FP16 scales, YaRN

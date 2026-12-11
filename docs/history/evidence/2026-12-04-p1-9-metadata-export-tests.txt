@@ -1,0 +1,6 @@
+test_legacy_export_stays_v2_and_v3_round_trips_descriptors (__main__.ExportMetadataTests.test_legacy_export_stays_v2_and_v3_round_trips_descriptors) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.373s
+
+OK

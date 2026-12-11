@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/nas/Temp/repos/llm.asm/scripts/server.py", line 1243, in <module>
+    main()
+    ~~~~^^
+  File "/nas/Temp/repos/llm.asm/scripts/server.py", line 1224, in main
+    app = App(a)
+  File "/nas/Temp/repos/llm.asm/scripts/server.py", line 540, in __init__
+    self.tok = Tokenizer.from_file(a.tokenizer)
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+Exception: No such file or directory (os error 2)

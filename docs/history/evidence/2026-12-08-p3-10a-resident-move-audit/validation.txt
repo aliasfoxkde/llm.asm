@@ -1,0 +1,15 @@
+make test-expert-residency
+PASS: strict C11 -Wall -Wextra -Werror baseline build
+PASS: no VEX/AVX audit
+PASS: metadata state-machine and diagnostic test
+
+ASan/UBSan build and execution
+PASS: state-machine test
+
+ThreadSanitizer build and execution
+PASS: concurrent lease test
+
+100 repeated test runs
+PASS
+
+No GPU was queried or used.

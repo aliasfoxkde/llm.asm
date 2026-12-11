@@ -1,0 +1,15 @@
+P1.219 FFN cross-layer mix callback audit provenance
+Pinned llama.cpp: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+
+Build:
+g++ -O2 -std=c++17 -w -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_mix_audit.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_mix_audit
+Binary SHA256: 95b3f96de3f0b8b27f4c62317e43dcc19717b8023b1b62ad674a7035f45e0c9b
+Capture source SHA256: aa435a0ccc2729546d8a3d31836b79f63dff04e6c95e74addbc8ada576f63f47
+
+Run:
+build/inkling_ffn_mix_audit /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-219-mix-audit.tsv
+Validator:
+python3 scripts/verify_inkling_ffn_mix_audit.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace docs/history/evidence/2026-12-05-p1-219-mix-audit.tsv.gz --out docs/history/evidence/2026-12-05-p1-219-validation.json
+
+Run host SWARMONE Debian 13, AMD Ryzen 7 5700U. CPU-only, one thread, zero GPU layers. The model-backed callback capture observed 4 RMS_NORM callbacks at each core visit; exactly one norm input graph depended on the matching ffn_inp callback, uniquely identifying occurrence 4 as the FFN mix output norm input. No mix arithmetic was validated.

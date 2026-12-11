@@ -1,0 +1,58 @@
+{
+  "task": "P1.313",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_file_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "source_anchors_in_order": [
+    "ggml_tensor * inpSA = cur;",
+    "cb(cur, \"attn_out\", il);",
+    "if (ip % hparams.attn_res_block_size == 0) {",
+    "cur = ggml_add(ctx0, inpSA, cur);",
+    "ggml_tensor * ffn_inp = cur;",
+    "cb(ffn_inp, \"ffn_inp\", il);",
+    "cb(cur, \"ffn_out\", il);",
+    "cur = ggml_add(ctx0, ffn_inp, cur);",
+    "cb(cur, \"l_out\", il);",
+    "return cur;"
+  ],
+  "metadata": {
+    "attn_res_block_size": 6,
+    "layer5_is_full_attention": true,
+    "graph_index_equals_physical_layer": true
+  },
+  "captured_block_last": {
+    "role": "block_last_raw_state",
+    "node": "l_out-5",
+    "op": "ADD",
+    "slots": [
+      29,
+      41
+    ]
+  },
+  "existing_operand_coverage": {
+    "p1_217_graph_indices": [
+      11,
+      29,
+      41
+    ],
+    "p1_218_state_slots": [
+      11,
+      29,
+      41
+    ],
+    "layer5_raw_operands_captured": false
+  },
+  "source_equation": {
+    "ffn_inp_5": "l_out-4 + attn_out-5",
+    "l_out_5": "ffn_inp-5 + ffn_out-5",
+    "sequential_f32_reconstruction": "(l_out-4 + attn_out-5) + ffn_out-5"
+  },
+  "next_minimal_capture": [
+    "l_out-4",
+    "attn_out-5",
+    "ffn_out-5"
+  ],
+  "full_six_layer_recomputation_required_for_next_task": false,
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

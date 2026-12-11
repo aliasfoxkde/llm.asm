@@ -1,0 +1,13 @@
+Host: SWARMONE local worker; CPU-only runner smoke, not a performance result.
+Command 1: CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 build/inkling_layer4_moe_project_bench build/p1-437-bench.bundle 1 1 ssse3 scalar
+parity_max_abs gate_up=0 situ=2.86102295e-06 down=0 weighted=0 output=0
+peak_rss_kib=98924 repeats=1 warmups=1 routes_per_iteration=64 tokens_per_iteration=8
+measured_process_cpu_ns=814687835 measured_wall_ns=815738383 worker_threads=1
+iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns
+0,4,376660232,3005620,435169763,136610,713009,815685234
+Command 2: CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 build/inkling_layer4_moe_project_bench build/p1-437-bench.bundle 1 1 ssse3 ssse3
+parity_max_abs gate_up=0 situ=2.86102295e-06 down=0 weighted=0 output=0
+peak_rss_kib=98888 repeats=1 warmups=1 routes_per_iteration=64 tokens_per_iteration=8
+measured_process_cpu_ns=340740488 measured_wall_ns=341450240 worker_threads=1
+iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns
+0,12,266860453,3100744,70902168,94914,440069,341398348

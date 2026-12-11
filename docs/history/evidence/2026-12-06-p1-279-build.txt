@@ -1,0 +1,7 @@
+Command: python3 scripts/verify_inkling_control_norm_ffn_branch.py (full arguments in docs/history/evidence/2026-12-06-p1-278-build.txt)
+Model SHA256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Catalog tensor: blk.11.ffn_res_query.weight, F32 type 0, rank 1, shape (2304,), offset 6005480576, 9216 bytes
+Raw payload SHA256: f32dc0dd1bbaf5f51eeaadffe754f8f4985581a23e66c506c0567b10371f406d
+Capture parity: bytewise at slots 29/41.
+Result: PASS computed C controller/RMS/weight outputs through the CPU C FFN branch; 55,296 input values and existing route/state gates pass.
+T5500 direct IP 192.168.0.203 remains unreachable; no GPU run.

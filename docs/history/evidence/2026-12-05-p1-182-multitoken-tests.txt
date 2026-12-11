@@ -1,0 +1,14 @@
+Command: python3 scripts/extract_inkling_iq4_nl_moe_dispatch_trace.py --source-trace build/p1-179-all-iq4-nl.tsv --final-token-reference docs/history/evidence/2026-12-05-p1-179-iq4-nl-moe-last-token.tsv --out build/p1-182-multitoken.tsv
+Result: PASS; 45 nodes, token positions [0, 7], bounded trace SHA-256 4258dc1aad6d0e35166d971b293beb80b756d775ba259274fc4f918532c10c3a
+
+Command: gzip -9 -c build/p1-182-multitoken.tsv > docs/history/evidence/2026-12-05-p1-182-multitoken-dispatch.tsv.gz
+Result: PASS; committed evidence size 7.6 MB, SHA-256 4bf9c05dd10b690caf60e94fc8d954549a30da445852dbd460c7350c8d156ce8
+
+Command: cc -std=c11 -O2 -Wall -Wextra -Werror -fPIC -shared -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c shared/inkling_moe_dispatch.c -o build/libinkling_moe_dispatch.so
+Result: PASS
+
+Command: python3 scripts/audit_isa.py --no-avx build/libinkling_moe_dispatch.so
+Result: PASS; no VEX/AVX instructions found
+
+Command: python3 scripts/verify_inkling_iq4_nl_moe_dispatch.py --trace docs/history/evidence/2026-12-05-p1-182-multitoken-dispatch.tsv.gz --final-token-reference docs/history/evidence/2026-12-05-p1-179-iq4-nl-moe-last-token.tsv --dispatch-lib build/libinkling_moe_dispatch.so --out docs/history/evidence/2026-12-05-p1-182-multitoken-dispatch.json
+Result: PASS; 45 nodes, token positions [0, 7], 720 active routes, 0 captured inactive routes, 1,658,880 output scalar values, exact stable grouping and scatter, max absolute error 0.

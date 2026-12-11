@@ -1,0 +1,40 @@
+{
+  "task": "P1.216",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "reference": "bitwise bridge from P1.215 Q8_0 projection to P1.202 recurrent-convolution inputs; P1.202/P1.203 checked C state-transition evidence",
+  "visits": [
+    {
+      "pass_index": 0,
+      "state_slot": 11,
+      "projection_values": 18432,
+      "projection_to_convolution_input_bitwise_equal": true,
+      "convolution_output_values": 18432,
+      "p1_202_max_absolute_error": 4.76837158203125e-07,
+      "p1_203_max_absolute_error": 4.76837158203125e-07,
+      "state_slice_isolated": true
+    },
+    {
+      "pass_index": 1,
+      "state_slot": 29,
+      "projection_values": 18432,
+      "projection_to_convolution_input_bitwise_equal": true,
+      "convolution_output_values": 18432,
+      "p1_202_max_absolute_error": 4.76837158203125e-07,
+      "p1_203_max_absolute_error": 4.76837158203125e-07,
+      "state_slice_isolated": true
+    },
+    {
+      "pass_index": 2,
+      "state_slot": 41,
+      "projection_values": 18432,
+      "projection_to_convolution_input_bitwise_equal": true,
+      "convolution_output_values": 18432,
+      "p1_202_max_absolute_error": 2.384185791015625e-07,
+      "p1_203_max_absolute_error": 2.384185791015625e-07,
+      "state_slice_isolated": true
+    }
+  ],
+  "projection_to_convolution_bridge_validated": true,
+  "cross_pass_state_continuity_validated_by_p1_203": true,
+  "full_runtime_claim": false
+}

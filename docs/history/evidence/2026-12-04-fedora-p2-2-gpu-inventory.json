@@ -1,0 +1,53 @@
+{
+  "host": "fedora",
+  "observed_at": "2026-12-04T15:24:26-06:00",
+  "collection": "read-only; nvidia-smi, lspci, and PCI sysfs only; no CUDA context, module load, or kernel launch",
+  "lock": "exclusive ~/LLM/.gpu.lock held during collection",
+  "devices": [
+    {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "uuid": "GPU-9b9761ed-3e79-ef75-167b-10d3a905532f",
+      "pci_bdf": "00000000:01:00.0",
+      "pci_id": "10de:2d04",
+      "compute_capability": "12.0",
+      "driver_version": "615.71.09",
+      "memory_total": "16311 MiB",
+      "memory_used": "15109 MiB",
+      "temperature_c": "68",
+      "utilization": "100 %",
+      "power_draw": "100.12 W",
+      "power_limit": "180.00 W",
+      "pcie_nvidia_smi": {
+        "current_generation": "Gen4",
+        "current_width": "x8",
+        "reported_max_generation": "Gen4",
+        "reported_max_width": "x16"
+      },
+      "pcie_links": {
+        "lspci": {
+          "capability": null,
+          "negotiated": null
+        },
+        "sysfs": {
+          "capability": {
+            "speed": "32.0 GT/s PCIe",
+            "width": "x16"
+          },
+          "negotiated": {
+            "speed": "16.0 GT/s PCIe",
+            "width": "x8"
+          }
+        }
+      },
+      "bar1": {
+        "total": "16384 MiB",
+        "used": "38 MiB",
+        "free": "16346 MiB"
+      },
+      "selected_backend": "not selected; read-only diagnostics do not initialize CUDA",
+      "compatible_backend_candidate": "CUDA Driver PTX ISA 8.0, target sm_80",
+      "architecture_eligible": true,
+      "compatibility_basis": "static compute-capability check only; no module load"
+    }
+  ]
+}

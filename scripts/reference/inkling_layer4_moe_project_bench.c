@@ -1,0 +1,353 @@
+#define _GNU_SOURCE
+#include "inkling_iq2_xxs_q8_k_runtime.h"
+#include "inkling_iq4_nl_runtime.h"
+#include "inkling_moe_aggregate.h"
+#include "inkling_situ.h"
+
+#include <errno.h>
+#include <math.h>
+#include <stdint.h>
+#include <sched.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/resource.h>
+#include <time.h>
+#include <unistd.h>
+
+enum {
+    TOKEN_COUNT = 8,
+    TOP_K = 8,
+    EXPERT_COUNT = 128,
+    GATE_INPUT_WIDTH = 2304,
+    GATE_OUTPUT_WIDTH = 2304,
+    GATE_WIDTH = 1152,
+    DOWN_INPUT_WIDTH = 1152,
+    DOWN_OUTPUT_WIDTH = 2304,
+    ROUTE_COUNT = TOKEN_COUNT * TOP_K,
+    IQ2_EXPERT_BYTES = GATE_OUTPUT_WIDTH * (GATE_INPUT_WIDTH / 256) * 66,
+    IQ4_EXPERT_BYTES = DOWN_OUTPUT_WIDTH * (DOWN_INPUT_WIDTH / 32) * 18,
+    Q8_K_BYTES = (GATE_INPUT_WIDTH / 256) * 292,
+    Q8_0_BYTES = (DOWN_INPUT_WIDTH / 32) * 34,
+    MAX_EXPERTS = 128
+};
+
+typedef struct {
+    int32_t id;
+    uint8_t *iq2;
+    uint8_t *iq4;
+} expert_weights;
+
+typedef struct {
+    double gate_up_ns;
+    double situ_ns;
+    double down_ns;
+    double weighting_ns;
+    double aggregate_ns;
+    double total_ns;
+    int cpu;
+} sample;
+
+typedef struct {
+    uint32_t token_count;
+    uint32_t top_k;
+    uint32_t expert_count;
+    uint32_t gate_input_width;
+    uint32_t gate_output_width;
+    uint32_t down_input_width;
+    uint32_t down_output_width;
+    uint32_t unique_expert_count;
+    float *gate_input;
+    int32_t *expert_ids;
+    float *route_weights;
+    expert_weights *experts;
+    float *expected_gate;
+    float *expected_situ;
+    float *expected_down;
+    float *expected_weighted;
+    float *expected_output;
+} benchmark_data;
+
+static void fail(const char *message) {
+    fprintf(stderr, "error: %s\n", message);
+    exit(EXIT_FAILURE);
+}
+
+static void read_exact(FILE *stream, void *buffer, size_t bytes) {
+    if (fread(buffer, 1, bytes, stream) != bytes) fail("truncated benchmark bundle");
+}
+
+static uint64_t monotonic_ns(void) {
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC_RAW, &now) != 0) fail("clock_gettime failed");
+    return (uint64_t)now.tv_sec * UINT64_C(1000000000) + (uint64_t)now.tv_nsec;
+}
+
+static void *allocate(size_t count, size_t size) {
+    if (!count || size > SIZE_MAX / count) fail("allocation size overflow");
+    void *memory = malloc(count * size);
+    if (!memory) fail("allocation failed");
+    return memory;
+}
+
+static void load_array(FILE *stream, float *data, size_t count) {
+    read_exact(stream, data, count * sizeof(*data));
+    for (size_t i = 0; i < count; ++i) {
+        if (!isfinite(data[i])) fail("non-finite value in benchmark bundle");
+    }
+}
+
+static benchmark_data load_bundle(const char *path) {
+    static const uint8_t magic[8] = {'P', '1', 'B', '4', '3', '6', '0', '1'};
+    benchmark_data data = {0};
+    FILE *stream = fopen(path, "rb");
+    if (!stream) fail("could not open benchmark bundle");
+    uint8_t actual_magic[8];
+    read_exact(stream, actual_magic, sizeof(actual_magic));
+    if (memcmp(actual_magic, magic, sizeof(magic)) != 0) fail("bad benchmark bundle magic");
+    uint32_t header[8];
+    read_exact(stream, header, sizeof(header));
+    data.token_count = header[0];
+    data.top_k = header[1];
+    data.expert_count = header[2];
+    data.gate_input_width = header[3];
+    data.gate_output_width = header[4];
+    data.down_input_width = header[5];
+    data.down_output_width = header[6];
+    data.unique_expert_count = header[7];
+    if (data.token_count != TOKEN_COUNT || data.top_k != TOP_K ||
+        data.expert_count != EXPERT_COUNT || data.gate_input_width != GATE_INPUT_WIDTH ||
+        data.gate_output_width != GATE_OUTPUT_WIDTH || data.down_input_width != DOWN_INPUT_WIDTH ||
+        data.down_output_width != DOWN_OUTPUT_WIDTH || !data.unique_expert_count ||
+        data.unique_expert_count > MAX_EXPERTS) {
+        fail("benchmark bundle dimensions differ from P1.436 contract");
+    }
+
+    data.gate_input = allocate(TOKEN_COUNT * GATE_INPUT_WIDTH, sizeof(float));
+    data.expert_ids = allocate(ROUTE_COUNT, sizeof(int32_t));
+    data.route_weights = allocate(ROUTE_COUNT, sizeof(float));
+    data.experts = allocate(data.unique_expert_count, sizeof(expert_weights));
+    load_array(stream, data.gate_input, TOKEN_COUNT * GATE_INPUT_WIDTH);
+    read_exact(stream, data.expert_ids, ROUTE_COUNT * sizeof(int32_t));
+    load_array(stream, data.route_weights, ROUTE_COUNT);
+    for (size_t route = 0; route < ROUTE_COUNT; ++route) {
+        if (data.expert_ids[route] < 0 || data.expert_ids[route] >= EXPERT_COUNT) {
+            fail("invalid expert ID in bundle");
+        }
+    }
+    for (uint32_t i = 0; i < data.unique_expert_count; ++i) {
+        uint64_t gate_bytes = 0;
+        uint64_t down_bytes = 0;
+        read_exact(stream, &data.experts[i].id, sizeof(data.experts[i].id));
+        read_exact(stream, &gate_bytes, sizeof(gate_bytes));
+        read_exact(stream, &down_bytes, sizeof(down_bytes));
+        if (data.experts[i].id < 0 || data.experts[i].id >= EXPERT_COUNT ||
+            gate_bytes != IQ2_EXPERT_BYTES || down_bytes != IQ4_EXPERT_BYTES) {
+            fail("invalid expert weight record");
+        }
+        data.experts[i].iq2 = allocate(IQ2_EXPERT_BYTES, 1);
+        data.experts[i].iq4 = allocate(IQ4_EXPERT_BYTES, 1);
+        read_exact(stream, data.experts[i].iq2, IQ2_EXPERT_BYTES);
+        read_exact(stream, data.experts[i].iq4, IQ4_EXPERT_BYTES);
+    }
+
+    data.expected_gate = allocate(ROUTE_COUNT * GATE_OUTPUT_WIDTH, sizeof(float));
+    data.expected_situ = allocate(ROUTE_COUNT * GATE_WIDTH, sizeof(float));
+    data.expected_down = allocate(ROUTE_COUNT * DOWN_OUTPUT_WIDTH, sizeof(float));
+    data.expected_weighted = allocate(ROUTE_COUNT * DOWN_OUTPUT_WIDTH, sizeof(float));
+    data.expected_output = allocate(TOKEN_COUNT * DOWN_OUTPUT_WIDTH, sizeof(float));
+    load_array(stream, data.expected_gate, ROUTE_COUNT * GATE_OUTPUT_WIDTH);
+    load_array(stream, data.expected_situ, ROUTE_COUNT * GATE_WIDTH);
+    load_array(stream, data.expected_down, ROUTE_COUNT * DOWN_OUTPUT_WIDTH);
+    load_array(stream, data.expected_weighted, ROUTE_COUNT * DOWN_OUTPUT_WIDTH);
+    load_array(stream, data.expected_output, TOKEN_COUNT * DOWN_OUTPUT_WIDTH);
+    if (fgetc(stream) != EOF || ferror(stream)) fail("unexpected trailing bundle data");
+    fclose(stream);
+    return data;
+}
+
+static const expert_weights *find_expert(const benchmark_data *data, int32_t id) {
+    for (uint32_t i = 0; i < data->unique_expert_count; ++i) {
+        if (data->experts[i].id == id) return &data->experts[i];
+    }
+    fail("route references an expert absent from bundle");
+    return NULL;
+}
+
+static double max_abs_error(const float *actual, const float *expected, size_t count) {
+    double maximum = 0.0;
+    for (size_t i = 0; i < count; ++i) {
+        if (!isfinite(actual[i])) fail("benchmark output contains non-finite values");
+        const double error = fabs((double)actual[i] - expected[i]);
+        if (error > maximum) maximum = error;
+    }
+    return maximum;
+}
+
+static sample run_once(const benchmark_data *data, float *gate_output,
+                       float *situ_output, float *down_output,
+                       float *weighted_output, float *moe_output,
+                       uint8_t *q8_k, uint8_t *q8_0, float *unit_weights,
+                       inkling_iq2_xxs_isa iq2_isa,
+                       inkling_iq4_nl_isa iq4_isa) {
+    sample result = {0};
+    uint64_t start = monotonic_ns();
+    for (uint32_t token = 0; token < TOKEN_COUNT; ++token) {
+        const float *input = data->gate_input + token * GATE_INPUT_WIDTH;
+        if (inkling_iq2_xxs_quantize_q8_k(input, GATE_INPUT_WIDTH, q8_k, Q8_K_BYTES)) {
+            fail("Q8_K activation pack failed");
+        }
+        for (uint32_t selection = 0; selection < TOP_K; ++selection) {
+            const size_t route = token * TOP_K + selection;
+            const expert_weights *expert = find_expert(data, data->expert_ids[route]);
+            const inkling_iq2_xxs_tensor_range view = {
+                16, 2, {GATE_INPUT_WIDTH, GATE_OUTPUT_WIDTH}, IQ2_EXPERT_BYTES,
+                0, GATE_OUTPUT_WIDTH, IQ2_EXPERT_BYTES, expert->iq2
+            };
+            if (inkling_iq2_xxs_project_range_isa(&view, q8_k,
+                    GATE_INPUT_WIDTH / 256, gate_output + route * GATE_OUTPUT_WIDTH,
+                    iq2_isa)) {
+                fail("IQ2_XXS gate/up projection failed");
+            }
+        }
+    }
+    result.gate_up_ns = (double)(monotonic_ns() - start);
+
+    start = monotonic_ns();
+    if (inkling_situ_activate(gate_output, ROUTE_COUNT, GATE_WIDTH,
+                              4.0f, 25.0f, situ_output)) {
+        fail("SiTU activation failed");
+    }
+    result.situ_ns = (double)(monotonic_ns() - start);
+
+    start = monotonic_ns();
+    for (size_t route = 0; route < ROUTE_COUNT; ++route) {
+        const expert_weights *expert = find_expert(data, data->expert_ids[route]);
+        if (inkling_iq4_nl_quantize_q8_0(situ_output + route * DOWN_INPUT_WIDTH,
+                DOWN_INPUT_WIDTH, q8_0, Q8_0_BYTES)) {
+            fail("Q8_0 activation pack failed");
+        }
+        const inkling_iq4_nl_tensor_range view = {
+            20, 2, {DOWN_INPUT_WIDTH, DOWN_OUTPUT_WIDTH}, IQ4_EXPERT_BYTES,
+            0, DOWN_OUTPUT_WIDTH, IQ4_EXPERT_BYTES, expert->iq4
+        };
+        if (inkling_iq4_nl_project_range_isa(&view, q8_0,
+                DOWN_INPUT_WIDTH / 32, down_output + route * DOWN_OUTPUT_WIDTH,
+                iq4_isa)) {
+            fail("IQ4_NL down projection failed");
+        }
+    }
+    result.down_ns = (double)(monotonic_ns() - start);
+
+    start = monotonic_ns();
+    for (size_t route = 0; route < ROUTE_COUNT; ++route) {
+        for (size_t channel = 0; channel < DOWN_OUTPUT_WIDTH; ++channel) {
+            weighted_output[route * DOWN_OUTPUT_WIDTH + channel] =
+                down_output[route * DOWN_OUTPUT_WIDTH + channel] * data->route_weights[route];
+        }
+    }
+    result.weighting_ns = (double)(monotonic_ns() - start);
+
+    start = monotonic_ns();
+    if (inkling_moe_weighted_aggregate(weighted_output, unit_weights,
+            data->expert_ids, TOKEN_COUNT, TOP_K, EXPERT_COUNT,
+            DOWN_OUTPUT_WIDTH, moe_output)) {
+        fail("source-ordered route aggregation failed");
+    }
+    result.aggregate_ns = (double)(monotonic_ns() - start);
+    result.total_ns = result.gate_up_ns + result.situ_ns + result.down_ns +
+                      result.weighting_ns + result.aggregate_ns;
+    result.cpu = sched_getcpu();
+    return result;
+}
+
+static void usage(const char *name) {
+    fprintf(stderr, "usage: %s BUNDLE WARMUPS REPEATS [iq2-isa [iq4-isa]]\n", name);
+    exit(EXIT_FAILURE);
+}
+
+int main(int argc, char **argv) {
+    if (argc < 4 || argc > 6) usage(argv[0]);
+    const unsigned warmups = (unsigned)strtoul(argv[2], NULL, 10);
+    const unsigned repeats = (unsigned)strtoul(argv[3], NULL, 10);
+    if (!repeats || repeats > 1000 || warmups > 1000) usage(argv[0]);
+    inkling_iq2_xxs_isa iq2_isa = INKLING_IQ2_XXS_ISA_AUTO;
+    inkling_iq4_nl_isa iq4_isa = INKLING_IQ4_NL_ISA_SCALAR;
+    if (argc >= 5) {
+        if (strcmp(argv[4], "scalar") == 0) iq2_isa = INKLING_IQ2_XXS_ISA_SCALAR;
+        else if (strcmp(argv[4], "ssse3") == 0) iq2_isa = INKLING_IQ2_XXS_ISA_SSSE3;
+        else if (strcmp(argv[4], "auto") != 0) usage(argv[0]);
+    }
+    if (argc == 6) {
+        if (strcmp(argv[5], "scalar") == 0) iq4_isa = INKLING_IQ4_NL_ISA_SCALAR;
+        else if (strcmp(argv[5], "ssse3") == 0) iq4_isa = INKLING_IQ4_NL_ISA_SSSE3;
+        else if (strcmp(argv[5], "auto") == 0) iq4_isa = INKLING_IQ4_NL_ISA_AUTO;
+        else usage(argv[0]);
+    }
+    if (iq2_isa == INKLING_IQ2_XXS_ISA_SSSE3 &&
+        !inkling_iq2_xxs_runtime_has_ssse3()) fail("SSSE3 requested on an unsupported CPU");
+    if (iq4_isa == INKLING_IQ4_NL_ISA_SSSE3 &&
+        !inkling_iq4_nl_runtime_has_ssse3()) fail("SSSE3 requested on an unsupported CPU");
+    benchmark_data data = load_bundle(argv[1]);
+    const size_t route_gate_values = ROUTE_COUNT * GATE_OUTPUT_WIDTH;
+    const size_t route_down_values = ROUTE_COUNT * DOWN_OUTPUT_WIDTH;
+    float *gate_output = allocate(route_gate_values, sizeof(float));
+    float *situ_output = allocate(ROUTE_COUNT * GATE_WIDTH, sizeof(float));
+    float *down_output = allocate(route_down_values, sizeof(float));
+    float *weighted_output = allocate(route_down_values, sizeof(float));
+    float *moe_output = allocate(TOKEN_COUNT * DOWN_OUTPUT_WIDTH, sizeof(float));
+    uint8_t *q8_k = allocate(Q8_K_BYTES, 1);
+    uint8_t *q8_0 = allocate(Q8_0_BYTES, 1);
+    float *unit_weights = allocate(ROUTE_COUNT, sizeof(float));
+    for (size_t route = 0; route < ROUTE_COUNT; ++route) unit_weights[route] = 1.0f;
+
+    for (unsigned i = 0; i < warmups; ++i) {
+        (void)run_once(&data, gate_output, situ_output, down_output,
+                       weighted_output, moe_output, q8_k, q8_0, unit_weights,
+                       iq2_isa, iq4_isa);
+    }
+    const uint64_t measured_wall_start = monotonic_ns();
+    struct timespec process_start_time;
+    struct timespec process_end_time;
+    if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &process_start_time) != 0) {
+        fail("process clock start failed");
+    }
+    printf("iteration,cpu,gate_up_ns,situ_ns,down_ns,weighting_ns,aggregation_ns,total_ns\n");
+    for (unsigned i = 0; i < repeats; ++i) {
+        const sample measured = run_once(&data, gate_output, situ_output, down_output,
+                                         weighted_output, moe_output, q8_k, q8_0,
+                                         unit_weights, iq2_isa, iq4_isa);
+        printf("%u,%d,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n", i, measured.cpu,
+               measured.gate_up_ns, measured.situ_ns, measured.down_ns,
+               measured.weighting_ns, measured.aggregate_ns, measured.total_ns);
+    }
+    if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &process_end_time) != 0) {
+        fail("process clock end failed");
+    }
+    const uint64_t measured_wall_ns = monotonic_ns() - measured_wall_start;
+    const uint64_t process_start_ns = (uint64_t)process_start_time.tv_sec * UINT64_C(1000000000) +
+                                      (uint64_t)process_start_time.tv_nsec;
+    const uint64_t process_end_ns = (uint64_t)process_end_time.tv_sec * UINT64_C(1000000000) +
+                                    (uint64_t)process_end_time.tv_nsec;
+
+    const double gate_error = max_abs_error(gate_output, data.expected_gate, route_gate_values);
+    const double situ_error = max_abs_error(situ_output, data.expected_situ, ROUTE_COUNT * GATE_WIDTH);
+    const double down_error = max_abs_error(down_output, data.expected_down, route_down_values);
+    const double weighted_error = max_abs_error(weighted_output, data.expected_weighted, route_down_values);
+    const double output_error = max_abs_error(moe_output, data.expected_output, TOKEN_COUNT * DOWN_OUTPUT_WIDTH);
+    struct rusage usage_stats;
+    if (getrusage(RUSAGE_SELF, &usage_stats) != 0) fail("getrusage failed");
+    fprintf(stderr,
+            "parity_max_abs gate_up=%.9g situ=%.9g down=%.9g weighted=%.9g output=%.9g\n"
+            "peak_rss_kib=%ld repeats=%u warmups=%u routes_per_iteration=%u tokens_per_iteration=%u\n"
+            "measured_process_cpu_ns=%llu measured_wall_ns=%llu worker_threads=1\n",
+            gate_error, situ_error, down_error, weighted_error, output_error,
+            usage_stats.ru_maxrss, repeats, warmups, ROUTE_COUNT, TOKEN_COUNT,
+            (unsigned long long)(process_end_ns - process_start_ns),
+            (unsigned long long)measured_wall_ns);
+    if (gate_error > 1e-3 || situ_error > 1e-3 || down_error > 1e-3 ||
+        weighted_error > 1e-3 || output_error > 1e-3) {
+        fail("measured output differs from pinned P1.433 capture beyond 1e-3");
+    }
+    return EXIT_SUCCESS;
+}

@@ -1,0 +1,33 @@
+Date: 2026-12-08 UTC
+Task: P3.8a (host-managed per-device cache contract; P3.8 remains partial)
+Host: local Fedora development host, x86-64
+GPU: not used
+
+Sources:
+  shared/hot_row_cache.c SHA-256: c0a8526e65ed60ea241869eb4f0b708182b04bc25749004af4c6fb83eed5fd7d
+  shared/hot_row_cache.h SHA-256: c58afd65ea7276506759aabf6ad5eaa2d887a6ec7e54a41510c77bb82a290517
+  01-qwen3-inference/test_hot_row_cache.c SHA-256: 34f29238f78a8b530214b75aadcadc4095703b94c63d1d169f27426417116936
+  build/test_hot_row_cache SHA-256: eab3ae5000d9980230c5ac1464eace75414d4f58ebb3ab7007d5864111c2e2d5
+
+Validation:
+  make test-hot-row-cache: PASS
+    strict C11 warnings-as-errors build; pthread test harness
+    scripts/audit_isa.py --no-avx: PASS (no VEX/AVX instructions)
+    Per-device hot-row cache contract: PASS
+  ASan/UBSan compile and run: PASS
+  ThreadSanitizer compile and run: PASS
+  100 repeated deterministic contract runs: PASS
+
+Covered behavior:
+  full key/version comparison with colliding hash buckets
+  exact hit and changed-version miss
+  generation-tagged stale lease rejection
+  no eviction while a slot is in flight
+  explicit LRU and LFU victim selection
+  failed invalidation preserves resident metadata
+  failed upload leaves row unpublished and allows retry
+  retryable destroy after invalidation failure
+  eight concurrent same-key callers produce one upload and seven hits
+  hit/miss/eviction/upload/in-flight counters
+
+Not validated: CUDA device cache, Qwen4 PLE runtime integration, model-derived hit rate, cache size tuning, throughput, or policy win.

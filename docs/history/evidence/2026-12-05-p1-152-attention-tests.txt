@@ -1,0 +1,10 @@
+test_bad_key_or_relative_bias_shapes_fail_closed (__main__.InklingAttentionReferenceTest.test_bad_key_or_relative_bias_shapes_fail_closed) ... ok
+test_fixture_matches_independent_compiled_c_transcription (__main__.InklingAttentionReferenceTest.test_fixture_matches_independent_compiled_c_transcription) ... ok
+test_fixture_mutations_are_rejected (__main__.InklingAttentionReferenceTest.test_fixture_mutations_are_rejected) ... ok
+test_key_weights_plus_sink_weight_sum_to_one (__main__.InklingAttentionReferenceTest.test_key_weights_plus_sink_weight_sum_to_one) ... ok
+test_relative_bias_scores_and_sink_softmax_match_literal_fixture (__main__.InklingAttentionReferenceTest.test_relative_bias_scores_and_sink_softmax_match_literal_fixture) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.079s
+
+OK

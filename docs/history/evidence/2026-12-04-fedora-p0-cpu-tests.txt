@@ -1,0 +1,18 @@
+command=make inference
+rm -f build/.fast_q8_* && touch build/.fast_q8_1
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/syscalls.asm -o build/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/math.asm -o build/math.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/matmul.asm -o build/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/threads.asm -o build/threads.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/tokenizer.asm -o build/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/transformer.asm -o build/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/main.asm -o build/main.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/serve.asm -o build/serve.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/syscalls.o build/math.o build/matmul.o build/threads.o build/tokenizer.o build/transformer.o build/main.o build/serve.o -o build/asm-llm
+binary_sha256=d1481dad6cb33e397c438d8d5ccdbf6b079b63a66ae852a9c86f9cd52bb09207  build/asm-llm
+arch_command=python3 scripts/test_arch.py --tokenizer /tmp/llm-asm-p0-20261204/test-tokenizer.json --bins asm-llm
+arch_exit=1
+regress_command=python3 scripts/regress.py
+regress_exit=1
+server_command=python3 scripts/test_server_responses.py
+server_exit=1

@@ -1,0 +1,12 @@
+P1.254 verification
+- Model-backed verifier: PASS, 192 routes / 442,368 down outputs; max absolute error 2.9952824e-4, tolerance 0.005.
+- SITU max absolute error: 1.9073486e-6, tolerance 2e-6.
+- Activation and selected expert IDs: bitwise match for all three visits.
+- make test-iq4-nl-dispatch: PASS; linked test binary has no VEX/AVX instructions.
+- scripts/test_inkling_iq3_xxs_situ_composition.py -v: PASS (1 test).
+- scripts/test_inkling_iq3_xxs_q8_k_runtime.py -v: PASS (4 tests).
+- scripts/test_inkling_situ.py -v: PASS (3 tests).
+- Ruff check and Python compile of verifier: PASS.
+- make docs-check: PASS (6 documentation tests).
+- git diff --check: PASS.
+No benchmark/performance assertion. No GPU command executed.

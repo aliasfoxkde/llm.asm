@@ -1,0 +1,12 @@
+{
+  "schema": "llm.asm.inkling-adapter-base-fingerprint-validation",
+  "schema_version": 1,
+  "public_revisions_checked": 5,
+  "base_weight_lfs_oid": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+  "weight_size": 19526019168,
+  "public_checkpoint_content_stable": true,
+  "adapter_config_revision": null,
+  "training_commit_resolved": false,
+  "runtime_executable": false,
+  "interpretation": "public base weight content is stable across checked revisions, but the training job's exact resolved commit is not recorded"
+}

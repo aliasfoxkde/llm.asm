@@ -1,0 +1,19 @@
+P0.13 generic GGUF C API cross-check
+
+Target host: T5500
+Model: /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_XS.gguf
+Model SHA-256: 009d1173f575b06d6d30d73c25c2021cc1388fef9500fb3f0bc690b1e2902986 (existing P0 inventory)
+Independent reader: llama.cpp/ggml generic C GGUF API, library from source commit e10e6e24c0bb8234ae8233b188428058170e9457; not the installed model-loader path that rejects inkling2_loop.
+
+C API reported: GGUF v3, 32-byte alignment, data offset 11978560, architecture inkling2_loop, 724 tensors.
+Cross-check: 724/724 tensors matched Python gguf 0.19.0 inventory by name, shape, type ID, absolute offset and byte size. No missing names or field mismatches. Every tensor's absolute offset satisfies the C API reader's 32-byte alignment.
+
+Reproducibility:
+- Reader source: 2026-12-04-p0-13-gguf-c-api-dump.cpp
+- Reader TSV: 2026-12-04-p0-13-t5500-gguf-c-api.tsv
+- Comparator: scripts/check_gguf_crosscheck.py
+- `python3 scripts/check_gguf_crosscheck.py docs/history/evidence/2026-12-04-t5500-inkling-iq3xs-tensors.json docs/history/evidence/2026-12-04-p0-13-t5500-gguf-c-api.tsv` passed.
+- Reader source SHA-256: 5f214242f56191c9b00da713f10d5e577d55e020830ff4d0340c85659975fc10
+- TSV SHA-256: f653b71036c440efb461416aad3044d0007cb2ecc84eee0ef07a2a8ab61ee421
+
+This validates generic file/tensor metadata only. It does not validate architecture semantics, model loading, tensor values, inference, quantization quality, or runtime support. The model loader's unknown-architecture result remains valid for that installed llama.cpp build.

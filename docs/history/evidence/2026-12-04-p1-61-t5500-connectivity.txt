@@ -1,0 +1,17 @@
+P1.61 T5500 connectivity preflight
+Observed: 2026-12-04T19:39:16-06:00 (America/Chicago)
+Configured SSH alias: t5500
+Resolved SSH hostname: 192.168.0.203
+User/port from ssh -G: mkinney / 22
+Source host route lookup: 192.168.0.203 dev enp1s0 src 192.168.0.201 uid 1000
+Command: ssh -o BatchMode=yes -o ConnectTimeout=8 t5500 'hostname; date -Is; uptime; lscpu | sed -n "1,24p"; free -h; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader'
+Result: ssh: connect to host 192.168.0.203 port 22: No route to host
+Command: ping -c 1 -W 2 192.168.0.203
+Result: 1 transmitted, 0 received, 100% packet loss
+No files were staged and no target-side command or workload ran. This is a network reachability blocker; it does not change P0.7 V100 physical safety or P0.10 GPU occupancy gates.
+Unblock: restore/reach the configured T5500 network route, then repeat read-only host, CPU, memory, GPU occupancy, and tool inventory before deciding whether the CPU-only SAFE_CPU attempt may proceed.
+
+Second reachability route check from Fedora
+Observed: 2026-12-04T19:42 CDT
+Command: ssh fedora 'ssh -o BatchMode=yes -o ConnectTimeout=5 mkinney@192.168.0.203 "hostname; date -Is; uptime; lscpu; free -h"'
+Result: inner SSH returned 'connect to host 192.168.0.203 port 22: No route to host'. No target-side command ran.

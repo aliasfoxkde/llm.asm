@@ -1,0 +1,33 @@
+{
+  "schema": "llm.asm.inkling.situ-scalar-oracles",
+  "schema_version": 1,
+  "source_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "absolute_tolerance": 1e-12,
+  "scope": "synthetic scalar SITU gate/up activation; not upstream intermediate tensors or full expert graph evidence",
+  "source": "src/llama-graph.cpp LLM_FFN_SITU",
+  "inputs": {
+    "gate": [-1.0, 0.5, 2.0],
+    "up": [1.5, -2.0, 0.25],
+    "beta": 1.5
+  },
+  "bounded_up_case": {
+    "linear_beta": 2.0,
+    "expected": {
+      "bounded_gate": [-0.87417441802186513, 0.48226910629745151, 1.3050924926140077],
+      "sigmoid_gate": [0.2689414213699951, 0.62245933120185459, 0.88079707797788231],
+      "gate_activation": [-0.23510171050808867, 0.3001929053652278, 1.149521653985289],
+      "bounded_up": [1.2702979047745746, -1.5231883119115297, 0.24870600354319239],
+      "output": [-0.29864921026734365, -0.45725032477107891, 0.28589293654904169]
+    }
+  },
+  "unbounded_up_case": {
+    "linear_beta": 0.0,
+    "expected": {
+      "bounded_gate": [-0.87417441802186513, 0.48226910629745151, 1.3050924926140077],
+      "sigmoid_gate": [0.2689414213699951, 0.62245933120185459, 0.88079707797788231],
+      "gate_activation": [-0.23510171050808867, 0.3001929053652278, 1.149521653985289],
+      "bounded_up": [1.5, -2.0, 0.25],
+      "output": [-0.352652565762133, -0.6003858107304556, 0.28738041349632226]
+    }
+  }
+}

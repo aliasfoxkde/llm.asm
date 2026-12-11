@@ -1,0 +1,7 @@
+timestamp=2026-12-07T20:26:46+00:00
+host=t5500
+cpus=12
+
+gpu_state
+0, Tesla V100-SXM2-16GB, 14855 MiB, 0 %, 50, 44.94 W, 150.00 W
+1, Tesla V100-SXM2-16GB, 0 MiB, 0 %, 40, 25.46 W, 150.00 W

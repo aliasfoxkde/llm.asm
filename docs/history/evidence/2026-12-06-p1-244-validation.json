@@ -1,0 +1,42 @@
+{
+  "task": "P1.244",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "direct MUL_MAT_ID input plus P1.226 norm, P1.231 top-k and P1.240 projection captures",
+  "visits": [
+    {
+      "state_slot": 11,
+      "activation_values": 18432,
+      "expert_ids": 64,
+      "projection_values": 147456,
+      "input_is_p226_weighted_norm_bitwise": true,
+      "input_op_is_reshape_only": true,
+      "selected_expert_ids_match_p231_bitwise": true,
+      "projection_output_matches_p240_bitwise": true
+    },
+    {
+      "state_slot": 29,
+      "activation_values": 18432,
+      "expert_ids": 64,
+      "projection_values": 147456,
+      "input_is_p226_weighted_norm_bitwise": true,
+      "input_op_is_reshape_only": true,
+      "selected_expert_ids_match_p231_bitwise": true,
+      "projection_output_matches_p240_bitwise": true
+    },
+    {
+      "state_slot": 41,
+      "activation_values": 18432,
+      "expert_ids": 64,
+      "projection_values": 147456,
+      "input_is_p226_weighted_norm_bitwise": true,
+      "input_op_is_reshape_only": true,
+      "selected_expert_ids_match_p231_bitwise": true,
+      "projection_output_matches_p240_bitwise": true
+    }
+  ],
+  "hadamard_transform_observed": false,
+  "full_runtime_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}

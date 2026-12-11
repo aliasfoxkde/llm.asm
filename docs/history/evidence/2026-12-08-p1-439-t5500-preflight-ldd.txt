@@ -1,0 +1,8 @@
+	linux-vdso.so.1 (0x00007ffdddf3d000)
+	libinkling_iq2_xxs_q8_k.so => /tmp/p1-439-t5500/./libinkling_iq2_xxs_q8_k.so (0x00007dd5a0d34000)
+	libinkling_iq4_nl_dispatch.so => /tmp/p1-439-t5500/./libinkling_iq4_nl_dispatch.so (0x00007dd5a0d2c000)
+	libinkling_situ.so => /tmp/p1-439-t5500/./libinkling_situ.so (0x00007dd5a0d27000)
+	libinkling_moe_aggregate.so => /tmp/p1-439-t5500/./libinkling_moe_aggregate.so (0x00007dd5a0d22000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007dd5a0a00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007dd5a0c2b000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007dd5a0d44000)

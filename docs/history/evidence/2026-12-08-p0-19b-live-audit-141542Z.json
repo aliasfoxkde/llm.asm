@@ -1,0 +1,73 @@
+{
+  "timestamp_utc": "2026-12-08T14:15:42Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "pilot": {
+    "pid": 442520,
+    "elapsed": "07:03:12",
+    "state": "sleeping/waiting on inference request",
+    "cpu_affinity": "0-5",
+    "cuda_visible_devices": "empty"
+  },
+  "server": {
+    "pid": 530831,
+    "elapsed": "01:23:34",
+    "threads_argument": 6,
+    "threads_batch_argument": 6,
+    "threads_http_argument": 1,
+    "os_thread_count": 12,
+    "cpu_affinity": "0-5",
+    "ps_cpu_percent_accumulated": 598,
+    "rss_kib": 15125276,
+    "model": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "gpu_layers": 0
+  },
+  "runner": {
+    "path": "/tmp/run_mmlu_pro_cpu_pilot_v7.py",
+    "sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+    "hash_matches_manifest": true
+  },
+  "dataset": {
+    "path": "/data/models/qwen4-test/tuning-20261205/mmlu-pro-100.json",
+    "sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f"
+  },
+  "arms": [
+    {
+      "name": "qwen4_iq3_xxs_pi_agent_v2",
+      "rows": 100,
+      "expected_rows": 100,
+      "response_sha256": "53d935bfb95feb408e362d21481ece42cfd59614e35cadc48103f08d7dc1b864",
+      "integrity_validated_rows": 100,
+      "all_rows_valid": true
+    },
+    {
+      "name": "qwen4_iq3_xxs_base",
+      "rows": 100,
+      "expected_rows": 100,
+      "response_sha256": "527ef8edb346082eb1cbfa2bef7018547f2b77430d2770d348d319877482cac8",
+      "integrity_validated_rows": 100,
+      "all_rows_valid": true
+    },
+    {
+      "name": "inkling_iq3_s_base",
+      "rows": 27,
+      "expected_rows": 100,
+      "response_sha256": "24046230bad146aa6ad1a586a8280e5e892c5529c222cf9a0778c82936412637",
+      "integrity_validated_rows": 27,
+      "all_rows_valid": true
+    }
+  ],
+  "response_validation": {
+    "total_rows": 227,
+    "unique_dataset_ids_prompts_and_gold": "passed using pinned runner validator",
+    "normal_stop_available_answer_correctness_consistency_no_request_error": "passed",
+    "score_computed": false,
+    "aggregate": null
+  },
+  "gpu_process_attribution": {
+    "nvidia_smi_compute_process_list_queried": true,
+    "gpu0": "user service PID 1164; unchanged and untouched",
+    "gpu1": "no compute process",
+    "gpu_workload_launched": false
+  }
+}

@@ -1,0 +1,19 @@
+Pinned llama.cpp revision: 171527522610996f5f0acf12334e185156ca8f44
+Source: src/models/inkling2.cpp
+
+Graph construction passes each graph layer index as both il and ip:
+for (int il = 0; il < n_layer; ++il) {
+    ...
+    cur = build_layer(il, il, cur, blocks);
+}
+
+After attention output:
+if (ip % hparams.attn_res_block_size == 0) {
+    blocks.push_back(inpSA);
+} else {
+    cur = ggml_add(ctx0, inpSA, cur);
+}
+ggml_tensor * ffn_inp = cur;
+cb(ffn_inp, "ffn_inp", il);
+
+Pinned model metadata key inkling2_loop.attn_res.block_size is 6. The selected graph indices 11, 29, and 41 all have modulo 6 equal to 5, so each follows the residual ADD branch. The callback audit observed ffn_inp-11/29/41 as ADD nodes with source1 exactly the matching attn_out node and source0 l_out-10/28/40.

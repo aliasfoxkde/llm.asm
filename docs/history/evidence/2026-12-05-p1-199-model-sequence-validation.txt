@@ -1,0 +1,5 @@
+2026-12-05-p1-192-validation.json blk.0.ffn_post_conv.weight bulk=chunked=reset-replay exact slot isolation=PASS
+2026-12-05-p1-193-validation.json blk.5.attn_k_conv.weight bulk=chunked=reset-replay exact slot isolation=PASS
+2026-12-05-p1-194-validation.json blk.5.attn_v_conv.weight bulk=chunked=reset-replay exact slot isolation=PASS
+2026-12-05-p1-196-attn-post-validation.json blk.5.attn_post_conv.weight bulk=chunked=reset-replay exact slot isolation=PASS
+2026-12-05-p1-196-ffn-post-validation.json blk.5.ffn_post_conv.weight bulk=chunked=reset-replay exact slot isolation=PASS

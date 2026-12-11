@@ -1,0 +1,19 @@
+Optimized runtime metadata suite:
+test_legacy_export_stays_v2_and_v3_round_trips_descriptors (__main__.ExportMetadataTests.test_legacy_export_stays_v2_and_v3_round_trips_descriptors) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.608s
+
+OK
+SAFE_CPU runtime metadata suite:
+test_legacy_export_stays_v2_and_v3_round_trips_descriptors (__main__.ExportMetadataTests.test_legacy_export_stays_v2_and_v3_round_trips_descriptors) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.410s
+
+OK
+Optimized and SAFE_CPU binary hashes:
+804d90a7e294c71dea7df985191a9754547af05dbfc6da8d5715754b5720c964  build/asm-llm
+d618f0256e3a5004a231447a27a5f4a3165abd4738aa2ce483c890d4c735b5c1  build/asm-llm-safe
+SAFE_CPU ISA audit:
+build/asm-llm-safe: no VEX/AVX instructions found

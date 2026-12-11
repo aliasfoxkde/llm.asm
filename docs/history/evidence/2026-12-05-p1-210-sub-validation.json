@@ -1,0 +1,52 @@
+{
+  "task": "P1.210",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "table_output_node": "node_2017",
+      "sink_weight": "blk.11.attn_sink_proj.weight",
+      "sub_output_node": "node_2020",
+      "sub_trace_sha256": "01dc2aa059e66742499a8de7be4ca8da5ac08eccca75575e1488ef8732211ff0",
+      "table_operand_source": "P1.209 table producer capture; SUB src0 buffer aliases output after execution",
+      "sub_src0_alias_matches_output": true,
+      "sink_input_matches_p1_209": true,
+      "final_token_values": 24600,
+      "final_token_max_absolute_error": 0.0,
+      "final_token_bitwise_equal": true
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "table_output_node": "node_4605",
+      "sink_weight": "blk.11.attn_sink_proj.weight",
+      "sub_output_node": "node_4608",
+      "sub_trace_sha256": "cffbcd353fe197ba43039e1282342424a38c5fc0101f80a02d200171dab41234",
+      "table_operand_source": "P1.209 table producer capture; SUB src0 buffer aliases output after execution",
+      "sub_src0_alias_matches_output": true,
+      "sink_input_matches_p1_209": true,
+      "final_token_values": 24600,
+      "final_token_max_absolute_error": 0.0,
+      "final_token_bitwise_equal": true
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "table_output_node": "node_7710",
+      "sink_weight": "blk.11.attn_sink_proj.weight",
+      "sub_output_node": "node_7713",
+      "sub_trace_sha256": "3a4a1075724669885e97f887a74f2a7e2f7b968c8170741c8e6f3e2b3248084e",
+      "table_operand_source": "P1.209 table producer capture; SUB src0 buffer aliases output after execution",
+      "sub_src0_alias_matches_output": true,
+      "sink_input_matches_p1_209": true,
+      "final_token_values": 24600,
+      "final_token_max_absolute_error": 0.0,
+      "final_token_bitwise_equal": true
+    }
+  ],
+  "all_three_visits_validated": true,
+  "softmax_or_attention_claim": false,
+  "full_runtime_claim": false
+}

@@ -1,0 +1,22 @@
+{
+  "observed_at_utc": "2026-12-07T10:38:12Z",
+  "host_address": "192.168.0.203",
+  "commands": [
+    "sha256sum /home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+    "nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu,power.draw --format=csv,noheader"
+  ],
+  "model_path": "/home/mkinney/models/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "tensor_payload_extraction": {
+    "tensor": "blk.0.attn_q.weight",
+    "absolute_offset": 1269102720,
+    "bytes": 3981312,
+    "sha256": "9a78c04b0b7bc1380e326d150979896c895a5e7cbd399979ea88bdb655b24d30",
+    "remote_method": "Python binary file seek/read; wrote bounded tensor bytes to /tmp/p1-333-attn-q-weight.bin"
+  },
+  "gpus": [
+    {"index": 0, "name": "Tesla V100-SXM2-16GB", "memory_used_mib": 14855, "utilization_percent": 0, "power_w": 44.46, "state": "pre-existing user workload"},
+    {"index": 1, "name": "Tesla V100-SXM2-16GB", "memory_used_mib": 0, "utilization_percent": 0, "power_w": 25.46, "state": "idle"}
+  ],
+  "gpu_compute_started_by_this_task": false
+}

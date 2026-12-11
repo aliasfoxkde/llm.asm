@@ -1,0 +1,67 @@
+{
+  "task": "P1.207",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "bf16_weight_payload_sha256": "8ebfdef0d9467e8a547b708b14b2d959e316e060d6f491fe0ed335042d3ac645",
+  "clip_payload_sha256": "febc99287ce55c99754d04f697908144a9c1bcc5f4ac8346f287f1ac9f692e07",
+  "clip_threshold": 8.0,
+  "tau_source": {
+    "floor": 8192.0,
+    "alpha": 0.10000000149011612,
+    "positions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "identity_for_fixture": true
+  },
+  "visits": [
+    {
+      "visit_index": 0,
+      "state_slot": 11,
+      "projection_occurrence": 0,
+      "callback_name": "Rcur-11",
+      "projection_trace_sha256": "6d7f4fb4aea564caedd4b97f4324b272e062c595ef7aba5152ebdb1f618c4de8",
+      "rcur_trace_sha256": "658b45b31d5ee7d77685350c355f409663c4bfcb76ea85f427a43c38f5c295c6",
+      "projection_max_absolute_error": 5.960464477539062e-07,
+      "projection_tolerance": 0.0002,
+      "clip_max_absolute_error": 1.430511474609375e-06,
+      "clip_tolerance": 5e-05,
+      "tau_max_absolute_error": 0.0
+    },
+    {
+      "visit_index": 1,
+      "state_slot": 29,
+      "projection_occurrence": 1,
+      "callback_name": "Rcur-29",
+      "projection_trace_sha256": "6b3dfcdef1264342db0ad5701dbcb4695bb109207a7338f04971a1da88768a75",
+      "rcur_trace_sha256": "cb4fe1721bbeab6b825d00b52499927ce531524b058bc850c4fd511706e47348",
+      "projection_max_absolute_error": 7.152557373046875e-07,
+      "projection_tolerance": 0.0002,
+      "clip_max_absolute_error": 9.5367431640625e-07,
+      "clip_tolerance": 5e-05,
+      "tau_max_absolute_error": 0.0
+    },
+    {
+      "visit_index": 2,
+      "state_slot": 41,
+      "projection_occurrence": 2,
+      "callback_name": "Rcur-41",
+      "projection_trace_sha256": "d85809908c5ea86cd8816463ac47d39dc0af7bc08518e0b6d63d6fe5f64b4c16",
+      "rcur_trace_sha256": "1c709c54df8ed1f62bebd99e7c478d24e374fc45bb50b8f77dbb11747aedbc5a",
+      "projection_max_absolute_error": 4.76837158203125e-07,
+      "projection_tolerance": 0.0002,
+      "clip_max_absolute_error": 9.5367431640625e-07,
+      "clip_tolerance": 5e-05,
+      "tau_max_absolute_error": 0.0
+    }
+  ],
+  "all_three_core_passes_validated": true,
+  "relative_bias_or_attention_claim": false,
+  "full_runtime_or_performance_claim": false
+}

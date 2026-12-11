@@ -1,0 +1,9 @@
+test_bad_shapes_parameters_and_fixture_mutation_reject (__main__.InklingSituReferenceTest.test_bad_shapes_parameters_and_fixture_mutation_reject) ... ok
+test_bounded_up_activation_matches_literal_fixture (__main__.InklingSituReferenceTest.test_bounded_up_activation_matches_literal_fixture) ... ok
+test_fixtures_match_independent_compiled_c_transcription (__main__.InklingSituReferenceTest.test_fixtures_match_independent_compiled_c_transcription) ... ok
+test_nonpositive_linear_beta_preserves_up_projection (__main__.InklingSituReferenceTest.test_nonpositive_linear_beta_preserves_up_projection) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.091s
+
+OK

@@ -1,0 +1,10 @@
+# P1.134 Pi LoRA adapter metadata reconciliation
+
+- **Date:** 2026-12-05
+- **Scope:** compare the immutable PEFT `adapter_config.json`, manifest adapter settings, and pinned 192-record vLLM safetensors inventory. No tensor payload was downloaded or applied.
+- **Upstream config:** fetched 1,147 bytes from [`adapter_config.json` at revision `4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c`](https://huggingface.co/harness-hub/Inkling-2-Mini-pi-adapted/blob/4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c/adapter_config.json), SHA256 `a84f0f3ebda595e925c5a2542ccdac1c4e2a274db5a62fcc60b492446e4ced91`. It names `thinkingmachines/Inkling-2-Mini`, LoRA rank 32/alpha 64, `CAUSAL_LM`, bias none, DoRA false, and the q/k/v/o projection target expression. These match the project manifest's simplified fields.
+- **Tensor inventory:** 192 F32 factors cover layers 0–23, four vLLM module-name families and A/B factors at rank 32. Contiguous payload offsets total 53,477,376 bytes; plus the 27,136-byte JSON header and 8-byte safetensors header-length field equals the pinned file size 53,504,520 bytes.
+- **Unresolved:** the upstream PEFT config has `revision: null`, so it does not pin an exact base checkpoint revision. vLLM names (`wk_dv`, `wo_ud`, `wq_du`, `wv_dv`) and fused dimensions have no proven one-to-one crosswalk to the canonical PEFT target modules. The validator reports both limits and keeps adapter application/runtime false.
+- **Validation:** `python3 scripts/test_validate_inkling_adapter_inventory.py` — 4 passed; machine validator passed; compilation and `git diff --check` passed.
+- **Evidence:** [machine result](evidence/2026-12-05-p1-134-adapter-validation.json), [captured pinned config](evidence/2026-12-05-p1-134-upstream-adapter-config.json), [existing vLLM inventory](evidence/2026-12-04-inkling-pi-vllm-adapter-tensors.json), [validator](../../scripts/validate_inkling_adapter_inventory.py), [tests](../../scripts/test_validate_inkling_adapter_inventory.py).
+- **Next:** P1.135 — verify the pinned vLLM target names against the serialized tensor inventory; keep base-revision and canonical PEFT crosswalk gaps explicit.

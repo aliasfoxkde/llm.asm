@@ -1,0 +1,49 @@
+python3 scripts/audit_isa.py --no-avx build/asm-llm-safe
+build/asm-llm-safe: no VEX/AVX instructions found
+build/test_cpu_safe_gate
+python3 scripts/test_safe_inference.py --bin build/asm-llm-safe
+SAFE_CPU synthetic Qwen3: cosine=1.000000000, max_abs=7.6293945e-06, top1=PASS, threads=4, one layer, Q8_0, FP16 scales, YaRN
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q8
+build/test_safe_q8: no VEX/AVX instructions found
+build/test_safe_q8
+safe Q8: FP16 edge cases, v1/v2 dequant, full matvec and partial row ranges passed
+build/test_safe_tp_q8
+threadpool scalar Q8 matches oracle at 1 and 3 threads
+python3 scripts/test_q4_0_kernel.py --bin build/test_q4_0
+PASS Q4_0 AVX2 parity: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q4_0
+build/test_safe_q4_0: no VEX/AVX instructions found
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_q4_0 --label scalar-safe
+PASS Q4_0 scalar-safe parity: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/test_q4_0_kernel.py --bin build/test_tp_q4_0 --threads 1
+PASS Q4_0 AVX2 parity, threads=1: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06
+python3 scripts/test_q4_0_kernel.py --bin build/test_tp_q4_0 --threads 3
+PASS Q4_0 AVX2 parity, threads=3: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06
+python3 scripts/audit_isa.py --no-avx build/test_safe_tp_q4_0
+build/test_safe_tp_q4_0: no VEX/AVX instructions found
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_tp_q4_0 --label scalar-safe-threadpool --threads 1
+PASS Q4_0 scalar-safe-threadpool parity, threads=1: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/test_q4_0_kernel.py --bin build/test_safe_tp_q4_0 --label scalar-safe-threadpool --threads 3
+PASS Q4_0 scalar-safe-threadpool parity, threads=3: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+python3 scripts/audit_isa.py --no-avx build/test_q4_0_dequant
+build/test_q4_0_dequant: no VEX/AVX instructions found
+python3 scripts/test_q4_0_dequant.py --bin build/test_q4_0_dequant
+PASS Q4_0 row dequant oracle: 5 sizes, max_abs_error=0
+python3 scripts/test_cpu_features.py --bin build/asm-llm --mock-bin build/test_cpu_features
+PASS mocked CPUID/XCR0 decoding (9 cases)
+PASS live CPU inventory CLI
+vendor=AuthenticAMD
+family=23
+model=104
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=AVX2_Q8
+python3 scripts/test_cpu_gate.py --bin build/asm-llm --mock-bin build/test_cpu_gate --reject-bin build/test_cpu_reject
+PASS mocked startup gate (9 cases)
+PASS unsupported startup failure message and exit status
+PASS supported public info/help routes
+python3 scripts/test_cpu_topology.py --bin build/asm-llm --p-cpu 0 --e-cpu 12
+PASS hybrid core dispatch: P CPU 0 and E CPU 12 both select AVX2_Q8 with matching ISA flags

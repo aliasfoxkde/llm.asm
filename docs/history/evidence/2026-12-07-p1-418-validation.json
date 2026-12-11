@@ -1,0 +1,57 @@
+{
+  "task": "P1.418",
+  "result": "PASS layer-3 to layer-4 attention bridge",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "llama_graph_source_sha256": "8cfa027b1bf853723bd76c82c22d8a253a40a785dda05c002a67d09dc51204c1",
+  "ggml_vec_source_sha256": "2422d2ab0ce6f9c1b78f478656bc1a2864d1374f8a339de127584c7349a4a869",
+  "ggml_simd_source_sha256": "5b1106263759a83e779185b72567d629cb690eb0ccdb0040d635b156a605d465",
+  "capture_sha256": "b3e3cf08e2ca402a0b439813f3aedb909a08ed303d4d024c4512efc26dd69120",
+  "capture_source_sha256": "c8701ce2ba0dbc5b7f7dbb32ad9fd284373db8eb8358de8598d1088258a7636e",
+  "capture_binary_sha256": "ba3add4a1d002db744222a4d91ee3ff0e629e1c3c9527fe2619550b6ed7b04dc",
+  "position_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "visit_index": 0,
+  "state_slot": 0,
+  "layer4_attention_states": 2,
+  "layer4_query_count": 1,
+  "query_repeat_bitwise_equal": true,
+  "current_state_rms_norm_max_absolute_error": 3.814697265625e-06,
+  "raw_attention_score_dot_max_absolute_error": 0.0,
+  "raw_attention_score_dot_max_relative_error": 0.0,
+  "score_accumulation": "pinned GGML SSE, 8x4 accumulators, no FMA on X5675",
+  "attention_softmax_max_absolute_error": 5.960464477539063e-08,
+  "probability_sum_max_absolute_error": 2.9802322387695312e-08,
+  "weighted_state_mix_max_absolute_error": 0.0,
+  "qkv_projection_input_norm_and_weight_max_absolute_error": 0.0,
+  "q_projection_input_shape": [
+    2304,
+    8,
+    1,
+    1
+  ],
+  "k_projection_input_shape": [
+    2304,
+    8,
+    1,
+    1
+  ],
+  "v_projection_input_shape": [
+    2304,
+    8,
+    1,
+    1
+  ],
+  "quantized_qkv_projection_independent_oracle": false,
+  "full_runtime_claim": false,
+  "performance_claim": false
+}

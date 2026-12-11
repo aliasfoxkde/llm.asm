@@ -1,0 +1,16 @@
+{
+  "arm": "inkling_iq3_s_base",
+  "category": "chemistry",
+  "completion_tokens": 2,
+  "correct": false,
+  "decode_ms": 963.799,
+  "decode_tokens_per_second": 1.037560736211596,
+  "latency_seconds": 180.7235243030009,
+  "prefill_ms": 179729.952,
+  "prefill_tokens_per_second": 1.296389374209592,
+  "prompt_tokens": 233,
+  "question_id": 4638,
+  "request_error": null,
+  "scope": "single completed request; pilot remains partial and unscored",
+  "valid_answer": true
+}

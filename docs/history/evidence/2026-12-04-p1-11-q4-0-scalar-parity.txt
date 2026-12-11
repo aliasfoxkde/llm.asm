@@ -1,0 +1,12 @@
+PASS Q4_0 fedora-scalar-safe parity: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+PASS Q4_0 t5500-scalar-safe parity: 6 shapes, 12 row ranges, max_abs_error=3.3644583e-06
+cc973be84337a2f050b64b57155ce8482f15416fdf2af54d40a28d9c33ba31b8  build/test_safe_q4_0
+cc973be84337a2f050b64b57155ce8482f15416fdf2af54d40a28d9c33ba31b8  /var/tmp/test_safe_q4_0-p1-11
+
+ISA audit commands:
+python3 scripts/audit_isa.py --no-avx build/math_scalar.o
+build/math_scalar.o: no VEX/AVX instructions found
+python3 scripts/audit_isa.py --no-avx build/test_safe_q4_0
+build/test_safe_q4_0: no VEX/AVX instructions found
+Build/test command:
+make test-safe-q4-kernel

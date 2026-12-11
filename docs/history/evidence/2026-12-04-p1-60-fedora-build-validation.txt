@@ -1,0 +1,46 @@
+mkdir -p build
+rm -f build/.fast_q8_* && touch build/.fast_q8_1
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/cpu_features.asm -o build/cpu_features.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/syscalls.asm -o build/syscalls.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/math.asm -o build/math.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/matmul.asm -o build/matmul.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/threads.asm -o build/threads.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/tensor_metadata.asm -o build/tensor_metadata.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/tokenizer.asm -o build/tokenizer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/transformer.asm -o build/transformer.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/main.asm -o build/main.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/serve.asm -o build/serve.o
+nasm -f elf64 shared/math_scalar.asm -o build/math_scalar.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/cpu_features.o build/syscalls.o build/math.o build/matmul.o build/threads.o build/tensor_metadata.o build/tokenizer.o build/transformer.o build/main.o build/serve.o build/math_scalar.o -o build/asm-llm
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_math.asm -o build/test_math.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/syscalls.o build/math.o build/matmul.o build/test_math.o -o build/test_math
+python3 scripts/test_math.py build/test_math
+Detected matmul mode: FAST_Q8=1 (Q8_0xQ8_0)
+fast_expf_avx2   max_rel_err = 1.394e-07  (target < 1e-6)
+fast_sincosf sin max_abs_err = 2.940e-08  (target < 1e-6)
+fast_sincosf cos max_abs_err = 2.928e-08  (target < 1e-6)
+init_rope_freqs  max_abs_err = 4.366e-14  (target < 1e-12)
+rmsnorm_avx2     max_abs_err = 2.056e-07  (target < 1e-6)
+silu_mul_avx2    max_rel_err = 6.774e-08  (target < 1e-6)
+matmul_q8_0 v1   max_abs_err = 9.537e-07  (target < 1e-5, vs FP32=8.268e-02)
+matmul_q8_0 v2   max_abs_err = 5.960e-07  (target < 1e-5, vs FP32=8.285e-02)
+
+ALL PURE-ASM MATH & SIMD KERNEL UNIT TESTS PASSED!
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_cpu_features.asm -o build/test_cpu_features.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test_cpu_features.o build/cpu_features.o build/syscalls.o -o build/test_cpu_features
+python3 scripts/test_cpu_features.py --bin build/asm-llm --mock-bin build/test_cpu_features
+PASS mocked CPUID/XCR0 decoding (9 cases)
+PASS live CPU inventory CLI
+vendor=GenuineIntel
+family=6
+model=183
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=AVX2_Q8
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_cpu_gate.asm -o build/test_cpu_gate.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test_cpu_gate.o build/cpu_features.o build/syscalls.o -o build/test_cpu_gate
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_cpu_reject.asm -o build/test_cpu_reject.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test_cpu_reject.o build/cpu_features.o build/syscalls.o -o build/test_cpu_reject
+python3 scripts/test_cpu_gate.py --bin build/asm-llm --mock-bin build/test_cpu_gate --reject-bin build/test_cpu_reject
+PASS mocked startup gate (9 cases)
+PASS unsupported startup failure message and exit status
+PASS supported public info/help routes

@@ -1,0 +1,6 @@
+KV-cache snapshots (SAVE / LOAD round trip, invalid files)
+  PASS snapshot/roundtrip           27/27 snapshot checks passed
+
+1/1 checks passed
+
+exit_status=0

@@ -1,0 +1,6 @@
+Pinned source: ggml-org/llama.cpp revision 171527522610996f5f0acf12334e185156ca8f44
+Reviewed files: ggml/src/ggml-cpu/ops.cpp (softmax source order); ggml/src/ggml-cpu/vec.cpp (F32 dot scalar/SIMD paths and softmax reduction)
+Change: C state-mix dot and weighted-state multiply now round F32 products before double accumulation, matching the pinned scalar fallback.
+Commands: make test-inkling-state-mix; python3 scripts/audit_inkling_state_mix_chain.py --trace docs/history/evidence/2026-12-06-p1-263-multivisit.tsv.gz --norm-trace docs/history/evidence/2026-12-05-p1-225-norm.tsv.gz --weight-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz --out docs/history/evidence/2026-12-06-p1-276-chain-validation.json
+Result: scalar product-order assertions pass; no-AVX passes; strict FFN input bytewise gate remains unmet.
+No GPU benchmark or full-runtime claim.

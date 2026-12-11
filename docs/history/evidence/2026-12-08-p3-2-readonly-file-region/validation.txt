@@ -1,0 +1,23 @@
+Commands:
+  make test-readonly-file-region test-memory-region
+  cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
+    -fno-omit-frame-pointer 01-qwen3-inference/test_readonly_file_region.c \
+    shared/readonly_file_region.c shared/memory_region.c \
+    -o /tmp/test_readonly_file_region_san
+  /tmp/test_readonly_file_region_san
+  make docs-check
+  git diff --check
+
+Results:
+  Read-only file region: PASS
+  Memory-region lifecycle contract: PASS
+  ASan/UBSan read-only file region: PASS
+  no-AVX audit: PASS (no VEX/AVX instructions)
+  docs-check: PASS
+  git diff --check: PASS
+
+Source SHA-256:
+  dc57401493fa0a5d5bf43e3e47d509856dd5bf3afbade435919333c8359eaa80  shared/readonly_file_region.c
+  4742a95d46118cd346aba26990f4c5e81f679cd81dd0990ac4b276d9b2f6c80e  shared/readonly_file_region.h
+  abbe53cdcc6f33ed95e3c2598423afd66cd7c4422bd055eaf7289eeef9542655  01-qwen3-inference/test_readonly_file_region.c
+  2bce81ce441c5f06caa9b725af23adf55cb49a713f2d490a184580ebe51c3861  build/test_readonly_file_region

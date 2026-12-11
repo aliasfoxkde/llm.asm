@@ -1,0 +1,17 @@
+Task: P1.250
+Date: 2026-12-06 UTC
+
+Source checks:
+- `shared/inkling_iq3_xxs_q8_k_runtime.h/.c`: caller-supplied views and standalone scalar row/range/indexed APIs; no GGUF or sidecar loader.
+- `scripts/inkling_tensor_views.py`: validated catalog remains `runtime_executable=false`, `payloads_read=false`; source payload access is a distinct verified-reader boundary.
+- `docs/formats/inkling-sidecar-v1.md`: sidecar v1 is metadata-only and declares unsupported quantized execution.
+- `shared/transformer.asm` / `scripts/asmbin_metadata.py`: existing `.asmbin` runtime remains Qwen3 topology/type-specific.
+- `docs/planning/2026-12-05-inkling-cpu-runtime-boundary.md`: Stages C/D are integration-incomplete; E/F/G have no project Inkling runtime, adapter or target benchmarks.
+
+P1.245–P1.249 validate layer-11 IQ3_XXS×Q8_K scalar indexed arithmetic across 192 routes and 442,368 captured outputs, but do not bind the catalog or run an executable Inkling graph.
+
+Remote reachability:
+`ssh -o BatchMode=yes -o ConnectTimeout=3 192.168.0.203 hostname`
+Result: `ssh: connect to host 192.168.0.203 port 22: Connection timed out` (exit 255). No remote command/workload ran.
+
+Decision: next bounded task is P1.251, implement/validate a C SITU API before composing it with indexed projection. No speculative GPU/Volta/hybrid work was performed.

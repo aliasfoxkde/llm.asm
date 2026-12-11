@@ -1,0 +1,5 @@
+P1.161 T5500 read-only connectivity preflight
+Timestamp: 2026-12-05 09:22:57 UTC
+Command: timeout 7 ssh -o BatchMode=yes -o ConnectTimeout=5 t5500 true
+Result: ssh to 192.168.0.203 port 22 returned No route to host (exit 255).
+Scope: no remote command executed; no target file access, workload, or GPU command.

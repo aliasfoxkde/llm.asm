@@ -1,0 +1,32 @@
+2026-12-06T12:00:30+00:00
+ 12:00:30 up 35 min,  3 users,  load average: 0.83, 1.86, 1.67
+               total        used        free      shared  buff/cache   available
+Mem:            94Gi       1.5Gi        61Gi       6.7Mi        31Gi        92Gi
+Swap:          8.0Gi          0B       8.0Gi
+coretemp-isa-0000
+Adapter: ISA adapter
+Core 0:       +32.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 1:       +33.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 2:       +30.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 8:       +30.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 9:       +37.0°C  (high = +80.0°C, crit = +96.0°C)
+Core 10:      +30.0°C  (high = +80.0°C, crit = +96.0°C)
+
+dell_smm-isa-0000
+Adapter: ISA adapter
+Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
+Motherboard Fan: 1900 RPM  (min =    0 RPM, max = 1500 RPM)
+Chipset Fan:     4573 RPM  (min =    0 RPM, max = 3700 RPM)
+Ambient:           +0.0°C  
+
+0, Tesla V100-SXM2-16GB, 7.0, 0 MiB, 0 %, 26.38 W, 150.00 W
+1, Tesla V100-SXM2-16GB, 7.0, 0 MiB, 0 %, 25.94 W, 150.00 W
+6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee  asm-llm-safe
+20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8  /var/tmp/llm.asm-p1-5e2-d2c4b2d/models/qwen3-0.6b-q8_0.asmbin
+asm-llm-safe: no VEX/AVX instructions found
+vendor=GenuineIntel
+family=6
+model=44
+features: SSE4.2=1 AVX=0 AVX2=0 FMA=0 F16C=0 OSXSAVE=0 AVX_STATE=0 AVX2_USABLE=0
+selected_kernel_family=SCALAR_Q8_SAFE
+execution_backend=SCALAR_SAFE (baseline CPU fallback)

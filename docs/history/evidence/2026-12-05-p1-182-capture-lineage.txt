@@ -1,0 +1,16 @@
+P1.182 capture lineage
+
+Pinned llama.cpp revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256 (from P1.179 verified source manifest): 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Original full-token trace (local build artifact): build/p1-179-all-iq4-nl.tsv
+Original trace SHA-256: e61706dead20702ad82ca8e860f7cc41436e8a7756b2252c1314394391b9d7a6
+Original trace size: 143,197,253 bytes
+Committed final-token reference SHA-256: 869eeae62e576de6b92f5b2f31dd13da4f771ec29113cd43865eb57a6ca5d22f
+Committed bounded two-position trace SHA-256 (uncompressed): 4258dc1aad6d0e35166d971b293beb80b756d775ba259274fc4f918532c10c3a
+Committed bounded two-position trace SHA-256 (gzip): 4bf9c05dd10b690caf60e94fc8d954549a30da445852dbd460c7350c8d156ce8
+
+Extraction command:
+python3 scripts/extract_inkling_iq4_nl_moe_dispatch_trace.py --source-trace build/p1-179-all-iq4-nl.tsv --final-token-reference docs/history/evidence/2026-12-05-p1-179-iq4-nl-moe-last-token.tsv --out build/p1-182-multitoken.tsv
+gzip -9 -c build/p1-182-multitoken.tsv > docs/history/evidence/2026-12-05-p1-182-multitoken-dispatch.tsv.gz
+
+The extractor validates the source capture's graph record count and dimensions and checks the final captured token's IDs/projection vectors byte-for-byte against the committed P1.179 trace before emitting the first/last-token subset.

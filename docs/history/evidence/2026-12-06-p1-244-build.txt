@@ -1,0 +1,18 @@
+Task: P1.244
+Date: 2026-12-06 UTC
+Pinned upstream revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Capture binary SHA-256: 193debe92852ad01b1443adc971161544bbb0bf0959aa6dc87531b5dcf1a8d4e
+Compressed trace SHA-256: 3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71
+
+Build command:
+g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_ffn_gate_up_input_capture.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,/nas/Temp/repos/llm.asm/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_ffn_gate_up_input_capture
+
+Capture command:
+build/inkling_ffn_gate_up_input_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-244-gateup-input.tsv
+gzip -c /tmp/p1-244-gateup-input.tsv > /tmp/p1-244-gateup-input.tsv.gz
+python3 scripts/verify_inkling_ffn_gate_up_input_capture.py --model /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --trace /tmp/p1-244-gateup-input.tsv.gz --p226-trace docs/history/evidence/2026-12-05-p1-226-norm-weight.tsv.gz --p231-trace docs/history/evidence/2026-12-06-p1-231-topk.tsv.gz --p240-trace docs/history/evidence/2026-12-06-p1-240-situ.tsv.gz --out /tmp/p1-244-validation.json
+
+Run configuration: pinned upstream CPU reference; no GPU layers; one compute/batch thread; prompt `What is 1 + 1?`; eight tokens; layer-11 state slots 11/29/41. The callback captured direct `MUL_MAT_ID` sources during evaluation before graph buffer reuse.
+
+Result: PASS. All three matrix-input tensors are F32 `RESHAPE` outputs of `[2304,8,1,1]` normalized FFN activations; values match P1.226 bitwise. Expert IDs match P1.231 and projection outputs match P1.240 bitwise.

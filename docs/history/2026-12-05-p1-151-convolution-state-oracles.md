@@ -1,0 +1,9 @@
+# P1.151 Scalar causal convolution and state oracles
+
+- **Date:** 2026-12-05
+- **Result:** fixed synthetic single-channel cases pass for static convolution, dynamic taps, residual scaling and recurrent-history tail storage.
+- **Sources:** llama.cpp commit `171527522610996f5f0acf12334e185156ca8f44`: [`inkling2.cpp` graph::convolve](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/models/inkling2.cpp#L180-L220), [`ops.cpp` GGML SSM convolution](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/ggml/src/ggml-cpu/ops.cpp#L10076-L10128), and [`llama-graph.cpp` convolution state store](https://github.com/ggml-org/llama.cpp/blob/171527522610996f5f0acf12334e185156ca8f44/src/llama-graph.cpp#L4278-L4300).
+- **Implementation:** added a traceable scalar reference, JSON input/intermediate/output fixture, and an independent compiled C double-precision transcription. The fixed state is `[1, 2]`, current values `[3, 4]`, and kernel width 3. Dynamic tap order is tested from current to oldest; static kernel order follows the pinned GGML sliding window.
+- **Validation:** six tests pass, including comparison of all fixture scalars to compiled C, state advancement/reset behavior, invalid shapes and fixture mutation rejection. Python compilation, `make docs-check` and `git diff --check` pass. See [test output](evidence/2026-12-05-p1-151-convolution-tests.txt) and [docs check](evidence/2026-12-05-p1-151-docs-check.txt).
+- **Boundary:** synthetic one-channel scalar equations only. No model tensor, full graph, adapter or inference was executed; this is not bitwise comparison to upstream runtime intermediates. Stage D remains incomplete.
+- **Next:** P1.152 — source-backed one-head attention score/softmax fixture, including relative-position bias and attention sink behavior.

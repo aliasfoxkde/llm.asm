@@ -22,8 +22,31 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import export_weights as ew  # noqa: E402
+from gguf_iq4_nl import BLOCK_BYTES as IQ4_NL_BLOCK_BYTES, decode_iq4_nl  # noqa: E402
+from gguf_q4_k import BLOCK_BYTES as Q4_K_BLOCK_BYTES, decode_q4_k  # noqa: E402
+from gguf_q5_k import BLOCK_BYTES as Q5_K_BLOCK_BYTES, decode_q5_k  # noqa: E402
+from gguf_q6_k import BLOCK_BYTES as Q6_K_BLOCK_BYTES, decode_q6_k  # noqa: E402
+from gguf_iq3_s import BLOCK_BYTES as IQ3_S_BLOCK_BYTES, decode_iq3_s  # noqa: E402
+from gguf_iq3_xxs import BLOCK_BYTES as IQ3_XXS_BLOCK_BYTES, decode_iq3_xxs  # noqa: E402
+from gguf_iq2_xxs import BLOCK_BYTES as IQ2_XXS_BLOCK_BYTES, decode_iq2_xxs  # noqa: E402
+from gguf_iq2_xs import BLOCK_BYTES as IQ2_XS_BLOCK_BYTES, decode_iq2_xs  # noqa: E402
+from gguf_iq1_s import BLOCK_BYTES as IQ1_S_BLOCK_BYTES, decode_iq1_s  # noqa: E402
+from gguf_iq2_s import BLOCK_BYTES as IQ2_S_BLOCK_BYTES, decode_iq2_s  # noqa: E402
+from gguf_iq4_xs import BLOCK_BYTES as IQ4_XS_BLOCK_BYTES, decode_iq4_xs  # noqa: E402
 
 GGML_F32, GGML_F16, GGML_BF16 = 0, 1, 30
+GGML_Q8_0 = 8
+GGML_IQ4_NL = 20
+GGML_Q4_K = 12
+GGML_Q5_K = 13
+GGML_Q6_K = 14
+GGML_IQ3_S = 21
+GGML_IQ3_XXS = 18
+GGML_IQ2_XXS = 16
+GGML_IQ2_XS = 17
+GGML_IQ1_S = 19
+GGML_IQ2_S = 22
+GGML_IQ4_XS = 23
 GGML_Q2_0, GGML_PQ2_0 = 42, 142  # Q2_0: group 64 upstream (128 in legacy files); PQ2_0: group 128
 
 # GGUF metadata value types
@@ -88,13 +111,145 @@ class GGUF:
         if ttype == GGML_BF16:
             u16 = np.frombuffer(self.f.read(n * 2), dtype="<u2")
             return (u16.astype(np.uint32) << 16).view(np.float32).reshape(shape)
+        if ttype == GGML_IQ4_NL:
+            if n % 32:
+                raise ValueError(f"{name}: IQ4_NL element count must be divisible by 32")
+            expected = (n // 32) * IQ4_NL_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ4_NL byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ4_NL payload")
+            return decode_iq4_nl(raw_bytes, shape)
+        if ttype == GGML_Q4_K:
+            if n % 256:
+                raise ValueError(f"{name}: Q4_K element count must be divisible by 256")
+            expected = (n // 256) * Q4_K_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q4_K byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated Q4_K payload")
+            return decode_q4_k(raw_bytes, shape)
+        if ttype == GGML_Q5_K:
+            if n % 256:
+                raise ValueError(f"{name}: Q5_K element count must be divisible by 256")
+            expected = (n // 256) * Q5_K_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q5_K byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated Q5_K payload")
+            return decode_q5_k(raw_bytes, shape)
+        if ttype == GGML_IQ3_S:
+            if n % 256:
+                raise ValueError(f"{name}: IQ3_S element count must be divisible by 256")
+            expected = (n // 256) * IQ3_S_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ3_S byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ3_S payload")
+            return decode_iq3_s(raw_bytes, shape)
+        if ttype == GGML_IQ3_XXS:
+            if n % 256:
+                raise ValueError(f"{name}: IQ3_XXS element count must be divisible by 256")
+            expected = (n // 256) * IQ3_XXS_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ3_XXS byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ3_XXS payload")
+            return decode_iq3_xxs(raw_bytes, shape)
+        if ttype == GGML_IQ2_XXS:
+            if n % 256:
+                raise ValueError(f"{name}: IQ2_XXS element count must be divisible by 256")
+            expected = (n // 256) * IQ2_XXS_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ2_XXS byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ2_XXS payload")
+            return decode_iq2_xxs(raw_bytes, shape)
+        if ttype == GGML_IQ2_XS:
+            if n % 256:
+                raise ValueError(f"{name}: IQ2_XS element count must be divisible by 256")
+            expected = (n // 256) * IQ2_XS_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ2_XS byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ2_XS payload")
+            return decode_iq2_xs(raw_bytes, shape)
+        if ttype == GGML_IQ1_S:
+            if n % 256:
+                raise ValueError(f"{name}: IQ1_S element count must be divisible by 256")
+            expected = (n // 256) * IQ1_S_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ1_S byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ1_S payload")
+            return decode_iq1_s(raw_bytes, shape)
+        if ttype == GGML_IQ2_S:
+            if n % 256:
+                raise ValueError(f"{name}: IQ2_S element count must be divisible by 256")
+            expected = (n // 256) * IQ2_S_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ2_S byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ2_S payload")
+            return decode_iq2_s(raw_bytes, shape)
+        if ttype == GGML_IQ4_XS:
+            if n % 256:
+                raise ValueError(f"{name}: IQ4_XS element count must be divisible by 256")
+            expected = (n // 256) * IQ4_XS_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid IQ4_XS byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated IQ4_XS payload")
+            return decode_iq4_xs(raw_bytes, shape)
+        if ttype == GGML_Q6_K:
+            if n % 256:
+                raise ValueError(f"{name}: Q6_K element count must be divisible by 256")
+            expected = (n // 256) * Q6_K_BLOCK_BYTES
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q6_K byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated Q6_K payload")
+            return decode_q6_k(raw_bytes, shape)
+        if ttype == GGML_Q8_0:
+            if n % 32:
+                raise ValueError(f"{name}: Q8_0 element count must be divisible by 32")
+            nblocks = n // 32
+            expected = nblocks * 34  # fp16 scale followed by 32 signed int8 values
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q8_0 byte length")
+            raw_bytes = self.f.read(expected)
+            if len(raw_bytes) != expected:
+                raise ValueError(f"{name}: truncated Q8_0 payload")
+            blocks = np.frombuffer(raw_bytes, dtype=np.uint8).reshape(nblocks, 34)
+            scales = blocks[:, :2].copy().view("<f2").astype(np.float32)
+            values = blocks[:, 2:].view(np.int8).astype(np.float32)
+            values *= scales
+            return values.reshape(shape)
         if ttype in (GGML_Q2_0, GGML_PQ2_0):
-            group = None
-            for g in (128, 64):  # block = fp16 scale + g/4 bytes of 2-bit codes
-                if n % g == 0 and (n // g) * (2 + g // 4) <= t["nbytes"] < (n // g) * (2 + g // 4) + 64:
-                    group = g
-                    break
-            assert group, f"{name}: cannot infer Q2_0 group size (n={n}, bytes={t['nbytes']})"
+            group = t.get("q2_group")
+            if group is None:
+                candidates = [g for g in (64, 128)
+                              if n % g == 0 and (n // g) * (2 + g // 4) <= t["nbytes"]
+                              < (n // g) * (2 + g // 4) + 64]
+                if len(candidates) != 1:
+                    raise ValueError(f"{name}: ambiguous Q2_0 group size; supply source-backed q2_group (candidates={candidates})")
+                group = candidates[0]
+            if group not in (64, 128) or n % group:
+                raise ValueError(f"{name}: invalid Q2_0 group size {group} for {n} elements")
+            expected = (n // group) * (2 + group // 4)
+            if not expected <= t["nbytes"] < expected + 64:
+                raise ValueError(f"{name}: invalid Q2_0 byte length for group {group}")
             bsz = 2 + group // 4
             nb = n // group
             raw = np.frombuffer(self.f.read(nb * bsz), dtype=np.uint8).reshape(nb, bsz)

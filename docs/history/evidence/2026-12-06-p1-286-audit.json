@@ -1,0 +1,66 @@
+{
+  "task": "P1.286",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_files": {
+    "inkling2.cpp": {
+      "path": "/nas/Temp/repos/llm.asm/build/p1-165-upstream/src/models/inkling2.cpp",
+      "sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
+    },
+    "inkling2-loop.cpp": {
+      "path": "/nas/Temp/repos/llm.asm/build/p1-165-upstream/src/models/inkling2-loop.cpp",
+      "sha256": "7748399851dee0aa5c17e8748c42e2325937fd4cf9e61347cb991f4b611f3154"
+    }
+  },
+  "capture_sha256": "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635",
+  "captured_message": {
+    "29": {
+      "elements": 18432,
+      "shape": [
+        2304,
+        8,
+        1,
+        1
+      ]
+    },
+    "41": {
+      "elements": 18432,
+      "shape": [
+        2304,
+        8,
+        1,
+        1
+      ]
+    }
+  },
+  "main_ffn_mix_state_stack_capture": {
+    "shape": [
+      2304,
+      3,
+      8,
+      1
+    ],
+    "message_mix_input": false
+  },
+  "catalog_bound_loop_message_query": {
+    "name": "blk.11.loop_msg_query.weight",
+    "ggml_type_id": 0,
+    "rank": 2,
+    "shape": [
+      2304,
+      4
+    ],
+    "byte_size": 36864,
+    "offset": 6010208384
+  },
+  "loop_topology": {
+    "start_layer": 6,
+    "end_layer_exclusive": 18,
+    "passes": 3,
+    "controller_rank": 64
+  },
+  "missing_minimum_connector": "normalized previous-pass bank state stack and message-mix output ancestry at slots 29/41",
+  "next_task": "P1.287 capture the normalized loop message-mix state stack, bind the layer-11 loop_msg_query tensor, and validate computed message output",
+  "full_runtime_claim": false,
+  "gpu_claim": false
+}

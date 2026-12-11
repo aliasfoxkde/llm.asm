@@ -1,0 +1,27 @@
+timestamp=2026-12-07T21:18:27Z
+CPU(s):                                  12
+On-line CPU(s) list:                     0-11
+Model name:                              Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+CPU(s) scaling MHz:                      56%
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-11
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 cx16 xtpr pdcm pcid dca sse4_1 sse4_2 popcnt aes lahf_lm epb pti ssbd ibrs ibpb stibp dtherm ida arat flush_l1d
+ondemand
+2211048
+0, Tesla V100-SXM2-16GB, 14855 MiB, 0 %, 50, 1312 MHz, 44.46 W, 150.00 W
+1, Tesla V100-SXM2-16GB, 0 MiB, 0 %, 40, 300 MHz, 25.46 W, 150.00 W
+d212537b754db8eae373b23e3d98ad47a8c77ff24ce6304f9c11d9e103402420  /tmp/p1-421-bench
+timestamp=2026-12-07T21:18:28Z
+0, Tesla V100-SXM2-16GB, 14855 MiB, 0 %, 50, 1312 MHz, 44.46 W, 150.00 W
+1, Tesla V100-SXM2-16GB, 0 MiB, 0 %, 40, 300 MHz, 25.46 W, 150.00 W
+timestamp=2026-12-07T21:19:01Z
+ 21:19:01 up 22:04,  1 user,  load average: 0.25, 0.20, 0.15
+0, Tesla V100-SXM2-16GB, 14855 MiB, 0 %, 50, 1312 MHz, 44.46 W, 150.00 W
+1, Tesla V100-SXM2-16GB, 0 MiB, 0 %, 40, 300 MHz, 25.46 W, 150.00 W
+timestamp=2026-12-07T21:19:02Z
+ 21:19:02 up 22:04,  1 user,  load average: 0.25, 0.20, 0.15
+0, Tesla V100-SXM2-16GB, 14855 MiB, 0 %, 50, 1312 MHz, 44.46 W, 150.00 W
+1, Tesla V100-SXM2-16GB, 0 MiB, 0 %, 40, 300 MHz, 25.46 W, 150.00 W

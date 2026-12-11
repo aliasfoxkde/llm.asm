@@ -1,0 +1,47 @@
+{
+  "task": "P1.242",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "p185_projection_trace_sha256": "6b9e2612e7b8ea6623922dcf13783664a7d9634ed75d93bf2db626ce9e59b8e2",
+  "reference": "cross-capture SITU inputs, selected IDs, IQ4_NL route outputs and expert outputs",
+  "visits": [
+    {
+      "tokens": 8,
+      "selected_experts_per_token": 8,
+      "situ_input_values": 73728,
+      "down_projection_values": 147456,
+      "situ_to_iq4_nl_input_bitwise": true,
+      "topk_expert_ids_bitwise": true,
+      "down_output_to_iq4_nl_reference_bitwise": true,
+      "down_output_to_p1_234_capture_bitwise": true,
+      "state_slot": 11
+    },
+    {
+      "tokens": 8,
+      "selected_experts_per_token": 8,
+      "situ_input_values": 73728,
+      "down_projection_values": 147456,
+      "situ_to_iq4_nl_input_bitwise": true,
+      "topk_expert_ids_bitwise": true,
+      "down_output_to_iq4_nl_reference_bitwise": true,
+      "down_output_to_p1_234_capture_bitwise": true,
+      "state_slot": 29
+    },
+    {
+      "tokens": 8,
+      "selected_experts_per_token": 8,
+      "situ_input_values": 73728,
+      "down_projection_values": 147456,
+      "situ_to_iq4_nl_input_bitwise": true,
+      "topk_expert_ids_bitwise": true,
+      "down_output_to_iq4_nl_reference_bitwise": true,
+      "down_output_to_p1_234_capture_bitwise": true,
+      "state_slot": 41
+    }
+  ],
+  "all_bridges_bitwise": true,
+  "full_runtime_claim": false,
+  "generation_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}

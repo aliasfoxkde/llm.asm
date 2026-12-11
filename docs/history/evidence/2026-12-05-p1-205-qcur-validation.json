@@ -1,0 +1,80 @@
+{
+  "task": "P1.205",
+  "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "projection_trace_sha256": "6eee5f7bd0816da1966d980b93cd8955e5b496f7d2194ff49affb3d14a1c4438",
+  "qcur_trace_sha256": [
+    "2bb2ecf3102fb231812266802e036feb39ba730906fab895b3943416261fd748",
+    "456e40d4279273a9495e938defb6bd6bbfb21a0140b97707cce5fbac2d7fedef",
+    "707633df9e9016c27125769d7d55cf80e71d4129ed6f343adcf37b58bfcc2294"
+  ],
+  "q_clip_tensor": {
+    "name": "blk.11.attn_q_clip.weight",
+    "ggml_type_id": 0,
+    "shape": [
+      128,
+      24
+    ],
+    "payload_sha256": "e35ec46d17bdf72df9b0039f7704a571cd4c9a8d2e583691c58249c95f043742"
+  },
+  "qcur_callback_names": [
+    "Qcur-11",
+    "Qcur-29",
+    "Qcur-41"
+  ],
+  "matching_callback_nodes_observed_per_name": [
+    1,
+    1,
+    1
+  ],
+  "clip_threshold": 22.627416610717773,
+  "clip_comparison_tolerance": 5e-05,
+  "tau_source": {
+    "log_floor": 8192.0,
+    "alpha": 0.10000000149011612,
+    "positions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "identity_for_fixture": true
+  },
+  "projection_occurrence_results": [
+    {
+      "projection_occurrence": 0,
+      "callback_name": "Qcur-11",
+      "raw_projection_sha256": "9aec66a4237754d326db598e2faaedeb35e8290f60aa50e899badfa6348afb1a",
+      "expected_clip_max_absolute_error": 1.9073486328125e-06,
+      "tau_max_absolute_error": 0.0,
+      "output_vs_clip_times_tau_max_absolute_error": 0.0,
+      "matches_captured_qcur": true
+    },
+    {
+      "projection_occurrence": 1,
+      "callback_name": "Qcur-29",
+      "raw_projection_sha256": "82bc838c2a37af391b9dc00b4ebf4cfdfc945fbc84b6fd85f6aa2a37ca95301b",
+      "expected_clip_max_absolute_error": 9.5367431640625e-07,
+      "tau_max_absolute_error": 0.0,
+      "output_vs_clip_times_tau_max_absolute_error": 0.0,
+      "matches_captured_qcur": true
+    },
+    {
+      "projection_occurrence": 2,
+      "callback_name": "Qcur-41",
+      "raw_projection_sha256": "e682fbabceddd0c1547cb37474c4ef7be9f41984dbe3dfc3b98a5e9794a2f406",
+      "expected_clip_max_absolute_error": 1.9073486328125e-06,
+      "tau_max_absolute_error": 0.0,
+      "output_vs_clip_times_tau_max_absolute_error": 0.0,
+      "matches_captured_qcur": true
+    }
+  ],
+  "all_three_core_passes_captured": true,
+  "full_inkling_runtime_claim": false,
+  "quality_claim": false,
+  "performance_claim": false
+}

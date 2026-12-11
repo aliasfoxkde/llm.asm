@@ -1,0 +1,10 @@
+test_rejects_bad_tensor_length_and_out_of_file_range (__main__.TensorMetadataTests.test_rejects_bad_tensor_length_and_out_of_file_range) ... ok
+test_rejects_duplicate_identity_and_overlapping_ranges (__main__.TensorMetadataTests.test_rejects_duplicate_identity_and_overlapping_ranges) ... ok
+test_rejects_short_or_wrong_version_header (__main__.TensorMetadataTests.test_rejects_short_or_wrong_version_header) ... ok
+test_rejects_truncated_or_extra_table_bytes (__main__.TensorMetadataTests.test_rejects_truncated_or_extra_table_bytes) ... ok
+test_round_trip_preserves_type_shape_offsets_and_lengths (__main__.TensorMetadataTests.test_round_trip_preserves_type_shape_offsets_and_lengths) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

@@ -1,0 +1,98 @@
+{
+  "task": "P1.405",
+  "result": "PASS layer-3 Q/K/V projection inputs and outputs",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "capture_sha256": "3f97b1c3687761f459fbea0c1f0b62c253b2ed9e4deac7bf4784bd5eb60084ef",
+  "capture_source_sha256": "a954dc217626ed43fe2eb189d3f9c91830de7e5537f3fb3585c257863f37ee96",
+  "capture_binary_sha256": "94c24c8ddf6be87ef3a6ab1795e918bca519880f0301059fd37993414d94b84f",
+  "upstream_bridge_sha256": "0f7bea5a886670cb40fd85543e29171a9e16c1b673280c628d1beb6b3b864e55",
+  "projections": {
+    "q": {
+      "weight_name": "blk.3.attn_q.weight",
+      "weight_type": "q4_K",
+      "weight_type_id": 12,
+      "weight_shape_gguf_order": [
+        2304,
+        3072
+      ],
+      "weight_payload_sha256": "f64a6b89fbb2bdfb4965bd321c0599d08c2296501953f5b841617f1a9031300a",
+      "callback_requests_and_observations": 1,
+      "tokens": 8,
+      "output_count": 24576,
+      "assembly_upstream_max_absolute_error": 8.58306884765625e-06,
+      "independent_reference_max_absolute_error": 8.98883102440351e-06,
+      "upstream_independent_reference_max_absolute_error": null,
+      "upstream_activation_quantization_delta_max_absolute": null,
+      "assembly_upstream_quantization_attribution_residual_max_absolute": null,
+      "assembly_q8_k_payload_sha256_by_token": [
+        "b9be37b2b5004c5fa718f2f7e75df6bbc048d8093394cfed724c4738b85cd8cd",
+        "c0e3922b13b403c4a3107f70974d659a051cfad1a2a0a4d69ecf9bdb8327b1da",
+        "fa63710762caedf8d7849382e1f8ba00f448cdc78eeb210ceddfff6a7973ce6d",
+        "d24645bed05c3e448dc2d01171f3cf1861d9d212d4a47068b8dfe0791c801c29",
+        "24004353cd5e565483a1a07ff09c61450a25337af47ed66e85373f0dc137636c",
+        "624e070448d4b09431318609c9cd899df8b94696503501cc82f63d784757f386",
+        "15d1f4f75985177168f94391736d31e8a0a9e719c94b7eea1d0d48133ad8279d",
+        "24105606a9fe7cd8d71ebaf1264f30a247fbec5a27e8d9a92731e09adf93f707"
+      ]
+    },
+    "k": {
+      "weight_name": "blk.3.attn_k.weight",
+      "weight_type": "q4_K",
+      "weight_type_id": 12,
+      "weight_shape_gguf_order": [
+        2304,
+        1024
+      ],
+      "weight_payload_sha256": "09f6da360fba5727a6bcae9675741d9c5f1805e32b42238518292b8c56f932c9",
+      "callback_requests_and_observations": 1,
+      "tokens": 8,
+      "output_count": 8192,
+      "assembly_upstream_max_absolute_error": 8.58306884765625e-06,
+      "independent_reference_max_absolute_error": 8.507159499515637e-06,
+      "upstream_independent_reference_max_absolute_error": null,
+      "upstream_activation_quantization_delta_max_absolute": null,
+      "assembly_upstream_quantization_attribution_residual_max_absolute": null,
+      "assembly_q8_k_payload_sha256_by_token": [
+        "b9be37b2b5004c5fa718f2f7e75df6bbc048d8093394cfed724c4738b85cd8cd",
+        "c0e3922b13b403c4a3107f70974d659a051cfad1a2a0a4d69ecf9bdb8327b1da",
+        "fa63710762caedf8d7849382e1f8ba00f448cdc78eeb210ceddfff6a7973ce6d",
+        "d24645bed05c3e448dc2d01171f3cf1861d9d212d4a47068b8dfe0791c801c29",
+        "24004353cd5e565483a1a07ff09c61450a25337af47ed66e85373f0dc137636c",
+        "624e070448d4b09431318609c9cd899df8b94696503501cc82f63d784757f386",
+        "15d1f4f75985177168f94391736d31e8a0a9e719c94b7eea1d0d48133ad8279d",
+        "24105606a9fe7cd8d71ebaf1264f30a247fbec5a27e8d9a92731e09adf93f707"
+      ]
+    },
+    "v": {
+      "weight_name": "blk.3.attn_v.weight",
+      "weight_type": "q4_K",
+      "weight_type_id": 12,
+      "weight_shape_gguf_order": [
+        2304,
+        1024
+      ],
+      "weight_payload_sha256": "30aaccb619b45dbb0d4ab820724c563ca4d8afd6b90430cf014f42dc1a766d41",
+      "callback_requests_and_observations": 1,
+      "tokens": 8,
+      "output_count": 8192,
+      "assembly_upstream_max_absolute_error": 1.33514404296875e-05,
+      "independent_reference_max_absolute_error": 1.3464951185149232e-05,
+      "upstream_independent_reference_max_absolute_error": null,
+      "upstream_activation_quantization_delta_max_absolute": null,
+      "assembly_upstream_quantization_attribution_residual_max_absolute": null,
+      "assembly_q8_k_payload_sha256_by_token": [
+        "b9be37b2b5004c5fa718f2f7e75df6bbc048d8093394cfed724c4738b85cd8cd",
+        "c0e3922b13b403c4a3107f70974d659a051cfad1a2a0a4d69ecf9bdb8327b1da",
+        "fa63710762caedf8d7849382e1f8ba00f448cdc78eeb210ceddfff6a7973ce6d",
+        "d24645bed05c3e448dc2d01171f3cf1861d9d212d4a47068b8dfe0791c801c29",
+        "24004353cd5e565483a1a07ff09c61450a25337af47ed66e85373f0dc137636c",
+        "624e070448d4b09431318609c9cd899df8b94696503501cc82f63d784757f386",
+        "15d1f4f75985177168f94391736d31e8a0a9e719c94b7eea1d0d48133ad8279d",
+        "24105606a9fe7cd8d71ebaf1264f30a247fbec5a27e8d9a92731e09adf93f707"
+      ]
+    }
+  },
+  "full_runtime_claim": false,
+  "gpu_or_performance_claim": false
+}

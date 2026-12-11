@@ -1,0 +1,16 @@
+total 52K
+drwxrwxr-x 13 mkinney mkinney 4.0K Nov 28 02:18 .
+drwxr-x--- 40 mkinney mkinney 4.0K Dec  3 06:34 ..
+drwxrwxr-x  3 mkinney mkinney 4.0K Nov 27 05:25 Inkling-2-Mini-GSQ-RCO-GGUF
+drwxrwxr-x  4 mkinney mkinney 4.0K Oct 20 20:24 Qwen
+drwxrwxr-x  2 mkinney mkinney 4.0K Nov 28 01:04 Qwen3.6-35B-A3B-Turbo
+drwxrwxr-x  3 mkinney mkinney 4.0K Nov 27 20:20 Qwen3.8-27B-DFlash2
+drwxrwxr-x  4 mkinney mkinney 4.0K Oct 28 16:24 Qwen3.8-27B-GGUF
+drwxrwxr-x  3 mkinney mkinney 4.0K Nov 28 02:18 Qwen3.8-27B-GSQ-RCO
+drwxrwxr-x  2 mkinney mkinney 4.0K Nov 28 02:18 Qwen3.8-2B-Lite
+drwxrwxr-x  3 mkinney mkinney 4.0K Sep 20 15:17 Ternary-Bonsai-2-27B
+drwxrwxr-x  8 mkinney mkinney 4.0K Oct 11 03:42 flash-next
+drwxrwxr-x  3 mkinney mkinney 4.0K Sep 20 17:50 froggeric-template
+drwxrwxr-x  2 mkinney mkinney 4.0K Oct 10 17:56 qwen3-embedding-0.6b
+Failed to initialize NVML: Driver/library version mismatch
+NVML library version: 580.196

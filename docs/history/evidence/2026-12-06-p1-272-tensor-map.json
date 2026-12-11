@@ -1,0 +1,132 @@
+{
+  "catalog_runtime_executable": false,
+  "catalog_tensor_count": 704,
+  "tensors": [
+    {
+      "name": "blk.11.ffn_norm.weight",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        2304
+      ],
+      "rank": 1,
+      "offset": 6005434496,
+      "byte_size": 9216
+    },
+    {
+      "name": "blk.11.ffn_res_query.weight",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        2304
+      ],
+      "rank": 1,
+      "offset": 6005480576,
+      "byte_size": 9216
+    },
+    {
+      "name": "blk.11.ffn_gate_inp.weight",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        2304,
+        128
+      ],
+      "rank": 2,
+      "offset": 5744142464,
+      "byte_size": 1179648
+    },
+    {
+      "name": "blk.11.exp_probs_b.bias",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        128
+      ],
+      "rank": 1,
+      "offset": 5553038976,
+      "byte_size": 512
+    },
+    {
+      "name": "blk.11.loop_ffn_ctrl_down.weight",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        4608,
+        64
+      ],
+      "rank": 2,
+      "offset": 6005489792,
+      "byte_size": 1179648
+    },
+    {
+      "name": "blk.11.loop_ffn_ctrl_forget.weight",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        64,
+        2304
+      ],
+      "rank": 2,
+      "offset": 6006669440,
+      "byte_size": 589824
+    },
+    {
+      "name": "blk.11.loop_ffn_ctrl_gain.weight",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        64,
+        2304
+      ],
+      "rank": 2,
+      "offset": 6007259264,
+      "byte_size": 589824
+    },
+    {
+      "name": "blk.11.ffn_gate_up_exps.weight",
+      "ggml_type_id": 18,
+      "ggml_type_name": "IQ3_XXS",
+      "gguf_shape": [
+        2304,
+        2304,
+        128
+      ],
+      "rank": 3,
+      "offset": 5745322112,
+      "byte_size": 260112384
+    },
+    {
+      "name": "blk.11.ffn_down_exps.weight",
+      "ggml_type_id": 20,
+      "ggml_type_name": "IQ4_NL",
+      "gguf_shape": [
+        1152,
+        2304,
+        128
+      ],
+      "rank": 3,
+      "offset": 5553039488,
+      "byte_size": 191102976
+    },
+    {
+      "name": "blk.11.ffn_post_conv.weight",
+      "ggml_type_id": 0,
+      "ggml_type_name": "F32",
+      "gguf_shape": [
+        4,
+        2304
+      ],
+      "rank": 2,
+      "offset": 6005443712,
+      "byte_size": 36864
+    }
+  ],
+  "remaining_capture_inputs": [
+    "later-pass mix/control operands",
+    "selected expert IDs",
+    "applied router weights",
+    "recurrent state/history references",
+    "captured FFN output and attention-side tensors"
+  ]
+}

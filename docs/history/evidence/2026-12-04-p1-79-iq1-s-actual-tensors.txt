@@ -1,0 +1,7 @@
+P1.79 actual IQ1_S tensor validation through standalone decoders
+Artifact: Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf revision f0da1097633dd7c2f5733e4077cff861be122245
+Tensors: 3; bytes: 398131200; blocks per chunk: 16384
+PASS blk.0.ffn_gate_up_exps.weight bytes=132710400 blocks=2654208 payload_sha256=ad4ff6893c4dbd57f879f8ee417ad1596e9149c32d0b50619bdd28a34f4dc22c decoded_f32_sha256=db8473015a22c619869e2c27fb56fa6d0413f5c9d5180cc78c7da4f32b955e4f bitwise=True
+PASS blk.1.ffn_gate_up_exps.weight bytes=132710400 blocks=2654208 payload_sha256=c8d238e771ba6de3bc27643ee2cb993d64acc63138fd4f6b1ac9ff49bb47684e decoded_f32_sha256=82f8926f73af16fc4028f76c1af6e8f898a5f77bdfdd28c6ffec4af0343aa0a6 bitwise=True
+PASS blk.2.ffn_gate_up_exps.weight bytes=132710400 blocks=2654208 payload_sha256=06be3454a895dab4ad157fcb1ab30a6b1a7bb37575539869153453699039630a decoded_f32_sha256=aa555d9284d362a4df205e500c6dcc5ad9ff86e2e16f62dfdb43527d67074dd6 bitwise=True
+Result: all three actual tensors matched Python/C bitwise; only hashes and metadata retained.

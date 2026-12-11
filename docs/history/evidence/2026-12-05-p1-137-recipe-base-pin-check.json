@@ -1,0 +1,19 @@
+{
+  "schema": "llm.asm.inkling-adapter-recipe-base-pin-check",
+  "schema_version": 1,
+  "training_recipe_files_sha256": {
+    "recipe_yaml": "30f0960541bcff488c7d88222d2361af44f4e612fb2f88372cfde7571a6cc4e1",
+    "train_script": "0fdbe28775203c69abf545bef5129c74e775568b13e6f9bd7ebc5a1b02a77d3b"
+  },
+  "recipe_model_ids": [
+    "thinkingmachines/Inkling-2-Mini"
+  ],
+  "training_command_model_ids": [
+    "thinkingmachines/Inkling-2-Mini"
+  ],
+  "base_model_revision_explicitly_pinned": false,
+  "peft_adapter_revision_field": null,
+  "adapter_training_job_exact_revision_resolved": false,
+  "runtime_executable": false,
+  "limitation": "Released recipe and adapter config identify the model repository but not the commit resolved by the original training job."
+}

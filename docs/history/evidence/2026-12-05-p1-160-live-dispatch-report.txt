@@ -1,0 +1,15 @@
+binary=../build/asm-llm
+parsed_family=AVX2_Q8
+vendor=AuthenticAMD
+family=23
+model=104
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=AVX2_Q8
+binary=../build/asm-llm-safe
+parsed_family=SCALAR_Q8_SAFE
+vendor=AuthenticAMD
+family=23
+model=104
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=SCALAR_Q8_SAFE
+execution_backend=SCALAR_SAFE (baseline CPU fallback)

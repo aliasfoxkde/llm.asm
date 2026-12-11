@@ -1,0 +1,13 @@
+Task: P1.234
+Date: 2026-12-06 UTC
+Pinned upstream llama.cpp revision: 171527522610996f5f0acf12334e185156ca8f44
+Model SHA-256: 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
+Capture binary: build/inkling_ffn_moe_weighted_capture
+Capture binary SHA-256: 8996fdab060df27acbeae068b9e4e2d23990b9dabe5b262863bceaecc80f9976
+Input model path: /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+Run: build/inkling_ffn_moe_weighted_capture /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf /tmp/p1-234-weighted.tsv
+Verifier: python3 scripts/verify_inkling_ffn_moe_weighted_capture.py /tmp/p1-234-weighted.tsv --json /tmp/p1-234-validation.json
+Captured graph: MUL(MUL_MAT_ID expert down projection, SCALE(normalized router weights, 8.0))
+Captured visits: state slots 11, 29, 41; 8 tokens; top-k 8; embedding width 2304.
+GPU: none; capture and validation ran on the pinned upstream CPU reference.
+Capture note: down-projection outputs were snapshotted at their callback before weighted MUL buffer reuse; requested callback nodes return true to permit graph execution to continue.

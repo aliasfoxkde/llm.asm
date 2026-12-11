@@ -9,6 +9,7 @@ bits 64
 default rel
 
 %include "constants.inc"
+%include "cpu_features.inc"
 
 extern g_ctx
 extern sys_openat_wr
@@ -23,9 +24,27 @@ extern parse_f32
 extern write_cstr
 extern write_u64
 extern write_f64_2dp
+extern cpu_detect
+extern cpu_startup_action
+extern cpu_reject_startup
+extern cpu_print_info
+extern cpu_selected_kernel
+global opt_model_info
 
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
+%if SAFE_CPU
+extern argmax_f32_scalar_safe
+extern sample_top_p_scalar_safe
+%define FN_ARGMAX argmax_f32_scalar_safe
+%define FN_SAMPLE sample_top_p_scalar_safe
+%else
 extern argmax_f32
 extern sample_top_p
+%define FN_ARGMAX argmax_f32
+%define FN_SAMPLE sample_top_p
+%endif
 extern tp_init
 extern tp_shutdown
 extern tok_build_chat_prompt
@@ -71,6 +90,38 @@ _start:
     mov     r12, [rsp]                  ; argc
     lea     r13, [rsp + 8]              ; argv
     and     rsp, -16                    ; 16-byte align stack for all calls
+    call    cpu_detect                  ; CPUID/XCR0 only; no vector instruction here
+    mov     edi, [rel cpu_selected_kernel]
+    mov     esi, r12d
+    xor     edx, edx
+    cmp     r12, 2
+    jb      .cpu_gate_call
+    mov     rdx, [r13 + 8]              ; argv[1], if argc permits it
+.cpu_gate_call:
+    call    cpu_startup_action
+    cmp     eax, CPU_STARTUP_RUN
+    je      .cpu_gate_passed
+    cmp     eax, CPU_STARTUP_INFO
+    je      .cpu_info_only
+    cmp     eax, CPU_STARTUP_HELP
+    je      .cpu_help_only
+    call    cpu_reject_startup
+.cpu_info_only:
+    call    cpu_print_info
+%if SAFE_CPU
+    mov     edi, 1
+    lea     rsi, [rel msg_execution_backend_safe]
+    call    write_cstr
+%endif
+    xor     edi, edi
+    call    sys_exit_group
+.cpu_help_only:
+    mov     edi, 2
+    lea     rsi, [rel msg_usage]
+    call    write_cstr
+    xor     edi, edi
+    call    sys_exit_group
+.cpu_gate_passed:
 
     ; Initialize default CLI options
     mov     qword [rel opt_model], 0
@@ -84,6 +135,8 @@ _start:
     mov     dword [rel opt_chat], 0
     mov     dword [rel opt_has_prompt], 0
     mov     dword [rel opt_print_toks], 0
+    mov     dword [rel opt_cpu_info], 0
+    mov     dword [rel opt_model_info], 0
     mov     qword [rel g_chat_pos], 0
     mov     qword [rel opt_tokens_csv], 0
     mov     qword [rel opt_dump_logits], 0
@@ -218,7 +271,7 @@ _start:
     jae     .usage
     mov     rdi, [r13 + rbx*8]
     call    parse_f32
-    vmovss  [rel opt_temp], xmm0
+    movss   [rel opt_temp], xmm0
     jmp     .arg_next
 
 .chk_topp:
@@ -232,7 +285,7 @@ _start:
     jae     .usage
     mov     rdi, [r13 + rbx*8]
     call    parse_f32
-    vmovss  [rel opt_topp], xmm0
+    movss   [rel opt_topp], xmm0
     jmp     .arg_next
 
 .chk_seed:
@@ -324,8 +377,26 @@ _start:
     lea     rsi, [rel flg_seqpf]
     call    str_eq
     test    eax, eax
-    jz      .chk_help
+    jz      .chk_cpuinfo
     mov     dword [rel opt_seq_prefill], 1
+    jmp     .arg_next
+
+.chk_cpuinfo:
+    mov     rdi, r14
+    lea     rsi, [rel flg_cpu_info]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_model_info
+    mov     dword [rel opt_cpu_info], 1
+    jmp     .arg_next
+
+.chk_model_info:
+    mov     rdi, r14
+    lea     rsi, [rel flg_model_info]
+    call    str_eq
+    test    eax, eax
+    jz      .chk_help
+    mov     dword [rel opt_model_info], 1
     jmp     .arg_next
 
 .chk_help:
@@ -345,6 +416,8 @@ _start:
     jmp     .arg_lp
 
 .args_done:
+    cmp     dword [rel opt_cpu_info], 0
+    jne     .print_cpu_info
     mov     rdi, [rel opt_model]
     test    rdi, rdi
     jz      .usage
@@ -354,6 +427,25 @@ _start:
     call    model_init
     test    rax, rax
     js      .err_model
+
+    cmp     dword [rel opt_model_info], 0
+    je      .print_cpu_info
+    call    print_model_info
+    xor     edi, edi
+    call    sys_exit_group
+
+.print_cpu_info:
+    cmp     dword [rel opt_cpu_info], 0
+    je      .continue_model_init
+    call    cpu_print_info
+%if SAFE_CPU
+    mov     edi, 1
+    lea     rsi, [rel msg_execution_backend_safe]
+    call    write_cstr
+%endif
+    xor     edi, edi
+    call    sys_exit_group
+.continue_model_init:
 
     ; Start thread pool
     mov     rdi, [rel opt_threads]
@@ -702,8 +794,8 @@ run_tokens:
     ; GPU sampling for this generation (bit-exact with sample_top_p): off for greedy,
     ; host sampling (penalty / logprobs) and per-position logits (--dump-all-logits,
     ; whose extra logits passes would advance the device RNG where the CPU does not)
-    vmovss  xmm0, [rel opt_temp]
-    vmovss  xmm1, [rel opt_topp]
+    movss   xmm0, [rel opt_temp]
+    movss   xmm1, [rel opt_topp]
     mov     rdi, [rel opt_rng]
     mov     esi, [rel g_host_sample]
     cmp     qword [rel g_dump_all_fd], 0
@@ -846,9 +938,9 @@ run_tokens:
 
 %ifdef GPU
     ; Greedy: device-chained pipeline (GPU feeds argmax back to itself)
-    vmovss  xmm0, [rel opt_temp]
-    vxorps  xmm1, xmm1, xmm1
-    vucomiss xmm0, xmm1
+    movss   xmm0, [rel opt_temp]
+    xorps   xmm1, xmm1
+    ucomiss xmm0, xmm1
     jbe     .chain_ok
     cmp     dword [rel g_dev_sample], 0 ; sampling: chained only when it runs on the GPU
     je      .forward_host
@@ -974,18 +1066,19 @@ run_tokens:
     jnz     .pf_nz
     mov     rax, 1
 .pf_nz:
-    vcvtsi2sd xmm0, xmm0, rax           ; dt_ns
-    vdivsd  xmm1, xmm0, [rel d_1e6]     ; ms
-    vmovsd  [rel tm_tmp], xmm0
+    cvtsi2sd xmm0, rax           ; dt_ns
+    movapd  xmm1, xmm0
+    divsd   xmm1, [rel d_1e6]     ; ms
+    movsd   [rel tm_tmp], xmm0
     mov     edi, 2
-    vmovapd xmm0, xmm1
+    movapd  xmm0, xmm1
     call    write_f64_2dp
     mov     edi, 2
     lea     rsi, [rel msg_ms_open]
     call    write_cstr
-    vcvtsi2sd xmm0, xmm0, r12
-    vmulsd  xmm0, xmm0, [rel d_1e9]
-    vdivsd  xmm0, xmm0, [rel tm_tmp]    ; tok/s
+    cvtsi2sd xmm0, r12
+    mulsd   xmm0, [rel d_1e9]
+    divsd   xmm0, [rel tm_tmp]    ; tok/s
     mov     edi, 2
     call    write_f64_2dp
     mov     edi, 2
@@ -1009,9 +1102,9 @@ run_tokens:
     jnz     .dec_nz
     mov     rax, 1
 .dec_nz:
-    vcvtsi2sd xmm0, xmm0, rax           ; dt_ns
-    vmovsd  [rel tm_tmp], xmm0
-    vdivsd  xmm0, xmm0, [rel d_1e6]     ; ms
+    cvtsi2sd xmm0, rax           ; dt_ns
+    movsd   [rel tm_tmp], xmm0
+    divsd   xmm0, [rel d_1e6]     ; ms
     mov     edi, 2
     call    write_f64_2dp
     mov     edi, 2
@@ -1022,9 +1115,9 @@ run_tokens:
     jbe     .dec_cnt_ok
     dec     rax                         ; exact number of decode forward passes
 .dec_cnt_ok:
-    vcvtsi2sd xmm0, xmm0, rax
-    vmulsd  xmm0, xmm0, [rel d_1e9]
-    vdivsd  xmm0, xmm0, [rel tm_tmp]
+    cvtsi2sd xmm0, rax
+    mulsd   xmm0, [rel d_1e9]
+    divsd   xmm0, [rel tm_tmp]
     mov     edi, 2
     call    write_f64_2dp
     mov     edi, 2
@@ -1124,16 +1217,16 @@ pick_next_token:
     cmp     dword [rel g_host_sample], 0
     jne     serve_pick                  ; repetition penalty / logprobs (serve.asm)
     lea     rax, [rel g_ctx]
-    vmovss  xmm0, [rel opt_temp]
-    vxorps  xmm1, xmm1, xmm1
-    vucomiss xmm0, xmm1
+    movss   xmm0, [rel opt_temp]
+    xorps   xmm1, xmm1
+    ucomiss xmm0, xmm1
     ja      .sample
 %ifdef GPU
     jmp     gpu_argmax_result           ; greedy token already computed on the GPU
 %else
     mov     rdi, [rax + CTX_BUF_LOGITS]
     mov     rsi, [rax + CTX_VOCAB_SIZE]
-    jmp     argmax_f32
+    jmp     FN_ARGMAX
 %endif
 .sample:
 %ifdef GPU
@@ -1146,14 +1239,14 @@ pick_next_token:
     call    gpu_fetch_logits
     add     rsp, 8
     lea     rax, [rel g_ctx]
-    vmovss  xmm0, [rel opt_temp]        ; clobbered by the call
+    movss   xmm0, [rel opt_temp]        ; clobbered by the call
 %endif
     mov     rdi, [rax + CTX_BUF_LOGITS]
     mov     rsi, [rax + CTX_BUF_PROBS]
     mov     rdx, [rax + CTX_VOCAB_SIZE]
-    vmovss  xmm1, [rel opt_topp]
+    movss   xmm1, [rel opt_topp]
     lea     rcx, [rel opt_rng]
-    jmp     sample_top_p
+    jmp     FN_SAMPLE
 
 ; ----------------------------------------------------------------------------
 ; rng_step: advance opt_rng by one xorshift64* step (the state update of
@@ -1222,6 +1315,85 @@ write_tok_csv_stderr:
     pop     rbx
     ret
 
+; Print actual on-disk precision without starting inference or worker threads.
+print_model_info:
+    push    rbx
+    push    r12
+    push    r13
+    lea     rbx, [rel g_ctx]
+    mov     edi, 1
+    lea     rsi, [rel msg_model_precision]
+    call    write_cstr
+    mov     r13, [rbx + CTX_META_TABLE_PTR]
+    test    r13, r13
+    jnz     .v3
+    mov     edi, 1
+    lea     rsi, [rel msg_global_precision]
+    call    write_cstr
+    mov     edi, 1
+    cmp     dword [rbx + CTX_FP16_SCALES], 0
+    je      .legacy_f32
+    lea     rsi, [rel msg_precision_f16]
+    call    write_cstr
+    jmp     .done
+.legacy_f32:
+    lea     rsi, [rel msg_precision_scale_f32]
+    call    write_cstr
+    jmp     .done
+.v3:
+    mov     r12d, [r13 + 12]
+    add     r13, 16
+.entry:
+    test    r12d, r12d
+    jz      .done
+    mov     edi, 1
+    lea     rsi, [rel msg_tensor_id]
+    call    write_cstr
+    mov     edi, 1
+    movzx   esi, word [r13]
+    call    write_u64
+    mov     edi, 1
+    lea     rsi, [rel msg_tensor_layer]
+    call    write_cstr
+    mov     edi, 1
+    mov     esi, [r13 + 4]
+    call    write_u64
+    mov     edi, 1
+    lea     rsi, [rel msg_tensor_precision]
+    call    write_cstr
+    cmp     word [r13 + 8], 1
+    je      .f32
+    cmp     word [r13 + 8], 2
+    je      .q8
+    cmp     word [r13 + 8], 3
+    je      .q4
+    jmp     .next
+.f32:
+    lea     rsi, [rel msg_precision_f32]
+    jmp     .print_precision
+.q4:
+    lea     rsi, [rel msg_precision_q4]
+    jmp     .print_precision
+.q8:
+    cmp     word [r13 + 10], 2
+    jne     .q8_f32
+    lea     rsi, [rel msg_precision_q8_f16]
+    jmp     .print_precision
+.q8_f32:
+    lea     rsi, [rel msg_precision_q8_f32]
+.print_precision:
+    mov     edi, 1
+    call    write_cstr
+.next:
+    add     r13, 40
+    dec     r12d
+    jmp     .entry
+.done:
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+
 section .rodata
 align 8
 d_1e6:          dq 1000000.0
@@ -1245,6 +1417,8 @@ flg_chat:       db "--chat", 0
 flg_system:     db "--system", 0
 flg_serve:      db "--serve", 0
 flg_seqpf:      db "--seq-prefill", 0
+flg_cpu_info:   db "--cpu-info", 0
+flg_model_info: db "--model-info", 0
 flg_h:          db "-h", 0
 flg_help:       db "--help", 0
 
@@ -1283,7 +1457,11 @@ msg_err_tokid:  db "error: prompt token id >= vocab size (model / tokenizer mism
 msg_nl_err:     db 10, 0
 msg_trunc:      db "warning: prompt longer than the context (-c / model limit); truncated", 10, 0
 msg_usage:
-    db "asm-llm (pure x86-64 AVX2/FMA Qwen3-0.6B Q8_0, zero libc)", 10
+%if SAFE_CPU
+    db "asm-llm (baseline-safe scalar Q8 Qwen3, zero libc)", 10
+%else
+    db "asm-llm (pure x86-64 AVX2/FMA/F16C Qwen3-0.6B Q8_0, zero libc)", 10
+%endif
     db "Usage: asm-llm -m <model.asmbin> [options]", 10
     db "  -m <path>            Path to .asmbin model (required)", 10
     db "  -p <prompt>          Prompt text (default: Hello!)", 10
@@ -1302,7 +1480,22 @@ msg_usage:
     db "  --seed <uint>        PRNG seed for sampling (default: 42)", 10
     db "  --dump-logits <path> Dump float32 prefill logits to file", 10
     db "  --dump-all-logits <path>  Dump float32 logits of every prompt position", 10
-    db "  --print-tokens       Print prompt & generated token IDs to stderr", 10, 0
+    db "  --print-tokens       Print prompt & generated token IDs to stderr", 10
+    db "  --cpu-info           Report CPU features and selected kernel family", 10
+    db "  --model-info         Report each tensor's actual stored precision and layout", 10, 0
+msg_execution_backend_safe: db "execution_backend=SCALAR_SAFE (baseline CPU fallback)", 10, 0
+msg_model_precision: db "model_tensor_precision:", 10, 0
+msg_global_precision: db "global_precision=Q8_0_", 0
+msg_precision_f16: db "F16_SCALE", 10, 0
+msg_precision_scale_f32: db "F32_SCALE", 10, 0
+msg_tensor_id: db "tensor_id=", 0
+msg_tensor_layer: db " layer=", 0
+msg_tensor_precision: db " precision=", 0
+msg_precision_q4: db "Q4_0", 10, 0
+msg_precision_q8_f16: db "Q8_0_F16_SCALE", 10, 0
+msg_precision_q8_f32: db "Q8_0_F32_SCALE", 10, 0
+msg_precision_f32: db "F32", 10, 0
+msg_model_info_newline: db 10, 0
 
 section .bss
 alignb 8
@@ -1332,6 +1525,8 @@ opt_raw:          resd 1
 opt_chat:         resd 1
 opt_has_prompt:   resd 1
 opt_print_toks:   resd 1
+opt_cpu_info:     resd 1
+opt_model_info:   resd 1
 tm_prefill_start: resq 1
 tm_prefill_end:   resq 1
 tm_decode_start:  resq 1

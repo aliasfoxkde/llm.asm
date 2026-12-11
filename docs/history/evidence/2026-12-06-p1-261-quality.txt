@@ -1,0 +1,9 @@
+P1.261 validation
+- P1.226 normalized FFN inputs to P1.244 gate/up input: bitwise at slots 11/29/41 (55,296 values).
+- Actual IQ3_XXS/SITU/IQ4_NL/weight/aggregate chain: PASS, 192 routes.
+- Recurrent C convolution vs independent scalar reference: maximum 2.8404216e-6; tolerance 1e-4.
+- Recurrent C convolution output vs captured ffn_out: maximum 5.2744150e-4; tolerance 0.005.
+- State tail, slice and slot isolation, chunk parity and reset replay: PASS.
+- Aggregation no-AVX audit: PASS.
+- Ruff and Python compilation: PASS.
+- This is an FFN branch harness, not full attention/state/model inference or a performance benchmark.

@@ -1,0 +1,29 @@
+{
+  "correct_count": 8,
+  "finish_reasons": {
+    "length": 1,
+    "stop": 9
+  },
+  "reason": "2048 completion-token cap truncated question 8533; no quality score permitted",
+  "record_count": 10,
+  "response_sha256": "da0bfb0aa7d5edc7c05ff7d92bf870f1324e06e374e1a30dbfc8f0c20315252e",
+  "runner_pid": 381486,
+  "server_pid": 382665,
+  "settings": {
+    "context": 4096,
+    "cpu_affinity": "0-5",
+    "gpu_layers": 0,
+    "max_tokens": 2048,
+    "threads": 6
+  },
+  "status": "stopped_diagnostic_only",
+  "stopped_utc": "2026-12-08T04:20:55Z",
+  "truncated_items": [
+    {
+      "completion_tokens": 2048,
+      "id": 8533,
+      "latency_seconds": 1251.8470601199951
+    }
+  ],
+  "valid_count": 9
+}

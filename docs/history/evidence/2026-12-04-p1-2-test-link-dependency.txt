@@ -1,0 +1,19 @@
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/test_cpu_features.asm -o build/test_cpu_features.o
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ shared/cpu_features.asm -o build/cpu_features.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/test_cpu_features.o build/cpu_features.o -o build/test_cpu_features
+/usr/bin/ld.bfd: build/cpu_features.o: in function `cpu_print_info':
+shared/cpu_features.asm:(.text+0x24f): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x260): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x271): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x281): undefined reference to `write_u64'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x292): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x2a2): undefined reference to `write_u64'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x2b3): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x2c4): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: shared/cpu_features.asm:(.text+0x2e2): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: build/cpu_features.o: in function `..@10.no':
+shared/cpu_features.asm:(.text+0x2f5): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: build/cpu_features.o: in function `..@10.next':
+shared/cpu_features.asm:(.text+0x306): undefined reference to `write_cstr'
+/usr/bin/ld.bfd: build/cpu_features.o:shared/cpu_features.asm:(.text+0x324): more undefined references to `write_cstr' follow
+make: *** [Makefile:195: build/test_cpu_features] Error 1

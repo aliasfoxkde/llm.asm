@@ -1,0 +1,798 @@
+{
+  "schema": "llm.asm.cpu-paired-benchmark.v1",
+  "run_id": "t5500-qwen3-q8-vs-q4-embed-p1-14",
+  "host": "t5500",
+  "os": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "kernel": "6.8.0-151-generic",
+  "cpu": {
+    "processor": "x86_64",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "lscpu": {
+      "Architecture": "x86_64",
+      "CPU op-mode(s)": "32-bit, 64-bit",
+      "Address sizes": "40 bits physical, 48 bits virtual",
+      "Byte Order": "Little Endian",
+      "CPU(s)": "12",
+      "On-line CPU(s) list": "0-11",
+      "Vendor ID": "GenuineIntel",
+      "Model name": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+      "CPU family": "6",
+      "Model": "44",
+      "Thread(s) per core": "2",
+      "Core(s) per socket": "6",
+      "Socket(s)": "1",
+      "Stepping": "2",
+      "Frequency boost": "enabled",
+      "CPU(s) scaling MHz": "88%",
+      "CPU max MHz": "3060.0000",
+      "CPU min MHz": "1596.0000",
+      "BogoMIPS": "6117.81",
+      "Flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 cx16 xtpr pdcm pcid dca sse4_1 sse4_2 popcnt aes lahf_lm epb pti ssbd ibrs ibpb stibp dtherm ida arat flush_l1d",
+      "L1d cache": "192 KiB (6 instances)",
+      "L1i cache": "192 KiB (6 instances)",
+      "L2 cache": "1.5 MiB (6 instances)",
+      "L3 cache": "12 MiB (1 instance)",
+      "NUMA node(s)": "1",
+      "NUMA node0 CPU(s)": "0-11",
+      "Vulnerability Gather data sampling": "Not affected",
+      "Vulnerability Indirect target selection": "Not affected",
+      "Vulnerability Itlb multihit": "KVM: Mitigation: VMX unsupported",
+      "Vulnerability L1tf": "Mitigation; PTE Inversion",
+      "Vulnerability Mds": "Vulnerable: Clear CPU buffers attempted, no microcode; SMT vulnerable",
+      "Vulnerability Meltdown": "Mitigation; PTI",
+      "Vulnerability Mmio stale data": "Unknown: No mitigations",
+      "Vulnerability Reg file data sampling": "Not affected",
+      "Vulnerability Retbleed": "Not affected",
+      "Vulnerability Spec rstack overflow": "Not affected",
+      "Vulnerability Spec store bypass": "Mitigation; Speculative Store Bypass disabled via prctl",
+      "Vulnerability Spectre v1": "Mitigation; usercopy/swapgs barriers and __user pointer sanitization",
+      "Vulnerability Spectre v2": "Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected",
+      "Vulnerability Srbds": "Not affected",
+      "Vulnerability Tsa": "Not affected",
+      "Vulnerability Tsx async abort": "Not affected",
+      "Vulnerability Vmscape": "Not affected"
+    },
+    "model_name": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 cx16 xtpr pdcm pcid dca sse4_1 sse4_2 popcnt aes lahf_lm epb pti ssbd ibrs ibpb stibp dtherm ida arat flush_l1d",
+    "memory_total_kib": 98873832
+  },
+  "git": {
+    "commit": "unknown",
+    "dirty": null
+  },
+  "allowed_cpus": [
+    "cpu0",
+    "cpu1",
+    "cpu10",
+    "cpu11",
+    "cpu2",
+    "cpu3",
+    "cpu4",
+    "cpu5",
+    "cpu6",
+    "cpu7",
+    "cpu8",
+    "cpu9"
+  ],
+  "binary": "/var/tmp/llmasm-p1-14/asm-llm-safe",
+  "binary_sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee",
+  "source_commit": "b42f275",
+  "backend": "SCALAR_SAFE_V3",
+  "build_flags": "SAFE_CPU=1 FAST_Q8=1; no-AVX audited",
+  "candidates": [
+    {
+      "name": "q8",
+      "model": "/var/tmp/llmasm-p1-14/p1-13-qwen3-q8-v3.asmbin",
+      "sha256": "9ffcd5e57dd4cb3c5fbe8f8503a5085a2ba5171e3561168095ccdc43d1b30f41",
+      "size_bytes": 643481984
+    },
+    {
+      "name": "q4-embed",
+      "model": "/var/tmp/llmasm-p1-14/p1-13-qwen3-q4-embed-v3.asmbin",
+      "sha256": "e447eaf7c3555653a7f321a83cb290392c28855900ae1b1959acf056f57698ef",
+      "size_bytes": 565690752
+    }
+  ],
+  "prompt_token_ids": [
+    151644,
+    872,
+    198,
+    32,
+    13940,
+    6500,
+    10533,
+    151645,
+    198,
+    151644,
+    77091,
+    198,
+    151667,
+    271,
+    151668,
+    271
+  ],
+  "prompt_ids_sha256": "2914601436afeadd676fb08d39ef0e137a90d8d3ee342b48105a70996eea76b6",
+  "generation_tokens": 16,
+  "threads": [
+    1,
+    4
+  ],
+  "policies": {
+    "physical-cores": "0-5"
+  },
+  "repetitions_per_profile": 3,
+  "warmups_per_candidate": 1,
+  "schedule_seed": 1404,
+  "schedule_order": "seeded randomized across candidate/profile/repetition",
+  "nice": 19,
+  "limitations": [
+    "Shared-host activity affects throughput; inspect each run's load/CPU samples.",
+    "Fixed-token result does not establish broader quality or task performance.",
+    "CPU-only; no GPU or adapter execution."
+  ],
+  "summary": {
+    "q8/physical-cores/threads=1": {
+      "runs": 3,
+      "median_tok_s": 0.79,
+      "min_tok_s": 0.72,
+      "max_tok_s": 0.79,
+      "range_tok_s": 0.07000000000000006
+    },
+    "q8/physical-cores/threads=4": {
+      "runs": 3,
+      "median_tok_s": 2.92,
+      "min_tok_s": 2.85,
+      "max_tok_s": 2.93,
+      "range_tok_s": 0.08000000000000007
+    },
+    "q4-embed/physical-cores/threads=1": {
+      "runs": 3,
+      "median_tok_s": 0.79,
+      "min_tok_s": 0.79,
+      "max_tok_s": 0.79,
+      "range_tok_s": 0.0
+    },
+    "q4-embed/physical-cores/threads=4": {
+      "runs": 3,
+      "median_tok_s": 2.93,
+      "min_tok_s": 2.93,
+      "max_tok_s": 2.94,
+      "range_tok_s": 0.009999999999999787
+    }
+  },
+  "warmups": [
+    {
+      "candidate": "q8",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": true,
+      "decode_tokens": 16,
+      "decode_ms": 18952.62,
+      "decode_tok_s": 0.79,
+      "prefill": "16 tok in 15709.72 ms (1.02 tok/s)",
+      "wall_s": 34.68721944199933,
+      "process_time": {
+        "elapsed_s": 34.68,
+        "user_s": 34.61,
+        "system_s": 0.04,
+        "cpu_percent": "99%",
+        "max_rss_kb": 637184
+      },
+      "loadavg_before": [
+        0.67,
+        0.84,
+        0.51
+      ],
+      "loadavg_after": [
+        0.82,
+        0.86,
+        0.53
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.17,
+        "cpu1": 39.91,
+        "cpu2": 0.43,
+        "cpu3": 60.27,
+        "cpu4": 0.75,
+        "cpu5": 0.29,
+        "cpu6": 0.06,
+        "cpu7": 0.17,
+        "cpu8": 0.17,
+        "cpu9": 0.23,
+        "cpu10": 0.17,
+        "cpu11": 0.26
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q4-embed",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": true,
+      "decode_tokens": 16,
+      "decode_ms": 19157.52,
+      "decode_tok_s": 0.78,
+      "prefill": "16 tok in 15481.01 ms (1.03 tok/s)",
+      "wall_s": 34.65944782099996,
+      "process_time": {
+        "elapsed_s": 34.65,
+        "user_s": 34.59,
+        "system_s": 0.04,
+        "cpu_percent": "99%",
+        "max_rss_kb": 561152
+      },
+      "loadavg_before": [
+        0.82,
+        0.86,
+        0.53
+      ],
+      "loadavg_after": [
+        0.9,
+        0.88,
+        0.55
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.2,
+        "cpu1": 0.2,
+        "cpu2": 22.12,
+        "cpu3": 79.0,
+        "cpu4": 0.17,
+        "cpu5": 0.14,
+        "cpu6": 0.03,
+        "cpu7": 0.09,
+        "cpu8": 0.12,
+        "cpu9": 0.14,
+        "cpu10": 0.17,
+        "cpu11": 0.06
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    }
+  ],
+  "runs": [
+    {
+      "candidate": "q4-embed",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 4,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 5108.47,
+      "decode_tok_s": 2.94,
+      "prefill": "16 tok in 4334.52 ms (3.69 tok/s)",
+      "wall_s": 9.465660423999907,
+      "process_time": {
+        "elapsed_s": 9.46,
+        "user_s": 36.3,
+        "system_s": 0.3,
+        "cpu_percent": "386%",
+        "max_rss_kb": 561024
+      },
+      "loadavg_before": [
+        0.9,
+        0.88,
+        0.55
+      ],
+      "loadavg_after": [
+        1.38,
+        0.98,
+        0.59
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 61.02,
+        "cpu1": 53.13,
+        "cpu2": 63.62,
+        "cpu3": 56.26,
+        "cpu4": 99.89,
+        "cpu5": 55.14,
+        "cpu6": 0.32,
+        "cpu7": 0.32,
+        "cpu8": 0.21,
+        "cpu9": 0.42,
+        "cpu10": 0.0,
+        "cpu11": 0.0
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q8",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 4,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 5270.9,
+      "decode_tok_s": 2.85,
+      "prefill": "16 tok in 4348.18 ms (3.68 tok/s)",
+      "wall_s": 9.643629270999554,
+      "process_time": {
+        "elapsed_s": 9.63,
+        "user_s": 36.97,
+        "system_s": 0.29,
+        "cpu_percent": "386%",
+        "max_rss_kb": 636928
+      },
+      "loadavg_before": [
+        1.38,
+        0.98,
+        0.59
+      ],
+      "loadavg_after": [
+        1.78,
+        1.08,
+        0.62
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 64.57,
+        "cpu1": 52.87,
+        "cpu2": 57.96,
+        "cpu3": 83.89,
+        "cpu4": 53.96,
+        "cpu5": 76.43,
+        "cpu6": 0.1,
+        "cpu7": 0.1,
+        "cpu8": 0.41,
+        "cpu9": 0.42,
+        "cpu10": 1.14,
+        "cpu11": 0.1
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q8",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 18933.95,
+      "decode_tok_s": 0.79,
+      "prefill": "16 tok in 15480.52 ms (1.03 tok/s)",
+      "wall_s": 34.43650675399931,
+      "process_time": {
+        "elapsed_s": 34.43,
+        "user_s": 34.37,
+        "system_s": 0.03,
+        "cpu_percent": "99%",
+        "max_rss_kb": 637184
+      },
+      "loadavg_before": [
+        1.78,
+        1.08,
+        0.62
+      ],
+      "loadavg_after": [
+        1.47,
+        1.07,
+        0.64
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.29,
+        "cpu1": 0.52,
+        "cpu2": 0.12,
+        "cpu3": 0.26,
+        "cpu4": 100.0,
+        "cpu5": 0.06,
+        "cpu6": 0.29,
+        "cpu7": 0.46,
+        "cpu8": 0.52,
+        "cpu9": 0.35,
+        "cpu10": 0.09,
+        "cpu11": 1.54
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q4-embed",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 18989.78,
+      "decode_tok_s": 0.79,
+      "prefill": "16 tok in 15553.10 ms (1.03 tok/s)",
+      "wall_s": 34.56380743099999,
+      "process_time": {
+        "elapsed_s": 34.56,
+        "user_s": 34.5,
+        "system_s": 0.04,
+        "cpu_percent": "99%",
+        "max_rss_kb": 561280
+      },
+      "loadavg_before": [
+        1.47,
+        1.07,
+        0.64
+      ],
+      "loadavg_after": [
+        1.66,
+        1.16,
+        0.68
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 2.93,
+        "cpu1": 0.81,
+        "cpu2": 0.09,
+        "cpu3": 0.12,
+        "cpu4": 0.43,
+        "cpu5": 100.0,
+        "cpu6": 0.14,
+        "cpu7": 2.12,
+        "cpu8": 0.35,
+        "cpu9": 0.75,
+        "cpu10": 1.93,
+        "cpu11": 0.06
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q8",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 4,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 5132.45,
+      "decode_tok_s": 2.92,
+      "prefill": "16 tok in 4355.26 ms (3.67 tok/s)",
+      "wall_s": 9.513081602000057,
+      "process_time": {
+        "elapsed_s": 9.5,
+        "user_s": 36.5,
+        "system_s": 0.29,
+        "cpu_percent": "386%",
+        "max_rss_kb": 636800
+      },
+      "loadavg_before": [
+        1.66,
+        1.16,
+        0.68
+      ],
+      "loadavg_after": [
+        2.25,
+        1.3,
+        0.74
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 60.04,
+        "cpu1": 46.67,
+        "cpu2": 100.0,
+        "cpu3": 56.69,
+        "cpu4": 65.36,
+        "cpu5": 60.84,
+        "cpu6": 1.27,
+        "cpu7": 0.42,
+        "cpu8": 0.11,
+        "cpu9": 0.53,
+        "cpu10": 2.23,
+        "cpu11": 3.39
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q4-embed",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 4,
+      "repetition": 1,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 5120.68,
+      "decode_tok_s": 2.93,
+      "prefill": "16 tok in 4361.35 ms (3.67 tok/s)",
+      "wall_s": 9.502520991999518,
+      "process_time": {
+        "elapsed_s": 9.49,
+        "user_s": 36.52,
+        "system_s": 0.24,
+        "cpu_percent": "387%",
+        "max_rss_kb": 561024
+      },
+      "loadavg_before": [
+        2.25,
+        1.3,
+        0.74
+      ],
+      "loadavg_after": [
+        2.68,
+        1.43,
+        0.78
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 50.48,
+        "cpu1": 65.19,
+        "cpu2": 63.0,
+        "cpu3": 54.38,
+        "cpu4": 100.0,
+        "cpu5": 56.22,
+        "cpu6": 0.42,
+        "cpu7": 0.53,
+        "cpu8": 3.79,
+        "cpu9": 0.42,
+        "cpu10": 1.17,
+        "cpu11": 2.54
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q4-embed",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 19060.96,
+      "decode_tok_s": 0.79,
+      "prefill": "16 tok in 15642.03 ms (1.02 tok/s)",
+      "wall_s": 34.72459303699998,
+      "process_time": {
+        "elapsed_s": 34.72,
+        "user_s": 34.65,
+        "system_s": 0.04,
+        "cpu_percent": "99%",
+        "max_rss_kb": 561280
+      },
+      "loadavg_before": [
+        2.68,
+        1.43,
+        0.78
+      ],
+      "loadavg_after": [
+        2.38,
+        1.49,
+        0.83
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 1.01,
+        "cpu1": 99.97,
+        "cpu2": 0.2,
+        "cpu3": 0.49,
+        "cpu4": 0.2,
+        "cpu5": 0.0,
+        "cpu6": 0.0,
+        "cpu7": 0.03,
+        "cpu8": 0.43,
+        "cpu9": 0.35,
+        "cpu10": 1.95,
+        "cpu11": 4.45
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q4-embed",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 19089.61,
+      "decode_tok_s": 0.79,
+      "prefill": "16 tok in 16020.55 ms (1.00 tok/s)",
+      "wall_s": 35.1301690600003,
+      "process_time": {
+        "elapsed_s": 35.12,
+        "user_s": 35.05,
+        "system_s": 0.04,
+        "cpu_percent": "99%",
+        "max_rss_kb": 561280
+      },
+      "loadavg_before": [
+        2.38,
+        1.49,
+        0.83
+      ],
+      "loadavg_after": [
+        1.95,
+        1.48,
+        0.85
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.37,
+        "cpu1": 100.0,
+        "cpu2": 0.63,
+        "cpu3": 0.2,
+        "cpu4": 10.94,
+        "cpu5": 7.92,
+        "cpu6": 0.28,
+        "cpu7": 0.06,
+        "cpu8": 0.31,
+        "cpu9": 1.25,
+        "cpu10": 7.12,
+        "cpu11": 6.29
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q8",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 4,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 5123.55,
+      "decode_tok_s": 2.93,
+      "prefill": "16 tok in 4326.18 ms (3.70 tok/s)",
+      "wall_s": 9.474649001000216,
+      "process_time": {
+        "elapsed_s": 9.47,
+        "user_s": 36.36,
+        "system_s": 0.27,
+        "cpu_percent": "386%",
+        "max_rss_kb": 636928
+      },
+      "loadavg_before": [
+        1.95,
+        1.48,
+        0.85
+      ],
+      "loadavg_after": [
+        2.26,
+        1.57,
+        0.89
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 54.95,
+        "cpu1": 67.31,
+        "cpu2": 58.96,
+        "cpu3": 99.89,
+        "cpu4": 54.03,
+        "cpu5": 54.29,
+        "cpu6": 0.0,
+        "cpu7": 0.21,
+        "cpu8": 0.21,
+        "cpu9": 0.32,
+        "cpu10": 0.11,
+        "cpu11": 0.32
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q4-embed",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 4,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 5118.91,
+      "decode_tok_s": 2.93,
+      "prefill": "16 tok in 4323.13 ms (3.70 tok/s)",
+      "wall_s": 9.462712390999513,
+      "process_time": {
+        "elapsed_s": 9.45,
+        "user_s": 36.28,
+        "system_s": 0.31,
+        "cpu_percent": "386%",
+        "max_rss_kb": 560896
+      },
+      "loadavg_before": [
+        2.26,
+        1.57,
+        0.89
+      ],
+      "loadavg_after": [
+        2.53,
+        1.65,
+        0.92
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 56.29,
+        "cpu1": 60.68,
+        "cpu2": 56.81,
+        "cpu3": 100.0,
+        "cpu4": 61.33,
+        "cpu5": 53.76,
+        "cpu6": 0.21,
+        "cpu7": 0.0,
+        "cpu8": 0.21,
+        "cpu9": 0.32,
+        "cpu10": 0.0,
+        "cpu11": 0.0
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q8",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 3,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 18910.72,
+      "decode_tok_s": 0.79,
+      "prefill": "16 tok in 15502.30 ms (1.03 tok/s)",
+      "wall_s": 34.43650465099927,
+      "process_time": {
+        "elapsed_s": 34.43,
+        "user_s": 34.35,
+        "system_s": 0.05,
+        "cpu_percent": "99%",
+        "max_rss_kb": 637184
+      },
+      "loadavg_before": [
+        2.53,
+        1.65,
+        0.92
+      ],
+      "loadavg_after": [
+        1.85,
+        1.57,
+        0.92
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 0.12,
+        "cpu1": 0.26,
+        "cpu2": 0.2,
+        "cpu3": 99.97,
+        "cpu4": 0.2,
+        "cpu5": 0.2,
+        "cpu6": 0.12,
+        "cpu7": 0.06,
+        "cpu8": 0.12,
+        "cpu9": 0.2,
+        "cpu10": 0.2,
+        "cpu11": 0.06
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    },
+    {
+      "candidate": "q8",
+      "policy": "physical-cores",
+      "affinity": "0-5",
+      "threads": 1,
+      "repetition": 2,
+      "warmup": false,
+      "decode_tokens": 16,
+      "decode_ms": 20875.53,
+      "decode_tok_s": 0.72,
+      "prefill": "16 tok in 15539.51 ms (1.03 tok/s)",
+      "wall_s": 36.440865411999766,
+      "process_time": {
+        "elapsed_s": 36.43,
+        "user_s": 36.12,
+        "system_s": 0.27,
+        "cpu_percent": "99%",
+        "max_rss_kb": 637184
+      },
+      "loadavg_before": [
+        1.85,
+        1.57,
+        0.92
+      ],
+      "loadavg_after": [
+        1.92,
+        1.61,
+        0.96
+      ],
+      "host_per_cpu_busy_percent": {
+        "cpu0": 6.6,
+        "cpu1": 13.54,
+        "cpu2": 80.91,
+        "cpu3": 15.68,
+        "cpu4": 12.07,
+        "cpu5": 6.08,
+        "cpu6": 5.72,
+        "cpu7": 6.79,
+        "cpu8": 6.34,
+        "cpu9": 7.46,
+        "cpu10": 6.46,
+        "cpu11": 5.76
+      },
+      "generated_ids_sha256": "4b3ecb1cbf53f62ba3ce8343a458f37da63cd09e6c06ebddc6258383e96958b3"
+    }
+  ]
+}

@@ -58,10 +58,28 @@ extern tm_decode_end
 extern sys_write_all
 extern sys_mmap_anon
 extern sys_exit_group
+%ifndef SAFE_CPU
+%define SAFE_CPU 0
+%endif
+%if SAFE_CPU
+extern argmax_f32_scalar_safe
+extern sample_top_p_scalar_safe
+extern softmax_scalar_safe
+extern log_f64_safe
+%define FN_ARGMAX argmax_f32_scalar_safe
+%define FN_SAMPLE sample_top_p_scalar_safe
+%define FN_SOFTMAX softmax_scalar_safe
+%define FN_LOG_F64 log_f64_safe
+%else
 extern argmax_f32
 extern sample_top_p
 extern softmax_avx2
 extern log_f64
+%define FN_ARGMAX argmax_f32
+%define FN_SAMPLE sample_top_p
+%define FN_SOFTMAX softmax_avx2
+%define FN_LOG_F64 log_f64
+%endif
 extern sys_openat_ro
 extern sys_openat_wr
 extern sys_close
@@ -195,21 +213,21 @@ serve_main:
     mov     eax, MAX_GEN_TOKENS
 .mt_ok:
     mov     [rel opt_max_tok], rax
-    vcvtsi2ss xmm0, xmm0, qword [rel s_fields + 1*8]
-    vdivss  xmm0, xmm0, [rel f_1000]
-    vmovss  [rel opt_temp], xmm0
-    vcvtsi2ss xmm0, xmm0, qword [rel s_fields + 2*8]
-    vdivss  xmm0, xmm0, [rel f_1000]
-    vmovss  [rel opt_topp], xmm0
+    cvtsi2ss xmm0, qword [rel s_fields + 1*8]
+    divss   xmm0, [rel f_1000]
+    movss  [rel opt_temp], xmm0
+    cvtsi2ss xmm0, qword [rel s_fields + 2*8]
+    divss   xmm0, [rel f_1000]
+    movss  [rel opt_topp], xmm0
     mov     rax, [rel s_fields + 3*8]
     test    rax, rax
     jnz     .seed_ok
     mov     eax, 1                      ; xorshift state must be non-zero
 .seed_ok:
     mov     [rel opt_rng], rax
-    vcvtsi2ss xmm0, xmm0, qword [rel s_fields + 4*8]
-    vdivss  xmm0, xmm0, [rel f_1000]
-    vmovss  [rel s_penalty], xmm0
+    cvtsi2ss xmm0, qword [rel s_fields + 4*8]
+    divss   xmm0, [rel f_1000]
+    movss  [rel s_penalty], xmm0
     mov     rax, [rel s_fields + 5*8]
     cmp     rax, MAX_TOPLP + 1
     ja      .bad_hdr
@@ -544,10 +562,10 @@ serve_pick:
     mov     r12, [rbp + CTX_BUF_LOGITS]
     mov     r13, [rbp + CTX_VOCAB_SIZE]
 
-    vmovss  xmm2, [rel s_penalty]
-    vucomiss xmm2, [rel f_one_s]
+    movss  xmm2, [rel s_penalty]
+    ucomiss xmm2, [rel f_one_s]
     je      .no_pen
-    vxorps  xmm3, xmm3, xmm3
+    xorps   xmm3, xmm3
     mov     rsi, [rel s_seen]
     mov     rcx, [rel s_nseen]
     xor     ebx, ebx
@@ -555,15 +573,15 @@ serve_pick:
     cmp     rbx, rcx
     jae     .no_pen
     mov     eax, [rsi + rbx*4]
-    vmovss  xmm0, [r12 + rax*4]
-    vucomiss xmm0, xmm3
+    movss  xmm0, [r12 + rax*4]
+    ucomiss xmm0, xmm3
     jbe     .pen_neg
-    vdivss  xmm0, xmm0, xmm2
+    divss   xmm0, xmm2
     jmp     .pen_st
 .pen_neg:
-    vmulss  xmm0, xmm0, xmm2
+    mulss   xmm0, xmm2
 .pen_st:
-    vmovss  [r12 + rax*4], xmm0
+    movss  [r12 + rax*4], xmm0
     inc     rbx
     jmp     .pen_lp
 .no_pen:
@@ -573,21 +591,21 @@ serve_pick:
     jmp     .picked
 .unconstrained:
 
-    vmovss  xmm0, [rel opt_temp]
-    vxorps  xmm1, xmm1, xmm1
-    vucomiss xmm0, xmm1
+    movss  xmm0, [rel opt_temp]
+    xorps   xmm1, xmm1
+    ucomiss xmm0, xmm1
     ja      .sample
     mov     rdi, r12
     mov     rsi, r13
-    call    argmax_f32
+    call    FN_ARGMAX
     jmp     .picked
 .sample:
     mov     rdi, r12
     mov     rsi, [rbp + CTX_BUF_PROBS]
     mov     rdx, r13
-    vmovss  xmm1, [rel opt_topp]
+    movss  xmm1, [rel opt_topp]
     lea     rcx, [rel opt_rng]
-    call    sample_top_p
+    call    FN_SAMPLE
 .picked:
     mov     r14, rax                    ; chosen token
     cmp     qword [rel s_lp_mode], 0
@@ -600,9 +618,9 @@ serve_pick:
     rep     movsd
     mov     rdi, [rbp + CTX_BUF_PROBS]
     mov     rsi, r13
-    call    softmax_avx2
+    call    FN_SOFTMAX
     mov     r15, [rbp + CTX_BUF_PROBS]
-    vmovss  xmm0, [r15 + r14*4]
+    movss  xmm0, [r15 + r14*4]
     call    lp_micro
     mov     [rel s_lp_chosen], rax
     xor     ebx, ebx
@@ -613,11 +631,11 @@ serve_pick:
     jae     .ret
     mov     rdi, r15
     mov     rsi, r13
-    call    argmax_f32
+    call    FN_ARGMAX
     lea     rcx, [rel s_lp_ids]
     mov     [rcx + rbx*4], eax
     mov     r12, rax
-    vmovss  xmm0, [r15 + r12*4]
+    movss  xmm0, [r15 + r12*4]
     call    lp_micro
     lea     rcx, [rel s_lp_vals]
     mov     [rcx + rbx*8], rax
@@ -656,10 +674,10 @@ constrained_pick:
 .scan:
     cmp     rcx, r13
     jae     .scanned
-    vmovss  xmm0, [r12 + rcx*4]
+    movss  xmm0, [r12 + rcx*4]
     cmp     rbx, TOPK
     jb      .insert
-    vucomiss xmm0, [r15 + (TOPK-1)*4]
+    ucomiss xmm0, [r15 + (TOPK-1)*4]
     jbe     .next                       ; not better than the current last
     mov     ebx, TOPK - 1               ; drop the last
 .insert:
@@ -667,16 +685,16 @@ constrained_pick:
 .shift:
     test    rdx, rdx
     jz      .place
-    vmovss  xmm1, [r15 + rdx*4 - 4]
-    vucomiss xmm0, xmm1
+    movss  xmm1, [r15 + rdx*4 - 4]
+    ucomiss xmm0, xmm1
     jbe     .place
-    vmovss  [r15 + rdx*4], xmm1
+    movss  [r15 + rdx*4], xmm1
     mov     eax, [r14 + rdx*4 - 4]
     mov     [r14 + rdx*4], eax
     dec     rdx
     jmp     .shift
 .place:
-    vmovss  [r15 + rdx*4], xmm0
+    movss  [r15 + rdx*4], xmm0
     mov     [r14 + rdx*4], ecx
     inc     rbx
 .next:
@@ -699,10 +717,10 @@ constrained_pick:
     call    put_u64
     mov     byte [rdi], ' '
     inc     rdi
-    vmovss  xmm0, [r15 + r12*4]
-    vcvtss2sd xmm0, xmm0, xmm0
-    vmulsd  xmm0, xmm0, [rel d_1e6s]
-    vcvtsd2si rsi, xmm0
+    movss  xmm0, [r15 + r12*4]
+    cvtss2sd xmm0, xmm0
+    mulsd   xmm0, [rel d_1e6s]
+    cvtsd2si rsi, xmm0
     call    put_i64
     inc     r12
     jmp     .c_lp
@@ -736,11 +754,11 @@ constrained_pick:
 ; rax = round(ln(max(xmm0, 1e-30)) * 1e6) as int64
 lp_micro:
     sub     rsp, 8
-    vcvtss2sd xmm0, xmm0, xmm0
-    vmaxsd  xmm0, xmm0, [rel d_tiny]
-    call    log_f64
-    vmulsd  xmm0, xmm0, [rel d_1e6s]
-    vcvtsd2si rax, xmm0
+    cvtss2sd xmm0, xmm0
+    maxsd   xmm0, [rel d_tiny]
+    call    FN_LOG_F64
+    mulsd   xmm0, [rel d_1e6s]
+    cvtsd2si rax, xmm0
     add     rsp, 8
     ret
 

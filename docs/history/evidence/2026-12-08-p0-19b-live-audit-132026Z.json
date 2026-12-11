@@ -1,0 +1,50 @@
+{
+  "timestamp_utc": "2026-12-08T13:20:26.673130Z",
+  "task": "P0.19b.2",
+  "status": "running; integrity snapshot only",
+  "pilot_pid": 442520,
+  "pilot_pid_alive": true,
+  "manifest_status": "running",
+  "runner_path": "/tmp/run_mmlu_pro_cpu_pilot_v7.py",
+  "runner_sha256": "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d",
+  "runner_hash_matches_manifest": true,
+  "dataset_sha256": "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f",
+  "cpu_affinity": "0-5",
+  "cuda_visible_devices": "empty",
+  "arms": [
+    {
+      "name": "qwen4_iq3_xxs_pi_agent_v2",
+      "completed_rows": 100,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "53d935bfb95feb408e362d21481ece42cfd59614e35cadc48103f08d7dc1b864",
+      "integrity_validated_rows": 100,
+      "all_rows_valid": true
+    },
+    {
+      "name": "qwen4_iq3_xxs_base",
+      "completed_rows": 100,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "527ef8edb346082eb1cbfa2bef7018547f2b77430d2770d348d319877482cac8",
+      "integrity_validated_rows": 100,
+      "all_rows_valid": true
+    },
+    {
+      "name": "inkling_iq3_s_base",
+      "completed_rows": 7,
+      "expected_rows": 100,
+      "response_sha256_snapshot": "c87f8b3bb0dc45521e8405e97e32d2f26eb9716ea707f4cba960223588ed0c04",
+      "integrity_validated_rows": 7,
+      "all_rows_valid": true
+    }
+  ],
+  "host": {
+    "ssh_target": "192.168.0.203",
+    "cpu": "Intel Xeon X5675; 6 physical cores / 12 threads",
+    "pilot_affinity": "0-5",
+    "pilot_elapsed_at_process_check": "06:07:47"
+  },
+  "scored": false,
+  "aggregate": null,
+  "gpu_queried_by_audit": false,
+  "validation": "Pinned runner and dataset hashes matched. The runner's load_saved_records validated IDs, prompts, gold labels and duplicates. Each response also matched the runner schema for normal stop, available prediction, valid flag, correctness flag and no request error. No score or aggregate was computed."
+}

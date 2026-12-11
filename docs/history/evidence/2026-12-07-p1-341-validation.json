@@ -1,0 +1,43 @@
+{
+  "task": "P1.341",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "capture_source_sha256": "a0b53622f8cf279aceabc91b5d16701cecc4503f87658a641dab745e41e2c33c",
+  "capture_binary_sha256": "eddab5c6e34ec2cf6c4f0e23a85e773836688d463261137c20d9bc7dea1dd130",
+  "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+  "roles": {
+    "relative_projection_input": {
+      "node_name": "node_14",
+      "shape": [
+        2304,
+        8,
+        1,
+        1
+      ],
+      "finite_values": 18432
+    },
+    "relative_projection_output": {
+      "node_name": "node_60",
+      "shape": [
+        384,
+        8,
+        1,
+        1
+      ],
+      "finite_values": 3072
+    },
+    "rcur_output": {
+      "node_name": "Rcur-0",
+      "shape": [
+        16,
+        24,
+        8,
+        1
+      ],
+      "finite_values": 3072
+    }
+  },
+  "all_values_finite": true,
+  "arithmetic_parity_claim": false,
+  "gpu_or_performance_claim": false
+}

@@ -1,0 +1,104 @@
+{
+  "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "repository": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+  "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+  "file_size": 11425259648,
+  "artifact_sha256_pinned_not_recomputed": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "metadata_source": "checked-in T5500 metadata inventory; exact 704 records cross-checked against GGUF C API",
+  "data_offset": 11977856,
+  "tensor_count": 6,
+  "iq3_xxs_tensor_count": 6,
+  "total_iq3_xxs_payload_bytes": 1560674304,
+  "tensors": [
+    {
+      "name": "blk.8.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "offset": 4227035264,
+      "data_offset_relative": 4215057408,
+      "byte_size": 260112384,
+      "alignment": 0
+    },
+    {
+      "name": "blk.11.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "offset": 5745322112,
+      "data_offset_relative": 5733344256,
+      "byte_size": 260112384,
+      "alignment": 0
+    },
+    {
+      "name": "blk.13.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "offset": 6648125568,
+      "data_offset_relative": 6636147712,
+      "byte_size": 260112384,
+      "alignment": 0
+    },
+    {
+      "name": "blk.17.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "offset": 8511719552,
+      "data_offset_relative": 8499741696,
+      "byte_size": 260112384,
+      "alignment": 0
+    },
+    {
+      "name": "blk.20.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "offset": 9762097280,
+      "data_offset_relative": 9750119424,
+      "byte_size": 260112384,
+      "alignment": 0
+    },
+    {
+      "name": "blk.22.ffn_gate_up_exps.weight",
+      "shape": [
+        2304,
+        2304,
+        128
+      ],
+      "dimensions": 3,
+      "type_id": 18,
+      "type_name": "IQ3_XXS",
+      "offset": 10734518400,
+      "data_offset_relative": 10722540544,
+      "byte_size": 260112384,
+      "alignment": 0
+    }
+  ]
+}

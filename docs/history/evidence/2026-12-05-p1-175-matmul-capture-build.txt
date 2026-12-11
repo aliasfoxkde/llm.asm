@@ -1,0 +1,10 @@
+Pinned upstream source: llama.cpp 171527522610996f5f0acf12334e185156ca8f44
+
+Build command:
+g++ -O2 -std=c++17 -Ibuild/p1-165-upstream/include -Ibuild/p1-165-upstream/ggml/include scripts/reference/inkling_q5_projection_trace.cpp -Lbuild/p1-165-upstream-build/bin -Wl,-rpath,$PWD/build/p1-165-upstream-build/bin -lllama -lggml -lggml-cpu -lggml-base -o build/inkling_q5_projection_trace
+
+Run command:
+build/inkling_q5_projection_trace /nas/Temp/llm.asm-models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --all-matmul 'What is 1 + 1?' build/p1-175-matmul-metadata.tsv
+
+CPU-only (n_gpu_layers=0), one CPU thread. Metadata capture records the scheduler ask pass and returns false to avoid forcing evaluation boundaries. Build succeeded with deprecation warnings for llama_batch_get_one and llama_decode.
+b74545f7c10b8a3640964f98c305816b9bdcb9c4bef18bbf021c07dd3027916f  build/inkling_q5_projection_trace

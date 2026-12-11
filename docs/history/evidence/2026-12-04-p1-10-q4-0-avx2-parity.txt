@@ -1,0 +1,7 @@
+python3 scripts/test_q4_0_kernel.py --bin build/test_q4_0
+PASS Q4_0 AVX2 parity: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06
+rm -f build/.fast_q8_* && touch build/.fast_q8_0
+nasm -f elf64 -DFAST_Q8=0 -Ishared/ shared/matmul.asm -o build/matmul.o
+cc -O2 -Wall -Wextra -Werror -march=x86-64 -mno-avx -mno-fma -mno-f16c 01-qwen3-inference/test_q4_0.c build/matmul.o -o build/test_q4_0
+python3 scripts/test_q4_0_kernel.py --bin build/test_q4_0
+PASS Q4_0 AVX2 parity: 6 shapes, 12 row ranges, max_abs_error=1.4125835e-06

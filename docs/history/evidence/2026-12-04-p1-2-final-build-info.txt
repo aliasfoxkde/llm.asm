@@ -1,0 +1,12 @@
+nasm -f elf64 -DFAST_Q8=1 -Ishared/ 01-qwen3-inference/main.asm -o build/main.o
+ld --gc-sections -s -z noexecstack -z noseparate-code build/cpu_features.o build/syscalls.o build/math.o build/matmul.o build/threads.o build/tokenizer.o build/transformer.o build/main.o build/serve.o -o build/asm-llm
+python3 scripts/test_cpu_features.py --bin build/asm-llm --mock-bin build/test_cpu_features
+PASS mocked CPUID/XCR0 decoding (9 cases)
+PASS live CPU inventory CLI
+vendor=GenuineIntel
+family=6
+model=183
+features: SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1
+selected_kernel_family=AVX2_Q8
+b7f74397810a0a97b7fa7da5cae710d11e4b3dcc099cbc7220a83f3d341a76b3  build/asm-llm
+b7f74397810a0a97b7fa7da5cae710d11e4b3dcc099cbc7220a83f3d341a76b3  build-p1-2-clean/asm-llm

@@ -1,0 +1,89 @@
+{
+  "date_utc": "2026-12-08",
+  "task": "P3.13b",
+  "status": "bounded_device_owner_fake_backend_and_exact_uuid_gpu1_smoke_passed; runtime_binding_open",
+  "sources": [
+    {
+      "file": "shared/expert_device_promotion.c",
+      "sha256": "fc06894f0a98552bc415e35b4681076377d71eeadb6b40f5e454d3c855ddc812"
+    },
+    {
+      "file": "shared/expert_host_staging.c",
+      "sha256": "f4766e8a93bf8b629da9cf0f848b8681e51cafd0c723219039db8f4f579ced27"
+    },
+    {
+      "file": "01-qwen3-inference/test_expert_device_promotion.c",
+      "sha256": "dcb3e5a4291db37c08c089949d2070a2455bf7271f5953fc9458d4e3ba8903d3"
+    },
+    {
+      "file": "01-qwen3-inference/test_expert_host_promotion_cuda.c",
+      "sha256": "34cdd90a12ba9e5d4641dda40e31fb1138b079e7730a3a098cbb694f9d541c55"
+    }
+  ],
+  "tested_binaries": [
+    {
+      "file": "build/test_expert_device_promotion",
+      "sha256": "7b655e66ccac087982acd7b804bd91899e1a8f77236fea53c61dc9e58d4b3ba8"
+    },
+    {
+      "file": "build/test_expert_host_promotion_cuda",
+      "sha256": "fd268702f6cdf0573ec8572189de68019a477b1328b08f85df2799f5c5b580bb"
+    }
+  ],
+  "gpu": {
+    "host": "T5500 at 192.168.0.203",
+    "uuid": "GPU-027a17b6-6c89-5218-6011-b90f4980362d",
+    "name": "Tesla V100-SXM2-16GB",
+    "physical_gpu_index": 1,
+    "logical_cuda_ordinal": 0,
+    "exclusive_lock": "/home/mkinney/LLM/.gpu.lock",
+    "visible_only_by_exact_uuid": true,
+    "runtime_uuid_assertion": true,
+    "gpu0_touched": false,
+    "transfer_bytes": 4096,
+    "byte_parity": "exact",
+    "pre": {
+      "gpu1_memory_mib": 0,
+      "gpu1_utilization_percent": 0,
+      "gpu1_power_w": 25.92,
+      "gpu0_memory_mib": 14855,
+      "gpu0_process_pid": 1164
+    },
+    "post_settled": {
+      "gpu1_memory_mib": 0,
+      "gpu1_utilization_percent": 0,
+      "gpu1_power_w": 25.92,
+      "gpu0_memory_mib": 14855,
+      "gpu0_process_pid": 1164
+    }
+  },
+  "cpu_validation": {
+    "strict_warnings": "passed",
+    "baseline_x86_64_no_avx": "passed",
+    "injected_failures": [
+      "allocation",
+      "copy",
+      "synchronize/fence"
+    ],
+    "host_source_rollback": "passed for all injected failures",
+    "concurrent_leases": {
+      "threads": 6,
+      "iterations_per_thread": 200,
+      "status": "passed"
+    },
+    "asan_ubsan": "passed",
+    "thread_sanitizer": "passed",
+    "repeated_runs": 100,
+    "lock_progress_during_blocked_copy": "passed; stats completed before copy was released",
+    "copy_failure_always_fenced": "passed; synchronize called after every copy attempt",
+    "clang_strict_build_and_fake_test": "passed",
+    "clang_cuda_smoke_build_no_avx": "passed",
+    "gcc_fanalyzer": "passed for expert_device_promotion.c, expert_host_staging.c, expert_residency.c"
+  },
+  "limits": [
+    "No model weights or inference route",
+    "No throughput/performance measurement",
+    "No sustained or dual-GPU stress",
+    "Backend synchronize failure must guarantee destination quiescence"
+  ]
+}

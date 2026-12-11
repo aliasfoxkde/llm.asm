@@ -1,16 +1,16 @@
 # llm.asm on the GPU
 
-`build/asm-llm-gpu` is the same NASM program as `build/asm-llm`, with the forward pass running as
-hand-written PTX kernels on an NVIDIA GPU. The host side is pure NASM too, talking to the GPU
-through the CUDA **driver** API (`libcuda.so.1`), so no CUDA toolkit, runtime or compiler is
-needed: the driver JIT-compiles the PTX at start-up.
+`build/asm-llm-gpu` is the normal CC8+ NASM program, with the forward pass running as hand-written
+PTX kernels on an NVIDIA GPU. The host side is pure NASM too, talking to the GPU through the CUDA
+**driver** API (`libcuda.so.1`), so no CUDA runtime or compiler is needed: the driver JIT-compiles
+the PTX at start-up. V100 users must build the separate, limited Volta target described below.
 
 It runs dense Qwen3-style models with Q8_0 weights, and has a dedicated 2-bit path for ternary
 models (Ternary-Bonsai), which is where it is fastest.
 
 ## Requirements
 
-- NVIDIA GPU with compute capability 8.0 or newer (Ampere, Ada, Hopper, Blackwell), and a driver
+- For `make gpu`: NVIDIA GPU with compute capability 8.0 or newer (Ampere, Ada, Hopper, Blackwell), and a driver
   that provides `libcuda.so.1`. WSL2 works (the library lives in `/usr/lib/wsl/lib`).
 - `nasm` and `ld` to build. Python 3 with `numpy` (+ `tokenizers` for the server and the
   evaluation scripts) for the tooling.
@@ -23,9 +23,56 @@ models (Ternary-Bonsai), which is where it is fastest.
 make gpu          # build/asm-llm-gpu   (FP32 KV cache, the default)
 make gpu-kv8      # build/asm-llm-gpu-kv8  (int8 KV cache: 4x less KV memory, much faster long-context decode)
 make gpu-kv16     # build/asm-llm-gpu-kv16 (FP16 KV cache: half the attention memory, slightly less exact)
-make gpu-test     # PTX kernel unit tests against NumPy (needs a GPU, no toolkit)
-# CUDA_LIBDIR=/path/to/dir-with-libcuda.so.1 make gpu   (default: /usr/lib/wsl/lib)
+make gpu-test     # PTX tests default to T5500 GPU1 UUID; set GPU_TEST_DEVICE=0 on another host
+# CUDA_LIBDIR=/path/to/dir-with-libcuda.so.1 make gpu   (auto-detected with ldconfig; WSL path fallback)
 ```
+
+The normal PTX unit suite targets the sm_80 kernels and requires CC8.0+. Its Make target defaults
+to the T5500 GPU1 UUID so it cannot accidentally expose hosted GPU0; the V100 will reject those
+sm_80 kernels. Use `make GPU_TEST_DEVICE=0 gpu-test` on another compatible single-GPU host, or use
+the Volta-specific `gpu-volta-*` targets on T5500 GPU1.
+
+## Experimental Volta route
+
+`make gpu-volta` builds a separate PTX 6.0 / `sm_70` image and a `SAFE_CPU=1` host binary for
+Volta-class devices. It keeps the normal sm_80 build unchanged and excludes Tensor Core attention,
+MMA3 and fused MMA GLU kernels. Qwen3-0.6B Q8_0 execution, same-host CPU/GPU logit parity and a
+bounded V100 GPU1 baseline passed. The currently validated support boundary is Qwen3 Q8_0; this
+does not add Qwen4 or Inkling support, and does not validate ternary full-model execution, KV8/KV16,
+long-context quality, sustained stress or multi-GPU operation.
+
+```bash
+make gpu-volta                 # build/asm-llm-gpu-volta
+make gpu-volta-module-test     # JIT-load the combined module and resolve its host exports (defaults to the T5500 GPU1 UUID)
+```
+
+This build uses SSE2/scalar host control routines because the T5500 Xeon X5675 has no AVX. On the
+T5500, select the GPU1 UUID (currently `GPU-027a17b6-6c89-5218-6011-b90f4980362d`) and hold the
+shared GPU lock for every run:
+
+```bash
+flock -xn ~/LLM/.gpu.lock env \
+  CUDA_VISIBLE_DEVICES=GPU-027a17b6-6c89-5218-6011-b90f4980362d \
+  build/asm-llm-gpu-volta -m models/qwen3-0.6b-q8_0.asmbin -p "Hello" -n 8
+```
+
+Volta module/operator/smoke Make targets default `GPU_VOLTA_DEVICE` to this UUID; pass an explicit `GPU_VOLTA_DEVICE=...` only when intentionally testing another device. The host calls `cuDeviceGet` with visible ordinal 0. CUDA remaps a single UUID selected through
+`CUDA_VISIBLE_DEVICES` to visible ordinal 0, so this pins the route to physical GPU1 while hiding
+GPU0 from the process. Confirm the UUID and PCI bus ID with `nvidia-smi -L` after hardware changes.
+Do not launch a production GPU binary without a device filter on a multi-GPU host. All GPU builds
+refuse to initialize when more than one CUDA device is visible, before selecting an ordinal or
+retaining a context. This fails closed for both the normal sm_80 and experimental Volta routes; it
+does not replace UUID selection. The production guard fixture is
+[test_volta_route_guard.asm](test_volta_route_guard.asm), and the shared-route regression is in the
+[P2.13g audit](../../docs/history/2026-12-08-p2-13g-generic-gpu-route.md). The earlier Volta-only
+[route audit](../../docs/history/2026-12-08-p2-13f-volta-route-guard.md) and focused
+[code review](../../docs/history/2026-12-08-p2-13f-gpu-route-code-review.md) document the initial guard.
+The module and operator regression were revalidated through the UUID route; see the
+[P2.13a route report](../../docs/history/2026-12-08-p2-13a-gpu-uuid-route.md).
+
+See the [P2.9 report](../../docs/history/2026-12-08-p2-9-volta-model.md) for tested model hash,
+performance, parity, power samples and limitations. Its throughput repeats overlapped the CPU
+pilot's SMT sibling cores and are provisional pending a quiet-host rerun.
 
 ## Models
 

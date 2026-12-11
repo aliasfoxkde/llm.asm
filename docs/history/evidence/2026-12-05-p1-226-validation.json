@@ -1,0 +1,31 @@
+{
+  "task": "P1.226",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "captured P1.225 RMS output multiplied by blk.11.ffn_norm.weight with F32 rounding",
+  "slots": [
+    {
+      "state_slot": 11,
+      "elements": 18432,
+      "f32_reference_max_abs_error": 0.0,
+      "bitwise_equal_to_f32_elementwise_product": true,
+      "tolerance": 2e-05
+    },
+    {
+      "state_slot": 29,
+      "elements": 18432,
+      "f32_reference_max_abs_error": 0.0,
+      "bitwise_equal_to_f32_elementwise_product": true,
+      "tolerance": 2e-05
+    },
+    {
+      "state_slot": 41,
+      "elements": 18432,
+      "f32_reference_max_abs_error": 0.0,
+      "bitwise_equal_to_f32_elementwise_product": true,
+      "tolerance": 2e-05
+    }
+  ],
+  "ffn_or_expert_execution_validated": false,
+  "full_runtime_claim": false
+}

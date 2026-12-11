@@ -1,0 +1,426 @@
+{
+  "task": "P1.347",
+  "run_id": "p1-347-t5500-20261207T120949Z",
+  "timestamp_utc": "2026-12-07T12:09:49.336985+00:00",
+  "source_commit": "62327358502c33c9c010d78f067a1b2f50930b2a",
+  "dirty_tree": true,
+  "source_sha256": {
+    "scripts/benchmark_inkling_bf16_projection.py": "585aecc1d90624dcb47060d871656b6551a9a497792a8a7f132bcf98fb869045",
+    "scripts/benchmark_inkling_bf16_projection_batch4.py": "4260fddb22bf05195098470810bef6bacf603d11072e946698d82553921e7867",
+    "scripts/reference/inkling_bf16_projection_batch4_bench.c": "1143b5538c7199eb46febb4d81b77b72cee7e5fa8f6401f2d794311ae95f61ca",
+    "scripts/reference/bf16_matvec_oracle.c": "dfaef7df9bc7737a2ff5dcc1071c8955f1619b47871a518e62c81fe0850264d5",
+    "shared/inkling_bf16_matmul.asm": "95a51ab7162dc7a9ec3068e803310e27cf7ba72e94b86d39de4de5d9c900edca",
+    "shared/inkling_bf16_runtime.c": "72b05fadd9cca62e33c33b127bca9332f74fc6d7ebac27e28a3e99b7f25dbdd3",
+    "shared/inkling_bf16_runtime.h": "b3f8b1995635b2a69fac56e6c8d64a63d4f32576314f594ed45fa7008a05e953"
+  },
+  "host": {
+    "node": "t5500",
+    "system": "Linux",
+    "release": "6.8.0-151-generic",
+    "machine": "x86_64",
+    "cpu": {
+      "model": "Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz",
+      "family": "6",
+      "model_number": "44",
+      "stepping": "2",
+      "microcode": "0x1f",
+      "flags": [
+        "fpu",
+        "vme",
+        "de",
+        "pse",
+        "tsc",
+        "msr",
+        "pae",
+        "mce",
+        "cx8",
+        "apic",
+        "sep",
+        "mtrr",
+        "pge",
+        "mca",
+        "cmov",
+        "pat",
+        "pse36",
+        "clflush",
+        "dts",
+        "acpi",
+        "mmx",
+        "fxsr",
+        "sse",
+        "sse2",
+        "ht",
+        "tm",
+        "pbe",
+        "syscall",
+        "nx",
+        "pdpe1gb",
+        "rdtscp",
+        "lm",
+        "constant_tsc",
+        "arch_perfmon",
+        "pebs",
+        "bts",
+        "rep_good",
+        "nopl",
+        "xtopology",
+        "nonstop_tsc",
+        "cpuid",
+        "aperfmperf",
+        "pni",
+        "pclmulqdq",
+        "dtes64",
+        "monitor",
+        "ds_cpl",
+        "smx",
+        "est",
+        "tm2",
+        "ssse3",
+        "cx16",
+        "xtpr",
+        "pdcm",
+        "pcid",
+        "dca",
+        "sse4_1",
+        "sse4_2",
+        "popcnt",
+        "aes",
+        "lahf_lm",
+        "epb",
+        "pti",
+        "ssbd",
+        "ibrs",
+        "ibpb",
+        "stibp",
+        "dtherm",
+        "ida",
+        "arat",
+        "flush_l1d"
+      ],
+      "allowed_cpus": [
+        0
+      ],
+      "process_affinity": [
+        0
+      ],
+      "logical_cpus_online": 12,
+      "cpu_cores_reported": "6",
+      "siblings_reported": "12",
+      "thread_count": 1,
+      "core_id": "0",
+      "package_id": "0",
+      "thread_siblings": "0,6",
+      "numa_nodes": [
+        "node0"
+      ],
+      "memory": {
+        "MemTotal": "98873832 kB",
+        "MemAvailable": "94509544 kB"
+      },
+      "cgroup_limits": {},
+      "thermal_zones": [],
+      "sampled_mhz": "3058.971",
+      "governor": "ondemand",
+      "min_frequency_khz": "1596000",
+      "max_frequency_khz": "3060000"
+    }
+  },
+  "runtime_binary_sha256": "41eaec28c286df9d5f2c0088b781763b530dd78c128b8e91cbcb7afc5d70cc38",
+  "benchmark_binary_sha256": "791dfad303097e4e0fcdfd66ec3ef81ffd8742dd2e700a5f4e1780d90b2b88d4",
+  "build_flags": "-O2 -ffp-contract=off -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c",
+  "fixture": {
+    "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "weight_payload_sha256": "045ca8a488127a282aaec4b1d92213a8d3e2b2f9a9699896c39dfb453fc4622e",
+    "capture_sha256": "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713",
+    "tokens": 8,
+    "input_width": 2304,
+    "output_rows": 384,
+    "matrix_bytes": 1769472,
+    "matrix_residency_policy": "warm cache; no cache flush"
+  },
+  "execution": {
+    "threads": 1,
+    "gpu_compute_used": false,
+    "warmups_per_backend": 5,
+    "measured_paired_samples": 31,
+    "pairing": "alternating repeated-single and batch4 order",
+    "quality_check": "batch4/grouped-C exact parity and upstream tolerance",
+    "timing_clock": "CLOCK_MONOTONIC_RAW",
+    "measured_work": "eight 384x2304 projections"
+  },
+  "raw_log_sha256": "ab32dbfbee7ea55dad684a171689266e7462ada05b6f74708204d8fede129ac2",
+  "samples": [
+    {
+      "sample": 0,
+      "order": "single-batch4",
+      "repeated_single_ns": 3771478,
+      "repeated_single_cpu_ns": 3772534,
+      "batch4_ns": 3014982,
+      "batch4_cpu_ns": 3015754
+    },
+    {
+      "sample": 1,
+      "order": "batch4-single",
+      "repeated_single_ns": 3771523,
+      "repeated_single_cpu_ns": 3772337,
+      "batch4_ns": 3027404,
+      "batch4_cpu_ns": 3024161
+    },
+    {
+      "sample": 2,
+      "order": "single-batch4",
+      "repeated_single_ns": 3772118,
+      "repeated_single_cpu_ns": 3773025,
+      "batch4_ns": 3024686,
+      "batch4_cpu_ns": 3021399
+    },
+    {
+      "sample": 3,
+      "order": "batch4-single",
+      "repeated_single_ns": 3767092,
+      "repeated_single_cpu_ns": 3767962,
+      "batch4_ns": 3015616,
+      "batch4_cpu_ns": 3016442
+    },
+    {
+      "sample": 4,
+      "order": "single-batch4",
+      "repeated_single_ns": 3779774,
+      "repeated_single_cpu_ns": 3776724,
+      "batch4_ns": 3019067,
+      "batch4_cpu_ns": 3019943
+    },
+    {
+      "sample": 5,
+      "order": "batch4-single",
+      "repeated_single_ns": 3781204,
+      "repeated_single_cpu_ns": 3777859,
+      "batch4_ns": 3015595,
+      "batch4_cpu_ns": 3016436
+    },
+    {
+      "sample": 6,
+      "order": "single-batch4",
+      "repeated_single_ns": 3773745,
+      "repeated_single_cpu_ns": 3774679,
+      "batch4_ns": 3015965,
+      "batch4_cpu_ns": 3016698
+    },
+    {
+      "sample": 7,
+      "order": "batch4-single",
+      "repeated_single_ns": 3780759,
+      "repeated_single_cpu_ns": 3777549,
+      "batch4_ns": 3015689,
+      "batch4_cpu_ns": 3016521
+    },
+    {
+      "sample": 8,
+      "order": "single-batch4",
+      "repeated_single_ns": 3767248,
+      "repeated_single_cpu_ns": 3768182,
+      "batch4_ns": 3015658,
+      "batch4_cpu_ns": 3016465
+    },
+    {
+      "sample": 9,
+      "order": "batch4-single",
+      "repeated_single_ns": 3770334,
+      "repeated_single_cpu_ns": 3771263,
+      "batch4_ns": 3023478,
+      "batch4_cpu_ns": 3020373
+    },
+    {
+      "sample": 10,
+      "order": "single-batch4",
+      "repeated_single_ns": 3770751,
+      "repeated_single_cpu_ns": 3771687,
+      "batch4_ns": 3023185,
+      "batch4_cpu_ns": 3019988
+    },
+    {
+      "sample": 11,
+      "order": "batch4-single",
+      "repeated_single_ns": 3771176,
+      "repeated_single_cpu_ns": 3771920,
+      "batch4_ns": 3014528,
+      "batch4_cpu_ns": 3015397
+    },
+    {
+      "sample": 12,
+      "order": "single-batch4",
+      "repeated_single_ns": 3780858,
+      "repeated_single_cpu_ns": 3777705,
+      "batch4_ns": 3015272,
+      "batch4_cpu_ns": 3015995
+    },
+    {
+      "sample": 13,
+      "order": "batch4-single",
+      "repeated_single_ns": 3775952,
+      "repeated_single_cpu_ns": 3772719,
+      "batch4_ns": 3015408,
+      "batch4_cpu_ns": 3016196
+    },
+    {
+      "sample": 14,
+      "order": "single-batch4",
+      "repeated_single_ns": 3773914,
+      "repeated_single_cpu_ns": 3774904,
+      "batch4_ns": 3016577,
+      "batch4_cpu_ns": 3017326
+    },
+    {
+      "sample": 15,
+      "order": "batch4-single",
+      "repeated_single_ns": 3770748,
+      "repeated_single_cpu_ns": 3771557,
+      "batch4_ns": 3024343,
+      "batch4_cpu_ns": 3021209
+    },
+    {
+      "sample": 16,
+      "order": "single-batch4",
+      "repeated_single_ns": 3771641,
+      "repeated_single_cpu_ns": 3772486,
+      "batch4_ns": 3023916,
+      "batch4_cpu_ns": 3020678
+    },
+    {
+      "sample": 17,
+      "order": "batch4-single",
+      "repeated_single_ns": 3772189,
+      "repeated_single_cpu_ns": 3772896,
+      "batch4_ns": 3015040,
+      "batch4_cpu_ns": 3015853
+    },
+    {
+      "sample": 18,
+      "order": "single-batch4",
+      "repeated_single_ns": 3775612,
+      "repeated_single_cpu_ns": 3772483,
+      "batch4_ns": 3016161,
+      "batch4_cpu_ns": 3016905
+    },
+    {
+      "sample": 19,
+      "order": "batch4-single",
+      "repeated_single_ns": 3780007,
+      "repeated_single_cpu_ns": 3776867,
+      "batch4_ns": 3015202,
+      "batch4_cpu_ns": 3016022
+    },
+    {
+      "sample": 20,
+      "order": "single-batch4",
+      "repeated_single_ns": 3770860,
+      "repeated_single_cpu_ns": 3771772,
+      "batch4_ns": 3018146,
+      "batch4_cpu_ns": 3018986
+    },
+    {
+      "sample": 21,
+      "order": "batch4-single",
+      "repeated_single_ns": 3772196,
+      "repeated_single_cpu_ns": 3772968,
+      "batch4_ns": 3023169,
+      "batch4_cpu_ns": 3019841
+    },
+    {
+      "sample": 22,
+      "order": "single-batch4",
+      "repeated_single_ns": 3771384,
+      "repeated_single_cpu_ns": 3772149,
+      "batch4_ns": 3024464,
+      "batch4_cpu_ns": 3021142
+    },
+    {
+      "sample": 23,
+      "order": "batch4-single",
+      "repeated_single_ns": 3767345,
+      "repeated_single_cpu_ns": 3768206,
+      "batch4_ns": 3018186,
+      "batch4_cpu_ns": 3019020
+    },
+    {
+      "sample": 24,
+      "order": "single-batch4",
+      "repeated_single_ns": 3781816,
+      "repeated_single_cpu_ns": 3778635,
+      "batch4_ns": 3016178,
+      "batch4_cpu_ns": 3016955
+    },
+    {
+      "sample": 25,
+      "order": "batch4-single",
+      "repeated_single_ns": 3778603,
+      "repeated_single_cpu_ns": 3775320,
+      "batch4_ns": 3014989,
+      "batch4_cpu_ns": 3015745
+    },
+    {
+      "sample": 26,
+      "order": "single-batch4",
+      "repeated_single_ns": 3772451,
+      "repeated_single_cpu_ns": 3773286,
+      "batch4_ns": 3016140,
+      "batch4_cpu_ns": 3016868
+    },
+    {
+      "sample": 27,
+      "order": "batch4-single",
+      "repeated_single_ns": 3780397,
+      "repeated_single_cpu_ns": 3777097,
+      "batch4_ns": 3016041,
+      "batch4_cpu_ns": 3016835
+    },
+    {
+      "sample": 28,
+      "order": "single-batch4",
+      "repeated_single_ns": 3766599,
+      "repeated_single_cpu_ns": 3767584,
+      "batch4_ns": 3015745,
+      "batch4_cpu_ns": 3016487
+    },
+    {
+      "sample": 29,
+      "order": "batch4-single",
+      "repeated_single_ns": 3771354,
+      "repeated_single_cpu_ns": 3772190,
+      "batch4_ns": 3024272,
+      "batch4_cpu_ns": 3021232
+    },
+    {
+      "sample": 30,
+      "order": "single-batch4",
+      "repeated_single_ns": 3771013,
+      "repeated_single_cpu_ns": 3771857,
+      "batch4_ns": 3025026,
+      "batch4_cpu_ns": 3021855
+    }
+  ],
+  "repeated_single_sse2": {
+    "median_ns": 3772118,
+    "p10_ns": 3767345.0,
+    "p90_ns": 3780759.0,
+    "min_ns": 3766599,
+    "max_ns": 3781816,
+    "projection_sets_per_second": 265.10305350999096,
+    "projected_tokens_per_second": 2120.8244280799277,
+    "nominal_gflop_per_second": 3.7527394424034455,
+    "median_process_cpu_utilization_percent": 100.01102828702602
+  },
+  "batch4_sse2": {
+    "median_ns": 3016161,
+    "p10_ns": 3015040.0,
+    "p90_ns": 3024464.0,
+    "min_ns": 3014528,
+    "max_ns": 3027404,
+    "projection_sets_per_second": 331.5472880923797,
+    "projected_tokens_per_second": 2652.3783047390375,
+    "nominal_gflop_per_second": 4.693309143643194,
+    "median_process_cpu_utilization_percent": 100.02466711823408
+  },
+  "batch4_speedup_over_repeated_single": 1.250635493264451,
+  "end_to_end_model_performance_claim": false
+}

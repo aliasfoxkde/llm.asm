@@ -1,0 +1,54 @@
+{
+  "task": "P1.240",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "reference": "pinned upstream model callback tensors and independent staged F32 SITU arithmetic",
+  "visits": [
+    {
+      "state_slot": 11,
+      "tokens": 8,
+      "selected_experts": 8,
+      "gate_up_projection_values": 147456,
+      "activation_values": 73728,
+      "merged_gate_up_split_bitwise": true,
+      "situ_beta": 4.0,
+      "situ_linear_beta": 25.0,
+      "situ_formula_max_abs_error": 9.5367431640625e-07,
+      "situ_formula_tolerance": 2e-06,
+      "down_projection_values": 147456,
+      "capture_source_graph_ancestry": "checked by C++ capture against gate/up views and SITU output"
+    },
+    {
+      "state_slot": 29,
+      "tokens": 8,
+      "selected_experts": 8,
+      "gate_up_projection_values": 147456,
+      "activation_values": 73728,
+      "merged_gate_up_split_bitwise": true,
+      "situ_beta": 4.0,
+      "situ_linear_beta": 25.0,
+      "situ_formula_max_abs_error": 1.9073486328125e-06,
+      "situ_formula_tolerance": 2e-06,
+      "down_projection_values": 147456,
+      "capture_source_graph_ancestry": "checked by C++ capture against gate/up views and SITU output"
+    },
+    {
+      "state_slot": 41,
+      "tokens": 8,
+      "selected_experts": 8,
+      "gate_up_projection_values": 147456,
+      "activation_values": 73728,
+      "merged_gate_up_split_bitwise": true,
+      "situ_beta": 4.0,
+      "situ_linear_beta": 25.0,
+      "situ_formula_max_abs_error": 9.5367431640625e-07,
+      "situ_formula_tolerance": 2e-06,
+      "down_projection_values": 147456,
+      "capture_source_graph_ancestry": "checked by C++ capture against gate/up views and SITU output"
+    }
+  ],
+  "full_runtime_claim": false,
+  "generation_claim": false,
+  "performance_claim": false,
+  "gpu_claim": false
+}

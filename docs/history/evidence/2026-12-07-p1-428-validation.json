@@ -1,0 +1,42 @@
+{
+  "task": "P1.428",
+  "result": "PASS layer-4 attention output projection",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "model_graph_source_sha256": "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8",
+  "capture_sha256": "1af640269db03974ca82d229fe0d0d3f0a22e81047be091a6d8ac26d5aad7e70",
+  "capture_source_sha256": "5ee897996d67ff215660956592bcb2210d1e1ebdaf6da9ae2c05ca283f08ea2d",
+  "capture_binary_sha256": "04389c14837d8fc64f5b2fb7de329f0976bfbfaa92e3b72373e07ce1c1b1b94a",
+  "gate_capture_sha256": "8d3bd87d0712182846ff2ba3703265762482f4db03f96297a0bde951d9e3b3cc",
+  "weight": "blk.4.attn_output.weight",
+  "weight_type": "q5_K",
+  "weight_type_id": 13,
+  "weight_shape_gguf": [
+    3072,
+    2304
+  ],
+  "weight_payload_bytes": 4866048,
+  "weight_payload_sha256": "5cda0c95093bdf09903b377aca5e15b363bddfc91e17facc8460565708f7c255",
+  "projection_input_equals_p1_427_gated_output_bitwise": true,
+  "project_reference_max_absolute_error": 2.1388138768951848e-06,
+  "project_capture_max_absolute_error": 2.2649765014648438e-06,
+  "project_q8_k_payload_sha256_by_token": [
+    "769ccf1300aa3b086848431002a7cb8bf2056d05adc44212c22f671025595e70",
+    "299073ed16e90d9d5dfe05b68669b58313863b7e2bb3df9e79ed4d6da355bf1c",
+    "06a856f4ab3f018aea926797cffd2fccd803f08bd1990a7563096b282126ff8b",
+    "75cec58ac55e7fa775d215275d96ce3aa25fbfd0523610c2b458c9bd9d751357",
+    "744e6e3e89ed64b600351d105b80cb2dcd2f6c2efbc479cc4a464ccc07b3efa6",
+    "72ce3af50e386935772e957a713d22c3d768102e00e7b438830684c79cfeb466",
+    "c9c4a15ce86cf79304e25802f9d508b384cca2dd8f9122762b07b4e66b16da23",
+    "1d40adee686b3da5e8cdae98d2d079c328b66d23915dfa78765dff477cfe35a2"
+  ],
+  "remote_project_reference_max_absolute_error": 2.1388138768951848e-06,
+  "remote_project_capture_max_absolute_error": 2.2649765014648438e-06,
+  "remote_project_vs_local_max_absolute_error": 0.0,
+  "remote_runner_sha256": "cb8be1a13decef5cc3db66e905fb938086198b5e390b5bde007a56095430b565",
+  "projection_elements": 18432,
+  "absolute_tolerance": 0.005,
+  "cpu_only": true,
+  "performance_claim": false,
+  "full_runtime_claim": false
+}

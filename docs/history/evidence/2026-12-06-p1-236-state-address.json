@@ -1,0 +1,60 @@
+{
+  "task": "P1.236",
+  "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+  "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+  "source_contract": {
+    "cache_length": 4,
+    "history_elements_per_channel": 3,
+    "recurrent_channels": 6656,
+    "recurrent_row_elements": 19968,
+    "recurrent_row_bytes": 79872,
+    "element_bytes": 4,
+    "state_write_selects_last_history_columns": true
+  },
+  "visits": [
+    {
+      "pass_index": 0,
+      "state_slot": 11,
+      "history_view_byte_offset_in_row": 52224,
+      "history_view_bytes": 27648,
+      "state_write_byte_offset_in_row": 52224,
+      "state_write_bytes": 27648,
+      "state_row_base_byte_offset": 878592,
+      "state_write_byte_offset_in_sequence": 930816,
+      "ffn_channel_slice": [
+        4352,
+        6656
+      ]
+    },
+    {
+      "pass_index": 1,
+      "state_slot": 29,
+      "history_view_byte_offset_in_row": 52224,
+      "history_view_bytes": 27648,
+      "state_write_byte_offset_in_row": 52224,
+      "state_write_bytes": 27648,
+      "state_row_base_byte_offset": 2316288,
+      "state_write_byte_offset_in_sequence": 2368512,
+      "ffn_channel_slice": [
+        4352,
+        6656
+      ]
+    },
+    {
+      "pass_index": 2,
+      "state_slot": 41,
+      "history_view_byte_offset_in_row": 52224,
+      "history_view_bytes": 27648,
+      "state_write_byte_offset_in_row": 52224,
+      "state_write_bytes": 27648,
+      "state_row_base_byte_offset": 3274752,
+      "state_write_byte_offset_in_sequence": 3326976,
+      "ffn_channel_slice": [
+        4352,
+        6656
+      ]
+    }
+  ],
+  "byte_ranges_match": true,
+  "full_runtime_claim": false
+}

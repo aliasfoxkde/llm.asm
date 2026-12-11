@@ -1,0 +1,8 @@
+test_synthetic_payload_matches_compiled_oracle (__main__.ActualQ5KVerifierTests.test_synthetic_payload_matches_compiled_oracle) ... ok
+test_wrong_size_rejected (__main__.ActualQ5KVerifierTests.test_wrong_size_rejected) ... ok
+test_wrong_type_rejected (__main__.ActualQ5KVerifierTests.test_wrong_type_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.092s
+
+OK

@@ -1,0 +1,3 @@
+selected visible device 0: CC7.0 PCI 0000:04:00.0
+max_abs_error=1.1097636e-06; max_rel_error=7.6224842e-07; rows=37; K=2048
+PASS: canonical Q8_0 × FP32 matvec matched independent F64 oracle
