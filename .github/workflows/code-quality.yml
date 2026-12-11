@@ -1,0 +1,56 @@
+name: Code Quality
+
+on:
+  push:
+    branches: [ stable, main ]
+  pull_request:
+    branches: [ stable, main ]
+
+jobs:
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-dev.txt
+        pip install radon pylint vulture
+
+    - name: Run radon for code complexity
+      run: |
+        radon cc . -a -s > complexity-report.txt
+        cat complexity-report.txt
+
+    - name: Run radon for maintainability
+      run: |
+        radon mi . -s > maintainability-report.txt
+        cat maintainability-report.txt
+
+    - name: Run pylint
+      run: |
+        pylint --output-format=json . > pylint-report.json || true
+        pylint . || true
+
+    - name: Run vulture for dead code
+      run: |
+        vulture . --min-confidence 80% > vulture-report.txt || true
+        cat vulture-report.txt
+
+    - name: Upload quality reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: quality-reports
+        path: |
+          complexity-report.txt
+          maintainability-report.txt
+          pylint-report.json
+          vulture-report.txt

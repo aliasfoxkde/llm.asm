@@ -1,0 +1,38 @@
+name: Dependency Updates
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # Run weekly on Monday
+  workflow_dispatch:
+
+jobs:
+  dependency-updates:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Check for outdated dependencies
+      run: |
+        pip list --outdated > outdated.txt
+        cat outdated.txt
+
+    - name: Create issue for outdated dependencies
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const outdated = fs.readFileSync('outdated.txt', 'utf8');
+
+          github.rest.issues.create({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            title: 'Outdated dependencies detected',
+            body: `The following dependencies are outdated:\n\n\`\`\`\n${outdated}\n\`\`\`\n\nPlease review and update them.`,
+            labels: ['dependencies', 'automated']
+          });

@@ -1,0 +1,985 @@
+- docs(wiki): add Operations-Guide pages
+- docs(wiki): add Developer-Guide pages and fix pre-commit config
+- docs(session): archive SA7.5 workflow evidence and update SA7 status
+- feat(session): add single-session server integration (SA7.3-SA7.4)
+- docs(session): add SA7 completion status report
+- docs(session): update SA7-SA8 task status
+- feat(session): add ServerEngineAdapter for SA7.2 integration
+- docs: add completion report and developer guide
+- docs: finalize comprehensive audit completion report
+- feat: comprehensive quality improvements and documentation
+- docs: add comprehensive documentation, wiki, and release configuration
+- feat: add release v1.0.0 with binaries and metadata
+- docs: add final release summary
+- docs: add GitHub release documentation
+- feat: add quality tools and fix linting issues
+- docs: update audit complete summary
+- docs: add final audit report
+- fix(tests): rename duplicate test files to unique names
+- docs: add systematic improvement plan
+- docs: add comprehensive audit summary
+- docs(tools): add final audit summary
+- docs: add final audit summary and status report
+- docs(tools): add final audit complete document
+- docs(tools): add final audit report
+- docs(tools): add final status report
+- feat(session): export checkpoint, context budget, and prompt ledger APIs
+- docs(tools): add audit complete report
+- chore(session): remove unused Callable import from adapter
+- chore(tools): clean up unused imports and add edge case tests
+- fix(session): correct atomicity tests and transaction handling
+- docs(tools): add integration guide and validation report
+- fix(tools): add missing speculative decoding tests and fix test logic
+- fix(session): correct API names in docs, add ledger and coordinator tests
+- docs(upstream): add prototype implementation summary
+- feat(tools): add prototype implementations for three candidates and adapted patterns
+- docs(session): update SA3-SA6 handoff with correct API examples
+- feat(session): implement SA3-SA6 prompt ledger, tool batch, checkpoint, context budget
+- docs(upstream): add U3 architecture decision record
+- docs(upstream): complete U4.4-U4.9 algorithmic research
+- docs(upstream): add U2 backend compatibility matrix
+- feat(session): implement SA0-SA2 single-agent session coordinator
+- docs(upstream): add U4.3 llama.cpp algorithmic deep-dive
+- docs(upstream): update progress report with U4.2 completion
+- docs(upstream): add U4.2 vLLM algorithmic deep-dive
+- docs(upstream): add U1-U4 progress report
+- feat(tools): add read-only Git lineage analyzer (U1.1-U1.4)
+- docs(history): publish matched Qwen4 CPU pilot
+- docs(upstream): add U4.1 Basalt algorithmic deep-dive
+- docs(upstream): refresh source pins and create U0 baseline report
+- docs(session): link pinned source manifest
+- docs(session): pin audited source revisions
+- docs(session): add 2026-12-08-single-agent-session-handoff.md
+- docs(session): add phase-sa-single-agent-session.md
+- docs(session): add 2026-12-08-single-agent-session-roadmap.md
+- docs(session): add 2026-12-08-request-coalescing-semantics.md
+- docs(session): add 2026-12-08-single-agent-session-contract.md
+- docs(session): add 2026-12-08-single-session-state-audit.md
+- docs(session): add README.md
+- docs(history): record Qwen4 Pi-Agent GPU1 smoke
+- docs(history): record full Qwen4 GPU1 smoke
+- docs(upstream): add 2026-12-08-parallel-agent-handoff.md
+- docs(upstream): add phase-u4-algorithmic-systems-research.md
+- docs(upstream): add phase-u3-selective-port-readiness.md
+- docs(upstream): add phase-u2-backend-compatibility-and-format-mapping.md
+- docs(upstream): add phase-u1-upstream-drift-tooling.md
+- docs(upstream): add 2026-12-08-upstream-lineage-and-backend-roadmap.md
+- docs(upstream): add 2026-12-08-backend-and-architecture-compatibility.md
+- docs(upstream): add 2026-12-08-upstream-lineage-and-portability-audit.md
+- docs(upstream): research algorithmic reference projects
+- docs(upstream): add source-lock.json
+- docs(upstream): add README.md
+- docs(history): refresh P0.19b pilot at 78 responses
+- docs(history): refresh P0.19b pilot at 76 responses
+- docs(history): refresh P0.19b pilot at 75 responses
+- docs(history): refresh P0.19b pilot at 73 responses
+- fix(pilot): pin deterministic arm ordering
+- docs(history): refresh P0.19b pilot at 70 responses
+- fix(pilot): pin exact upstream server binary
+- docs(history): refresh P0.19b pilot at 66 responses
+- docs(history): refresh P0.19b pilot at 65 responses
+- fix(pilot): pin auditor trust anchors independently
+- docs(history): refresh P0.19b pilot at 63 responses
+- docs(history): refresh P0.19b pilot at 62 responses
+- test(pilot): add reproducible response integrity audit
+- docs(history): refresh P0.19b pilot at 54 responses
+- docs(history): refresh P0.19b pilot at 52 responses
+- docs(gpu): verify route guard on sm80 and volta
+- docs(history): refresh P0.19b pilot at 50 responses
+- docs(history): record generic GPU route fix
+- fix(gpu): fail closed on ambiguous device routes
+- docs(history): refresh P0.19b pilot at 48 responses
+- docs(features): refresh GPU and Qwen4 evidence links
+- docs(history): audit P0.19b progress and snapshot anomaly
+- docs(gpu): record Volta route guard review
+- docs(history): record P0.19b live thermal monitor
+- docs(history): refresh live P0.19b integrity at 1501
+- docs(tasks): refresh P3 live pilot evidence link
+- docs(hardware): narrow T5500 V100 power gate
+- docs(history): refresh live P0.19b integrity at 1455
+- docs(gpu): record current-source V100 smoke rerun
+- docs(history): refresh live P0.19b integrity at 1452
+- docs(history): refresh live P0.19b integrity at 1449
+- docs(research): recheck T5500 V100 power envelope
+- docs(history): refresh P0.19b integrity at 1438
+- docs(history): refresh live P0.19b integrity at 1430
+- fix(gpu): reject ambiguous Volta device routes
+- docs(history): refresh P0.19b pilot resource snapshot
+- docs(history): add expert promotion analyzer evidence
+- fix(memory): harden device promotion failure paths
+- docs(history): refresh P0.19b live integrity
+- feat(memory): add bounded expert device promotion
+- test(gpu): validate bounded expert promotion on V100
+- feat(memory): add bounded host expert staging
+- docs(history): audit residency moves and P3 blockers
+- fix(memory): support resident expert tier moves
+- docs(history): record P3.10 and live pilot audit
+- feat(memory): define expert residency state metadata
+- docs(history): record hot-row lease audit correction
+- fix(memory): track unique hot-row cache leases
+- docs(history): refresh live P0.19b integrity
+- docs(history): pin P3.8a commit reference
+- feat(memory): add per-device hot row cache contract
+- docs(history): pin P3.7a commit reference
+- feat(memory): validate async V100 staging pipeline
+- docs(history): pin P3.6a commit reference
+- feat(memory): benchmark mapped V100 row reads
+- docs(history): pin P3.5a validation binaries
+- docs(history): record P3.5a commit reference
+- feat(memory): validate V100 read-only host mapping
+- docs(history): remove superseded P3.4a evidence
+- docs(history): record P3.4 commit reference
+- feat(memory): validate bounded CUDA staging on V100
+- docs(history): record P3.4a commit reference
+- feat(memory): add bounded staging pool contract
+- docs(history): record P3.3 commit reference
+- feat(memory): prototype Qwen4 PLE row lookup
+- feat(memory): add read-only file-backed regions
+- fix(gpu): pin generic PTX tests to GPU1
+- docs(p0): refresh live pilot integrity at 42 responses
+- fix(gpu): default Volta tests to GPU1 UUID
+- feat(memory): define region lifecycle contract
+- docs(p0): refresh pilot integrity at 35 responses
+- docs(p0): refresh pilot integrity at 30 responses
+- docs(roadmap): refresh GPU1 route status
+- docs(gpu): record UUID route long-prefill smoke
+- docs(p0): refresh pilot integrity at 26 responses
+- docs(gpu): clarify per-device support claims
+- docs(gpu): record repeated Volta route smoke
+- docs(gpu): pin T5500 route to GPU1 UUID
+- docs(p0): refresh pilot integrity at 11 responses
+- docs(history): pin P1.439 review commit
+- docs(history): record P1.439 gate review
+- docs(p1): mark T5500 IQ4 gate blocked
+- docs: refresh Qwen4 pilot status
+- docs(gpu): record retained RTX allocation
+- docs(history): pin GPU audit end commit
+- docs(p0): record first pilot arm integrity
+- docs(gpu): refresh RTX idle gate evidence
+- docs(p0): refresh pilot integrity at 90 responses
+- docs(gpu): validate current-source Volta route
+- docs(p1): correct Inkling quant coverage summary
+- fix(audit): drop resolved P1.61 blocker
+- docs(p0): refresh pilot integrity at 79 responses
+- docs(p1): confirm rebuilt runner provenance
+- docs(p1): capture T5500 IQ4 benchmark preflight
+- test(gpu): recheck Volta quantized operators
+- docs(gpu): record target driver path validation
+- docs(p0): refresh pilot integrity at 70 responses
+- fix(gpu): detect CUDA driver library for builds
+- docs(pilot): refresh 64-response audit and P2 status
+- docs(pilot): preserve 63-response integrity snapshot
+- docs(hardware): cite NVIDIA V100 device identity
+- docs(pilot): preserve 61-response integrity snapshot
+- docs(hardware): capture passive T5500 V100 identity
+- docs(pilot): update active arm progress
+- docs(pilot): preserve v7 integrity and utilization snapshot
+- docs(gpu): link tested Volta source revision
+- docs(gpu): pin Volta baseline source provenance
+- docs(pilot): record v7 run progress
+- docs(pilot): record v7 CPU run progress
+- docs(pilot): refresh live validation and host inventory
+- docs(tools): inventory current GPU audit hosts
+- docs(gpu): refresh strategy implementation status
+- docs(pilot): preserve live response integrity checkpoint
+- docs: record expanded regression validation
+- docs(pilot): record v7 CPU run progress
+- docs(gpu): clarify normal and Volta capability gates
+- docs(pilot): record v7 CPU run progress
+- docs(gpu): record route audit follow-up
+- docs(gpu): refresh Volta audit and pilot handoff
+- docs(gpu): preserve raw Volta baseline evidence
+- feat(gpu): add experimental Volta Qwen3 route
+- Close Volta operator work record
+- Validate Volta Q8 and ternary operator paths
+- Refresh Volta and quality pilot status
+- Validate Volta ternary prefill operator
+- Record Volta Make target validation
+- Refresh Volta and CPU pilot handoff
+- Guard Volta PTX extraction capabilities
+- Isolate Volta matvec parity harness
+- Validate canonical DP4A matvec on Volta
+- Add bounded Volta PTX smoke test
+- Record GPU route audit and v7 CPU pilot gates
+- Guard GPU startup by device capability
+- Refresh current state and roadmap handoff
+- Constrain CPU quality pilot to available choices
+- Record passing Qwen4 CPU preflight v6
+- Pin template-native zero reasoning effort
+- Disable chain reasoning in CPU quality pilot
+- Pin CPU quality pilot protocol v4
+- Record aggregate build repair commit
+- Restore aggregate bare-metal build
+- Checkpoint ninth CPU pilot response
+- Record repeated IQ4_NL SSSE3 benchmark
+- Refresh CPU pilot and P1.439 work records
+- Prove IQ4_NL SSSE3 full-route parity
+- Add SSSE3 IQ4_NL down projection candidate
+- Checkpoint verified CPU pilot and first response
+- Audit historical T5500 V100 power sample
+- Record fresh 2048-token CPU pilot launch
+- Raise CPU pilot cap after second truncation audit
+- Refresh T5500 GPU safety gate evidence
+- Require exact pins when resuming CPU pilot
+- Refresh current CPU pilot run memory
+- Record corrected CPU pilot run checkpoint
+- Raise CPU pilot output cap after truncation audit
+- Add safe resume support to CPU quality pilot
+- Update CPU quality pilot progress checkpoint
+- Record active CPU quality pilot run
+- Persist pilot host snapshot before model runs
+- Clarify Codex instruction and skill discovery evidence
+- Add reproducible CPU quality pilot runner
+- Pin matched CPU quality pilot protocol
+- Add dispatched SSSE3 IQ2_XXS kernel
+- Finalize P1.437 work record
+- Record layer-4 CPU throughput baseline
+- Fix CPU benchmark manifest parity check
+- Add native layer-4 CPU benchmark harness
+- Record P1.436 verification work
+- Compose project layer-4 expert FFN operators
+- Add baseline IQ2_XXS expert projection
+- Verify layer-4 IQ4_NL expert down projections
+- Validate layer-4 expert FFN composition
+- Validate layer-4 MoE router and F32 matvec
+- Validate layer-4 FFN state mixing
+- Validate layer-4 attention residual bridge
+- Validate layer-4 attention post-convolution
+- Validate layer-4 attention output projection
+- Validate layer-4 attention gate with Q5_K kernel
+- Validate layer-4 fused attention against dense reference
+- Validate layer-4 BF16 R and sink projections
+- Validate layer-4 relative-logit inputs
+- Validate layer-4 K clipping and V RMSNorm
+- Validate Inkling layer-4 K/V short convolution
+- Record P1.421 implementation commit
+- Vectorize IQ4_XS projection for X5675 SSE4.1
+- Add baseline IQ4_XS Q8_K projection kernel
+- Validate layer-4 QKV projections and record IQ4_XS blocker
+- docs: finalize P1.418 work record
+- test: validate Inkling layer4 attention bridge
+- docs: finalize P1.417 work record
+- test: validate Inkling layer3 FFN post convolution
+- docs: finalize P1.416 work record
+- test: validate Inkling layer3 expert FFN
+- docs: finalize P1.415 work record
+- test: validate Inkling layer3 MoE router
+- docs: finalize P1.414 work record
+- test: validate Inkling layer3 FFN state mix
+- docs: finalize P1.413 work record
+- test: validate Inkling layer3 FFN input join
+- docs: finalize P1.412 work record
+- test: validate Inkling layer3 attention path
+- test: validate Inkling layer3 attention projections
+- test: validate Inkling layer2 MoE and residual
+- test: validate Inkling layer2 attention and FFN stages
+- test: validate Inkling layer2 KV convolution
+- test: validate Inkling layer2 QKV projections
+- test: validate Inkling layer2 attention bridge
+- test: validate Inkling layer1 FFN post convolution
+- test: validate Inkling layer1 expert FFN stages
+- test: validate Inkling layer1 MoE routing
+- test: validate Inkling layer1 FFN state mixer
+- test: validate Inkling layer1 FFN input bridge
+- test: validate Inkling layer1 post convolution
+- test: validate Inkling layer1 output projection
+- test: validate Inkling layer1 attention gate
+- test: validate Inkling layer1 fused attention
+- feat: validate Inkling layer1 relative logits
+- test: validate Inkling layer1 kv transforms
+- feat: validate Inkling layer1 kv convolution
+- feat: validate Inkling layer1 attention bridge
+- feat: validate Inkling layer0 FFN residual output
+- feat: validate Inkling layer0 expert FFN path
+- feat: capture Inkling layer0 MoE router
+- feat: capture Inkling layer0 FFN mixer boundary
+- docs: validate Inkling layer0 FFN input join
+- Record batch-position correction work
+- Correct layer-0 capture token positions
+- Record P1.369 validation work
+- Validate layer-0 post-convolution bridge
+- Record P1.368 validation work
+- Validate layer-0 Q6_K output projection
+- Record P1.367 validation work
+- Validate layer-0 gate and attention product
+- Record P1.366 attention parity work
+- Validate layer-0 fused attention against dense oracle
+- Record P1.365 attention capture work
+- Capture layer-0 attention join on pinned CPU
+- Record P1.364 layer-0 attention audit
+- Audit layer-0 attention callback join
+- Record P1.363 callback verification
+- Compose mapped BF16 projection with Rcur clipping
+- Record P1.362 mapped projection verification
+- Validate mapped BF16 dispatch on both CPUs
+- Record P1.358 through P1.361 verification work
+- Add bounded read-only BF16 tensor mapping
+- Profile BF16 dispatch and audit runtime reachability
+- Record P1.357 kernel verification
+- Port staged BF16 AVX2 kernel to NASM
+- Record P1.356 verification work
+- Add runtime-dispatched BF16 batch API
+- Record P1.355 verification work
+- Benchmark feature-major AVX2 BF16 staging
+- Record P1.354 verification work
+- Evaluate isolated AVX2 BF16 batch8 candidate
+- docs(perf): model BF16 weight load reuse
+- perf(cpu): profile BF16 projection cache behavior
+- perf(cpu): route variable BF16 batches through batch8
+- perf(cpu): evaluate eight-token BF16 projection
+- perf(cpu): benchmark BF16 batch size crossover
+- feat(cpu): add variable-token BF16 batch projection
+- feat(cpu): reuse BF16 weights across four tokens
+- feat(cpu): route BF16 projection through SSE2
+- feat(cpu): add measured SSE2 BF16 projection
+- docs: pin P1.344 work record commit
+- bench: measure scalar BF16 projection on both CPUs
+- docs: pin P1.343 work record commit
+- feat: add baseline BF16 projection kernel
+- docs: pin P1.342 work record commit
+- test: validate Inkling layer-zero relative projection
+- docs: pin P1.341 work record commit
+- capture: record Inkling layer-zero relative projection
+- audit: pin Inkling layer-zero relative projection
+- docs: record P1.338 and P1.339 commit evidence
+- test: validate Inkling layer-zero V projection
+- docs: record P1.337 commit evidence
+- audit: pin Inkling layer-zero V projection
+- docs: record P1.335 and P1.336 commit evidence
+- test: validate Inkling layer-zero K projection
+- docs: record P1.333 and P1.334 commit evidence
+- test: validate Inkling layer-zero Q projection
+- feat: capture Inkling layer-zero Q projection fixture
+- docs: validate Qwen4 Pi-Agent tool calling
+- docs: record Qwen4 ISTA adapter baseline
+- docs: pin requested Qwen4 model and adapter target
+- audit Inkling layer-0 attention and FFN sources
+- compute Inkling layers 0-5 through CPU FFN branch
+- capture and verify Inkling layer-0 residual state
+- audit Inkling layer-0 embedding and residual ancestry
+- compute Inkling layers 1-5 through CPU FFN branch
+- capture and verify Inkling layer-1 residual state
+- audit Inkling layer-1 residual state source
+- compute Inkling layers 2-5 through CPU FFN branch
+- capture and verify Inkling layer-2 residual state
+- audit Inkling layer-2 FFN state source
+- compute Inkling layers three through five in FFN branch
+- capture and verify Inkling layer-3 residual state
+- audit Inkling layer-3 FFN state source
+- compute Inkling layers four and five in FFN branch
+- capture and verify Inkling layer-4 residual state
+- audit Inkling layer-4 FFN state source
+- compute Inkling layer-5 state in CPU FFN branch
+- capture and verify Inkling layer-5 residual state
+- audit Inkling layer-5 FFN state source
+- feed computed Inkling token state through CPU FFN branch
+- compute Inkling token embedding state in SSE2
+- audit Inkling raw FFN block state sources
+- feat: compute Inkling current state mix input
+- feat: compute Inkling FFN residual input
+- docs: audit Inkling raw FFN state producers
+- feat: route normalized Inkling weights into aggregation
+- feat: compute Inkling router weight normalization
+- docs: audit Inkling router weight normalization
+- feat: gather computed Inkling router weights
+- docs: record refreshed T5500 SAFE_CPU baseline
+- feat: route computed Inkling top-k into FFN branch
+- docs: refresh T5500 post-reboot GPU1 inventory
+- feat: compute Inkling biased router scores
+- feat: compute Inkling router probabilities
+- feat: compute Inkling router logits from branch state
+- audit: trace Inkling router score inputs
+- feat: route computed Inkling top-k through FFN branch
+- feat: add baseline CPU Inkling top-k
+- audit: map remaining Inkling router inputs
+- feat: compute Inkling FFN mixes from raw states
+- feat: capture raw main Inkling FFN mix states
+- audit: map Inkling main FFN mix state inputs
+- feat: compute loop message from raw recurrent states
+- feat: capture raw Inkling loop message states
+- audit: trace raw Inkling loop message states
+- feat: compute Inkling loop message through FFN branch
+- audit: map Inkling loop message inputs
+- feat: feed computed controller into Inkling FFN branch
+- perf: match Inkling controller tinyBLAS arithmetic
+- feat: compute Inkling controller gates from GGUF
+- feat: add checked Inkling F32 matvec
+- feat: capture Inkling controller projection boundary
+- audit: map remaining Inkling controller inputs
+- feat: bind Inkling state query from GGUF
+- feat: dispatch native Inkling state mix
+- audit: identify state-mix capture CPU path
+- fix: match pinned scalar state-mix product order
+- audit: map state-mix drift at FFN gate
+- feat: add checked Inkling state-mix operator
+- feat: load FFN norm weight from verified catalog
+- docs: audit remaining FFN capture inputs
+- feat: bind expert weights through verified catalog
+- docs: audit Inkling payload and state ownership
+- test: feed computed control state into FFN branch
+- feat: add checked Inkling RMS norm operators
+- feat: add checked Inkling control operator
+- docs: audit minimum Inkling CPU connector
+- test: compose later-pass state and FFN branch
+- audit: bridge later-pass control to FFN norm
+- test: capture later-pass Inkling state mix
+- docs: audit later-pass FFN mix join
+- test: add pinned Inkling FFN branch harness
+- docs: update current Inkling phase status
+- test: bridge composed FFN output to upstream capture
+- docs: audit connected Inkling operator coverage
+- test: run Inkling MoE chain through convolution
+- test: compose Inkling down and weighted aggregate
+- feat: add ordered Inkling MoE aggregation
+- docs: clarify Inkling MoE reduction order
+- docs: audit weighted expert aggregation seam
+- feat: compose Inkling down projection operator chain
+- docs: audit SITU down projection seam
+- test: compose IQ3 XXS projection with SITU
+- feat: add scalar Inkling SITU operator
+- docs: audit IQ3 XXS runtime integration seam
+- test: validate IQ3 XXS routes across recurrent visits
+- feat: add IQ3 XXS indexed projection API
+- test: validate full IQ3 XXS expert row range
+- test: validate actual IQ3 XXS gate up rows
+- feat: add scalar IQ3 XXS Q8 K row dot
+- feat: capture Inkling IQ3 XXS gate up input
+- docs: audit Inkling IQ3 XXS gate up coverage
+- feat: bridge Inkling SITU to expert projections
+- docs: audit expert down projection coverage
+- feat: validate Inkling SITU expert activation
+- docs: audit Inkling expert activation coverage
+- feat: validate Inkling FFN MoE convolution path
+- feat: validate Inkling MoE expert aggregation
+- docs: map Inkling FFN recurrent state range
+- feat: map Inkling FFN post-convolution bridge
+- feat: validate Inkling post-expert router weighting
+- feat: validate Inkling router weight normalization
+- feat: validate Inkling router weight gathering
+- feat: validate Inkling router top-k selection
+- docs: record Qwen4 GPU1 baseline
+- docs: record Qwen4 T5500 CPU baseline
+- feat: validate Inkling expert selection bias
+- feat: validate Inkling router sigmoid probabilities
+- feat: validate Inkling MoE router logits
+- feat: audit Inkling FFN router activation path
+- feat: validate Inkling FFN norm weight multiply
+- feat: validate Inkling FFN RMS normalization
+- docs: bridge Inkling control output to FFN norm input
+- feat: validate later-pass Inkling FFN control arithmetic
+- docs: inventory Qwen4 target on T5500
+- docs: validate Inkling FFN state stack P1.222
+- Research architecture-aware GPU optimization strategy
+- Validate Inkling FFN mix probabilities and output
+- Map Inkling FFN mix graph ancestry
+- Audit Inkling FFN mix callback boundary
+- Validate Inkling attention residual addition
+- Audit Inkling FFN residual path
+- Bind Inkling attention projection to convolution state
+- Validate Inkling attention output projection
+- Validate Inkling layer-11 attention gate
+- Refresh T5500 V100 safety gate
+- Audit Inkling post-attention path
+- Validate Inkling fused attention arithmetic
+- Audit Inkling fused attention capture path
+- Validate Inkling table-sink broadcast
+- Validate relative table and sink projections
+- Audit relative attention table and sink captures
+- Validate Inkling relative-position projection
+- Audit Inkling R projection capture path
+- Validate Inkling Q clipping across core visits
+- Audit remaining Inkling graph operator gaps
+- Preserve convolution state across loop passes
+- Validate shared state across convolution roles
+- Validate convolution captures across loop passes
+- Verify model-backed convolution state continuity
+- Bind convolution dispatch to graph visits
+- Bind convolution dispatch to graph visits
+- Bind convolution dispatch to checked state slices
+- Complete model-backed convolution slice validation
+- feat: derive Inkling recurrent convolution slices
+- feat: validate model-backed dynamic Inkling V convolution
+- feat: validate model-backed dynamic Inkling K convolution
+- feat: validate model-backed Inkling static convolution
+- docs: define P1.192 model convolution validation
+- feat: add scalar Inkling convolution state transition
+- feat: add checked Inkling recurrent state storage
+- feat: derive Inkling recurrent and KV state layout
+- feat: bind Inkling graph visits to tensor views
+- docs: record local CPU regression baseline
+- feat: bind Inkling loop plan to GGUF metadata
+- test: complete Inkling read-only loading boundary
+- Record model-backed IQ4_NL dispatch validation
+- Add bounded IQ4_NL expert range dispatch
+- Record indexed IQ4_NL composition validation
+- Compose indexed IQ4_NL expert projections
+- Validate multi-token indexed expert dispatch
+- Record indexed dispatch validation evidence
+- Add indexed expert dispatch contract
+- Record IQ4_NL Q8_0 model projection evidence
+- Add baseline-safe IQ4_NL Q8_0 expert projection
+- Record IQ4_NL route and activation audit
+- Capture IQ4_NL indexed expert routes
+- Record Q4_K graph projection evidence
+- Add baseline-safe Q4_K row projection operator
+- Record Q6_K graph projection evidence
+- Add typed Q6_K range projection validation
+- Record Q6_K row operator evidence
+- Add baseline-safe Q6_K row operator
+- Record Inkling graph matrix format coverage
+- Map Inkling graph matrix tensor usage
+- Record all Q5_K graph projection parity
+- Trace every Inkling Q5_K graph projection
+- Record actual internal Q5_K projection parity
+- Capture internal Inkling Q5_K projection traces
+- Record Q5_K typed view validation
+- Add typed Q5_K tensor view operator API
+- Record Qwen3 regressions for Q5_K operator
+- Validate assembly-quantized Inkling output projection
+- Record Q8_K quantizer validation
+- Add baseline-safe Q8_K assembly quantizer
+- Record P1.169 full matvec validation
+- Validate full streamed Q5_K assembly matvec
+- Add streamed Q5_K Q8_K assembly matvec
+- Record P1.168 operator validation work
+- Validate Q5_K Q8_K assembly row operator
+- Add baseline Q5_K Q8_K scalar row operator
+- Scope next Inkling Q5_K operator task
+- Record P1.167 integration audit
+- Audit Inkling Q5_K runtime integration seam
+- Record P1.166 validation work
+- Validate full Inkling Q5_K output projection
+- Record P1.165 agent activity
+- Validate Inkling output row with model activation
+- Record P1.164 agent activity
+- Validate bounded Inkling Q5_K output row projection
+- docs: record P1.163 gate reconciliation
+- docs: reconcile Inkling scalar oracle gates
+- docs: record P1.162 operator oracle work
+- feat: compose Inkling attention residual oracle
+- docs: record P1.161 phase audit
+- docs: audit remaining phase blockers
+- docs: record P1.160 benchmark instrumentation
+- feat: capture CPU dispatch in benchmark manifests
+- docs: record P1.159 audit activity
+- docs: audit CPU dispatch observability
+- docs: record P1.158 research activity
+- docs: audit external inference optimization strategies
+- docs: record P1.157 oracle work
+- feat: add Inkling attention output residual oracle
+- docs: record P1.156 clip gate work
+- feat: add Inkling QK clip and gate oracle
+- docs: record P1.155 operator slice work
+- feat: compose Inkling scalar operator slice
+- docs: record P1.154 SITU oracle work
+- feat: add Inkling SITU activation oracle
+- docs: record P1.153 routing oracle work
+- feat: add Inkling sigmoid routing oracle
+- docs: record P1.152 attention oracle work
+- feat: add Inkling attention scalar oracle
+- docs: record P1.151 convolution oracle work
+- feat: add Inkling convolution state oracles
+- docs: record P1.150 scalar oracle work
+- feat: add Inkling scalar operator oracles
+- docs: record P1.149 oracle assessment work
+- docs: assess Inkling operator oracle availability
+- docs: close P1.148 reader sweep record
+- feat: verify full Inkling GGUF reader parity
+- docs: close P1.147 work record
+- test: sweep local Inkling GGUF tensor inventory
+- docs: close P1.145 and P1.146 work record
+- feat: verify raw Inkling tensor reads and Q5_K parity
+- docs: close P1.144 work record
+- feat: add read-only Inkling tensor views
+- docs: close P1.143 work record
+- feat: add Inkling top-k fixture comparator
+- docs: close P1.141 and P1.142 work record
+- feat: validate pinned Inkling metadata and fixtures
+- docs: close P1.140 work record
+- docs: define isolated Inkling CPU runtime gates
+- Record P1.139 completion commit
+- Record Inkling runtime readiness gate
+- Correct adapter parity report checksum
+- Record P1.138 completion commit
+- Verify Inkling adapter export tensor parity
+- Record P1.137 completion commit
+- Audit adapter recipe base revision pin
+- Record P1.136 completion commit
+- Fingerprint public Inkling adapter base weights
+- Record P1.135 completion commit
+- Verify pinned vLLM adapter tensor names
+- Record P1.134 completion commit
+- Reconcile pinned Inkling adapter metadata
+- Record P1.133 completion commit
+- Validate serialized Inkling sidecar independently
+- Record P1.132 completion commit
+- Specify metadata-only Inkling sidecar v1
+- Record P1.131 completion commit
+- Preflight pinned Inkling converter inputs
+- Finalize P1.130 work record
+- Verify Inkling EOS and end-of-turn token semantics
+- Finalize P1.129 work record
+- Render pinned Inkling chat template and record token IDs
+- Finalize P1.128 work record
+- Bind Inkling tokenizer fixtures to runtime proposal
+- Finalize P1.127 work record
+- Record current-head WikiText CPU quality screen
+- Record current Fedora CPU baseline and P1.125 assessment
+- Verify Inkling tokenizer against upstream fixture
+- Validate pinned Inkling model metadata
+- Map Inkling tensors to source runtime roles
+- Record pushed P1.121 parity commit
+- Complete Q2_0 reader parity across Inkling artifacts
+- Validate IQ3_XXS Q2_0 reader parity
+- Record current validation limits and baselines
+- Refresh GPU baseline safety gate
+- Record T5500 connectivity recheck
+- Reconcile Inkling reader coverage and Q2_0 gate
+- Refresh IQ3_S reader parity evidence
+- Validate IQ3_XXS IQ3_S reader parity
+- Validate IQ3_XXS IQ4_NL reader parity
+- Validate IQ3_XXS Q6_K reader parity
+- Validate IQ3_XXS Q5_K reader parity
+- Validate IQ3_XXS Q4_K reader parity
+- Validate IQ3_XXS F32 reader parity
+- Validate IQ3_XXS BF16 reader parity
+- Validate IQ3_S tensor in IQ3_XXS variant
+- Validate IQ4_NL tensors in IQ3_XXS variant
+- Refresh Q6_K variant regression evidence
+- Validate Q6_K tensors in IQ3_XXS variant
+- Validate Q5_K tensors in IQ3_XXS variant
+- Refresh Q4_K variant regression evidence
+- docs: separate llama.cpp benchmarks from llm.asm roadmap
+- Validate Q4_K tensors in IQ3_XXS variant
+- Validate Q8_0 tensors in IQ3_XXS variant
+- Inventory IQ3_XXS artifact header
+- Validate IQ3_S F32 reader parity
+- Validate IQ3_S F32 reader parity
+- Validate IQ3_S BF16 reader parity
+- Validate IQ2_XXS reader parity in IQ3_S variant
+- Validate IQ2_XXS parity in IQ3_S variant
+- Validate IQ3_XXS reader parity in IQ3_S variant
+- Validate IQ3_XXS tensors in IQ3_S variant
+- Verify IQ2_S IQ3_S variant through reader
+- Validate IQ2_S tensors in IQ3_S variant
+- Verify IQ1_S IQ3_S variant through reader
+- Validate IQ1_S tensors in IQ3_S variant
+- Verify IQ2_XS IQ3_S variant through reader
+- Validate IQ2_XS tensors in IQ3_S variant
+- Verify IQ4_XS IQ3_S variant through reader
+- Validate IQ4_XS tensors in IQ3_S variant
+- Reconcile quantization coverage by artifact variant
+- Validate IQ4_XS tensors through generic reader
+- Integrate IQ4_XS in generic GGUF reader
+- Validate actual IQ4_XS artifact tensors
+- Add standalone IQ4_XS decoder oracle
+- Validate IQ2_S tensors through generic reader
+- Integrate IQ2_S in generic GGUF reader
+- Validate actual IQ2_S artifact tensors
+- Add standalone IQ2_S decoder oracle
+- Verify IQ1_S tensors through GGUF reader
+- Validate actual IQ1_S tensors against decoder oracle
+- Add standalone IQ1_S decoder oracle
+- Verify IQ2_XS tensors through GGUF reader
+- Validate actual IQ2_XS tensors against decoder oracle
+- Add standalone IQ2_XS decoder oracle
+- Verify IQ2_XXS tensors through GGUF reader
+- Validate actual IQ2_XXS tensors against decoder oracle
+- Add standalone IQ2_XXS decoder oracle
+- Verify IQ3_XXS actual tensors through GGUF reader
+- Validate IQ3_XXS tensors and integrate GGUF reader
+- Add standalone IQ3_XXS decoder oracle
+- Verify actual IQ3_S tensors through GGUF reader
+- Integrate IQ3_S in generic GGUF reader
+- Verify all actual IQ3_S tensors
+- Vectorize IQ3_S block decoding
+- Add standalone IQ3_S decoder oracle
+- Record extended P1.60 CPU validation
+- Record P1.61 T5500 connectivity blocker
+- Complete P1.60 Fedora CPU baseline refresh
+- Record P1.60 blocker investigation
+- Record Fedora CPU baseline availability gate
+- Record P1.59 completion commit
+- Verify quant tensors through generic reader
+- Record P1.58 completion commit
+- Validate GGUF reader regression compatibility
+- Record P1.57 completion commit
+- Verify all Q6_K tensors through generic reader
+- Record P1.56 completion commit
+- Verify actual Q6_K generic reader output
+- Record P1.55 completion commit
+- Integrate Q6_K in generic GGUF reader
+- Record P1.54 completion commit
+- Verify all actual Q6_K tensor decoding
+- Record P1.53 completion commit
+- Verify actual Q6_K tensor decoding
+- Record P1.52 Q6_K decoder verification
+- Add standalone GGML Q6_K decoder
+- Record P1.51 reader integration
+- Integrate Q5_K in GGUF tensor reader
+- Record P1.50 Q5_K inventory parity
+- Verify all actual Inkling Q5_K tensors
+- Record P1.49 Q5_K tensor parity
+- Verify actual Q5_K tensor decoding
+- Record P1.48 Q5_K decoder verification
+- Add standalone GGML Q5_K decoder
+- Record P1.47 reader integration
+- Integrate Q4_K in GGUF tensor reader
+- Record P1.46 Q4_K inventory parity
+- Verify all actual Inkling Q4_K tensors
+- Record P1.45 actual tensor parity
+- Verify actual Q4_K tensor decoding
+- Record P1.44 Q4_K decoder verification
+- Add standalone GGML Q4_K decoder
+- Record P1.43 reader integration verification
+- Integrate IQ4_NL in GGUF tensor reader
+- Record P1.42 IQ4_NL inventory parity
+- Verify all actual Inkling IQ4_NL tensors
+- Record P1.41 tensor parity result
+- Verify actual IQ4_NL tensor decoding
+- Record P1.40 decoder verification
+- Add isolated GGML IQ4_NL decoder
+- Record P1.39 validation outcome
+- Validate complete Inkling tensor metadata contract
+- Map Inkling global tensors to source roles
+- Specify Inkling layer execution contract
+- Review Inkling CPU data path readiness
+- Consolidate Inkling format readiness evidence
+- Verify all Inkling Q8 tensors against C oracle
+- Validate actual Q8 row through assembly matmul
+- Repack and verify actual Inkling Q8 tensor
+- Add single-tensor conversion manifest contract
+- Verify actual Inkling Q8 tensor decoding
+- Exercise repacked Q8 rows in assembly math tests
+- Repack GGML Q8 blocks to split rows
+- Compare Q8 decoder with compiled C oracle
+- Add checked GGUF Q8_0 decoder
+- Test GGUF float widening byte semantics
+- Validate complete Inkling tensor metadata inventory
+- Add Inkling runtime metadata schema proposal
+- Document Inkling loop topology schema gap
+- Specify Inkling loop tensor mapping slice
+- Map Inkling GGUF types to runtime formats
+- Finalize P1.19 evidence commit pointer
+- Validate Inkling loop controller tensor metadata
+- Finalize P1.18 evidence commit pointer
+- Add Inkling cross-pass controller reference
+- Finalize P1.17 evidence commit pointer
+- Add Inkling loop state-slot reference model
+- Finalize P0.13a evidence commit pointer
+- Cross-check official Inkling IQ3_S tensor metadata
+- Capture deterministic Inkling reference logits fixtures
+- Finalize P0 evidence work record pointers
+- Record T5500 Inkling reference baselines and GPU gates
+- Align Phase 2 status with completed diagnostics
+- Record P0.7 evidence revision
+- Document remaining T5500 V100 safety evidence
+- Record CPU math regression revision
+- Capture CPU math oracle regression
+- Record CPU regression revision
+- Record full CPU regression recheck
+- Record GPU gate refresh commit
+- Refresh GPU execution gate evidence
+- Record P2.2 completion revision
+- Add read-only GPU inventory diagnostics
+- Document PTX architecture requirements
+- Close P0 topology and tensor inventory checks
+- Record paired Qwen3 CPU quantization benchmarks
+- Add randomized paired CPU benchmark runner
+- Accept explicit prompts in CPU benchmark runner
+- Record CPU details in benchmark manifests
+- Add real-model Q4 quality gate
+- Record Q4 quality gate source blocker
+- Enable production mixed v3 Q4 inference
+- Add descriptor-driven Q4 embedding and head paths
+- Dispatch v3 Q8 projections by tensor descriptor
+- Add v3 tensor descriptor runtime lookup
+- Add Q4 threadpool dispatch parity tests
+- Finalize assembly metadata work record
+- Validate Q4 metadata and keep inference gated
+- Load mixed Q4 tensors in Python reference
+- Verify mixed Q4 export metadata
+- Finalize scalar Q4 fallback work record
+- Add baseline-safe scalar Q4 matvec
+- Finalize CPU baseline work records
+- Record T5500 SAFE_CPU Qwen3 baseline
+- Record T5500 inventory commit
+- Complete T5500 DIMM inventory follow-up
+- Make CPU baseline manifests portable and explicit
+- Align phase status with safe CPU evidence
+- Correct next CPU baseline task reference
+- Record documentation audit commit
+- Refresh current CPU support documentation
+- Record safe scalar dispatch evidence
+- Add safe scalar CPU dispatch gate
+- docs: finalize safe CPU inference evidence
+- feat: integrate scalar safe CPU inference path
+- docs: finalize P1.5d4a evidence record
+- feat: add scalar Q8 threadpool path
+- docs: finalize P1.5d3 evidence record
+- feat: add baseline-safe attention primitives
+- docs: finalize P1.5d2 evidence record
+- refactor: use baseline SSE for transformer scalar setup
+- docs: finalize P1.5d1 evidence record
+- refactor: use baseline SSE in startup and serving paths
+- docs: finalize scalar selection and Q8 records
+- feat: add scalar argmax and Q8 fallback kernels
+- docs: finalize scalar rope test evidence
+- build: link scalar math test shim
+- feat: add scalar transcendental and rope helpers
+- docs: finalize scalar math work record
+- feat: add baseline-safe scalar math primitives
+- docs: finalize safe fallback audit record
+- docs: map safe X5675 inference fallback
+- docs: record validated agent work ledger
+- docs: add lightweight documentation validation
+- feat: add AVX2 Q4_0 matvec kernel
+- feat: add versioned asmbin tensor metadata
+- feat: add versioned asmbin tensor metadata codec
+- feat: add Q4_0 reference quantizer
+- docs: pin upstream Q4_0 format rules
+- docs: pin P1.6 progress evidence commit
+- test: cover CPU gate and hybrid core dispatch
+- bench: record Fedora CPU affinity baseline
+- feat: gate CPU inference on detected ISA
+- feat: report CPU ISA and OS vector state
+- docs: audit current CPU ISA baseline
+- test: establish Fedora Qwen3 CPU baseline
+- docs: record Phase 0 hardware and model baselines
+- docs: add ARM64 and Android mobile roadmap
+- history: pin documentation restructuring completion commit
+- roadmap: record documentation and AI workflow milestone
+- tools: record verified GitHub integration scope for docs session
+- docs: index AI governance and handoff workflow
+- history: record documentation and AI workflow restructuring
+- memory: update current state with documentation and agent workflow
+- skills: mark repository skill runtime compatibility as unverified
+- skills: clarify pending agent-client integration validation
+- skills: distinguish authored skills from client-validated integration
+- tasks: add documentation governance checklist to index
+- tasks: index documentation governance track
+- tasks: track agent and documentation infrastructure validation
+- tasks: include AI workflow and handoff references
+- instructions: index concise handoff template
+- instructions: add concise agent handoff template
+- planning: link architecture plan to canonical task system
+- roadmap: centralize task authority and phase navigation
+- docs: make docs README the central navigation map
+- docs: simplify root README into navigation and quick start
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- docs: add project memory knowledge history and templates
+- skills: add reusable repository agent skills
+- skills: add reusable repository agent skills
+- skills: add reusable repository agent skills
+- skills: add reusable repository agent skills
+- skills: add reusable repository agent skills
+- skills: add reusable repository agent skills
+- docs: add canonical agent instructions and AI workflow
+- docs: add canonical agent instructions and AI workflow
+- docs: add canonical agent instructions and AI workflow
+- docs: add canonical agent instructions and AI workflow
+- docs: add canonical agent instructions and AI workflow
+- docs: add canonical agent instructions and AI workflow
+- tasks: add atomic phase checklist
+- tasks: add atomic phase checklist
+- tasks: add atomic phase checklist
+- tasks: add atomic phase checklist
+- tasks: add atomic phase checklist
+- tasks: add atomic phase checklist
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- docs: establish documentation structure and indexes
+- roadmap: record expanded hardware planning update
+- docs: clarify fork lineage and working repository
+- docs: add hardware portability and memory safety guardrails
+- bench: add two-system topology and shared-memory test matrix
+- roadmap: define two-system hardware and memory workstream
+- plan: add two-system compatibility and shared-memory milestones
+- docs: expand CPU quantization and hybrid research for both systems
+- docs: index hardware and memory architecture
+- docs: add hardware and heterogeneous memory architecture
+- roadmap: cross-link prior Inkling DFlash2 planning
+- docs: cross-link existing Inkling DFlash2 planning
+- roadmap: link CPU quantization and hybrid autotune workstream
+- bench: define reproducible CPU GPU hybrid benchmark protocol
+- planning: add Inkling CPU GPU quantization and autotuning roadmap
+- research: document CPU quantization and hybrid CPU GPU inference
+- docs: add CPU quantization and hybrid inference planning index
+- research: extending Bonsai 2.5 27B context on 8 GB (KV types: quality + speed, MTP draft window, measured limits, engine-level next steps)
+- GPU: temperature + top-p sampling on the GPU, bit-exact with the CPU sampler
+- server: /health reports server_version (hash of server.py) so clients never reuse a server running older code
+- server: a client disconnecting mid-stream no longer leaks its tokens into the next request
+- temper promote: 20261129-215337-matmul_t2q_mma3 onto 4aa52a0ac7
+- PRACTICES: one GPU job at a time, exclusive lock, heat
+- temper: vectorized-permuted-xscale-smem-loads (matmul_t2q_glu x0.988, matmul_t2q_mma3 x1.023)
+- README: fork notice, GPU backend section with benchmarks and a tested quick start; fork features in the 01 README; LICENSE: fork copyright line
+- docs: roadmap (R1-R15 + log), practices, research notes; Temper harness lives on the harness branch
+- GPU: launch-geometry contract for matvec_t2q
+- serve: KV-cache snapshots (SAVE <path> / LOAD <path>)
+- GPU.md: Codex CLI tip, reasoning effort minimal for small models
+- server: never leak a <think> split across tokens into streamed reasoning
+- server: OpenAI Responses API (/v1/responses) over the chat-completions core
+- 05-ebpf-jev: harden LSM socket hooks, cgroup taint, and add 4-GPU pi.dev swarm & offline egress arenas
+- docs: sync exact binary sizes, auto thread default, and clean typography
+- Fix #9, #10, #38: auto-detect CPUs and adaptive spin/yield barriers
+- Fix #15 zero-dim check, #35 macOS toolchain lookup, #37 REPO_ROOT, and sync binary sizes
+- os: word-wrap the VGA console instead of splitting words at the edge
+- os: reserve the last VGA column so glyphs never touch the display edge
+- Broaden Phases 04+ living-lab scope in CONTRIBUTING.md and README.md
+- Refresh README.md landing page and add CONTRIBUTING.md
+- Add numpy-only trainer verification harness
+- README: tensor-core prefill numbers, test counts, new scripts
+- GPU: tensor-core prefill (~12,200 tok/s at pp512, +36% vs llama.cpp)
+- asm-llm: clamp -n to the capacity of the generated-token buffer
+- GPU: opt-in Programmatic Dependent Launch build (make gpu-pdl)
+- os: make /reboot reach 0xCF9 even if the 8042 is missing or stuck
+- os: derive the boot banner model name from the loaded .asmbin
+- ci: build all phases and boot-test the OS in QEMU with KVM
+- os: add /reboot command and Ctrl-R / serial BREAK hard reset
+- Include pretrained 21 KB INT8 and GBDT model packs in 05-ebpf-jev/ml/out
+- Add 05-ebpf-jev: 21 KB INT8 recurrent decision model inside Linux 6.12 eBPF LSM
+- GPU: int8 KV cache build (make gpu-kv8)
+- README: GPU backend, server, new model support, current binary sizes
+- Long contexts, regression suite, GPU docs and CI
+- Untied LM heads, optional QK-norm (Llama-style models), more templates
+- JSON mode: grammar-constrained decoding for response_format
+- Add --serve engine and an OpenAI-compatible HTTP server
+- CLI: --system prompt for the Qwen3 chat template
+- Validate .asmbin files before use; reject out-of-vocab prompt ids
+- ppl_eval.py: --tmpdir option, fail clearly on truncated logits dumps
+- GPU: flash-attention prefill (FP32, causal, shared-memory K/V tiles)
+- Add YaRN RoPE scaling (HF transformers semantics)
+- GPU: batched prefill with int8 tensor-core matmul
+- Add llama-perplexity-compatible PPL/KL evaluation script
+- Add GGUF Q2_0 ternary to .asmbin converter
+- Add CUDA GPU backend: hand-written PTX kernels driven from NASM
+- Add 04-ring1-kernel-surgeon: Ring -1 AMD SVM hypervisor + MiniCPM5-2B live kernel patcher
+- docs(01): document that <think> blocks stay in --chat history
+- build: add cross-platform Makefile for macOS compatibility
+- perf(train): vectorize tp_transpose_f32 with 8x8 AVX2 in-register SIMD transpose
+- docs(01): note that the -t default (32) does not adapt to the CPU
+- fix(train): reject model shapes the kernels cannot use
+- docs(train): refresh asm-gpt-train sizes in the Phase 3 README
+- Add FAST_Q8=1 INT8xINT8 AVX2+F16C kernel, .asmbin v2 FP16 scales, and parallel GQA attention
+- Add persistent KV-cache multi-turn chat to Phase 2 OS and Phase 1 --chat
+
+---
+
+Generated on 2026-12-11
