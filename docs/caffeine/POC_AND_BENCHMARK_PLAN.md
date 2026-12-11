@@ -9,18 +9,20 @@
 
 A looped target can spend more compute per emitted token while emitting fewer external reasoning tokens. The relevant comparison is total time to a successful answer, not raw decode speed in isolation.
 
-A reported 44% increase in per-token cost means:
+The controlled Qwen4 v2.2 scorecard reports mean H100 throughput of 2,164.5 tok/s for stock XHigh and 1,209.5 tok/s for T=3. That is **44.1% lower throughput**, which corresponds to **1.79× time per generated token** (about 78.9% more time per token), not 1.44×. Source: [controlled scorecard](https://github.com/jasontitus/loopedqwen/blob/main/docs/SCORECARD_QWEN4_35B.md).
 
-    looped token cost = 1.44 × ordinary token cost
+Using that measured throughput ratio as a simplified decode-only model:
 
-Under a simplified decode-only model, if the looped run emits one third as many generated tokens as the external-reasoning run:
+    looped token cost = 2,164.5 / 1,209.5 ≈ 1.789 × stock token cost
+    if looped run emits one third as many generated tokens:
+    time ratio = 1.789 × (1 / 3) ≈ 0.596
+    theoretical decode-time improvement ≈ 1 / 0.596 ≈ 1.68×
 
-    time ratio = 1.44 × (1 / 3) = 0.48
-    theoretical decode-time improvement = 1 / 0.48 ≈ 2.08×
+That is still a plausible win. If the reduction is instead 48.9% (a token-count ratio of 0.511), the simplified ratio is 1.789 × 0.511 ≈ 0.914, or about 8.6% less decode time. That is consistent in scale with the author's roughly 9% wall-clock improvement reported for structured planning, but it is not a replacement for measuring end-to-end time.
 
-That is a plausible win, but it is conditional. It excludes prefill, prompt length, any extra wrapper/controller work, model-loading cost, answer-token changes, verification, retries, and differences in task quality. It also assumes the 3:1 token ratio is measured on matched tasks and counts comparable tokens.
+These calculations exclude prefill, prompt length, controller/wrapper work, model-loading cost, changes in answer tokens, verification, retries, and quality differences. They assume comparable tokens and matched workloads. Do not conflate a reduction in thinking tokens with the same reduction in total generated tokens.
 
-Do not treat the 3:1 reduction as established across workloads. Prior controlled loop evaluations reported task-dependent results: some structured planning/repair workloads reduced thinking-token use, while open-ended math/coding workloads did not consistently do so. The first experiment must establish the actual token ratio and wall-clock result for the user's selected Qwen4 profile and task mix.
+The 3:1 token ratio is a workload hypothesis, not an established general result. The controlled evaluation found roughly 46%–49% fewer thinking tokens on structured planning and bug repair, but little or no average-token reduction on open-ended math and competition coding, where T=3 was materially slower. The first experiment must establish the actual ratio and wall-clock result for the user's selected Qwen4 profile and task mix. See the [retest report](https://blog.tiltastech.com/projects/looped-qwen4-controlled-reanalysis/).
 
 Keep these measurements separate:
 
@@ -155,6 +157,8 @@ Only after the fixed loop profile passes the task-quality gate:
 8. Sweep supported draft lengths and report committed target tokens per second including all proposal/verification overhead.
 
 A generic drafter's acceptance on the base model is not evidence of acceptance on the adapted loop target. Do not combine a loop adapter, several domain LoRAs, a dynamic router, and DFlash2 in the first experimental change.
+
+**Important adapter-composition risk:** the public Qwen4 v2.2 loop scorecard used no ordinary in-layer LoRAs (lora_rank=0 and coda_lora_rank=0). The author's retest reports that jointly trained layer LoRAs had previously provided a shortcut that suppressed the loop gates; removing them opened the gates substantially. This does not prove that every separately trained inference-time domain LoRA is incompatible, but it means compatibility cannot be assumed. Test the loop adapter alone first, then each domain adapter in isolation and in the exact intended composition. Record loop-gate activation/bridge behavior where exposed, task quality, token counts, and latency.
 
 ## 8. Phase 6 — route policy / OpenCodifier
 
