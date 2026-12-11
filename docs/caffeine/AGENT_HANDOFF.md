@@ -110,7 +110,7 @@ Define workloads, quality gates, model hashes, baselines, repetitions, telemetry
 - committed target tokens/sec;
 - multi-session aggregate throughput.
 
-Reconcile the reported 44% per-token cost increase with any measured token reduction. For example, a one-third token ratio implies an idealized 2.08× decode-only speedup under the simplified 1.44× token-cost assumption, but this is not an end-to-end prediction. Verify the token ratio and wall-clock result from matched tasks.
+Use the controlled scorecard figures rather than describing the result as simply 44% more per-token cost: stock XHigh averages 2,164.5 tok/s and T=3 averages 1,209.5 tok/s, so T=3 has 44.1% lower throughput and about 1.789× time per token. Under a simplified decode-only model, a one-third total-token ratio would imply about 1.68× speedup; a 48.9% thinking-token reduction implies about 8.6% lower decode time. These are sensitivity calculations, not end-to-end predictions. Verify total generated tokens and wall-clock from matched tasks. See the scorecard: https://github.com/jasontitus/loopedqwen/blob/main/docs/SCORECARD_QWEN4_35B.md.
 
 ### E. Refined implementation roadmap
 
