@@ -21,6 +21,15 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 - [P3.8 per-device hot-row cache](2026-12-08-hot-row-cache.md) — key/version identity, replacement policy, leased-slot lifetime and fake-backend boundary.
 - [P3.10 expert residency metadata](2026-12-08-expert-residency-metadata.md) — explicit tier/state transitions, bounded leases and metadata-only boundary.
 - [P3.13 cold expert staging](2026-12-08-cold-expert-staging.md) — staged host load, UUID-pinned GPU1 promotion and runtime-binding gates.
+- [RTX 5060 Ti, GGUF, Inkling-2-Mini and DFlash2 implementation plan](2026-12-02-inkling-dflash2-rtx5060ti.md) — consolidated from the early-December research branch.
+- [Adapter portfolio and logical routing plan](2026-12-adapter-portfolio-and-router.md) — adapter selection and routing design.
+- [Agent handoff — model, Engram and platform research program](2026-12-agent-handoff.md) — execution guidance for the research program.
+- [Agent quickstart — research branch](2026-12-agent-quickstart.md) — onboarding for the research branch.
+- [Atomic task register — platform research](2026-12-atomic-task-register.md) — atomic task breakdown for platform research.
+- [Engram artifact, memory and benchmark contract](2026-12-engram-artifact-and-benchmark-contract.md) — Engram artifact and benchmark contract.
+- [Parallel chat architecture — cooperative single-session inference](2026-12-parallel-chat-architecture.md) — cooperative single-session inference planning.
+- [Platform architecture and research roadmap](2026-12-platform-architecture-roadmap.md) — platform architecture and research direction.
+- [Quantization, RL training and LiteRT experiment plan](2026-12-quantization-rl-litert-experiments.md) — quantization, RL and LiteRT experiments.
 
 ## Rules
 

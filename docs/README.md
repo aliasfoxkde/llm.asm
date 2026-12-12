@@ -23,6 +23,8 @@ This directory is the human- and agent-facing knowledge system for llm.asm. Use 
 | research/ | Source-backed analysis, technical investigations and hypotheses | [Research index](research/README.md) |
 | planning/ | Intended architecture, delivery strategy and durable decisions | [Planning index](planning/README.md) |
 | tasks/ | Atomic checklists, one file per implementation phase; authoritative task state | [Task files](tasks/README.md) |
+| audits/ | Time-bounded findings, evidence, limitations and remediation priorities | [Audit index](audits/README.md) |
+| handoffs/ | Explicit execution contracts for named follow-on scopes | [Handoff index](handoffs/README.md) |
 | instructions/ | Long-form agent instructions, workflow and handoff policy | [Instructions index](instructions/README.md) |
 | history/ | Milestones, decision outcomes and evidence-oriented AI work records | [History index](history/README.md) |
 | memory/ | Compact, curated state for resuming work across sessions | [Memory index](memory/README.md) |

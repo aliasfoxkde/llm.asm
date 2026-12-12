@@ -25,6 +25,23 @@ This folder contains source-backed investigations, technical analysis, compatibi
 - [T5500 and V100 SXM2 physical safety evidence](2026-12-04-t5500-v100-sxm2-safety.md)
 - [Inkling2Loop runtime gap and acceptance contract](2026-12-04-inkling2loop-runtime-gap.md)
 - [Pinned Inkling short-convolution source contract](2026-12-05-inkling-convolution-source-contract.md)
+- [Inkling-2-Mini, GGUF quantization and DFlash2](2026-12-02-inkling-dflash2.md)
+- [Adapter-aligned speculative decoding and hybrid draft portfolio](2026-12-adapter-aligned-speculative-decoding.md)
+- [Compact latent reasoning and dynamic compute allocation](2026-12-compact-latent-reasoning.md)
+- [Domain-specialized LoRA portfolios and logical routing](2026-12-domain-specialized-lora-routing.md)
+- [Engram addressing, semantic retrieval and VIVERE knowledge overlays](2026-12-engram-vivere-retrieval-optimization.md)
+- [Engram optimization and VIVERE knowledge-transfer research](2026-12-engram-vivere-transfer.md)
+- [Joint adaptive reasoning and cooperative inference research program](2026-12-joint-reasoning-throughput-research-program.md)
+- [Google LiteRT and LiteRT-LM runtime architecture review](2026-12-litert-runtime-review.md)
+- [ARM64 and mobile inference research plan](2026-12-mobile-arm64.md)
+- [Model architecture research: Qwen4, LFM2.5 and Inkling](2026-12-model-architecture-landscape.md)
+- [Parallel chat architecture, single-stream inference and token efficiency](2026-12-parallel-chat-architecture.md)
+- [Quantization research: APEX, GPTQ, RCO and low-bit methods](2026-12-quantization-apex-gptq-ternary-review.md)
+- [Qwen4 CodeSec-REAP-25pct expert pruning and domain specialization](2026-12-qwen4-codesec-reap-review.md)
+- [Qwen4 RCO quantization and recurrent-loop adapter review](2026-12-qwen4-rco-quantization-and-loop-adapter-review.md)
+- [Recurrent-depth adaptation of Qwen4-35B-A3B](2026-12-recurrent-depth-qwen4.md)
+- [External code and research references for llm.asm](2026-12-reference-projects.md)
+- [Reinforcement learning and domain-adapter training research](2026-12-rl-domain-adapter-training-review.md)
 
 ## Research record standard
 
