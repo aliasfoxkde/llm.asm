@@ -30,6 +30,8 @@ R1–R15 remain tracked in the prior roadmap history: agent-aware KV, Responses 
 
 R16 (proposed, moeshift research): **Optional SSD-backed MoE expert working set** — versioned expert store, bounded SSD→host→GPU path, phase budgets, demand cache and advisory lookahead ([tasks](tasks/2026-12-moeshift-integration.md), [audit](research/2026-12-moeshift-ssd-expert-offload.md)). Status: todo (R16.0 gate); R16.0 must prove a resident MoE baseline and measured capacity case before R16.1–R16.10 implementation.
 
+R17–R24 (proposed, prefill-decode research): a phase-specialized execution and state-ABI program — R17 versioned execution-state ABI and memory-lifetime contract; R18 prefill/decode phase-representation feasibility; R19 Blackwell NVFP4 PTX/JIT feasibility; R20 offloaded disaggregated prefill (blocked on evidence); R21 model-specific learned KV compaction; R22 pair-specific cross-model state bridge; R23 optional Linux NVIDIA-driver transport qualification; R24 neural drafter adapter and batched target verification. See [state-ABI architecture](architecture/phase-specialized-execution-and-state-abi.md), [research](research/2026-12-10-prefill-decode-state-infrastructure.md), [tasks](tasks/2026-12-external-inference-systems.md) and [handoff](handoff/2026-12-external-inference-systems.md).
+
 ## Current workstream: two-system CPU/GPU, memory and autotuning
 
 | System | Hardware | Intended role |
@@ -90,10 +92,15 @@ The initial handset is a feasibility target, not a support claim. Virtual RAM is
 - What sustained tokens/joule and thermal envelope does the phone achieve?
 - Can Android maintain an explicitly user-started local server under Doze and OEM policies?
 - Is SSD-backed expert offload justified for any currently supported llm.asm MoE model/backend? R16.0 must establish the exact model, router, quantization, resident reference, memory deficit and measured SSD/host-to-device/energy budget before implementation. If there is no executable MoE baseline, stop and record the missing prerequisite.
+- Phase-specific weight representations may improve low-bit prefill/decode, but the current PTX backend must prove NVFP4 Driver-JIT feasibility before R19 is treated as implementable.
+- ODP streams prefill weights, not KV. Do not conflate the DQ weight-offload pipeline with KV cache tiering or LatentPort's learned attention-state compaction.
+- LatentPort cross-model transfer is directional and model-pair-specific; its current paper does not establish general portability or free-generation equivalence.
+- nvdriver's Blackwell 2 support is partial; no production NVIDIA-driver replacement is in scope for llm.asm.
 
 ## Progress log
 
 Newest first; one line per meaningful step, with commit.
+- 2026-12-10 — research: assessed Ember Engine, IST-DASLab disaggregated quantization, nvdriver and LatentPort; added the typed state ABI / phase-specific execution proposal and R17–R24 implementation gates on research/prefill-decode-state-architecture-2026-12 (documentation-only; no runtime behavior changed).
 - 2026-12-09 — R16 research refresh: tightened the MoEShift audit, verified related-paper claims and limitations, formalized the R16.0 GO/NO-GO/INCONCLUSIVE gate, split implementation into R16.1–R16.10 atomic milestones, and expanded correctness, lifecycle and benchmark requirements. Documentation/planning only; no runtime implementation or hardware benchmark was performed (see research PR history).
 - 2026-12-09 — P4.13 partial: added a nine-axis Pareto frontier and weighted comparison CLI with complete-metric enforcement. Synthetic fixtures demonstrate explainability, but real candidate evidence lacks the complete matched metric vector, so P4.13 remains open and no profile is selected. See the [audit](history/2026-12-09-p4-13-multimetric-pareto-audit.md), [format](formats/pareto-profile-comparison-v1.md) and [synthetic output](history/evidence/2026-12-09-p4-13-pareto/); commit `74831c2`.
 - 2026-12-09 — P4.14 partial: proved that the staged ISTA Qwen4 IQ3_XXS target and RadixArk DFlash2 Q4_0/Q8_0 drafts execute together in isolated upstream llama.cpp on GPU1. Q4_0/7 exact-text runs measured 138.96 tok/s warm median versus 75.08 target-only; Q4_0/5 diverged on the fixed prompt. This is not `llm.asm` support, broad quality evidence or a safe sustained benchmark: sampled power reached 154.78 W against the configured 150 W cap. P4.14 remains open with P0.7. See the [report](history/2026-12-09-p4-14-qwen4-dflash2-reference.md) and [raw evidence/manifest](history/evidence/2026-12-09-p4-14-qwen4-dflash2/); commit `e2564bf`.
