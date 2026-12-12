@@ -4,9 +4,11 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from validate_benchmark_manifest import (
+from validate_benchmark_manifest import (  # noqa: E402
     validate_hashes,
     validate_manifest,
     validate_measurements,
@@ -31,9 +33,21 @@ def test_validate_schema_valid():
             "build_profile": "native_tuned",
             "dirty_tree": False,
         },
-        "model": {"id": "test-model", "revision": "v1", "sha256": "c" * 64, "quantization": "q8_0"},
-        "deployment": {"mode": "native_host", "backend": "cpu_simd", "locality": "local"},
-        "hardware": {"cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"}, "memory_gib": 16},
+        "model": {
+            "id": "test-model",
+            "revision": "v1",
+            "sha256": "c" * 64,
+            "quantization": "q8_0",
+        },
+        "deployment": {
+            "mode": "native_host",
+            "backend": "cpu_simd",
+            "locality": "local",
+        },
+        "hardware": {
+            "cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"},
+            "memory_gib": 16,
+        },
         "workload": {
             "input_tokens": 128,
             "requested_output_tokens": 128,
@@ -42,7 +56,10 @@ def test_validate_schema_valid():
             "repetitions": 3,
         },
         "status": "completed",
-        "validation": {"trust_label": "submitted", "trust_label_timestamp": "2026-12-09T12:00:00Z"},
+        "validation": {
+            "trust_label": "submitted",
+            "trust_label_timestamp": "2026-12-09T12:00:00Z",
+        },
     }
 
     errors = validate_schema(manifest, Path("dummy"))
@@ -74,9 +91,21 @@ def test_validate_schema_invalid_run_id():
             "build_profile": "native_tuned",
             "dirty_tree": False,
         },
-        "model": {"id": "test-model", "revision": "v1", "sha256": "c" * 64, "quantization": "q8_0"},
-        "deployment": {"mode": "native_host", "backend": "cpu_simd", "locality": "local"},
-        "hardware": {"cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"}, "memory_gib": 16},
+        "model": {
+            "id": "test-model",
+            "revision": "v1",
+            "sha256": "c" * 64,
+            "quantization": "q8_0",
+        },
+        "deployment": {
+            "mode": "native_host",
+            "backend": "cpu_simd",
+            "locality": "local",
+        },
+        "hardware": {
+            "cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"},
+            "memory_gib": 16,
+        },
         "workload": {
             "input_tokens": 128,
             "requested_output_tokens": 128,
@@ -85,7 +114,10 @@ def test_validate_schema_invalid_run_id():
             "repetitions": 3,
         },
         "status": "completed",
-        "validation": {"trust_label": "submitted", "trust_label_timestamp": "2026-12-09T12:00:00Z"},
+        "validation": {
+            "trust_label": "submitted",
+            "trust_label_timestamp": "2026-12-09T12:00:00Z",
+        },
     }
 
     errors = validate_schema(manifest, Path("dummy"))
@@ -102,7 +134,10 @@ def test_validate_hashes_valid():
 
 def test_validate_hashes_invalid():
     """Test hash validation with invalid hashes."""
-    manifest = {"runtime": {"binary_sha256": "invalid"}, "model": {"sha256": "also-invalid"}}
+    manifest = {
+        "runtime": {"binary_sha256": "invalid"},
+        "model": {"sha256": "also-invalid"},
+    }
 
     errors = validate_hashes(manifest)
     assert len(errors) == 2
@@ -172,9 +207,21 @@ def test_validate_manifest():
             "build_profile": "native_tuned",
             "dirty_tree": False,
         },
-        "model": {"id": "test-model", "revision": "v1", "sha256": "c" * 64, "quantization": "q8_0"},
-        "deployment": {"mode": "native_host", "backend": "cpu_simd", "locality": "local"},
-        "hardware": {"cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"}, "memory_gib": 16},
+        "model": {
+            "id": "test-model",
+            "revision": "v1",
+            "sha256": "c" * 64,
+            "quantization": "q8_0",
+        },
+        "deployment": {
+            "mode": "native_host",
+            "backend": "cpu_simd",
+            "locality": "local",
+        },
+        "hardware": {
+            "cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"},
+            "memory_gib": 16,
+        },
         "workload": {
             "input_tokens": 128,
             "requested_output_tokens": 128,
@@ -183,8 +230,76 @@ def test_validate_manifest():
             "repetitions": 3,
         },
         "status": "completed",
-        "validation": {"trust_label": "submitted", "trust_label_timestamp": "2026-12-09T12:00:00Z"},
+        "validation": {
+            "trust_label": "submitted",
+            "trust_label_timestamp": "2026-12-09T12:00:00Z",
+        },
     }
 
     errors = validate_manifest(manifest, Path("dummy"), Path("dummy"))
     assert len(errors) == 0
+
+
+def test_validate_main_missing_args(monkeypatch):
+    """main() exits 1 with no arguments."""
+    from validate_benchmark_manifest import main
+
+    monkeypatch.setattr(sys, "argv", ["validate_benchmark_manifest.py"])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 1
+
+
+def test_validate_main_missing_file(monkeypatch):
+    """main() exits 2 when manifest file does not exist."""
+    from validate_benchmark_manifest import main
+
+    monkeypatch.setattr(sys, "argv", ["validate_benchmark_manifest.py", "/nonexistent.json"])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 2
+
+
+def test_validate_main_invalid_json(monkeypatch, tmp_path):
+    """main() exits 2 on malformed JSON."""
+    from validate_benchmark_manifest import main
+
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    monkeypatch.setattr(sys, "argv", ["validate_benchmark_manifest.py", str(bad)])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 2
+
+
+def test_validate_main_valid_manifest(monkeypatch):
+    """main() exits 0 for a valid manifest."""
+    from validate_benchmark_manifest import main
+
+    fixture = (
+        Path(__file__).parent.parent
+        / "docs"
+        / "formats"
+        / "fixtures"
+        / "manifest-protocol-valid.json"
+    )
+    if not fixture.exists():
+        pytest.skip("fixture not present")
+    monkeypatch.setattr(sys, "argv", ["validate_benchmark_manifest.py", str(fixture)])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 0
+
+
+def test_validate_main_invalid_manifest(monkeypatch, tmp_path):
+    """main() exits 1 for a manifest with validation errors."""
+    import json
+
+    from validate_benchmark_manifest import main
+
+    bad = tmp_path / "bad_manifest.json"
+    bad.write_text(json.dumps({"schema_version": "wrong", "run_id": "short"}))
+    monkeypatch.setattr(sys, "argv", ["validate_benchmark_manifest.py", str(bad)])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 1
