@@ -339,12 +339,14 @@ def pct(values: list[float], p: float) -> float | None:
 def summarize(values: list[float]) -> dict[str, Any]:
     if not values:
         return {}
+    p95 = pct(values, 95)
+    p99 = pct(values, 99)
     return {
         "n": len(values),
         "median": round(statistics.median(values), 6),
         "mean": round(statistics.mean(values), 6),
-        "p95": round(pct(values, 95), 6),
-        "p99": round(pct(values, 99), 6),
+        "p95": round(p95, 6) if p95 is not None else None,
+        "p99": round(p99, 6) if p99 is not None else None,
         "min": round(min(values), 6),
         "max": round(max(values), 6),
     }
