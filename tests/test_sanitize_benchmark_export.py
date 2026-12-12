@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Tests for sanitize_benchmark_export.py"""
 
-import json
 import sys
-import tempfile
 from pathlib import Path
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from sanitize_benchmark_export import get_nested_value, set_nested_value, sanitize_manifest, preview_export
+from sanitize_benchmark_export import (
+    get_nested_value,
+    preview_export,
+    sanitize_manifest,
+    set_nested_value,
+)
 
 
 def test_get_nested_value():
@@ -27,7 +28,7 @@ def test_set_nested_value():
     data = {}
     set_nested_value(data, "a.b.c", 123)
     assert data == {"a": {"b": {"c": 123}}}
-    
+
     set_nested_value(data, "a.b.d", 456)
     assert data == {"a": {"b": {"c": 123, "d": 456}}}
 
@@ -43,14 +44,20 @@ def test_sanitize_manifest():
         "model": {"id": "test-model", "revision": "v1", "quantization": "q8_0"},
         "deployment": {"mode": "native_host", "backend": "cpu_simd", "locality": "local"},
         "hardware": {"cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"}, "memory_gib": 16},
-        "workload": {"input_tokens": 128, "requested_output_tokens": 128, "concurrency": 1, "warmups": 1, "repetitions": 3},
+        "workload": {
+            "input_tokens": 128,
+            "requested_output_tokens": 128,
+            "concurrency": 1,
+            "warmups": 1,
+            "repetitions": 3,
+        },
         "measurements": [{"metric": "test", "unit": "ms", "statistic": "median", "value": 100.0}],
         "quality": {"gate_result": "pass"},
-        "status": "completed"
+        "status": "completed",
     }
-    
+
     sanitized = sanitize_manifest(manifest)
-    
+
     # Check that allowlisted fields are present
     assert sanitized["schema_version"] == "llm.asm.public-run/v1"
     assert sanitized["run_id"] == "a" * 64
@@ -69,14 +76,20 @@ def test_preview_export():
         "model": {"id": "test-model", "revision": "v1", "quantization": "q8_0"},
         "deployment": {"mode": "native_host", "backend": "cpu_simd", "locality": "local"},
         "hardware": {"cpu": {"vendor": "Test", "model": "CPU", "isa": "avx2"}, "memory_gib": 16},
-        "workload": {"input_tokens": 128, "requested_output_tokens": 128, "concurrency": 1, "warmups": 1, "repetitions": 3},
+        "workload": {
+            "input_tokens": 128,
+            "requested_output_tokens": 128,
+            "concurrency": 1,
+            "warmups": 1,
+            "repetitions": 3,
+        },
         "measurements": [{"metric": "test", "unit": "ms", "statistic": "median", "value": 100.0}],
         "quality": {"gate_result": "pass"},
-        "status": "completed"
+        "status": "completed",
     }
-    
+
     preview = preview_export(manifest)
-    
+
     assert "exported_fields" in preview
     assert "redacted_fields" in preview
     assert len(preview["exported_fields"]) > 0

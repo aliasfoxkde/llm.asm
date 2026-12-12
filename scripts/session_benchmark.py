@@ -20,6 +20,7 @@ to measure TTFT / prefill / decode / total latency and prefix-cache (KV) reuse.
 Emits a JSON manifest + raw per-turn records. No claim is made without the raw
 data archived alongside this script's output.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,16 +33,15 @@ import subprocess
 import sys
 import time
 import uuid
-from typing import Any, Optional
+from typing import Any
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
-from tokenizers import Tokenizer  # noqa: E402
-
 import server  # noqa: E402  (render_chat, Engine)
-from session.prompt_ledger import TokenLedger, SegmentIdentity  # noqa: E402
+from session.prompt_ledger import SegmentIdentity, TokenLedger  # noqa: E402
 from session.types import Revision  # noqa: E402,F401  (identity import parity)
+from tokenizers import Tokenizer  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -67,9 +67,7 @@ def _file_hash(path: str) -> str:
 def collect_manifest(args: argparse.Namespace) -> dict[str, Any]:
     cpu_model = ""
     try:
-        out = subprocess.run(
-            ["lscpu"], capture_output=True, text=True, timeout=10
-        ).stdout
+        out = subprocess.run(["lscpu"], capture_output=True, text=True, timeout=10).stdout
         for line in out.splitlines():
             if line.startswith("Model name"):
                 cpu_model = line.split(":", 1)[1].strip()
@@ -102,6 +100,7 @@ def collect_manifest(args: argparse.Namespace) -> dict[str, Any]:
         "max_output_tokens": args.max_tokens,
         "sampling": {"temperature": 0.8, "top_p": 0.9, "seed_base": 1234},
     }
+
 
 # ---------------------------------------------------------------------------
 # Deterministic workload
@@ -205,7 +204,7 @@ def build_generation_states(n_turns: int) -> list[dict[str, Any]]:
 # Template-aware segmenter (tiles render_chat's output into cacheable segments)
 # ---------------------------------------------------------------------------
 def render_blocks(
-    messages: list[dict[str, Any]], tools: Optional[list[dict[str, Any]]], enable_thinking: bool
+    messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None, enable_thinking: bool
 ) -> tuple[str, list[tuple[str, str]], str]:
     """Tile render_chat's output into (preamble, blocks, suffix).
 
@@ -249,7 +248,9 @@ def render_blocks(
         m = msgs[i]
         role = m.get("role")
         if role == "user":
-            blocks.append(("user", f"<|im_start|>user\n{server.content_text(m.get('content'))}<|im_end|>\n"))
+            blocks.append(
+                ("user", f"<|im_start|>user\n{server.content_text(m.get('content'))}<|im_end|>\n")
+            )
             i += 1
         elif role == "assistant":
             c = server.content_text(m.get("content"))
@@ -323,7 +324,7 @@ def _append_block(ledger: TokenLedger, block: tuple[str, str]) -> int:
 # ---------------------------------------------------------------------------
 # Statistics
 # ---------------------------------------------------------------------------
-def pct(values: list[float], p: float) -> Optional[float]:
+def pct(values: list[float], p: float) -> float | None:
     if not values:
         return None
     s = sorted(values)
@@ -493,17 +494,25 @@ def aggregate(phase1: dict[str, Any]) -> dict[str, Any]:
             "median": round(statistics.median(speedups), 2) if speedups else None,
         },
         "memory": {
-            "baseline_last_prompt_chars": records[-1]["baseline"]["prompt_chars"] if records else None,
-            "optimized_ledger_segments_last": records[-1]["optimized"]["ledger_segments"] if records else None,
-            "optimized_ledger_total_tokens_last": records[-1]["optimized"]["ledger_total_tokens"] if records else None,
+            "baseline_last_prompt_chars": records[-1]["baseline"]["prompt_chars"]
+            if records
+            else None,
+            "optimized_ledger_segments_last": records[-1]["optimized"]["ledger_segments"]
+            if records
+            else None,
+            "optimized_ledger_total_tokens_last": records[-1]["optimized"]["ledger_total_tokens"]
+            if records
+            else None,
         },
     }
 
 
-def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--model", default=os.path.join(ROOT, "models", "qwen3-0.6b-q8_0.asmbin"))
-    p.add_argument("--tokenizer", default=os.path.join(ROOT, "models", "qwen3-0.6b", "tokenizer.json"))
+    p.add_argument(
+        "--tokenizer", default=os.path.join(ROOT, "models", "qwen3-0.6b", "tokenizer.json")
+    )
     p.add_argument("--turns", type=int, default=40)
     p.add_argument("--iterations", type=int, default=5)
     p.add_argument("--warmup", type=int, default=3)
@@ -512,12 +521,14 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p.add_argument("--max-tokens", type=int, default=32)
     p.add_argument(
         "--out",
-        default=os.path.join(ROOT, "docs", "sessions", "evidence", "2026-12-11-sa8-benchmark-raw.json"),
+        default=os.path.join(
+            ROOT, "docs", "sessions", "evidence", "2026-12-11-sa8-benchmark-raw.json"
+        ),
     )
     return p.parse_args(argv)
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     manifest = collect_manifest(args)
     print(f"[sa8] run_id={manifest['run_id']} turns={args.turns} iters={args.iterations}")
@@ -531,15 +542,21 @@ def main(argv: Optional[list[str]] = None) -> int:
         json.dump(result, f, indent=2)
 
     o = summary["oracle"]
-    print(f"[sa8] oracle: {o['turns']} turns, token_failures={o['token_oracle_failures']}, "
-          f"segmenter_failures={o['segmenter_failures']}, all_match={o['all_match']}")
+    print(
+        f"[sa8] oracle: {o['turns']} turns, token_failures={o['token_oracle_failures']}, "
+        f"segmenter_failures={o['segmenter_failures']}, all_match={o['all_match']}"
+    )
     bc = summary["construct_latency_s"]["baseline"]
     oc = summary["construct_latency_s"]["optimized"]
-    print(f"[sa8] construct latency  baseline median={bc['median']*1e3:.3f}ms p95={bc['p95']*1e3:.3f}ms  "
-          f"optimized median={oc['median']*1e3:.3f}ms p95={oc['p95']*1e3:.3f}ms")
+    print(
+        f"[sa8] construct latency  baseline median={bc['median'] * 1e3:.3f}ms p95={bc['p95'] * 1e3:.3f}ms  "
+        f"optimized median={oc['median'] * 1e3:.3f}ms p95={oc['p95'] * 1e3:.3f}ms"
+    )
     tv = summary["tokenization_volume"]
-    print(f"[sa8] tokenization volume  baseline={tv['baseline_total_tokens_tokenized']}  "
-          f"optimized={tv['optimized_total_tokens_tokenized']}  ratio={tv['ratio']}x")
+    print(
+        f"[sa8] tokenization volume  baseline={tv['baseline_total_tokens_tokenized']}  "
+        f"optimized={tv['optimized_total_tokens_tokenized']}  ratio={tv['ratio']}x"
+    )
     print(f"[sa8] speedup median={summary['speedup']['median']}x")
     print(f"[sa8] wrote {args.out}")
     return 0 if o["all_match"] else 1
