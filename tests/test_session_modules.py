@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from session.coordinator import SessionCoordinator
-from session.state import SessionState, EventKind
+from session.state import SessionState
 from session.ledger import EventLedger
 from session.checkpoint import CheckpointManager
 
