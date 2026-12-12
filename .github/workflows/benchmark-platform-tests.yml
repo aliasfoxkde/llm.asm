@@ -13,6 +13,9 @@ on:
       - 'tests/test_emit_benchmark_manifest.py'
       - 'tests/test_sanitize_benchmark_export.py'
       - 'tests/test_validate_benchmark_manifest.py'
+      - 'tests/test_generate_benchmark_dataset.py'
+      - 'tests/test_benchmark_deployment_baseline.py'
+      - 'tests/test_run_benchmark_workflow.py'
       - '.github/workflows/benchmark-platform-tests.yml'
   pull_request:
     branches: [main]
@@ -26,6 +29,9 @@ on:
       - 'tests/test_emit_benchmark_manifest.py'
       - 'tests/test_sanitize_benchmark_export.py'
       - 'tests/test_validate_benchmark_manifest.py'
+      - 'tests/test_generate_benchmark_dataset.py'
+      - 'tests/test_benchmark_deployment_baseline.py'
+      - 'tests/test_run_benchmark_workflow.py'
 
 jobs:
   test:
@@ -50,7 +56,7 @@ jobs:
     
     - name: Run benchmark platform tests
       run: |
-        python -m pytest tests/test_emit_benchmark_manifest.py tests/test_sanitize_benchmark_export.py tests/test_validate_benchmark_manifest.py -v
+        python -m pytest tests/test_emit_benchmark_manifest.py tests/test_sanitize_benchmark_export.py tests/test_validate_benchmark_manifest.py tests/test_generate_benchmark_dataset.py tests/test_benchmark_deployment_baseline.py tests/test_run_benchmark_workflow.py -v
     
     - name: Test workflow script
       run: |
