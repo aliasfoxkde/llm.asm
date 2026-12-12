@@ -16,3 +16,9 @@ checkpoints/
 .venv/
 __pycache__/
 *.log
+.coverage
+htmlcov/
+
+# Test/scan artifacts
+.coverage
+bandit-report.json
