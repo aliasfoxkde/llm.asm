@@ -9,14 +9,14 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Optional
 
 
 def generate_dataset(
     input_dir: Path,
     output_dir: Path,
     min_trust_label: str = "protocol-valid",
-    version: str = None
+    version: Optional[str] = None
 ) -> dict:
     """Generate deterministic dataset from accepted records."""
     

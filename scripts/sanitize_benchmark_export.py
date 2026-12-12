@@ -9,7 +9,7 @@ Redact by default, explicit opt-in required.
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 
 # Default allowlist: safe to export
@@ -71,7 +71,7 @@ def set_nested_value(data: dict, path: str, value: Any) -> None:
 
 def sanitize_manifest(
     manifest: dict,
-    allowlist: set[str] = None,
+    allowlist: Optional[set[str]] = None,
     redact_prompt: bool = True,
     redact_response: bool = True,
     redact_paths: bool = True,
@@ -84,7 +84,7 @@ def sanitize_manifest(
         allowlist = DEFAULT_ALLOWLIST
     
     # Create sanitized copy
-    sanitized = {}
+    sanitized: dict[str, Any] = {}
     
     # Export allowlisted fields
     for field in allowlist:
@@ -129,13 +129,13 @@ def sanitize_manifest(
     return sanitized
 
 
-def preview_export(manifest: dict, allowlist: set[str] = None) -> dict:
+def preview_export(manifest: dict, allowlist: Optional[set[str]] = None) -> dict:
     """Preview what will be exported."""
     
     if allowlist is None:
         allowlist = DEFAULT_ALLOWLIST
     
-    preview = {
+    preview: dict[str, Any] = {
         "exported_fields": [],
         "redacted_fields": []
     }

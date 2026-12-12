@@ -41,12 +41,12 @@ def run_deployment_baseline(
     model_path: Path,
     workload: dict,
     deployment_modes: list[str],
-    runs_per_mode: int = 3,
-    output_dir: Path
+    output_dir: Path,
+    runs_per_mode: int = 3
 ) -> dict:
     """Run matched deployment-mode baseline."""
     
-    baseline = {
+    baseline: dict[str, Any] = {
         "baseline_id": f"deployment-baseline-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}",
         "host": host,
         "model": str(model_path),
@@ -60,7 +60,7 @@ def run_deployment_baseline(
             continue
         
         config = DEPLOYMENT_CONFIGS[mode]
-        mode_result = {
+        mode_result: dict[str, Any] = {
             "mode": mode,
             "config": config,
             "runs": []
