@@ -194,7 +194,9 @@ class ServerEngineAdapter(SessionEngineAdapter):
                 with self._kv_lock:
                     self._kv_boundary = max(self._kv_boundary, boundary)
 
-                content, reasoning, calls = text, None, []
+                content: str = text
+                reasoning: Optional[str] = None
+                calls: list[ToolCall] = []
                 if self._extract_tool_calls is not None:
                     content, reasoning, calls = self._extract_tool_calls(text)
 

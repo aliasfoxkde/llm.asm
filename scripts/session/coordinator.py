@@ -157,7 +157,10 @@ class SessionCoordinator:
         """
         with self._lock:
             self._tool_batch_manager.add_result(result)
-            return self._tool_batch_manager.active_batch.is_complete
+            batch = self._tool_batch_manager.active_batch
+            if batch is None:  # add_result raises InvalidStateError when no batch is active
+                raise InvalidStateError("No active tool batch")
+            return batch.is_complete
 
     def commit_tool_batch(
         self,
@@ -248,9 +251,10 @@ class SessionCoordinator:
             # Tool results must correspond to a pending batch (new submissions only;
             # idempotent retries above return the original operation untouched).
             if kind == EventKind.TOOL_RESULT:
-                if not self._tool_batch_manager.has_active_batch:
+                active = self._tool_batch_manager.active_batch
+                if active is None:
                     raise InvalidStateError("No pending tool batch to submit results for")
-                pending = {pc.call_id for pc in self._tool_batch_manager.active_batch.pending_calls}
+                pending = {pc.call_id for pc in active.pending_calls}
                 for r in payload.get("results", []):
                     if r.get("call_id") not in pending:
                         raise InvalidStateError(f"No pending tool call with id {r.get('call_id')}")
@@ -398,13 +402,12 @@ class SessionCoordinator:
             with self._cv:
                 while self._running and not self._queue:
                     self._cv.wait(timeout=0.1)
-                if not self._running:
-                    break
-                op = self._queue.popleft()
-                self._active_operation = op
-                op.status = OperationStatus.GENERATING
-                op.started_at = time.time()
-                self._cv.notify_all()
+                if self._running and self._queue:
+                    op = self._queue.popleft()
+                    self._active_operation = op
+                    op.status = OperationStatus.GENERATING
+                    op.started_at = time.time()
+                    self._cv.notify_all()
 
             if op:
                 self._process_operation(op)
@@ -474,7 +477,7 @@ class SessionCoordinator:
                         self._tool_batch_manager.cancel_batch()
                         self._state.set_pending_tool_batch(None)
 
-                    self._commit_generation(op, result)
+                    assistant_event = self._commit_generation(op, result)
 
                     # Update KV boundary
                     self._state.advance_kv_boundary(self._adapter.kv_boundary())
@@ -497,7 +500,7 @@ class SessionCoordinator:
                     if result.tool_calls:
                         self._state.mark_awaiting_tools()
                         # Use ToolBatchManager for atomic batch tracking
-                        assistant_msg_id = self._ledger.last_event().event_id
+                        assistant_msg_id = assistant_event.event_id
                         self._tool_batch_manager.begin_batch(
                             assistant_message_id=assistant_msg_id,
                             tool_calls=result.tool_calls,
@@ -560,9 +563,9 @@ class SessionCoordinator:
             ids.append(h % 50000)  # Fake vocab size
         return ids
 
-    def _commit_generation(self, op: Operation, result: GenerationResult) -> None:
+    def _commit_generation(self, op: Operation, result: GenerationResult) -> Event:
         """Commit the generation result to the ledger."""
-        content = {
+        content: dict[str, Any] = {
             "text": result.text,
             "finish_reason": result.finish_reason,
         }
@@ -573,12 +576,13 @@ class SessionCoordinator:
                 {"call_id": tc.call_id, "name": tc.name, "arguments": tc.arguments}
                 for tc in result.tool_calls
             ]
-        self._ledger.append(
+        event = self._ledger.append(
             kind=EventKind.ASSISTANT_MESSAGE,
             content=content,
             parent_revision=self._state.revision,
         )
-        self._state.append_event(self._ledger.last_event())
+        self._state.append_event(event)
+        return event
 
     def get_status(self) -> dict[str, Any]:
         """Get read-only session status (does not acquire lease)."""

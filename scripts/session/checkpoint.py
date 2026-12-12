@@ -22,6 +22,7 @@ from .types import (
     Revision,
     SessionIdentity,
     SessionState,
+    ToolBatch,
 )
 
 
