@@ -28,6 +28,8 @@ These are historical results from a different target system; they are not new ba
 
 R1–R15 remain tracked in the prior roadmap history: agent-aware KV, Responses API, KV quantization/context, local RLM, speculative decoding, GPU grammar masks, Temper, code-mode gateway, KV document files, LoRA/parametric memory, capability-enforced agent OS and sleep-time memory consolidation. Their live status should be reconciled with the active implementation branch before execution.
 
+R16 (proposed, moeshift research): **Optional SSD-backed MoE expert working set** — versioned expert store, bounded SSD→host→GPU path, phase budgets, demand cache and advisory lookahead ([tasks](tasks/2026-12-moeshift-integration.md), [audit](research/2026-12-moeshift-ssd-expert-offload.md)). Status: todo (R16.0 gate); R16.0 must prove a resident MoE baseline and measured capacity case before R16.1–R16.10 implementation.
+
 ## Current workstream: two-system CPU/GPU, memory and autotuning
 
 | System | Hardware | Intended role |
@@ -87,10 +89,12 @@ The initial handset is a feasibility target, not a support claim. Virtual RAM is
 - Is SM6475 supported by a current QNN SDK and which model operators are delegated?
 - What sustained tokens/joule and thermal envelope does the phone achieve?
 - Can Android maintain an explicitly user-started local server under Doze and OEM policies?
+- Is SSD-backed expert offload justified for any currently supported llm.asm MoE model/backend? R16.0 must establish the exact model, router, quantization, resident reference, memory deficit and measured SSD/host-to-device/energy budget before implementation. If there is no executable MoE baseline, stop and record the missing prerequisite.
 
 ## Progress log
 
 Newest first; one line per meaningful step, with commit.
+- 2026-12-09 — R16 research refresh: tightened the MoEShift audit, verified related-paper claims and limitations, formalized the R16.0 GO/NO-GO/INCONCLUSIVE gate, split implementation into R16.1–R16.10 atomic milestones, and expanded correctness, lifecycle and benchmark requirements. Documentation/planning only; no runtime implementation or hardware benchmark was performed (see research PR history).
 - 2026-12-09 — P4.13 partial: added a nine-axis Pareto frontier and weighted comparison CLI with complete-metric enforcement. Synthetic fixtures demonstrate explainability, but real candidate evidence lacks the complete matched metric vector, so P4.13 remains open and no profile is selected. See the [audit](history/2026-12-09-p4-13-multimetric-pareto-audit.md), [format](formats/pareto-profile-comparison-v1.md) and [synthetic output](history/evidence/2026-12-09-p4-13-pareto/); commit `74831c2`.
 - 2026-12-09 — P4.14 partial: proved that the staged ISTA Qwen4 IQ3_XXS target and RadixArk DFlash2 Q4_0/Q8_0 drafts execute together in isolated upstream llama.cpp on GPU1. Q4_0/7 exact-text runs measured 138.96 tok/s warm median versus 75.08 target-only; Q4_0/5 diverged on the fixed prompt. This is not `llm.asm` support, broad quality evidence or a safe sustained benchmark: sampled power reached 154.78 W against the configured 150 W cap. P4.14 remains open with P0.7. See the [report](history/2026-12-09-p4-14-qwen4-dflash2-reference.md) and [raw evidence/manifest](history/evidence/2026-12-09-p4-14-qwen4-dflash2/); commit `e2564bf`.
 - 2026-12-09 — P4.12: integrated opt-in `--safety-state` into the Qwen3 CLI runner. Hysteresis, cooldown, lock-serialized atomic state, active-session leases, last-known-good tracking and immediate/deferred rollback pass state-machine and runner fault tests. This is one-shot runner coverage, not long-lived server integration; no GPU workload ran. See the [report](history/2026-12-09-p4-12-runtime-profile-safety.md) and [state contract](formats/runtime-profile-safety-v1.md); commit `648ec82`.
