@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-08",
+  "scope": "Runtime systems, Vulkan backend, KV cache, speculative decoding and session integration",
+  "llm_asm": {
+    "repository": "https://github.com/aliasfoxkde/llm.asm",
+    "base_branch": "planning/inkling-cpu-quant-hybrid-autotune",
+    "base_commit": "f7e0257800df47a6f43b1a7cf95e103cb0179664",
+    "base_tree": "a62beff058ab2e385c4c54897d799eea18b48400",
+    "files": [
+      {
+        "path": "01-qwen3-inference/serve.asm",
+        "blob": "172810e16438af602ea12e1d66f3cf79fc4a0f52",
+        "role": "persistent protocol, dense LCP KV reuse and ASKV snapshots"
+      },
+      {
+        "path": "scripts/server.py",
+        "blob": "7d77b343405cf3dbeb7197bf3dd1baec70f326cd",
+        "role": "Engine, Pool, prompt rendering/tokenization and API"
+      },
+      {
+        "path": "01-qwen3-inference/GPU.md",
+        "blob": "198de835a1f3fbc169bda63104a27cdcbd5be023",
+        "role": "CUDA/PTX targets and Volta boundary"
+      },
+      {
+        "path": "docs/PRACTICES.md",
+        "blob": "7882b1426975e9d8a6e63d4f178a1f4a31d54797",
+        "role": "correctness, benchmark and hardware safety practices"
+      },
+      {
+        "path": "docs/FEATURES.md",
+        "blob": "a3fffc918f4909e56752329c66fbe67bf05672e1",
+        "role": "validated feature/support claims"
+      },
+      {
+        "path": "docs/ROADMAP.md",
+        "blob": "b65abc5b680bad5b09116e7da2d8373d8cb058e7",
+        "role": "current runtime/model workstreams"
+      },
+      {
+        "path": "docs/research/README.md",
+        "blob": "3382b559406aa0079846995a7ad321622c13ab57",
+        "role": "research index"
+      }
+    ]
+  },
+  "related_work": {
+    "session": {
+      "branch": "planning/single-agent-session-optimization-2026-12",
+      "head": "4541332ac19f6a23dd7ccede8dd396d55352e2d0",
+      "pull_request": 5,
+      "url": "https://github.com/aliasfoxkde/llm.asm/pull/5",
+      "state": "open draft; SA7/SA8 gated",
+      "base_at_creation": "d18f9a2847fc3d92e2858ea35ba22a94509490cf"
+    },
+    "triattention": {
+      "branch": "research/triattention-kv-compression-2026-12",
+      "head": "73cf26fd825466b95c0d9fabc1afd39d6e58ea43",
+      "pull_request": 6,
+      "url": "https://github.com/aliasfoxkde/llm.asm/pull/6",
+      "state": "open draft; scorer reference/tests only, no runtime integration"
+    },
+    "runtime_quality_plan": {
+      "branch": "planning/post-p1-runtime-integration-quality-2026-12",
+      "head": "396995a1499cb721b29dc776782d1279c135a119"
+    }
+  },
+  "runtime_repositories": [
+    {
+      "repository": "ggml-org/llama.cpp",
+      "ref": "master",
+      "commit": "d2640767401fd480bd939b18209b460b57a648a4",
+      "inspected": [
+        {
+          "path": "docs/speculative.md",
+          "blob": "3cd77046dca299283628cd8b53b8451a5aff69d9"
+        },
+        {
+          "path": "ggml/src/ggml-vulkan/CMakeLists.txt",
+          "blob": "d8fa6ef409bbd5b4eef71ad599d1ec128d434d74"
+        },
+        {
+          "path": "docs/ops.md",
+          "blob": "b5c8044328df897b7d952e11d3f3e6d478e3e6a5"
+        }
+      ]
+    },
+    {
+      "repository": "vllm-project/vllm",
+      "ref": "main",
+      "commit": "9b5ec8091e2700c7810b726d10bc15e94fc29c7c",
+      "inspected": [
+        {
+          "path": "docs/design/paged_attention.md",
+          "blob": "940cd25e315ec19d7eb748b687bdb99115f526ff",
+          "note": "explicitly historical; current code uses attention backends and block manager"
+        }
+      ]
+    },
+    {
+      "repository": "sgl-project/sglang",
+      "ref": "main",
+      "commit": "adf6ab68c080ed2406c5b059471353ca591f0594",
+      "inspected": [],
+      "reference": "arXiv 2312.07104; repository commit pinned but no source file directly inspected"
+    },
+    {
+      "repository": "NVIDIA/TensorRT-LLM",
+      "ref": "main",
+      "commit": "233444b1d3792accb289258caaf5dcbbcc243613",
+      "inspected": [],
+      "reference": "official speculative decoding and KV cache documentation"
+    },
+    {
+      "repository": "flashinfer-ai/flashinfer",
+      "ref": "main",
+      "commit": "8b002849d1a57056e53f81a93b6967786c45d6fb",
+      "inspected": [],
+      "reference": "arXiv 2501.01005 and repository snapshot"
+    },
+    {
+      "repository": "mlc-ai/mlc-llm",
+      "ref": "main",
+      "commit": "ca6274826acda36fc87c9f40218a8819318ff6bb",
+      "inspected": [],
+      "reference": "official backend/Vulkan docs"
+    },
+    {
+      "repository": "google-ai-edge/LiteRT-LM",
+      "ref": "main",
+      "commit": "90967b5e254b09a490538b64cdce9b6fa161d9b7",
+      "inspected": [
+        {
+          "path": "README.md",
+          "blob": "906e3724048ac2758417db2bf10ab37b6fffbb2b"
+        }
+      ]
+    },
+    {
+      "repository": "vllm-project/speculators",
+      "ref": "main",
+      "commit": "050f6a1c75b6debd9ed6b18d751a3e04585a6337",
+      "inspected": [
+        {
+          "path": "docs/user_guide/algorithms/dflash2.md",
+          "blob": "2631dc8191f526a568d969198ffac0323bf3ea60"
+        }
+      ]
+    },
+    {
+      "repository": "aliasfoxkde/radiance",
+      "ref": "main",
+      "commit": "1f6ecd73927471037d775d32b5f7ac615e6dd6f4",
+      "upstream_imported_commit": "d6be929d",
+      "note": "design observations only; no code copied"
+    }
+  ],
+  "arxiv_papers": [
+    {
+      "id": "2309.06180",
+      "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "submitted": "2023-09-12",
+      "url": "https://arxiv.org/abs/2309.06180"
+    },
+    {
+      "id": "2312.07104",
+      "title": "SGLang: Efficient Execution of Structured Language Model Programs",
+      "submitted": "2023-12-12",
+      "url": "https://arxiv.org/abs/2312.07104"
+    },
+    {
+      "id": "2402.02750",
+      "title": "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache",
+      "submitted": "2024-02-05",
+      "url": "https://arxiv.org/abs/2402.02750"
+    },
+    {
+      "id": "2406.10774",
+      "title": "Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference",
+      "submitted": "2024-06-16",
+      "url": "https://arxiv.org/abs/2406.10774"
+    },
+    {
+      "id": "2501.01005",
+      "title": "FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving",
+      "submitted": "2025-01-02",
+      "url": "https://arxiv.org/abs/2501.01005"
+    },
+    {
+      "id": "2512.12008",
+      "title": "Hold Onto That Thought: Assessing KV Cache Compression On Reasoning",
+      "submitted": "2025-12-12",
+      "url": "https://arxiv.org/abs/2512.12008"
+    },
+    {
+      "id": "2601.11580",
+      "title": "Speculative Decoding: Performance or Illusion?",
+      "submitted": "2025-12-31",
+      "url": "https://arxiv.org/abs/2601.11580"
+    },
+    {
+      "id": "2602.06036",
+      "title": "DFlash: Block Diffusion for Flash Speculative Decoding",
+      "submitted": "2026-02-05",
+      "url": "https://arxiv.org/abs/2602.06036"
+    },
+    {
+      "id": "2604.04921",
+      "title": "TriAttention: Efficient Long Reasoning with Trigonometric KV Compression",
+      "submitted": "2026-04-06",
+      "url": "https://arxiv.org/abs/2604.04921"
+    },
+    {
+      "id": "2605.09649",
+      "title": "Make Each Token Count: Towards Improving Long-Context Performance with KV Cache Eviction",
+      "submitted": "2026-05-10",
+      "url": "https://arxiv.org/abs/2605.09649"
+    },
+    {
+      "id": "2606.02964",
+      "title": "Multi-Segment Attention: Enabling Efficient KV-Cache Management for Faster Large Language Model Serving",
+      "submitted": "2026-06-01",
+      "url": "https://arxiv.org/abs/2606.02964"
+    },
+    {
+      "id": "2606.24467",
+      "title": "CompressKV: Semantic-Retrieval-Guided KV-Cache Compression",
+      "submitted": "2026-06-23",
+      "url": "https://arxiv.org/abs/2606.24467"
+    },
+    {
+      "id": "2607.22389",
+      "title": "HiKV: Hierarchical Importance-Aware KV Cache with Hardware Acceleration for LLM Decoding",
+      "submitted": "2026-07-24",
+      "url": "https://arxiv.org/abs/2607.22389"
+    },
+    {
+      "id": "2609.33334",
+      "title": "When to Evict, Not What to Keep: Draft-Guided Eviction",
+      "submitted": "2026-09-27",
+      "url": "https://arxiv.org/abs/2609.33334"
+    }
+  ],
+  "external_papers": [
+    {
+      "title": "vAttention: Dynamic Memory Management for Serving LLMs without PagedAttention",
+      "venue": "ASPLOS 2025",
+      "doi": "10.1145/3669940.3707256",
+      "url": "https://doi.org/10.1145/3669940.3707256"
+    }
+  ],
+  "limitations": [
+    "Curated literature pass, not an exhaustive systematic review.",
+    "Paper-reported speedups are not local measurements and depend on model, GPU, batch and workload.",
+    "No local model/GPU/Vulkan benchmark was run for this branch.",
+    "DFlash2 mechanics were read from pinned Speculators implementation documentation; no separate DFlash2 arXiv paper was identified in this pass.",
+    "Several runtime repositories are pinned for reproducibility, but only explicitly listed files were directly inspected."
+  ]
+}
