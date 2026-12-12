@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from jinja2 import Environment, nodes
+from jinja2 import Environment, nodes, select_autoescape
 from jinja2.ext import Extension
 from tokenizers import Tokenizer
 
@@ -46,7 +46,7 @@ def validate_assets(tokenizer_bytes: bytes, template_bytes: bytes, manifest: dic
 
     try:
         template_text = template_bytes.decode("utf-8")
-        Environment(extensions=[GenerationBlockExtension]).parse(template_text)
+        Environment(extensions=[GenerationBlockExtension], autoescape=select_autoescape(['html', 'xml'])).parse(template_text)
     except Exception as exc:
         raise ValueError(f"pinned chat template does not parse as Jinja: {type(exc).__name__}") from exc
 
