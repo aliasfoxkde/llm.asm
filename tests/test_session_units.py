@@ -54,13 +54,16 @@ class TestSessionState:
 
     def test_event_creation(self):
         """Test that events can be created."""
+        import time
         revision = Revision(0)
         event = Event(
             event_id="evt-001",
             kind=EventKind.USER_MESSAGE,
             sequence=0,
             parent_revision=revision,
-            content={"text": "test"}
+            content={"text": "test"},
+            content_hash="abc123def456",
+            timestamp=time.time()
         )
         assert event is not None
         assert event.kind == EventKind.USER_MESSAGE
