@@ -22,11 +22,15 @@ def main() -> int:
     chk(cu.cuInit(0), "cuInit")
     chk(cu.cuDeviceGet(C.byref(device), 0), "cuDeviceGet")
     chk(
-        cu.cuDeviceGetAttribute(C.byref(major), CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR, device),
+        cu.cuDeviceGetAttribute(
+            C.byref(major), CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR, device
+        ),
         "query CC major",
     )
     chk(
-        cu.cuDeviceGetAttribute(C.byref(minor), CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR, device),
+        cu.cuDeviceGetAttribute(
+            C.byref(minor), CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR, device
+        ),
         "query CC minor",
     )
     pci = C.create_string_buffer(32)
@@ -44,7 +48,9 @@ def main() -> int:
     packed = np.concatenate(
         (weight_q.view(np.uint8), weight_scales.view(np.uint8).reshape(rows, -1)), axis=1
     )
-    activation = (np.sin(np.arange(width, dtype=np.float32) * np.float32(0.017)) * 0.5).astype(np.float32)
+    activation = (np.sin(np.arange(width, dtype=np.float32) * np.float32(0.017)) * 0.5).astype(
+        np.float32
+    )
     initial = np.linspace(-0.25, 0.25, rows, dtype=np.float32)
 
     g = GPU(sys.argv[1], "matvec_q8")
@@ -55,13 +61,15 @@ def main() -> int:
         weight_q.astype(np.int64).reshape(rows, -1, 32)
         * activation.astype(np.float64).reshape(1, -1, 32)
     ).sum(axis=2)
-    reference = initial.astype(np.float64) + (
-        block_dots * weight_scales.astype(np.float64)
-    ).sum(axis=1)
+    reference = initial.astype(np.float64) + (block_dots * weight_scales.astype(np.float64)).sum(
+        axis=1
+    )
     got = g.download_f32(dout, rows)
     abs_error = np.max(np.abs(got - reference))
     relative_error = abs_error / max(float(np.max(np.abs(reference))), 1e-12)
-    print(f"max_abs_error={abs_error:.8g}; max_rel_error={relative_error:.8g}; rows={rows}; K={width}")
+    print(
+        f"max_abs_error={abs_error:.8g}; max_rel_error={relative_error:.8g}; rows={rows}; K={width}"
+    )
     if not np.allclose(got, reference, rtol=2e-5, atol=2e-3):
         row = int(np.argmax(np.abs(got - reference)))
         print(f"FAIL row={row} got={got[row]:.9g} expected={reference[row]:.9g}")

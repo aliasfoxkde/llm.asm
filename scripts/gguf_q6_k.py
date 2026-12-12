@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Decode GGML Q6_K blocks to float32 without parsing or converting GGUF files."""
+
 from __future__ import annotations
 
 import math
@@ -32,9 +33,9 @@ def decode_q6_k(raw: bytes, shape: Sequence[int]) -> np.ndarray:
     values = np.empty((nblocks, QK_K), dtype=np.float32)
     l = np.arange(32)
     for half in range(2):
-        ql = low[:, half * 64:(half + 1) * 64]
-        qh = high[:, half * 32:(half + 1) * 32]
-        sc = scales[:, half * 8:(half + 1) * 8]
+        ql = low[:, half * 64 : (half + 1) * 64]
+        qh = high[:, half * 32 : (half + 1) * 32]
+        sc = scales[:, half * 8 : (half + 1) * 8]
         iscale = l // 16
         q1 = ((ql[:, :32] & 0x0F) | ((qh & 0x03) << 4)).astype(np.int16) - 32
         q2 = ((ql[:, 32:] & 0x0F) | (((qh >> 2) & 0x03) << 4)).astype(np.int16) - 32
@@ -43,5 +44,7 @@ def decode_q6_k(raw: bytes, shape: Sequence[int]) -> np.ndarray:
         for idx, q in enumerate((q1, q2, q3, q4)):
             scale_index = iscale + idx * 2
             factor = d[:, None] * sc[:, scale_index].astype(np.float32)
-            values[:, half * 128 + idx * 32:half * 128 + (idx + 1) * 32] = factor * q.astype(np.float32)
+            values[:, half * 128 + idx * 32 : half * 128 + (idx + 1) * 32] = factor * q.astype(
+                np.float32
+            )
     return values.reshape(dims)

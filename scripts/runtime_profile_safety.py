@@ -92,9 +92,7 @@ def propose_profile(
     if not profile_id:
         raise SafetyPolicyError("proposed_profile_id_required")
     if any(
-        isinstance(item, bool)
-        or not isinstance(item, (int, float))
-        or not math.isfinite(item)
+        isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item)
         for item in (score, now, cooldown_seconds, hysteresis_fraction)
     ):
         raise SafetyPolicyError("transition_numeric_value_invalid")
@@ -130,9 +128,7 @@ def propose_profile(
     }
 
 
-def begin_session(
-    state: dict[str, Any], session_id: str
-) -> tuple[dict[str, Any], dict[str, Any]]:
+def begin_session(state: dict[str, Any], session_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     validate_state(state)
     if not session_id:
         raise SafetyPolicyError("session_id_required")
@@ -153,9 +149,7 @@ def end_session(
     if session_id not in state["active_sessions"]:
         raise SafetyPolicyError("session_not_active")
     updated = dict(state)
-    updated["active_sessions"] = [
-        item for item in state["active_sessions"] if item != session_id
-    ]
+    updated["active_sessions"] = [item for item in state["active_sessions"] if item != session_id]
     event: dict[str, Any] = {
         "status": "ended",
         "active_sessions": len(updated["active_sessions"]),

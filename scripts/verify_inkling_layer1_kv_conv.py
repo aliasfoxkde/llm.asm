@@ -76,9 +76,7 @@ def read_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, str]]]
     return metadata, stages
 
 
-def parse_stage(
-    name: str, fields: dict[str, str], expected_shape: tuple[int, ...]
-) -> list[float]:
+def parse_stage(name: str, fields: dict[str, str], expected_shape: tuple[int, ...]) -> list[float]:
     shape = tuple(int(value) for value in fields["shape"].split(","))
     if shape != expected_shape or fields.get("type") != "f32":
         raise ValueError(f"{name} tensor type or shape differs: {shape}")
@@ -109,9 +107,7 @@ def validate_conv(
             raise ValueError(f"{name} initial recurrent history is not zero")
         for token in range(8):
             if window[base + history + token] != projection[token * channels + channel]:
-                raise ValueError(
-                    f"{name} convolution window suffix differs from projection"
-                )
+                raise ValueError(f"{name} convolution window suffix differs from projection")
     for token in range(8):
         for channel in range(channels):
             total = 0.0
@@ -141,9 +137,7 @@ def main() -> int:
         raise ValueError("pinned Inkling graph source identity differs")
     source = args.model_graph_source.read_text(encoding="utf-8")
     if any(fragment not in source for fragment in SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned source no longer defines the audited K/V convolution path"
-        )
+        raise ValueError("pinned source no longer defines the audited K/V convolution path")
 
     metadata, stage_fields = read_capture(args.capture)
     expected_metadata = {
@@ -161,9 +155,7 @@ def main() -> int:
         "conv_channels": "1024",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "trace prompt, positions, convolution weights or graph mapping differs"
-        )
+        raise ValueError("trace prompt, positions, convolution weights or graph mapping differs")
     channels = int(metadata["conv_channels"])
     shapes = {
         "layer1_k_projection_input": (2304, 8, 1, 1),
@@ -181,14 +173,9 @@ def main() -> int:
     }
     if set(stage_fields) != set(shapes):
         raise ValueError("layer-1 K/V capture stage set differs")
-    stages = {
-        name: parse_stage(name, stage_fields[name], shape)
-        for name, shape in shapes.items()
-    }
+    stages = {name: parse_stage(name, stage_fields[name], shape) for name, shape in shapes.items()}
     if stages["layer1_k_projection_input"] != stages["layer1_v_projection_input"]:
-        raise ValueError(
-            "layer-1 K and V projection inputs differ despite shared SWA input"
-        )
+        raise ValueError("layer-1 K and V projection inputs differ despite shared SWA input")
     k_error = validate_conv(
         "K",
         stages["layer1_k_projection_output"],

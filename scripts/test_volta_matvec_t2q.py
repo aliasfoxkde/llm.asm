@@ -46,12 +46,20 @@ class GPU:
         array = np.ascontiguousarray(array)
         pointer = C.c_uint64()
         chk(cu.cuMemAlloc_v2(C.byref(pointer), C.c_size_t(array.nbytes)), "allocate device memory")
-        chk(cu.cuMemcpyHtoD_v2(pointer, array.ctypes.data_as(C.c_void_p), C.c_size_t(array.nbytes)), "upload data")
+        chk(
+            cu.cuMemcpyHtoD_v2(pointer, array.ctypes.data_as(C.c_void_p), C.c_size_t(array.nbytes)),
+            "upload data",
+        )
         return pointer.value
 
     def download_f32(self, pointer: int, count: int) -> np.ndarray:
         output = np.empty(count, dtype=np.float32)
-        chk(cu.cuMemcpyDtoH_v2(output.ctypes.data_as(C.c_void_p), C.c_uint64(pointer), C.c_size_t(output.nbytes)), "download output")
+        chk(
+            cu.cuMemcpyDtoH_v2(
+                output.ctypes.data_as(C.c_void_p), C.c_uint64(pointer), C.c_size_t(output.nbytes)
+            ),
+            "download output",
+        )
         return output
 
     def launch(
@@ -63,7 +71,9 @@ class GPU:
             *(C.cast(C.pointer(value), C.c_void_p) for value in values)
         )
         chk(
-            cu.cuLaunchKernel(self.function, grid_x, grid_y, 1, 256, 1, 1, 0, None, parameters, None),
+            cu.cuLaunchKernel(
+                self.function, grid_x, grid_y, 1, 256, 1, 1, 0, None, parameters, None
+            ),
             "launch kernel",
         )
         chk(cu.cuCtxSynchronize(), "synchronize kernel")
@@ -93,17 +103,22 @@ def main() -> int:
     codes = ((indices * 13 + indices // width * 7) % 3).astype(np.uint8)
     packed = np.zeros((rows, stride), dtype=np.uint8)
     code_groups = codes.reshape(rows, -1, 4)
-    packed[:, :width // 4] = (
+    packed[:, : width // 4] = (
         code_groups[:, :, 0]
         | (code_groups[:, :, 1] << 2)
         | (code_groups[:, :, 2] << 4)
         | (code_groups[:, :, 3] << 6)
     )
-    wsc = (np.float32(0.125) + (np.arange(rows * (width // 32)).reshape(rows, -1) % 7) * np.float32(0.03125)).astype(np.float16)
-    packed[:, width // 4:] = wsc.view(np.uint8).reshape(rows, -1)
+    wsc = (
+        np.float32(0.125)
+        + (np.arange(rows * (width // 32)).reshape(rows, -1) % 7) * np.float32(0.03125)
+    ).astype(np.float16)
+    packed[:, width // 4 :] = wsc.view(np.uint8).reshape(rows, -1)
 
     q = (((np.arange(width, dtype=np.int32) * 17 + 19) % 255) - 127).astype(np.int8)
-    scales = (np.float32(0.003) + (np.arange(width // 32) % 9) * np.float32(0.0005)).astype(np.float32)
+    scales = (np.float32(0.003) + (np.arange(width // 32) % 9) * np.float32(0.0005)).astype(
+        np.float32
+    )
     perm = np.array([(j >> 4) * 16 + (j & 3) * 4 + ((j & 15) >> 2) for j in range(32)])
     q_interleaved = np.empty_like(q).reshape(-1, 32)
     q_interleaved[:, perm] = q.reshape(-1, 32)
@@ -115,7 +130,9 @@ def main() -> int:
 
     centered = (codes.astype(np.int32) - 1) * 127
     dot = (centered.reshape(rows, -1, 32) * q.astype(np.int32).reshape(1, -1, 32)).sum(axis=2)
-    ref = initial + (dot.astype(np.float64) * (wsc.astype(np.float32) * scales[None, :])).sum(axis=1)
+    ref = initial + (dot.astype(np.float64) * (wsc.astype(np.float32) * scales[None, :])).sum(
+        axis=1
+    )
     got = g.download_f32(dout, rows)
     error = np.max(np.abs(got - ref.astype(np.float32)))
     print(f"max_abs_error={error:.8g}; rows={rows}; K={width}; tail_rows={rows % 32}")

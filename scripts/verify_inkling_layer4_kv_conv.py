@@ -89,9 +89,7 @@ def read_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, str]]]
     return metadata, stages
 
 
-def parse_stage(
-    name: str, fields: dict[str, str], expected_shape: tuple[int, ...]
-) -> list[float]:
+def parse_stage(name: str, fields: dict[str, str], expected_shape: tuple[int, ...]) -> list[float]:
     shape = tuple(int(value) for value in fields["shape"].split(","))
     if shape != expected_shape or fields.get("type") != "f32":
         raise ValueError(f"{name} tensor type or shape differs: {shape}")
@@ -122,9 +120,7 @@ def validate_conv(
             raise ValueError(f"{name} initial recurrent history is not zero")
         for token in range(8):
             if window[base + history + token] != projection[token * channels + channel]:
-                raise ValueError(
-                    f"{name} convolution window suffix differs from projection"
-                )
+                raise ValueError(f"{name} convolution window suffix differs from projection")
     for token in range(8):
         for channel in range(channels):
             total = 0.0
@@ -156,9 +152,7 @@ def main() -> int:
         raise ValueError("pinned Inkling graph source identity differs")
     source = args.model_graph_source.read_text(encoding="utf-8")
     if any(fragment not in source for fragment in SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned source no longer defines the audited K/V convolution path"
-        )
+        raise ValueError("pinned source no longer defines the audited K/V convolution path")
 
     metadata, stage_fields = read_capture(args.capture)
     expected_metadata = {
@@ -178,9 +172,7 @@ def main() -> int:
         "v_output_depends_on_layer4_projection_and_convolution": "true",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "trace prompt, positions, convolution weights or graph mapping differs"
-        )
+        raise ValueError("trace prompt, positions, convolution weights or graph mapping differs")
     channels = int(metadata["conv_channels"])
     shapes = {
         "layer4_k_projection_input": (2304, 8, 1, 1),
@@ -198,15 +190,14 @@ def main() -> int:
     }
     if set(stage_fields) != set(shapes):
         raise ValueError("layer-4 K/V capture stage set differs")
-    stages = {
-        name: parse_stage(name, stage_fields[name], shape)
-        for name, shape in shapes.items()
-    }
+    stages = {name: parse_stage(name, stage_fields[name], shape) for name, shape in shapes.items()}
     qkv_metadata, qkv_stages = read_qkv_trace(args.qkv_capture)
     qkv_validation = json.loads(args.qkv_validation.read_text(encoding="utf-8"))
-    if (qkv_validation.get("task") != "P1.420" or
-            qkv_validation.get("capture_sha256") != capture_content_sha256(args.qkv_capture) or
-            qkv_validation.get("model_sha256") != args.model_sha256):
+    if (
+        qkv_validation.get("task") != "P1.420"
+        or qkv_validation.get("capture_sha256") != capture_content_sha256(args.qkv_capture)
+        or qkv_validation.get("model_sha256") != args.model_sha256
+    ):
         raise ValueError("P1.420 Q/K/V capture identity differs")
     if qkv_metadata.get("format") != "inkling-layer4-qkv-projection-v1":
         raise ValueError("P1.420 Q/K/V projection capture identity differs")
@@ -215,13 +206,15 @@ def main() -> int:
             stage_name = f"layer4_{projection}_projection_{direction}"
             previous = qkv_stages.get(stage_name)
             current = stages[stage_name]
-            if (previous is None or tuple(previous["shape"]) != shapes[stage_name] or
-                previous["type"] != "f32" or previous["values"].tolist() != current):
+            if (
+                previous is None
+                or tuple(previous["shape"]) != shapes[stage_name]
+                or previous["type"] != "f32"
+                or previous["values"].tolist() != current
+            ):
                 raise ValueError(f"layer-4 {projection.upper()} {direction} differs from P1.420")
     if stages["layer4_k_projection_input"] != stages["layer4_v_projection_input"]:
-        raise ValueError(
-            "layer-4 K and V projection inputs differ despite shared SWA input"
-        )
+        raise ValueError("layer-4 K and V projection inputs differ despite shared SWA input")
     k_error = validate_conv(
         "K",
         stages["layer4_k_projection_output"],

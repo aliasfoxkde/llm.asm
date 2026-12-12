@@ -44,12 +44,17 @@ def content_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run_project(runner: list[str], type_id: int, rows: int, width: int,
-                weights: bytes, activation: np.ndarray) -> tuple[np.ndarray, bytes]:
-    payload = (struct.pack("<IIQ", rows, width, len(weights)) + weights +
-               np.asarray(activation, dtype="<f4").tobytes())
-    completed = subprocess.run([*runner, str(type_id)], input=payload,
-                               capture_output=True, check=True, timeout=60)
+def run_project(
+    runner: list[str], type_id: int, rows: int, width: int, weights: bytes, activation: np.ndarray
+) -> tuple[np.ndarray, bytes]:
+    payload = (
+        struct.pack("<IIQ", rows, width, len(weights))
+        + weights
+        + np.asarray(activation, dtype="<f4").tobytes()
+    )
+    completed = subprocess.run(
+        [*runner, str(type_id)], input=payload, capture_output=True, check=True, timeout=60
+    )
     output_bytes = rows * 4
     q8_bytes = (width // 256) * 292
     if len(completed.stdout) != output_bytes + q8_bytes:
@@ -93,14 +98,14 @@ def main() -> int:
         remote_command = ["ssh", host, remote_path]
 
     gate_validation = json.loads(args.gate_validation.read_text(encoding="utf-8"))
-    if (gate_validation.get("task") != "P1.427" or
-            gate_validation.get("capture_sha256") != content_sha256(args.gate_capture)):
+    if gate_validation.get("task") != "P1.427" or gate_validation.get(
+        "capture_sha256"
+    ) != content_sha256(args.gate_capture):
         raise ValueError("P1.427 gate capture identity differs")
     gate_meta, gate_stages = parse_gate_capture(args.gate_capture)
     if gate_meta.get("source_revision") != SOURCE_REVISION:
         raise ValueError("P1.427 source revision differs")
-    metadata, stages = parse_gate_capture(
-        args.capture, "inkling-layer4-output-projection-v1")
+    metadata, stages = parse_gate_capture(args.capture, "inkling-layer4-output-projection-v1")
     expected_shapes = {
         "flash": (128, 24, 8, 1),
         "gate_input": (2304, 8, 1, 1),
@@ -118,14 +123,17 @@ def main() -> int:
             raise ValueError(f"{name} tensor contract differs")
         if not np.isfinite(stage["values"]).all():
             raise ValueError(f"{name} contains non-finite values")
-    if (metadata.get("source_revision") != SOURCE_REVISION or
-            metadata.get("prompt_token_count") != "8" or
-            metadata.get("position_ids") != "0,1,2,3,4,5,6,7" or
-            metadata.get("visit") != "0" or metadata.get("slot") != "0" or
-            metadata.get("flash_callback_requests") != "48" or
-            metadata.get("flash_callback_observations") != "48" or
-            metadata.get("output_weight_name") != "blk.4.attn_output.weight" or
-            metadata.get("output_projection_node") != stages["projection_output"]["node"]):
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("position_ids") != "0,1,2,3,4,5,6,7"
+        or metadata.get("visit") != "0"
+        or metadata.get("slot") != "0"
+        or metadata.get("flash_callback_requests") != "48"
+        or metadata.get("flash_callback_observations") != "48"
+        or metadata.get("output_weight_name") != "blk.4.attn_output.weight"
+        or metadata.get("output_projection_node") != stages["projection_output"]["node"]
+    ):
         raise ValueError("layer-4 output projection graph/model identity differs")
     shape = tuple(int(value) for value in metadata["output_weight_shape"].split(","))
     type_id = int(metadata["output_weight_type_id"])
@@ -153,12 +161,13 @@ def main() -> int:
     remote_cross_errors: list[np.ndarray] = []
     q8_hashes: list[str] = []
     for token in range(8):
-        assembly, packed = run_project([str(args.runner)], type_id, rows, width, raw,
-                                       projection_input[token])
+        assembly, packed = run_project(
+            [str(args.runner)], type_id, rows, width, raw, projection_input[token]
+        )
         expected_packed = quantize_q8_k(projection_input[token])
         if packed != expected_packed:
             raise ValueError(f"project Q8_K payload differs for token {token}")
-        reference = (decoded @ dequantize_q8_k(packed, width).astype(np.float64))
+        reference = decoded @ dequantize_q8_k(packed, width).astype(np.float64)
         ref_error = np.abs(assembly.astype(np.float64) - reference)
         cap_error = np.abs(assembly.astype(np.float64) - captured[token])
         if float(np.max(ref_error)) > args.atol or float(np.max(cap_error)) > args.atol:
@@ -167,16 +176,19 @@ def main() -> int:
         capture_errors.append(cap_error)
         q8_hashes.append(hashlib.sha256(packed).hexdigest())
         if remote_command:
-            remote, remote_packed = run_project(remote_command, type_id, rows,
-                                                width, raw, projection_input[token])
+            remote, remote_packed = run_project(
+                remote_command, type_id, rows, width, raw, projection_input[token]
+            )
             if remote_packed != packed:
                 raise ValueError(f"T5500 Q8_K payload differs for token {token}")
             remote_ref_error = np.abs(remote.astype(np.float64) - reference)
             remote_cap_error = np.abs(remote.astype(np.float64) - captured[token])
             remote_diff = np.abs(remote.astype(np.float64) - assembly)
-            if (float(np.max(remote_ref_error)) > args.atol or
-                    float(np.max(remote_cap_error)) > args.atol or
-                    float(np.max(remote_diff)) != 0.0):
+            if (
+                float(np.max(remote_ref_error)) > args.atol
+                or float(np.max(remote_cap_error)) > args.atol
+                or float(np.max(remote_diff)) != 0.0
+            ):
                 raise AssertionError("T5500 output differs from local project path or reference")
             remote_reference_errors.append(remote_ref_error)
             remote_capture_errors.append(remote_cap_error)
@@ -204,15 +216,14 @@ def main() -> int:
         "project_q8_k_payload_sha256_by_token": q8_hashes,
         "remote_project_reference_max_absolute_error": (
             float(max(np.max(x) for x in remote_reference_errors))
-            if remote_reference_errors else None
+            if remote_reference_errors
+            else None
         ),
         "remote_project_capture_max_absolute_error": (
-            float(max(np.max(x) for x in remote_capture_errors))
-            if remote_capture_errors else None
+            float(max(np.max(x) for x in remote_capture_errors)) if remote_capture_errors else None
         ),
         "remote_project_vs_local_max_absolute_error": (
-            float(max(np.max(x) for x in remote_cross_errors))
-            if remote_cross_errors else None
+            float(max(np.max(x) for x in remote_cross_errors)) if remote_cross_errors else None
         ),
         "remote_runner_sha256": args.remote_runner_sha256,
         "projection_elements": rows * 8,

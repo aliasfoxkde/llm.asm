@@ -25,9 +25,7 @@ def parse_native(stdout: str, stderr: str) -> dict:
             summary["worker_mode"] = line.split("=", 1)[1]
         if line.startswith("selected_isa "):
             summary["selected_isa"] = {
-                key: value
-                for item in line.split()[1:]
-                for key, value in (item.split("=", 1),)
+                key: value for item in line.split()[1:] for key, value in (item.split("=", 1),)
             }
         elif line.startswith("parity_max_abs "):
             summary["parity_max_abs"] = {
@@ -37,11 +35,7 @@ def parse_native(stdout: str, stderr: str) -> dict:
             }
         elif line.startswith(("peak_rss_kib=", "measured_process_cpu_ns=")):
             summary.update(
-                {
-                    key: int(value)
-                    for item in line.split()
-                    for key, value in (item.split("=", 1),)
-                }
+                {key: int(value) for item in line.split() for key, value in (item.split("=", 1),)}
             )
     if (
         "parity_max_abs" not in summary
@@ -106,8 +100,14 @@ def execute(
     started = time.monotonic_ns()
     process = subprocess.run(
         [
-            str(runner), str(bundle), str(warmups), "1", "auto", "auto",
-            str(workers), mode,
+            str(runner),
+            str(bundle),
+            str(warmups),
+            "1",
+            "auto",
+            "auto",
+            str(workers),
+            mode,
         ],
         check=True,
         capture_output=True,
@@ -126,9 +126,7 @@ def execute(
     parsed["process_wall_ns_including_startup"] = wall_ns
     parsed["native_stdout"] = process.stdout
     parsed["native_stderr"] = process.stderr
-    parsed["cpu_equivalent_cores"] = (
-        parsed["measured_process_cpu_ns"] / parsed["measured_wall_ns"]
-    )
+    parsed["cpu_equivalent_cores"] = parsed["measured_process_cpu_ns"] / parsed["measured_wall_ns"]
     return parsed
 
 
@@ -154,9 +152,7 @@ def summarize(samples: list[dict]) -> dict:
         "median_cpu_equivalent_cores": statistics.median(
             sample["cpu_equivalent_cores"] for sample in samples
         ),
-        "median_peak_rss_kib": statistics.median(
-            sample["peak_rss_kib"] for sample in samples
-        ),
+        "median_peak_rss_kib": statistics.median(sample["peak_rss_kib"] for sample in samples),
         "parity_max_abs": {
             name: max(sample["parity_max_abs"][name] for sample in samples)
             for name in samples[0]["parity_max_abs"]
@@ -243,14 +239,14 @@ def main() -> int:
     host_before = cpu_state()
     gpu_before = gpu_state()
     modes = args.modes.split(",")
-    if not modes or len(set(modes)) != len(modes) or any(
-        mode not in {"spawn", "pool"} for mode in modes
+    if (
+        not modes
+        or len(set(modes)) != len(modes)
+        or any(mode not in {"spawn", "pool"} for mode in modes)
     ):
         parser.error("modes must be unique values selected from spawn,pool")
     captures = {mode: {count: [] for count in workers} for mode in modes}
-    paired_comparisons = {
-        mode: {count: [] for count in workers if count != 1} for mode in modes
-    }
+    paired_comparisons = {mode: {count: [] for count in workers if count != 1} for mode in modes}
     pool_comparisons = {count: [] for count in workers if count != 1}
     order = []
     for pair in range(args.pairs):
@@ -266,16 +262,21 @@ def main() -> int:
                     pair_order.reverse()
                 pair_samples = {}
                 for position, measured_workers in enumerate(pair_order):
-                    sample = execute(args.runner.resolve(), args.bundle.resolve(), cpus,
-                                     measured_workers, args.warmups, mode)
+                    sample = execute(
+                        args.runner.resolve(),
+                        args.bundle.resolve(),
+                        cpus,
+                        measured_workers,
+                        args.warmups,
+                        mode,
+                    )
                     sample["pair"] = pair + 1
                     sample["order_in_pair"] = position + 1
                     sample["worker_threads"] = measured_workers
                     sample["worker_mode"] = mode
                     captures[mode][measured_workers].append(sample)
                     pair_samples[measured_workers] = sample
-                    order.append({"pair": pair + 1, "workers": measured_workers,
-                                  "mode": mode})
+                    order.append({"pair": pair + 1, "workers": measured_workers, "mode": mode})
                     raw_file = args.raw_dir / (
                         f"pair-{pair + 1:02d}-candidate-{candidate:02d}-"
                         f"{mode}-workers-{measured_workers}.json"
@@ -291,8 +292,12 @@ def main() -> int:
                         "speedup": baseline_total / candidate_total,
                         "worker_mode": mode,
                         "selected_isa": pair_samples[candidate]["selected_isa"],
-                        "baseline_process_wall_ns": pair_samples[1]["process_wall_ns_including_startup"],
-                        "candidate_process_wall_ns": pair_samples[candidate]["process_wall_ns_including_startup"],
+                        "baseline_process_wall_ns": pair_samples[1][
+                            "process_wall_ns_including_startup"
+                        ],
+                        "candidate_process_wall_ns": pair_samples[candidate][
+                            "process_wall_ns_including_startup"
+                        ],
                     }
                 )
                 mode_candidates[mode] = pair_samples[candidate]
@@ -310,8 +315,12 @@ def main() -> int:
                         ),
                         "worker_mode": "pool_over_spawn",
                         "selected_isa": pool_sample["selected_isa"],
-                        "baseline_process_wall_ns": spawn_sample["process_wall_ns_including_startup"],
-                        "candidate_process_wall_ns": pool_sample["process_wall_ns_including_startup"],
+                        "baseline_process_wall_ns": spawn_sample[
+                            "process_wall_ns_including_startup"
+                        ],
+                        "candidate_process_wall_ns": pool_sample[
+                            "process_wall_ns_including_startup"
+                        ],
                     }
                 )
 
@@ -351,13 +360,15 @@ def main() -> int:
         "paired_comparisons": {
             mode: {
                 str(count): summarize_pairs(paired_comparisons[mode][count])
-                for count in workers if count != 1
+                for count in workers
+                if count != 1
             }
             for mode in modes
         },
         "pool_over_spawn_comparisons": {
             str(count): summarize_pairs(pool_comparisons[count])
-            for count in workers if count != 1 and "spawn" in modes and "pool" in modes
+            for count in workers
+            if count != 1 and "spawn" in modes and "pool" in modes
         },
         "scope": "fixed 8-position, 64-route layer-4 expert FFN capture",
         "claim": "thread-scaling measurement only; no whole-model performance claim",

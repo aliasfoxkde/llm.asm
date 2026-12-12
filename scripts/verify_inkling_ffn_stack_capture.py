@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify per-state RMS normalization and concatenation for layer-11 FFN mix."""
+
 from __future__ import annotations
 
 import argparse
@@ -73,11 +74,20 @@ def validate(model: Path, trace: Path, residual_trace: Path, mix_trace: Path) ->
     if sha256_file(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
     metadata, visits = parse_roles(trace, "inkling-ffn-stack-capture-v1")
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("source/prompt mismatch")
-    if metadata.get("graph_index") != "11" or metadata.get("state_slot") != "11" or metadata.get("state_count") != "3":
+    if (
+        metadata.get("graph_index") != "11"
+        or metadata.get("state_slot") != "11"
+        or metadata.get("state_count") != "3"
+    ):
         raise ValueError("visit/state count mismatch")
-    if not math.isclose(float(metadata.get("rms_epsilon", "nan")), RMS_EPSILON, rel_tol=0, abs_tol=1e-12):
+    if not math.isclose(
+        float(metadata.get("rms_epsilon", "nan")), RMS_EPSILON, rel_tol=0, abs_tol=1e-12
+    ):
         raise ValueError("RMS epsilon mismatch")
     if len(visits) != 1:
         raise ValueError("expected exactly one stack capture")
@@ -95,44 +105,77 @@ def validate(model: Path, trace: Path, residual_trace: Path, mix_trace: Path) ->
         normalized_record = tensors[f"state_{index}_normalized"]
         raw = raw_record["values"]
         normalized = normalized_record["values"]
-        if raw_record["meta"].get("type") != "f32" or tuple(map(int, raw_record["meta"].get("shape", "").split(","))) != (EMBEDDING, TOKENS, 1, 1):
+        if raw_record["meta"].get("type") != "f32" or tuple(
+            map(int, raw_record["meta"].get("shape", "").split(","))
+        ) != (EMBEDDING, TOKENS, 1, 1):
             raise ValueError(f"raw source type/shape differs at concat position {index}")
-        if normalized_record["meta"].get("type") != "f32" or tuple(map(int, normalized_record["meta"].get("shape", "").split(","))) != (EMBEDDING, 1, TOKENS, 1):
+        if normalized_record["meta"].get("type") != "f32" or tuple(
+            map(int, normalized_record["meta"].get("shape", "").split(","))
+        ) != (EMBEDDING, 1, TOKENS, 1):
             raise ValueError(f"normalized type/shape differs at concat position {index}")
-        if raw is None or normalized is None or raw.size != EMBEDDING * TOKENS or normalized.size != EMBEDDING * TOKENS:
+        if (
+            raw is None
+            or normalized is None
+            or raw.size != EMBEDDING * TOKENS
+            or normalized.size != EMBEDDING * TOKENS
+        ):
             raise ValueError(f"state element count differs at concat position {index}")
         raw_by_token = raw.reshape(TOKENS, EMBEDDING).astype(np.float64)
-        expected = raw_by_token / np.sqrt(np.mean(raw_by_token * raw_by_token, axis=1, keepdims=True) + RMS_EPSILON)
+        expected = raw_by_token / np.sqrt(
+            np.mean(raw_by_token * raw_by_token, axis=1, keepdims=True) + RMS_EPSILON
+        )
         actual = normalized.reshape(TOKENS, EMBEDDING).astype(np.float64)
         max_error = float(np.max(np.abs(actual - expected)))
         if max_error > RMS_TOLERANCE:
             raise AssertionError(f"RMS state {index} mismatch: {max_error} > {RMS_TOLERANCE}")
         normalized_states.append(normalized.reshape(TOKENS, EMBEDDING))
-        metrics.append({"concat_position": index, "elements": int(actual.size), "max_abs_error": max_error, "tolerance": RMS_TOLERANCE})
+        metrics.append(
+            {
+                "concat_position": index,
+                "elements": int(actual.size),
+                "max_abs_error": max_error,
+                "tolerance": RMS_TOLERANCE,
+            }
+        )
 
     expected_stack = np.stack(normalized_states, axis=1).reshape(-1)
     stack_record = tensors["normalized_state_stack"]
     actual_stack = stack_record["values"]
-    if stack_record["meta"].get("type") != "f32" or tuple(map(int, stack_record["meta"].get("shape", "").split(","))) != (EMBEDDING, STATE_COUNT, TOKENS, 1):
+    if stack_record["meta"].get("type") != "f32" or tuple(
+        map(int, stack_record["meta"].get("shape", "").split(","))
+    ) != (EMBEDDING, STATE_COUNT, TOKENS, 1):
         raise ValueError("normalized stack type/shape differs")
     if actual_stack is None or actual_stack.size != EMBEDDING * STATE_COUNT * TOKENS:
         raise ValueError("normalized stack element count differs")
     if actual_stack.tobytes() != expected_stack.tobytes():
-        error = float(np.max(np.abs(actual_stack.astype(np.float64) - expected_stack.astype(np.float64))))
+        error = float(
+            np.max(np.abs(actual_stack.astype(np.float64) - expected_stack.astype(np.float64)))
+        )
         raise AssertionError(f"state concat is not bitwise source-order concat: max error {error}")
 
-    residual_metadata, residual_visits = parse_roles(residual_trace, "inkling-ffn-residual-capture-v1")
-    if residual_metadata.get("source_revision") != SOURCE_REVISION or residual_metadata.get("prompt_token_count") != "8":
+    residual_metadata, residual_visits = parse_roles(
+        residual_trace, "inkling-ffn-residual-capture-v1"
+    )
+    if (
+        residual_metadata.get("source_revision") != SOURCE_REVISION
+        or residual_metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("residual source/prompt mismatch")
     if len(residual_visits) != 3 or "ffn_inp" not in residual_visits[0]:
         raise ValueError("P1.218 FFN input trace mismatch")
-    if tensors["state_2_input"]["values"].tobytes() != residual_visits[0]["ffn_inp"]["values"].tobytes():
+    if (
+        tensors["state_2_input"]["values"].tobytes()
+        != residual_visits[0]["ffn_inp"]["values"].tobytes()
+    ):
         raise ValueError("current FFN input differs from P1.218 validated residual output")
 
     mix_metadata, mix_visits = parse_roles(mix_trace, "inkling-ffn-mix-capture-v1")
     if mix_metadata.get("source_revision") != SOURCE_REVISION or len(mix_visits) != 1:
         raise ValueError("P1.221 mix trace mismatch")
-    if tensors["normalized_state_stack"]["values"].tobytes() != mix_visits[0]["normalized_state_stack"]["values"].tobytes():
+    if (
+        tensors["normalized_state_stack"]["values"].tobytes()
+        != mix_visits[0]["normalized_state_stack"]["values"].tobytes()
+    ):
         raise ValueError("stack differs from the exact P1.221 downstream capture")
 
     return {

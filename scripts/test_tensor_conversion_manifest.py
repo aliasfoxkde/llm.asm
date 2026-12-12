@@ -17,8 +17,10 @@ def fixture():
     source = bytes.fromhex("003c") + bytes(range(32))
     target = repack_q8_0_split_rows(source, 1, 32)
     manifest = build_q8_0_conversion_manifest(
-        source_name="blk.6.attn_q.weight", source_shape=(1, 32),
-        source_payload=source, target_payload=target,
+        source_name="blk.6.attn_q.weight",
+        source_shape=(1, 32),
+        source_payload=source,
+        target_payload=target,
     )
     return source, target, manifest
 
@@ -57,8 +59,12 @@ class TensorConversionManifestTest(unittest.TestCase):
     def test_bad_source_payload_shape_rejects(self) -> None:
         source = bytes(33)
         with self.assertRaisesRegex(ValueError, "source payload length"):
-            build_q8_0_conversion_manifest(source_name="x", source_shape=(1, 32),
-                                          source_payload=source, target_payload=bytes(34))
+            build_q8_0_conversion_manifest(
+                source_name="x",
+                source_shape=(1, 32),
+                source_payload=source,
+                target_payload=bytes(34),
+            )
 
 
 if __name__ == "__main__":

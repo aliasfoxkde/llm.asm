@@ -125,16 +125,11 @@ class BoundedCpuCalibrationTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(result["status"], "complete")
             self.assertEqual(
-                [
-                    (item["candidate_id"], item["repeat_index"])
-                    for item in result["observations"]
-                ],
+                [(item["candidate_id"], item["repeat_index"]) for item in result["observations"]],
                 [("cpu-1", 0), ("cpu-1", 1), ("cpu-2", 0), ("cpu-2", 1)],
             )
             self.assertEqual(result["candidates"][1]["preflight"]["status"], "invalid")
-            self.assertEqual(
-                result["candidates"][2]["preflight"]["status"], "ineligible"
-            )
+            self.assertEqual(result["candidates"][2]["preflight"]["status"], "ineligible")
             self.assertEqual(result["best_candidate_id"], "cpu-2")
             self.assertEqual(len(list(output.glob("probe-*.log"))), 4)
             self.assertTrue((output / "search.json").is_file())

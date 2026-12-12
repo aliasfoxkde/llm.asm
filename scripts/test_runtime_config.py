@@ -25,23 +25,51 @@ class RuntimeConfigTests(unittest.TestCase):
             self.skipTest("optional jsonschema package is unavailable")
         schema = json.loads(SCHEMA.read_text())
         jsonschema.Draft202012Validator.check_schema(schema)
-        validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+        validator = jsonschema.Draft202012Validator(
+            schema, format_checker=jsonschema.FormatChecker()
+        )
         for host in ("cpu", "volta"):
-            example = json.loads((EXAMPLES / f"2026-12-08-p5-1-runtime-config-{host}.json").read_text())
+            example = json.loads(
+                (EXAMPLES / f"2026-12-08-p5-1-runtime-config-{host}.json").read_text()
+            )
             validator.validate(example)
 
     def test_legacy_cli_options_migrate_without_semantic_changes(self) -> None:
         config = migrate_cli_args(
-            ["-m", "models/qwen3.asmbin", "-t", "6", "-c", "256", "-n", "8", "--temp", "0.2", "--topp", "0.9", "--seed", "7", "--think"],
+            [
+                "-m",
+                "models/qwen3.asmbin",
+                "-t",
+                "6",
+                "-c",
+                "256",
+                "-n",
+                "8",
+                "--temp",
+                "0.2",
+                "--topp",
+                "0.9",
+                "--seed",
+                "7",
+                "--think",
+            ],
             model_sha256=MODEL_HASH,
         )
-        self.assertEqual(config["runtime"], {"threads": 6, "context_tokens": 256, "max_new_tokens": 8})
-        self.assertEqual(config["sampling"], {"temperature": 0.2, "top_p": 0.9, "seed": 7, "think": True})
+        self.assertEqual(
+            config["runtime"], {"threads": 6, "context_tokens": 256, "max_new_tokens": 8}
+        )
+        self.assertEqual(
+            config["sampling"], {"temperature": 0.2, "top_p": 0.9, "seed": 7, "think": True}
+        )
 
     def test_legacy_cli_defaults_match_documented_runtime_defaults(self) -> None:
         config = migrate_cli_args(["-m", "models/qwen3.asmbin"], model_sha256=MODEL_HASH)
-        self.assertEqual(config["runtime"], {"threads": "auto", "context_tokens": 2048, "max_new_tokens": 128})
-        self.assertEqual(config["sampling"], {"temperature": 0.0, "top_p": 0.95, "seed": 42, "think": False})
+        self.assertEqual(
+            config["runtime"], {"threads": "auto", "context_tokens": 2048, "max_new_tokens": 128}
+        )
+        self.assertEqual(
+            config["sampling"], {"temperature": 0.0, "top_p": 0.95, "seed": 42, "think": False}
+        )
 
     def test_unknown_legacy_flags_are_rejected(self) -> None:
         with self.assertRaises(ValueError):

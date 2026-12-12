@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate later-pass state mixing through the pinned CPU C FFN branch."""
+
 from __future__ import annotations
 
 import argparse

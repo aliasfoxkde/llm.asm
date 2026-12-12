@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic tests for the baseline-safe Inkling BF16 row gather."""
+
 from __future__ import annotations
 
 import ctypes
@@ -20,21 +21,49 @@ F32 = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
 def build_library(directory: Path) -> ctypes.CDLL:
     object_file = directory / "inkling_bf16_gather.o"
     library_file = directory / "libinkling_bf16_gather.so"
-    subprocess.run([
-        "nasm", "-f", "elf64", "-Ishared/", "shared/inkling_bf16_gather.asm",
-        "-o", str(object_file),
-    ], cwd=ROOT, check=True)
-    subprocess.run([
-        "cc", "-shared", "-Wl,-z,noexecstack", str(object_file), "-o", str(library_file),
-    ], check=True)
-    subprocess.run([
-        "python3", "scripts/audit_isa.py", "--no-avx", str(library_file),
-    ], cwd=ROOT, check=True)
+    subprocess.run(
+        [
+            "nasm",
+            "-f",
+            "elf64",
+            "-Ishared/",
+            "shared/inkling_bf16_gather.asm",
+            "-o",
+            str(object_file),
+        ],
+        cwd=ROOT,
+        check=True,
+    )
+    subprocess.run(
+        [
+            "cc",
+            "-shared",
+            "-Wl,-z,noexecstack",
+            str(object_file),
+            "-o",
+            str(library_file),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "python3",
+            "scripts/audit_isa.py",
+            "--no-avx",
+            str(library_file),
+        ],
+        cwd=ROOT,
+        check=True,
+    )
     library = ctypes.CDLL(str(library_file))
     function = library.inkling_bf16_gather_rows
     function.argtypes = [
-        U16, ctypes.c_uint64, ctypes.c_uint64, U32,
-        ctypes.c_uint64, F32,
+        U16,
+        ctypes.c_uint64,
+        ctypes.c_uint64,
+        U32,
+        ctypes.c_uint64,
+        F32,
     ]
     function.restype = ctypes.c_int
     return library
@@ -56,7 +85,10 @@ class Bf16GatherTests(unittest.TestCase):
         for width in (1, 7, 8, 9, 2304):
             with self.subTest(width=width):
                 tensor = rng.integers(
-                    0, 1 << 16, size=(5, width), dtype=np.uint32,
+                    0,
+                    1 << 16,
+                    size=(5, width),
+                    dtype=np.uint32,
                 ).astype(np.uint16)
                 tensor[0, : min(width, 6)] = np.array(
                     [0x0000, 0x8000, 0x0001, 0x7F80, 0xFF80, 0x7FC1][: min(width, 6)],
@@ -65,7 +97,12 @@ class Bf16GatherTests(unittest.TestCase):
                 ids = np.array([4, 0, 2], dtype=np.uint32)
                 output = np.full((ids.size, width), np.nan, dtype=np.float32)
                 status = self.gather(
-                    tensor.reshape(-1), 5, width, ids, ids.size, output.reshape(-1),
+                    tensor.reshape(-1),
+                    5,
+                    width,
+                    ids,
+                    ids.size,
+                    output.reshape(-1),
                 )
                 expected = tensor[ids].astype(np.uint32) << np.uint32(16)
                 self.assertEqual(status, 0)

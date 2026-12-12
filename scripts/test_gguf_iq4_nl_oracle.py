@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic and compiled-C parity tests for the isolated IQ4_NL block decoder."""
+
 from __future__ import annotations
 
 import ctypes
@@ -21,9 +22,16 @@ class IQ4NLDecoderTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq4-nl-oracle-")
         library = Path(cls.tempdir.name) / "libiq4_nl_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)], check=True)
+        subprocess.run(
+            ["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)],
+            check=True,
+        )
         cls.oracle = ctypes.CDLL(str(library)).ggml_iq4_nl_dequantize_fixture
-        cls.oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+        cls.oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         cls.oracle.restype = ctypes.c_int
 
     @classmethod
@@ -41,13 +49,17 @@ class IQ4NLDecoderTests(unittest.TestCase):
         rng = np.random.default_rng(20261204)
         blocks = []
         for half_scale in ("003c", "0038", "0040", "00bc"):
-            blocks.append(bytes.fromhex(half_scale) + rng.integers(0, 256, size=16, dtype=np.uint8).tobytes())
+            blocks.append(
+                bytes.fromhex(half_scale) + rng.integers(0, 256, size=16, dtype=np.uint8).tobytes()
+            )
         raw = b"".join(blocks)
         python_values = decode_iq4_nl(raw, (4, 32)).reshape(-1)
         input_array = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
         output_array = (ctypes.c_float * 128)()
         self.assertEqual(self.oracle(input_array, 4, output_array), 0)
-        np.testing.assert_array_equal(python_values.view(np.uint32), np.ctypeslib.as_array(output_array).view(np.uint32))
+        np.testing.assert_array_equal(
+            python_values.view(np.uint32), np.ctypeslib.as_array(output_array).view(np.uint32)
+        )
 
     def test_shape_and_payload_sizes_are_checked(self) -> None:
         one_block = bytes(BLOCK_BYTES)

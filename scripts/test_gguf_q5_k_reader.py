@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests Q5_K decoding through the generic GGUF reader."""
+
 from __future__ import annotations
 
 import io
@@ -15,8 +16,14 @@ def read_values(raw: bytes, shape: tuple[int, ...], declared_nbytes: int | None 
     reader = GGUF.__new__(GGUF)
     reader.f = io.BytesIO(raw)
     name = "fixture.weight"
-    reader.tensors = {name: {"shape": shape, "type": GGML_Q5_K, "start": 0,
-                             "nbytes": len(raw) if declared_nbytes is None else declared_nbytes}}
+    reader.tensors = {
+        name: {
+            "shape": shape,
+            "type": GGML_Q5_K,
+            "start": 0,
+            "nbytes": len(raw) if declared_nbytes is None else declared_nbytes,
+        }
+    }
     return reader.read_f32(name)
 
 
@@ -27,11 +34,12 @@ class Q5KReaderTests(unittest.TestCase):
         raw[4:8] = bytes([1] * 4)
         raw[8:12] = bytes([0] * 4)
         raw[12:16] = bytes([1] * 4)
-        raw[16:48] = bytes([0xff] * 32)
+        raw[16:48] = bytes([0xFF] * 32)
         raw[48:] = bytes([0x21] * 128)
         values = read_values(bytes(raw), (256,))
-        expected = np.concatenate([np.asarray(([17.0] * 32) + ([18.0] * 32), dtype=np.float32)
-                                   for _ in range(4)])
+        expected = np.concatenate(
+            [np.asarray(([17.0] * 32) + ([18.0] * 32), dtype=np.float32) for _ in range(4)]
+        )
         np.testing.assert_array_equal(values, expected)
 
     def test_reader_allows_gguf_alignment_gap(self):

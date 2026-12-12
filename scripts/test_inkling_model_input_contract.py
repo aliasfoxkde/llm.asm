@@ -16,9 +16,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def inputs():
     evidence = ROOT / "docs/history/evidence"
-    proposal = json.loads((evidence / "2026-12-04-p1-23-inkling-runtime-schema-proposal.json").read_text())
+    proposal = json.loads(
+        (evidence / "2026-12-04-p1-23-inkling-runtime-schema-proposal.json").read_text()
+    )
     manifest = json.loads((evidence / "2026-12-04-inkling-model-manifest.json").read_text())
-    fixture = json.loads((evidence / "2026-12-05-p1-124-tokenizer-fixture-validation.json").read_text())
+    fixture = json.loads(
+        (evidence / "2026-12-05-p1-124-tokenizer-fixture-validation.json").read_text()
+    )
     return proposal, manifest, fixture
 
 
@@ -29,8 +33,9 @@ class InklingModelInputContractTest(unittest.TestCase):
         validate_contract(contract)
         self.assertFalse(contract["runtime_executable"])
         self.assertFalse(contract["chat_template"]["rendered"])
-        self.assertEqual(contract["tokenizer"]["fixture_token_ids"],
-                         [1775, 149884, 220, 16, 196986, 220, 16, 30])
+        self.assertEqual(
+            contract["tokenizer"]["fixture_token_ids"], [1775, 149884, 220, 16, 196986, 220, 16, 30]
+        )
         self.assertEqual(contract["source_gguf_sha256"], proposal["source_gguf_sha256"])
 
     def test_rejects_tokenizer_or_template_digest_drift(self):

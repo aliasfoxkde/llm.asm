@@ -6,8 +6,9 @@ import math
 from collections.abc import Sequence
 
 
-def clip_vector_trace(vector: Sequence[float], threshold: float,
-                      scale: Sequence[float] | None = None) -> dict[str, list[float] | float]:
+def clip_vector_trace(
+    vector: Sequence[float], threshold: float, scale: Sequence[float] | None = None
+) -> dict[str, list[float] | float]:
     """Apply optional per-channel scale, then clamp row L2 norm to threshold."""
     if not vector or not math.isfinite(threshold) or threshold <= 0:
         raise ValueError("vector must be nonempty and clipping threshold positive")
@@ -17,13 +18,23 @@ def clip_vector_trace(vector: Sequence[float], threshold: float,
         scale is not None and any(not math.isfinite(value) for value in scale)
     ):
         raise ValueError("clip inputs must be finite")
-    scaled = [value * factor for value, factor in zip(vector, scale)] if scale is not None else list(vector)
+    scaled = (
+        [value * factor for value, factor in zip(vector, scale)]
+        if scale is not None
+        else list(vector)
+    )
     norm = math.sqrt(sum(value * value for value in scaled))
     multiplier = min(1.0, threshold / norm) if norm > 0 else 1.0
-    return {"scaled_input": scaled, "norm": norm, "output": [value * multiplier for value in scaled]}
+    return {
+        "scaled_input": scaled,
+        "norm": norm,
+        "output": [value * multiplier for value in scaled],
+    }
 
 
-def qkv_gate_trace(attention_output: Sequence[float], gate_projection: Sequence[float]) -> dict[str, list[float]]:
+def qkv_gate_trace(
+    attention_output: Sequence[float], gate_projection: Sequence[float]
+) -> dict[str, list[float]]:
     """Multiply attention output by sigmoid of the projected QKV gate."""
     if not attention_output or len(attention_output) != len(gate_projection):
         raise ValueError("attention output and QKV gate must have matching nonzero width")

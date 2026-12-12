@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the captured internal graph structure of Inkling's FFN cross-layer mix."""
+
 from __future__ import annotations
 
 import argparse
@@ -11,7 +12,11 @@ from pathlib import Path
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
 GRAPH_INDEXES = (11, 29, 41)
-QUERY_TENSORS = ("blk.11.ffn_res_query.weight", "blk.11.ffn_res_query.weight", "blk.11.ffn_res_query.weight")
+QUERY_TENSORS = (
+    "blk.11.ffn_res_query.weight",
+    "blk.11.ffn_res_query.weight",
+    "blk.11.ffn_res_query.weight",
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -74,13 +79,18 @@ def validate(model: Path, trace: Path) -> dict:
     if sha256_file(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
     metadata, visits = parse_trace(trace)
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("pinned source or prompt mismatch")
     if len(visits) != len(GRAPH_INDEXES):
         raise ValueError("expected exactly three graph visits")
 
     results = []
-    for visit_number, (visit, graph_index, query_name) in enumerate(zip(visits, GRAPH_INDEXES, QUERY_TENSORS)):
+    for visit_number, (visit, graph_index, query_name) in enumerate(
+        zip(visits, GRAPH_INDEXES, QUERY_TENSORS)
+    ):
         if visit["visit"] != visit_number:
             raise ValueError("visit order mismatch")
         nodes = visit["nodes"]
@@ -95,17 +105,24 @@ def validate(model: Path, trace: Path) -> dict:
         root = require_node(nodes, int(visit["root_id"]))
         if root["id"] != 0 or root["type"] != "f32" or root["shape"] != "2304,8,1,1":
             raise ValueError(f"post-mix root contract differs at visit {graph_index}")
-        if visit.get("norm_node") != f"norm-{graph_index}" or visit.get("norm_input_shape") != root["shape"]:
+        if (
+            visit.get("norm_node") != f"norm-{graph_index}"
+            or visit.get("norm_input_shape") != root["shape"]
+        ):
             raise ValueError(f"norm callback binding differs at visit {graph_index}")
 
         # The loop body applies a control message to the mix output on later passes.
         if graph_index == 11:
-            mixed = require_node(nodes, root["src"][0], "MUL_MAT") if root["op"] == "RESHAPE" else None
+            mixed = (
+                require_node(nodes, root["src"][0], "MUL_MAT") if root["op"] == "RESHAPE" else None
+            )
             if mixed is None:
                 raise ValueError("first core visit should reshape the direct mix output")
             control_wrapped = False
         else:
-            control_sum = require_node(nodes, root["src"][0], "SUB") if root["op"] == "ADD" else None
+            control_sum = (
+                require_node(nodes, root["src"][0], "SUB") if root["op"] == "ADD" else None
+            )
             if control_sum is None or require_node(nodes, control_sum["src"][0], "RESHAPE") is None:
                 raise ValueError(f"loop control wrapper differs at visit {graph_index}")
             mixed = require_node(nodes, nodes[control_sum["src"][0]]["src"][0], "MUL_MAT")
@@ -116,7 +133,11 @@ def validate(model: Path, trace: Path) -> dict:
         state_stack = require_node(nodes, score_matmul["src"][0], "CONCAT")
         query_repeat = require_node(nodes, score_matmul["src"][1], "REPEAT")
         query_node = require_node(nodes, query_repeat["src"][0])
-        if query_node["name"] != query_name or query_node["op"] != "NONE" or query_node["shape"] != "2304,1,1,1":
+        if (
+            query_node["name"] != query_name
+            or query_node["op"] != "NONE"
+            or query_node["shape"] != "2304,1,1,1"
+        ):
             raise ValueError(f"learned FFN query contract differs at visit {graph_index}")
         if probabilities["shape"] != "3,1,8,1" or state_stack["shape"] != "2304,3,8,1":
             raise ValueError(f"score/stack tensor shapes differ at visit {graph_index}")
@@ -126,20 +147,24 @@ def validate(model: Path, trace: Path) -> dict:
         if final_states["shape"] != "3,2304,8,1":
             raise ValueError(f"weighted state shape differs at visit {graph_index}")
         if not any(node["role"] == "ffn_inp" for node in nodes.values()):
-            raise ValueError(f"current FFN input missing from state ancestry at visit {graph_index}")
+            raise ValueError(
+                f"current FFN input missing from state ancestry at visit {graph_index}"
+            )
 
-        results.append({
-            "visit_index": visit_number,
-            "graph_index": graph_index,
-            "state_slot": graph_index,
-            "ancestry_nodes": count,
-            "mix_operator_chain": ["score MUL_MAT", "SOFT_MAX", "weighted-state MUL_MAT"],
-            "normalized_state_stack_shape": state_stack["shape"],
-            "query_tensor": query_name,
-            "query_shape": query_node["shape"],
-            "post_mix_control_wrapper_present": control_wrapped,
-            "current_ffn_inp_in_state_ancestry": True,
-        })
+        results.append(
+            {
+                "visit_index": visit_number,
+                "graph_index": graph_index,
+                "state_slot": graph_index,
+                "ancestry_nodes": count,
+                "mix_operator_chain": ["score MUL_MAT", "SOFT_MAX", "weighted-state MUL_MAT"],
+                "normalized_state_stack_shape": state_stack["shape"],
+                "query_tensor": query_name,
+                "query_shape": query_node["shape"],
+                "post_mix_control_wrapper_present": control_wrapped,
+                "current_ffn_inp_in_state_ancestry": True,
+            }
+        )
     return {
         "task": "P1.220",
         "model_sha256": MODEL_SHA256,

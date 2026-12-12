@@ -20,15 +20,24 @@ class LocalGGUFInventoryTests(unittest.TestCase):
         self.source_validation = load("2026-12-05-p1-145-actual-raw-payload-range.json")
         self.coverage = load("2026-12-05-p1-90-quant-coverage-refresh.json")
         self.parsed = {
-            item["name"]: {"shape": tuple(reversed(item["shape"])), "type": item["type_id"],
-                           "start": item["offset"], "nbytes": item["byte_size"]}
+            item["name"]: {
+                "shape": tuple(reversed(item["shape"])),
+                "type": item["type_id"],
+                "start": item["offset"],
+                "nbytes": item["byte_size"],
+            }
             for item in self.inventory["tensors"]
         }
 
     def validate(self, inventory=None, parsed=None, source=None):
-        return validate_inventory(inventory or self.inventory, parsed or self.parsed,
-                                  self.inventory["gguf_version"], self.inventory["file_size"],
-                                  source or self.source_validation, self.coverage)
+        return validate_inventory(
+            inventory or self.inventory,
+            parsed or self.parsed,
+            self.inventory["gguf_version"],
+            self.inventory["file_size"],
+            source or self.source_validation,
+            self.coverage,
+        )
 
     def test_all_pinned_records_match(self):
         result = self.validate()
@@ -61,9 +70,16 @@ class LocalGGUFInventoryTests(unittest.TestCase):
         audit = bad["artifacts"][0]
         audit["types"][0]["complete_reader_actual_parity"] = False
         from verify_inkling_gguf_inventory import validate_inventory as validate
+
         with self.assertRaisesRegex(ValueError, "coverage is incomplete"):
-            validate(self.inventory, self.parsed, self.inventory["gguf_version"],
-                     self.inventory["file_size"], self.source_validation, bad)
+            validate(
+                self.inventory,
+                self.parsed,
+                self.inventory["gguf_version"],
+                self.inventory["file_size"],
+                self.source_validation,
+                bad,
+            )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Extract bounded first/last-token route outputs from an upstream IQ4_NL trace."""
+
 from __future__ import annotations
 
 import argparse
@@ -21,9 +22,13 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def extract(source: Path, final_reference: Path, output: Path,
-            include_activations: bool = False,
-            requested_positions: list[int] | None = None) -> dict:
+def extract(
+    source: Path,
+    final_reference: Path,
+    output: Path,
+    include_activations: bool = False,
+    requested_positions: list[int] | None = None,
+) -> dict:
     final_header, final_records = parse_trace(final_reference)
     if final_header["prompt"] != PROMPT or len(final_records) != 45:
         raise ValueError("final-token source reference differs from the pinned fixture")
@@ -57,39 +62,74 @@ def extract(source: Path, final_reference: Path, output: Path,
                 raise ValueError("source capture does not cover all prompt token slots")
             selections = int(record["selection_count"])
             prompt_tokens = int(header["prompt_token_count"])
-            positions = requested_positions if requested_positions is not None else [0, prompt_tokens - 1]
-            if (not positions or positions != sorted(set(positions)) or
-                positions[0] < 0 or positions[-1] >= prompt_tokens):
-                raise ValueError("requested token positions must be unique, increasing and in range")
+            positions = (
+                requested_positions if requested_positions is not None else [0, prompt_tokens - 1]
+            )
+            if (
+                not positions
+                or positions != sorted(set(positions))
+                or positions[0] < 0
+                or positions[-1] >= prompt_tokens
+            ):
+                raise ValueError(
+                    "requested token positions must be unique, increasing and in range"
+                )
             rows = int(record["output_width"])
             ids = record["expert_ids"].split(",")
             projections = value.split(",")
-            if len(ids) != selections * prompt_tokens or len(projections) != selections * prompt_tokens * rows:
+            if (
+                len(ids) != selections * prompt_tokens
+                or len(projections) != selections * prompt_tokens * rows
+            ):
                 raise ValueError(f"source record payload length mismatch at graph node {index}")
             last_start = (prompt_tokens - 1) * selections
             reference = final_records[index]
             final_ids = reference["expert_ids"].split(",")
             final_values = reference["projection_hex"].split(",")
-            activation_values = record.get("activation_hex", "").split(",") if include_activations else []
-            if record["weight_name"] != reference["weight_name"] or \
-                    ids[last_start:] != final_ids or projections[last_start * rows:] != final_values:
-                raise ValueError(f"last token differs from pinned final-token trace at node {index}")
+            activation_values = (
+                record.get("activation_hex", "").split(",") if include_activations else []
+            )
+            if (
+                record["weight_name"] != reference["weight_name"]
+                or ids[last_start:] != final_ids
+                or projections[last_start * rows :] != final_values
+            ):
+                raise ValueError(
+                    f"last token differs from pinned final-token trace at node {index}"
+                )
             if include_activations:
                 width = int(record["input_width"])
                 if len(activation_values) != selections * int(header["prompt_token_count"]) * width:
                     raise ValueError(f"activation payload length mismatch at graph node {index}")
-                if activation_values[last_start * width:] != reference["activation_hex"].split(","):
-                    raise ValueError(f"last-token activation differs from pinned reference at node {index}")
+                if activation_values[last_start * width :] != reference["activation_hex"].split(
+                    ","
+                ):
+                    raise ValueError(
+                        f"last-token activation differs from pinned reference at node {index}"
+                    )
 
-            picked_ids = [item for position in positions
-                          for item in ids[position * selections:(position + 1) * selections]]
-            picked_values = [item for position in positions
-                             for item in projections[position * selections * rows:(position + 1) * selections * rows]]
+            picked_ids = [
+                item
+                for position in positions
+                for item in ids[position * selections : (position + 1) * selections]
+            ]
+            picked_values = [
+                item
+                for position in positions
+                for item in projections[
+                    position * selections * rows : (position + 1) * selections * rows
+                ]
+            ]
             picked_activations = []
             if include_activations:
                 width = int(record["input_width"])
-                picked_activations = [item for position in positions
-                    for item in activation_values[position * selections * width:(position + 1) * selections * width]]
+                picked_activations = [
+                    item
+                    for position in positions
+                    for item in activation_values[
+                        position * selections * width : (position + 1) * selections * width
+                    ]
+                ]
             out_fields = {
                 "weight_name": record["weight_name"],
                 "weight_ggml_type_id": record["weight_ggml_type_id"],
@@ -106,14 +146,21 @@ def extract(source: Path, final_reference: Path, output: Path,
             if current is None:
                 raise ValueError("internal source record state error")
             if records == 1:
-                trace_format = "inkling-iq4-nl-projection-routes-v1" if include_activations else \
-                    "inkling-iq4-nl-dispatch-traces-v1"
+                trace_format = (
+                    "inkling-iq4-nl-projection-routes-v1"
+                    if include_activations
+                    else "inkling-iq4-nl-dispatch-traces-v1"
+                )
                 out.write(f"format\t{trace_format}\n")
-                for k, v in (("source_capture_sha256", source_hash), ("model_sha256", MODEL_SHA256),
-                    ("pinned_llama_cpp_revision", REVISION), ("prompt", header["prompt"]),
+                for k, v in (
+                    ("source_capture_sha256", source_hash),
+                    ("model_sha256", MODEL_SHA256),
+                    ("pinned_llama_cpp_revision", REVISION),
+                    ("prompt", header["prompt"]),
                     ("prompt_token_count", header["prompt_token_count"]),
                     ("captured_token_indices", ",".join(map(str, positions))),
-                    ("capture_count", header["capture_count"])):
+                    ("capture_count", header["capture_count"]),
+                ):
                     out.write(f"{k}\t{v}\n")
             out.write(f"record_start\t{index}\n")
             for k, v in out_fields.items():
@@ -121,9 +168,13 @@ def extract(source: Path, final_reference: Path, output: Path,
             current = None
     if records != 45 or int(header.get("capture_count", -1)) != records:
         raise ValueError("source graph coverage differs from expected IQ4_NL capture")
-    return {"source_capture_sha256": source_hash, "bounded_trace_sha256": sha256(output),
-            "model_sha256": MODEL_SHA256, "records": records,
-            "captured_token_indices": positions}
+    return {
+        "source_capture_sha256": source_hash,
+        "bounded_trace_sha256": sha256(output),
+        "model_sha256": MODEL_SHA256,
+        "records": records,
+        "captured_token_indices": positions,
+    }
 
 
 def main() -> int:
@@ -131,10 +182,16 @@ def main() -> int:
     parser.add_argument("--source-trace", type=Path, required=True)
     parser.add_argument("--final-token-reference", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--include-activations", action="store_true",
-                        help="retain the bounded first/last token input vectors for operator validation")
-    parser.add_argument("--token-indices", default="first,last",
-                        help="comma-separated positions or 'all' (default: first,last)")
+    parser.add_argument(
+        "--include-activations",
+        action="store_true",
+        help="retain the bounded first/last token input vectors for operator validation",
+    )
+    parser.add_argument(
+        "--token-indices",
+        default="first,last",
+        help="comma-separated positions or 'all' (default: first,last)",
+    )
     args = parser.parse_args()
     final_header, _ = parse_trace(args.final_token_reference)
     prompt_token_count = int(final_header["prompt_token_count"])
@@ -144,10 +201,13 @@ def main() -> int:
         positions = [0, prompt_token_count - 1]
     else:
         positions = [int(value) for value in args.token_indices.split(",")]
-    result = extract(args.source_trace, args.final_token_reference, args.out,
-                     args.include_activations, positions)
-    print(f"PASS bounded multi-token capture: {result['records']} nodes, "
-          f"token positions {result['captured_token_indices']}, sha256 {result['bounded_trace_sha256']}")
+    result = extract(
+        args.source_trace, args.final_token_reference, args.out, args.include_activations, positions
+    )
+    print(
+        f"PASS bounded multi-token capture: {result['records']} nodes, "
+        f"token positions {result['captured_token_indices']}, sha256 {result['bounded_trace_sha256']}"
+    )
     return 0
 
 

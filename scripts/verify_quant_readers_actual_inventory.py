@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run actual IQ4_NL, Q4_K and Q5_K payloads through the generic GGUF reader."""
+
 from __future__ import annotations
 
 import hashlib
@@ -32,7 +33,9 @@ def _records(document: dict) -> list[dict]:
 def verify_payload(tensor: dict, payload: bytes, expected: dict) -> dict:
     type_name = tensor["type_name"]
     if type_name not in TYPE_IDS or tensor["type_id"] != TYPE_IDS[type_name]:
-        raise ValueError(f"unsupported or inconsistent tensor type: {type_name}/{tensor['type_id']}")
+        raise ValueError(
+            f"unsupported or inconsistent tensor type: {type_name}/{tensor['type_id']}"
+        )
     if tensor["name"] != expected["name"] or tuple(tensor["shape"]) != tuple(expected["shape"]):
         raise ValueError("tensor metadata disagrees with oracle evidence")
     if tensor["offset"] != expected["offset"] or tensor["byte_size"] != expected["payload_bytes"]:
@@ -44,23 +47,44 @@ def verify_payload(tensor: dict, payload: bytes, expected: dict) -> dict:
         raise ValueError(f"payload hash mismatch: {tensor['name']}")
     reader = GGUF.__new__(GGUF)
     import io
+
     reader.f = io.BytesIO(payload)
-    reader.tensors = {tensor["name"]: {"shape": tuple(tensor["shape"]), "type": TYPE_IDS[type_name],
-                                       "start": 0, "nbytes": tensor["byte_size"]}}
+    reader.tensors = {
+        tensor["name"]: {
+            "shape": tuple(tensor["shape"]),
+            "type": TYPE_IDS[type_name],
+            "start": 0,
+            "nbytes": tensor["byte_size"],
+        }
+    }
     values = reader.read_f32(tensor["name"])
     decoded_hash = hashlib.sha256(np.asarray(values, dtype=np.float32).tobytes()).hexdigest()
     if decoded_hash != expected["decoded_f32_sha256"]:
         raise ValueError(f"generic-reader decoded hash mismatch: {tensor['name']}")
-    return {"name": tensor["name"], "shape": list(tensor["shape"]), "type_name": type_name,
-            "type_id": tensor["type_id"], "offset": tensor["offset"], "payload_bytes": len(payload),
-            "payload_sha256": payload_hash, "reader_decoded_f32_sha256": decoded_hash,
-            "matches_compiled_oracle_evidence": True}
+    return {
+        "name": tensor["name"],
+        "shape": list(tensor["shape"]),
+        "type_name": type_name,
+        "type_id": tensor["type_id"],
+        "offset": tensor["offset"],
+        "payload_bytes": len(payload),
+        "payload_sha256": payload_hash,
+        "reader_decoded_f32_sha256": decoded_hash,
+        "matches_compiled_oracle_evidence": True,
+    }
 
 
-def verify_inventory(inventory: dict, evidence_docs: list[dict], artifact_url: str = ARTIFACT_URL,
-                     opener=urllib.request.urlopen, progress=print) -> dict:
-    selected = sorted((t for t in inventory["tensors"] if t.get("type_name") in TYPE_IDS),
-                      key=lambda t: (t["type_id"], t["name"]))
+def verify_inventory(
+    inventory: dict,
+    evidence_docs: list[dict],
+    artifact_url: str = ARTIFACT_URL,
+    opener=urllib.request.urlopen,
+    progress=print,
+) -> dict:
+    selected = sorted(
+        (t for t in inventory["tensors"] if t.get("type_name") in TYPE_IDS),
+        key=lambda t: (t["type_id"], t["name"]),
+    )
     expected = {}
     for document in evidence_docs:
         for record in _records(document):
@@ -77,36 +101,56 @@ def verify_inventory(inventory: dict, evidence_docs: list[dict], artifact_url: s
     for index, tensor in enumerate(selected, 1):
         start = tensor["offset"]
         end = start + tensor["byte_size"] - 1
-        request = urllib.request.Request(artifact_url, headers={"Range": f"bytes={start}-{end}",
-                                                                 "User-Agent": "llm.asm-readonly-validation"})
+        request = urllib.request.Request(
+            artifact_url,
+            headers={"Range": f"bytes={start}-{end}", "User-Agent": "llm.asm-readonly-validation"},
+        )
         with opener(request, timeout=120) as response:
             if response.status != 206:
-                raise ValueError(f"expected HTTP 206 for {tensor['name']}; received {response.status}")
-            if response.headers.get("Content-Range") != f"bytes {start}-{end}/{inventory['file_size']}":
+                raise ValueError(
+                    f"expected HTTP 206 for {tensor['name']}; received {response.status}"
+                )
+            if (
+                response.headers.get("Content-Range")
+                != f"bytes {start}-{end}/{inventory['file_size']}"
+            ):
                 raise ValueError(f"unexpected Content-Range for {tensor['name']}")
             payload = response.read(tensor["byte_size"] + 1)
         record = verify_payload(tensor, payload, expected[tensor["name"]])
         records.append(record)
         total += len(payload)
-        progress(f"{index}/{len(selected)} {tensor['type_name']} {tensor['name']} PASS ({len(payload)} bytes)")
-    return {"tensor_counts": counts, "total_tensor_count": len(records), "total_payload_bytes": total,
-            "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
-            "retrieval": "sequential immutable-revision HTTP ranges",
-            "all_generic_reader_hashes_match_compiled_oracle_evidence": True, "tensors": records}
+        progress(
+            f"{index}/{len(selected)} {tensor['type_name']} {tensor['name']} PASS ({len(payload)} bytes)"
+        )
+    return {
+        "tensor_counts": counts,
+        "total_tensor_count": len(records),
+        "total_payload_bytes": total,
+        "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+        "retrieval": "sequential immutable-revision HTTP ranges",
+        "all_generic_reader_hashes_match_compiled_oracle_evidence": True,
+        "tensors": records,
+    }
 
 
 def main() -> int:
     import argparse
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inventory", type=Path)
     parser.add_argument("oracle_evidence", nargs="+", type=Path)
     parser.add_argument("--url", default=ARTIFACT_URL)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = verify_inventory(json.loads(args.inventory.read_text()),
-                              [json.loads(path.read_text()) for path in args.oracle_evidence], args.url)
+    result = verify_inventory(
+        json.loads(args.inventory.read_text()),
+        [json.loads(path.read_text()) for path in args.oracle_evidence],
+        args.url,
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: generic reader matched oracle hashes for {result['total_tensor_count']} IQ4_NL/Q4_K/Q5_K tensors")
+    print(
+        f"PASS: generic reader matched oracle hashes for {result['total_tensor_count']} IQ4_NL/Q4_K/Q5_K tensors"
+    )
     return 0
 
 

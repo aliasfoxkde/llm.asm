@@ -71,16 +71,22 @@ def build_state_layout(metadata: dict, visits) -> InklingStateLayout:
 
     heads_kv = _layer_values(metadata, "inkling2_loop.attention.head_count_kv", physical_layers)
     pattern = metadata.get("inkling2_loop.attention.sliding_window_pattern")
-    if (not isinstance(pattern, list) or len(pattern) != physical_layers
-            or any(type(value) is not bool for value in pattern)):
+    if (
+        not isinstance(pattern, list)
+        or len(pattern) != physical_layers
+        or any(type(value) is not bool for value in pattern)
+    ):
         raise ValueError("sliding-window pattern must contain one boolean per physical layer")
 
     def dimensions(key: str) -> list[int]:
         values = metadata.get(f"inkling2_loop.attention.{key}")
         if type(values) is int:
             values = [values] * physical_layers
-        if (not isinstance(values, list) or len(values) != physical_layers
-                or any(type(value) is not int or value <= 0 for value in values)):
+        if (
+            not isinstance(values, list)
+            or len(values) != physical_layers
+            or any(type(value) is not int or value <= 0 for value in values)
+        ):
             raise ValueError(f"attention {key} must be positive and cover every layer")
         return values
 
@@ -107,24 +113,26 @@ def build_state_layout(metadata: dict, visits) -> InklingStateLayout:
             raise ValueError("per-layer attention dimensions exceed upstream integer limits")
         channels = 2 * key_dim + 2 * embedding
         channels_max = max(channels_max, channels)
-        slots.append(StateSlot(
-            visit_index=visit.visit_index,
-            physical_layer=layer,
-            state_slot=visit.state_slot,
-            attention_mode="swa" if pattern[layer] else "full",
-            key_elements_per_token=key_dim,
-            value_elements_per_token=value_dim,
-        ))
+        slots.append(
+            StateSlot(
+                visit_index=visit.visit_index,
+                physical_layer=layer,
+                state_slot=visit.state_slot,
+                attention_mode="swa" if pattern[layer] else "full",
+                key_elements_per_token=key_dim,
+                value_elements_per_token=value_dim,
+            )
+        )
 
     recurrent_elements = channels_max * (cache_length - 1)
     if recurrent_elements > UINT32_MAX:
         raise ValueError("convolution recurrent state exceeds upstream integer limit")
     swa_slots = [slot for slot in slots if slot.attention_mode == "swa"]
     full_slots = [slot for slot in slots if slot.attention_mode == "full"]
-    base_kv = sum(slot.key_elements_per_token + slot.value_elements_per_token
-                  for slot in full_slots)
-    swa_kv = sum(slot.key_elements_per_token + slot.value_elements_per_token
-                 for slot in swa_slots)
+    base_kv = sum(
+        slot.key_elements_per_token + slot.value_elements_per_token for slot in full_slots
+    )
+    swa_kv = sum(slot.key_elements_per_token + slot.value_elements_per_token for slot in swa_slots)
     bytes_per_slot = recurrent_elements * 4  # upstream model.cpp selects F32 R state
     return InklingStateLayout(
         physical_layers=physical_layers,
@@ -149,16 +157,22 @@ def build_conv_state_slices(metadata: dict, catalog) -> tuple[ConvStateSlice, ..
     cache_length = _positive_int(metadata, "inkling2_loop.shortconv.l_cache")
     heads_kv = _layer_values(metadata, "inkling2_loop.attention.head_count_kv", layers)
     pattern = metadata.get("inkling2_loop.attention.sliding_window_pattern")
-    if (not isinstance(pattern, list) or len(pattern) != layers or
-            any(type(value) is not bool for value in pattern)):
+    if (
+        not isinstance(pattern, list)
+        or len(pattern) != layers
+        or any(type(value) is not bool for value in pattern)
+    ):
         raise ValueError("sliding-window pattern must contain one boolean per physical layer")
 
     def layer_dims(key: str) -> list[int]:
         values = metadata.get(f"inkling2_loop.attention.{key}")
         if type(values) is int:
             values = [values] * layers
-        if (not isinstance(values, list) or len(values) != layers or
-                any(type(value) is not int or value <= 0 for value in values)):
+        if (
+            not isinstance(values, list)
+            or len(values) != layers
+            or any(type(value) is not int or value <= 0 for value in values)
+        ):
             raise ValueError(f"{key} must be a positive value for every physical layer")
         return values
 
@@ -185,7 +199,11 @@ def build_conv_state_slices(metadata: dict, catalog) -> tuple[ConvStateSlice, ..
         for operation, suffix, dynamic_suffix, offset, channels in layer_roles:
             name = f"blk.{layer}.{suffix}"
             view = catalog.get(name)
-            if view.rank != 2 or view.shape != (cache_length, channels) or view.ggml_type_name != "F32":
+            if (
+                view.rank != 2
+                or view.shape != (cache_length, channels)
+                or view.ggml_type_name != "F32"
+            ):
                 raise ValueError(f"{name} type/shape differs from its source convolution role")
             dynamic_name = None
             if dynamic_suffix:
@@ -195,15 +213,21 @@ def build_conv_state_slices(metadata: dict, catalog) -> tuple[ConvStateSlice, ..
                     raise ValueError(f"{candidate} presence differs from full-attention metadata")
                 if expected_present:
                     dynamic = catalog.get(candidate)
-                    if (dynamic.rank != 2 or dynamic.shape != (embedding, cache_length * heads_kv[layer])
-                            or dynamic.ggml_type_name != "BF16"):
-                        raise ValueError(f"{candidate} type/shape differs from dynamic tap metadata")
+                    if (
+                        dynamic.rank != 2
+                        or dynamic.shape != (embedding, cache_length * heads_kv[layer])
+                        or dynamic.ggml_type_name != "BF16"
+                    ):
+                        raise ValueError(
+                            f"{candidate} type/shape differs from dynamic tap metadata"
+                        )
                     dynamic_name = candidate
             end = offset + channels
             if end > UINT32_MAX:
                 raise ValueError(f"{name} recurrent channel slice exceeds uint32")
-            item = ConvStateSlice(layer, operation, name, dynamic_name,
-                                  offset, channels, end, history_len)
+            item = ConvStateSlice(
+                layer, operation, name, dynamic_name, offset, channels, end, history_len
+            )
             layer_slices.append(item)
         ordered = sorted(layer_slices, key=lambda item: item.channel_offset)
         cursor = 0
@@ -215,20 +239,30 @@ def build_conv_state_slices(metadata: dict, catalog) -> tuple[ConvStateSlice, ..
         slices.extend(layer_slices)
 
     expected_max = max(
-        2 * heads_kv[layer] * key_lengths[layer] + 2 * embedding
-        for layer in range(layers)
+        2 * heads_kv[layer] * key_lengths[layer] + 2 * embedding for layer in range(layers)
     )
     if maximum != expected_max or maximum * history_len > UINT32_MAX:
         raise ValueError("convolution slices disagree with derived recurrent state capacity")
     return tuple(slices)
 
 
-def resolve_kv_cache_cells(layout: InklingStateLayout, *, kv_size: int,
-                           n_swa: int, n_seq_max: int, n_ubatch: int,
-                           unified: bool, swa_full: bool = False) -> tuple[int, int]:
+def resolve_kv_cache_cells(
+    layout: InklingStateLayout,
+    *,
+    kv_size: int,
+    n_swa: int,
+    n_seq_max: int,
+    n_ubatch: int,
+    unified: bool,
+    swa_full: bool = False,
+) -> tuple[int, int]:
     """Apply the pinned upstream ISWA capacity rule for a chosen context."""
-    for name, value in (("kv_size", kv_size), ("n_swa", n_swa),
-                        ("n_seq_max", n_seq_max), ("n_ubatch", n_ubatch)):
+    for name, value in (
+        ("kv_size", kv_size),
+        ("n_swa", n_swa),
+        ("n_seq_max", n_seq_max),
+        ("n_ubatch", n_ubatch),
+    ):
         if type(value) is not int or value <= 0 or value > UINT32_MAX:
             raise ValueError(f"{name} must be a positive uint32")
     if type(unified) is not bool or type(swa_full) is not bool:

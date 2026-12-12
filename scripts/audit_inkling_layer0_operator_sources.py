@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit layer-0 attention and FFN sources and model tensor contracts."""
+
 from __future__ import annotations
 
 import argparse
@@ -128,18 +129,34 @@ def audit(upstream: Path, evidence: Path) -> dict:
         "capture_sha256": LAYER0_CAPTURE_SHA256,
         "source_order_verified": True,
         "attention_path": [
-            "attn_norm", "Q/K/V projections", "K/V short convolution",
-            "relative projection and table/sink", "attention", "attention gate",
-            "output projection", "post-attention convolution",
+            "attn_norm",
+            "Q/K/V projections",
+            "K/V short convolution",
+            "relative projection and table/sink",
+            "attention",
+            "attention gate",
+            "output projection",
+            "post-attention convolution",
         ],
         "ffn_path": [
-            "block-state mix", "ffn RMSNorm", "router and selected experts",
-            "post-FFN convolution", "residual ADD to ffn_inp-0",
+            "block-state mix",
+            "ffn RMSNorm",
+            "router and selected experts",
+            "post-FFN convolution",
+            "residual ADD to ffn_inp-0",
         ],
         "layer0_tensor_contracts_verified": len(LAYER0_TENSORS),
         "capture_contract": {
-            "ffn_input": {key: value for key, value in visits["29"]["ffn_input"].items() if key != "values_hex"},
-            "ffn_output": {key: value for key, value in visits["29"]["ffn_output"].items() if key != "values_hex"},
+            "ffn_input": {
+                key: value
+                for key, value in visits["29"]["ffn_input"].items()
+                if key != "values_hex"
+            },
+            "ffn_output": {
+                key: value
+                for key, value in visits["29"]["ffn_output"].items()
+                if key != "values_hex"
+            },
             "slots": [29, 41],
         },
         "next_minimal_work": "audit token embedding to layer-0 attention input and trace the first bounded attention operator",

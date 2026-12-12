@@ -18,8 +18,10 @@ BASE_ID = "thinkingmachines/Inkling-2-Mini"
 
 
 def check_recipe(recipe_raw: bytes, train_raw: bytes, adapter_config: dict) -> dict:
-    hashes = {"recipe_yaml": hashlib.sha256(recipe_raw).hexdigest(),
-              "train_script": hashlib.sha256(train_raw).hexdigest()}
+    hashes = {
+        "recipe_yaml": hashlib.sha256(recipe_raw).hexdigest(),
+        "train_script": hashlib.sha256(train_raw).hexdigest(),
+    }
     if hashes != EXPECTED:
         raise ValueError("pinned public recipe bytes changed; refresh this evidence review")
     recipe = recipe_raw.decode()
@@ -28,9 +30,14 @@ def check_recipe(recipe_raw: bytes, train_raw: bytes, adapter_config: dict) -> d
     command_models = re.findall(r"--model\s+([^\s\\]+)", train)
     if model_ids != [BASE_ID] or BASE_ID not in command_models:
         raise ValueError("released recipe does not identify the expected base model")
-    if re.search(r"(?:^|\s)--revision(?:\s|=)|^\s*revision:\s*\S+", recipe + "\n" + train, flags=re.MULTILINE):
+    if re.search(
+        r"(?:^|\s)--revision(?:\s|=)|^\s*revision:\s*\S+", recipe + "\n" + train, flags=re.MULTILINE
+    ):
         raise ValueError("released recipe now includes a model revision pin")
-    if adapter_config.get("base_model_name_or_path") != BASE_ID or adapter_config.get("revision") is not None:
+    if (
+        adapter_config.get("base_model_name_or_path") != BASE_ID
+        or adapter_config.get("revision") is not None
+    ):
         raise ValueError("adapter PEFT config no longer matches the unpinned recipe finding")
     return {
         "schema": "llm.asm.inkling-adapter-recipe-base-pin-check",
@@ -53,8 +60,11 @@ def main() -> int:
     parser.add_argument("--adapter-config", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = check_recipe(args.recipe_yaml.read_bytes(), args.train_script.read_bytes(),
-                          json.loads(args.adapter_config.read_text()))
+    result = check_recipe(
+        args.recipe_yaml.read_bytes(),
+        args.train_script.read_bytes(),
+        json.loads(args.adapter_config.read_text()),
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print("PASS: pinned recipe identifies base repository but does not pin a commit")
     return 0

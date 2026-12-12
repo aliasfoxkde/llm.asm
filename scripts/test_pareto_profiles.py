@@ -82,9 +82,7 @@ class ParetoProfileTests(unittest.TestCase):
                 ],
             }
         )
-        self.assertEqual(
-            [row["candidate_id"] for row in result["pareto_frontier"]], ["better"]
-        )
+        self.assertEqual([row["candidate_id"] for row in result["pareto_frontier"]], ["better"])
 
     def test_missing_metrics_exclude_candidate_without_imputation(self) -> None:
         incomplete = {
@@ -103,9 +101,7 @@ class ParetoProfileTests(unittest.TestCase):
                 {
                     "candidate_id": "old-throughput-only",
                     "missing_metrics": [
-                        name
-                        for name in METRIC_DIRECTIONS
-                        if name != "aggregate_tokens_per_second"
+                        name for name in METRIC_DIRECTIONS if name != "aggregate_tokens_per_second"
                     ],
                 }
             ],
@@ -124,9 +120,7 @@ class ParetoProfileTests(unittest.TestCase):
         balanced = next(
             item for item in result["comparisons"] if item["candidate_id"] == "balanced"
         )
-        self.assertEqual(
-            balanced["relative_to_selected"]["aggregate_tokens_per_second"], -1.0
-        )
+        self.assertEqual(balanced["relative_to_selected"]["aggregate_tokens_per_second"], -1.0)
 
     def test_weight_sum_and_metric_ranges_are_checked(self) -> None:
         with self.assertRaisesRegex(ParetoProfileError, "must_sum_to_one"):

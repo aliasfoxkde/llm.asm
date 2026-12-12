@@ -3,6 +3,7 @@
 This is a correctness oracle for research and tests, not an inference implementation.
 It intentionally favors clarity and explicit shape validation over performance.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

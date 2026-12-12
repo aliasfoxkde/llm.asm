@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test baseline-safe Q6_K x Q8_K scalar projection against C and Python."""
+
 from __future__ import annotations
 
 import argparse
@@ -12,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from ggml_q8_k import BLOCK_BYTES as Q8_BYTES, dequantize_q8_k, quantize_q8_k
+from ggml_q8_k import dequantize_q8_k, quantize_q8_k
 from gguf_q6_k import BLOCK_BYTES as Q6_BYTES, decode_q6_k
 
 
@@ -20,8 +21,10 @@ def run(binary: Path, q6: bytes, q8: bytes, nblocks: int) -> tuple[float, float]
     payload = struct.pack("<I", nblocks) + q6 + q8
     completed = subprocess.run([str(binary)], input=payload, capture_output=True, timeout=10)
     if completed.returncode:
-        raise RuntimeError(f"Q6_K harness exited {completed.returncode}: "
-                           f"{completed.stderr.decode(errors='replace')}")
+        raise RuntimeError(
+            f"Q6_K harness exited {completed.returncode}: "
+            f"{completed.stderr.decode(errors='replace')}"
+        )
     values = np.frombuffer(completed.stdout, dtype="<f4")
     if values.size != 2:
         raise AssertionError("invalid Q6_K harness result vector")
@@ -35,7 +38,7 @@ def make_blocks(nblocks: int, seed: int) -> bytes:
         if block == nblocks:
             break
         offset = block * Q6_BYTES
-        blocks[offset + 208:offset + 210] = np.asarray([scale], dtype="<f2").tobytes()
+        blocks[offset + 208 : offset + 210] = np.asarray([scale], dtype="<f2").tobytes()
     return bytes(blocks)
 
 
@@ -55,7 +58,9 @@ def main() -> int:
             raise AssertionError(f"assembly/C mismatch for {nblocks} blocks: {c_error}")
         weights = decode_q6_k(q6, (nblocks * 256,))
         quantized_activation = dequantize_q8_k(q8, nblocks * 256)
-        python_reference = float(np.sum(weights.astype(np.float64) * quantized_activation.astype(np.float64)))
+        python_reference = float(
+            np.sum(weights.astype(np.float64) * quantized_activation.astype(np.float64))
+        )
         py_error = abs(assembly - python_reference)
         if py_error > 0.05 + 2e-5 * abs(python_reference):
             raise AssertionError(f"assembly/Python mismatch for {nblocks} blocks: {py_error}")
@@ -65,8 +70,10 @@ def main() -> int:
     invalid = subprocess.run([str(args.bin), "--invalid"], capture_output=True, timeout=5)
     if invalid.returncode:
         raise AssertionError("invalid Q6_K operator arguments were not rejected")
-    print(f"PASS Q6_K x Q8_K scalar row: blocks=1/2/9, assembly/C max error "
-          f"{max_c_error:.7g}, Python FP64-dot max error {max_python_error:.7g}")
+    print(
+        f"PASS Q6_K x Q8_K scalar row: blocks=1/2/9, assembly/C max error "
+        f"{max_c_error:.7g}, Python FP64-dot max error {max_python_error:.7g}"
+    )
     return 0
 
 

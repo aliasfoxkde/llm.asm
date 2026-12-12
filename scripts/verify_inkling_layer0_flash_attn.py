@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate raw layer-0 fused attention against an independent dense F64 reference."""
+
 from __future__ import annotations
 
 import argparse
@@ -39,20 +40,34 @@ def tensor_record(visit: dict[str, object], name: str) -> dict[str, object]:
     return record
 
 
-def validate(metadata: dict[str, str], visits: list[dict[str, object]], model_hash: str,
-             source_hash: str, atol: float) -> dict[str, object]:
+def validate(
+    metadata: dict[str, str],
+    visits: list[dict[str, object]],
+    model_hash: str,
+    source_hash: str,
+    atol: float,
+) -> dict[str, object]:
     if model_hash != MODEL_SHA256 or source_hash != SOURCE_FILE_SHA256:
         raise ValueError("pinned model or source file SHA256 differs")
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8" or \
-            metadata.get("position_ids") != "0,1,2,3,4,5,6,7":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("position_ids") != "0,1,2,3,4,5,6,7"
+    ):
         raise ValueError("pinned source or fixed-prompt contract differs")
     if len(visits) != 1:
         raise ValueError(f"expected one layer-0 attention visit, found {len(visits)}")
     visit = visits[0]
     if visit.get("callback_requests") != "48" or visit.get("callback_observations") != "48":
         raise ValueError("full fused-attention callback coverage differs")
-    if (visit.get("visit_index"), visit.get("state_slot"), visit.get("flash_node")) != (0, "0", "node_69"):
-        raise ValueError("selected fused-attention node is not the pinned physical layer-0 instance")
+    if (visit.get("visit_index"), visit.get("state_slot"), visit.get("flash_node")) != (
+        0,
+        "0",
+        "node_69",
+    ):
+        raise ValueError(
+            "selected fused-attention node is not the pinned physical layer-0 instance"
+        )
     for name, (type_name, shape) in CONTRACTS.items():
         record = tensor_record(visit, name)
         if record["type"] != type_name or record["shape"] != shape:
@@ -83,7 +98,9 @@ def validate(metadata: dict[str, str], visits: list[dict[str, object]], model_ha
     scale = float.fromhex(visit["scale_hex"])
     max_bias = float.fromhex(visit["max_bias_hex"])
     softcap = float.fromhex(visit["logit_softcap_hex"])
-    if not math.isclose(scale, float(np.float32(1.0 / math.sqrt(128.0))), rel_tol=0.0, abs_tol=1e-9):
+    if not math.isclose(
+        scale, float(np.float32(1.0 / math.sqrt(128.0))), rel_tol=0.0, abs_tol=1e-9
+    ):
         raise ValueError(f"attention scale differs: {scale}")
     if max_bias != 0.0 or softcap != 0.0 or int(visit["flash_precision"]) != 10:
         raise ValueError("flash-attention bias, softcap, precision, or context contract differs")
@@ -114,8 +131,9 @@ def validate(metadata: dict[str, str], visits: list[dict[str, object]], model_ha
         "table_sink_subtraction_max_absolute_error": max_subtraction_error,
         "absolute_tolerance": atol,
         "all_nonmask_float_tensors_finite": True,
-        "mask_nonfinite_sentinels_used_for_invalid_positions": bool((~np.isfinite(
-            tensor_record(visit, "mask")["values"])).any()),
+        "mask_nonfinite_sentinels_used_for_invalid_positions": bool(
+            (~np.isfinite(tensor_record(visit, "mask")["values"])).any()
+        ),
         "zero_sink_exactly_zero": True,
         "full_runtime_claim": False,
     }
@@ -142,8 +160,10 @@ def main() -> int:
     result["capture_sha256"] = sha256_file(args.capture)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS P1.366 layer-0 fused attention vs dense F64 oracle; max abs error "
-          f"{result['attention_max_absolute_error']:.6g}")
+    print(
+        f"PASS P1.366 layer-0 fused attention vs dense F64 oracle; max abs error "
+        f"{result['attention_max_absolute_error']:.6g}"
+    )
     return 0
 
 

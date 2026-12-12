@@ -6,9 +6,17 @@ from pathlib import Path
 from check_inkling_execution_contract import validate
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT = json.loads((ROOT / "docs/history/evidence/2026-12-04-p1-39-full-tensor-contract.json").read_text())
-INVENTORY = json.loads((ROOT / "docs/history/evidence/2026-12-04-p1-24-inkling-full-inventory-summary.json").read_text())
-FULL = json.loads((ROOT / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+CONTRACT = json.loads(
+    (ROOT / "docs/history/evidence/2026-12-04-p1-39-full-tensor-contract.json").read_text()
+)
+INVENTORY = json.loads(
+    (
+        ROOT / "docs/history/evidence/2026-12-04-p1-24-inkling-full-inventory-summary.json"
+    ).read_text()
+)
+FULL = json.loads(
+    (ROOT / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()
+)
 
 
 class ExecutionContractTests(unittest.TestCase):

@@ -30,17 +30,37 @@ def verify(inventory: dict, tensor_name: str, payload: bytes, oracle_source: Pat
 
     reader = GGUF.__new__(GGUF)
     reader.f = io.BytesIO(payload)
-    reader.tensors = {tensor_name: {"shape": tuple(tensor["shape"]), "type": GGML_Q8_0,
-                                    "start": 0, "nbytes": len(payload)}}
+    reader.tensors = {
+        tensor_name: {
+            "shape": tuple(tensor["shape"]),
+            "type": GGML_Q8_0,
+            "start": 0,
+            "nbytes": len(payload),
+        }
+    }
     decoded = reader.read_f32(tensor_name).astype("<f4", copy=False).reshape(-1)
 
     with tempfile.TemporaryDirectory(prefix="q8-real-oracle-") as temp:
         library = Path(temp) / "libq8_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC",
-                        str(oracle_source), "-o", str(library)], check=True)
+        subprocess.run(
+            [
+                "gcc",
+                "-O2",
+                "-std=gnu11",
+                "-shared",
+                "-fPIC",
+                str(oracle_source),
+                "-o",
+                str(library),
+            ],
+            check=True,
+        )
         oracle = ctypes.CDLL(str(library)).ggml_q8_0_dequantize_fixture
-        oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64,
-                           ctypes.POINTER(ctypes.c_float)]
+        oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         oracle.restype = ctypes.c_int
         source = (ctypes.c_uint8 * len(payload)).from_buffer_copy(payload)
         output = (ctypes.c_float * n)()
@@ -50,14 +70,18 @@ def verify(inventory: dict, tensor_name: str, payload: bytes, oracle_source: Pat
     if not np.array_equal(decoded, oracle_values):
         raise ValueError("Python decoder differs from compiled C oracle")
     return {
-        "tensor": tensor_name, "shape": tensor["shape"], "type_id": tensor["type_id"],
-        "payload_bytes": len(payload), "q8_blocks": n // 32,
+        "tensor": tensor_name,
+        "shape": tensor["shape"],
+        "type_id": tensor["type_id"],
+        "payload_bytes": len(payload),
+        "q8_blocks": n // 32,
         "payload_sha256": hashlib.sha256(payload).hexdigest(),
         "decoded_values": n,
         "decoded_f32_sha256": hashlib.sha256(decoded.tobytes()).hexdigest(),
         "oracle_f32_sha256": hashlib.sha256(oracle_values.astype("<f4").tobytes()).hexdigest(),
         "python_c_bitwise_equal": True,
-        "min": float(decoded.min()), "max": float(decoded.max()),
+        "min": float(decoded.min()),
+        "max": float(decoded.max()),
         "mean": float(decoded.mean(dtype=np.float64)),
     }
 
@@ -67,13 +91,21 @@ def main() -> int:
     parser.add_argument("inventory", type=Path)
     parser.add_argument("tensor_name")
     parser.add_argument("payload", type=Path)
-    parser.add_argument("--oracle", type=Path, default=Path("scripts/reference/q8_0_upstream_oracle.c"))
+    parser.add_argument(
+        "--oracle", type=Path, default=Path("scripts/reference/q8_0_upstream_oracle.c")
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = verify(json.loads(args.inventory.read_text()), args.tensor_name,
-                    args.payload.read_bytes(), args.oracle)
+    result = verify(
+        json.loads(args.inventory.read_text()),
+        args.tensor_name,
+        args.payload.read_bytes(),
+        args.oracle,
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['tensor']} decoded {result['decoded_values']} values; Python/C bitwise equal")
+    print(
+        f"PASS: {result['tensor']} decoded {result['decoded_values']} values; Python/C bitwise equal"
+    )
     return 0
 
 

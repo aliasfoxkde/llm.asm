@@ -44,10 +44,7 @@ class DownProjectionCoverageAuditTest(unittest.TestCase):
         self.activation = {
             "model_sha256": MODEL_SHA256,
             "source_revision": SOURCE_REVISION,
-            "visits": [
-                {"state_slot": slot, "activation_values": 73728}
-                for slot in (11, 29, 41)
-            ],
+            "visits": [{"state_slot": slot, "activation_values": 73728} for slot in (11, 29, 41)],
         }
 
     def test_accepts_complete_pinned_route_coverage(self) -> None:

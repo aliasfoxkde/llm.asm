@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the pinned one-thread layer-0 attention join capture."""
+
 from __future__ import annotations
 
 import argparse
@@ -59,7 +60,9 @@ def digest(path: Path) -> str:
     return value.hexdigest()
 
 
-def parse(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]], list[dict[str, object]]]:
+def parse(
+    path: Path,
+) -> tuple[dict[str, str], dict[str, dict[str, object]], list[dict[str, object]]]:
     metadata: dict[str, str] = {}
     nodes: dict[str, dict[str, object]] = {}
     observed: list[dict[str, object]] = []
@@ -72,14 +75,23 @@ def parse(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]], lis
             if fields[1] in nodes:
                 raise ValueError(f"duplicate node role {fields[1]}")
             nodes[fields[1]] = {
-                "op": fields[2], "name": fields[3], "type": fields[4],
-                "shape": fields[5], "sources": fields[6:],
+                "op": fields[2],
+                "name": fields[3],
+                "type": fields[4],
+                "shape": fields[5],
+                "sources": fields[6:],
             }
         elif fields[0] == "observed" and len(fields) == 7:
-            observed.append({
-                "op": fields[1], "name": fields[2], "type": fields[3],
-                "shape": fields[4], "finite": int(fields[5]), "max_abs": float(fields[6]),
-            })
+            observed.append(
+                {
+                    "op": fields[1],
+                    "name": fields[2],
+                    "type": fields[3],
+                    "shape": fields[4],
+                    "finite": int(fields[5]),
+                    "max_abs": float(fields[6]),
+                }
+            )
         elif len(fields) == 2 and fields[0] not in metadata:
             metadata[fields[0]] = fields[1]
         else:
@@ -105,8 +117,11 @@ def main() -> None:
         raise ValueError("model SHA256 differs from the pinned IQ3_S artifact")
     if source_hash != SOURCE_FILE_SHA256:
         raise ValueError("pinned Inkling source file SHA256 differs")
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8" or \
-            metadata.get("position_ids") != "0,1,2,3,4,5,6,7":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("position_ids") != "0,1,2,3,4,5,6,7"
+    ):
         raise ValueError("pinned source or fixed prompt metadata differs")
     if metadata.get("thread_count") != "1" or metadata.get("flash_callback_observations") != "48":
         raise ValueError("one-thread execution or full decode callback coverage differs")
@@ -124,9 +139,15 @@ def main() -> None:
         "padded_relative_bias": (nodes["relative_bias_weight"]["name"],),
         "sink_projection": ("blk.0.attn_sink_proj.weight",),
         "table_sink_sub": (nodes["relative_table"]["name"],),
-        "fused_attention": (nodes["query"]["name"], nodes["key"]["name"], nodes["value"]["name"],
-                            nodes["mask"]["name"], nodes["zero_sink"]["name"],
-                            nodes["relative_bias"]["name"], nodes["relative_indices"]["name"]),
+        "fused_attention": (
+            nodes["query"]["name"],
+            nodes["key"]["name"],
+            nodes["value"]["name"],
+            nodes["mask"]["name"],
+            nodes["zero_sink"]["name"],
+            nodes["relative_bias"]["name"],
+            nodes["relative_indices"]["name"],
+        ),
         "attention_output": ("blk.0.attn_post_conv.weight",),
         "attention_gate_projection": ("blk.0.attn_gate.weight",),
         "attention_projection": ("blk.0.attn_output.weight",),
@@ -136,8 +157,15 @@ def main() -> None:
     for role, sources in expected_bindings.items():
         actual_sources = nodes[role]["sources"]
         if role == "fused_attention":
-            selected = (actual_sources[0], actual_sources[1], actual_sources[2], actual_sources[3],
-                        actual_sources[4], actual_sources[6], actual_sources[7])
+            selected = (
+                actual_sources[0],
+                actual_sources[1],
+                actual_sources[2],
+                actual_sources[3],
+                actual_sources[4],
+                actual_sources[6],
+                actual_sources[7],
+            )
         elif role == "table_sink_sub":
             selected = (actual_sources[0],)
         elif role == "relative_bias_weight":
@@ -149,10 +177,18 @@ def main() -> None:
                 raise ValueError("gate multiplication does not consume the captured gate")
             selected = ()
         else:
-            selected = (actual_sources[0] if role in {"padded_relative_bias", "sink_projection",
-                                                        "attention_gate", "attention_gate_projection",
-                                                        "attention_projection"}
-                        else actual_sources[1],)
+            selected = (
+                actual_sources[0]
+                if role
+                in {
+                    "padded_relative_bias",
+                    "sink_projection",
+                    "attention_gate",
+                    "attention_gate_projection",
+                    "attention_projection",
+                }
+                else actual_sources[1],
+            )
         if selected != sources:
             raise ValueError(f"{role} source binding differs: {selected} != {sources}")
     if nodes["relative_table"]["sources"][1] != nodes["relative_context"]["name"]:
@@ -182,8 +218,10 @@ def main() -> None:
         "performance_claim": False,
     }
     args.out.write_text(json.dumps(evidence, indent=2) + "\n")
-    print(f"PASS P1.365 pinned layer-0 attention capture: {len(nodes)} graph roles, "
-          "48 flash callbacks, finite outputs")
+    print(
+        f"PASS P1.365 pinned layer-0 attention capture: {len(nodes)} graph roles, "
+        "48 flash callbacks, finite outputs"
+    )
 
 
 if __name__ == "__main__":

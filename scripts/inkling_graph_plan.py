@@ -17,13 +17,18 @@ class GraphVisit:
     tensor_names: tuple[str, ...]
 
 
-def build_visit_plan(catalog: InklingTensorCatalog,
-                     config: InklingLoopConfig) -> tuple[GraphVisit, ...]:
+def build_visit_plan(
+    catalog: InklingTensorCatalog, config: InklingLoopConfig
+) -> tuple[GraphVisit, ...]:
     """Bind ordered loop visits to source tensor names without reading payloads."""
     config.validate()
     architecture = catalog.architecture
-    expected = (architecture.get("physical_layer_count"), architecture.get("loop_start"),
-                architecture.get("loop_end_exclusive"), architecture.get("loop_passes"))
+    expected = (
+        architecture.get("physical_layer_count"),
+        architecture.get("loop_start"),
+        architecture.get("loop_end_exclusive"),
+        architecture.get("loop_passes"),
+    )
     actual = (config.physical_layers, config.loop_start, config.loop_end, config.passes)
     if actual != expected:
         raise ValueError("loop plan differs from validated catalog architecture")
@@ -40,8 +45,9 @@ def build_visit_plan(catalog: InklingTensorCatalog,
         raise ValueError(f"validated catalog lacks tensors for physical layers: {missing}")
 
     plan = tuple(
-        GraphVisit(index, layer, pass_index, config.state_slot(layer, pass_index),
-                   tuple(by_layer[layer]))
+        GraphVisit(
+            index, layer, pass_index, config.state_slot(layer, pass_index), tuple(by_layer[layer])
+        )
         for index, (layer, pass_index) in enumerate(config.layer_visits())
     )
     slots = [visit.state_slot for visit in plan]

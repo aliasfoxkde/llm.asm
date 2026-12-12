@@ -69,9 +69,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                 shape = tuple(int(dim) for dim in shape_text.split(","))
                 count = int(count_text)
                 if math.prod(shape) != count:
-                    raise ValueError(
-                        f"tensor element count differs at line {line_number}"
-                    )
+                    raise ValueError(f"tensor element count differs at line {line_number}")
                 if type_name == "i32":
                     values = np.fromiter(
                         (int(x) for x in payload.split(",")),
@@ -85,9 +83,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                         count=count,
                     )
                 else:
-                    raise ValueError(
-                        f"unsupported tensor type {type_name} at line {line_number}"
-                    )
+                    raise ValueError(f"unsupported tensor type {type_name} at line {line_number}")
                 current["tensors"][name] = {
                     "type": type_name,
                     "shape": shape,
@@ -102,9 +98,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                 visits.append(current)
             elif current is not None:
                 if key in current:
-                    raise ValueError(
-                        f"duplicate visit field {key} at line {line_number}"
-                    )
+                    raise ValueError(f"duplicate visit field {key} at line {line_number}")
                 current[key] = value
             elif key not in metadata:
                 metadata[key] = value
@@ -159,9 +153,7 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
         for head in range(24):
             if max_bias > 0.0:
                 slope = (
-                    m0 ** (head + 1)
-                    if head < n_head_log2
-                    else m1 ** (2 * (head - n_head_log2) + 1)
+                    m0 ** (head + 1) if head < n_head_log2 else m1 ** (2 * (head - n_head_log2) + 1)
                 )
             else:
                 slope = 1.0
@@ -170,9 +162,7 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
             if np.any((bins < 0) | (bins >= 1025)):
                 raise ValueError("relative-position index is out of table range")
             bias_mask = (mask[token] + bias[token, head, bins]) * slope
-            adjusted_scale = (
-                float(scale) / float(softcap) if softcap != 0.0 else float(scale)
-            )
+            adjusted_scale = float(scale) / float(softcap) if softcap != 0.0 else float(scale)
             scores = (k[kv_head] @ q[head, token]) * adjusted_scale
             if softcap != 0.0:
                 scores = float(softcap) * np.tanh(scores)
@@ -223,9 +213,7 @@ def validate(
             or float.fromhex(visit["logit_softcap_hex"]) != 0.0
             or int(visit["flash_precision"]) != 10
         ):
-            raise ValueError(
-                f"flash operator parameter contract differs at visit {index}"
-            )
+            raise ValueError(f"flash operator parameter contract differs at visit {index}")
         actual = _tensor(visit, "output", "f32", (128, 24, 8, 1))[0]
         expected = dense_reference(visit)
         error = np.abs(actual - expected)

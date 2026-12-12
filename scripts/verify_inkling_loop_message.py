@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Bind and evaluate the captured FFN loop-message state mix."""
+
 from __future__ import annotations
 
 import argparse
@@ -58,13 +59,15 @@ def main() -> None:
     control_meta, control_visits = parse_control(
         args.control_trace, "inkling-ffn-control-capture-v2"
     )
-    if (metadata.get("format") != "inkling-ffn-loop-message-v1" or
-        metadata.get("source_revision") != REVISION or
-        metadata.get("prompt_token_count") != "8" or
-        metadata.get("state_slots") != ",".join(SLOTS) or
-        set(message_visits) != set(SLOTS) or
-        control_meta.get("source_revision") != REVISION or
-        set(control_visits) != set(SLOTS)):
+    if (
+        metadata.get("format") != "inkling-ffn-loop-message-v1"
+        or metadata.get("source_revision") != REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("state_slots") != ",".join(SLOTS)
+        or set(message_visits) != set(SLOTS)
+        or control_meta.get("source_revision") != REVISION
+        or set(control_visits) != set(SLOTS)
+    ):
         raise ValueError("loop-message capture metadata differs")
 
     query_matrix, query_descriptor = load_catalog_payload(
@@ -79,21 +82,44 @@ def main() -> None:
     results = {}
     with tempfile.TemporaryDirectory(prefix="inkling-loop-message-") as directory:
         library_path = Path(directory) / "libinkling_state_mix.so"
-        subprocess.run([
-            "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-            "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-            "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-            "-shared", str(root / "shared/inkling_state_mix.c"),
-            str(root / "shared/inkling_state_mix_avx2.c"), "-lm", "-o",
-            str(library_path),
-        ], check=True)
+        subprocess.run(
+            [
+                "cc",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-ffp-contract=off",
+                "-fno-tree-vectorize",
+                "-march=x86-64",
+                "-mno-avx",
+                "-mno-avx2",
+                "-mno-fma",
+                "-mno-f16c",
+                "-fPIC",
+                "-shared",
+                str(root / "shared/inkling_state_mix.c"),
+                str(root / "shared/inkling_state_mix_avx2.c"),
+                "-lm",
+                "-o",
+                str(library_path),
+            ],
+            check=True,
+        )
         library = ctypes.CDLL(str(library_path))
         function = library.inkling_state_mix_apply
         pairwise_function = library.inkling_state_mix_apply_pairwise
         float_pointer = ctypes.POINTER(ctypes.c_float)
         function.argtypes = [
-            float_pointer, float_pointer, ctypes.c_uint64, ctypes.c_uint64,
-            ctypes.c_uint64, float_pointer, float_pointer, float_pointer,
+            float_pointer,
+            float_pointer,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            float_pointer,
+            float_pointer,
+            float_pointer,
         ]
         function.restype = ctypes.c_int
         pairwise_function.argtypes = function.argtypes
@@ -103,52 +129,92 @@ def main() -> None:
         invalid_probabilities = invalid_scores.copy()
         invalid_output = np.full(TOKEN_COUNT * STATE_WIDTH, np.float32(17.0), dtype=np.float32)
         invalid_status = pairwise_function(
-            ptr(invalid_stack), ptr(query), TOKEN_COUNT, 3, STATE_WIDTH,
-            ptr(invalid_scores), ptr(invalid_probabilities), ptr(invalid_output),
+            ptr(invalid_stack),
+            ptr(query),
+            TOKEN_COUNT,
+            3,
+            STATE_WIDTH,
+            ptr(invalid_scores),
+            ptr(invalid_probabilities),
+            ptr(invalid_output),
         )
-        if (invalid_status != 1 or
-            not np.all(invalid_scores == 17.0) or
-            not np.all(invalid_probabilities == 17.0) or
-            not np.all(invalid_output == 17.0)):
+        if (
+            invalid_status != 1
+            or not np.all(invalid_scores == 17.0)
+            or not np.all(invalid_probabilities == 17.0)
+            or not np.all(invalid_output == 17.0)
+        ):
             raise AssertionError("pairwise API invalid-state failure is not atomic")
 
         for slot in SLOTS:
             record = message_visits[slot]["normalized_message_state_stack"]
             shape = tuple(map(int, str(record.get("shape", "")).split(",")))
-            if (record.get("op") != "CONCAT" or record.get("type") != "f32" or
-                shape != (STATE_WIDTH, STATE_COUNT, TOKEN_COUNT, 1) or
-                record.get("query_tensor") != "blk.11.loop_msg_query.weight" or
-                int(str(record.get("query_index", "-1"))) != query_index):
+            if (
+                record.get("op") != "CONCAT"
+                or record.get("type") != "f32"
+                or shape != (STATE_WIDTH, STATE_COUNT, TOKEN_COUNT, 1)
+                or record.get("query_tensor") != "blk.11.loop_msg_query.weight"
+                or int(str(record.get("query_index", "-1"))) != query_index
+            ):
                 raise ValueError(f"message state stack/query ancestry differs at slot {slot}")
             stack = np.fromiter(
                 (float.fromhex(value) for value in str(record["values_hex"]).split(",")),
-                dtype=np.float32, count=STATE_WIDTH * STATE_COUNT * TOKEN_COUNT,
+                dtype=np.float32,
+                count=STATE_WIDTH * STATE_COUNT * TOKEN_COUNT,
             ).reshape(TOKEN_COUNT, STATE_COUNT, STATE_WIDTH)
             scores = np.empty(TOKEN_COUNT * STATE_COUNT, dtype=np.float32)
             probabilities = np.empty_like(scores)
             mixed = np.empty((TOKEN_COUNT, STATE_WIDTH), dtype=np.float32)
             pairwise_mixed = np.empty_like(mixed)
             if function(
-                ptr(stack), ptr(query), TOKEN_COUNT, STATE_COUNT, STATE_WIDTH,
-                ptr(scores), ptr(probabilities), ptr(mixed),
+                ptr(stack),
+                ptr(query),
+                TOKEN_COUNT,
+                STATE_COUNT,
+                STATE_WIDTH,
+                ptr(scores),
+                ptr(probabilities),
+                ptr(mixed),
             ):
                 raise ValueError(f"C state mix rejected loop message at slot {slot}")
             if pairwise_function(
-                ptr(stack), ptr(query), TOKEN_COUNT, STATE_COUNT, STATE_WIDTH,
-                ptr(scores.copy()), ptr(probabilities.copy()), ptr(pairwise_mixed),
+                ptr(stack),
+                ptr(query),
+                TOKEN_COUNT,
+                STATE_COUNT,
+                STATE_WIDTH,
+                ptr(scores.copy()),
+                ptr(probabilities.copy()),
+                ptr(pairwise_mixed),
             ):
                 raise ValueError(f"C pairwise state mix rejected loop message at slot {slot}")
             captured_scores = np.fromiter(
-                (float.fromhex(value) for value in message_visits[slot]["message_score_output"]["values_hex"].split(",")),
-                dtype=np.float32, count=TOKEN_COUNT * 4 * STATE_COUNT,
+                (
+                    float.fromhex(value)
+                    for value in message_visits[slot]["message_score_output"]["values_hex"].split(
+                        ","
+                    )
+                ),
+                dtype=np.float32,
+                count=TOKEN_COUNT * 4 * STATE_COUNT,
             ).reshape(TOKEN_COUNT, 4, STATE_COUNT)[:, query_index, :]
             captured_probabilities = np.fromiter(
-                (float.fromhex(value) for value in message_visits[slot]["message_probabilities"]["values_hex"].split(",")),
-                dtype=np.float32, count=TOKEN_COUNT * 4 * STATE_COUNT,
+                (
+                    float.fromhex(value)
+                    for value in message_visits[slot]["message_probabilities"]["values_hex"].split(
+                        ","
+                    )
+                ),
+                dtype=np.float32,
+                count=TOKEN_COUNT * 4 * STATE_COUNT,
             ).reshape(TOKEN_COUNT, 4, STATE_COUNT)[:, query_index, :]
             captured_output = np.fromiter(
-                (float.fromhex(value) for value in message_visits[slot]["message_mix_output"]["values_hex"].split(",")),
-                dtype=np.float32, count=4 * STATE_WIDTH * TOKEN_COUNT,
+                (
+                    float.fromhex(value)
+                    for value in message_visits[slot]["message_mix_output"]["values_hex"].split(",")
+                ),
+                dtype=np.float32,
+                count=4 * STATE_WIDTH * TOKEN_COUNT,
             ).reshape(TOKEN_COUNT, STATE_WIDTH, 4)[:, :, query_index]
             scaled_captured_scores = captured_scores * np.float32(1.0 / np.sqrt(STATE_WIDTH))
             captured_message = control_visits[slot]["message"]["values"].reshape(
@@ -156,16 +222,22 @@ def main() -> None:
             )
             delta = np.abs(mixed - captured_output)
             pairwise_delta = np.abs(pairwise_mixed - captured_output)
-            if (scaled_captured_scores.tobytes() != scores.reshape(TOKEN_COUNT, STATE_COUNT).tobytes() or
-                captured_probabilities.tobytes() != probabilities.reshape(TOKEN_COUNT, STATE_COUNT).tobytes() or
-                captured_output.tobytes() != captured_message.tobytes() or
-                pairwise_mixed.tobytes() != captured_output.tobytes()):
+            if (
+                scaled_captured_scores.tobytes()
+                != scores.reshape(TOKEN_COUNT, STATE_COUNT).tobytes()
+                or captured_probabilities.tobytes()
+                != probabilities.reshape(TOKEN_COUNT, STATE_COUNT).tobytes()
+                or captured_output.tobytes() != captured_message.tobytes()
+                or pairwise_mixed.tobytes() != captured_output.tobytes()
+            ):
                 raise AssertionError(f"loop-message math is not bytewise exact at slot {slot}")
             results[slot] = {
                 "state_stack_elements": int(stack.size),
                 "message_elements": int(captured_message.size),
-                "scores_bitwise": scaled_captured_scores.tobytes() == scores.reshape(TOKEN_COUNT, STATE_COUNT).tobytes(),
-                "probabilities_bitwise": captured_probabilities.tobytes() == probabilities.reshape(TOKEN_COUNT, STATE_COUNT).tobytes(),
+                "scores_bitwise": scaled_captured_scores.tobytes()
+                == scores.reshape(TOKEN_COUNT, STATE_COUNT).tobytes(),
+                "probabilities_bitwise": captured_probabilities.tobytes()
+                == probabilities.reshape(TOKEN_COUNT, STATE_COUNT).tobytes(),
                 "message_bitwise": captured_output.tobytes() == captured_message.tobytes(),
                 "pairwise_c_message_bitwise": pairwise_mixed.tobytes() == captured_output.tobytes(),
                 "existing_c_message_bitwise": mixed.tobytes() == captured_output.tobytes(),

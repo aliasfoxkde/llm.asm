@@ -1,4 +1,5 @@
 """Single-agent session coordinator package."""
+
 from .adapter import FakeEngineAdapter, SessionEngineAdapter
 from .checkpoint import CheckpointManager, SessionManifest
 from .context_budget import AgentProfile, ContextBudget, ContextBudgetManager, ProfileName

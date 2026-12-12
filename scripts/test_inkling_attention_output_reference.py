@@ -20,8 +20,13 @@ C_ORACLE = Path(__file__).parent / "reference/inkling_attention_output_scalar_or
 
 def run_case(inputs: dict, block_boundary: bool) -> dict:
     return attention_output_residual_trace(
-        inputs["residual_stream"], inputs["attention_output"], inputs["gate_projection"],
-        inputs["output_projection_scale"], inputs["history"], inputs["kernel"], block_boundary,
+        inputs["residual_stream"],
+        inputs["attention_output"],
+        inputs["gate_projection"],
+        inputs["output_projection_scale"],
+        inputs["history"],
+        inputs["kernel"],
+        block_boundary,
     )
 
 
@@ -34,13 +39,19 @@ def flatten(trace: dict, prefix: str) -> dict[str, float]:
     for index, value in enumerate(trace["projected_attention"]):
         values[f"{prefix}.projected.{index}"] = value
     conv = trace["post_convolution"]
-    for field, short in (("static_convolution", "conv"), ("output", "post_conv"), ("next_history", "state")):
+    for field, short in (
+        ("static_convolution", "conv"),
+        ("output", "post_conv"),
+        ("next_history", "state"),
+    ):
         for index, value in enumerate(conv[field]):
             values[f"{prefix}.{short}.{index}"] = value
     for index, value in enumerate(trace["output"]):
         values[f"{prefix}.residual_output.{index}"] = value
     for index in range(2):
-        values[f"{prefix}.block_saved.{index}"] = trace["blocks_after"][0][index] if trace["blocks_after"] else 0.0
+        values[f"{prefix}.block_saved.{index}"] = (
+            trace["blocks_after"][0][index] if trace["blocks_after"] else 0.0
+        )
     return values
 
 
@@ -57,7 +68,12 @@ class InklingAttentionOutputReferenceTest(unittest.TestCase):
     def test_nonboundary_adds_original_residual_stream(self):
         trace = run_case(self.fixture["inputs"], False)
         self.assertEqual(trace["blocks_after"], [])
-        expected = [a + b for a, b in zip(self.fixture["inputs"]["residual_stream"], trace["post_convolution"]["output"])]
+        expected = [
+            a + b
+            for a, b in zip(
+                self.fixture["inputs"]["residual_stream"], trace["post_convolution"]["output"]
+            )
+        ]
         self.assertEqual(trace["output"], expected)
 
     def test_both_branches_match_literal_fixture_and_mutation_rejects(self):
@@ -72,16 +88,26 @@ class InklingAttentionOutputReferenceTest(unittest.TestCase):
         changed["residual.residual_output.0"] += 0.01
         trace = flatten(run_case(self.fixture["inputs"], False), "residual")
         with self.assertRaises(AssertionError):
-            self.assertAlmostEqual(trace["residual.residual_output.0"], changed["residual.residual_output.0"], delta=1e-12)
+            self.assertAlmostEqual(
+                trace["residual.residual_output.0"],
+                changed["residual.residual_output.0"],
+                delta=1e-12,
+            )
 
     def test_independent_compiled_c_trace_matches_fixture(self):
         compiler = shutil.which("cc")
         self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-attention-output-oracle"
-            subprocess.run([compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True)
-            output = subprocess.run([str(executable)], check=True, capture_output=True, text=True).stdout
-        observed = {name: float(value) for name, value in (line.split() for line in output.splitlines())}
+            subprocess.run(
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+            )
+            output = subprocess.run(
+                [str(executable)], check=True, capture_output=True, text=True
+            ).stdout
+        observed = {
+            name: float(value) for name, value in (line.split() for line in output.splitlines())
+        }
         self.assertEqual(set(observed), set(self.fixture["expected"]))
         for name, value in self.fixture["expected"].items():
             self.assertAlmostEqual(observed[name], value, delta=1e-12, msg=name)

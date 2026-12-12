@@ -98,18 +98,26 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
     def test_live_gpu_preflight_checks_identity_idle_state_and_cap(self) -> None:
         uuid = "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
         hardware = {
-            "hardware": {"gpus": [{
-                "uuid": uuid,
-                "name": "Tesla V100-SXM2-16GB",
-                "compute_capability": "7.0",
-                "vram_bytes": 17179869184,
-            }]},
-            "execution_environment": {"backends": [{
-                "name": "cuda-volta-qwen3", "status": "tested", "driver_version": "580.196.07"
-            }]},
+            "hardware": {
+                "gpus": [
+                    {
+                        "uuid": uuid,
+                        "name": "Tesla V100-SXM2-16GB",
+                        "compute_capability": "7.0",
+                        "vram_bytes": 17179869184,
+                    }
+                ]
+            },
+            "execution_environment": {
+                "backends": [
+                    {"name": "cuda-volta-qwen3", "status": "tested", "driver_version": "580.196.07"}
+                ]
+            },
         }
         responses = [
-            CompletedProcess([], 0, f"{uuid}, Tesla V100-SXM2-16GB, 7.0, 16384, 0, 0, 150, 580.196.07\n", ""),
+            CompletedProcess(
+                [], 0, f"{uuid}, Tesla V100-SXM2-16GB, 7.0, 16384, 0, 0, 150, 580.196.07\n", ""
+            ),
             CompletedProcess([], 0, "", ""),
         ]
         with mock.patch("runtime_config_runner.subprocess.run", side_effect=responses):
@@ -118,7 +126,12 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
             response
             for _ in range(5)
             for response in (
-                CompletedProcess([], 0, f"{uuid}, Tesla V100-SXM2-16GB, 7.0, 16384, 4096, 85, 150, 580.196.07\n", ""),
+                CompletedProcess(
+                    [],
+                    0,
+                    f"{uuid}, Tesla V100-SXM2-16GB, 7.0, 16384, 4096, 85, 150, 580.196.07\n",
+                    "",
+                ),
                 CompletedProcess([], 0, "", ""),
             )
         ]
@@ -135,7 +148,9 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
             inputs, recommendation, binary, recommendation_path = self.fixture(root)
             calibration_path = root / "calibration.json"
             calibration_path.write_text(json.dumps(inputs["calibration"]))
-            calibration, calibration_sha = combine_calibrations([inputs["calibration"]], [file_sha256(calibration_path)])
+            calibration, calibration_sha = combine_calibrations(
+                [inputs["calibration"]], [file_sha256(calibration_path)]
+            )
             inputs["calibration"] = calibration
             inputs["calibration_sha256"] = calibration_sha
             recommendation = recommend_profile(
@@ -158,13 +173,20 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
             gates_path = root / "gates.json"
             gates_path.write_text(json.dumps(inputs["physical_gates"]))
             common_args = [
-                "--recommendation", str(recommendation_path),
-                "--calibration", str(calibration_path),
-                "--hardware", str(hardware_path),
-                "--model-fingerprint", str(model_path),
-                "--physical-gates", str(gates_path),
-                "--runtime-binary", str(binary),
-                "--prompt", "What is 2 + 2?",
+                "--recommendation",
+                str(recommendation_path),
+                "--calibration",
+                str(calibration_path),
+                "--hardware",
+                str(hardware_path),
+                "--model-fingerprint",
+                str(model_path),
+                "--physical-gates",
+                str(gates_path),
+                "--runtime-binary",
+                str(binary),
+                "--prompt",
+                "What is 2 + 2?",
             ]
             safety_state_path = root / "runtime-safety.json"
             output = io.StringIO()
@@ -188,16 +210,22 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
             self.assertEqual(report["application"], "applied")
             self.assertEqual(report["runtime_stdout"], "generated response\n")
             from runtime_profile_safety import load_state
+
             safety_state = load_state(safety_state_path)
             self.assertEqual(safety_state["last_known_good_profile_id"], report["profile_id"])
             self.assertEqual(safety_state["active_sessions"], [])
             output = io.StringIO()
             with (
                 mock.patch("runtime_config_runner._live_cpu_check"),
-                mock.patch("runtime_config_runner.subprocess.run", return_value=CompletedProcess([], 1, "", "simulated fault")),
+                mock.patch(
+                    "runtime_config_runner.subprocess.run",
+                    return_value=CompletedProcess([], 1, "", "simulated fault"),
+                ),
                 contextlib.redirect_stdout(output),
             ):
-                failed_result = main([*common_args, "--execute", "--safety-state", str(safety_state_path)])
+                failed_result = main(
+                    [*common_args, "--execute", "--safety-state", str(safety_state_path)]
+                )
             failed_report = json.loads(output.getvalue())
             self.assertEqual(failed_result, 1)
             self.assertEqual(failed_report["status"], "runtime_failed")
@@ -214,22 +242,31 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
             root = Path(temporary)
             inputs = self.fixture_factory.recommendation_inputs(root)
             inputs["physical_gates"] = {"p0_7_gpu1_bounded": True}
-            inputs["visible_gpu_uuids"] = [self.fixture_factory.volta_config["selection"]["device_uuid"]]
+            inputs["visible_gpu_uuids"] = [
+                self.fixture_factory.volta_config["selection"]["device_uuid"]
+            ]
             recommendation = recommend_profile(**inputs)
             self.assertEqual(recommendation["selected_profile"]["backend"], "cuda-volta")
             binary = root / "asm-llm-gpu-volta"
             binary.chmod(0o755)
             calibration_path = root / "calibration.json"
             calibration_path.write_text(json.dumps(inputs["calibration"]))
-            calibration, calibration_sha = combine_calibrations([inputs["calibration"]], [file_sha256(calibration_path)])
+            calibration, calibration_sha = combine_calibrations(
+                [inputs["calibration"]], [file_sha256(calibration_path)]
+            )
             inputs["calibration"] = calibration
             inputs["calibration_sha256"] = calibration_sha
             recommendation = recommend_profile(
-                config=inputs["config"], calibration=calibration, hardware_doc=inputs["hardware_doc"],
-                model_doc=inputs["model_doc"], physical_gates=inputs["physical_gates"],
+                config=inputs["config"],
+                calibration=calibration,
+                hardware_doc=inputs["hardware_doc"],
+                model_doc=inputs["model_doc"],
+                physical_gates=inputs["physical_gates"],
                 verified_model_sha256=inputs["verified_model_sha256"],
-                cpu_binary_sha256=inputs["cpu_binary_sha256"], gpu_binary_sha256=inputs["gpu_binary_sha256"],
-                visible_gpu_uuids=inputs["visible_gpu_uuids"], calibration_sha256=calibration_sha,
+                cpu_binary_sha256=inputs["cpu_binary_sha256"],
+                gpu_binary_sha256=inputs["gpu_binary_sha256"],
+                visible_gpu_uuids=inputs["visible_gpu_uuids"],
+                calibration_sha256=calibration_sha,
             )
             recommendation_path = root / "recommendation.json"
             recommendation_path.write_text(json.dumps(recommendation))
@@ -241,29 +278,52 @@ class RuntimeConfigRunnerTests(unittest.TestCase):
             gates_path.write_text(json.dumps(inputs["physical_gates"]))
             lock_path = root / "gpu.lock"
             output = io.StringIO()
+
             def run_with_lock(*args, **kwargs):
                 self.assertTrue(lock_path.exists())
                 return CompletedProcess([], 0, "gpu response\n", "")
 
             with (
                 mock.patch("runtime_config_runner._live_gpu_check") as live_check,
-                mock.patch("runtime_config_runner.subprocess.run", side_effect=run_with_lock) as run,
+                mock.patch(
+                    "runtime_config_runner.subprocess.run", side_effect=run_with_lock
+                ) as run,
                 contextlib.redirect_stdout(output),
             ):
-                result = main([
-                    "--recommendation", str(recommendation_path), "--calibration", str(calibration_path),
-                    "--hardware", str(hardware_path), "--model-fingerprint", str(model_path),
-                    "--physical-gates", str(gates_path), "--runtime-binary", str(binary),
-                    "--prompt", "What is 2 + 2?", "--gpu-lock", str(lock_path),
-                    "--expected-power-limit-watts", "150", "--execute",
-                ])
+                result = main(
+                    [
+                        "--recommendation",
+                        str(recommendation_path),
+                        "--calibration",
+                        str(calibration_path),
+                        "--hardware",
+                        str(hardware_path),
+                        "--model-fingerprint",
+                        str(model_path),
+                        "--physical-gates",
+                        str(gates_path),
+                        "--runtime-binary",
+                        str(binary),
+                        "--prompt",
+                        "What is 2 + 2?",
+                        "--gpu-lock",
+                        str(lock_path),
+                        "--expected-power-limit-watts",
+                        "150",
+                        "--execute",
+                    ]
+                )
             report = json.loads(output.getvalue())
         self.assertEqual(result, 0)
         self.assertEqual(report["status"], "completed")
-        self.assertEqual(report["environment"]["CUDA_VISIBLE_DEVICES"], inputs["visible_gpu_uuids"][0])
+        self.assertEqual(
+            report["environment"]["CUDA_VISIBLE_DEVICES"], inputs["visible_gpu_uuids"][0]
+        )
         live_check.assert_called_once()
         run.assert_called_once()
-        self.assertEqual(run.call_args.kwargs["env"]["CUDA_VISIBLE_DEVICES"], inputs["visible_gpu_uuids"][0])
+        self.assertEqual(
+            run.call_args.kwargs["env"]["CUDA_VISIBLE_DEVICES"], inputs["visible_gpu_uuids"][0]
+        )
 
 
 if __name__ == "__main__":

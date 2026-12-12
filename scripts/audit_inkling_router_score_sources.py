@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit source, activation, and model-tensor lineage for Inkling router scores."""
+
 from __future__ import annotations
 
 import argparse
@@ -40,7 +41,9 @@ def audit(root: Path, model: Path, trace: Path) -> dict:
     graph_path = upstream / "src/llama-graph.cpp"
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != SOURCE_REVISION:
         raise ValueError(f"pinned source revision differs: {revision}")
@@ -56,40 +59,50 @@ def audit(root: Path, model: Path, trace: Path) -> dict:
 
     catalog = load_catalog(root)
     descriptor = catalog.get("blk.11.ffn_gate_inp.weight")
-    if (descriptor.ggml_type_id, descriptor.rank, descriptor.shape,
-        descriptor.byte_size) != (0, 2, (INPUTS, EXPERTS), INPUTS * EXPERTS * 4):
+    if (descriptor.ggml_type_id, descriptor.rank, descriptor.shape, descriptor.byte_size) != (
+        0,
+        2,
+        (INPUTS, EXPERTS),
+        INPUTS * EXPERTS * 4,
+    ):
         raise ValueError("router matrix catalog descriptor differs")
     payload, payload_metadata = load_catalog_payloads(
         model, {"blk.11.ffn_gate_inp.weight": (INPUTS, EXPERTS)}
     )["blk.11.ffn_gate_inp.weight"]
     metadata, visits = parse(trace, "inkling-ffn-router-capture-v1", True)
-    if (metadata.get("source_revision") != SOURCE_REVISION or
-        metadata.get("prompt_token_count") != str(TOKENS) or
-        set(visits) != set(SLOTS)):
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != str(TOKENS)
+        or set(visits) != set(SLOTS)
+    ):
         raise ValueError("P1.228 trace identity differs")
 
     result_visits = []
     for slot in SLOTS:
         roles = visits[slot]["roles"]
-        weight, activation, logits = (roles[name] for name in (
-            "router_weight", "router_activation", "router_logits"
-        ))
+        weight, activation, logits = (
+            roles[name] for name in ("router_weight", "router_activation", "router_logits")
+        )
         if weight["values"].reshape(EXPERTS, INPUTS).tobytes() != payload.tobytes():
             raise AssertionError(f"catalog router weight differs from capture at slot {slot}")
-        if (weight["meta"].get("shape") != f"{INPUTS},{EXPERTS},1,1" or
-            activation["meta"].get("shape") != f"{INPUTS},{TOKENS},1,1" or
-            logits["meta"].get("shape") != f"{EXPERTS},{TOKENS},1,1" or
-            activation["meta"].get("op") != "MUL" or
-            logits["meta"].get("op") != "MUL_MAT" or
-            visits[slot]["meta"].get("activation_pointer_matches_norm_weight_mul") != "true"):
+        if (
+            weight["meta"].get("shape") != f"{INPUTS},{EXPERTS},1,1"
+            or activation["meta"].get("shape") != f"{INPUTS},{TOKENS},1,1"
+            or logits["meta"].get("shape") != f"{EXPERTS},{TOKENS},1,1"
+            or activation["meta"].get("op") != "MUL"
+            or logits["meta"].get("op") != "MUL_MAT"
+            or visits[slot]["meta"].get("activation_pointer_matches_norm_weight_mul") != "true"
+        ):
             raise ValueError(f"router activation/score tensor contract differs at slot {slot}")
-        result_visits.append({
-            "state_slot": int(slot),
-            "activation_elements": INPUTS * TOKENS,
-            "logit_elements": EXPERTS * TOKENS,
-            "activation_is_norm_weight_output": True,
-            "catalog_weight_matches_capture": True,
-        })
+        result_visits.append(
+            {
+                "state_slot": int(slot),
+                "activation_elements": INPUTS * TOKENS,
+                "logit_elements": EXPERTS * TOKENS,
+                "activation_is_norm_weight_output": True,
+                "catalog_weight_matches_capture": True,
+            }
+        )
 
     return {
         "task": "P1.298",

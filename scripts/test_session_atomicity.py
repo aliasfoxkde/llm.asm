@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for session atomicity and tool-batch lifecycle."""
+
 import sys
 import threading
 import time
@@ -11,7 +12,6 @@ from session import (
     EventKind,
     FakeEngineAdapter,
     GenerationResult,
-    InvalidStateError,
     OperationStatus,
     Revision,
     SessionIdentity,
@@ -45,13 +45,19 @@ class BlockingEngine(FakeEngineAdapter):
         self.started = threading.Event()
         self.release = threading.Event()
 
-    def generate(self, prompt_ids, max_tokens, temperature, top_p, seed,
-                 stop=None, cancel_event=None):
+    def generate(
+        self, prompt_ids, max_tokens, temperature, top_p, seed, stop=None, cancel_event=None
+    ):
         self.started.set()
         self.release.wait(timeout=2.0)
         return super().generate(
-            prompt_ids, max_tokens, temperature, top_p, seed,
-            stop=stop, cancel_event=cancel_event,
+            prompt_ids,
+            max_tokens,
+            temperature,
+            top_p,
+            seed,
+            stop=stop,
+            cancel_event=cancel_event,
         )
 
 
@@ -68,7 +74,10 @@ class TestAtomicGeneration(unittest.TestCase):
         try:
             op = coord.submit_user_message("hello", Revision(0), "key1")
             deadline = time.time() + 2.0
-            while op.status not in (OperationStatus.FAILED, OperationStatus.COMPLETED) and time.time() < deadline:
+            while (
+                op.status not in (OperationStatus.FAILED, OperationStatus.COMPLETED)
+                and time.time() < deadline
+            ):
                 time.sleep(0.01)
             self.assertEqual(op.status, OperationStatus.FAILED)
             self.assertEqual(coord.revision.number, 0)
@@ -116,13 +125,15 @@ class TestAtomicGeneration(unittest.TestCase):
 
     def test_tool_batch_is_not_consumed_when_commit_is_rejected(self):
         adapter = FakeEngineAdapter()
-        adapter.set_next_result(GenerationResult(
-            text="calling tools",
-            finish_reason="tool_calls",
-            n_tokens=3,
-            n_cached=0,
-            tool_calls=[ToolCall(call_id="c1", name="lookup", arguments={}, declared_order=0)],
-        ))
+        adapter.set_next_result(
+            GenerationResult(
+                text="calling tools",
+                finish_reason="tool_calls",
+                n_tokens=3,
+                n_cached=0,
+                tool_calls=[ToolCall(call_id="c1", name="lookup", arguments={}, declared_order=0)],
+            )
+        )
         coord, _ = self._coordinator(adapter)
         coord.start()
         try:

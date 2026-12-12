@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Decode GGML Q5_K blocks to float32 without parsing or converting GGUF files."""
+
 from __future__ import annotations
 
 import math
@@ -14,8 +15,10 @@ BLOCK_BYTES = 176  # fp16 d/min, 12 packed scale/min bytes, 32 high-bit bytes, 1
 def _scale_min(scales: np.ndarray, index: int) -> tuple[np.ndarray, np.ndarray]:
     if index < 4:
         return scales[:, index] & 63, scales[:, index + 4] & 63
-    return ((scales[:, index + 4] & 0x0F) | ((scales[:, index - 4] >> 6) << 4),
-            (scales[:, index + 4] >> 4) | ((scales[:, index] >> 6) << 4))
+    return (
+        (scales[:, index + 4] & 0x0F) | ((scales[:, index - 4] >> 6) << 4),
+        (scales[:, index + 4] >> 4) | ((scales[:, index] >> 6) << 4),
+    )
 
 
 def decode_q5_k(raw: bytes, shape: Sequence[int]) -> np.ndarray:
@@ -48,7 +51,7 @@ def decode_q5_k(raw: bytes, shape: Sequence[int]) -> np.ndarray:
         m1 = dmin * min0.astype(np.float32)
         d2 = d * scale1.astype(np.float32)
         m2 = dmin * min1.astype(np.float32)
-        out = values[:, pair * 64:(pair + 1) * 64]
+        out = values[:, pair * 64 : (pair + 1) * 64]
         out[:, :32] = d1[:, None] * ((q & 0x0F).astype(np.float32) + high0) - m1[:, None]
         out[:, 32:] = d2[:, None] * ((q >> 4).astype(np.float32) + high1) - m2[:, None]
     return values.reshape(dims)

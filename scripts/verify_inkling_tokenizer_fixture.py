@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify pinned Inkling tokenizer/template bytes and upstream prompt token IDs."""
+
 from __future__ import annotations
 
 import argparse
@@ -23,12 +24,16 @@ class GenerationBlockExtension(Extension):
         return nodes.Output([], lineno=lineno)
 
 
-def validate_assets(tokenizer_bytes: bytes, template_bytes: bytes, manifest: dict, fixture: dict) -> dict:
+def validate_assets(
+    tokenizer_bytes: bytes, template_bytes: bytes, manifest: dict, fixture: dict
+) -> dict:
     model = manifest["base_model"]
     tokenizer = model["tokenizer"]
     template = model["chat_template"]
-    for label, data, pinned in (("tokenizer", tokenizer_bytes, tokenizer),
-                                ("chat_template", template_bytes, template)):
+    for label, data, pinned in (
+        ("tokenizer", tokenizer_bytes, tokenizer),
+        ("chat_template", template_bytes, template),
+    ):
         if len(data) != pinned["bytes"]:
             raise ValueError(f"{label} byte count differs from pinned manifest")
         actual_hash = hashlib.sha256(data).hexdigest()
@@ -46,9 +51,13 @@ def validate_assets(tokenizer_bytes: bytes, template_bytes: bytes, manifest: dic
 
     try:
         template_text = template_bytes.decode("utf-8")
-        Environment(extensions=[GenerationBlockExtension], autoescape=select_autoescape(['html', 'xml'])).parse(template_text)
+        Environment(
+            extensions=[GenerationBlockExtension], autoescape=select_autoescape(["html", "xml"])
+        ).parse(template_text)
     except Exception as exc:
-        raise ValueError(f"pinned chat template does not parse as Jinja: {type(exc).__name__}") from exc
+        raise ValueError(
+            f"pinned chat template does not parse as Jinja: {type(exc).__name__}"
+        ) from exc
 
     return {
         "schema": "llm.asm.inkling-tokenizer-fixture-validation",
@@ -90,7 +99,9 @@ def main() -> int:
     template_bytes = _fetch_asset(manifest["base_model"]["chat_template"])
     result = validate_assets(tokenizer_bytes, template_bytes, manifest, fixture)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {len(result['token_ids'])} fixture token IDs match; chat template parses; assets not persisted")
+    print(
+        f"PASS: {len(result['token_ids'])} fixture token IDs match; chat template parses; assets not persisted"
+    )
     return 0
 
 

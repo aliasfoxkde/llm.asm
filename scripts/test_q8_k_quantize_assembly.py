@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare the baseline-safe assembly Q8_K packer with C and Python references."""
+
 from __future__ import annotations
 
 import argparse
@@ -29,11 +30,14 @@ def run(binary: Path, activation: np.ndarray) -> tuple[bytes, bytes]:
         raise ValueError("activation must contain complete Q8_K blocks")
     nblocks = activation.size // QK_K
     payload = struct.pack("<I", nblocks) + np.asarray(activation, dtype="<f4").tobytes()
-    completed = subprocess.run([str(binary), "--quantize"], input=payload,
-                               capture_output=True, timeout=20)
+    completed = subprocess.run(
+        [str(binary), "--quantize"], input=payload, capture_output=True, timeout=20
+    )
     if completed.returncode:
-        raise RuntimeError(f"quantizer harness exited {completed.returncode}: "
-                           f"{completed.stderr.decode(errors='replace')}")
+        raise RuntimeError(
+            f"quantizer harness exited {completed.returncode}: "
+            f"{completed.stderr.decode(errors='replace')}"
+        )
     one_size = nblocks * BLOCK_BYTES
     if len(completed.stdout) != one_size * 2:
         raise AssertionError("quantizer harness returned an invalid packed block vector")
@@ -72,15 +76,19 @@ def synthetic_tests(binary: Path) -> dict:
     nonfinite = np.zeros(QK_K, dtype=np.float32)
     nonfinite[17] = np.nan
     payload = struct.pack("<I", 1) + nonfinite.astype("<f4").tobytes()
-    rejected = subprocess.run([str(binary), "--quantize"], input=payload,
-                              capture_output=True, timeout=5)
+    rejected = subprocess.run(
+        [str(binary), "--quantize"], input=payload, capture_output=True, timeout=5
+    )
     if rejected.returncode == 0:
         raise AssertionError("non-finite activation was accepted")
-    return {"vectors": ["all zero", "positive/negative extrema and ties", "nine random blocks"],
-            "assembly_c_python_packed_bytes_equal": True,
-            "nearest_even_tie_codes": [int(x) for x in tie_codes[1:5]],
-            "max_abs_code": max_codes, "max_test_packed_bytes": max_bytes,
-            "invalid_dimensions_and_nonfinite_inputs": "rejected"}
+    return {
+        "vectors": ["all zero", "positive/negative extrema and ties", "nine random blocks"],
+        "assembly_c_python_packed_bytes_equal": True,
+        "nearest_even_tie_codes": [int(x) for x in tie_codes[1:5]],
+        "max_abs_code": max_codes,
+        "max_test_packed_bytes": max_bytes,
+        "invalid_dimensions_and_nonfinite_inputs": "rejected",
+    }
 
 
 def model_activation_test(binary: Path) -> dict:
@@ -96,10 +104,15 @@ def model_activation_test(binary: Path) -> dict:
     packed_sha = hashlib.sha256(assembly).hexdigest()
     if packed_sha != EXPECTED_Q8_SHA256:
         raise AssertionError("model-derived Q8_K block digest differs from P1.168/P1.169 evidence")
-    return {"activation_sha256": activation_sha, "activation_values": int(activation.size),
-            "capture_layer": int(metadata["capture_layer_id"]), "q8_k_block_count": activation.size // QK_K,
-            "q8_k_packed_bytes": len(assembly), "q8_k_packed_sha256": packed_sha,
-            "assembly_c_python_packed_bytes_equal": True}
+    return {
+        "activation_sha256": activation_sha,
+        "activation_values": int(activation.size),
+        "capture_layer": int(metadata["capture_layer_id"]),
+        "q8_k_block_count": activation.size // QK_K,
+        "q8_k_packed_bytes": len(assembly),
+        "q8_k_packed_sha256": packed_sha,
+        "assembly_c_python_packed_bytes_equal": True,
+    }
 
 
 def main() -> int:
@@ -107,14 +120,19 @@ def main() -> int:
     parser.add_argument("--bin", type=Path, default=ROOT / "build/test_q5_k_q8_k")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    result = {"synthetic": synthetic_tests(args.bin),
-              "model_activation": model_activation_test(args.bin),
-              "cpu_isa": "baseline x86-64 SSE2 only", "performance_claim": False}
+    result = {
+        "synthetic": synthetic_tests(args.bin),
+        "model_activation": model_activation_test(args.bin),
+        "cpu_isa": "baseline x86-64 SSE2 only",
+        "performance_claim": False,
+    }
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS Q8_K assembly quantizer: synthetic vectors and model activation match C/Python; "
-          f"model packed SHA256 {result['model_activation']['q8_k_packed_sha256']}")
+    print(
+        f"PASS Q8_K assembly quantizer: synthetic vectors and model activation match C/Python; "
+        f"model packed SHA256 {result['model_activation']['q8_k_packed_sha256']}"
+    )
     return 0
 
 

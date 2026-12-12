@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reference perplexity for a local Hugging Face causal language model."""
+
 import argparse
 import hashlib
 import json
@@ -49,17 +50,19 @@ def main():
     nll = []
     started = time.perf_counter()
     for index in range(chunk_count):
-        chunk = token_ids[index * args.ctx:(index + 1) * args.ctx]
+        chunk = token_ids[index * args.ctx : (index + 1) * args.ctx]
         inputs = torch.tensor([chunk], dtype=torch.long)
         mask = torch.ones_like(inputs)
         with torch.no_grad():
-            logits = model(inputs, attention_mask=mask).logits[0, first:args.ctx - 1]
-            targets = torch.tensor(chunk[first + 1:args.ctx], dtype=torch.long)
+            logits = model(inputs, attention_mask=mask).logits[0, first : args.ctx - 1]
+            targets = torch.tensor(chunk[first + 1 : args.ctx], dtype=torch.long)
             losses = torch.nn.functional.cross_entropy(logits, targets, reduction="none")
         nll.extend(losses.double().cpu().numpy().tolist())
         del logits, losses
-        print(f"[{index + 1}/{chunk_count}] cumulative_ppl={math.exp(float(np.mean(nll))):.4f}",
-              flush=True)
+        print(
+            f"[{index + 1}/{chunk_count}] cumulative_ppl={math.exp(float(np.mean(nll))):.4f}",
+            flush=True,
+        )
 
     values = np.asarray(nll, dtype=np.float64)
     mean = float(values.mean())

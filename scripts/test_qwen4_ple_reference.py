@@ -31,6 +31,8 @@ EXPECTED_ROWS = (
     141092477,
     159656236,
 )
+
+
 def main() -> int:
     if len(OFFSETS) != 16 or len(VOCAB_SIZES) != 16:
         raise SystemExit("expected 16 Qwen4 PLE hash heads")

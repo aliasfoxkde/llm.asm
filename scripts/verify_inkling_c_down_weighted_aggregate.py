@@ -107,9 +107,7 @@ def validate(
         raise ValueError("P1.237/P1.231 trace hash mismatch")
     if len(conv_traces) != len(SLOTS):
         raise ValueError("expected three recurrent convolution traces")
-    agg_meta, agg_visits = parse_aggregate(
-        aggregate_trace, "inkling-ffn-moe-aggregate-capture-v1"
-    )
+    agg_meta, agg_visits = parse_aggregate(aggregate_trace, "inkling-ffn-moe-aggregate-capture-v1")
     topk_meta, topk_visits = parse_topk(topk_trace)
     for metadata in (agg_meta, topk_meta):
         if (
@@ -125,16 +123,15 @@ def validate(
         fn = lib.inkling_moe_weighted_aggregate
         results: dict[str, dict] = {}
 
-        def consume(
-            slot: str, expert_ids: np.ndarray, route_outputs: np.ndarray
-        ) -> dict:
+        def consume(slot: str, expert_ids: np.ndarray, route_outputs: np.ndarray) -> dict:
             roles = agg_visits[slot]["roles"]
             captured_weights = np.ascontiguousarray(
                 roles["applied_weights"]["values"], dtype=np.float32
             ).reshape(8, TOP_K)
             weights = np.ascontiguousarray(
                 normalized_route_weights_overrides[slot]
-                if normalized_route_weights_overrides is not None else captured_weights,
+                if normalized_route_weights_overrides is not None
+                else captured_weights,
                 dtype=np.float32,
             ).reshape(8, TOP_K)
             if not np.isfinite(router_weight_scale) or router_weight_scale <= 0.0:
@@ -143,15 +140,13 @@ def validate(
                 weights = np.ascontiguousarray(
                     weights * np.float32(router_weight_scale), dtype=np.float32
                 )
-            reference = roles["ffn_moe_aggregated_output"]["values"].reshape(
-                8, EMBEDDING
-            )
+            reference = roles["ffn_moe_aggregated_output"]["values"].reshape(8, EMBEDDING)
             captured_selected = np.ascontiguousarray(
                 topk_visits[slot]["roles"]["selected_experts"]["values"], dtype=np.int32
             ).reshape(8, TOP_K)
             selected = np.ascontiguousarray(
-                route_ids_overrides[slot] if route_ids_overrides is not None
-                else captured_selected, dtype=np.int32,
+                route_ids_overrides[slot] if route_ids_overrides is not None else captured_selected,
+                dtype=np.int32,
             ).reshape(8, TOP_K)
             if selected.tobytes() != captured_selected.tobytes():
                 raise ValueError(f"computed CPU top-k differs from reference at slot {slot}")
@@ -170,9 +165,7 @@ def validate(
                 actual.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             )
             if status:
-                raise ValueError(
-                    f"C weighted aggregation rejected slot {slot}: {status}"
-                )
+                raise ValueError(f"C weighted aggregation rejected slot {slot}: {status}")
             errors = np.abs(actual.astype(np.float64) - reference.astype(np.float64))
             max_error = float(errors.max())
             rms_error = float(np.sqrt(np.mean(errors**2)))
@@ -182,8 +175,7 @@ def validate(
                 )
             conv_input = parse_conv_input(conv_traces[SLOTS.index(slot)], int(slot))
             conv_errors = np.abs(
-                actual.astype(np.float64)
-                - conv_input.reshape(8, EMBEDDING).astype(np.float64)
+                actual.astype(np.float64) - conv_input.reshape(8, EMBEDDING).astype(np.float64)
             )
             if float(conv_errors.max()) > AGGREGATE_ATOL:
                 raise AssertionError(
@@ -198,17 +190,15 @@ def validate(
                 "conv_input_max_absolute_error": float(conv_errors.max()),
                 "selection_order": "top-k position 0 through 7",
                 "computed_normalized_weights_used": normalized_route_weights_overrides is not None,
-                "max_abs_weight_error_vs_capture": float(np.max(np.abs(
-                    weights.astype(np.float64) - captured_weights.astype(np.float64)
-                ))),
+                "max_abs_weight_error_vs_capture": float(
+                    np.max(np.abs(weights.astype(np.float64) - captured_weights.astype(np.float64)))
+                ),
             }
             if convolution_consumer is not None:
                 captured_output = np.ascontiguousarray(
                     roles["ffn_post_conv_output"]["values"], dtype=np.float32
                 ).reshape(8, EMBEDDING)
-                result["convolution"] = convolution_consumer(
-                    slot, actual, captured_output
-                )
+                result["convolution"] = convolution_consumer(slot, actual, captured_output)
             results[slot] = result
             return result
 

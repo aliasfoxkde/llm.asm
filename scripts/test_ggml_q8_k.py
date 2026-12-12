@@ -14,13 +14,16 @@ class GGMLQ8KTests(unittest.TestCase):
         source[256:260] = [-2.0, 1.0, 0.5, -0.5]
         packed = quantize_q8_k(source)
         self.assertEqual(len(packed), 2 * BLOCK_BYTES)
-        self.assertTrue(np.array_equal(dequantize_q8_k(packed, source.size),
-                                       quantize_q8_k_activation(source)))
+        self.assertTrue(
+            np.array_equal(dequantize_q8_k(packed, source.size), quantize_q8_k_activation(source))
+        )
         for block in range(2):
             offset = block * BLOCK_BYTES
             codes = np.frombuffer(packed, dtype=np.int8, count=256, offset=offset + 4)
             sums = np.frombuffer(packed, dtype="<i2", count=16, offset=offset + 260)
-            self.assertTrue(np.array_equal(sums, codes.astype(np.int16).reshape(16, 16).sum(axis=1)))
+            self.assertTrue(
+                np.array_equal(sums, codes.astype(np.int16).reshape(16, 16).sum(axis=1))
+            )
 
     def test_zero_block_and_invalid_shapes(self):
         packed = quantize_q8_k(np.zeros(256, dtype=np.float32))

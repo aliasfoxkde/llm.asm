@@ -80,11 +80,7 @@ def read_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, str]]]
         "expert_weights_scale",
         "selected_expert_count",
         "token_count",
-        *(
-            f"callback_{i}_{kind}"
-            for i in range(11)
-            for kind in ("requests", "observations")
-        ),
+        *(f"callback_{i}_{kind}" for i in range(11) for kind in ("requests", "observations")),
     }
     index = 0
     while index < len(lines):
@@ -119,9 +115,7 @@ def parse_stage(name: str, fields: dict[str, str]) -> list[float] | list[int]:
     if value_key not in fields:
         raise ValueError(f"{name} lacks {value_key}")
     if expected_type == "i32":
-        values: list[float] | list[int] = [
-            int(value) for value in fields[value_key].split(",")
-        ]
+        values: list[float] | list[int] = [int(value) for value in fields[value_key].split(",")]
     else:
         values = [float.fromhex(value) for value in fields[value_key].split(",")]
         if not all(math.isfinite(value) for value in values):
@@ -183,9 +177,7 @@ def main() -> int:
         "token_count": "8",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "trace model metadata, prompt, positions or cache slot differs"
-        )
+        raise ValueError("trace model metadata, prompt, positions or cache slot differs")
     if set(stage_fields) != set(STAGE_SHAPES):
         raise ValueError("FFN capture stage set differs")
     stages = {name: parse_stage(name, stage) for name, stage in stage_fields.items()}
@@ -193,26 +185,19 @@ def main() -> int:
     if router_metadata.get("format") != "inkling-layer3-moe-router-v1":
         raise ValueError("P1.415 router trace identity differs")
     router_validation = json.loads(args.router_validation.read_text(encoding="utf-8"))
-    if (
-        router_validation.get("task") != "P1.415"
-        or router_validation.get("capture_sha256")
-        != capture_content_sha256(args.router_capture)
-    ):
+    if router_validation.get("task") != "P1.415" or router_validation.get(
+        "capture_sha256"
+    ) != capture_content_sha256(args.router_capture):
         raise ValueError("P1.415 router capture identity differs")
     router_ids = parse_stage("selected_experts", router_fields["selected_experts"])
     router_weights = parse_stage("selected_weights", router_fields["selected_weights"])
-    if (
-        stages["selected_experts"] != router_ids
-        or stages["selected_weights"] != router_weights
-    ):
+    if stages["selected_experts"] != router_ids or stages["selected_weights"] != router_weights:
         raise ValueError("expert FFN selected routes differ from P1.415 router capture")
     for i in range(11):
         requests = int(metadata[f"callback_{i}_requests"])
         observations = int(metadata[f"callback_{i}_observations"])
         if requests <= 0 or requests != observations:
-            raise ValueError(
-                f"expert FFN callback {i} request/observation counts differ"
-            )
+            raise ValueError(f"expert FFN callback {i} request/observation counts differ")
     gate_up = stages["gate_up"]
     gate = stages["gate"]
     up = stages["up"]
@@ -236,9 +221,7 @@ def main() -> int:
         normalized_weights,
         scaled_weights,
     )
-    if any(
-        any(not isinstance(value, float) for value in stage) for stage in float_stages
-    ):
+    if any(any(not isinstance(value, float) for value in stage) for stage in float_stages):
         raise ValueError("floating-point stage has a non-F32 parsed value")
     if any(not isinstance(value, int) for value in selected_experts):
         raise ValueError("selected expert IDs are not I32")
@@ -271,17 +254,13 @@ def main() -> int:
         reference = f32(gate_activation * up_activation)
         situ_error = max(situ_error, abs(actual - reference))
     if situ_error > 2e-5:
-        raise ValueError(
-            f"SiTU activation differs from scalar F32 reference: {situ_error}"
-        )
+        raise ValueError(f"SiTU activation differs from scalar F32 reference: {situ_error}")
 
     ids = selected_experts
     max_normalized_weight_error = 0.0
     for token in range(8):
         token_ids = ids[token * 8 : (token + 1) * 8]
-        if len(set(token_ids)) != 8 or any(
-            expert < 0 or expert >= 128 for expert in token_ids
-        ):
+        if len(set(token_ids)) != 8 or any(expert < 0 or expert >= 128 for expert in token_ids):
             raise ValueError(f"expert IDs invalid or duplicated at token {token}")
         selected = selected_weights[token * 8 : (token + 1) * 8]
         normalized = normalized_weights[token * 8 : (token + 1) * 8]
@@ -293,9 +272,7 @@ def main() -> int:
             denominator = f32(denominator + weight)
         denominator = max(denominator, 6.103515625e-5)
         if abs(sum(normalized) - 1.0) > 1e-6:
-            raise ValueError(
-                f"normalized route weights do not sum to one at token {token}"
-            )
+            raise ValueError(f"normalized route weights do not sum to one at token {token}")
         for raw, norm, scale in zip(selected, normalized, scaled, strict=True):
             max_normalized_weight_error = max(
                 max_normalized_weight_error, abs(norm - f32(raw / denominator))
@@ -321,9 +298,7 @@ def main() -> int:
                 expected_weighted.append(reference)
                 max_weight_error = max(max_weight_error, abs(actual - reference))
     if max_weight_error != 0.0:
-        raise ValueError(
-            f"expert weight multiplication is not bitwise exact: {max_weight_error}"
-        )
+        raise ValueError(f"expert weight multiplication is not bitwise exact: {max_weight_error}")
 
     max_output_error = 0.0
     for token in range(8):
@@ -331,9 +306,7 @@ def main() -> int:
             offset = token * 8 * 2304 + feature
             accumulator = expected_weighted[offset]
             for expert in range(1, 8):
-                accumulator = f32(
-                    accumulator + expected_weighted[offset + expert * 2304]
-                )
+                accumulator = f32(accumulator + expected_weighted[offset + expert * 2304])
             actual = moe_output[token * 2304 + feature]
             max_output_error = max(max_output_error, abs(actual - accumulator))
     if max_output_error != 0.0:

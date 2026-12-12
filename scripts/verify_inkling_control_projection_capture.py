@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the pinned later-pass FFN controller projection sidecar."""
+
 from __future__ import annotations
 
 import argparse
@@ -83,7 +84,9 @@ def ptr(values: np.ndarray):
     return values.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
 
 
-def load_catalog_payloads(model: Path, expected: dict[str, tuple[int, ...]]) -> dict[str, tuple[np.ndarray, dict]]:
+def load_catalog_payloads(
+    model: Path, expected: dict[str, tuple[int, ...]]
+) -> dict[str, tuple[np.ndarray, dict]]:
     root = Path(__file__).resolve().parents[1]
     evidence = root / "docs/history/evidence"
     catalog = InklingTensorCatalog.from_evidence(
@@ -97,46 +100,54 @@ def load_catalog_payloads(model: Path, expected: dict[str, tuple[int, ...]]) -> 
         expected_shape = expected[name]
         expected_bytes = math.prod(expected_shape) * 4
         if (view.ggml_type_id, view.rank, view.shape, view.byte_size) != (
-            0, len(expected_shape), expected_shape, expected_bytes
+            0,
+            len(expected_shape),
+            expected_shape,
+            expected_bytes,
         ):
             raise ValueError(f"{name} catalog descriptor mismatch")
     with VerifiedTensorPayloads(catalog, str(model)) as reader:
         payloads = {
-            name: reader.read_range(name, 0, view.byte_size)
-            for name, view in views.items()
+            name: reader.read_range(name, 0, view.byte_size) for name, view in views.items()
         }
     results = {}
     for name, view in views.items():
         payload = payloads[name]
         if len(payload) != view.byte_size:
             raise ValueError(f"{name} payload length mismatch")
-        matrix = np.frombuffer(payload, dtype="<f4").reshape(
-            tuple(reversed(expected[name]))
-        ).copy()
-        results[name] = (matrix, {
-            "name": view.name,
-            "ggml_type_id": view.ggml_type_id,
-            "rank": view.rank,
-            "shape": list(view.shape),
-            "byte_size": view.byte_size,
-            "offset": view.offset,
-            "payload_sha256": hashlib.sha256(payload).hexdigest(),
-        })
+        matrix = np.frombuffer(payload, dtype="<f4").reshape(tuple(reversed(expected[name]))).copy()
+        results[name] = (
+            matrix,
+            {
+                "name": view.name,
+                "ggml_type_id": view.ggml_type_id,
+                "rank": view.rank,
+                "shape": list(view.shape),
+                "byte_size": view.byte_size,
+                "offset": view.offset,
+                "payload_sha256": hashlib.sha256(payload).hexdigest(),
+            },
+        )
     return results
 
 
-def load_catalog_payload(model: Path, name: str,
-                         expected_shape: tuple[int, ...]) -> tuple[np.ndarray, dict]:
+def load_catalog_payload(
+    model: Path, name: str, expected_shape: tuple[int, ...]
+) -> tuple[np.ndarray, dict]:
     return load_catalog_payloads(model, {name: expected_shape})[name]
 
 
 def load_down_payload(model: Path) -> tuple[np.ndarray, dict]:
-    return load_catalog_payload(model, "blk.11.loop_ffn_ctrl_down.weight",
-                                (4608, 64))
+    return load_catalog_payload(model, "blk.11.loop_ffn_ctrl_down.weight", (4608, 64))
 
 
-def validate(model: Path, sidecar: Path, control_trace: Path,
-             baseline_control_trace: Path, upstream_cpu_library: Path) -> dict:
+def validate(
+    model: Path,
+    sidecar: Path,
+    control_trace: Path,
+    baseline_control_trace: Path,
+    upstream_cpu_library: Path,
+) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
     primary_bytes = read_control(control_trace)
@@ -144,11 +155,13 @@ def validate(model: Path, sidecar: Path, control_trace: Path,
     if primary_bytes != baseline_bytes:
         raise AssertionError("adding the controller sidecar changed the existing v2 trace")
     metadata, visits = parse(sidecar)
-    if (metadata.get("format") != "inkling-ffn-controller-projection-v1" or
-        metadata.get("source_revision") != SOURCE_REVISION or
-        metadata.get("prompt_token_count") != "8" or
-        metadata.get("state_slots") != "29,41" or
-        set(visits) != {"29", "41"}):
+    if (
+        metadata.get("format") != "inkling-ffn-controller-projection-v1"
+        or metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("state_slots") != "29,41"
+        or set(visits) != {"29", "41"}
+    ):
         raise ValueError("controller projection sidecar metadata mismatch")
 
     summaries = []
@@ -157,23 +170,52 @@ def validate(model: Path, sidecar: Path, control_trace: Path,
     upstream = ctypes.CDLL(str(upstream_cpu_library))
     ggml_dot = upstream.ggml_vec_dot_f32
     float_pointer = ctypes.POINTER(ctypes.c_float)
-    ggml_dot.argtypes = [ctypes.c_int, float_pointer, ctypes.c_size_t,
-                         float_pointer, ctypes.c_size_t, float_pointer,
-                         ctypes.c_size_t, ctypes.c_int]
+    ggml_dot.argtypes = [
+        ctypes.c_int,
+        float_pointer,
+        ctypes.c_size_t,
+        float_pointer,
+        ctypes.c_size_t,
+        float_pointer,
+        ctypes.c_size_t,
+        ctypes.c_int,
+    ]
     with tempfile.TemporaryDirectory(prefix="p1-281-controller-rms-") as directory:
         norm_path = Path(directory) / "libinkling_norm.so"
         root = Path(__file__).resolve().parents[1]
-        subprocess.run([
-            "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-            "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-            "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-            "-shared", str(root / "shared/inkling_norm.c"), "-lm", "-o",
-            str(norm_path),
-        ], check=True)
+        subprocess.run(
+            [
+                "cc",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-ffp-contract=off",
+                "-fno-tree-vectorize",
+                "-march=x86-64",
+                "-mno-avx",
+                "-mno-avx2",
+                "-mno-fma",
+                "-mno-f16c",
+                "-fPIC",
+                "-shared",
+                str(root / "shared/inkling_norm.c"),
+                "-lm",
+                "-o",
+                str(norm_path),
+            ],
+            check=True,
+        )
         norm_lib = ctypes.CDLL(str(norm_path))
         rms_norm = norm_lib.inkling_rms_norm_apply
-        rms_norm.argtypes = [float_pointer, ctypes.c_uint64, ctypes.c_uint64,
-                             ctypes.c_float, float_pointer]
+        rms_norm.argtypes = [
+            float_pointer,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.c_float,
+            float_pointer,
+        ]
         rms_norm.restype = ctypes.c_int
     for slot in ("29", "41"):
         if set(visits[slot]) != set(EXPECTED):
@@ -206,9 +248,14 @@ def validate(model: Path, sidecar: Path, control_trace: Path,
             raise ValueError(f"C RMS rejected controller input at slot {slot}")
         normalized = normalized_rows.reshape(8, 2, 2304).reshape(8, 4608)
         captured_normalized = np.fromiter(
-            (float.fromhex(value) for value in str(
-                visits[slot]["normalized_controller_input"]["values_hex"]
-            ).split(",")), dtype=np.float32, count=36_864,
+            (
+                float.fromhex(value)
+                for value in str(visits[slot]["normalized_controller_input"]["values_hex"]).split(
+                    ","
+                )
+            ),
+            dtype=np.float32,
+            count=36_864,
         ).reshape(8, 4608)
         if normalized.tobytes() != captured_normalized.tobytes():
             raise AssertionError(f"C RMS controller input differs bytewise at slot {slot}")
@@ -217,13 +264,17 @@ def validate(model: Path, sidecar: Path, control_trace: Path,
         for token in range(8):
             for row in range(64):
                 output = np.zeros(1, dtype=np.float32)
-                ggml_dot(4608, ptr(output), 0, ptr(down_weights[row]), 0,
-                         ptr(normalized[token]), 0, 1)
+                ggml_dot(
+                    4608, ptr(output), 0, ptr(down_weights[row]), 0, ptr(normalized[token]), 0, 1
+                )
                 expected_down[token, row] = output[0]
         captured_down = np.fromiter(
-            (float.fromhex(value) for value in str(
-                visits[slot]["controller_down_output"]["values_hex"]
-            ).split(",")), dtype=np.float32, count=512,
+            (
+                float.fromhex(value)
+                for value in str(visits[slot]["controller_down_output"]["values_hex"]).split(",")
+            ),
+            dtype=np.float32,
+            count=512,
         ).reshape(8, 64)
         delta = np.abs(expected_down - captured_down)
         max_abs = float(delta.max())
@@ -259,11 +310,18 @@ def main() -> None:
     parser.add_argument("--upstream-cpu-library", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = validate(args.model, args.sidecar, args.control_trace,
-                      args.baseline_control_trace, args.upstream_cpu_library)
+    result = validate(
+        args.model,
+        args.sidecar,
+        args.control_trace,
+        args.baseline_control_trace,
+        args.upstream_cpu_library,
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS controller graph capture, C RMS, bounded pinned ggml ctrl_down arithmetic, and unchanged v2 trace")
+    print(
+        "PASS controller graph capture, C RMS, bounded pinned ggml ctrl_down arithmetic, and unchanged v2 trace"
+    )
 
 
 if __name__ == "__main__":

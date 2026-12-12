@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit pinned source and capture lineage for Inkling's layer-1 state."""
+
 from __future__ import annotations
 
 import argparse

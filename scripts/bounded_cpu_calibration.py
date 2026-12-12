@@ -89,9 +89,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.context_tokens < 1 or args.max_new_tokens < 1:
             raise CalibrationError("context_and_output_limits_must_be_positive")
         if not re.fullmatch(r"[0-9]+(?:,[0-9]+)*", args.prompt_ids):
-            raise CalibrationError(
-                "prompt_ids_must_be_comma_separated_unsigned_integers"
-            )
+            raise CalibrationError("prompt_ids_must_be_comma_separated_unsigned_integers")
         if args.output.exists():
             raise CalibrationError(f"output_path_already_exists:{args.output}")
         for path in (
@@ -131,13 +129,9 @@ def main(argv: list[str] | None = None) -> int:
             stage = record.get("stage")
             estimate = record.get("estimated_seconds")
             if not isinstance(stage, int) or isinstance(stage, bool):
-                raise CalibrationError(
-                    f"candidate_stage_must_be_integer:{candidate_id}"
-                )
+                raise CalibrationError(f"candidate_stage_must_be_integer:{candidate_id}")
             if not isinstance(estimate, (int, float)) or isinstance(estimate, bool):
-                raise CalibrationError(
-                    f"candidate_estimate_must_be_numeric:{candidate_id}"
-                )
+                raise CalibrationError(f"candidate_estimate_must_be_numeric:{candidate_id}")
             if "backend" in record and record["backend"] != "cpu":
                 raise CalibrationError("bounded_cpu_search_accepts_cpu_candidates_only")
             config = candidate_config(
@@ -181,10 +175,7 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         plan_search(probe_candidates, [], search_policy, elapsed_seconds=0.0)
-        if not any(
-            candidate.eligible and candidate.stage == 0
-            for candidate in probe_candidates
-        ):
+        if not any(candidate.eligible and candidate.stage == 0 for candidate in probe_candidates):
             raise CalibrationError("no_capability_eligible_coarse_cpu_candidates")
 
         args.output.mkdir(parents=True)
@@ -266,26 +257,18 @@ def main(argv: list[str] | None = None) -> int:
             "status": "complete"
             if run.plan.stop_reason in {"complete", "plateau"}
             else "bounded_stop",
-            "captured_at_utc": datetime.now(timezone.utc)
-            .isoformat()
-            .replace("+00:00", "Z"),
+            "captured_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "source_commit": args.source_commit,
             "search_tool_sha256": sha256_file(Path(__file__)),
             "model_sha256": model_hash,
-            "hardware_sha256": hardware_doc.get("fingerprints", {}).get(
-                "hardware_sha256"
-            ),
-            "model_fingerprint_sha256": model_doc.get("fingerprints", {}).get(
-                "model_sha256"
-            ),
+            "hardware_sha256": hardware_doc.get("fingerprints", {}).get("hardware_sha256"),
+            "model_fingerprint_sha256": model_doc.get("fingerprints", {}).get("model_sha256"),
             "cpu_binary_sha256": sha256_file(args.cpu_binary),
             "budget_seconds": args.budget_seconds,
             "elapsed_seconds": round(elapsed, 3),
             "policy": asdict(search_policy),
             "probe": {
-                "prompt_token_ids": [
-                    int(token) for token in args.prompt_ids.split(",")
-                ],
+                "prompt_token_ids": [int(token) for token in args.prompt_ids.split(",")],
                 "context_tokens": args.context_tokens,
                 "max_new_tokens": args.max_new_tokens,
                 "cpu_affinity": args.cpu_affinity,

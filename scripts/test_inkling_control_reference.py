@@ -27,7 +27,11 @@ FIXTURE = Path(__file__).parent / "reference/inkling_operator_scalar_oracles.jso
 def assert_trace_matches(test: unittest.TestCase, actual: dict, expected: dict) -> None:
     test.assertEqual(set(actual), set(expected))
     for name, expected_value in expected.items():
-        if isinstance(expected_value, list) and expected_value and isinstance(expected_value[0], list):
+        if (
+            isinstance(expected_value, list)
+            and expected_value
+            and isinstance(expected_value[0], list)
+        ):
             test.assertEqual(len(actual[name]), len(expected_value))
             for actual_row, expected_row in zip(actual[name], expected_value):
                 test.assertEqual(len(actual_row), len(expected_row))
@@ -60,7 +64,8 @@ class InklingControlReferenceTest(unittest.TestCase):
 
     def test_rank_gate_controller_matches_fixed_vector(self) -> None:
         result = controller(
-            [1.0, -1.0], [0.5, 2.0],
+            [1.0, -1.0],
+            [0.5, 2.0],
             [[0.2, -0.1, 0.3, 0.4]],
             [[0.5], [-0.25]],
             [[0.1], [0.2]],
@@ -71,8 +76,12 @@ class InklingControlReferenceTest(unittest.TestCase):
     def test_controller_intermediates_match_source_pinned_scalar_fixture(self) -> None:
         fixture = json.loads(FIXTURE.read_text())["controller"]
         actual = controller_trace(
-            fixture["cur"], fixture["message"], fixture["down"],
-            fixture["gain_projection"], fixture["forget_projection"], fixture["epsilon"],
+            fixture["cur"],
+            fixture["message"],
+            fixture["down"],
+            fixture["gain_projection"],
+            fixture["forget_projection"],
+            fixture["epsilon"],
         )
         assert_trace_matches(self, actual, fixture["expected"])
 
@@ -85,8 +94,11 @@ class InklingControlReferenceTest(unittest.TestCase):
         fixture = json.loads(FIXTURE.read_text())
         controller_data = fixture["controller"]
         actual_controller = controller_trace(
-            controller_data["cur"], controller_data["message"], controller_data["down"],
-            controller_data["gain_projection"], controller_data["forget_projection"],
+            controller_data["cur"],
+            controller_data["message"],
+            controller_data["down"],
+            controller_data["gain_projection"],
+            controller_data["forget_projection"],
             controller_data["epsilon"],
         )
         mutated = copy.deepcopy(controller_data["expected"])
@@ -108,8 +120,12 @@ class InklingControlReferenceTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-operator-oracle"
             subprocess.run([compiler, "-O2", str(source), "-lm", "-o", str(executable)], check=True)
-            output = subprocess.run([str(executable)], check=True, capture_output=True, text=True).stdout
-        observed = {name: float(value) for name, value in (line.split() for line in output.splitlines())}
+            output = subprocess.run(
+                [str(executable)], check=True, capture_output=True, text=True
+            ).stdout
+        observed = {
+            name: float(value) for name, value in (line.split() for line in output.splitlines())
+        }
         fixture = json.loads(FIXTURE.read_text())
         expected = {}
         for op_name in ("controller", "residual_mix"):

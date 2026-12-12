@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit raw source order for the three-state main FFN residual mix."""
+
 from __future__ import annotations
 
 import argparse
@@ -33,7 +34,9 @@ def audit(root: Path, trace: Path) -> dict:
     }
     revision = subprocess.run(
         ["git", "-C", str(source_root), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != REVISION:
         raise ValueError(f"pinned source revision differs: {revision}")
@@ -51,16 +54,20 @@ def audit(root: Path, trace: Path) -> dict:
     if sha256(trace) != TRACE_SHA256:
         raise ValueError("P1.263 control trace hash mismatch")
     metadata, visits = parse(trace, "inkling-ffn-control-capture-v2")
-    if (metadata.get("source_revision") != REVISION or
-        metadata.get("prompt_token_count") != str(TOKENS) or
-        metadata.get("state_slots") != ",".join(SLOTS) or
-        set(visits) != set(SLOTS)):
+    if (
+        metadata.get("source_revision") != REVISION
+        or metadata.get("prompt_token_count") != str(TOKENS)
+        or metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+    ):
         raise ValueError("P1.263 trace identity differs")
     visit_results = {}
     for slot in SLOTS:
         stack = visits[slot]["normalized_state_stack"]
-        if (stack["meta"].get("shape") != f"{WIDTH},3,{TOKENS},1" or
-            stack["values"].size != WIDTH * 3 * TOKENS):
+        if (
+            stack["meta"].get("shape") != f"{WIDTH},3,{TOKENS},1"
+            or stack["values"].size != WIDTH * 3 * TOKENS
+        ):
             raise ValueError(f"main FFN mix stack shape differs at slot {slot}")
         visit_results[slot] = {
             "normalized_stack_shape": [WIDTH, 3, TOKENS, 1],
@@ -74,7 +81,10 @@ def audit(root: Path, trace: Path) -> dict:
     catalog = load_catalog(root)
     query = catalog.get("blk.11.ffn_res_query.weight")
     if (query.ggml_type_id, query.rank, query.shape, query.byte_size) != (
-        0, 1, (WIDTH,), WIDTH * 4
+        0,
+        1,
+        (WIDTH,),
+        WIDTH * 4,
     ):
         raise ValueError("main FFN residual query descriptor differs")
     return {

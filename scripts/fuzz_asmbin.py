@@ -10,7 +10,16 @@ in the header and tokenizer section. A run may reject the file (exit code 2 with
 
   python3 scripts/fuzz_asmbin.py --bin build/asm-llm --tokenizer models/tb17-q2/tokenizer.json
 """
-import argparse, json, os, random, shutil, struct, subprocess, sys, tempfile
+
+import argparse
+import json
+import os
+import random
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
 
 import numpy as np
 
@@ -18,11 +27,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import export_weights as ew  # noqa: E402
 
 # header fields: (name, offset, struct format)
-FIELDS = [("dim", 8, "I"), ("hidden", 12, "I"), ("n_layers", 16, "I"), ("n_heads", 20, "I"),
-          ("n_kv_heads", 24, "I"), ("head_dim", 28, "I"), ("vocab", 32, "I"), ("max_seq", 36, "I"),
-          ("eos1", 48, "I"), ("eos2", 52, "I"), ("ht_mask", 56, "I"), ("flags", 60, "I"),
-          ("off_tok", 64, "Q"), ("off_embed", 72, "Q"), ("off_layers", 80, "Q"), ("layer_stride", 88, "Q"),
-          ("off_final_norm", 96, "Q"), ("file_size", 104, "Q")]
+FIELDS = [
+    ("dim", 8, "I"),
+    ("hidden", 12, "I"),
+    ("n_layers", 16, "I"),
+    ("n_heads", 20, "I"),
+    ("n_kv_heads", 24, "I"),
+    ("head_dim", 28, "I"),
+    ("vocab", 32, "I"),
+    ("max_seq", 36, "I"),
+    ("eos1", 48, "I"),
+    ("eos2", 52, "I"),
+    ("ht_mask", 56, "I"),
+    ("flags", 60, "I"),
+    ("off_tok", 64, "Q"),
+    ("off_embed", 72, "Q"),
+    ("off_layers", 80, "Q"),
+    ("layer_stride", 88, "Q"),
+    ("off_final_norm", 96, "Q"),
+    ("file_size", 104, "Q"),
+]
 
 
 def write_safetensors(path, tensors):
@@ -41,27 +65,47 @@ def write_safetensors(path, tensors):
 def make_model(td, tokenizer, vocab):
     dim, hidden, nl, nh, nkv, hd = 64, 128, 2, 2, 1, 32
     rng = np.random.default_rng(1)
-    t = {"model.embed_tokens.weight": rng.standard_normal((vocab, dim)) * 0.1, "model.norm.weight": np.ones(dim)}
+    t = {
+        "model.embed_tokens.weight": rng.standard_normal((vocab, dim)) * 0.1,
+        "model.norm.weight": np.ones(dim),
+    }
     for l in range(nl):
         p = f"model.layers.{l}"
         t[f"{p}.input_layernorm.weight"] = np.ones(dim)
         t[f"{p}.post_attention_layernorm.weight"] = np.ones(dim)
         t[f"{p}.self_attn.q_norm.weight"] = np.ones(hd)
         t[f"{p}.self_attn.k_norm.weight"] = np.ones(hd)
-        for n, shp in (("self_attn.q_proj", (nh * hd, dim)), ("self_attn.k_proj", (nkv * hd, dim)),
-                       ("self_attn.v_proj", (nkv * hd, dim)), ("self_attn.o_proj", (dim, nh * hd)),
-                       ("mlp.gate_proj", (hidden, dim)), ("mlp.up_proj", (hidden, dim)), ("mlp.down_proj", (dim, hidden))):
+        for n, shp in (
+            ("self_attn.q_proj", (nh * hd, dim)),
+            ("self_attn.k_proj", (nkv * hd, dim)),
+            ("self_attn.v_proj", (nkv * hd, dim)),
+            ("self_attn.o_proj", (dim, nh * hd)),
+            ("mlp.gate_proj", (hidden, dim)),
+            ("mlp.up_proj", (hidden, dim)),
+            ("mlp.down_proj", (dim, hidden)),
+        ):
             t[f"{p}.{n}.weight"] = rng.standard_normal(shp) * 0.1
     md = os.path.join(td, "src")
     os.makedirs(md)
     write_safetensors(os.path.join(md, "model.safetensors"), t)
-    cfg = {"hidden_size": dim, "intermediate_size": hidden, "num_hidden_layers": nl, "num_attention_heads": nh,
-           "num_key_value_heads": nkv, "head_dim": hd, "vocab_size": vocab, "rms_norm_eps": 1e-6,
-           "rope_theta": 1e6, "tie_word_embeddings": True}
+    cfg = {
+        "hidden_size": dim,
+        "intermediate_size": hidden,
+        "num_hidden_layers": nl,
+        "num_attention_heads": nh,
+        "num_key_value_heads": nkv,
+        "head_dim": hd,
+        "vocab_size": vocab,
+        "rms_norm_eps": 1e-6,
+        "rope_theta": 1e6,
+        "tie_word_embeddings": True,
+    }
     json.dump(cfg, open(os.path.join(md, "config.json"), "w"))
     shutil.copy(tokenizer, os.path.join(md, "tokenizer.json"))
     out = os.path.join(td, "tiny.asmbin")
-    import contextlib, io
+    import contextlib
+    import io
+
     with contextlib.redirect_stdout(io.StringIO()):
         ew.export_model(md, out, 256, scale_dtype="fp16")
     return out
@@ -69,13 +113,23 @@ def make_model(td, tokenizer, vocab):
 
 def run(binary, model, timeout=60):
     try:
-        r = subprocess.run([binary, "-m", model, "-p", "Hi", "-n", "4", "-t", "2"], capture_output=True, timeout=timeout)
+        r = subprocess.run(
+            [binary, "-m", model, "-p", "Hi", "-n", "4", "-t", "2"],
+            capture_output=True,
+            timeout=timeout,
+        )
     except subprocess.TimeoutExpired:
         return "hang", b""
     if r.returncode < 0:
         return f"signal {-r.returncode}", r.stderr
     # exit 2: model rejected, 3: prompt rejected (e.g. a template token id >= the mutated vocab)
-    return ("rejected" if r.returncode in (2, 3) else "ran" if r.returncode == 0 else f"exit {r.returncode}"), r.stderr
+    return (
+        "rejected"
+        if r.returncode in (2, 3)
+        else "ran"
+        if r.returncode == 0
+        else f"exit {r.returncode}"
+    ), r.stderr
 
 
 def main():
@@ -97,12 +151,32 @@ def main():
             sys.exit(1)
         tok = struct.unpack_from("<Q", data, 64)[0]
         cases = []
-        for cut in (0, 1, 64, 127, 128, tok + 32, tok + 2000, len(data) // 2, len(data) - 4096, len(data) - 1):
+        for cut in (
+            0,
+            1,
+            64,
+            127,
+            128,
+            tok + 32,
+            tok + 2000,
+            len(data) // 2,
+            len(data) - 4096,
+            len(data) - 1,
+        ):
             cases.append((f"truncate to {cut}", bytes(data[:cut])))
         for name, off, fmt in FIELDS:
             size = struct.calcsize(fmt)
             cur = struct.unpack_from("<" + fmt, data, off)[0]
-            for v in (0, 1, cur + 1, cur - 1, cur * 2, cur + 4096, (1 << (8 * size)) - 1, 1 << (8 * size - 1)):
+            for v in (
+                0,
+                1,
+                cur + 1,
+                cur - 1,
+                cur * 2,
+                cur + 4096,
+                (1 << (8 * size)) - 1,
+                1 << (8 * size - 1),
+            ):
                 v &= (1 << (8 * size)) - 1
                 m = bytearray(data)
                 struct.pack_into("<" + fmt, m, off, v)
@@ -134,7 +208,10 @@ def main():
             stats[res] = stats.get(res, 0) + 1
             if res.startswith("signal") or res == "hang" or (res not in ("ran", "rejected")):
                 bad.append((name, res, err[-300:]))
-        print(f"{len(cases)} corrupted files: " + ", ".join(f"{k}={v}" for k, v in sorted(stats.items())))
+        print(
+            f"{len(cases)} corrupted files: "
+            + ", ".join(f"{k}={v}" for k, v in sorted(stats.items()))
+        )
         for name, res, err in bad[:20]:
             print(f"  FAIL {name}: {res} {err.decode(errors='replace').strip()[-200:]}")
         print("PASS" if not bad else f"FAIL ({len(bad)} crashes/hangs)")

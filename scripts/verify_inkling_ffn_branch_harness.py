@@ -55,12 +55,8 @@ def validate(
         raise ValueError("pinned model hash mismatch")
     if sha256(normalized_trace) != P226_SHA256 or sha256(gate_trace) != P244_SHA256:
         raise ValueError("P1.226/P1.244 input capture hash mismatch")
-    norm_meta, norm_visits = parse_norm(
-        normalized_trace, "inkling-ffn-norm-weight-capture-v1"
-    )
-    gate_meta, gate_visits = parse_gate(
-        gate_trace, "inkling-ffn-gate-up-input-capture-v1"
-    )
+    norm_meta, norm_visits = parse_norm(normalized_trace, "inkling-ffn-norm-weight-capture-v1")
+    gate_meta, gate_visits = parse_gate(gate_trace, "inkling-ffn-gate-up-input-capture-v1")
     for metadata in (norm_meta, gate_meta):
         if (
             metadata.get("source_revision") != SOURCE_REVISION
@@ -76,16 +72,16 @@ def validate(
     for slot in SLOTS:
         captured_normalized = norm_visits[slot]["roles"]["weighted_output"]["values"]
         actual = gate_visits[slot]["roles"]["gate_up_activation_input"]["values"]
-        normalized = np.asarray(overrides.get(slot, captured_normalized), dtype=np.float32).reshape(-1)
+        normalized = np.asarray(overrides.get(slot, captured_normalized), dtype=np.float32).reshape(
+            -1
+        )
         if (
             normalized.dtype != np.float32
             or actual.dtype != np.float32
             or normalized.tobytes() != actual.tobytes()
         ):
             raise ValueError(f"P1.226 normalized FFN activation differs at slot {slot}")
-        bridge.append(
-            {"state_slot": int(slot), "values": int(actual.size), "bitwise_match": True}
-        )
+        bridge.append({"state_slot": int(slot), "values": int(actual.size), "bitwise_match": True})
 
     topk_meta = {}
     route_ids = None
@@ -109,9 +105,13 @@ def validate(
                 for slot in SLOTS
             }
             for slot in SLOTS:
-                captured_ids = topk_visits[slot]["roles"]["selected_experts"]["values"].reshape(8, 8)
+                captured_ids = topk_visits[slot]["roles"]["selected_experts"]["values"].reshape(
+                    8, 8
+                )
                 if route_ids[slot].tobytes() != captured_ids.tobytes():
-                    raise ValueError(f"computed route override differs from pinned IDs at slot {slot}")
+                    raise ValueError(
+                        f"computed route override differs from pinned IDs at slot {slot}"
+                    )
 
     chain = validate_chain(
         model,
@@ -128,8 +128,11 @@ def validate(
         router_weight_scale=router_weight_scale,
     )
     return {
-        "task": "P1.306" if normalized_route_weights_overrides is not None else
-                "P1.302" if route_ids_overrides is not None else "P1.261",
+        "task": "P1.306"
+        if normalized_route_weights_overrides is not None
+        else "P1.302"
+        if route_ids_overrides is not None
+        else "P1.261",
         "model_sha256": MODEL_SHA256,
         "p226_trace_sha256": P226_SHA256,
         "p244_trace_sha256": P244_SHA256,
@@ -142,15 +145,22 @@ def validate(
         "full_runtime_claim": False,
         "performance_claim": False,
         "gpu_claim": False,
-        "computed_router_topk_source_revision": topk_meta.get("source_revision") if compute_topk else None,
+        "computed_router_topk_source_revision": topk_meta.get("source_revision")
+        if compute_topk
+        else None,
         "computed_router_topk_path": compute_topk,
         "computed_route_ids_override_used": route_ids_overrides is not None,
         "computed_normalized_route_weights_used": normalized_route_weights_overrides is not None,
         "computed_router_topk_visits": [
-            {"state_slot": int(slot), "selected_ids": int(route_ids[slot].size),
-             "matches_reference": True}
+            {
+                "state_slot": int(slot),
+                "selected_ids": int(route_ids[slot].size),
+                "matches_reference": True,
+            }
             for slot in SLOTS
-        ] if compute_topk or route_ids_overrides is not None else [],
+        ]
+        if compute_topk or route_ids_overrides is not None
+        else [],
     }
 
 

@@ -13,9 +13,7 @@ from verify_inkling_layer0_post_conv import parse_capture, tensor
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
 MODEL_SOURCE_SHA256 = "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
-CONTEXT_SOURCE_SHA256 = (
-    "f9cf3ba07ea190fad164e02d0518882274844cffb6aead52a0a79741615fc626"
-)
+CONTEXT_SOURCE_SHA256 = "f9cf3ba07ea190fad164e02d0518882274844cffb6aead52a0a79741615fc626"
 
 
 def digest(path: Path) -> str:
@@ -35,10 +33,7 @@ def main() -> int:
         raise ValueError("model identity differs from pinned Inkling fixture")
     model_source_hash = digest(args.model_graph_source)
     context_source_hash = digest(args.context_source)
-    if (
-        model_source_hash != MODEL_SOURCE_SHA256
-        or context_source_hash != CONTEXT_SOURCE_SHA256
-    ):
+    if model_source_hash != MODEL_SOURCE_SHA256 or context_source_hash != CONTEXT_SOURCE_SHA256:
         raise ValueError("pinned upstream source file identity differs")
 
     graph_source = args.model_graph_source.read_text()
@@ -55,9 +50,7 @@ def main() -> int:
         any(fragment not in graph_source for fragment in required_graph_fragments)
         or 'ggml_format_name(cur, "%s-%d", name, il);' not in context_source
     ):
-        raise ValueError(
-            "pinned source no longer defines the audited callback/residual branch"
-        )
+        raise ValueError("pinned source no longer defines the audited callback/residual branch")
 
     metadata, stages = parse_capture(args.capture)
     prior = json.loads(args.post_conv_validation.read_text())
@@ -77,9 +70,7 @@ def main() -> int:
     ):
         raise ValueError("corrected prompt/state slot or named ffn_inp output differs")
     attn_out = tensor(stages, "attn_out", (2304, 8, 1, 1)).reshape(8, 2304)
-    attn_out_sha256 = hashlib.sha256(
-        attn_out.astype("<f4", copy=False).tobytes()
-    ).hexdigest()
+    attn_out_sha256 = hashlib.sha256(attn_out.astype("<f4", copy=False).tobytes()).hexdigest()
 
     result = {
         "task": "P1.372",

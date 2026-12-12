@@ -6,14 +6,19 @@ import math
 from collections.abc import Sequence
 
 
-def one_head_attention_trace(query: Sequence[float], keys: Sequence[Sequence[float]],
-                             values: Sequence[Sequence[float]],
-                             relative_query: Sequence[float],
-                             relative_bias_by_key: Sequence[Sequence[float]],
-                             sink_logit: float) -> dict[str, list[float] | list[list[float]] | float]:
+def one_head_attention_trace(
+    query: Sequence[float],
+    keys: Sequence[Sequence[float]],
+    values: Sequence[Sequence[float]],
+    relative_query: Sequence[float],
+    relative_bias_by_key: Sequence[Sequence[float]],
+    sink_logit: float,
+) -> dict[str, list[float] | list[list[float]] | float]:
     """Trace one head; relative bias is added after scaled QK and sink is a zero logit."""
     if not query or not keys or len(keys) != len(values) or len(keys) != len(relative_bias_by_key):
-        raise ValueError("query, keys, values and per-key relative bias must be nonempty and aligned")
+        raise ValueError(
+            "query, keys, values and per-key relative bias must be nonempty and aligned"
+        )
     dim = len(query)
     rel_dim = len(relative_query)
     if not rel_dim or any(len(row) != dim for row in (*keys, *values)):

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Measure repeated versus grouped BF16 projection for token counts 1 through 9."""
+
 from __future__ import annotations
 
 import argparse
@@ -47,11 +48,17 @@ def main() -> int:
         raise ValueError("payload manifest model identity differs")
     _, records = parse_capture(args.capture)
     activations = np.fromiter(
-        (float.fromhex(value) for value in records["relative_projection_input"]["values_hex"].split(",")),
+        (
+            float.fromhex(value)
+            for value in records["relative_projection_input"]["values_hex"].split(",")
+        ),
         dtype=np.float32,
     ).reshape(8, 2304)
     expected = np.fromiter(
-        (float.fromhex(value) for value in records["relative_projection_output"]["values_hex"].split(",")),
+        (
+            float.fromhex(value)
+            for value in records["relative_projection_output"]["values_hex"].split(",")
+        ),
         dtype=np.float32,
     ).reshape(8, 384)
     activations = np.tile(activations, (3, 1))[:17]
@@ -63,21 +70,44 @@ def main() -> int:
     activation_path.write_bytes(activations.tobytes())
     expected_path.write_bytes(expected.tobytes())
     completed = subprocess.run(
-        [str(args.bench), str(args.weight_payload), str(activation_path), str(expected_path),
-         str(args.warmups), str(args.samples)],
-        check=True, capture_output=True, text=True,
+        [
+            str(args.bench),
+            str(args.weight_payload),
+            str(activation_path),
+            str(expected_path),
+            str(args.warmups),
+            str(args.samples),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
     )
     args.raw_log.parent.mkdir(parents=True, exist_ok=True)
     args.raw_log.write_text(completed.stdout)
     rows = [line.split("\t") for line in completed.stdout.splitlines()]
-    header = ["tokens", "sample", "order", "repeated_single_ns", "repeated_single_cpu_ns",
-              "variable_batch_ns", "variable_batch_cpu_ns"]
+    header = [
+        "tokens",
+        "sample",
+        "order",
+        "repeated_single_ns",
+        "repeated_single_cpu_ns",
+        "variable_batch_ns",
+        "variable_batch_cpu_ns",
+    ]
     if not rows or rows[0] != header:
         raise ValueError("benchmark emitted an unknown sample schema")
-    samples = [{"tokens": int(row[0]), "sample": int(row[1]), "order": int(row[2]),
-                "repeated_single_ns": int(row[3]), "repeated_single_cpu_ns": int(row[4]),
-                "variable_batch_ns": int(row[5]), "variable_batch_cpu_ns": int(row[6])}
-               for row in rows[1:]]
+    samples = [
+        {
+            "tokens": int(row[0]),
+            "sample": int(row[1]),
+            "order": int(row[2]),
+            "repeated_single_ns": int(row[3]),
+            "repeated_single_cpu_ns": int(row[4]),
+            "variable_batch_ns": int(row[5]),
+            "variable_batch_cpu_ns": int(row[6]),
+        }
+        for row in rows[1:]
+    ]
     if len(samples) != 17 * args.samples:
         raise ValueError("benchmark sample count differs")
     per_count = {}
@@ -94,13 +124,26 @@ def main() -> int:
             "single_token_remainder": tokens % 4,
         }
 
-    commit = args.source_commit or subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], check=True,
-        capture_output=True, text=True,
-    ).stdout.strip()
-    dirty = (args.dirty_tree == "true") if args.dirty_tree is not None else bool(
-        subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"],
-                       check=True, capture_output=True, text=True).stdout.strip()
+    commit = (
+        args.source_commit
+        or subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    )
+    dirty = (
+        (args.dirty_tree == "true")
+        if args.dirty_tree is not None
+        else bool(
+            subprocess.run(
+                ["git", "-C", str(ROOT), "status", "--porcelain"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+        )
     )
     source_paths = (
         ROOT / "scripts/benchmark_inkling_bf16_projection.py",
@@ -115,33 +158,52 @@ def main() -> int:
         "task": args.task,
         "run_id": f"{args.task.lower()}-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "source_commit": commit, "dirty_tree": dirty,
+        "source_commit": commit,
+        "dirty_tree": dirty,
         "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in source_paths},
-        "host": {"node": platform.node(), "system": platform.system(),
-                 "release": platform.release(), "machine": platform.machine(), "cpu": cpu_info()},
-        "runtime_binary_sha256": sha256(args.runtime), "benchmark_binary_sha256": sha256(args.bench),
+        "host": {
+            "node": platform.node(),
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "cpu": cpu_info(),
+        },
+        "runtime_binary_sha256": sha256(args.runtime),
+        "benchmark_binary_sha256": sha256(args.bench),
         "build_flags": args.build_flags,
-        "fixture": {"model_sha256": MODEL_SHA256, "weight_payload_sha256": WEIGHT_SHA256,
-                    "capture_sha256": CAPTURE_SHA256, "input_width": 2304,
-                    "output_rows": 384, "matrix_bytes": len(weight),
-                    "tokens": "1 through 17; captured tokens repeated cyclically after token 8",
-                    "matrix_residency_policy": "warm cache; no cache flush"},
-        "execution": {"threads": 1, "gpu_compute_used": False,
-                      "warmups_per_backend_per_count": args.warmups,
-                      "paired_samples_per_count": args.samples,
-                      "pairing": "alternating backend order per token count",
-                      "quality_check": "variable/repeated exact fixture parity, grouped-C exact parity, upstream tolerance",
-                      "timing_clock": "CLOCK_MONOTONIC_RAW"},
-        "raw_log_sha256": sha256(args.raw_log), "samples": samples,
+        "fixture": {
+            "model_sha256": MODEL_SHA256,
+            "weight_payload_sha256": WEIGHT_SHA256,
+            "capture_sha256": CAPTURE_SHA256,
+            "input_width": 2304,
+            "output_rows": 384,
+            "matrix_bytes": len(weight),
+            "tokens": "1 through 17; captured tokens repeated cyclically after token 8",
+            "matrix_residency_policy": "warm cache; no cache flush",
+        },
+        "execution": {
+            "threads": 1,
+            "gpu_compute_used": False,
+            "warmups_per_backend_per_count": args.warmups,
+            "paired_samples_per_count": args.samples,
+            "pairing": "alternating backend order per token count",
+            "quality_check": "variable/repeated exact fixture parity, grouped-C exact parity, upstream tolerance",
+            "timing_clock": "CLOCK_MONOTONIC_RAW",
+        },
+        "raw_log_sha256": sha256(args.raw_log),
+        "samples": samples,
         "results_by_token_count": per_count,
         "end_to_end_model_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS {args.task} {platform.node()}: " + ", ".join(
-        f"{tokens}={per_count[str(tokens)]['speedup_over_repeated_single']:.3f}x"
-        for tokens in range(1, 18)
-    ))
+    print(
+        f"PASS {args.task} {platform.node()}: "
+        + ", ".join(
+            f"{tokens}={per_count[str(tokens)]['speedup_over_repeated_single']:.3f}x"
+            for tokens in range(1, 18)
+        )
+    )
     return 0
 
 

@@ -76,11 +76,7 @@ def _candidate_identity(result: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(row, dict):
             raise SearchArtifactError("candidate_record_must_be_object")
         candidate_id = row.get("candidate_id")
-        if (
-            not isinstance(candidate_id, str)
-            or not candidate_id
-            or candidate_id in seen
-        ):
+        if not isinstance(candidate_id, str) or not candidate_id or candidate_id in seen:
             raise SearchArtifactError("candidate_id_invalid_or_duplicate")
         seen.add(candidate_id)
         config = {
@@ -137,9 +133,7 @@ def search_identity(result: dict[str, Any]) -> dict[str, Any]:
         "limits": result.get("limits"),
         "candidates": _candidate_identity(result),
     }
-    if not isinstance(identity["policy"], dict) or not isinstance(
-        identity["probe"], dict
-    ):
+    if not isinstance(identity["policy"], dict) or not isinstance(identity["probe"], dict):
         raise SearchArtifactError("search_policy_and_probe_identity_required")
     _canonical_bytes(identity)
     return identity
@@ -152,15 +146,9 @@ def _selected_ids(result: dict[str, Any]) -> tuple[str, list[str]]:
     best = result.get("best_candidate_id", search.get("best_candidate_id"))
     near = result.get("near_best_candidate_ids", search.get("near_best_candidate_ids"))
     candidates = result.get("candidates")
-    if (
-        not isinstance(best, str)
-        or not isinstance(near, list)
-        or not isinstance(candidates, list)
-    ):
+    if not isinstance(best, str) or not isinstance(near, list) or not isinstance(candidates, list):
         raise SearchArtifactError("best_and_near_best_candidates_required")
-    candidate_ids = {
-        row.get("candidate_id") for row in candidates if isinstance(row, dict)
-    }
+    candidate_ids = {row.get("candidate_id") for row in candidates if isinstance(row, dict)}
     if best not in candidate_ids or best not in near:
         raise SearchArtifactError("selected_candidate_ids_not_in_search")
     if any(not isinstance(item, str) or item not in candidate_ids for item in near):
@@ -257,7 +245,9 @@ def _raw_logs(result: dict[str, Any], source_root: Path) -> list[dict[str, Any]]
             repeat = measurement.get("repeat_index")
             if not isinstance(repeat, int) or isinstance(repeat, bool) or repeat < 0:
                 raise SearchArtifactError("measurement_repeat_index_invalid")
-            stored = f"raw/{hashlib.sha256(candidate_id.encode()).hexdigest()[:12]}-repeat-{repeat}.log"
+            stored = (
+                f"raw/{hashlib.sha256(candidate_id.encode()).hexdigest()[:12]}-repeat-{repeat}.log"
+            )
             records.append(
                 {
                     "candidate_id": candidate_id,
@@ -334,8 +324,7 @@ def _manifest_from_result(
 
 def _replace_log_paths(result: dict[str, Any], raw_logs: list[dict[str, Any]]) -> None:
     path_by_key = {
-        (item["candidate_id"], item["repeat_index"]): item["stored_path"]
-        for item in raw_logs
+        (item["candidate_id"], item["repeat_index"]): item["stored_path"] for item in raw_logs
     }
     for candidate in result["candidates"]:
         for measurement in candidate.get("measurements", []):
@@ -401,9 +390,7 @@ def verify_search_artifact(artifact_dir: Path) -> tuple[dict[str, Any], dict[str
     result = _load_json(result_path)
     identity = search_identity(result)
     search_key = _sha256_bytes(_canonical_bytes(identity))
-    if search_key != manifest.get("search_key") or identity != manifest.get(
-        "search_identity"
-    ):
+    if search_key != manifest.get("search_key") or identity != manifest.get("search_identity"):
         raise SearchArtifactError("artifact_search_identity_mismatch")
     if result.get("schema") != manifest.get("source_result_schema"):
         raise SearchArtifactError("artifact_result_schema_mismatch")
@@ -448,14 +435,11 @@ def verify_search_artifact(artifact_dir: Path) -> tuple[dict[str, Any], dict[str
             raise SearchArtifactError("artifact_raw_reference_duplicate")
         references[raw["stored_path"]] = raw
         raw_path = (artifact_dir / raw["stored_path"]).resolve()
-        if (
-            not raw_path.is_relative_to(artifact_dir.resolve())
-            or not raw_path.is_file()
-        ):
+        if not raw_path.is_relative_to(artifact_dir.resolve()) or not raw_path.is_file():
             raise SearchArtifactError("artifact_raw_log_missing_or_outside_store")
-        if raw_path.stat().st_size != raw.get("bytes") or _sha256_file(
-            raw_path
-        ) != raw.get("sha256"):
+        if raw_path.stat().st_size != raw.get("bytes") or _sha256_file(raw_path) != raw.get(
+            "sha256"
+        ):
             raise SearchArtifactError("artifact_raw_log_sha256_mismatch")
     observed: set[str] = set()
     for candidate in result["candidates"]:
@@ -534,16 +518,12 @@ def reuse_search_artifact(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    persist = commands.add_parser(
-        "persist", help="archive a search result and raw logs"
-    )
+    persist = commands.add_parser("persist", help="archive a search result and raw logs")
     persist.add_argument("--result", required=True, type=Path)
     persist.add_argument("--store-root", required=True, type=Path)
     verify = commands.add_parser("verify", help="verify a stored artifact")
     verify.add_argument("--artifact", required=True, type=Path)
-    reuse = commands.add_parser(
-        "reuse", help="restore an exact artifact without running probes"
-    )
+    reuse = commands.add_parser("reuse", help="restore an exact artifact without running probes")
     reuse.add_argument("--store-root", required=True, type=Path)
     reuse.add_argument("--artifact-id", required=True)
     reuse.add_argument("--output", required=True, type=Path)
@@ -593,9 +573,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(
             json.dumps(
-                reuse_search_artifact(
-                    args.store_root, args.artifact_id, args.output, expected
-                ),
+                reuse_search_artifact(args.store_root, args.artifact_id, args.output, expected),
                 sort_keys=True,
             )
         )

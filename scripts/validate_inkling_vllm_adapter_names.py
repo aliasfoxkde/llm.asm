@@ -17,9 +17,12 @@ def sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def validate_names(root_config: dict, vllm_config: dict, vllm_raw: bytes,
-                   inventory: dict, inventory_raw: bytes) -> dict:
-    if inventory.get("revision") != ADAPTER_REVISION or ADAPTER_REVISION not in inventory.get("source_url", ""):
+def validate_names(
+    root_config: dict, vllm_config: dict, vllm_raw: bytes, inventory: dict, inventory_raw: bytes
+) -> dict:
+    if inventory.get("revision") != ADAPTER_REVISION or ADAPTER_REVISION not in inventory.get(
+        "source_url", ""
+    ):
         raise ValueError("tensor inventory does not identify the pinned adapter revision")
     if vllm_config.get("base_model_name_or_path") != root_config.get("base_model_name_or_path"):
         raise ValueError("PEFT and vLLM configs identify different base models")
@@ -30,7 +33,9 @@ def validate_names(root_config: dict, vllm_config: dict, vllm_raw: bytes,
     if not isinstance(targets, list) or not targets or any(not isinstance(x, str) for x in targets):
         raise ValueError("vLLM target module list is missing")
     observed = set()
-    pattern = re.compile(r"^base_model\.model\.model\.llm\.layers\.\d+\.attn\.([a-z_]+)\.lora_[AB]\.weight$")
+    pattern = re.compile(
+        r"^base_model\.model\.model\.llm\.layers\.\d+\.attn\.([a-z_]+)\.lora_[AB]\.weight$"
+    )
     family_counts = {}
     for name in inventory.get("tensors", {}):
         match = pattern.fullmatch(name)
@@ -41,7 +46,9 @@ def validate_names(root_config: dict, vllm_config: dict, vllm_raw: bytes,
         family_counts[family] = family_counts.get(family, 0) + 1
     if set(targets) != observed:
         raise ValueError("vLLM target module list differs from inventoried tensor families")
-    if len(inventory.get("tensors", {})) != 192 or any(count != 48 for count in family_counts.values()):
+    if len(inventory.get("tensors", {})) != 192 or any(
+        count != 48 for count in family_counts.values()
+    ):
         raise ValueError("vLLM tensor family counts do not match 24 layers with A/B factors")
     if vllm_config.get("revision") is not None:
         raise ValueError("vLLM config unexpectedly pins a different base revision")
@@ -69,9 +76,16 @@ def main() -> int:
         parser.add_argument(f"--{name.replace('_', '-')}", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    raw = {key: getattr(args, key).read_bytes() for key in ("root_config", "vllm_config", "inventory")}
-    result = validate_names(json.loads(raw["root_config"]), json.loads(raw["vllm_config"]), raw["vllm_config"],
-                            json.loads(raw["inventory"]), raw["inventory"])
+    raw = {
+        key: getattr(args, key).read_bytes() for key in ("root_config", "vllm_config", "inventory")
+    }
+    result = validate_names(
+        json.loads(raw["root_config"]),
+        json.loads(raw["vllm_config"]),
+        raw["vllm_config"],
+        json.loads(raw["inventory"]),
+        raw["inventory"],
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print("PASS: vLLM target names exactly match all inventoried tensor families")
     return 0

@@ -28,15 +28,9 @@ PINNED_ARM_ORDER = (
     "inkling_iq3_s_base",
 )
 PINNED_ARM_ORDER_SEED = 42
-PINNED_DATASET_SHA256 = (
-    "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f"
-)
-PINNED_RUNNER_SHA256 = (
-    "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d"
-)
-PINNED_SERVER_SHA256 = (
-    "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba"
-)
+PINNED_DATASET_SHA256 = "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f"
+PINNED_RUNNER_SHA256 = "338f77a5ddd7798487df87bf5438c324ff998da34106b552ebe0a917ed7d4f4d"
+PINNED_SERVER_SHA256 = "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba"
 PINNED_SOURCE_REVISION = "72a780e6a6b5e64aee96379f67765760003d7948"
 PINNED_ARTIFACT_BASENAME_SHA256 = {
     "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
@@ -87,14 +81,10 @@ def audit_response_bytes(
             break
 
         raw_response = record.get("raw_response")
-        choices = (
-            raw_response.get("choices") if isinstance(raw_response, dict) else None
-        )
+        choices = raw_response.get("choices") if isinstance(raw_response, dict) else None
         first_choice = choices[0] if isinstance(choices, list) and choices else None
         finish_reason = (
-            first_choice.get("finish_reason")
-            if isinstance(first_choice, dict)
-            else None
+            first_choice.get("finish_reason") if isinstance(first_choice, dict) else None
         )
         prediction = record.get("prediction")
         expected_correct = prediction == record.get("gold")
@@ -117,9 +107,7 @@ def audit_response_bytes(
     }
 
 
-def audit_run(
-    output_dir: Path, dataset_path: Path, runner_path: Path
-) -> dict[str, Any]:
+def audit_run(output_dir: Path, dataset_path: Path, runner_path: Path) -> dict[str, Any]:
     manifest_path = output_dir / "run_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(manifest, dict):
@@ -130,16 +118,10 @@ def audit_run(
         raise ValueError("run manifest status must be running or complete")
 
     dataset_hash = sha256_file(dataset_path)
-    if (
-        dataset_hash != PINNED_DATASET_SHA256
-        or manifest.get("dataset_sha256") != dataset_hash
-    ):
+    if dataset_hash != PINNED_DATASET_SHA256 or manifest.get("dataset_sha256") != dataset_hash:
         raise ValueError("dataset hash does not match the pinned pilot")
     runner_hash = sha256_file(runner_path)
-    if (
-        runner_hash != PINNED_RUNNER_SHA256
-        or manifest.get("runner_sha256") != runner_hash
-    ):
+    if runner_hash != PINNED_RUNNER_SHA256 or manifest.get("runner_sha256") != runner_hash:
         raise ValueError("runner hash does not match the run manifest")
     if manifest.get("server_sha256") != PINNED_SERVER_SHA256:
         raise ValueError("server hash does not match the pinned pilot")
@@ -160,10 +142,7 @@ def audit_run(
         raise ValueError("artifact hashes do not match the pinned pilot")
     if manifest.get("source_revision") != PINNED_SOURCE_REVISION:
         raise ValueError("source revision does not match the pinned pilot")
-    if (
-        manifest.get("items") != 100
-        or manifest.get("cpu_affinity") != EXPECTED_CPU_AFFINITY
-    ):
+    if manifest.get("items") != 100 or manifest.get("cpu_affinity") != EXPECTED_CPU_AFFINITY:
         raise ValueError("item count or CPU affinity does not match the pinned pilot")
     if manifest.get("cuda_visible_devices") != "empty":
         raise ValueError("run manifest does not prove CPU-only visibility")
@@ -188,8 +167,7 @@ def audit_run(
         arms[arm] = arm_result
 
     integrity_ok = all(
-        result["all_rows_valid"] and result["snapshot_complete"]
-        for result in arms.values()
+        result["all_rows_valid"] and result["snapshot_complete"] for result in arms.values()
     )
     complete = (
         manifest["status"] == "complete"

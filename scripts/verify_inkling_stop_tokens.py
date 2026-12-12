@@ -36,15 +36,39 @@ ARTIFACTS = {
     },
 }
 UPSTREAM_EOG_TOKENS = {
-    "<|eot_id|>", "<|eot|>", "<|im_end|>", "<|end|>", "<|return|>", "<|call|>",
-    "<|flush|>", "<|calls|>", "<end_of_turn>", "<|endoftext|>", "</s>", "<|eom_id|>",
-    "<EOT>", "_<EOT>", "[EOT]", "[EOS]", "<|end_of_text|>", "<end_of_utterance>",
-    "<eos>", "<turn|>", "<|tool_response>", "<｜end▁of▁sentence｜>", "[e~[", "<|ifm|im_end|>",
+    "<|eot_id|>",
+    "<|eot|>",
+    "<|im_end|>",
+    "<|end|>",
+    "<|return|>",
+    "<|call|>",
+    "<|flush|>",
+    "<|calls|>",
+    "<end_of_turn>",
+    "<|endoftext|>",
+    "</s>",
+    "<|eom_id|>",
+    "<EOT>",
+    "_<EOT>",
+    "[EOT]",
+    "[EOS]",
+    "<|end_of_text|>",
+    "<end_of_utterance>",
+    "<eos>",
+    "<turn|>",
+    "<|tool_response>",
+    "<｜end▁of▁sentence｜>",
+    "[e~[",
+    "<|ifm|im_end|>",
 }
 
 
 def fetch_header(url: str, session=None, spec=None) -> bytes:
-    spec = spec or {"bytes": FILE_BYTES, "header_bytes": HEADER_BYTES, "header_sha256": HEADER_SHA256}
+    spec = spec or {
+        "bytes": FILE_BYTES,
+        "header_bytes": HEADER_BYTES,
+        "header_sha256": HEADER_SHA256,
+    }
     header_bytes = spec["header_bytes"]
     client = session or requests
     response = client.get(url, headers={"Range": f"bytes=0-{header_bytes - 1}"}, timeout=(30, 180))
@@ -61,16 +85,23 @@ def fetch_header(url: str, session=None, spec=None) -> bytes:
 
 
 def _special_id(tokenizer_json: dict, piece: str) -> int:
-    matches = [item["id"] for item in tokenizer_json.get("added_tokens", [])
-               if item.get("content") == piece and item.get("special") is True]
+    matches = [
+        item["id"]
+        for item in tokenizer_json.get("added_tokens", [])
+        if item.get("content") == piece and item.get("special") is True
+    ]
     if len(matches) != 1:
         raise ValueError(f"expected exactly one special tokenizer entry for {piece}")
     return matches[0]
 
 
 def inspect_header(raw: bytes, tokenizer_bytes: bytes, file=FILE, spec=None) -> dict:
-    spec = spec or {"bytes": FILE_BYTES, "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
-                    "header_bytes": HEADER_BYTES, "header_sha256": HEADER_SHA256}
+    spec = spec or {
+        "bytes": FILE_BYTES,
+        "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+        "header_bytes": HEADER_BYTES,
+        "header_sha256": HEADER_SHA256,
+    }
     header_bytes = spec["header_bytes"]
     if len(raw) != header_bytes or hashlib.sha256(raw).hexdigest() != spec["header_sha256"]:
         raise ValueError("header does not match the pinned IQ3_S range")
@@ -86,8 +117,10 @@ def inspect_header(raw: bytes, tokenizer_bytes: bytes, file=FILE, spec=None) -> 
             inventory = reader.inventory()
     meta = inventory["metadata"]
     if inventory["architecture"] != "inkling2_loop" or inventory["data_offset"] != header_bytes:
-        raise ValueError(f"pinned Inkling IQ3_S GGUF header identity mismatch: "
-                         f"architecture={inventory['architecture']!r}, data_offset={inventory['data_offset']}")
+        raise ValueError(
+            f"pinned Inkling IQ3_S GGUF header identity mismatch: "
+            f"architecture={inventory['architecture']!r}, data_offset={inventory['data_offset']}"
+        )
     if meta.get("tokenizer.ggml.eos_token_id") != eos_id:
         raise ValueError("GGUF EOS ID differs from pinned tokenizer special token")
     if meta.get("tokenizer.ggml.eot_token_id") != eos_id:
@@ -110,10 +143,18 @@ def inspect_header(raw: bytes, tokenizer_bytes: bytes, file=FILE, spec=None) -> 
         "header_sha256": spec["header_sha256"],
         "tokenizer_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
         "tokenizer_sha256": hashlib.sha256(tokenizer_bytes).hexdigest(),
-        "eos": {"id": eos_id, "piece": tokens[str(eos_id)], "token_type_id": types.get(str(eos_id))},
+        "eos": {
+            "id": eos_id,
+            "piece": tokens[str(eos_id)],
+            "token_type_id": types.get(str(eos_id)),
+        },
         "eot": {"id": meta["tokenizer.ggml.eot_token_id"], "aliases_eos": True},
-        "message_end": {"id": message_end_id, "piece": tokens[str(message_end_id)],
-                         "token_type_id": types.get(str(message_end_id)), "aliases_eos": False},
+        "message_end": {
+            "id": message_end_id,
+            "piece": tokens[str(message_end_id)],
+            "token_type_id": types.get(str(message_end_id)),
+            "aliases_eos": False,
+        },
         "upstream_stop_semantics": {
             "llama_cpp_commit": LLAMA_CPP_COMMIT,
             "eos_fallback_adds_to_eog_if_missing": True,
@@ -121,7 +162,7 @@ def inspect_header(raw: bytes, tokenizer_bytes: bytes, file=FILE, spec=None) -> 
             "is_eog_checks_special_eog_set": True,
             "eog_text_tokens": sorted(UPSTREAM_EOG_TOKENS),
             "message_end_piece_in_eog_text_token_list": "<|end_message|>" in UPSTREAM_EOG_TOKENS,
-        "message_end_is_configured_eos_or_eot": message_end_id == eos_id,
+            "message_end_is_configured_eos_or_eot": message_end_id == eos_id,
             "warning_interpretation": "upstream logs a warning, then inserts configured EOS/EOT into EOG set",
         },
         "runtime_executable": False,
@@ -138,16 +179,26 @@ def main() -> int:
     results = []
     for filename, spec in ARTIFACTS.items():
         candidate = next(item for item in manifest["gguf_candidates"] if item["file"] == filename)
-        if candidate["revision"] != REVISION or candidate["bytes"] != spec["bytes"] or candidate["sha256"] != spec["sha256"]:
+        if (
+            candidate["revision"] != REVISION
+            or candidate["bytes"] != spec["bytes"]
+            or candidate["sha256"] != spec["sha256"]
+        ):
             raise ValueError(f"manifest candidate does not match pinned source: {filename}")
         url = f"https://huggingface.co/{candidate['repository']}/resolve/{REVISION}/{filename}"
         raw = fetch_header(url, spec=spec)
         results.append(inspect_header(raw, tokenizer_bytes, filename, spec))
-    result = {"schema": "llm.asm.inkling-stop-token-validation-set", "schema_version": 1,
-              "artifacts": results, "runtime_executable": False}
+    result = {
+        "schema": "llm.asm.inkling-stop-token-validation-set",
+        "schema_version": 1,
+        "artifacts": results,
+        "runtime_executable": False,
+    }
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {len(results)} GGUF headers; EOS/EOT token 200006 is distinct from message-end token 200010; "
-          "metadata only, no weights loaded")
+    print(
+        f"PASS: {len(results)} GGUF headers; EOS/EOT token 200006 is distinct from message-end token 200010; "
+        "metadata only, no weights loaded"
+    )
     return 0
 
 

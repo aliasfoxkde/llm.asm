@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare the baseline-safe Q4_0 row decoder with the independent oracle."""
+
 import argparse
 import struct
 import subprocess
@@ -22,7 +23,9 @@ def main():
         payload = struct.pack("<I", cols) + packed
         result = subprocess.run([args.bin], input=payload, capture_output=True, timeout=10)
         if result.returncode:
-            raise RuntimeError(f"decoder exited {result.returncode}: {result.stderr.decode(errors='replace')}")
+            raise RuntimeError(
+                f"decoder exited {result.returncode}: {result.stderr.decode(errors='replace')}"
+            )
         actual = np.frombuffer(result.stdout, dtype="<f4")
         expected = np.asarray(dequantize_q4_0(packed), dtype=np.float32)
         if actual.size != cols:

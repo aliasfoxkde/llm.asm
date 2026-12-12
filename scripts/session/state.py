@@ -1,4 +1,5 @@
 """Session state machine: canonical session state and allowed transitions."""
+
 from __future__ import annotations
 
 import threading
@@ -107,9 +108,7 @@ class SessionState_:
         """Raise InvalidStateError if transition is not allowed."""
         allowed = self._ALLOWED_TRANSITIONS.get(self._state, set())
         if target not in allowed:
-            raise InvalidStateError(
-                f"Cannot transition from {self._state.value} to {target.value}"
-            )
+            raise InvalidStateError(f"Cannot transition from {self._state.value} to {target.value}")
 
     def transition_to(self, target: SessionState) -> None:
         """Transition to a new state, enforcing the state machine."""

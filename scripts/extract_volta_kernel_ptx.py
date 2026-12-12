@@ -30,7 +30,7 @@ def extract_entry(source: str, name: str) -> str:
         elif source[offset] == "}":
             depth -= 1
             if depth == 0:
-                entry = source[start:offset + 1]
+                entry = source[start : offset + 1]
                 incompatible = VOLTA_INCOMPATIBLE.search(entry)
                 if incompatible:
                     raise ValueError(

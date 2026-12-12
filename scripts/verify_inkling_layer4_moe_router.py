@@ -73,11 +73,7 @@ def read_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, str]]]
         "selected_expert_count",
         "router_input_node",
         "router_logits_node",
-        *(
-            f"callback_{i}_{kind}"
-            for i in range(6)
-            for kind in ("requests", "observations")
-        ),
+        *(f"callback_{i}_{kind}" for i in range(6) for kind in ("requests", "observations")),
     }
     index = 0
     while index < len(lines):
@@ -103,16 +99,10 @@ def read_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, str]]]
     return metadata, stages
 
 
-def parse_stage(
-    stage: dict[str, str], name: str, dtype: str
-) -> list[float] | list[int]:
+def parse_stage(stage: dict[str, str], name: str, dtype: str) -> list[float] | list[int]:
     shape = tuple(int(value) for value in stage["shape"].split(","))
     expected_shape, expected_type = REQUIRED_STAGES[name]
-    if (
-        shape != expected_shape
-        or stage.get("type") != expected_type
-        or dtype != expected_type
-    ):
+    if shape != expected_shape or stage.get("type") != expected_type or dtype != expected_type:
         raise ValueError(f"{name} type/shape mismatch: {stage.get('type')} {shape}")
     value_key = "values_int" if expected_type == "i32" else "values_hex"
     if value_key not in stage:
@@ -152,12 +142,13 @@ def read_stage_values(path: Path, wanted: str) -> list[float]:
     raise ValueError(f"stage {wanted} is absent from the P1.431 mixer capture")
 
 
-def run_project(runner: list[str], weights: bytes,
-                activation: np.ndarray) -> np.ndarray:
-    payload = (struct.pack("<IIQ", 128, 2304, len(weights)) + weights +
-               np.asarray(activation, dtype="<f4").tobytes())
-    completed = subprocess.run(runner, input=payload, capture_output=True,
-                               check=True, timeout=60)
+def run_project(runner: list[str], weights: bytes, activation: np.ndarray) -> np.ndarray:
+    payload = (
+        struct.pack("<IIQ", 128, 2304, len(weights))
+        + weights
+        + np.asarray(activation, dtype="<f4").tobytes()
+    )
+    completed = subprocess.run(runner, input=payload, capture_output=True, check=True, timeout=60)
     if len(completed.stdout) != 128 * 4:
         raise ValueError("project F32 matvec returned an invalid output length")
     output = np.frombuffer(completed.stdout, dtype="<f4").copy()
@@ -202,13 +193,9 @@ def main() -> int:
     model_source = args.model_graph_source.read_text(encoding="utf-8")
     moe_source = args.moe_source.read_text(encoding="utf-8")
     if any(fragment not in model_source for fragment in MODEL_SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned Inkling graph no longer defines the expected router inputs"
-        )
+        raise ValueError("pinned Inkling graph no longer defines the expected router inputs")
     if any(fragment not in moe_source for fragment in MOE_SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned MoE graph no longer defines the audited routing operations"
-        )
+        raise ValueError("pinned MoE graph no longer defines the audited routing operations")
 
     metadata, stages = read_capture(args.capture)
     expected_metadata = {
@@ -230,9 +217,7 @@ def main() -> int:
         "selection_scores_stage": "router_selection_scores",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "router trace metadata differs from the pinned prompt/model path"
-        )
+        raise ValueError("router trace metadata differs from the pinned prompt/model path")
     if metadata.get("router_input_node") != stages.get("router_input", {}).get("node"):
         raise ValueError("router input node metadata differs from captured stage")
     expected_stages = set(REQUIRED_STAGES) | {"router_selection_scores"}
@@ -243,9 +228,7 @@ def main() -> int:
         for name, stage in stages.items()
         if name in REQUIRED_STAGES
     }
-    selection_scores = parse_stage(
-        stages["router_selection_scores"], "router_probabilities", "f32"
-    )
+    selection_scores = parse_stage(stages["router_selection_scores"], "router_probabilities", "f32")
     logits = parsed["router_logits"]
     probabilities = parsed["router_probabilities"]
     experts = parsed["selected_experts"]
@@ -254,11 +237,9 @@ def main() -> int:
     assert isinstance(experts, list) and isinstance(weights, list)
     ffn_norm_output = read_stage_values(args.ffn_mix_capture, "ffn_norm_scaled_output")
     ffn_mix_validation = json.loads(args.ffn_mix_validation.read_text(encoding="utf-8"))
-    if (
-        ffn_mix_validation.get("task") != "P1.431"
-        or ffn_mix_validation.get("capture_sha256")
-        != capture_content_sha256(args.ffn_mix_capture)
-    ):
+    if ffn_mix_validation.get("task") != "P1.431" or ffn_mix_validation.get(
+        "capture_sha256"
+    ) != capture_content_sha256(args.ffn_mix_capture):
         raise ValueError("P1.431 FFN mixer capture identity differs")
     if parsed["router_input"] != ffn_norm_output:
         raise ValueError("layer-4 router input differs from P1.431 FFN norm output")
@@ -288,13 +269,9 @@ def main() -> int:
         observations = int(metadata[f"callback_{i}_observations"])
         if requests <= 0 or requests != observations:
             raise ValueError(f"callback {i} request and observation counts differ")
-    sigmoid_error = max(
-        abs(probabilities[i] - sigmoid(logits[i])) for i in range(len(logits))
-    )
+    sigmoid_error = max(abs(probabilities[i] - sigmoid(logits[i])) for i in range(len(logits)))
     if sigmoid_error > 1e-6:
-        raise ValueError(
-            f"sigmoid probability maximum error too large: {sigmoid_error}"
-        )
+        raise ValueError(f"sigmoid probability maximum error too large: {sigmoid_error}")
 
     expert_count = 128
     token_count = 8
@@ -305,20 +282,16 @@ def main() -> int:
         if len(set(ids)) != selected_count or any(
             index < 0 or index >= expert_count for index in ids
         ):
-            raise ValueError(
-                f"selected expert IDs invalid or duplicated for token {token}"
-            )
-        expected = sorted(
-            range(expert_count), key=lambda index: score_row[index], reverse=True
-        )[:selected_count]
+            raise ValueError(f"selected expert IDs invalid or duplicated for token {token}")
+        expected = sorted(range(expert_count), key=lambda index: score_row[index], reverse=True)[
+            :selected_count
+        ]
         if ids != expected:
             raise ValueError(
                 f"top-k IDs differ from the captured selection scores for token {token}"
             )
         actual_weights = weights[token * selected_count : (token + 1) * selected_count]
-        expected_weights = [
-            probabilities[token * expert_count + index] for index in ids
-        ]
+        expected_weights = [probabilities[token * expert_count + index] for index in ids]
         if actual_weights != expected_weights:
             raise ValueError(
                 f"selected weights do not gather unbiased sigmoid probabilities for token {token}"
@@ -344,14 +317,17 @@ def main() -> int:
         "token_count": token_count,
         "sigmoid_max_absolute_error": sigmoid_error,
         "router_input_matches_p1_431_ffn_norm_output_bitwise": True,
-        "project_f32_matvec_capture_max_absolute_error": float(np.max(np.abs(
-            np.stack(project_rows).astype(np.float64) - captured_logits))),
-        "project_f32_matvec_reference_max_absolute_error": float(np.max(np.abs(
-            np.stack(project_rows).astype(np.float64) - reference))),
+        "project_f32_matvec_capture_max_absolute_error": float(
+            np.max(np.abs(np.stack(project_rows).astype(np.float64) - captured_logits))
+        ),
+        "project_f32_matvec_reference_max_absolute_error": float(
+            np.max(np.abs(np.stack(project_rows).astype(np.float64) - reference))
+        ),
         "project_f32_matvec_output_count": 8 * 128,
         "local_t5500_project_max_absolute_error": (
-            float(np.max(np.abs(np.stack(remote_rows).astype(np.float64) -
-                                np.stack(project_rows)))) if remote_rows else None
+            float(np.max(np.abs(np.stack(remote_rows).astype(np.float64) - np.stack(project_rows))))
+            if remote_rows
+            else None
         ),
         "remote_runner_sha256": args.remote_runner_sha256,
         "callback_counts_match": True,

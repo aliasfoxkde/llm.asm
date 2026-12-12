@@ -15,6 +15,7 @@ Usage:
 Paths can be overridden with LLMASM_BIN, LLMASM_MODEL, LLMASM_TOKENIZER.
 Writes docs/sessions/evidence/<date>-sa7-workflow.md.
 """
+
 import json
 import os
 import socket
@@ -318,8 +319,7 @@ def write_report(sid, status, metrics):
         lines.append("")
         if "same_op_as_t2" in m:
             lines.append(
-                f"Returned operation `{m.get('operation_id')}` "
-                f"(same as T2: {m['same_op_as_t2']})."
+                f"Returned operation `{m.get('operation_id')}` (same as T2: {m['same_op_as_t2']})."
             )
             lines.append("")
         if m.get("text"):

@@ -9,15 +9,11 @@ from pathlib import Path
 from typing import cast
 
 THREAD_COUNTS = (1, 2, 4, 6, 12)
-EXPECTED_MODEL_SHA256 = (
-    "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d"
-)
+EXPECTED_MODEL_SHA256 = "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d"
 
 
 def read_kv(path: Path) -> dict[str, str]:
-    return dict(
-        line.split("=", 1) for line in path.read_text().splitlines() if "=" in line
-    )
+    return dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
 
 
 def parse_pidstat(path: Path) -> tuple[float, int]:
@@ -43,9 +39,7 @@ def load_run(root: Path, threads: int) -> dict[str, object]:
     metadata = read_kv(root / f"{stem}.meta")
     if metadata.get("threads") != str(threads) or metadata.get("exit_status") != "0":
         raise ValueError(f"{stem}: thread count or successful exit mismatch")
-    rows = [
-        json.loads(line) for line in (root / f"{stem}.jsonl").read_text().splitlines()
-    ]
+    rows = [json.loads(line) for line in (root / f"{stem}.jsonl").read_text().splitlines()]
     prefill = [row for row in rows if row["n_prompt"] == 1 and row["n_gen"] == 0]
     decode = [row for row in rows if row["n_prompt"] == 0 and row["n_gen"] == 16]
     if len(prefill) != 1 or len(decode) != 1:
@@ -121,14 +115,10 @@ def main() -> int:
     if args.write:
         destination.write_text(rendered)
     elif not destination.exists() or destination.read_text() != rendered:
-        raise SystemExit(
-            "manifest missing or stale; run with --write, then verify again"
-        )
+        raise SystemExit("manifest missing or stale; run with --write, then verify again")
     runs = cast(list[dict[str, object]], manifest["runs"])
     best = max(runs, key=lambda run: float(str(run["decode_16_tokens_tok_s"])))
-    print(
-        f"validated {len(runs)} thread settings; best decode: {best['threads']} threads"
-    )
+    print(f"validated {len(runs)} thread settings; best decode: {best['threads']} threads")
     return 0
 
 

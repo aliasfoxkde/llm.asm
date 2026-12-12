@@ -93,8 +93,7 @@ def main() -> int:
         "layer4_v_output": (128, 8, 8, 1),
     }
     stages = {
-        name: parse_stage(name, fields[name], shape)
-        for name, shape in expected_shapes.items()
+        name: parse_stage(name, fields[name], shape) for name, shape in expected_shapes.items()
     }
     conv_scale = f32(1.0 / math.sqrt(5.0))
     k_epsilon = float.fromhex(metadata["k_clip_epsilon_hex"])
@@ -111,9 +110,7 @@ def main() -> int:
                 offset = token * channels + head * 128
                 row = [
                     f32(
-                        f32(
-                            projection[offset + feature] + convolution[offset + feature]
-                        )
+                        f32(projection[offset + feature] + convolution[offset + feature])
                         * conv_scale
                     )
                     for feature in range(128)
@@ -127,17 +124,13 @@ def main() -> int:
                     inverse_norm = f32(1.0 / denominator)
                     if row_norm > k_epsilon:
                         clipped_head_rows += 1
-                    expected = [
-                        f32(f32(value * inverse_norm) * k_clip_scale) for value in row
-                    ]
+                    expected = [f32(f32(value * inverse_norm) * k_clip_scale) for value in row]
                 else:
                     mean_square = f32(sum_squares / 128)
                     root = f32(math.sqrt(f32(mean_square + v_epsilon)))
                     inverse_rms = f32(1.0 / root)
                     expected = [f32(value * inverse_rms) for value in row]
-                for actual, reference in zip(
-                    output[offset : offset + 128], expected, strict=True
-                ):
+                for actual, reference in zip(output[offset : offset + 128], expected, strict=True):
                     errors[kind] = max(errors[kind], abs(actual - reference))
 
     if errors["k"] > 3e-6:

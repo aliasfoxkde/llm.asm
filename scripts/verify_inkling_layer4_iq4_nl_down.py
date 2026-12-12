@@ -60,9 +60,7 @@ def load_weights(path: Path, expected_ids: set[int]) -> dict[int, bytes]:
             expert_id, size = struct.unpack("<iQ", header)
             payload = stream.read(size)
             if expert_id in payloads or size != EXPERT_BYTES or len(payload) != size:
-                raise ValueError(
-                    "duplicate, malformed or truncated IQ4_NL expert payload"
-                )
+                raise ValueError("duplicate, malformed or truncated IQ4_NL expert payload")
             payloads[expert_id] = payload
         if stream.read(1):
             raise ValueError("unexpected trailing IQ4_NL expert export bytes")
@@ -109,25 +107,20 @@ def run(capture: Path, weights_path: Path, library_path: Path) -> dict:
     metadata, fields = read_capture(capture)
     if metadata.get("format") != "inkling-layer4-moe-ffn-v1":
         raise ValueError("unsupported layer-4 FFN capture")
-    if (
-        metadata.get("down_weight_type") != "iq4_nl"
-        or metadata.get("down_weight_type_id") != "20"
-    ):
+    if metadata.get("down_weight_type") != "iq4_nl" or metadata.get("down_weight_type_id") != "20":
         raise ValueError("active down tensor is not IQ4_NL")
     if (
         metadata.get("down_weight_shape") != "1152,2304,128,1"
         or metadata.get("down_weight_bytes") != "191102976"
     ):
         raise ValueError("active down tensor shape/size differs from pinned contract")
-    ids = np.asarray(
-        parse_stage("selected_experts", fields["selected_experts"]), dtype=np.int32
+    ids = np.asarray(parse_stage("selected_experts", fields["selected_experts"]), dtype=np.int32)
+    activations = np.asarray(parse_stage("situ", fields["situ"]), dtype=np.float32).reshape(
+        ROUTE_COUNT, INPUT_WIDTH
     )
-    activations = np.asarray(
-        parse_stage("situ", fields["situ"]), dtype=np.float32
-    ).reshape(ROUTE_COUNT, INPUT_WIDTH)
-    upstream = np.asarray(
-        parse_stage("down", fields["down"]), dtype=np.float32
-    ).reshape(ROUTE_COUNT, OUTPUT_WIDTH)
+    upstream = np.asarray(parse_stage("down", fields["down"]), dtype=np.float32).reshape(
+        ROUTE_COUNT, OUTPUT_WIDTH
+    )
     if (
         ids.size != ROUTE_COUNT
         or not np.isfinite(activations).all()
@@ -157,9 +150,7 @@ def run(capture: Path, weights_path: Path, library_path: Path) -> dict:
         ):
             raise RuntimeError("Q8_0 activation pack failed")
         if q8.raw != bytes(q8_ref):
-            raise AssertionError(
-                "project Q8_0 packer differs from independent reference"
-            )
+            raise AssertionError("project Q8_0 packer differs from independent reference")
         view = TensorRange(
             20,
             2,
@@ -188,17 +179,11 @@ def run(capture: Path, weights_path: Path, library_path: Path) -> dict:
         ):
             raise RuntimeError(f"independent IQ4_NL oracle failed for route {route}")
         project_error = max(project_error, float(np.max(np.abs(actual - oracle))))
-        oracle_error = max(
-            oracle_error, float(np.max(np.abs(oracle - upstream[route])))
-        )
-        upstream_error = max(
-            upstream_error, float(np.max(np.abs(actual - upstream[route])))
-        )
+        oracle_error = max(oracle_error, float(np.max(np.abs(oracle - upstream[route]))))
+        upstream_error = max(upstream_error, float(np.max(np.abs(actual - upstream[route]))))
         projection_hashes.append(hashlib.sha256(actual.tobytes()).hexdigest())
     if project_error > 1e-6:
-        raise AssertionError(
-            f"project assembly/reference error {project_error} exceeds 1e-6"
-        )
+        raise AssertionError(f"project assembly/reference error {project_error} exceeds 1e-6")
     if upstream_error > UPSTREAM_TOLERANCE:
         raise AssertionError(
             f"project/upstream error {upstream_error} exceeds {UPSTREAM_TOLERANCE}"

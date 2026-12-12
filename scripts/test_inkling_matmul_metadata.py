@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Map captured pinned Inkling graph matrix operations to GGUF/runtime metadata."""
+
 from __future__ import annotations
 
 import argparse
@@ -49,8 +50,16 @@ def parse_trace(path: Path) -> tuple[dict[str, str], list[dict[str, str]]]:
         raise ValueError("matrix metadata header differs from expected schema")
     if int(header["record_count"]) != len(records):
         raise ValueError("matrix metadata record count mismatch")
-    fields = {"weight_name", "op_id", "weight_type", "input_type", "output_type",
-              "weight_ne", "input_ne", "output_ne"}
+    fields = {
+        "weight_name",
+        "op_id",
+        "weight_type",
+        "input_type",
+        "output_type",
+        "weight_ne",
+        "input_ne",
+        "output_ne",
+    }
     if any(set(record) != fields for record in records):
         raise ValueError("matrix operation record fields differ from expected schema")
     return header, records
@@ -86,19 +95,25 @@ def summarize_records(records: list[dict[str, str]], catalog) -> dict:
         tensor = by_name.get(name)
         if tensor is None:
             if not name.startswith("node_") or weight_type != 0:
-                raise ValueError(f"unmapped non-temporary weight source at graph node {index}: {name}")
+                raise ValueError(
+                    f"unmapped non-temporary weight source at graph node {index}: {name}"
+                )
             generated_uses += 1
             runtime_coverage["generated FP32 intermediate"] += 1
             continue
         expected_dims = tensor.shape + (1,) * (4 - tensor.rank)
         if tensor.ggml_type_id != weight_type or expected_dims != weight_dims:
-            raise ValueError(f"GGUF source tensor type/shape mismatch at graph node {index}: {name}")
+            raise ValueError(
+                f"GGUF source tensor type/shape mismatch at graph node {index}: {name}"
+            )
         source_uses += 1
         tensor_uses[name] += 1
         type_uses[(tensor.ggml_type_id, tensor.ggml_type_name)] += 1
         type_names[(tensor.ggml_type_id, tensor.ggml_type_name)].add(name)
         if tensor.ggml_type_id in ASMBIN_RUNTIME_TYPES:
-            runtime_coverage["stored format exists in Qwen3 .asmbin path; no Inkling graph registration"] += 1
+            runtime_coverage[
+                "stored format exists in Qwen3 .asmbin path; no Inkling graph registration"
+            ] += 1
         elif tensor.ggml_type_id in STANDALONE_TYPES:
             runtime_coverage["standalone validation API only; not registered in model runtime"] += 1
         else:
@@ -106,8 +121,14 @@ def summarize_records(records: list[dict[str, str]], catalog) -> dict:
 
     per_type = []
     for (type_id, type_name), count in sorted(type_uses.items()):
-        per_type.append({"ggml_type_id": type_id, "ggml_type_name": type_name,
-                         "graph_uses": count, "unique_source_tensors": len(type_names[(type_id, type_name)])})
+        per_type.append(
+            {
+                "ggml_type_id": type_id,
+                "ggml_type_name": type_name,
+                "graph_uses": count,
+                "unique_source_tensors": len(type_names[(type_id, type_name)]),
+            }
+        )
     return {
         "matrix_operation_uses": len(records),
         "operation_kinds": dict(op_uses),
@@ -121,12 +142,15 @@ def summarize_records(records: list[dict[str, str]], catalog) -> dict:
         "all_source_tensor_type_and_shape_mappings_valid": True,
         "graph_order_preserved": True,
         "records": [
-            {"graph_order": index, "weight_name": row["weight_name"],
-             "op": "MUL_MAT" if int(row["op_id"]) == 28 else "MUL_MAT_ID",
-             "ggml_type_id": int(row["weight_type"]),
-             "weight_ne": list(dims4(row["weight_ne"])),
-             "input_ne": list(dims4(row["input_ne"])),
-             "output_ne": list(dims4(row["output_ne"]))}
+            {
+                "graph_order": index,
+                "weight_name": row["weight_name"],
+                "op": "MUL_MAT" if int(row["op_id"]) == 28 else "MUL_MAT_ID",
+                "ggml_type_id": int(row["weight_type"]),
+                "weight_ne": list(dims4(row["weight_ne"])),
+                "input_ne": list(dims4(row["input_ne"])),
+                "output_ne": list(dims4(row["output_ne"])),
+            }
             for index, row in enumerate(records)
         ],
     }
@@ -147,21 +171,25 @@ def main() -> int:
         if reader.source_sha256 != MODEL_SHA256:
             raise ValueError("source model SHA256 differs from pinned artifact")
     result = summarize_records(records, catalog)
-    result.update({
-        "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
-        "model_sha256": MODEL_SHA256,
-        "trace_sha256": hashlib.sha256(trace_bytes).hexdigest(),
-        "prompt": header["prompt"],
-        "prompt_token_count": int(header["prompt_token_count"]),
-        "runtime_note": "Qwen3 format availability does not register an Inkling graph or loader path",
-        "model_support_claim": False,
-    })
+    result.update(
+        {
+            "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
+            "model_sha256": MODEL_SHA256,
+            "trace_sha256": hashlib.sha256(trace_bytes).hexdigest(),
+            "prompt": header["prompt"],
+            "prompt_token_count": int(header["prompt_token_count"]),
+            "runtime_note": "Qwen3 format availability does not register an Inkling graph or loader path",
+            "model_support_claim": False,
+        }
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS matrix metadata: {result['matrix_operation_uses']} operations; "
-          f"{result['source_tensor_matrix_uses']} source-tensor uses / "
-          f"{result['unique_source_tensors_used']} source tensors; "
-          f"{len(result['source_tensor_types'])} GGML types mapped")
+    print(
+        f"PASS matrix metadata: {result['matrix_operation_uses']} operations; "
+        f"{result['source_tensor_matrix_uses']} source-tensor uses / "
+        f"{result['unique_source_tensors_used']} source tensors; "
+        f"{len(result['source_tensor_types'])} GGML types mapped"
+    )
     return 0
 
 

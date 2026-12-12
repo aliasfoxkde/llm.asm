@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stream IQ3_S tensor range from the IQ3_XXS artifact through the decoder and compiled oracle."""
+
 from __future__ import annotations
 
 import argparse
@@ -78,32 +79,53 @@ def verify_stream(tensor: dict, stream, oracle, chunk_blocks: int = CHUNK_BLOCKS
     if stream.read(1):
         raise ValueError(f"ranged response exceeds payload size for {tensor['name']}")
     return {
-        "name": tensor["name"], "shape": list(shape), "type_id": 21,
-        "offset": tensor["offset"], "payload_bytes": expected, "blocks": blocks,
+        "name": tensor["name"],
+        "shape": list(shape),
+        "type_id": 21,
+        "offset": tensor["offset"],
+        "payload_bytes": expected,
+        "blocks": blocks,
         "payload_sha256": payload_hash.hexdigest(),
         "decoded_f32_sha256": decoded_hash.hexdigest(),
-        "python_c_bitwise_equal": True, "chunk_blocks": chunk_blocks,
+        "python_c_bitwise_equal": True,
+        "chunk_blocks": chunk_blocks,
     }
 
 
 def _compile_oracle(source: Path, directory: Path):
     library = directory / "libiq3_s_oracle.so"
-    subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
+    subprocess.run(
+        ["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(source), "-o", str(library)],
+        check=True,
+    )
     oracle = ctypes.CDLL(str(library)).ggml_iq3_s_dequantize_fixture
-    oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+    oracle.argtypes = [
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int64,
+        ctypes.POINTER(ctypes.c_float),
+    ]
     oracle.restype = ctypes.c_int
     return oracle
 
 
-def verify_inventory(inventory: dict, artifact_url: str = ARTIFACT_URL,
-                     oracle_source: Path = DEFAULT_ORACLE, opener=None,
-                     progress=print, chunk_blocks: int = CHUNK_BLOCKS) -> dict:
+def verify_inventory(
+    inventory: dict,
+    artifact_url: str = ARTIFACT_URL,
+    oracle_source: Path = DEFAULT_ORACLE,
+    opener=None,
+    progress=print,
+    chunk_blocks: int = CHUNK_BLOCKS,
+) -> dict:
     if inventory.get("file") != ARTIFACT_FILE or inventory.get("file_size") != ARTIFACT_SIZE:
         raise ValueError("inventory does not match the pinned IQ3_S GGUF artifact")
-    if inventory.get("revision") != "f0da1097633dd7c2f5733e4077cff861be122245" or inventory.get("artifact_sha256_pinned_not_recomputed") != ARTIFACT_SHA256:
+    if (
+        inventory.get("revision") != "f0da1097633dd7c2f5733e4077cff861be122245"
+        or inventory.get("artifact_sha256_pinned_not_recomputed") != ARTIFACT_SHA256
+    ):
         raise ValueError("inventory revision/hash does not match pinned IQ3_XXS artifact")
-    tensors = sorted((t for t in inventory.get("tensors", []) if t.get("type_id") == 21),
-                     key=lambda t: t["name"])
+    tensors = sorted(
+        (t for t in inventory.get("tensors", []) if t.get("type_id") == 21), key=lambda t: t["name"]
+    )
     names = {t["name"] for t in tensors}
     if names != EXPECTED_TENSORS or len(tensors) != 1:
         raise ValueError("pinned IQ3_S/IQ3_XXS-variant tensor inventory changed")
@@ -112,7 +134,7 @@ def verify_inventory(inventory: dict, artifact_url: str = ARTIFACT_URL,
 
     records = []
     total_bytes = 0
-    session=requests.Session() if opener is None else None
+    session = requests.Session() if opener is None else None
     with tempfile.TemporaryDirectory(prefix="iq3-s-inventory-oracle-") as temp:
         oracle = _compile_oracle(oracle_source, Path(temp))
         for index, tensor in enumerate(tensors, 1):
@@ -121,36 +143,58 @@ def verify_inventory(inventory: dict, artifact_url: str = ARTIFACT_URL,
             if start != int(inventory["data_offset"]) + int(tensor["data_offset_relative"]):
                 raise ValueError(f"absolute/relative tensor offset mismatch: {tensor['name']}")
             end = start + length - 1
-            headers={"Range":f"bytes={start}-{end}","User-Agent":"llm.asm-readonly-validation"};response=None
+            headers = {"Range": f"bytes={start}-{end}", "User-Agent": "llm.asm-readonly-validation"}
+            response = None
             for attempt in range(4):
                 try:
-                    if opener is None:response=session.get(artifact_url,headers=headers,timeout=(30,180),stream=True)
-                    else:response=opener(urllib.request.Request(artifact_url,headers=headers),timeout=180)
-                    status=getattr(response,"status",getattr(response,"status_code",None))
-                    if status in (429,500,502,503,504) and attempt<3:response.close();time.sleep(2**attempt);continue
+                    if opener is None:
+                        response = session.get(
+                            artifact_url, headers=headers, timeout=(30, 180), stream=True
+                        )
+                    else:
+                        response = opener(
+                            urllib.request.Request(artifact_url, headers=headers), timeout=180
+                        )
+                    status = getattr(response, "status", getattr(response, "status_code", None))
+                    if status in (429, 500, 502, 503, 504) and attempt < 3:
+                        response.close()
+                        time.sleep(2**attempt)
+                        continue
                     break
-                except (requests.exceptions.RequestException,urllib.error.URLError) as exc:
-                    if attempt==3:raise
-                    progress(f"retry IQ3_S tensor range: {type(exc).__name__}");time.sleep(2**attempt)
+                except (requests.exceptions.RequestException, urllib.error.URLError) as exc:
+                    if attempt == 3:
+                        raise
+                    progress(f"retry IQ3_S tensor range: {type(exc).__name__}")
+                    time.sleep(2**attempt)
             with response:
-                status=getattr(response,"status",getattr(response,"status_code",None))
+                status = getattr(response, "status", getattr(response, "status_code", None))
                 if status != 206:
                     raise ValueError(f"expected HTTP 206 for {tensor['name']}; received {status}")
                 expected_range = f"bytes {start}-{end}/{ARTIFACT_SIZE}"
                 if response.headers.get("Content-Range") != expected_range:
                     raise ValueError(f"unexpected Content-Range for {tensor['name']}")
-                record = verify_stream(tensor, response.raw if hasattr(response,"raw") else response, oracle, chunk_blocks)
+                record = verify_stream(
+                    tensor,
+                    response.raw if hasattr(response, "raw") else response,
+                    oracle,
+                    chunk_blocks,
+                )
             records.append(record)
             total_bytes += length
             progress(f"{index}/{len(tensors)} {tensor['name']} PASS ({length} bytes)")
-    if session:session.close()
+    if session:
+        session.close()
     return {
-        "artifact": ARTIFACT_FILE, "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
-        "artifact_file_size": ARTIFACT_SIZE, "artifact_sha256_pinned_not_recomputed": ARTIFACT_SHA256,
-        "tensor_count": len(records), "total_payload_bytes": total_bytes,
+        "artifact": ARTIFACT_FILE,
+        "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+        "artifact_file_size": ARTIFACT_SIZE,
+        "artifact_sha256_pinned_not_recomputed": ARTIFACT_SHA256,
+        "tensor_count": len(records),
+        "total_payload_bytes": total_bytes,
         "all_python_c_bitwise_equal": True,
         "retrieval": "sequential immutable-revision HTTP range requests; payloads not persisted",
-        "chunk_blocks": chunk_blocks, "tensors": records,
+        "chunk_blocks": chunk_blocks,
+        "tensors": records,
     }
 
 
@@ -163,10 +207,15 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = verify_inventory(
-        json.loads(args.inventory.read_text()), args.url, args.oracle, chunk_blocks=args.chunk_blocks,
+        json.loads(args.inventory.read_text()),
+        args.url,
+        args.oracle,
+        chunk_blocks=args.chunk_blocks,
     )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['tensor_count']} IQ3_S tensors / {result['total_payload_bytes']} bytes; all blocks match")
+    print(
+        f"PASS: {result['tensor_count']} IQ3_S tensors / {result['total_payload_bytes']} bytes; all blocks match"
+    )
     return 0
 
 

@@ -1,4 +1,5 @@
 """Transaction support: commit/rollback and idempotency handling."""
+
 from __future__ import annotations
 
 import threading
@@ -17,6 +18,7 @@ from .types import (
 @dataclass
 class IdempotencyRecord:
     """Record of a completed or in-flight operation for idempotency."""
+
     idempotency_key: str
     payload_hash: str
     operation_id: str
@@ -96,7 +98,11 @@ class TransactionManager:
                 record.status = status
                 record.result = result
                 record.error = error
-                if status in (OperationStatus.COMPLETED, OperationStatus.FAILED, OperationStatus.CANCELLED):
+                if status in (
+                    OperationStatus.COMPLETED,
+                    OperationStatus.FAILED,
+                    OperationStatus.CANCELLED,
+                ):
                     record.completed_at = time.time()
 
     def get_record(self, idempotency_key: str) -> Optional[IdempotencyRecord]:
@@ -130,6 +136,7 @@ class Transaction:
 
     Transactions are committed atomically: either all mutations apply or none do.
     """
+
     transaction_id: str
     session_id: str
     expected_revision: Revision
@@ -140,6 +147,7 @@ class Transaction:
     @staticmethod
     def new_id() -> str:
         import uuid
+
         return "txn_" + uuid.uuid4().hex[:16]
 
     def add_mutation(self, mutation: dict[str, Any]) -> None:

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate post-control FFN RMS normalization at Inkling core state slots."""
+
 from __future__ import annotations
 
 import argparse
@@ -77,7 +78,10 @@ def validate(model: Path, trace: Path, control_trace: Path) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
     metadata, visits = parse(trace, "inkling-ffn-norm-capture-v1")
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("source or prompt mismatch")
     if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS):
         raise ValueError("state-slot mapping differs")
@@ -87,7 +91,9 @@ def validate(model: Path, trace: Path, control_trace: Path) -> dict:
         visit = visits[slot]
         if visit["meta"].get("norm_node") != f"norm-{slot}":
             raise ValueError(f"norm callback differs at slot {slot}")
-        if not math.isclose(float(visit["meta"].get("rms_epsilon", "nan")), EPSILON, rel_tol=0, abs_tol=1e-12):
+        if not math.isclose(
+            float(visit["meta"].get("rms_epsilon", "nan")), EPSILON, rel_tol=0, abs_tol=1e-12
+        ):
             raise ValueError(f"RMS epsilon differs at slot {slot}")
         if set(visit["roles"]) != {"norm_input", "norm_output"}:
             raise ValueError(f"norm role set differs at slot {slot}")
@@ -111,15 +117,20 @@ def validate(model: Path, trace: Path, control_trace: Path) -> dict:
         error = float(np.max(np.abs(actual - expected)))
         if error > TOLERANCE:
             raise AssertionError(f"RMS output mismatch at slot {slot}: {error} > {TOLERANCE}")
-        metrics.append({
-            "state_slot": int(slot),
-            "elements": ELEMENTS,
-            "max_abs_error_vs_f64_rms": error,
-            "tolerance": TOLERANCE,
-        })
+        metrics.append(
+            {
+                "state_slot": int(slot),
+                "elements": ELEMENTS,
+                "max_abs_error_vs_f64_rms": error,
+                "tolerance": TOLERANCE,
+            }
+        )
 
     control_meta, control_visits = parse(control_trace, "inkling-ffn-control-capture-v1")
-    if control_meta.get("source_revision") != SOURCE_REVISION or set(control_visits) != {"29", "41"}:
+    if control_meta.get("source_revision") != SOURCE_REVISION or set(control_visits) != {
+        "29",
+        "41",
+    }:
         raise ValueError("P1.223 trace pin/slot set differs")
     bridges = []
     for slot in ("29", "41"):
@@ -132,7 +143,9 @@ def validate(model: Path, trace: Path, control_trace: Path) -> dict:
             raise ValueError(f"P1.223 control output missing at slot {slot}")
         if captured_control["values"].tobytes() != captured_input["values"].tobytes():
             raise AssertionError(f"norm input differs from captured control output at slot {slot}")
-        bridges.append({"state_slot": int(slot), "control_output_bitwise_equal_to_norm_input": True})
+        bridges.append(
+            {"state_slot": int(slot), "control_output_bitwise_equal_to_norm_input": True}
+        )
 
     return {
         "task": "P1.225",

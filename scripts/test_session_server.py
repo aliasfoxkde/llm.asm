@@ -11,6 +11,7 @@ The model's answers are poor; the tests check the protocol, the state machine,
 idempotency and revision control. Model-initiated tool calls are best-effort
 and skipped when the small model does not emit them.
 """
+
 import json
 import os
 import socket

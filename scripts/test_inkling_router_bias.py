@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test baseline C broadcast addition for Inkling expert-selection bias."""
+
 from __future__ import annotations
 
 import ctypes
@@ -19,18 +20,38 @@ class RouterBiasTests(unittest.TestCase):
         library_path = Path(cls.temporary.name) / "libinkling_router_bias.so"
         subprocess.run(
             [
-                "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-                "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-                "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c",
-                "-fPIC", "-shared", str(cls.root / "shared/inkling_router_bias.c"),
-                "-lm", "-o", str(library_path),
-            ], check=True,
+                "cc",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-ffp-contract=off",
+                "-fno-tree-vectorize",
+                "-march=x86-64",
+                "-mno-avx",
+                "-mno-avx2",
+                "-mno-fma",
+                "-mno-f16c",
+                "-fPIC",
+                "-shared",
+                str(cls.root / "shared/inkling_router_bias.c"),
+                "-lm",
+                "-o",
+                str(library_path),
+            ],
+            check=True,
         )
         cls.library = ctypes.CDLL(str(library_path))
         cls.function = cls.library.inkling_router_bias_add_f32
         cls.pointer = ctypes.POINTER(ctypes.c_float)
-        cls.function.argtypes = [cls.pointer, cls.pointer, ctypes.c_uint64,
-                                 ctypes.c_uint64, cls.pointer]
+        cls.function.argtypes = [
+            cls.pointer,
+            cls.pointer,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            cls.pointer,
+        ]
         cls.function.restype = ctypes.c_int
 
     @classmethod
@@ -42,8 +63,11 @@ class RouterBiasTests(unittest.TestCase):
         bias = np.array([0.125, -0.25], dtype=np.float32)
         output = np.full_like(probabilities, -1.0)
         status = self.function(
-            probabilities.ctypes.data_as(self.pointer), bias.ctypes.data_as(self.pointer),
-            2, 2, output.ctypes.data_as(self.pointer),
+            probabilities.ctypes.data_as(self.pointer),
+            bias.ctypes.data_as(self.pointer),
+            2,
+            2,
+            output.ctypes.data_as(self.pointer),
         )
         expected = (probabilities + bias).astype(np.float32)
         self.assertEqual(status, 0)
@@ -54,14 +78,20 @@ class RouterBiasTests(unittest.TestCase):
         bias = np.zeros(2, dtype=np.float32)
         output = np.array([[-3.0, -4.0]], dtype=np.float32)
         status = self.function(
-            probabilities.ctypes.data_as(self.pointer), bias.ctypes.data_as(self.pointer),
-            1, 2, output.ctypes.data_as(self.pointer),
+            probabilities.ctypes.data_as(self.pointer),
+            bias.ctypes.data_as(self.pointer),
+            1,
+            2,
+            output.ctypes.data_as(self.pointer),
         )
         self.assertEqual(status, 3)
         np.testing.assert_array_equal(output, [[-3.0, -4.0]])
         status = self.function(
-            bias.ctypes.data_as(self.pointer), bias.ctypes.data_as(self.pointer),
-            1, 2, bias.ctypes.data_as(self.pointer),
+            bias.ctypes.data_as(self.pointer),
+            bias.ctypes.data_as(self.pointer),
+            1,
+            2,
+            bias.ctypes.data_as(self.pointer),
         )
         self.assertEqual(status, 1)
 

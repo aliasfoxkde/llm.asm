@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare an .asmbin model's prefill logits with its BF16/F16 HF source."""
+
 import argparse
 import hashlib
 import json
@@ -49,8 +50,9 @@ def main():
     parser.add_argument("--model", required=True, help="Q8/Q4 .asmbin candidate")
     parser.add_argument("--reference-dir", required=True, help="Local BF16/F16 Hugging Face model")
     parser.add_argument("--binary", required=True, help="Production asm-llm binary")
-    parser.add_argument("--prompts-json", required=True,
-                        help="JSON array of non-empty token-ID arrays")
+    parser.add_argument(
+        "--prompts-json", required=True, help="JSON array of non-empty token-ID arrays"
+    )
     parser.add_argument("--report", required=True, help="Output JSON report")
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--torch-threads", type=int, default=4)
@@ -60,9 +62,13 @@ def main():
 
     with open(args.prompts_json, encoding="utf-8") as stream:
         prompts = json.load(stream)
-    if not isinstance(prompts, list) or not prompts or any(
-        not isinstance(row, list) or not row or any(not isinstance(token, int) for token in row)
-        for row in prompts
+    if (
+        not isinstance(prompts, list)
+        or not prompts
+        or any(
+            not isinstance(row, list) or not row or any(not isinstance(token, int) for token in row)
+            for row in prompts
+        )
     ):
         raise SystemExit("prompts JSON must be a non-empty array of non-empty integer arrays")
 
@@ -76,9 +82,20 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         for index, prompt_ids in enumerate(prompts):
             dump_path = os.path.join(directory, f"logits-{index}.f32")
-            cmd = [args.binary, "-m", args.model, "--raw", "--tokens",
-                   ",".join(map(str, prompt_ids)), "-n", "1", "-t", str(args.threads),
-                   "--dump-logits", dump_path]
+            cmd = [
+                args.binary,
+                "-m",
+                args.model,
+                "--raw",
+                "--tokens",
+                ",".join(map(str, prompt_ids)),
+                "-n",
+                "1",
+                "-t",
+                str(args.threads),
+                "--dump-logits",
+                dump_path,
+            ]
             start = time.perf_counter()
             proc = subprocess.run(cmd, capture_output=True, text=True)
             elapsed = time.perf_counter() - start
@@ -88,22 +105,33 @@ def main():
             input_ids = torch.tensor([prompt_ids], dtype=torch.long)
             attention_mask = torch.ones_like(input_ids)
             with torch.no_grad():
-                expected = reference(input_ids, attention_mask=attention_mask).logits[0, -1].float().numpy()
+                expected = (
+                    reference(input_ids, attention_mask=attention_mask)
+                    .logits[0, -1]
+                    .float()
+                    .numpy()
+                )
             if candidate.shape != expected.shape:
-                raise SystemExit(f"logit shape mismatch: asm={candidate.shape}, reference={expected.shape}")
-            results.append({
-                "index": index,
-                "prompt_tokens": len(prompt_ids),
-                "assembly_elapsed_seconds": elapsed,
-                **compare(expected, candidate),
-            })
+                raise SystemExit(
+                    f"logit shape mismatch: asm={candidate.shape}, reference={expected.shape}"
+                )
+            results.append(
+                {
+                    "index": index,
+                    "prompt_tokens": len(prompt_ids),
+                    "assembly_elapsed_seconds": elapsed,
+                    **compare(expected, candidate),
+                }
+            )
 
     mean_cosine = float(np.mean([row["cosine"] for row in results]))
     top1_agreement = float(np.mean([row["top1_match"] for row in results]))
     passed = mean_cosine >= args.min_mean_cosine and top1_agreement >= args.min_top1_agreement
     report = {
         "model_sha256": sha256(args.model),
-        "reference_model_safetensors_sha256": sha256(os.path.join(args.reference_dir, "model.safetensors")),
+        "reference_model_safetensors_sha256": sha256(
+            os.path.join(args.reference_dir, "model.safetensors")
+        ),
         "binary_sha256": sha256(args.binary),
         "prompt_ids_sha256": sha256(args.prompts_json),
         "threads": args.threads,

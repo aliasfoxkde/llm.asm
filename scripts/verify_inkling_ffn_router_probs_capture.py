@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate Inkling router sigmoid probabilities from captured logits."""
+
 from __future__ import annotations
 
 import argparse
@@ -72,13 +73,20 @@ def validate(model: Path, trace: Path, logits_trace: Path) -> dict:
     for pin in (metadata, logits_meta):
         if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != "8":
             raise ValueError("source/prompt pin mismatch")
-    if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS) or set(logits_visits) != set(SLOTS):
+    if (
+        metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+        or set(logits_visits) != set(SLOTS)
+    ):
         raise ValueError("router visit slots differ")
 
     results = []
     for slot in SLOTS:
         visit = visits[slot]
-        if visit["meta"].get("logits_node") != f"ffn_moe_logits-{slot}" or visit["meta"].get("probabilities_node") != f"ffn_moe_probs-{slot}":
+        if (
+            visit["meta"].get("logits_node") != f"ffn_moe_logits-{slot}"
+            or visit["meta"].get("probabilities_node") != f"ffn_moe_probs-{slot}"
+        ):
             raise ValueError(f"router callback names differ at slot {slot}")
         roles = visit["roles"]
         if set(roles) != {"router_logits", "router_probabilities"}:
@@ -86,9 +94,14 @@ def validate(model: Path, trace: Path, logits_trace: Path) -> dict:
         logits = roles["router_logits"]
         probabilities = roles["router_probabilities"]
         for role, record, operation in (
-            ("logits", logits, "MUL_MAT"), ("probabilities", probabilities, "UNARY")
+            ("logits", logits, "MUL_MAT"),
+            ("probabilities", probabilities, "UNARY"),
         ):
-            if (record["meta"].get("op"), record["meta"].get("type"), record["meta"].get("shape")) != (operation, "f32", "128,8,1,1"):
+            if (
+                record["meta"].get("op"),
+                record["meta"].get("type"),
+                record["meta"].get("shape"),
+            ) != (operation, "f32", "128,8,1,1"):
                 raise ValueError(f"router {role} op/type/shape differs at slot {slot}")
             if record["values"] is None or record["values"].size != ELEMENTS:
                 raise ValueError(f"router {role} element count differs at slot {slot}")
@@ -110,13 +123,15 @@ def validate(model: Path, trace: Path, logits_trace: Path) -> dict:
             raise AssertionError(f"router sigmoid mismatch at slot {slot}: {error} > {TOLERANCE}")
         if np.any(actual < 0.0) or np.any(actual > 1.0):
             raise AssertionError(f"router sigmoid range invalid at slot {slot}")
-        results.append({
-            "state_slot": int(slot),
-            "probability_elements": ELEMENTS,
-            "max_abs_error_vs_f64_sigmoid": error,
-            "tolerance": TOLERANCE,
-            "probabilities_within_unit_interval": True,
-        })
+        results.append(
+            {
+                "state_slot": int(slot),
+                "probability_elements": ELEMENTS,
+                "max_abs_error_vs_f64_sigmoid": error,
+                "tolerance": TOLERANCE,
+                "probabilities_within_unit_interval": True,
+            }
+        )
     return {
         "task": "P1.229",
         "model_sha256": MODEL_SHA256,

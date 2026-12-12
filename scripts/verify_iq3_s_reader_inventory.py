@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stream pinned IQ3_S tensor ranges through GGUF.read_f32 and compare P1.63 hashes."""
+
 from __future__ import annotations
 
 import argparse
@@ -10,7 +11,6 @@ import math
 import urllib.request
 from pathlib import Path
 
-import numpy as np
 
 from gguf_iq3_s import BLOCK_BYTES
 from gguf_q2_to_asmbin import GGML_IQ3_S, GGUF
@@ -38,7 +38,10 @@ def verify_stream(tensor: dict, reference: dict, stream, chunk_blocks: int = CHU
         raise ValueError("IQ3_S element count must be divisible by 256")
     blocks = elements // 256
     expected_bytes = blocks * BLOCK_BYTES
-    if tensor.get("byte_size") != expected_bytes or reference.get("payload_bytes") != expected_bytes:
+    if (
+        tensor.get("byte_size") != expected_bytes
+        or reference.get("payload_bytes") != expected_bytes
+    ):
         raise ValueError("inventory/reference byte size disagrees with IQ3_S block layout")
     if tuple(reference.get("shape", ())) != shape or reference.get("type_id") != 21:
         raise ValueError("tensor shape/type differs from the P1.63 reference")
@@ -54,8 +57,9 @@ def verify_stream(tensor: dict, reference: dict, stream, chunk_blocks: int = CHU
         reader = GGUF.__new__(GGUF)
         reader.f = io.BytesIO(raw)
         name = tensor["name"]
-        reader.tensors = {name: {"shape": (count * 256,), "type": GGML_IQ3_S,
-                                  "start": 0, "nbytes": len(raw)}}
+        reader.tensors = {
+            name: {"shape": (count * 256,), "type": GGML_IQ3_S, "start": 0, "nbytes": len(raw)}
+        }
         values = reader.read_f32(name)
         decoded_hash.update(values.astype("<f4", copy=False).tobytes())
     if stream.read(1):
@@ -67,17 +71,28 @@ def verify_stream(tensor: dict, reference: dict, stream, chunk_blocks: int = CHU
     if actual_decoded != reference["decoded_f32_sha256"]:
         raise ValueError(f"generic-reader decoded hash differs from P1.63 oracle: {tensor['name']}")
     return {
-        "name": tensor["name"], "shape": list(shape), "type_id": 21,
-        "offset": tensor["offset"], "payload_bytes": expected_bytes, "blocks": blocks,
-        "payload_sha256": actual_payload, "reader_decoded_f32_sha256": actual_decoded,
-        "matches_p1_63_payload": True, "matches_p1_63_oracle_f32": True,
+        "name": tensor["name"],
+        "shape": list(shape),
+        "type_id": 21,
+        "offset": tensor["offset"],
+        "payload_bytes": expected_bytes,
+        "blocks": blocks,
+        "payload_sha256": actual_payload,
+        "reader_decoded_f32_sha256": actual_decoded,
+        "matches_p1_63_payload": True,
+        "matches_p1_63_oracle_f32": True,
         "chunk_blocks": chunk_blocks,
     }
 
 
-def verify_inventory(inventory: dict, reference: dict, artifact_url: str = ARTIFACT_URL,
-                     opener=urllib.request.urlopen, progress=print,
-                     chunk_blocks: int = CHUNK_BLOCKS) -> dict:
+def verify_inventory(
+    inventory: dict,
+    reference: dict,
+    artifact_url: str = ARTIFACT_URL,
+    opener=urllib.request.urlopen,
+    progress=print,
+    chunk_blocks: int = CHUNK_BLOCKS,
+) -> dict:
     if inventory.get("file") != ARTIFACT_FILE or inventory.get("file_size") != ARTIFACT_SIZE:
         raise ValueError("inventory does not match the pinned IQ3_S GGUF artifact")
     if reference.get("artifact_revision") != "f0da1097633dd7c2f5733e4077cff861be122245":
@@ -86,8 +101,9 @@ def verify_inventory(inventory: dict, reference: dict, artifact_url: str = ARTIF
         raise ValueError("P1.63 reference artifact hash does not match the pinned manifest")
     if reference.get("artifact_file_size") != ARTIFACT_SIZE:
         raise ValueError("P1.63 reference artifact size does not match the pinned manifest")
-    tensors = sorted((t for t in inventory.get("tensors", []) if t.get("type_id") == 21),
-                     key=lambda t: t["name"])
+    tensors = sorted(
+        (t for t in inventory.get("tensors", []) if t.get("type_id") == 21), key=lambda t: t["name"]
+    )
     if {t["name"] for t in tensors} != EXPECTED_TENSORS or len(tensors) != 4:
         raise ValueError("pinned IQ3_S tensor inventory changed")
     references = {t["name"]: t for t in reference.get("tensors", [])}
@@ -110,7 +126,9 @@ def verify_inventory(inventory: dict, reference: dict, artifact_url: str = ARTIF
         )
         with opener(request, timeout=120) as response:
             if response.status != 206:
-                raise ValueError(f"expected HTTP 206 for {tensor['name']}; received {response.status}")
+                raise ValueError(
+                    f"expected HTTP 206 for {tensor['name']}; received {response.status}"
+                )
             expected_range = f"bytes {start}-{end}/{ARTIFACT_SIZE}"
             if response.headers.get("Content-Range") != expected_range:
                 raise ValueError(f"unexpected Content-Range for {tensor['name']}")
@@ -119,12 +137,16 @@ def verify_inventory(inventory: dict, reference: dict, artifact_url: str = ARTIF
         total += length
         progress(f"{index}/{len(tensors)} {tensor['name']} PASS ({length} bytes)")
     return {
-        "artifact": ARTIFACT_FILE, "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
-        "artifact_file_size": ARTIFACT_SIZE, "artifact_sha256_pinned_not_recomputed": ARTIFACT_SHA256,
-        "tensor_count": len(results), "total_payload_bytes": total,
+        "artifact": ARTIFACT_FILE,
+        "artifact_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+        "artifact_file_size": ARTIFACT_SIZE,
+        "artifact_sha256_pinned_not_recomputed": ARTIFACT_SHA256,
+        "tensor_count": len(results),
+        "total_payload_bytes": total,
         "all_reader_hashes_match_p1_63": True,
         "retrieval": "sequential immutable-revision HTTP range requests; payloads not persisted",
-        "chunk_blocks": chunk_blocks, "tensors": results,
+        "chunk_blocks": chunk_blocks,
+        "tensors": results,
     }
 
 
@@ -137,11 +159,15 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = verify_inventory(
-        json.loads(args.inventory.read_text()), json.loads(args.p1_63_reference.read_text()),
-        artifact_url=args.url, chunk_blocks=args.chunk_blocks,
+        json.loads(args.inventory.read_text()),
+        json.loads(args.p1_63_reference.read_text()),
+        artifact_url=args.url,
+        chunk_blocks=args.chunk_blocks,
     )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['tensor_count']} IQ3_S tensors / {result['total_payload_bytes']} bytes; reader hashes match P1.63")
+    print(
+        f"PASS: {result['tensor_count']} IQ3_S tensors / {result['total_payload_bytes']} bytes; reader hashes match P1.63"
+    )
     return 0
 
 

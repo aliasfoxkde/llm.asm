@@ -1,4 +1,5 @@
 """Event/transcript ledger: append-only event storage and reconstruction."""
+
 from __future__ import annotations
 
 import time

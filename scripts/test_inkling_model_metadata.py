@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests pinned Inkling GGUF metadata validation and fail-closed behavior."""
+
 from __future__ import annotations
 
 import copy
@@ -10,14 +11,22 @@ from pathlib import Path
 from check_inkling_model_metadata import validate
 
 ROOT = Path(__file__).resolve().parents[1]
-INVENTORY = json.loads((ROOT / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
-MANIFEST = json.loads((ROOT / "docs/history/evidence/2026-12-04-inkling-model-manifest.json").read_text())
+INVENTORY = json.loads(
+    (ROOT / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()
+)
+MANIFEST = json.loads(
+    (ROOT / "docs/history/evidence/2026-12-04-inkling-model-manifest.json").read_text()
+)
 
 
 class InklingModelMetadataTests(unittest.TestCase):
     def check(self, inventory=None, manifest=None):
-        return validate(copy.deepcopy(inventory or INVENTORY), copy.deepcopy(manifest or MANIFEST),
-                        "fixture.json", "0" * 64)
+        return validate(
+            copy.deepcopy(inventory or INVENTORY),
+            copy.deepcopy(manifest or MANIFEST),
+            "fixture.json",
+            "0" * 64,
+        )
 
     def test_pinned_metadata_matches_manifest_and_remains_non_executable(self):
         result = self.check()

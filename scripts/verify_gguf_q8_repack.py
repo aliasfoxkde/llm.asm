@@ -23,14 +23,22 @@ def verify(inventory: dict, tensor_name: str, source_payload: bytes) -> dict:
     rows, columns = tensor["shape"]
     target_payload = repack_q8_0_split_rows(source_payload, rows, columns)
     manifest = build_q8_0_conversion_manifest(
-        source_name=tensor_name, source_shape=(rows, columns),
-        source_payload=source_payload, target_payload=target_payload,
+        source_name=tensor_name,
+        source_shape=(rows, columns),
+        source_payload=source_payload,
+        target_payload=target_payload,
     )
 
     source_reader = GGUF.__new__(GGUF)
     source_reader.f = io.BytesIO(source_payload)
-    source_reader.tensors = {tensor_name: {"shape": (rows, columns), "type": GGML_Q8_0,
-                                           "start": 0, "nbytes": len(source_payload)}}
+    source_reader.tensors = {
+        tensor_name: {
+            "shape": (rows, columns),
+            "type": GGML_Q8_0,
+            "start": 0,
+            "nbytes": len(source_payload),
+        }
+    }
     source_values = source_reader.read_f32(tensor_name).reshape(-1)
 
     codes_per_row = rows * columns
@@ -40,20 +48,31 @@ def verify(inventory: dict, tensor_name: str, source_payload: bytes) -> dict:
     for row in range(rows):
         c0 = row * columns
         r0 = row * row_stride
-        q = np.frombuffer(target_payload[r0:r0 + columns], dtype=np.int8).astype(np.float32).reshape(columns // 32, 32)
+        q = (
+            np.frombuffer(target_payload[r0 : r0 + columns], dtype=np.int8)
+            .astype(np.float32)
+            .reshape(columns // 32, 32)
+        )
         s0 = r0 + columns
-        scales = np.frombuffer(target_payload[s0:s0 + scales_per_row], dtype="<f2").astype(np.float32)
-        output_values[c0:c0 + columns] = (q * scales[:, None]).reshape(-1)
+        scales = np.frombuffer(target_payload[s0 : s0 + scales_per_row], dtype="<f2").astype(
+            np.float32
+        )
+        output_values[c0 : c0 + columns] = (q * scales[:, None]).reshape(-1)
     if not np.array_equal(source_values, output_values):
         raise ValueError("split-row values differ from source GGML decoding")
     return {
-        "tensor": tensor_name, "shape_rows_columns": [rows, columns],
+        "tensor": tensor_name,
+        "shape_rows_columns": [rows, columns],
         "source_payload_bytes": len(source_payload),
         "source_payload_sha256": hashlib.sha256(source_payload).hexdigest(),
         "target_payload_bytes": len(target_payload),
         "target_payload_sha256": hashlib.sha256(target_payload).hexdigest(),
-        "source_decoded_f32_sha256": hashlib.sha256(source_values.astype("<f4").tobytes()).hexdigest(),
-        "target_decoded_f32_sha256": hashlib.sha256(output_values.astype("<f4").tobytes()).hexdigest(),
+        "source_decoded_f32_sha256": hashlib.sha256(
+            source_values.astype("<f4").tobytes()
+        ).hexdigest(),
+        "target_decoded_f32_sha256": hashlib.sha256(
+            output_values.astype("<f4").tobytes()
+        ).hexdigest(),
         "decoded_values_bitwise_equal": True,
         "conversion_manifest": manifest,
     }
@@ -66,7 +85,9 @@ def main() -> int:
     parser.add_argument("payload", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = verify(json.loads(args.inventory.read_text()), args.tensor_name, args.payload.read_bytes())
+    result = verify(
+        json.loads(args.inventory.read_text()), args.tensor_name, args.payload.read_bytes()
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(f"PASS: {result['tensor']} repacked; {result['decoded_values_bitwise_equal']=}")
     return 0

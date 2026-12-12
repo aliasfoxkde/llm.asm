@@ -31,7 +31,9 @@ class ExpertConfigTests(unittest.TestCase):
     def setUp(self) -> None:
         self.config = json.loads((EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json").read_text())
         self.defaults = copy.deepcopy(self.config)
-        self.defaults["runtime"].update({"threads": "auto", "context_tokens": 256, "max_new_tokens": 8})
+        self.defaults["runtime"].update(
+            {"threads": "auto", "context_tokens": 256, "max_new_tokens": 8}
+        )
         self.config["runtime"].update({"threads": 5, "context_tokens": 512, "max_new_tokens": 8})
 
     def test_supported_overrides_and_reset_to_defaults(self) -> None:
@@ -52,11 +54,19 @@ class ExpertConfigTests(unittest.TestCase):
     def test_all_non_supported_tuning_families_are_rejected(self) -> None:
         self.assertTrue(EXPERT_UNSUPPORTED_CONTROLS)
         unsupported_paths = (
-            "runtime.cpu_isa", "runtime.cpu_affinity", "gpu.batch", "model.quantization",
-            "runtime.kv_cache", "runtime.dflash2", "runtime.table_cache", "runtime.expert_placement",
+            "runtime.cpu_isa",
+            "runtime.cpu_affinity",
+            "gpu.batch",
+            "model.quantization",
+            "runtime.kv_cache",
+            "runtime.dflash2",
+            "runtime.table_cache",
+            "runtime.expert_placement",
         )
         for path in unsupported_paths:
-            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "unsupported_expert_option"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                ValueError, "unsupported_expert_option"
+            ):
                 apply_expert_overrides(self.config, self.defaults, [f"{path}=1"], [])
         self.assertTrue(EXPERT_SUPPORTED_PATHS.issuperset({"runtime.threads", "selection.backend"}))
 
@@ -64,9 +74,13 @@ class ExpertConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expert_config_invalid"):
             apply_expert_overrides(self.config, self.defaults, ["runtime.threads=0"], [])
         with self.assertRaisesRegex(ValueError, "duplicate_expert_override"):
-            apply_expert_overrides(self.config, self.defaults, ["runtime.threads=3", "runtime.threads=4"], [])
+            apply_expert_overrides(
+                self.config, self.defaults, ["runtime.threads=3", "runtime.threads=4"], []
+            )
         with self.assertRaisesRegex(ValueError, "expert_override_reset_conflict"):
-            apply_expert_overrides(self.config, self.defaults, ["runtime.threads=3"], ["runtime.threads"])
+            apply_expert_overrides(
+                self.config, self.defaults, ["runtime.threads=3"], ["runtime.threads"]
+            )
         with self.assertRaisesRegex(ValueError, "override_value_must_be_json"):
             apply_expert_overrides(self.config, self.defaults, ["runtime.threads=auto"], [])
 
@@ -86,22 +100,49 @@ class ExpertConfigTests(unittest.TestCase):
             defaults = copy.deepcopy(self.defaults)
             for item in (config, defaults):
                 item["model"] = {"path": str(model_file), "sha256": model_sha}
-            hardware = json.loads((EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json").read_text())
-            model = json.loads((EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json").read_text())
+            hardware = json.loads(
+                (EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json").read_text()
+            )
+            model = json.loads(
+                (EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json").read_text()
+            )
             model["model"]["weights"][0]["sha256"] = model_sha
             model_sha256 = canonical_digest(model["model"])
             model["fingerprints"]["model_sha256"] = model_sha256
-            model["fingerprints"]["runtime_contract_sha256"] = canonical_digest({"model_sha256": model_sha256, "runtime_contract": model["runtime_contract"]})
-            paths = {name: root / f"{name}.json" for name in ("config", "defaults", "hardware", "model")}
-            for name, value in (("config", config), ("defaults", defaults), ("hardware", hardware), ("model", model)):
+            model["fingerprints"]["runtime_contract_sha256"] = canonical_digest(
+                {"model_sha256": model_sha256, "runtime_contract": model["runtime_contract"]}
+            )
+            paths = {
+                name: root / f"{name}.json" for name in ("config", "defaults", "hardware", "model")
+            }
+            for name, value in (
+                ("config", config),
+                ("defaults", defaults),
+                ("hardware", hardware),
+                ("model", model),
+            ):
                 paths[name].write_text(json.dumps(value))
             output = io.StringIO()
-            with mock.patch.dict("os.environ", {"CUDA_VISIBLE_DEVICES": ""}), contextlib.redirect_stdout(output):
-                code = main([
-                    "expert", "--config", str(paths["config"]), "--defaults", str(paths["defaults"]),
-                    "--hardware", str(paths["hardware"]), "--model-fingerprint", str(paths["model"]),
-                    "--override", "sampling.temperature=0.2", "--reset", "runtime.threads",
-                ])
+            with mock.patch.dict(
+                "os.environ", {"CUDA_VISIBLE_DEVICES": ""}
+            ), contextlib.redirect_stdout(output):
+                code = main(
+                    [
+                        "expert",
+                        "--config",
+                        str(paths["config"]),
+                        "--defaults",
+                        str(paths["defaults"]),
+                        "--hardware",
+                        str(paths["hardware"]),
+                        "--model-fingerprint",
+                        str(paths["model"]),
+                        "--override",
+                        "sampling.temperature=0.2",
+                        "--reset",
+                        "runtime.threads",
+                    ]
+                )
         result = json.loads(output.getvalue())
         self.assertEqual(code, 0)
         self.assertEqual(result["schema"], "llm.asm.expert-config-result-v1")
@@ -128,12 +169,21 @@ class ExpertConfigTests(unittest.TestCase):
             output = io.StringIO()
             errors = io.StringIO()
             with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
-                code = main([
-                    "expert", "--config", str(config_path), "--defaults", str(defaults_path),
-                    "--hardware", str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
-                    "--model-fingerprint", str(EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json"),
-                    "--override", "runtime.cpu_isa=AVX2",
-                ])
+                code = main(
+                    [
+                        "expert",
+                        "--config",
+                        str(config_path),
+                        "--defaults",
+                        str(defaults_path),
+                        "--hardware",
+                        str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
+                        "--model-fingerprint",
+                        str(EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json"),
+                        "--override",
+                        "runtime.cpu_isa=AVX2",
+                    ]
+                )
         result = json.loads(errors.getvalue())
         self.assertEqual(code, 2)
         self.assertEqual(result["status"], "invalid")

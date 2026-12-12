@@ -12,11 +12,11 @@ The full-render/full-tokenize path remains the oracle. Incremental append
 is accepted only when segment stitching produces byte-for-byte identical
 token IDs to the oracle.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
-import time
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
@@ -24,24 +24,29 @@ from typing import Any, Callable, Optional
 @dataclass(frozen=True)
 class SegmentIdentity:
     """Identity of a prompt segment that affects tokenization."""
+
     tokenizer_hash: str
     template_id: str
     system_instruction_hash: str
     tool_registry_hash: str
 
     def fingerprint(self) -> str:
-        data = json.dumps({
-            "tokenizer_hash": self.tokenizer_hash,
-            "template_id": self.template_id,
-            "system_instruction_hash": self.system_instruction_hash,
-            "tool_registry_hash": self.tool_registry_hash,
-        }, sort_keys=True)
+        data = json.dumps(
+            {
+                "tokenizer_hash": self.tokenizer_hash,
+                "template_id": self.template_id,
+                "system_instruction_hash": self.system_instruction_hash,
+                "tool_registry_hash": self.tool_registry_hash,
+            },
+            sort_keys=True,
+        )
         return hashlib.sha256(data.encode()).hexdigest()[:16]
 
 
 @dataclass
 class PromptSegment:
     """A segment of the prompt with its token IDs and metadata."""
+
     segment_id: str
     kind: str  # "system", "user", "assistant", "tool", "compaction"
     content_hash: str
@@ -53,6 +58,7 @@ class PromptSegment:
     @staticmethod
     def new_id() -> str:
         import uuid
+
         return "seg_" + uuid.uuid4().hex[:16]
 
 
@@ -239,4 +245,3 @@ def build_prompt_segments(
             segments.append(("tool", str(content)))
 
     return segments
-

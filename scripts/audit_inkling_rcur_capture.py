@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit whether layer-11 Rcur has a bounded upstream capture and tensor contract."""
+
 from __future__ import annotations
 
 import argparse
@@ -82,23 +83,40 @@ def main() -> int:
         if row is None or (row["type_name"], row["shape"], row["byte_size"]) != expected:
             raise ValueError(f"pinned tensor metadata differs for {name}")
 
-    matmuls = [row for row in parse_matmul_metadata(args.matmul_trace) if row.get("weight_name") == R_WEIGHT]
+    matmuls = [
+        row
+        for row in parse_matmul_metadata(args.matmul_trace)
+        if row.get("weight_name") == R_WEIGHT
+    ]
     if len(matmuls) != 3:
         raise ValueError(f"expected three BF16 R projection matrix nodes, got {len(matmuls)}")
     for row in matmuls:
-        if (row["op_id"], row["weight_type"], row["input_type"], row["output_type"],
-                row["weight_ne"], row["input_ne"], row["output_ne"]) != (
-                "28", "30", "0", "0", "2304,384,1,1", "2304,8,1,1", "384,8,1,1"):
+        if (
+            row["op_id"],
+            row["weight_type"],
+            row["input_type"],
+            row["output_type"],
+            row["weight_ne"],
+            row["input_ne"],
+            row["output_ne"],
+        ) != ("28", "30", "0", "0", "2304,384,1,1", "2304,8,1,1", "384,8,1,1"):
             raise ValueError("R projection matmul metadata differs from expected BF16×F32 contract")
 
     trace_results = []
-    for index, (path, expected_name) in enumerate(zip(args.rcur_traces, EXPECTED_RCUR_NAMES, strict=True)):
+    for index, (path, expected_name) in enumerate(
+        zip(args.rcur_traces, EXPECTED_RCUR_NAMES, strict=True)
+    ):
         fields, values = parse_named_trace(path)
         if fields["tensor_name"] != expected_name or fields["matching_callback_nodes"] != "1":
             raise ValueError(f"Rcur named callback is absent or ambiguous: {expected_name}")
-        if fields["prompt"] != "What is 1 + 1?" or fields["prompt_token_count"] != "8" or \
-                fields["tensor_ne"] != "16,24,8,1" or fields["input0_ne"] != "16,24,8,1" or \
-                fields["input1_ne"] != "1,1,8,1" or fields["operation_id"] != "6":
+        if (
+            fields["prompt"] != "What is 1 + 1?"
+            or fields["prompt_token_count"] != "8"
+            or fields["tensor_ne"] != "16,24,8,1"
+            or fields["input0_ne"] != "16,24,8,1"
+            or fields["input1_ne"] != "1,1,8,1"
+            or fields["operation_id"] != "6"
+        ):
             raise ValueError(f"Rcur callback shape or fixture differs for {expected_name}")
         before_tau = values["input0_hex"]
         tau = values["input1_hex"]
@@ -108,16 +126,20 @@ def main() -> int:
         if not np.array_equal(tau, np.ones(8, dtype=np.float32)):
             raise ValueError(f"Rcur tau is not the identity case for {expected_name}")
         if not np.array_equal(output, before_tau):
-            raise ValueError(f"Rcur output differs from clip input under identity tau for {expected_name}")
-        trace_results.append({
-            "visit_index": index,
-            "state_slot": (11, 29, 41)[index],
-            "callback_name": expected_name,
-            "trace_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            "captured_values": int(output.size),
-            "tau_identity": True,
-            "post_clip_callback_available": True,
-        })
+            raise ValueError(
+                f"Rcur output differs from clip input under identity tau for {expected_name}"
+            )
+        trace_results.append(
+            {
+                "visit_index": index,
+                "state_slot": (11, 29, 41)[index],
+                "callback_name": expected_name,
+                "trace_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "captured_values": int(output.size),
+                "tau_identity": True,
+                "post_clip_callback_available": True,
+            }
+        )
 
     catalog = load_catalog()
     with VerifiedTensorPayloads(catalog, args.model) as reader:
@@ -136,9 +158,15 @@ def main() -> int:
         "model_sha256": MODEL_SHA256,
         "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
         "relative_metadata": expected_metadata,
-        "tensor_contracts": {name: {"type": value[0], "shape": value[1], "bytes": value[2],
-                                     "payload_sha256": tensor_hashes[name]}
-                             for name, value in expected_tensors.items()},
+        "tensor_contracts": {
+            name: {
+                "type": value[0],
+                "shape": value[1],
+                "bytes": value[2],
+                "payload_sha256": tensor_hashes[name],
+            }
+            for name, value in expected_tensors.items()
+        },
         "bf16_projection_matmul_uses": len(matmuls),
         "post_clip_callback_visits": trace_results,
         "callback_tau_is_identity_for_positions_0_to_7": True,
@@ -149,8 +177,10 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS Rcur feasibility audit: three BF16 matrix nodes and three uniquely named post-clip callbacks; "
-          "raw BF16 projection comparison remains the next task")
+    print(
+        "PASS Rcur feasibility audit: three BF16 matrix nodes and three uniquely named post-clip callbacks; "
+        "raw BF16 projection comparison remains the next task"
+    )
     return 0
 
 

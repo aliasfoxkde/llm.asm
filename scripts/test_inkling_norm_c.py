@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test baseline-safe C RMS and learned-weight operators on model captures."""
+
 from __future__ import annotations
 
 import argparse
@@ -28,11 +29,39 @@ def ptr(values: np.ndarray):
 
 def compile(directory: Path) -> Path:
     library = directory / "libinkling_norm.so"
-    common = ["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64", "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c"]
-    subprocess.run([*common, "-fPIC", "-shared", "shared/inkling_control.c", "shared/inkling_norm.c", "-lm", "-o", str(library)], check=True)
+    common = [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ffp-contract=off",
+        "-fno-tree-vectorize",
+        "-march=x86-64",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-fma",
+        "-mno-f16c",
+    ]
+    subprocess.run(
+        [
+            *common,
+            "-fPIC",
+            "-shared",
+            "shared/inkling_control.c",
+            "shared/inkling_norm.c",
+            "-lm",
+            "-o",
+            str(library),
+        ],
+        check=True,
+    )
     obj = directory / "inkling_norm.o"
     subprocess.run([*common, "-c", "shared/inkling_norm.c", "-o", str(obj)], check=True)
-    disassembly = subprocess.run(["objdump", "-d", str(obj)], check=True, capture_output=True, text=True).stdout
+    disassembly = subprocess.run(
+        ["objdump", "-d", str(obj)], check=True, capture_output=True, text=True
+    ).stdout
     if any(re.search(r"\t(v[a-z0-9]+)\s", line) for line in disassembly.splitlines()):
         raise AssertionError("AVX/VEX instruction found in baseline norm object")
     return library
@@ -53,13 +82,22 @@ def run() -> None:
             raise ValueError(f"pinned trace hash mismatch: {path}")
     control_meta, control_visits = parse_mix(args.control_trace, "inkling-ffn-control-capture-v2")
     rms_meta, rms_visits = parse_rms(args.rms_trace, "inkling-ffn-norm-capture-v1")
-    weight_meta, weight_visits = parse_weight(args.weight_trace, "inkling-ffn-norm-weight-capture-v1")
+    weight_meta, weight_visits = parse_weight(
+        args.weight_trace, "inkling-ffn-norm-weight-capture-v1"
+    )
     for metadata in (control_meta, rms_meta, weight_meta):
-        if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+        if (
+            metadata.get("source_revision") != SOURCE_REVISION
+            or metadata.get("prompt_token_count") != "8"
+        ):
             raise ValueError("capture source/prompt mismatch")
     if weight_meta.get("model_sha256") not in (None, MODEL_SHA256):
         raise ValueError("model metadata mismatch")
-    if set(control_visits) != {"29", "41"} or set(rms_visits) != {"11", "29", "41"} or set(weight_visits) != {"11", "29", "41"}:
+    if (
+        set(control_visits) != {"29", "41"}
+        or set(rms_visits) != {"11", "29", "41"}
+        or set(weight_visits) != {"11", "29", "41"}
+    ):
         raise ValueError("capture visit set differs")
 
     with tempfile.TemporaryDirectory(prefix="inkling-norm-") as temp:
@@ -77,12 +115,17 @@ def run() -> None:
 
         checked = 0
         for slot in ("29", "41"):
-            control_inputs = [control_visits[slot][name]["values"].copy() for name in ("mixed_cur", "forget_gate", "gain_gate", "message")]
+            control_inputs = [
+                control_visits[slot][name]["values"].copy()
+                for name in ("mixed_cur", "forget_gate", "gain_gate", "message")
+            ]
             source = np.full(control_inputs[0].size, np.float32(91.0), dtype=np.float32)
             if control_fn(*(ptr(item) for item in control_inputs), source.size, ptr(source)) != 0:
                 raise AssertionError(f"controller failed before RMS at slot {slot}")
             if source.tobytes() != rms_visits[slot]["roles"]["norm_input"]["values"].tobytes():
-                raise AssertionError(f"controller output does not feed captured RMS input at slot {slot}")
+                raise AssertionError(
+                    f"controller output does not feed captured RMS input at slot {slot}"
+                )
             expected_norm = rms_visits[slot]["roles"]["norm_output"]["values"]
             weight = weight_visits[slot]["roles"]["norm_weight"]["values"].copy()
             expected_weighted = weight_visits[slot]["roles"]["weighted_output"]["values"]
@@ -131,7 +174,9 @@ def run() -> None:
         alias_weight = np.array([2.0, 0.5], dtype=np.float32)
         if weight_fn(ptr(alias), ptr(alias_weight), 2, 2, ptr(alias)) != 0:
             raise AssertionError("in-place norm-weight output alias failed")
-        print(f"PASS C RMS/norm-weight operators: {checked} model values exact at slots 29/41; atomicity and no-AVX pass")
+        print(
+            f"PASS C RMS/norm-weight operators: {checked} model values exact at slots 29/41; atomicity and no-AVX pass"
+        )
 
 
 if __name__ == "__main__":

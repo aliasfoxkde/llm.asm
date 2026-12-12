@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare pinned IQ3_XXS Q2_0 tensor ranges through Python and C decoders."""
+
 from __future__ import annotations
 
 import argparse
@@ -58,11 +59,26 @@ def verify(inventory: dict, url: str | None = None, session=None) -> dict:
     results = []
     with tempfile.TemporaryDirectory(prefix="q2-0-iq3xxs-oracle-") as temp:
         library = Path(temp) / "libq2_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=c11", "-shared", "-fPIC",
-                        str(ROOT / "scripts/reference/q2_0_upstream_oracle.c"), "-o", str(library)], check=True)
+        subprocess.run(
+            [
+                "gcc",
+                "-O2",
+                "-std=c11",
+                "-shared",
+                "-fPIC",
+                str(ROOT / "scripts/reference/q2_0_upstream_oracle.c"),
+                "-o",
+                str(library),
+            ],
+            check=True,
+        )
         oracle = ctypes.CDLL(str(library)).ggml_q2_0_dequantize_fixture
-        oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.c_int64,
-                           ctypes.POINTER(ctypes.c_float)]
+        oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         oracle.restype = ctypes.c_int
         for index, tensor in enumerate(sorted(tensors, key=lambda t: t["name"]), 1):
             shape = tuple(int(x) for x in tensor["shape"])
@@ -72,7 +88,9 @@ def verify(inventory: dict, url: str | None = None, session=None) -> dict:
             blocks = elements // 64
             expected_bytes = blocks * 18
             if tensor["byte_size"] != expected_bytes:
-                raise ValueError(f"{tensor['name']}: pinned byte size does not match 64-element Q2_0 blocks")
+                raise ValueError(
+                    f"{tensor['name']}: pinned byte size does not match 64-element Q2_0 blocks"
+                )
             payload_hash = hashlib.sha256()
             decoded_hash = hashlib.sha256()
             for first in range(0, blocks, CHUNK_BYTES // 18):
@@ -80,20 +98,40 @@ def verify(inventory: dict, url: str | None = None, session=None) -> dict:
                 length = count * 18
                 start = tensor["offset"] + first * 18
                 end = start + length - 1
-                response = session.get(url, headers={"Range": f"bytes={start}-{end}",
-                                                       "User-Agent": "llm.asm-readonly-validation"},
-                                       timeout=(30, 180), stream=True)
+                response = session.get(
+                    url,
+                    headers={
+                        "Range": f"bytes={start}-{end}",
+                        "User-Agent": "llm.asm-readonly-validation",
+                    },
+                    timeout=(30, 180),
+                    stream=True,
+                )
                 with response:
-                    if response.status_code != 206 or response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
-                        raise ValueError(f"unexpected range response for {tensor['name']} block {first}")
+                    if (
+                        response.status_code != 206
+                        or response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}"
+                    ):
+                        raise ValueError(
+                            f"unexpected range response for {tensor['name']} block {first}"
+                        )
                     raw = response.raw.read(length + 1)
                 if len(raw) != length:
-                    raise ValueError(f"truncated/oversized payload for {tensor['name']} block {first}")
+                    raise ValueError(
+                        f"truncated/oversized payload for {tensor['name']} block {first}"
+                    )
                 payload_hash.update(raw)
                 reader = GGUF.__new__(GGUF)
                 reader.f = io.BytesIO(raw)
-                reader.tensors = {tensor["name"]: {"shape": (count * 64,), "type": GGML_Q2_0,
-                                                     "start": 0, "nbytes": length, "q2_group": 64}}
+                reader.tensors = {
+                    tensor["name"]: {
+                        "shape": (count * 64,),
+                        "type": GGML_Q2_0,
+                        "start": 0,
+                        "nbytes": length,
+                        "q2_group": 64,
+                    }
+                }
                 py = reader.read_f32(tensor["name"]).reshape(-1)
                 source = (ctypes.c_uint8 * length).from_buffer_copy(raw)
                 output = (ctypes.c_float * (count * 64))()
@@ -103,20 +141,38 @@ def verify(inventory: dict, url: str | None = None, session=None) -> dict:
                 if not np.array_equal(py.view(np.uint32), c_values.view(np.uint32)):
                     raise ValueError(f"Python/C mismatch in {tensor['name']} block {first}")
                 decoded_hash.update(py.tobytes())
-            results.append({"name": tensor["name"], "shape": list(shape), "offset": tensor["offset"],
-                            "payload_bytes": expected_bytes, "blocks": blocks,
-                            "payload_sha256": payload_hash.hexdigest(),
-                            "decoded_f32_sha256": decoded_hash.hexdigest(), "python_c_bitwise_equal": True})
-            print(f"{index}/{len(tensors)} {tensor['name']} PASS ({expected_bytes} bytes)", flush=True)
+            results.append(
+                {
+                    "name": tensor["name"],
+                    "shape": list(shape),
+                    "offset": tensor["offset"],
+                    "payload_bytes": expected_bytes,
+                    "blocks": blocks,
+                    "payload_sha256": payload_hash.hexdigest(),
+                    "decoded_f32_sha256": decoded_hash.hexdigest(),
+                    "python_c_bitwise_equal": True,
+                }
+            )
+            print(
+                f"{index}/{len(tensors)} {tensor['name']} PASS ({expected_bytes} bytes)", flush=True
+            )
     if own_session:
         session.close()
-    return {"artifact": file, "revision": REVISION, "file_size": size,
-            "artifact_sha256_pinned_not_recomputed": sha256, "architecture": inventory["architecture"],
-            "group_size": 64, "group_size_source": "pinned ggml-common.h QK2_0=64",
-            "total_payload_bytes": sum(t["payload_bytes"] for t in results),
-            "tensor_count": len(results), "all_python_c_bitwise_equal": True,
-            "oracle": "formula transcription of pinned ggml dequantize_row_q2_0",
-            "retrieval": "sequential immutable-revision HTTP ranges; payload not persisted", "tensors": results}
+    return {
+        "artifact": file,
+        "revision": REVISION,
+        "file_size": size,
+        "artifact_sha256_pinned_not_recomputed": sha256,
+        "architecture": inventory["architecture"],
+        "group_size": 64,
+        "group_size_source": "pinned ggml-common.h QK2_0=64",
+        "total_payload_bytes": sum(t["payload_bytes"] for t in results),
+        "tensor_count": len(results),
+        "all_python_c_bitwise_equal": True,
+        "oracle": "formula transcription of pinned ggml dequantize_row_q2_0",
+        "retrieval": "sequential immutable-revision HTTP ranges; payload not persisted",
+        "tensors": results,
+    }
 
 
 def main() -> int:

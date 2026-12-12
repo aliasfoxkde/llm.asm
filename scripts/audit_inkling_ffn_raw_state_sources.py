@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit source producers for the captured main FFN raw-state stack."""
+
 from __future__ import annotations
 
 import argparse
@@ -41,7 +42,9 @@ def sha256(path: Path) -> str:
 def audit(upstream: Path, evidence: Path) -> dict:
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != SOURCE_REVISION:
         raise ValueError(f"upstream source revision mismatch: {revision}")
@@ -61,12 +64,16 @@ def audit(upstream: Path, evidence: Path) -> dict:
     if sha256(raw_path) != RAW_CAPTURE_SHA256:
         raise ValueError("P1.293 raw-state capture hash mismatch")
     validation = json.loads(validation_path.read_text())
-    if (validation.get("task") != "P1.293" or
-        validation.get("model_sha256") != MODEL_SHA256 or
-        validation.get("raw_sidecar_sha256") != RAW_CAPTURE_SHA256 or
-        set(validation.get("visits", {})) != {"29", "41"} or
-        any(not visit.get("bitwise") or not visit.get("all_finite")
-            for visit in validation["visits"].values())):
+    if (
+        validation.get("task") != "P1.293"
+        or validation.get("model_sha256") != MODEL_SHA256
+        or validation.get("raw_sidecar_sha256") != RAW_CAPTURE_SHA256
+        or set(validation.get("visits", {})) != {"29", "41"}
+        or any(
+            not visit.get("bitwise") or not visit.get("all_finite")
+            for visit in validation["visits"].values()
+        )
+    ):
         raise ValueError("P1.293 validated raw-state identity differs")
 
     return {

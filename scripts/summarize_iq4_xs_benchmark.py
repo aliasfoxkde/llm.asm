@@ -19,10 +19,15 @@ def main() -> int:
         if line.startswith("rep\t") or not line:
             continue
         rep, order, variant, duration, output_rows, checksum = line.split("\t")
-        rows[variant].append({
-            "rep": int(rep), "order": int(order), "duration_ns": int(duration),
-            "output_rows": int(output_rows), "checksum": float(checksum),
-        })
+        rows[variant].append(
+            {
+                "rep": int(rep),
+                "order": int(order),
+                "duration_ns": int(duration),
+                "output_rows": int(output_rows),
+                "checksum": float(checksum),
+            }
+        )
     if any(len(samples) != 11 for samples in rows.values()):
         raise ValueError("expected exactly eleven samples for each kernel")
     scalar_times = [sample["duration_ns"] for sample in rows["scalar"]]
@@ -42,14 +47,16 @@ def main() -> int:
             "samples_ns": scalar_times,
             "median_ns": scalar_median,
             "mad_ns": statistics.median(abs(value - scalar_median) for value in scalar_times),
-            "min_ns": min(scalar_times), "max_ns": max(scalar_times),
+            "min_ns": min(scalar_times),
+            "max_ns": max(scalar_times),
             "mac_per_second_at_median": 3072 * 2304 * 8 / (scalar_median / 1e9),
         },
         "sse41": {
             "samples_ns": sse_times,
             "median_ns": sse_median,
             "mad_ns": statistics.median(abs(value - sse_median) for value in sse_times),
-            "min_ns": min(sse_times), "max_ns": max(sse_times),
+            "min_ns": min(sse_times),
+            "max_ns": max(sse_times),
             "mac_per_second_at_median": 3072 * 2304 * 8 / (sse_median / 1e9),
         },
         "sse41_speedup_over_scalar": scalar_median / sse_median,
@@ -58,8 +65,10 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"scalar median {scalar_median:.0f} ns; SSE4.1 median {sse_median:.0f} ns; "
-          f"speedup {result['sse41_speedup_over_scalar']:.3f}x")
+    print(
+        f"scalar median {scalar_median:.0f} ns; SSE4.1 median {sse_median:.0f} ns; "
+        f"speedup {result['sse41_speedup_over_scalar']:.3f}x"
+    )
     return 0
 
 

@@ -13,9 +13,7 @@ THREAD_COUNTS = (1, 2, 4, 6, 12)
 MODEL_SHA256 = "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d"
 NGRAM_SHA256 = "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49"
 RUNTIME_SHA256 = "dde7bb1394075cc07db042c5735c8ac8455d04f38f155891e617a748545ff6da"
-RUNTIME_SOURCE_SHA256 = (
-    "97f7b3d4d6a889d0c67f6f1298eb47f729976cf3c68190aaea52e3ecd886b5d6"
-)
+RUNTIME_SOURCE_SHA256 = "97f7b3d4d6a889d0c67f6f1298eb47f729976cf3c68190aaea52e3ecd886b5d6"
 
 
 class RunSummary(TypedDict):
@@ -49,20 +47,14 @@ def parse_pidstat(path: Path) -> tuple[float, int]:
 
 def load_run(root: Path, threads: int) -> RunSummary:
     stem = f"t{threads}"
-    metadata = dict(
-        line.split("=", 1) for line in (root / f"{stem}.meta").read_text().splitlines()
-    )
+    metadata = dict(line.split("=", 1) for line in (root / f"{stem}.meta").read_text().splitlines())
     if metadata.get("threads") != str(threads) or metadata.get("exit_status") != "0":
         raise ValueError(f"{stem}: unsuccessful or mismatched thread arm")
-    rows = [
-        json.loads(line) for line in (root / f"{stem}.jsonl").read_text().splitlines()
-    ]
+    rows = [json.loads(line) for line in (root / f"{stem}.jsonl").read_text().splitlines()]
     prefill = [row for row in rows if row["n_prompt"] == 64 and row["n_gen"] == 0]
     decode = [row for row in rows if row["n_prompt"] == 0 and row["n_gen"] == 16]
     if len(prefill) != 1 or len(decode) != 1:
-        raise ValueError(
-            f"{stem}: expected one 64-token prefill and 16-token decode record"
-        )
+        raise ValueError(f"{stem}: expected one 64-token prefill and 16-token decode record")
     pre, dec = prefill[0], decode[0]
     for row in (pre, dec):
         if (
@@ -106,16 +98,14 @@ def make_manifest(root: Path) -> dict[str, object]:
     if (
         NGRAM_SHA256 not in companion
         or "resolved_size_bytes=40960917696" not in companion
-        or "IQ3_XXS-00002-of-00002.gguf -> ngram/Qwen4-35B-A3B-ngram-BF16.gguf"
-        not in companion
+        or "IQ3_XXS-00002-of-00002.gguf -> ngram/Qwen4-35B-A3B-ngram-BF16.gguf" not in companion
     ):
         raise ValueError("pinned BF16 n-gram companion identity is missing")
     runtime_source = (root / "runtime-source.txt").read_text()
     if (
         RUNTIME_SOURCE_SHA256 not in runtime_source
         or "commit=72a780e6a6b5e64aee96379f67765760003d7948" not in runtime_source
-        or "prompt_policy=synthetic vocabulary token IDs from std::rand"
-        not in runtime_source
+        or "prompt_policy=synthetic vocabulary token IDs from std::rand" not in runtime_source
     ):
         raise ValueError("upstream benchmark source identity is missing")
     before_gpus = gpu_rows(root / "gpu-before.csv")
@@ -142,9 +132,7 @@ def make_manifest(root: Path) -> dict[str, object]:
         or "-ngl 0" not in runner
         or "timeout 900" not in runner
     ):
-        raise ValueError(
-            "runner does not match the recorded CPU-only workload controls"
-        )
+        raise ValueError("runner does not match the recorded CPU-only workload controls")
     runs = [load_run(root, threads) for threads in THREAD_COUNTS]
     return {
         "task": "P4.5d",
@@ -191,9 +179,7 @@ def main() -> int:
     if args.write:
         destination.write_text(rendered)
     elif not destination.exists() or destination.read_text() != rendered:
-        raise SystemExit(
-            "manifest missing or stale; run with --write, then verify again"
-        )
+        raise SystemExit("manifest missing or stale; run with --write, then verify again")
     runs = manifest["runs"]
     assert isinstance(runs, list)
     best_decode = max(runs, key=lambda run: run["decode_tok_s"])

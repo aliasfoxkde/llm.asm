@@ -12,19 +12,40 @@ from gguf_q2_to_asmbin import GGUF
 
 PINNED_IQ3S_REVISION = "f0da1097633dd7c2f5733e4077cff861be122245"
 
-def validate_inventory(inventory: dict, parsed_tensors: dict, gguf_version: int,
-                       file_size: int, source_validation: dict, coverage_audit: dict) -> dict:
-    if (inventory.get("tensor_count") != 704 or inventory.get("architecture") != "inkling2_loop"
-            or source_validation.get("source_sha256_verified") !=
-            "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
-            or source_validation.get("source_bytes") != inventory.get("file_size")
-            or file_size != inventory.get("file_size")
-            or gguf_version != inventory.get("gguf_version")):
-        raise ValueError("local GGUF or prior full-file validation differs from pinned IQ3_S identity")
-    audit = next((item for item in coverage_audit.get("artifacts", [])
-                  if item.get("file") == inventory.get("file")), None)
-    if (audit is None or audit.get("tensor_count") != 704
-            or audit.get("revision") != f"manifest revision {PINNED_IQ3S_REVISION}"):
+
+def validate_inventory(
+    inventory: dict,
+    parsed_tensors: dict,
+    gguf_version: int,
+    file_size: int,
+    source_validation: dict,
+    coverage_audit: dict,
+) -> dict:
+    if (
+        inventory.get("tensor_count") != 704
+        or inventory.get("architecture") != "inkling2_loop"
+        or source_validation.get("source_sha256_verified")
+        != "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
+        or source_validation.get("source_bytes") != inventory.get("file_size")
+        or file_size != inventory.get("file_size")
+        or gguf_version != inventory.get("gguf_version")
+    ):
+        raise ValueError(
+            "local GGUF or prior full-file validation differs from pinned IQ3_S identity"
+        )
+    audit = next(
+        (
+            item
+            for item in coverage_audit.get("artifacts", [])
+            if item.get("file") == inventory.get("file")
+        ),
+        None,
+    )
+    if (
+        audit is None
+        or audit.get("tensor_count") != 704
+        or audit.get("revision") != f"manifest revision {PINNED_IQ3S_REVISION}"
+    ):
         raise ValueError("complete decoder coverage audit for the pinned artifact is required")
     expected = {item["name"]: item for item in inventory.get("tensors", [])}
     if len(expected) != 704 or len(parsed_tensors) != 704 or set(expected) != set(parsed_tensors):
@@ -35,10 +56,12 @@ def validate_inventory(inventory: dict, parsed_tensors: dict, gguf_version: int,
         parsed = parsed_tensors[name]
         # The local reader exposes reversed GGUF dimensions as its row-major view;
         # the independent runtime inventory records the source-C/API dimension order.
-        if (tuple(reversed(parsed["shape"])) != tuple(item["shape"])
-                or parsed["type"] != item["type_id"]
-                or parsed["start"] != item["offset"]
-                or parsed["nbytes"] != item["byte_size"]):
+        if (
+            tuple(reversed(parsed["shape"])) != tuple(item["shape"])
+            or parsed["type"] != item["type_id"]
+            or parsed["start"] != item["offset"]
+            or parsed["nbytes"] != item["byte_size"]
+        ):
             raise ValueError(f"local GGUF header differs from pinned tensor metadata: {name}")
         counts[item["type_name"]] += 1
         total_payload += item["byte_size"]
@@ -47,12 +70,16 @@ def validate_inventory(inventory: dict, parsed_tensors: dict, gguf_version: int,
         raise ValueError("decoder coverage audit raw type IDs differ from source inventory")
     for type_id, count in Counter(item["type_id"] for item in inventory["tensors"]).items():
         evidence = coverage_by_id[type_id]
-        if (evidence.get("inventory_tensors") != count
-                or evidence.get("actual_parity_tensors") != count
-                or evidence.get("reader_actual_parity_tensors") != count
-                or evidence.get("complete_actual_parity") is not True
-                or evidence.get("complete_reader_actual_parity") is not True):
-            raise ValueError(f"independent decoder/reader parity coverage is incomplete for GGML type {type_id}")
+        if (
+            evidence.get("inventory_tensors") != count
+            or evidence.get("actual_parity_tensors") != count
+            or evidence.get("reader_actual_parity_tensors") != count
+            or evidence.get("complete_actual_parity") is not True
+            or evidence.get("complete_reader_actual_parity") is not True
+        ):
+            raise ValueError(
+                f"independent decoder/reader parity coverage is incomplete for GGML type {type_id}"
+            )
     return {
         "schema": "llm.asm.inkling-gguf-inventory-sweep",
         "schema_version": 1,
@@ -87,13 +114,17 @@ def main() -> int:
     reader = GGUF(str(args.gguf))
     try:
         import os
+
         size = os.fstat(reader.f.fileno()).st_size
-        result = validate_inventory(inventory, reader.tensors, reader.version, size,
-                                    source_validation, coverage_audit)
+        result = validate_inventory(
+            inventory, reader.tensors, reader.version, size, source_validation, coverage_audit
+        )
     finally:
         reader.f.close()
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: local GGUF header matches all {result['tensor_count']} pinned tensor records; payloads not read")
+    print(
+        f"PASS: local GGUF header matches all {result['tensor_count']} pinned tensor records; payloads not read"
+    )
     return 0
 
 

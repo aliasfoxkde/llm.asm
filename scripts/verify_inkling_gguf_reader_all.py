@@ -14,8 +14,13 @@ from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 from verify_inkling_gguf_inventory import validate_inventory
 
 
-HASH_FIELDS = ("reader_decoded_f32_sha256", "reader_f32_sha256", "decoded_f32_sha256",
-               "direct_f32_sha256", "direct_expansion_f32_sha256")
+HASH_FIELDS = (
+    "reader_decoded_f32_sha256",
+    "reader_f32_sha256",
+    "decoded_f32_sha256",
+    "direct_f32_sha256",
+    "direct_expansion_f32_sha256",
+)
 IQ3S_FILE = "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf"
 
 
@@ -59,10 +64,14 @@ def collect_expected_hashes(inventory: dict, evidence_dir: Path) -> dict[str, st
             source = source_by_name.get(item["name"])
             if source is None:
                 continue
-            if (tuple(source["shape"]) != tuple(item["shape"])
-                    or source["offset"] != item["offset"]
-                    or source["byte_size"] != item["payload_bytes"]):
-                raise ValueError(f"oracle evidence metadata differs from IQ3_S source inventory: {item['name']}")
+            if (
+                tuple(source["shape"]) != tuple(item["shape"])
+                or source["offset"] != item["offset"]
+                or source["byte_size"] != item["payload_bytes"]
+            ):
+                raise ValueError(
+                    f"oracle evidence metadata differs from IQ3_S source inventory: {item['name']}"
+                )
             digest = item.get("decoded_f32_sha256")
             if not isinstance(digest, str) or len(digest) != 64:
                 raise ValueError(f"oracle decoded hash missing for {item['name']}")
@@ -70,7 +79,9 @@ def collect_expected_hashes(inventory: dict, evidence_dir: Path) -> dict[str, st
     missing = names - found.keys()
     conflicts = {name: hashes for name, hashes in found.items() if len(hashes) != 1}
     if missing or conflicts:
-        raise ValueError(f"per-tensor oracle hash coverage incomplete: missing={len(missing)}, conflicts={len(conflicts)}")
+        raise ValueError(
+            f"per-tensor oracle hash coverage incomplete: missing={len(missing)}, conflicts={len(conflicts)}"
+        )
     return {name: next(iter(hashes)) for name, hashes in found.items()}
 
 
@@ -79,9 +90,14 @@ def compare_hashes(expected: dict[str, str], observed: dict[str, str]) -> dict:
         raise ValueError("observed generic-reader tensor names differ from oracle coverage")
     mismatches = [name for name in expected if expected[name] != observed[name]]
     if mismatches:
-        raise ValueError(f"generic-reader decoded F32 hashes differ from oracle for {len(mismatches)} tensors; first={mismatches[0]}")
-    return {"tensor_count": len(expected), "all_decoded_hashes_match_oracles": True,
-            "mismatch_count": 0}
+        raise ValueError(
+            f"generic-reader decoded F32 hashes differ from oracle for {len(mismatches)} tensors; first={mismatches[0]}"
+        )
+    return {
+        "tensor_count": len(expected),
+        "all_decoded_hashes_match_oracles": True,
+        "mismatch_count": 0,
+    }
 
 
 def main() -> int:
@@ -95,7 +111,10 @@ def main() -> int:
     parser.add_argument("--source-validation", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    manifest, inventory = json.loads(args.manifest.read_text()), json.loads(args.inventory.read_text())
+    manifest, inventory = (
+        json.loads(args.manifest.read_text()),
+        json.loads(args.inventory.read_text()),
+    )
     sidecar, role_map = json.loads(args.sidecar.read_text()), json.loads(args.role_map.read_text())
     coverage = json.loads(args.coverage_audit.read_text())
     source_validation = json.loads(args.source_validation.read_text())
@@ -105,9 +124,16 @@ def main() -> int:
     expected = collect_expected_hashes(inventory, args.inventory.parent)
     reader = GGUF(str(args.source))
     import os
+
     try:
-        validate_inventory(inventory, reader.tensors, reader.version,
-                           os.fstat(reader.f.fileno()).st_size, source_validation, coverage)
+        validate_inventory(
+            inventory,
+            reader.tensors,
+            reader.version,
+            os.fstat(reader.f.fileno()).st_size,
+            source_validation,
+            coverage,
+        )
         observed = {}
         for index, item in enumerate(inventory["tensors"], 1):
             name = item["name"]
@@ -134,7 +160,9 @@ def main() -> int:
         "inference_performed": False,
     }
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {summary['tensor_count']} generic-reader tensor hashes match independent oracle records")
+    print(
+        f"PASS: {summary['tensor_count']} generic-reader tensor hashes match independent oracle records"
+    )
     return 0
 
 

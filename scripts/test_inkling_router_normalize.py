@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for the baseline scalar C Inkling router-weight normalizer."""
+
 from __future__ import annotations
 
 import ctypes
@@ -17,31 +18,57 @@ class RouterNormalizeTests(unittest.TestCase):
         cls.root = Path(__file__).resolve().parents[1]
         cls.temporary = tempfile.TemporaryDirectory(prefix="inkling-router-normalize-")
         library_path = Path(cls.temporary.name) / "libinkling_router_normalize.so"
-        subprocess.run([
-            "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-            "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-            "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-            "-shared", str(cls.root / "shared/inkling_router_normalize.c"),
-            "-lm", "-o", str(library_path),
-        ], check=True)
+        subprocess.run(
+            [
+                "cc",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-ffp-contract=off",
+                "-fno-tree-vectorize",
+                "-march=x86-64",
+                "-mno-avx",
+                "-mno-avx2",
+                "-mno-fma",
+                "-mno-f16c",
+                "-fPIC",
+                "-shared",
+                str(cls.root / "shared/inkling_router_normalize.c"),
+                "-lm",
+                "-o",
+                str(library_path),
+            ],
+            check=True,
+        )
         cls.library = ctypes.CDLL(str(library_path))
         cls.function = cls.library.inkling_router_normalize_f32
         cls.pointer = ctypes.POINTER(ctypes.c_float)
-        cls.function.argtypes = [cls.pointer, ctypes.c_uint64, ctypes.c_uint64,
-                                 ctypes.c_float, cls.pointer]
+        cls.function.argtypes = [
+            cls.pointer,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.c_float,
+            cls.pointer,
+        ]
         cls.function.restype = ctypes.c_int
 
     @classmethod
     def tearDownClass(cls) -> None:
         cls.temporary.cleanup()
 
-    def normalize(self, weights: np.ndarray, output: np.ndarray,
-                  epsilon: float = 1e-20) -> int:
-        return self.function(weights.ctypes.data_as(self.pointer), weights.shape[0],
-                             weights.shape[1], epsilon, output.ctypes.data_as(self.pointer))
+    def normalize(self, weights: np.ndarray, output: np.ndarray, epsilon: float = 1e-20) -> int:
+        return self.function(
+            weights.ctypes.data_as(self.pointer),
+            weights.shape[0],
+            weights.shape[1],
+            epsilon,
+            output.ctypes.data_as(self.pointer),
+        )
 
     def test_matches_pinned_f64_sum_f32_denominator_and_division(self) -> None:
-        weights = (np.arange(1, 65, dtype=np.float32).reshape(8, 8) / 128)
+        weights = np.arange(1, 65, dtype=np.float32).reshape(8, 8) / 128
         output = np.full_like(weights, -1)
         self.assertEqual(self.normalize(weights, output), 0)
         sums = np.sum(weights.astype(np.float64), axis=1).astype(np.float32)
@@ -52,8 +79,16 @@ class RouterNormalizeTests(unittest.TestCase):
     def test_rejects_invalid_dimensions_alias_and_epsilon_without_writes(self) -> None:
         values = np.array([[0.25, 0.75]], dtype=np.float32)
         output = np.array([[-3.0, -4.0]], dtype=np.float32)
-        self.assertEqual(self.function(values.ctypes.data_as(self.pointer), 0, 2, 1e-20,
-                                       output.ctypes.data_as(self.pointer)), 1)
+        self.assertEqual(
+            self.function(
+                values.ctypes.data_as(self.pointer),
+                0,
+                2,
+                1e-20,
+                output.ctypes.data_as(self.pointer),
+            ),
+            1,
+        )
         self.assertEqual(self.normalize(values, values), 1)
         self.assertEqual(self.normalize(values, output, 0.0), 1)
         np.testing.assert_array_equal(output, [[-3.0, -4.0]])

@@ -14,9 +14,7 @@ import numpy as np
 from verify_inkling_flash_attn import MODEL_SHA256, SOURCE_REVISION, parse_capture
 
 SOURCE_FILE_SHA256 = "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
-FLASH_CAPTURE_SHA256 = (
-    "4ea7ea1ae8b99fb47e04d61d456a2356605b13f8826823c0d892d2a70d639512"
-)
+FLASH_CAPTURE_SHA256 = "4ea7ea1ae8b99fb47e04d61d456a2356605b13f8826823c0d892d2a70d639512"
 STAGE_SHAPES = {
     "flash": (128, 24, 8, 1),
     "gate_input": (2304, 8, 1, 1),
@@ -151,22 +149,16 @@ def main() -> int:
         or metadata.get("flash_callback_observations") != "48"
         or metadata.get("gate_weight_name") != "blk.1.attn_gate.weight"
     ):
-        raise ValueError(
-            "layer-1 source, prompt, callback or gate-weight identity differs"
-        )
+        raise ValueError("layer-1 source, prompt, callback or gate-weight identity differs")
     for name, expected_shape in STAGE_SHAPES.items():
         stage = stages[name]
         if stage["type"] != "f32" or stage["shape"] != expected_shape:
-            raise ValueError(
-                f"{name} type or shape differs: {stage['type']} {stage['shape']}"
-            )
+            raise ValueError(f"{name} type or shape differs: {stage['type']} {stage['shape']}")
         if stage["node"] != EXPECTED_NODES[name]:
             raise ValueError(f"{name} graph node differs: {stage['node']}")
         if not np.isfinite(stage["values"]).all():
             raise ValueError(f"{name} contains a non-finite value")
-    if any(
-        metadata.get(key) != value for key, value in EXPECTED_METADATA_NODES.items()
-    ):
+    if any(metadata.get(key) != value for key, value in EXPECTED_METADATA_NODES.items()):
         raise ValueError("layer-1 attention gate graph ancestry differs")
 
     flash_metadata, flash_visits = parse_capture(args.flash_capture)
@@ -178,9 +170,7 @@ def main() -> int:
     flash_record = flash_visits[0]["tensors"].get("output")
     if flash_record is None:
         raise ValueError("P1.381 layer-1 fused-attention output is missing")
-    baseline_flash = flash_record["values"].reshape(
-        tuple(reversed(flash_record["shape"]))
-    )
+    baseline_flash = flash_record["values"].reshape(tuple(reversed(flash_record["shape"])))
     current_flash = stages["flash"]["values"]
     if not np.array_equal(current_flash, baseline_flash):
         raise ValueError("same-prompt layer-1 attention output differs from P1.381")
@@ -189,14 +179,10 @@ def main() -> int:
     captured_sigmoid = stages["gate_sigmoid"]["values"].reshape(8, 3072)
     flash = current_flash.reshape(8, 3072)
     captured_product = stages["gated_attention"]["values"].reshape(8, 3072)
-    expected_sigmoid = (1.0 / (1.0 + np.exp(-preactivation.astype(np.float64)))).astype(
-        np.float32
-    )
+    expected_sigmoid = (1.0 / (1.0 + np.exp(-preactivation.astype(np.float64)))).astype(np.float32)
     sigmoid_error = np.abs(captured_sigmoid - expected_sigmoid)
     if float(np.max(sigmoid_error)) > args.sigmoid_atol:
-        raise AssertionError(
-            f"gate sigmoid error exceeds tolerance: {np.max(sigmoid_error)}"
-        )
+        raise AssertionError(f"gate sigmoid error exceeds tolerance: {np.max(sigmoid_error)}")
     expected_product = flash * captured_sigmoid
     product_error = np.abs(captured_product - expected_product)
     product_max_error = float(np.max(product_error))

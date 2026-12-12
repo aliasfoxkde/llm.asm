@@ -75,9 +75,7 @@ class AuditResponseTests(unittest.TestCase):
         bad = dict(self.record, prediction="E", correct=False)
         bad["raw_response"] = {"choices": [{"finish_reason": "length"}]}
 
-        result = audit_response_bytes(
-            self.encode(bad), self.arm, [self.item], "responses.jsonl"
-        )
+        result = audit_response_bytes(self.encode(bad), self.arm, [self.item], "responses.jsonl")
 
         self.assertEqual(result["rows"], 1)
         self.assertFalse(result["all_rows_valid"])
@@ -86,9 +84,7 @@ class AuditResponseTests(unittest.TestCase):
     def test_duplicate_or_mismatched_saved_row_fails_integrity(self) -> None:
         duplicate = self.encode(self.record) + self.encode(self.record)
 
-        result = audit_response_bytes(
-            duplicate, self.arm, [self.item], "responses.jsonl"
-        )
+        result = audit_response_bytes(duplicate, self.arm, [self.item], "responses.jsonl")
 
         self.assertFalse(result["all_rows_valid"])
         self.assertIn("duplicate", result["error"])
@@ -133,9 +129,7 @@ class AuditRunTests(unittest.TestCase):
             output = root / "output"
             arm_dir = output / ARM_IDS[0]
             arm_dir.mkdir(parents=True)
-            (output / "run_manifest.json").write_text(
-                json.dumps(manifest), encoding="utf-8"
-            )
+            (output / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
             record = {
                 "arm": ARM_IDS[0],
                 "id": items[0]["id"],
@@ -147,9 +141,7 @@ class AuditRunTests(unittest.TestCase):
                 "request_error": None,
                 "raw_response": {"choices": [{"finish_reason": "stop"}]},
             }
-            (arm_dir / "responses.jsonl").write_text(
-                json.dumps(record) + "\n", encoding="utf-8"
-            )
+            (arm_dir / "responses.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8")
 
             with patch("audit_mmlu_pro_cpu_pilot.PINNED_DATASET_SHA256", dataset_hash):
                 result = audit_run(output, dataset, runner_path)
@@ -170,18 +162,14 @@ class AuditRunTests(unittest.TestCase):
                 first, second = artifact_paths[:2]
                 misbound[first], misbound[second] = misbound[second], misbound[first]
                 manifest["artifact_sha256"] = misbound
-                (output / "run_manifest.json").write_text(
-                    json.dumps(manifest), encoding="utf-8"
-                )
+                (output / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "artifact hashes"):
                     audit_run(output, dataset, runner_path)
 
                 manifest["artifact_sha256"]["/model/unexpected.gguf"] = next(
                     iter(ARTIFACT_SHA256.values())
                 )
-                (output / "run_manifest.json").write_text(
-                    json.dumps(manifest), encoding="utf-8"
-                )
+                (output / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "artifact hashes"):
                     audit_run(output, dataset, runner_path)
 
@@ -190,27 +178,19 @@ class AuditRunTests(unittest.TestCase):
                     for name, digest in PINNED_ARTIFACT_BASENAME_SHA256.items()
                 }
                 manifest["server_sha256"] = "0" * 64
-                (output / "run_manifest.json").write_text(
-                    json.dumps(manifest), encoding="utf-8"
-                )
+                (output / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "server hash"):
                     audit_run(output, dataset, runner_path)
 
                 manifest["server_sha256"] = PINNED_SERVER_SHA256
                 manifest["arm_order"] = list(reversed(PINNED_ARM_ORDER))
-                (output / "run_manifest.json").write_text(
-                    json.dumps(manifest), encoding="utf-8"
-                )
+                (output / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "arm order"):
                     audit_run(output, dataset, runner_path)
 
                 manifest["arm_order"] = list(PINNED_ARM_ORDER)
-                (output / "run_manifest.json").write_text(
-                    json.dumps(manifest), encoding="utf-8"
-                )
-                (output / "run_manifest.json").write_text(
-                    json.dumps(manifest), encoding="utf-8"
-                )
+                (output / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                (output / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
                 altered_runner = root / "altered_runner.py"
                 altered_runner.write_bytes(runner_path.read_bytes() + b"\n# changed\n")

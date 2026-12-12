@@ -44,7 +44,9 @@ class FixtureValidationTests(unittest.TestCase):
 
     def test_adapter_payload_drift_rejected(self):
         with self.assertRaisesRegex(ValueError, "TSV hash"):
-            validate_fixture(self.fixture, self.model, self.tokenizer, self.base, self.adapter + b"\n")
+            validate_fixture(
+                self.fixture, self.model, self.tokenizer, self.base, self.adapter + b"\n"
+            )
 
     def test_fixture_cannot_claim_gpu_execution(self):
         bad = copy.deepcopy(self.fixture)

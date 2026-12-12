@@ -28,9 +28,7 @@ class BoundedGpuCalibrationTests(unittest.TestCase):
         model_file = directory / "fixture.asmbin"
         model_file.write_bytes(b"bounded GPU calibration fixture")
         model_sha = hashlib.sha256(model_file.read_bytes()).hexdigest()
-        model = json.loads(
-            (EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json").read_text()
-        )
+        model = json.loads((EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json").read_text())
         model["model"]["weights"][0]["sha256"] = model_sha
         model["fingerprints"]["model_sha256"] = canonical_digest(model["model"])
         model["fingerprints"]["runtime_contract_sha256"] = canonical_digest(
@@ -137,9 +135,7 @@ class BoundedGpuCalibrationTests(unittest.TestCase):
             args = self._fixture(Path(temporary))
             stdout = io.StringIO()
             with (
-                mock.patch(
-                    "bounded_gpu_calibration.check_live_gpu", return_value=live
-                ) as check,
+                mock.patch("bounded_gpu_calibration.check_live_gpu", return_value=live) as check,
                 contextlib.redirect_stdout(stdout),
             ):
                 code = main(args)
@@ -187,9 +183,7 @@ class BoundedGpuCalibrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             args = self._fixture(Path(temporary))
             binary = Path(args[args.index("--gpu-binary") + 1])
-            binary.write_text(
-                "#!/usr/bin/env python3\nprint('invalid runtime output')\n"
-            )
+            binary.write_text("#!/usr/bin/env python3\nprint('invalid runtime output')\n")
             output = Path(args[-1])
             stderr = io.StringIO()
             with (

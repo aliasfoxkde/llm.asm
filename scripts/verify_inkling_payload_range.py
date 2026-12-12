@@ -11,8 +11,13 @@ from pathlib import Path
 from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 
 
-def sample_tensor(catalog: InklingTensorCatalog, source_path: Path, tensor_name: str,
-                  sample_bytes: int, chunk_bytes: int) -> dict:
+def sample_tensor(
+    catalog: InklingTensorCatalog,
+    source_path: Path,
+    tensor_name: str,
+    sample_bytes: int,
+    chunk_bytes: int,
+) -> dict:
     view = catalog.get(tensor_name)
     if sample_bytes <= 0 or chunk_bytes <= 0:
         raise ValueError("sample and chunk sizes must be positive")
@@ -56,11 +61,17 @@ def main() -> int:
     parser.add_argument("--sample-bytes", type=int, default=4 << 20)
     parser.add_argument("--chunk-bytes", type=int, default=256 << 10)
     args = parser.parse_args()
-    catalog = InklingTensorCatalog.from_evidence(*(json.loads(path.read_text()) for path in
-        (args.manifest, args.inventory, args.sidecar, args.role_map)))
+    catalog = InklingTensorCatalog.from_evidence(
+        *(
+            json.loads(path.read_text())
+            for path in (args.manifest, args.inventory, args.sidecar, args.role_map)
+        )
+    )
     result = sample_tensor(catalog, args.source, args.tensor, args.sample_bytes, args.chunk_bytes)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: verified source and read {result['sample_bytes_read']} raw bytes in chunks up to {result['max_chunk_bytes']}")
+    print(
+        f"PASS: verified source and read {result['sample_bytes_read']} raw bytes in chunks up to {result['max_chunk_bytes']}"
+    )
     return 0
 
 

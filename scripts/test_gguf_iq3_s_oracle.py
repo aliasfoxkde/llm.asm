@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic and compiled-C parity tests for the standalone IQ3_S decoder."""
+
 from __future__ import annotations
 
 import ctypes
@@ -24,9 +25,16 @@ class IQ3SDecoderTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-s-oracle-")
         library = Path(cls.tempdir.name) / "libiq3_s_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)], check=True)
+        subprocess.run(
+            ["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)],
+            check=True,
+        )
         cls.oracle = ctypes.CDLL(str(library)).ggml_iq3_s_dequantize_fixture
-        cls.oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+        cls.oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         cls.oracle.restype = ctypes.c_int
 
     @classmethod
@@ -38,7 +46,9 @@ class IQ3SDecoderTests(unittest.TestCase):
         source = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
         expected = (ctypes.c_float * (nblocks * 256))()
         self.assertEqual(self.oracle(source, nblocks, expected), 0)
-        np.testing.assert_array_equal(actual.view(np.uint32), np.ctypeslib.as_array(expected).view(np.uint32))
+        np.testing.assert_array_equal(
+            actual.view(np.uint32), np.ctypeslib.as_array(expected).view(np.uint32)
+        )
         return actual
 
     def test_source_codebook_is_complete_and_pinned(self):
@@ -55,7 +65,10 @@ class IQ3SDecoderTests(unittest.TestCase):
         block[106] = 0x21  # first 32 values use scale 1; next 32 use scale 2
         values = self.assert_matches_oracle(bytes(block), 1)
         grid = struct.unpack("<4B", struct.pack("<I", IQ3S_GRID[256]))
-        self.assertEqual(values[:4].tolist(), [float(x * 3 * (-1 if block[74] & (1 << i) else 1)) for i, x in enumerate(grid)])
+        self.assertEqual(
+            values[:4].tolist(),
+            [float(x * 3 * (-1 if block[74] & (1 << i) else 1)) for i, x in enumerate(grid)],
+        )
         self.assertNotEqual(values[0], values[32])
         self.assertTrue(np.any(values < 0))
 
@@ -63,7 +76,7 @@ class IQ3SDecoderTests(unittest.TestCase):
         rng = np.random.default_rng(20261204)
         raw = bytearray(rng.integers(0, 256, 5 * BLOCK_BYTES, dtype=np.uint8).tobytes())
         for ib, half in enumerate(("003c", "00b8", "0034", "00bc", "0040")):
-            raw[ib * BLOCK_BYTES:ib * BLOCK_BYTES + 2] = bytes.fromhex(half)
+            raw[ib * BLOCK_BYTES : ib * BLOCK_BYTES + 2] = bytes.fromhex(half)
         self.assert_matches_oracle(bytes(raw), 5)
 
     def test_vectorized_unaligned_batch_matches_compiled_oracle_bitwise(self):
@@ -72,13 +85,13 @@ class IQ3SDecoderTests(unittest.TestCase):
         raw = bytearray(rng.integers(0, 256, nblocks * BLOCK_BYTES, dtype=np.uint8).tobytes())
         scales = ("003c", "00b8", "0034", "00bc", "0040")
         for ib in range(nblocks):
-            raw[ib * BLOCK_BYTES:ib * BLOCK_BYTES + 2] = bytes.fromhex(scales[ib % len(scales)])
+            raw[ib * BLOCK_BYTES : ib * BLOCK_BYTES + 2] = bytes.fromhex(scales[ib % len(scales)])
         self.assert_matches_oracle(bytes(raw), nblocks)
 
     def test_zero_block_and_negative_scale(self):
         raw = bytearray(2 * BLOCK_BYTES)
-        raw[BLOCK_BYTES:BLOCK_BYTES + 2] = bytes.fromhex("00b8")
-        raw[BLOCK_BYTES + 106:BLOCK_BYTES + 110] = bytes((0x10, 0x32, 0x54, 0x76))
+        raw[BLOCK_BYTES : BLOCK_BYTES + 2] = bytes.fromhex("00b8")
+        raw[BLOCK_BYTES + 106 : BLOCK_BYTES + 110] = bytes((0x10, 0x32, 0x54, 0x76))
         values = self.assert_matches_oracle(bytes(raw), 2)
         np.testing.assert_array_equal(values[:256], np.zeros(256, dtype=np.float32))
         self.assertTrue(np.any(values[256:] < 0))

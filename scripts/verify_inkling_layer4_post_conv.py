@@ -14,9 +14,7 @@ from verify_inkling_layer4_attn_gate import capture_content_sha256, parse_gate_c
 from verify_inkling_layer4_output_projection import file_sha256
 
 GRAPH_SOURCE_SHA256 = "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
-CPU_OPS_SOURCE_SHA256 = (
-    "15e3bf98d71c38a6485eea4531544b20820961c509525452baa4ac31d05a8ec9"
-)
+CPU_OPS_SOURCE_SHA256 = "15e3bf98d71c38a6485eea4531544b20820961c509525452baa4ac31d05a8ec9"
 STAGES = {
     "flash": ((128, 24, 8, 1), None),
     "gate_input": ((2304, 8, 1, 1), None),
@@ -63,10 +61,7 @@ def main() -> int:
         raise ValueError("model SHA-256 differs from pinned Inkling model")
     graph_source_hash = file_sha256(args.model_graph_source)
     cpu_ops_source_hash = args.cpu_ops_source_sha256
-    if (
-        graph_source_hash != GRAPH_SOURCE_SHA256
-        or cpu_ops_source_hash != CPU_OPS_SOURCE_SHA256
-    ):
+    if graph_source_hash != GRAPH_SOURCE_SHA256 or cpu_ops_source_hash != CPU_OPS_SOURCE_SHA256:
         raise ValueError("pinned model graph or GGML CPU operator source differs")
 
     metadata, stages = parse_gate_capture(args.capture, "inkling-layer4-post-conv-v1")
@@ -105,12 +100,15 @@ def main() -> int:
         raise ValueError("captured tensor graph nodes differ from ancestry metadata")
 
     prior = json.loads(args.projection_validation.read_text(encoding="utf-8"))
-    if prior.get("task") != "P1.428" or prior.get("capture_sha256") != capture_content_sha256(args.projection_capture):
+    if prior.get("task") != "P1.428" or prior.get("capture_sha256") != capture_content_sha256(
+        args.projection_capture
+    ):
         raise ValueError("P1.428 projection capture identity differs")
     if metadata.get("output_weight_type") != prior.get("weight_type"):
         raise ValueError("output projection active weight type changed between captures")
     _, prior_stages = parse_gate_capture(
-        args.projection_capture, "inkling-layer4-output-projection-v1")
+        args.projection_capture, "inkling-layer4-output-projection-v1"
+    )
     if not np.array_equal(
         stages["projection_output"]["values"],
         prior_stages["projection_output"]["values"],
@@ -136,9 +134,7 @@ def main() -> int:
         for channel in range(2304):
             total = np.float32(0.0)
             for tap in range(4):
-                product = np.float32(
-                    window[channel, token + tap] * weights[channel, tap]
-                )
+                product = np.float32(window[channel, token + tap] * weights[channel, tap])
                 total = np.float32(total + product)
             convolution_reference[token, channel] = total
     convolution_error = float(np.max(np.abs(conv_actual - convolution_reference)))
@@ -149,15 +145,11 @@ def main() -> int:
     expected_scale = float(np.float32(1.0 / math.sqrt(5.0)))
     if scale != expected_scale:
         raise ValueError(f"attention output scale differs from 1/sqrt(5): {scale}")
-    scaled_reference = np.multiply(
-        residual_reference, np.float32(scale), dtype=np.float32
-    )
+    scaled_reference = np.multiply(residual_reference, np.float32(scale), dtype=np.float32)
     scale_error = float(np.max(np.abs(attn_out - scaled_reference)))
     errors = [convolution_error, reshape_error, residual_error, scale_error]
     if max(errors) > args.atol:
-        raise AssertionError(
-            f"post-convolution chain max error {max(errors)} exceeds {args.atol}"
-        )
+        raise AssertionError(f"post-convolution chain max error {max(errors)} exceeds {args.atol}")
 
     result = {
         "task": "P1.429",

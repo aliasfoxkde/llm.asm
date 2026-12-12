@@ -1,4 +1,5 @@
 """Session types: identity, revisions, events, operations, statuses, and typed errors."""
+
 from __future__ import annotations
 
 import hashlib
@@ -12,6 +13,7 @@ from typing import Any, Optional
 
 class SessionError(Exception):
     """Base class for session errors."""
+
     pass
 
 
@@ -62,6 +64,7 @@ class SessionState(Enum):
 @dataclass(frozen=True)
 class SessionIdentity:
     """Immutable identity that defines a session's behavior."""
+
     session_id: str
     schema_version: str
     model_hash: str
@@ -77,22 +80,26 @@ class SessionIdentity:
         return "sess_" + uuid.uuid4().hex
 
     def fingerprint(self) -> str:
-        data = json.dumps({
-            "schema_version": self.schema_version,
-            "model_hash": self.model_hash,
-            "tokenizer_hash": self.tokenizer_hash,
-            "template_id": self.template_id,
-            "system_instruction_hash": self.system_instruction_hash,
-            "tool_registry_hash": self.tool_registry_hash,
-            "kv_format": self.kv_format,
-            "context_capacity": self.context_capacity,
-        }, sort_keys=True)
+        data = json.dumps(
+            {
+                "schema_version": self.schema_version,
+                "model_hash": self.model_hash,
+                "tokenizer_hash": self.tokenizer_hash,
+                "template_id": self.template_id,
+                "system_instruction_hash": self.system_instruction_hash,
+                "tool_registry_hash": self.tool_registry_hash,
+                "kv_format": self.kv_format,
+                "context_capacity": self.context_capacity,
+            },
+            sort_keys=True,
+        )
         return hashlib.sha256(data.encode()).hexdigest()[:16]
 
 
 @dataclass(frozen=True)
 class Revision:
     """Monotonically increasing session revision."""
+
     number: int
 
     def next(self) -> "Revision":
@@ -114,6 +121,7 @@ class EventKind(Enum):
 @dataclass(frozen=True)
 class Event:
     """Immutable transcript event."""
+
     event_id: str
     kind: EventKind
     sequence: int
@@ -146,6 +154,7 @@ class OperationStatus(Enum):
 @dataclass
 class Operation:
     """A mutation or generation request."""
+
     operation_id: str
     session_id: str
     idempotency_key: str
@@ -166,14 +175,13 @@ class Operation:
 
     @staticmethod
     def compute_payload_hash(payload: dict[str, Any]) -> str:
-        return hashlib.sha256(
-            json.dumps(payload, sort_keys=True).encode()
-        ).hexdigest()[:16]
+        return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
 
 
 @dataclass(frozen=True)
 class ToolCall:
     """A tool call requested by the assistant."""
+
     call_id: str
     name: str
     arguments: dict[str, Any]
@@ -187,6 +195,7 @@ class ToolCall:
 @dataclass(frozen=True)
 class ToolResult:
     """Result of a tool execution."""
+
     call_id: str
     output: Any
     is_error: bool = False
@@ -200,6 +209,7 @@ class ToolResult:
 @dataclass
 class ToolBatch:
     """A group of tool calls and their results."""
+
     parent_revision: Revision
     calls: list[ToolCall]
     results: dict[str, ToolResult] = field(default_factory=dict)
@@ -224,6 +234,7 @@ class ToolBatch:
 @dataclass
 class GenerationResult:
     """Result of a model generation."""
+
     text: str
     finish_reason: str
     n_tokens: int
@@ -238,6 +249,7 @@ class GenerationResult:
 @dataclass
 class SessionSnapshot:
     """Complete session state for checkpoint/restore."""
+
     identity: SessionIdentity
     state: SessionState
     current_revision: Revision
@@ -261,6 +273,4 @@ class SessionSnapshot:
             "last_event_hash": events[-1].content_hash if events else None,
             "kv_boundary": kv_boundary,
         }
-        return hashlib.sha256(
-            json.dumps(data, sort_keys=True).encode()
-        ).hexdigest()[:16]
+        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]

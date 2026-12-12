@@ -3,6 +3,7 @@
 
 Run: python3 scripts/test_session_tools.py -v
 """
+
 import sys
 import unittest
 
@@ -147,7 +148,6 @@ class TestToolBatchManager(unittest.TestCase):
         self.assertIsNotNone(state["active_batch"])
 
 
-
 class TestCoordinatorToolBatchIntegration(unittest.TestCase):
     """Tests for coordinator tool batch integration paths."""
 
@@ -186,15 +186,18 @@ class TestCoordinatorToolBatchIntegration(unittest.TestCase):
     def test_commit_tool_batch_no_batch_raises(self):
         coord = self._make_coordinator()
         from session.types import Revision
+
         with self.assertRaises(InvalidStateError):
             coord.commit_tool_batch(Revision(0), "key1")
 
     def test_commit_tool_batch_stale_revision_raises(self):
         coord = self._make_coordinator()
-        from session.types import Revision, StaleRevisionError
+        from session.types import Revision
+
         # Batch check happens before revision check
         with self.assertRaises(InvalidStateError):
             coord.commit_tool_batch(Revision(999), "key1")
+
 
 if __name__ == "__main__":
     unittest.main()

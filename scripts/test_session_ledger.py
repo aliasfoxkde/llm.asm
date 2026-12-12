@@ -3,6 +3,7 @@
 
 Run: python3 scripts/test_session_ledger.py -v
 """
+
 import sys
 import unittest
 
@@ -23,23 +24,31 @@ def simple_tokenize(text: str) -> list[int]:
 class TestSegmentIdentity(unittest.TestCase):
     def test_fingerprint_deterministic(self):
         id1 = SegmentIdentity(
-            tokenizer_hash="tok1", template_id="qwen3",
-            system_instruction_hash="sys1", tool_registry_hash="tool1",
+            tokenizer_hash="tok1",
+            template_id="qwen3",
+            system_instruction_hash="sys1",
+            tool_registry_hash="tool1",
         )
         id2 = SegmentIdentity(
-            tokenizer_hash="tok1", template_id="qwen3",
-            system_instruction_hash="sys1", tool_registry_hash="tool1",
+            tokenizer_hash="tok1",
+            template_id="qwen3",
+            system_instruction_hash="sys1",
+            tool_registry_hash="tool1",
         )
         self.assertEqual(id1.fingerprint(), id2.fingerprint())
 
     def test_fingerprint_changes_on_mismatch(self):
         id1 = SegmentIdentity(
-            tokenizer_hash="tok1", template_id="qwen3",
-            system_instruction_hash="sys1", tool_registry_hash="tool1",
+            tokenizer_hash="tok1",
+            template_id="qwen3",
+            system_instruction_hash="sys1",
+            tool_registry_hash="tool1",
         )
         id2 = SegmentIdentity(
-            tokenizer_hash="tok2", template_id="qwen3",
-            system_instruction_hash="sys1", tool_registry_hash="tool1",
+            tokenizer_hash="tok2",
+            template_id="qwen3",
+            system_instruction_hash="sys1",
+            tool_registry_hash="tool1",
         )
         self.assertNotEqual(id1.fingerprint(), id2.fingerprint())
 
@@ -47,8 +56,10 @@ class TestSegmentIdentity(unittest.TestCase):
 class TestTokenLedger(unittest.TestCase):
     def _make_ledger(self):
         identity = SegmentIdentity(
-            tokenizer_hash="tok1", template_id="qwen3",
-            system_instruction_hash="sys1", tool_registry_hash="tool1",
+            tokenizer_hash="tok1",
+            template_id="qwen3",
+            system_instruction_hash="sys1",
+            tool_registry_hash="tool1",
         )
         return TokenLedger(identity, simple_tokenize)
 
@@ -101,12 +112,16 @@ class TestTokenLedger(unittest.TestCase):
     def test_verify_identity(self):
         ledger = self._make_ledger()
         same_id = SegmentIdentity(
-            tokenizer_hash="tok1", template_id="qwen3",
-            system_instruction_hash="sys1", tool_registry_hash="tool1",
+            tokenizer_hash="tok1",
+            template_id="qwen3",
+            system_instruction_hash="sys1",
+            tool_registry_hash="tool1",
         )
         diff_id = SegmentIdentity(
-            tokenizer_hash="tok2", template_id="qwen3",
-            system_instruction_hash="sys1", tool_registry_hash="tool1",
+            tokenizer_hash="tok2",
+            template_id="qwen3",
+            system_instruction_hash="sys1",
+            tool_registry_hash="tool1",
         )
         self.assertTrue(ledger.verify_identity(same_id))
         self.assertFalse(ledger.verify_identity(diff_id))
@@ -149,15 +164,16 @@ class TestBuildPromptSegments(unittest.TestCase):
     def test_with_tool_calls(self):
         messages = [
             {"role": "user", "content": "What time is it?"},
-            {"role": "assistant", "content": "", "tool_calls": [
-                {"name": "get_time", "arguments": {}}
-            ]},
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [{"name": "get_time", "arguments": {}}],
+            },
             {"role": "tool", "content": "12:00"},
         ]
         segments = build_prompt_segments(messages)
         kinds = [s[0] for s in segments]
         self.assertIn("tool", kinds)
-
 
 
 class TestEventLedger(unittest.TestCase):
@@ -166,6 +182,7 @@ class TestEventLedger(unittest.TestCase):
     def _make_ledger(self):
         from session.ledger import EventLedger
         from session.types import EventKind, Revision
+
         return EventLedger(), EventKind, Revision
 
     def test_append_and_get(self):
@@ -278,6 +295,7 @@ class TestEventLedger(unittest.TestCase):
             )
         events = ledger.all_events()
         self.assertEqual(len(events), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

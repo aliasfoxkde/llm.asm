@@ -16,11 +16,13 @@ from cpu_dispatch_report import (
 
 FEATURES = "SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1"
 OPTIMIZED = (
-    "vendor=GenuineIntel\nfamily=6\nmodel=183\nfeatures: " + FEATURES
+    "vendor=GenuineIntel\nfamily=6\nmodel=183\nfeatures: "
+    + FEATURES
     + "\nselected_kernel_family=AVX2_Q8\n"
 )
 SAFE = (
-    "vendor=GenuineIntel\nfamily=6\nmodel=44\nfeatures: " + FEATURES
+    "vendor=GenuineIntel\nfamily=6\nmodel=44\nfeatures: "
+    + FEATURES
     + "\nselected_kernel_family=SCALAR_Q8_SAFE\n"
     "execution_backend=SCALAR_SAFE (baseline CPU fallback)\n"
 )
@@ -38,7 +40,9 @@ class CpuDispatchReportTest(unittest.TestCase):
 
     def test_safe_cpu_report(self):
         report = parse_cpu_dispatch_report(SAFE)
-        self.assertTrue(report["features"]["AVX2_USABLE"])  # host capability is independent of build
+        self.assertTrue(
+            report["features"]["AVX2_USABLE"]
+        )  # host capability is independent of build
         self.assertEqual(report["selected_kernel_family"], "SCALAR_Q8_SAFE")
         self.assertEqual(report["execution_backend"], "SCALAR_SAFE (baseline CPU fallback)")
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconstruct the P1.287 normalized loop-message stack from raw states."""
+
 from __future__ import annotations
 
 import argparse
@@ -55,10 +56,12 @@ def main() -> None:
         (raw_meta, "inkling-ffn-loop-message-raw-v1"),
         (normalized_meta, "inkling-ffn-loop-message-v1"),
     ):
-        if (metadata.get("format") != expected_format or
-            metadata.get("source_revision") != REVISION or
-            metadata.get("prompt_token_count") != str(ROWS) or
-            metadata.get("state_slots") != ",".join(SLOTS)):
+        if (
+            metadata.get("format") != expected_format
+            or metadata.get("source_revision") != REVISION
+            or metadata.get("prompt_token_count") != str(ROWS)
+            or metadata.get("state_slots") != ",".join(SLOTS)
+        ):
             raise ValueError("P1.290/P1.287 sidecar identity differs")
     if set(raw_visits) != set(SLOTS) or set(normalized_visits) != set(SLOTS):
         raise ValueError("raw or normalized sidecar visit set differs")
@@ -67,18 +70,39 @@ def main() -> None:
     results = {}
     with tempfile.TemporaryDirectory(prefix="inkling-loop-message-raw-") as directory:
         library_path = Path(directory) / "libinkling_norm.so"
-        subprocess.run([
-            "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-            "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-            "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-            "-shared", str(root / "shared/inkling_norm.c"), "-lm", "-o",
-            str(library_path),
-        ], check=True)
+        subprocess.run(
+            [
+                "cc",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-ffp-contract=off",
+                "-fno-tree-vectorize",
+                "-march=x86-64",
+                "-mno-avx",
+                "-mno-avx2",
+                "-mno-fma",
+                "-mno-f16c",
+                "-fPIC",
+                "-shared",
+                str(root / "shared/inkling_norm.c"),
+                "-lm",
+                "-o",
+                str(library_path),
+            ],
+            check=True,
+        )
         library = ctypes.CDLL(str(library_path))
         function = library.inkling_rms_norm_apply
         fptr = ctypes.POINTER(ctypes.c_float)
         function.argtypes = [
-            fptr, ctypes.c_uint64, ctypes.c_uint64, ctypes.c_float, fptr,
+            fptr,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.c_float,
+            fptr,
         ]
         function.restype = ctypes.c_int
         for slot in SLOTS:
@@ -86,29 +110,41 @@ def main() -> None:
             state_arrays = []
             for role in ("bank_block_raw_state", "bank_out_raw_state"):
                 record = raw_visit[role]
-                if (record.get("op") != "ADD" or record.get("type") != "f32" or
-                    record.get("shape") != "2304,8,1,1" or
-                    record.get("query_tensor") != "blk.11.loop_msg_query.weight" or
-                    record.get("query_index") != "3"):
+                if (
+                    record.get("op") != "ADD"
+                    or record.get("type") != "f32"
+                    or record.get("shape") != "2304,8,1,1"
+                    or record.get("query_tensor") != "blk.11.loop_msg_query.weight"
+                    or record.get("query_index") != "3"
+                ):
                     raise ValueError(f"raw message source metadata differs at slot {slot}: {role}")
-                state_arrays.append(np.fromiter(
-                    (float.fromhex(value) for value in str(record["values_hex"]).split(",")),
-                    dtype=np.float32, count=ROWS * WIDTH,
-                ).reshape(ROWS, WIDTH))
+                state_arrays.append(
+                    np.fromiter(
+                        (float.fromhex(value) for value in str(record["values_hex"]).split(",")),
+                        dtype=np.float32,
+                        count=ROWS * WIDTH,
+                    ).reshape(ROWS, WIDTH)
+                )
             raw_stack = np.stack(state_arrays, axis=1).copy()
             reconstructed = np.empty((ROWS, STATES, WIDTH), dtype=np.float32)
             if function(
                 ptr(raw_stack.reshape(ROWS * STATES, WIDTH)),
-                ROWS * STATES, WIDTH, EPSILON, ptr(reconstructed),
+                ROWS * STATES,
+                WIDTH,
+                EPSILON,
+                ptr(reconstructed),
             ):
                 raise ValueError(f"C RMS rejected raw loop-message states at slot {slot}")
             normalized_record = normalized_visits[slot]["normalized_message_state_stack"]
-            if (normalized_record.get("op") != "CONCAT" or
-                normalized_record.get("shape") != "2304,2,8,1"):
+            if (
+                normalized_record.get("op") != "CONCAT"
+                or normalized_record.get("shape") != "2304,2,8,1"
+            ):
                 raise ValueError(f"normalized message stack metadata differs at slot {slot}")
             captured = np.fromiter(
                 (float.fromhex(value) for value in str(normalized_record["values_hex"]).split(",")),
-                dtype=np.float32, count=ROWS * STATES * WIDTH,
+                dtype=np.float32,
+                count=ROWS * STATES * WIDTH,
             ).reshape(ROWS, STATES, WIDTH)
             if reconstructed.tobytes() != captured.tobytes():
                 raise AssertionError(f"C RMS reconstruction differs at slot {slot}")

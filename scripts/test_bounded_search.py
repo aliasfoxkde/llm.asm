@@ -64,10 +64,7 @@ class BoundedSearchTests(unittest.TestCase):
         plan = plan_search(candidates, first, policy(), elapsed_seconds=1.6)
 
         self.assertEqual(
-            [
-                (probe.candidate_id, probe.repeat_index, probe.reason)
-                for probe in plan.probes
-            ],
+            [(probe.candidate_id, probe.repeat_index, probe.reason) for probe in plan.probes],
             [("coarse-a", 1, "promising_repeat")],
         )
         self.assertEqual(plan.promising_candidate_ids, ("coarse-a",))
@@ -85,10 +82,7 @@ class BoundedSearchTests(unittest.TestCase):
         plan = plan_search(candidates, coarse, policy(), elapsed_seconds=1.6)
 
         self.assertEqual(
-            [
-                (probe.candidate_id, probe.repeat_index, probe.reason)
-                for probe in plan.probes
-            ],
+            [(probe.candidate_id, probe.repeat_index, probe.reason) for probe in plan.probes],
             [("fine-a", 0, "refinement")],
         )
 
@@ -106,9 +100,7 @@ class BoundedSearchTests(unittest.TestCase):
             elapsed_seconds=0.0,
         )
 
-        self.assertEqual(
-            [probe.candidate_id for probe in plan.probes], ["coarse-a", "coarse-b"]
-        )
+        self.assertEqual([probe.candidate_id for probe in plan.probes], ["coarse-a", "coarse-b"])
         self.assertEqual(plan.stop_reason, "budget_exhausted")
         self.assertEqual(plan.remaining_seconds, 0.5)
 
@@ -149,9 +141,7 @@ class BoundedSearchTests(unittest.TestCase):
         self.assertEqual(plan.remaining_seconds, 19.0)
 
     def test_malformed_policy_limits_are_rejected_at_the_interface(self) -> None:
-        with self.assertRaisesRegex(
-            TypeError, "probe_limit_and_top_k_must_be_positive_integers"
-        ):
+        with self.assertRaisesRegex(TypeError, "probe_limit_and_top_k_must_be_positive_integers"):
             plan_search(
                 [SearchCandidate("coarse-a", 0, 1.0)],
                 [],

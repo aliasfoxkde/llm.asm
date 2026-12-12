@@ -61,9 +61,7 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
     max_bias = float.fromhex(visit["max_bias_hex"])
     softcap = np.float32(float.fromhex(visit["logit_softcap_hex"]))
     if max_bias != 0.0 or softcap != 0.0:
-        raise ValueError(
-            "dense reference currently requires zero ALiBi bias and softcap"
-        )
+        raise ValueError("dense reference currently requires zero ALiBi bias and softcap")
     if sink.size != query_heads:
         raise ValueError("flash sink width differs from query head count")
     if np.any((indices < 0) | (indices >= 1025)):
@@ -118,16 +116,15 @@ def main() -> int:
         raise ValueError(f"expected one layer-3 flash visit, found {len(visits)}")
     visit = visits[0]
     relative_validation = json.loads(args.relative_validation.read_text(encoding="utf-8"))
-    if relative_validation.get("task") != "P1.408" or relative_validation.get("capture_sha256") != sha256_file(args.relative_capture):
+    if relative_validation.get("task") != "P1.408" or relative_validation.get(
+        "capture_sha256"
+    ) != sha256_file(args.relative_capture):
         raise ValueError("P1.408 relative-logit capture identity differs")
     _, relative_fields = read_relative_capture(args.relative_capture)
     relative_bias = parse_relative_stage(
         "layer3_table_minus_sink", relative_fields["layer3_table_minus_sink"]
     )
-    if (
-        visit.get("callback_requests") != "48"
-        or visit.get("callback_observations") != "48"
-    ):
+    if visit.get("callback_requests") != "48" or visit.get("callback_observations") != "48":
         raise ValueError("layer-3 FLASH_ATTN_EXT callback coverage differs")
     tensors = visit["tensors"]
     if tensors["relative_bias"]["values"].reshape(-1).tolist() != relative_bias:
@@ -156,9 +153,7 @@ def main() -> int:
         or key_shape[0] != 128
         or (key_shape[2:] != (8, 1) or value_shape != key_shape)
     ):
-        raise ValueError(
-            "layer-3 Q/K/V shapes differ from the SWA grouped-query contract"
-        )
+        raise ValueError("layer-3 Q/K/V shapes differ from the SWA grouped-query contract")
     key_length = key_shape[1]
     if mask_shape != (key_length, 8, 1, 1) or index_shape != mask_shape:
         raise ValueError("layer-3 mask/index dimensions differ from the K/V cache")

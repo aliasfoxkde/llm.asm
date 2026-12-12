@@ -175,9 +175,7 @@ class RunnerConfigurationTests(unittest.TestCase):
         self.assertIsNone(args.probe_id)
 
     def test_prompt_contains_only_supplied_choices(self) -> None:
-        prompt = prompt_for(
-            {"question": "Pick", "options": ["one", "two", "three", "four"]}
-        )
+        prompt = prompt_for({"question": "Pick", "options": ["one", "two", "three", "four"]})
         self.assertIn("D. four", prompt)
         self.assertNotIn("E.", prompt)
 
@@ -247,9 +245,7 @@ class StatisticsTests(unittest.TestCase):
             {"id": 3, "arm": "right", "correct": True},
         ]
         result = comparison(left, right)
-        self.assertEqual(
-            (result["left_wins"], result["right_wins"], result["ties"]), (1, 1, 1)
-        )
+        self.assertEqual((result["left_wins"], result["right_wins"], result["ties"]), (1, 1, 1))
         self.assertEqual(result["mcnemar_exact_two_sided_p"], 1.0)
         values = [True, False, True]
         self.assertEqual(

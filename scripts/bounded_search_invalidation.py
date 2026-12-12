@@ -100,9 +100,7 @@ def _validate_dimensions(dimensions: dict[str, Any]) -> None:
             raise DependencySnapshotError("dependency_snapshot_value_invalid")
 
 
-def compare_snapshots(
-    previous: dict[str, Any], current: dict[str, Any]
-) -> dict[str, Any]:
+def compare_snapshots(previous: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
     """Return exactly which test records need new measurements."""
     for snapshot in (previous, current):
         if snapshot.get("schema") != SCHEMA:
@@ -144,9 +142,7 @@ def _main() -> int:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
-        result = compare_snapshots(
-            load_snapshot(args.previous), load_snapshot(args.current)
-        )
+        result = compare_snapshots(load_snapshot(args.previous), load_snapshot(args.current))
     except DependencySnapshotError as exc:
         print(json.dumps({"status": "error", "reason": str(exc)}, sort_keys=True))
         return 2

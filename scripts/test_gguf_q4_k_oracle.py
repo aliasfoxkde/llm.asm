@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic and compiled-C parity tests for the isolated Q4_K block decoder."""
+
 from __future__ import annotations
 
 import ctypes
@@ -21,9 +22,16 @@ class Q4KDecoderTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="q4-k-oracle-")
         library = Path(cls.tempdir.name) / "libq4_k_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)], check=True)
+        subprocess.run(
+            ["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)],
+            check=True,
+        )
         cls.oracle = ctypes.CDLL(str(library)).ggml_q4_k_dequantize_fixture
-        cls.oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+        cls.oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         cls.oracle.restype = ctypes.c_int
 
     @classmethod
@@ -39,9 +47,9 @@ class Q4KDecoderTests(unittest.TestCase):
         for j in range(4, 8):
             scale = j + 1
             minimum = j + 8
-            raw[4 + j + 4] = ((minimum & 0x0f) << 4) | (scale & 0x0f)
-            raw[4 + j - 4] |= ((scale >> 4) << 6)
-            raw[4 + j] |= ((minimum >> 4) << 6)
+            raw[4 + j + 4] = ((minimum & 0x0F) << 4) | (scale & 0x0F)
+            raw[4 + j - 4] |= (scale >> 4) << 6
+            raw[4 + j] |= (minimum >> 4) << 6
         raw[16:] = bytes([0x21] * 128)
         got = decode_q4_k(bytes(raw), (256,))
         expected = []
@@ -56,13 +64,18 @@ class Q4KDecoderTests(unittest.TestCase):
         rng = np.random.default_rng(20261204)
         blocks = []
         for scale, minimum in (("003c", "0038"), ("0040", "0000"), ("3800", "3400")):
-            blocks.append(bytes.fromhex(scale + " " + minimum) + rng.integers(0, 256, 140, dtype=np.uint8).tobytes())
+            blocks.append(
+                bytes.fromhex(scale + " " + minimum)
+                + rng.integers(0, 256, 140, dtype=np.uint8).tobytes()
+            )
         raw = b"".join(blocks)
         python_values = decode_q4_k(raw, (3, 256)).reshape(-1)
         input_array = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
         output_array = (ctypes.c_float * 768)()
         self.assertEqual(self.oracle(input_array, 3, output_array), 0)
-        np.testing.assert_array_equal(python_values.view(np.uint32), np.ctypeslib.as_array(output_array).view(np.uint32))
+        np.testing.assert_array_equal(
+            python_values.view(np.uint32), np.ctypeslib.as_array(output_array).view(np.uint32)
+        )
 
     def test_shape_and_payload_lengths_rejected(self):
         raw = bytes(BLOCK_BYTES)

@@ -10,10 +10,12 @@ serialization", the next kernel's launch and block dispatch overlap the tail of 
   python3 scripts/pdl_ptx.py shared/kernels.ptx build/kernels_t2_pdl.inc > build/gpu-pdl/kernels_pdl.ptx
 (or just: make gpu-pdl)
 """
+
 import re
 import sys
 
 DECL = re.compile(r"^\s*(\.reg|\.shared|\.local|//|$)")
+
 
 def has_own_wait(lines, i):
     """kernel generated with PDL=1 already places its griddepcontrol after independent loads"""

@@ -79,7 +79,9 @@ def parse_sysfs_link(values: dict[str, str]) -> dict[str, dict[str, str] | None]
     }
 
 
-def sysfs_link(bdf: str, root: Path = Path("/sys/bus/pci/devices")) -> dict[str, dict[str, str] | None]:
+def sysfs_link(
+    bdf: str, root: Path = Path("/sys/bus/pci/devices")
+) -> dict[str, dict[str, str] | None]:
     _, bus, device = bdf.split(":", 2)
     normalized = f"0000:{bus}:{device}"
     values = {}
@@ -174,9 +176,7 @@ def run(command: list[str]) -> str:
 
 
 def collect() -> dict[str, object]:
-    rows = parse_gpu_csv(
-        run(["nvidia-smi", f"--query-gpu={FIELDS}", "--format=csv,noheader"])
-    )
+    rows = parse_gpu_csv(run(["nvidia-smi", f"--query-gpu={FIELDS}", "--format=csv,noheader"]))
     bar1 = parse_bar1(run(["nvidia-smi", "-q", "-d", "MEMORY"]))
     pci_links = {}
     for row in rows:

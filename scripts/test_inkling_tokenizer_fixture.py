@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Offline fail-closed tests for tokenizer/template fixture validation."""
+
 from __future__ import annotations
 
 import copy
 import hashlib
-import json
 import unittest
 
 from tokenizers import Tokenizer, models, pre_tokenizers
@@ -17,11 +17,23 @@ def fixture_inputs():
     tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
     tokenizer_bytes = tokenizer.to_str().encode()
     template_bytes = b"{% for message in messages %}{{ message['content'] }}{% endfor %}"
-    manifest = {"base_model": {"revision": "a" * 40,
-                 "tokenizer": {"repository_revision": "a" * 40, "file": "tokenizer.json",
-                               "bytes": len(tokenizer_bytes), "sha256": hashlib.sha256(tokenizer_bytes).hexdigest()},
-                 "chat_template": {"repository_revision": "a" * 40, "file": "chat_template.jinja",
-                                   "bytes": len(template_bytes), "sha256": hashlib.sha256(template_bytes).hexdigest()}}}
+    manifest = {
+        "base_model": {
+            "revision": "a" * 40,
+            "tokenizer": {
+                "repository_revision": "a" * 40,
+                "file": "tokenizer.json",
+                "bytes": len(tokenizer_bytes),
+                "sha256": hashlib.sha256(tokenizer_bytes).hexdigest(),
+            },
+            "chat_template": {
+                "repository_revision": "a" * 40,
+                "file": "chat_template.jinja",
+                "bytes": len(template_bytes),
+                "sha256": hashlib.sha256(template_bytes).hexdigest(),
+            },
+        }
+    }
     fixture = {"input": {"prompt_utf8": "What is", "add_special": False, "token_ids": [1, 2]}}
     return tokenizer_bytes, template_bytes, manifest, fixture
 
@@ -51,7 +63,9 @@ class InklingTokenizerFixtureTests(unittest.TestCase):
         invalid_template = b"{% for x in %}"
         manifest = copy.deepcopy(manifest)
         manifest["base_model"]["chat_template"]["bytes"] = len(invalid_template)
-        manifest["base_model"]["chat_template"]["sha256"] = hashlib.sha256(invalid_template).hexdigest()
+        manifest["base_model"]["chat_template"]["sha256"] = hashlib.sha256(
+            invalid_template
+        ).hexdigest()
         with self.assertRaisesRegex(ValueError, "does not parse as Jinja"):
             validate_assets(tokenizer, invalid_template, manifest, fixture_inputs()[3])
 

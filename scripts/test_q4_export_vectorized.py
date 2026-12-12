@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exact byte-parity checks for the batched Q4_0 matrix exporter."""
+
 import unittest
 
 import numpy as np

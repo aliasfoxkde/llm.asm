@@ -108,19 +108,14 @@ class BoundedSearchArtifactTests(unittest.TestCase):
         manifest, stored = verify_search_artifact(artifact)
         self.assertEqual(stored["best_candidate_id"], "two")
         self.assertEqual(
-            [
-                item["candidate_id"]
-                for item in manifest["profile_summary"]["alternates"]
-            ],
+            [item["candidate_id"] for item in manifest["profile_summary"]["alternates"]],
             ["one"],
         )
         self.assertEqual(
             manifest["profile_summary"]["best"]["measurement_summary"]["confidence"],
             "low",
         )
-        self.assertTrue(
-            stored["candidates"][0]["measurements"][0]["log"].startswith("raw/")
-        )
+        self.assertTrue(stored["candidates"][0]["measurements"][0]["log"].startswith("raw/"))
 
         evaluator_calls: list[str] = []
         output = self.root / "reused-run"
@@ -155,9 +150,7 @@ class BoundedSearchArtifactTests(unittest.TestCase):
         artifact = persist_search_result(self.result_path, self.store)
         raw = next((artifact / "raw").iterdir())
         raw.write_bytes(b"tampered\n")
-        with self.assertRaisesRegex(
-            SearchArtifactError, "artifact_raw_log_sha256_mismatch"
-        ):
+        with self.assertRaisesRegex(SearchArtifactError, "artifact_raw_log_sha256_mismatch"):
             verify_search_artifact(artifact)
 
     def test_tampered_result_and_manifest_are_rejected(self) -> None:
@@ -166,9 +159,7 @@ class BoundedSearchArtifactTests(unittest.TestCase):
         result = json.loads(result_path.read_text())
         result["candidates"][0]["threads"] = 99
         result_path.write_text(json.dumps(result))
-        with self.assertRaisesRegex(
-            SearchArtifactError, "artifact_result_sha256_mismatch"
-        ):
+        with self.assertRaisesRegex(SearchArtifactError, "artifact_result_sha256_mismatch"):
             verify_search_artifact(artifact)
 
         artifact = persist_search_result(self.result_path, self.root / "second-store")
@@ -176,9 +167,7 @@ class BoundedSearchArtifactTests(unittest.TestCase):
         manifest = json.loads(manifest_path.read_text())
         manifest["search_identity"]["hardware_sha256"] = "f" * 64
         manifest_path.write_text(json.dumps(manifest))
-        with self.assertRaisesRegex(
-            SearchArtifactError, "artifact_manifest_sha256_mismatch"
-        ):
+        with self.assertRaisesRegex(SearchArtifactError, "artifact_manifest_sha256_mismatch"):
             verify_search_artifact(artifact)
 
     def test_search_identity_separates_runtime_configuration(self) -> None:
@@ -209,9 +198,7 @@ class BoundedSearchArtifactTests(unittest.TestCase):
         no_best["near_best_candidate_ids"] = []
         path = self.run_dir / "search-no-best.json"
         path.write_text(json.dumps(no_best))
-        with self.assertRaisesRegex(
-            SearchArtifactError, "best_and_near_best_candidates_required"
-        ):
+        with self.assertRaisesRegex(SearchArtifactError, "best_and_near_best_candidates_required"):
             persist_search_result(path, self.store)
 
     def test_cli_persist_verify_reuse_round_trip_and_identity_guard(self) -> None:

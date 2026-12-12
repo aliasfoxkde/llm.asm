@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Measure scalar NASM, SSE2 NASM, and C on the fixed BF16 projection fixture."""
+
 from __future__ import annotations
 
 import argparse
@@ -60,32 +61,69 @@ def main() -> int:
     activation_path.write_bytes(activations.tobytes())
     expected_path.write_bytes(expected.tobytes())
     completed = subprocess.run(
-        [str(args.bench), str(args.weight_payload), str(activation_path), str(expected_path),
-         str(args.warmups), str(args.samples)],
-        check=True, capture_output=True, text=True,
+        [
+            str(args.bench),
+            str(args.weight_payload),
+            str(activation_path),
+            str(expected_path),
+            str(args.warmups),
+            str(args.samples),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
     )
     args.raw_log.parent.mkdir(parents=True, exist_ok=True)
     args.raw_log.write_text(completed.stdout)
     rows = [line.split("\t") for line in completed.stdout.splitlines()]
-    expected_header = ["sample", "order", "scalar_ns", "scalar_cpu_ns", "sse2_ns", "sse2_cpu_ns",
-                       "c_oracle_ns", "c_oracle_cpu_ns"]
+    expected_header = [
+        "sample",
+        "order",
+        "scalar_ns",
+        "scalar_cpu_ns",
+        "sse2_ns",
+        "sse2_cpu_ns",
+        "c_oracle_ns",
+        "c_oracle_cpu_ns",
+    ]
     if not rows or rows[0] != expected_header:
         raise ValueError("benchmark emitted an unknown sample schema")
-    samples = [{"sample": int(row[0]), "order": row[1],
-                "scalar_ns": int(row[2]), "scalar_cpu_ns": int(row[3]),
-                "sse2_ns": int(row[4]), "sse2_cpu_ns": int(row[5]),
-                "c_oracle_ns": int(row[6]), "c_oracle_cpu_ns": int(row[7])}
-               for row in rows[1:]]
+    samples = [
+        {
+            "sample": int(row[0]),
+            "order": row[1],
+            "scalar_ns": int(row[2]),
+            "scalar_cpu_ns": int(row[3]),
+            "sse2_ns": int(row[4]),
+            "sse2_cpu_ns": int(row[5]),
+            "c_oracle_ns": int(row[6]),
+            "c_oracle_cpu_ns": int(row[7]),
+        }
+        for row in rows[1:]
+    ]
     if len(samples) != args.samples:
         raise ValueError("benchmark sample count differs")
 
-    commit = args.source_commit or subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], check=True,
-        capture_output=True, text=True,
-    ).stdout.strip()
-    dirty = (args.dirty_tree == "true") if args.dirty_tree is not None else bool(
-        subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"],
-                       check=True, capture_output=True, text=True).stdout.strip()
+    commit = (
+        args.source_commit
+        or subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    )
+    dirty = (
+        (args.dirty_tree == "true")
+        if args.dirty_tree is not None
+        else bool(
+            subprocess.run(
+                ["git", "-C", str(ROOT), "status", "--porcelain"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+        )
     )
     source_paths = (
         ROOT / "scripts/benchmark_inkling_bf16_projection.py",
@@ -104,32 +142,56 @@ def main() -> int:
         "task": "P1.345",
         "run_id": f"p1-345-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "source_commit": commit, "dirty_tree": dirty,
+        "source_commit": commit,
+        "dirty_tree": dirty,
         "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in source_paths},
-        "host": {"node": platform.node(), "system": platform.system(),
-                 "release": platform.release(), "machine": platform.machine(), "cpu": cpu_info()},
-        "runtime_binary_sha256": sha256(args.runtime), "benchmark_binary_sha256": sha256(args.bench),
+        "host": {
+            "node": platform.node(),
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "cpu": cpu_info(),
+        },
+        "runtime_binary_sha256": sha256(args.runtime),
+        "benchmark_binary_sha256": sha256(args.bench),
         "build_flags": args.build_flags,
-        "fixture": {"model_sha256": MODEL_SHA256, "weight_payload_sha256": WEIGHT_SHA256,
-                    "capture_sha256": CAPTURE_SHA256, "prompt": "What is 1 + 1?", "tokens": 8,
-                    "input_width": 2304, "output_rows": 384, "matrix_bytes": len(weight),
-                    "matrix_residency_policy": "warm cache; no cache flush"},
-        "execution": {"threads": 1, "gpu_compute_used": False,
-                      "warmups_per_backend": args.warmups, "measured_paired_samples": args.samples,
-                      "pairing": "balanced rotating scalar/SSE2/C order across samples",
-                      "quality_check": "scalar/C and SSE2/grouped-C exact parity; both assembly paths within 2e-4 upstream",
-                      "timing_clock": "CLOCK_MONOTONIC_RAW", "measured_work": "eight 384x2304 matvecs"},
-        "raw_log_sha256": sha256(args.raw_log), "samples": samples,
-        "scalar_assembly": scalar_summary, "sse2_assembly": sse2_summary, "c_oracle": c_summary,
+        "fixture": {
+            "model_sha256": MODEL_SHA256,
+            "weight_payload_sha256": WEIGHT_SHA256,
+            "capture_sha256": CAPTURE_SHA256,
+            "prompt": "What is 1 + 1?",
+            "tokens": 8,
+            "input_width": 2304,
+            "output_rows": 384,
+            "matrix_bytes": len(weight),
+            "matrix_residency_policy": "warm cache; no cache flush",
+        },
+        "execution": {
+            "threads": 1,
+            "gpu_compute_used": False,
+            "warmups_per_backend": args.warmups,
+            "measured_paired_samples": args.samples,
+            "pairing": "balanced rotating scalar/SSE2/C order across samples",
+            "quality_check": "scalar/C and SSE2/grouped-C exact parity; both assembly paths within 2e-4 upstream",
+            "timing_clock": "CLOCK_MONOTONIC_RAW",
+            "measured_work": "eight 384x2304 matvecs",
+        },
+        "raw_log_sha256": sha256(args.raw_log),
+        "samples": samples,
+        "scalar_assembly": scalar_summary,
+        "sse2_assembly": sse2_summary,
+        "c_oracle": c_summary,
         "sse2_speedup_over_scalar": scalar_summary["median_ns"] / sse2_summary["median_ns"],
         "sse2_speedup_over_c": c_summary["median_ns"] / sse2_summary["median_ns"],
         "end_to_end_model_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS P1.345 {platform.node()}: scalar {scalar_summary['median_ns']:.0f} ns, "
-          f"SSE2 {sse2_summary['median_ns']:.0f} ns, C {c_summary['median_ns']:.0f} ns; "
-          f"SSE2/scalar {result['sse2_speedup_over_scalar']:.3f}x")
+    print(
+        f"PASS P1.345 {platform.node()}: scalar {scalar_summary['median_ns']:.0f} ns, "
+        f"SSE2 {sse2_summary['median_ns']:.0f} ns, C {c_summary['median_ns']:.0f} ns; "
+        f"SSE2/scalar {result['sse2_speedup_over_scalar']:.3f}x"
+    )
     return 0
 
 

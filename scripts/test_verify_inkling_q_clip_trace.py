@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Focused tests for the Qcur trace parser and source-equation reference."""
+
 from __future__ import annotations
 
 import sys

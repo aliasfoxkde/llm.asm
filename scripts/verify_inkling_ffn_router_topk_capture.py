@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate layer-11 Inkling router top-k indices against captured biased scores."""
+
 from __future__ import annotations
 
 import argparse
@@ -25,7 +26,9 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def parse(path: Path, format_name: str = "inkling-ffn-router-topk-capture-v1") -> tuple[dict[str, str], dict[str, dict]]:
+def parse(
+    path: Path, format_name: str = "inkling-ffn-router-topk-capture-v1"
+) -> tuple[dict[str, str], dict[str, dict]]:
     opener = gzip.open if path.suffix == ".gz" else open
     metadata: dict[str, str] = {}
     visits: dict[str, dict] = {}
@@ -57,7 +60,9 @@ def parse(path: Path, format_name: str = "inkling-ffn-router-topk-capture-v1") -
                 if role is None:
                     raise ValueError(f"values without role at line {line_number}")
                 if key == "values_hex":
-                    parsed = np.fromiter((float.fromhex(item) for item in value.split(",")), dtype=np.float32)
+                    parsed = np.fromiter(
+                        (float.fromhex(item) for item in value.split(",")), dtype=np.float32
+                    )
                 else:
                     parsed = np.fromiter((int(item) for item in value.split(",")), dtype=np.int32)
                 visits[slot]["roles"][role]["values"] = parsed
@@ -88,9 +93,13 @@ def validate_ids(scores: np.ndarray, selected: np.ndarray) -> dict:
         if margin < 0:
             raise ValueError(f"selection is not a valid top-{TOP_K} set at token {token}")
         minimum_margin = min(minimum_margin, margin)
-    return {"tokens": 8, "experts": EXPERTS, "top_k": TOP_K,
-            "minimum_selected_vs_unselected_margin": minimum_margin,
-            "selected_score_order": "nonincreasing; ties allowed"}
+    return {
+        "tokens": 8,
+        "experts": EXPERTS,
+        "top_k": TOP_K,
+        "minimum_selected_vs_unselected_margin": minimum_margin,
+        "selected_score_order": "nonincreasing; ties allowed",
+    }
 
 
 def validate(model: Path, trace: Path, biased_trace: Path) -> dict:
@@ -98,13 +107,19 @@ def validate(model: Path, trace: Path, biased_trace: Path) -> dict:
         raise ValueError("model hash mismatch")
     metadata, visits = parse(trace)
     biased_metadata, biased_visits = parse_biased(biased_trace)
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("source/prompt pin mismatch")
     if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS):
         raise ValueError("top-k visit slots differ")
     if metadata.get("expert_count") != str(EXPERTS) or metadata.get("top_k") != str(TOP_K):
         raise ValueError("expert count or top-k pin differs")
-    if biased_metadata.get("source_revision") != SOURCE_REVISION or biased_metadata.get("prompt_token_count") != "8":
+    if (
+        biased_metadata.get("source_revision") != SOURCE_REVISION
+        or biased_metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("P1.230 source/prompt pin mismatch")
     if set(biased_visits) != set(SLOTS):
         raise ValueError("P1.230 visit slots differ")
@@ -115,13 +130,23 @@ def validate(model: Path, trace: Path, biased_trace: Path) -> dict:
             raise ValueError(f"top-k capture roles differ at slot {slot}")
         scores = visit["roles"]["biased_scores"]
         selected = visit["roles"]["selected_experts"]
-        if (scores["meta"].get("node_name"), scores["meta"].get("op"), scores["meta"].get("type"), scores["meta"].get("shape")) != (
-            f"ffn_moe_probs_biased-{slot}", "ADD", "f32", "128,8,1,1"):
+        if (
+            scores["meta"].get("node_name"),
+            scores["meta"].get("op"),
+            scores["meta"].get("type"),
+            scores["meta"].get("shape"),
+        ) != (f"ffn_moe_probs_biased-{slot}", "ADD", "f32", "128,8,1,1"):
             raise ValueError(f"biased score contract differs at slot {slot}")
-        if (selected["meta"].get("node_name"), selected["meta"].get("type"), selected["meta"].get("shape")) != (
-            f"ffn_moe_topk-{slot}", "i32", "8,8,1,1"):
+        if (
+            selected["meta"].get("node_name"),
+            selected["meta"].get("type"),
+            selected["meta"].get("shape"),
+        ) != (f"ffn_moe_topk-{slot}", "i32", "8,8,1,1"):
             raise ValueError(f"selected index contract differs at slot {slot}")
-        if selected["meta"].get("argsort_input_node") != f"ffn_moe_probs_biased-{slot}" or selected["meta"].get("argsort_order") != "DESC":
+        if (
+            selected["meta"].get("argsort_input_node") != f"ffn_moe_probs_biased-{slot}"
+            or selected["meta"].get("argsort_order") != "DESC"
+        ):
             raise ValueError(f"top-k graph ancestry differs at slot {slot}")
         if scores["values"] is None or selected["values"] is None:
             raise ValueError(f"top-k values missing at slot {slot}")
@@ -131,9 +156,15 @@ def validate(model: Path, trace: Path, biased_trace: Path) -> dict:
         result = validate_ids(scores["values"], selected["values"])
         result["state_slot"] = int(slot)
         results.append(result)
-    return {"task": "P1.231", "model_sha256": MODEL_SHA256, "source_revision": SOURCE_REVISION,
-            "reference": "pinned upstream descending GGML argsort_top_k of P1.230 biased F32 scores",
-            "visits": results, "expert_ffn_validated": False, "full_runtime_claim": False}
+    return {
+        "task": "P1.231",
+        "model_sha256": MODEL_SHA256,
+        "source_revision": SOURCE_REVISION,
+        "reference": "pinned upstream descending GGML argsort_top_k of P1.230 biased F32 scores",
+        "visits": results,
+        "expert_ffn_validated": False,
+        "full_runtime_claim": False,
+    }
 
 
 def parse_biased(path: Path) -> tuple[dict[str, str], dict[str, dict]]:

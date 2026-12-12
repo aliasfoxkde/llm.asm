@@ -56,7 +56,10 @@ def measured_speeds(path: Path) -> tuple[float, float]:
 
 def main() -> None:
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-    if manifest["task"] != "P2.13i" or manifest["source"]["branch"] != "planning/inkling-cpu-quant-hybrid-autotune":
+    if (
+        manifest["task"] != "P2.13i"
+        or manifest["source"]["branch"] != "planning/inkling-cpu-quant-hybrid-autotune"
+    ):
         raise SystemExit("source/task identity mismatch")
     if manifest["model"]["sha256"] != MODEL_SHA256:
         raise SystemExit("model identity mismatch")
@@ -66,7 +69,10 @@ def main() -> None:
         raise SystemExit("SAFE_CPU binary hash mismatch")
     if manifest["artifacts"]["gpu_binary_sha256"] != sha256(ROOT / "asm-llm-gpu-volta.bin"):
         raise SystemExit("Volta binary hash mismatch")
-    if not manifest["artifacts"]["cpu_binary_matches_prior"] or not manifest["artifacts"]["gpu_binary_matches_prior"]:
+    if (
+        not manifest["artifacts"]["cpu_binary_matches_prior"]
+        or not manifest["artifacts"]["gpu_binary_matches_prior"]
+    ):
         raise SystemExit("runtime binaries differ from the previous verified current-source build")
     if sha256(ROOT / "source-archive.tar.gz") != manifest["source"]["source_archive_sha256"]:
         raise SystemExit("source archive hash mismatch")
@@ -128,7 +134,9 @@ def main() -> None:
         raise SystemExit("GPU0 hosted allocation differs from the recorded unchanged state")
     if "lock_available=yes" not in post:
         raise SystemExit("T5500 GPU lock was not released")
-    print("P2.13i evidence verified: three GPU1 repeats, exact tokens, 151,936-logit parity, cap and cleanup")
+    print(
+        "P2.13i evidence verified: three GPU1 repeats, exact tokens, 151,936-logit parity, cap and cleanup"
+    )
 
 
 if __name__ == "__main__":

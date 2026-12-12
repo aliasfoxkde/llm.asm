@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests bounded IQ3_S inventory streaming and HTTP range validation."""
+
 from __future__ import annotations
 
 import ctypes
@@ -30,9 +31,16 @@ class IQ3SInventoryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-s-inventory-tests-")
         library = Path(cls.tempdir.name) / "oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)], check=True)
+        subprocess.run(
+            ["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)],
+            check=True,
+        )
         cls.oracle = ctypes.CDLL(str(library)).ggml_iq3_s_dequantize_fixture
-        cls.oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+        cls.oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         cls.oracle.restype = ctypes.c_int
 
     @classmethod
@@ -42,16 +50,28 @@ class IQ3SInventoryTests(unittest.TestCase):
     def test_stream_checks_chunks_and_exact_length(self):
         rng = np.random.default_rng(6103)
         raw = rng.integers(0, 256, 7 * BLOCK_BYTES, dtype=np.uint8).tobytes()
-        tensor = {"name": "fixture.weight", "type_id": 21, "type_name": "IQ3_S",
-                  "shape": [7 * 256], "byte_size": len(raw), "offset": 12}
+        tensor = {
+            "name": "fixture.weight",
+            "type_id": 21,
+            "type_name": "IQ3_S",
+            "shape": [7 * 256],
+            "byte_size": len(raw),
+            "offset": 12,
+        }
         record = verify_stream(tensor, io.BytesIO(raw), self.oracle, chunk_blocks=3)
         self.assertEqual(record["blocks"], 7)
         self.assertTrue(record["python_c_bitwise_equal"])
 
     def test_stream_rejects_type_shape_length_and_truncation(self):
         raw = bytes(BLOCK_BYTES)
-        tensor = {"name": "x", "type_id": 21, "type_name": "IQ3_S",
-                  "shape": [256], "byte_size": BLOCK_BYTES, "offset": 0}
+        tensor = {
+            "name": "x",
+            "type_id": 21,
+            "type_name": "IQ3_S",
+            "shape": [256],
+            "byte_size": BLOCK_BYTES,
+            "offset": 0,
+        }
         for updates, payload, message in (
             ({"type_id": 20}, raw, "type ID 21"),
             ({"shape": [255]}, raw, "divisible by 256"),
@@ -65,20 +85,37 @@ class IQ3SInventoryTests(unittest.TestCase):
             verify_stream(tensor, io.BytesIO(raw + b"x"), self.oracle)
 
     def test_inventory_uses_exact_ranges_and_rejects_bad_content_range(self):
-        names = sorted((
-            "blk.9.ffn_gate_up_exps.weight", "blk.10.ffn_gate_up_exps.weight",
-            "blk.15.ffn_gate_up_exps.weight", "blk.21.ffn_gate_up_exps.weight",
-        ))
+        names = sorted(
+            (
+                "blk.9.ffn_gate_up_exps.weight",
+                "blk.10.ffn_gate_up_exps.weight",
+                "blk.15.ffn_gate_up_exps.weight",
+                "blk.21.ffn_gate_up_exps.weight",
+            )
+        )
         payloads = {name: bytes([index]) * BLOCK_BYTES for index, name in enumerate(names)}
         tensors = []
         start = 100
         for name in names:
-            tensors.append({"name": name, "shape": [256], "type_id": 21, "type_name": "IQ3_S",
-                            "offset": start, "data_offset_relative": start, "byte_size": BLOCK_BYTES})
+            tensors.append(
+                {
+                    "name": name,
+                    "shape": [256],
+                    "type_id": 21,
+                    "type_name": "IQ3_S",
+                    "offset": start,
+                    "data_offset_relative": start,
+                    "byte_size": BLOCK_BYTES,
+                }
+            )
             start += BLOCK_BYTES
         size = start + 100
-        inventory = {"file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf", "file_size": 11425259648,
-                     "data_offset": 0, "tensors": tensors}
+        inventory = {
+            "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+            "file_size": 11425259648,
+            "data_offset": 0,
+            "tensors": tensors,
+        }
         payload_by_range = {}
         for tensor in tensors:
             first = tensor["offset"]
@@ -97,7 +134,10 @@ class IQ3SInventoryTests(unittest.TestCase):
         self.assertTrue(result["all_python_c_bitwise_equal"])
 
         def bad_opener(request, timeout):
-            return Response(payload_by_range[request.headers["Range"]], 206, "bytes 0-109/11425259648")
+            return Response(
+                payload_by_range[request.headers["Range"]], 206, "bytes 0-109/11425259648"
+            )
+
         with self.assertRaisesRegex(ValueError, "unexpected Content-Range"):
             verify_inventory(inventory, opener=bad_opener, progress=lambda _: None, chunk_blocks=1)
 

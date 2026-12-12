@@ -27,7 +27,8 @@ class InklingStateLayoutTests(unittest.TestCase):
     def setUp(self) -> None:
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.catalog = InklingTensorCatalog.from_evidence(
-            load("2026-12-04-inkling-model-manifest.json"), self.inventory,
+            load("2026-12-04-inkling-model-manifest.json"),
+            self.inventory,
             load("2026-12-05-p1-132-inkling-sidecar-v1.json"),
             load("2026-12-05-p1-122-inkling-tensor-role-map.json"),
         )
@@ -51,15 +52,30 @@ class InklingStateLayoutTests(unittest.TestCase):
         self.assertFalse(self.catalog.payloads_read)
 
     def test_kv_capacity_uses_upstream_swa_padding_rule(self) -> None:
-        self.assertEqual(resolve_kv_cache_cells(
-            self.layout, kv_size=2048, n_swa=1024, n_seq_max=1,
-            n_ubatch=128, unified=False), (2048, 1280))
-        self.assertEqual(resolve_kv_cache_cells(
-            self.layout, kv_size=2048, n_swa=1024, n_seq_max=2,
-            n_ubatch=128, unified=True), (2048, 2048))
-        self.assertEqual(resolve_kv_cache_cells(
-            self.layout, kv_size=2048, n_swa=1024, n_seq_max=1,
-            n_ubatch=128, unified=False, swa_full=True), (2048, 2048))
+        self.assertEqual(
+            resolve_kv_cache_cells(
+                self.layout, kv_size=2048, n_swa=1024, n_seq_max=1, n_ubatch=128, unified=False
+            ),
+            (2048, 1280),
+        )
+        self.assertEqual(
+            resolve_kv_cache_cells(
+                self.layout, kv_size=2048, n_swa=1024, n_seq_max=2, n_ubatch=128, unified=True
+            ),
+            (2048, 2048),
+        )
+        self.assertEqual(
+            resolve_kv_cache_cells(
+                self.layout,
+                kv_size=2048,
+                n_swa=1024,
+                n_seq_max=1,
+                n_ubatch=128,
+                unified=False,
+                swa_full=True,
+            ),
+            (2048, 2048),
+        )
 
     def test_convolution_slices_cover_every_physical_layer_without_overlap(self) -> None:
         slices = build_conv_state_slices(self.inventory["metadata"], self.catalog)
@@ -76,9 +92,12 @@ class InklingStateLayoutTests(unittest.TestCase):
                 self.assertEqual(left.channel_end, right.channel_offset)
         layer5 = {item.operation: item for item in by_layer[5]}
         self.assertEqual(
-            [(layer5[key].channel_offset, layer5[key].channel_end) for key in
-             ("attn_k", "attn_v", "attn_post", "ffn_post")],
-            [(0, 1024), (1024, 2048), (2048, 4352), (4352, 6656)])
+            [
+                (layer5[key].channel_offset, layer5[key].channel_end)
+                for key in ("attn_k", "attn_v", "attn_post", "ffn_post")
+            ],
+            [(0, 1024), (1024, 2048), (2048, 4352), (4352, 6656)],
+        )
         self.assertEqual(layer5["attn_k"].dynamic_tensor_name, "blk.5.attn_k_conv_proj.weight")
         self.assertEqual(layer5["attn_v"].dynamic_tensor_name, "blk.5.attn_v_conv_proj.weight")
         swa = {item.operation: item for item in by_layer[0]}
@@ -119,12 +138,17 @@ class InklingStateLayoutTests(unittest.TestCase):
                     build_state_layout(metadata, self.visits)
         with self.assertRaisesRegex(ValueError, "overflows uint32"):
             resolve_kv_cache_cells(
-                self.layout, kv_size=2048, n_swa=(1 << 32) - 1,
-                n_seq_max=2, n_ubatch=128, unified=True)
+                self.layout,
+                kv_size=2048,
+                n_swa=(1 << 32) - 1,
+                n_seq_max=2,
+                n_ubatch=128,
+                unified=True,
+            )
         with self.assertRaisesRegex(ValueError, "positive uint32"):
             resolve_kv_cache_cells(
-                self.layout, kv_size=1 << 32, n_swa=1024,
-                n_seq_max=1, n_ubatch=128, unified=False)
+                self.layout, kv_size=1 << 32, n_swa=1024, n_seq_max=1, n_ubatch=128, unified=False
+            )
 
 
 if __name__ == "__main__":

@@ -66,9 +66,7 @@ def run_settings(max_tokens: int, context: int = 8192) -> dict[str, Any]:
     }
 
 
-def validate_resume_manifest(
-    manifest: dict[str, Any], expected_pins: dict[str, Any]
-) -> None:
+def validate_resume_manifest(manifest: dict[str, Any], expected_pins: dict[str, Any]) -> None:
     if manifest.get("status") != "running":
         raise ValueError("resume requires a run manifest with status 'running'")
     for key, value in expected_pins.items():
@@ -102,17 +100,13 @@ def load_items(path: Path, expected_sha256: str) -> list[dict[str, Any]]:
     return items
 
 
-def load_saved_records(
-    path: Path, arm: str, items: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
+def load_saved_records(path: Path, arm: str, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if not path.exists():
         return []
     expected = {item["id"]: item for item in items}
     records = []
     seen = set()
-    for line_number, line in enumerate(
-        path.read_text(encoding="utf-8").splitlines(), 1
-    ):
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         record = json.loads(line)
         item = expected.get(record.get("id"))
         if (
@@ -122,9 +116,7 @@ def load_saved_records(
             or record.get("prompt") != prompt_for(item)
             or record.get("gold") != item["answer"]
         ):
-            raise ValueError(
-                f"invalid or duplicate saved response at {path}:{line_number}"
-            )
+            raise ValueError(f"invalid or duplicate saved response at {path}:{line_number}")
         seen.add(record["id"])
         records.append(record)
     return records
@@ -132,8 +124,7 @@ def load_saved_records(
 
 def prompt_for(item: dict[str, Any]) -> str:
     options = "\n".join(
-        f"{chr(ord('A') + index)}. {option}"
-        for index, option in enumerate(item["options"])
+        f"{chr(ord('A') + index)}. {option}" for index, option in enumerate(item["options"])
     )
     return (
         f"Question: {item['question']}\nOptions:\n{options}\n"
@@ -168,9 +159,7 @@ def wilson_interval(correct: int, total: int) -> list[float]:
     rate = correct / total
     scale = 1 + z * z / total
     center = (rate + z * z / (2 * total)) / scale
-    margin = (
-        z * math.sqrt(rate * (1 - rate) / total + z * z / (4 * total * total)) / scale
-    )
+    margin = z * math.sqrt(rate * (1 - rate) / total + z * z / (4 * total * total)) / scale
     return [center - margin, center + margin]
 
 
@@ -190,22 +179,16 @@ def bootstrap_difference(
     differences = [int(a) - int(b) for a, b in zip(left, right, strict=True)]
     rng = random.Random(seed)
     n = len(differences)
-    draws = sorted(
-        sum(differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(samples)
-    )
+    draws = sorted(sum(differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(samples))
     return [draws[math.floor(0.025 * samples)], draws[math.ceil(0.975 * samples) - 1]]
 
 
 def read_proc_stat(pid: int) -> tuple[float, int]:
-    fields = (
-        Path(f"/proc/{pid}/stat").read_text(encoding="ascii").split(") ", 1)[1].split()
-    )
+    fields = Path(f"/proc/{pid}/stat").read_text(encoding="ascii").split(") ", 1)[1].split()
     ticks = int(fields[11]) + int(fields[12])
     status = Path(f"/proc/{pid}/status").read_text(encoding="ascii")
     peak_kib = next(
-        int(line.split()[1])
-        for line in status.splitlines()
-        if line.startswith("VmHWM:")
+        int(line.split()[1]) for line in status.splitlines() if line.startswith("VmHWM:")
     )
     return ticks / os.sysconf("SC_CLK_TCK"), peak_kib
 
@@ -242,9 +225,7 @@ def host_snapshot() -> dict[str, Any]:
     return snapshot
 
 
-def http_json(
-    url: str, payload: dict[str, Any] | None = None, timeout: int = 30
-) -> dict[str, Any]:
+def http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 30) -> dict[str, Any]:
     body = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {} if body is None else {"Content-Type": "application/json"}
     request = urllib.request.Request(url, data=body, headers=headers)
@@ -273,9 +254,7 @@ def request_completion(
     }
     started = time.perf_counter()
     try:
-        result = http_json(
-            f"{base_url}/v1/chat/completions", payload, timeout=timeout_seconds
-        )
+        result = http_json(f"{base_url}/v1/chat/completions", payload, timeout=timeout_seconds)
         return result, time.perf_counter() - started, None
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
         return None, time.perf_counter() - started, f"{type(error).__name__}: {error}"
@@ -304,9 +283,7 @@ def arm_configs(root: Path) -> dict[str, tuple[Path, list[str]]]:
 def verify_artifacts(configs: dict[str, tuple[Path, list[str]]]) -> dict[str, str]:
     paths: dict[str, tuple[Path, str]] = {}
     for arm, (model, extra_args) in configs.items():
-        expected = ARTIFACT_SHA256[
-            "qwen4_iq3_xxs_base" if arm.startswith("qwen4") else arm
-        ]
+        expected = ARTIFACT_SHA256["qwen4_iq3_xxs_base" if arm.startswith("qwen4") else arm]
         paths[str(model)] = (model, expected)
         if arm.startswith("qwen4"):
             ngram = model.parent / "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
@@ -348,13 +325,9 @@ def score_arm(
     valid = sum(bool(record["valid"]) for record in records)
     latencies = [record["latency_seconds"] for record in records]
     prompt_ms = [
-        record["timings"]["prompt_ms"]
-        for record in records
-        if "prompt_ms" in record["timings"]
+        record["timings"]["prompt_ms"] for record in records if "prompt_ms" in record["timings"]
     ]
-    completion_tokens = sum(
-        record["usage"].get("completion_tokens", 0) for record in records
-    )
+    completion_tokens = sum(record["usage"].get("completion_tokens", 0) for record in records)
     predicted_ms = sum(record["timings"].get("predicted_ms", 0) for record in records)
     categories: dict[str, dict[str, int]] = {}
     for record in records:
@@ -376,22 +349,16 @@ def score_arm(
         "median_latency_seconds": statistics.median(latencies) if latencies else None,
         "p95_latency_seconds": percentile(latencies, 0.95),
         "questions_per_second": total / elapsed if elapsed else 0.0,
-        "prompt_tokens": sum(
-            record["usage"].get("prompt_tokens", 0) for record in records
-        ),
+        "prompt_tokens": sum(record["usage"].get("prompt_tokens", 0) for record in records),
         "completion_tokens": completion_tokens,
-        "server_prompt_eval_median_ms": statistics.median(prompt_ms)
-        if prompt_ms
-        else None,
+        "server_prompt_eval_median_ms": statistics.median(prompt_ms) if prompt_ms else None,
         "generated_tokens_per_second": completion_tokens / (predicted_ms / 1000)
         if predicted_ms
         else None,
     }
 
 
-def comparison(
-    left: list[dict[str, Any]], right: list[dict[str, Any]]
-) -> dict[str, Any]:
+def comparison(left: list[dict[str, Any]], right: list[dict[str, Any]]) -> dict[str, Any]:
     left_by_id = {record["id"]: record for record in left}
     right_by_id = {record["id"]: record for record in right}
     if left_by_id.keys() != right_by_id.keys():
@@ -410,8 +377,7 @@ def comparison(
         "right_wins": losses,
         "ties": ties,
         "mcnemar_exact_two_sided_p": mcnemar_exact(wins, losses),
-        "left_minus_right_accuracy": sum(left_correct) / len(ids)
-        - sum(right_correct) / len(ids),
+        "left_minus_right_accuracy": sum(left_correct) / len(ids) - sum(right_correct) / len(ids),
         "paired_bootstrap_95": bootstrap_difference(left_correct, right_correct),
     }
 
@@ -433,9 +399,7 @@ def run_arm(
     log_path = arm_dir / "server.log"
     taskset = shutil.which("taskset")
     if taskset is None:
-        raise FileNotFoundError(
-            "taskset is required to pin the benchmark server to CPUs 0-5"
-        )
+        raise FileNotFoundError("taskset is required to pin the benchmark server to CPUs 0-5")
     command = [
         taskset,
         "-c",
@@ -482,26 +446,20 @@ def run_arm(
     )
     started = time.perf_counter()
     with log_path.open("a" if previous_records else "w", encoding="utf-8") as log:
-        process = subprocess.Popen(
-            command, env=env, stdout=log, stderr=subprocess.STDOUT
-        )
+        process = subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
             base_url = f"http://127.0.0.1:{port}"
             health_deadline = time.monotonic() + 900
             while time.monotonic() < health_deadline:
                 if process.poll() is not None:
-                    raise RuntimeError(
-                        f"{arm} server exited during load; see {log_path}"
-                    )
+                    raise RuntimeError(f"{arm} server exited during load; see {log_path}")
                 try:
                     http_json(f"{base_url}/health", timeout=5)
                     break
                 except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
                     time.sleep(0.5)
             else:
-                raise TimeoutError(
-                    f"{arm} server did not become healthy; see {log_path}"
-                )
+                raise TimeoutError(f"{arm} server did not become healthy; see {log_path}")
             load_seconds = time.perf_counter() - started
             props = http_json(f"{base_url}/props")
             template = props.get("chat_template")
@@ -549,13 +507,9 @@ def run_arm(
                         REASONING_EFFORT_BY_ARM[arm],
                         grammar_for_option_count(len(item["options"])),
                     )
-                    final_text, reasoning_text, usage, timings = completion_fields(
-                        result
-                    )
+                    final_text, reasoning_text, usage, timings = completion_fields(result)
                     prediction = parse_answer(final_text)
-                    valid_prediction = prediction_is_available(
-                        prediction, len(item["options"])
-                    )
+                    valid_prediction = prediction_is_available(prediction, len(item["options"]))
                     record = {
                         "arm": arm,
                         "id": item["id"],
@@ -573,9 +527,7 @@ def run_arm(
                         "request_error": error,
                         "raw_response": result,
                     }
-                    responses.write(
-                        json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
-                    )
+                    responses.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
                     records.append(record)
                     if len(records) % 10 == 0:
                         print(f"{arm}: {len(records)}/100 completed", flush=True)
@@ -595,9 +547,7 @@ def run_arm(
                 "prior_item_count": len(previous_records),
                 "resource_metrics_cover_full_arm": not previous_records,
                 "server_process_cpu_seconds_scored": process_cpu_seconds,
-                "server_cpu_percent_of_one_core": process_cpu_seconds
-                / inference_elapsed
-                * 100
+                "server_cpu_percent_of_one_core": process_cpu_seconds / inference_elapsed * 100
                 if inference_elapsed
                 else 0,
                 "server_average_percent_of_six_cores": process_cpu_seconds
@@ -681,9 +631,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 or result["finish_reason"] != "stop"
                 or not prediction_is_available(result["prediction"], 4)
             ):
-                raise RuntimeError(
-                    f"{arm} constrained preflight did not return one option letter"
-                )
+                raise RuntimeError(f"{arm} constrained preflight did not return one option letter")
             results[arm] = result
         preflight = {
             "format": "p0-19b-constrained-output-preflight-v1",
@@ -725,9 +673,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             args.context,
         )
         record = records[0]
-        finish_reason = (
-            record.get("raw_response", {}).get("choices", [{}])[0].get("finish_reason")
-        )
+        finish_reason = record.get("raw_response", {}).get("choices", [{}])[0].get("finish_reason")
         probe = {
             "format": "p0-19b-cpu-cap-probe-v4",
             "dataset_sha256": dataset_sha256,
@@ -754,9 +700,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         )
         print(json.dumps(probe, indent=2, sort_keys=True), flush=True)
         if not cap_probe_passes(probe):
-            raise RuntimeError(
-                "cap probe did not stop with one available option letter"
-            )
+            raise RuntimeError("cap probe did not stop with one available option letter")
         return probe
     manifest_path = output / "run_manifest.json"
     previous_manifest: dict[str, Any] = {}
@@ -785,9 +729,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             if response_path.exists() and response_path.stat().st_size:
                 existing.append(response_path)
         if existing:
-            raise FileExistsError(
-                "output contains responses; pass --resume to continue safely"
-            )
+            raise FileExistsError("output contains responses; pass --resume to continue safely")
     manifest: dict[str, Any] = {
         "format": "p0-19b-cpu-mmlu-pro-run-v1",
         "recorded_utc": datetime.now(UTC).isoformat(),
@@ -823,9 +765,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         if not model.is_file():
             raise FileNotFoundError(f"model file not found for {arm}: {model}")
         response_path = output / arm / "responses.jsonl"
-        previous_records = (
-            load_saved_records(response_path, arm, items) if args.resume else []
-        )
+        previous_records = load_saved_records(response_path, arm, items) if args.resume else []
         if len(previous_records) == len(items):
             metadata_path = output / arm / "run_metadata.json"
             metadata = (
@@ -839,9 +779,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     ),
                 }
             )
-            metadata.setdefault(
-                "total_scored_wall_seconds", metadata.get("scored_wall_seconds")
-            )
+            metadata.setdefault("total_scored_wall_seconds", metadata.get("scored_wall_seconds"))
             if metadata["total_scored_wall_seconds"] is None:
                 metadata["total_scored_wall_seconds"] = sum(
                     record["latency_seconds"] for record in previous_records
@@ -912,9 +850,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dataset", required=True, help="pinned 100-item JSON dataset")
     parser.add_argument("--server", required=True, help="pinned llama-server binary")
     parser.add_argument("--models-root", default="/data/models")
-    parser.add_argument(
-        "--output", required=True, help="directory for raw and analyzed evidence"
-    )
+    parser.add_argument("--output", required=True, help="directory for raw and analyzed evidence")
     parser.add_argument("--dataset-sha256", default=DATASET_SHA256)
     parser.add_argument("--port", type=int, default=18080)
     parser.add_argument(
@@ -929,15 +865,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=8192,
         help="server context size; pinned in manifests",
     )
-    parser.add_argument(
-        "--resume", action="store_true", help="resume validated saved responses"
-    )
-    parser.add_argument(
-        "--probe-id", type=int, help="run one pinned question as a cap probe"
-    )
-    parser.add_argument(
-        "--probe-arm", choices=ARM_IDS, help="model arm required with --probe-id"
-    )
+    parser.add_argument("--resume", action="store_true", help="resume validated saved responses")
+    parser.add_argument("--probe-id", type=int, help="run one pinned question as a cap probe")
+    parser.add_argument("--probe-arm", choices=ARM_IDS, help="model arm required with --probe-id")
     parser.add_argument(
         "--preflight-all-arms",
         action="store_true",
@@ -952,9 +882,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.max_tokens < 1:
             raise ValueError("--max-tokens must be positive")
         if args.context < args.max_tokens + 512:
-            raise ValueError(
-                "--context must exceed --max-tokens by at least 512 tokens"
-            )
+            raise ValueError("--context must exceed --max-tokens by at least 512 tokens")
         if (args.probe_id is None) != (args.probe_arm is None):
             raise ValueError("--probe-id and --probe-arm must be supplied together")
         if args.preflight_all_arms and args.probe_id is not None:

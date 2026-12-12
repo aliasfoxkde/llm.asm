@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Pin the layer-0 K projection source contract before capturing its operands."""
+
 from __future__ import annotations
 
 import argparse
@@ -34,7 +35,9 @@ def sha256(path: Path) -> str:
 def audit(upstream: Path, evidence: Path) -> dict:
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != SOURCE_REVISION:
         raise ValueError(f"pinned upstream revision differs: {revision}")
@@ -62,7 +65,9 @@ def audit(upstream: Path, evidence: Path) -> dict:
         raise AssertionError("layer-0 K projection/convolution/clip/callback source order differs")
     # The Q projection callback is before the standalone K matmul in the graph.
     q_position = layer.index("ggml_tensor * Qcur = build_lora_mm(layer.wq, inputs[0]);")
-    k_position = layer.index("ggml_tensor * Kcur = convolve(build_lora_mm(layer.wk, inputs[1]), layer.attn_k_conv,")
+    k_position = layer.index(
+        "ggml_tensor * Kcur = convolve(build_lora_mm(layer.wk, inputs[1]), layer.attn_k_conv,"
+    )
     if q_position >= k_position:
         raise AssertionError("layer-0 Q/K projection ordering differs")
 
@@ -71,16 +76,22 @@ def audit(upstream: Path, evidence: Path) -> dict:
         raise ValueError("pinned GGUF tensor inventory hash differs")
     inventory = json.loads(inventory_path.read_text())
     actual = next((item for item in inventory["tensors"] if item["name"] == TENSOR["name"]), None)
-    if actual is None or any(actual.get(key) != value for key, value in TENSOR.items() if key != "name"):
+    if actual is None or any(
+        actual.get(key) != value for key, value in TENSOR.items() if key != "name"
+    ):
         raise ValueError("layer-0 K tensor metadata differs from pinned GGUF catalog")
     metadata = inventory["metadata"]
-    if (metadata.get("inkling2_loop.embedding_length") != 2304
-            or set(metadata.get("inkling2_loop.attention.head_count_kv", [])) != {8}
-            or metadata.get("inkling2_loop.attention.key_length") != 128):
+    if (
+        metadata.get("inkling2_loop.embedding_length") != 2304
+        or set(metadata.get("inkling2_loop.attention.head_count_kv", [])) != {8}
+        or metadata.get("inkling2_loop.attention.key_length") != 128
+    ):
         raise ValueError("model dimensions do not support the expected K reshape contract")
     swa_pattern = metadata.get("inkling2_loop.attention.sliding_window_pattern", [])
     if not swa_pattern or swa_pattern[0] is not True:
-        raise ValueError("the pinned model no longer identifies layer 0 as sliding-window attention")
+        raise ValueError(
+            "the pinned model no longer identifies layer 0 as sliding-window attention"
+        )
 
     blocks_per_row = 2304 // 256
     q5_k_block_bytes = 176

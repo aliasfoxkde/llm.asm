@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Extract pinned layer-0 relative projection tensors after full GGUF verification."""
+
 from __future__ import annotations
 
 import argparse
@@ -46,9 +47,13 @@ def main() -> int:
             payload = reader.read_range(name, 0, byte_size)
             path = args.out_dir / filename
             path.write_bytes(payload)
-            result["tensors"][name] = {"file": filename, "type_id": type_id,
-                                       "shape": list(shape), "bytes": len(payload),
-                                       "sha256": hashlib.sha256(payload).hexdigest()}
+            result["tensors"][name] = {
+                "file": filename,
+                "type_id": type_id,
+                "shape": list(shape),
+                "bytes": len(payload),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+            }
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.write_text(json.dumps(result, indent=2) + "\n")
     print("PASS extracted and hashed pinned BF16 relative weight and F32 clip scales")

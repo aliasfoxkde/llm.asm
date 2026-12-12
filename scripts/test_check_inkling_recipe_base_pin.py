@@ -14,7 +14,9 @@ class AdapterRecipeBasePinTests(unittest.TestCase):
     def setUpClass(cls):
         cls.recipe = (EVIDENCE / "2026-12-05-p1-137-recipe.yaml").read_bytes()
         cls.train = (EVIDENCE / "2026-12-05-p1-137-train_hf_jobs.sh").read_bytes()
-        cls.config = json.loads((EVIDENCE / "2026-12-05-p1-134-upstream-adapter-config.json").read_text())
+        cls.config = json.loads(
+            (EVIDENCE / "2026-12-05-p1-134-upstream-adapter-config.json").read_text()
+        )
 
     def test_pinned_recipe_identifies_model_but_not_revision(self):
         result = check_recipe(self.recipe, self.train, self.config)

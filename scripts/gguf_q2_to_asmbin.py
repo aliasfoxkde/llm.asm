@@ -50,7 +50,19 @@ GGML_IQ4_XS = 23
 GGML_Q2_0, GGML_PQ2_0 = 42, 142  # Q2_0: group 64 upstream (128 in legacy files); PQ2_0: group 128
 
 # GGUF metadata value types
-_SCALAR = {0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d"}
+_SCALAR = {
+    0: "<B",
+    1: "<b",
+    2: "<H",
+    3: "<h",
+    4: "<I",
+    5: "<i",
+    6: "<f",
+    7: "<?",
+    10: "<Q",
+    11: "<q",
+    12: "<d",
+}
 
 
 class GGUF:
@@ -81,8 +93,9 @@ class GGUF:
         self.tensors = {}
         for i, (name, dims, ttype, off) in enumerate(by_off):
             end = by_off[i + 1][3] if i + 1 < len(by_off) else file_size - data_start
-            self.tensors[name] = dict(shape=tuple(reversed(dims)), type=ttype,
-                                      start=data_start + off, nbytes=end - off)
+            self.tensors[name] = dict(
+                shape=tuple(reversed(dims)), type=ttype, start=data_start + off, nbytes=end - off
+            )
 
     def _str(self):
         (n,) = struct.unpack("<Q", self.f.read(8))
@@ -239,11 +252,16 @@ class GGUF:
         if ttype in (GGML_Q2_0, GGML_PQ2_0):
             group = t.get("q2_group")
             if group is None:
-                candidates = [g for g in (64, 128)
-                              if n % g == 0 and (n // g) * (2 + g // 4) <= t["nbytes"]
-                              < (n // g) * (2 + g // 4) + 64]
+                candidates = [
+                    g
+                    for g in (64, 128)
+                    if n % g == 0
+                    and (n // g) * (2 + g // 4) <= t["nbytes"] < (n // g) * (2 + g // 4) + 64
+                ]
                 if len(candidates) != 1:
-                    raise ValueError(f"{name}: ambiguous Q2_0 group size; supply source-backed q2_group (candidates={candidates})")
+                    raise ValueError(
+                        f"{name}: ambiguous Q2_0 group size; supply source-backed q2_group (candidates={candidates})"
+                    )
                 group = candidates[0]
             if group not in (64, 128) or n % group:
                 raise ValueError(f"{name}: invalid Q2_0 group size {group} for {n} elements")
@@ -305,11 +323,18 @@ def gguf_to_hf_name(name):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--gguf", required=True)
     ap.add_argument("--tokenizer", required=True, help="HF tokenizer.json for the same model")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--max-seq-len", type=int, default=0, help="header context limit (default: the GGUF's context_length)")
+    ap.add_argument(
+        "--max-seq-len",
+        type=int,
+        default=0,
+        help="header context limit (default: the GGUF's context_length)",
+    )
     args = ap.parse_args()
 
     g = GGUF(args.gguf)
@@ -318,7 +343,9 @@ def main():
     a = lambda k: g.meta[f"{arch}.{k}"]  # noqa: E731
     emb_shape = g.tensors["token_embd.weight"]["shape"]
     types = sorted({t["type"] for t in g.tensors.values()})
-    print(f"GGUF v{g.version}: {len(g.tensors)} tensors, ggml types {types}, token_embd {emb_shape}")
+    print(
+        f"GGUF v{g.version}: {len(g.tensors)} tensors, ggml types {types}, token_embd {emb_shape}"
+    )
     for k in sorted(g.meta):
         if "rope" in k:
             print(f"  meta {k} = {g.meta[k]}")
@@ -335,9 +362,17 @@ def main():
         "rms_norm_eps": a("attention.layer_norm_rms_epsilon"),
         "rope_theta": a("rope.freq_base"),
         "max_position_embeddings": g.meta.get(f"{arch}.context_length", 4096),
-        **({"rope_scaling": {"rope_type": "yarn", "factor": a("rope.scaling.factor"),
-                             "original_max_position_embeddings": a("rope.scaling.original_context_length")}}
-           if g.meta.get(f"{arch}.rope.scaling.type") == "yarn" else {}),
+        **(
+            {
+                "rope_scaling": {
+                    "rope_type": "yarn",
+                    "factor": a("rope.scaling.factor"),
+                    "original_max_position_embeddings": a("rope.scaling.original_context_length"),
+                }
+            }
+            if g.meta.get(f"{arch}.rope.scaling.type") == "yarn"
+            else {}
+        ),
         "tie_word_embeddings": "output.weight" not in g.tensors,
     }
     print("config:", cfg)

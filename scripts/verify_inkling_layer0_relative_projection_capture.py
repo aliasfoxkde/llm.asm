@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the pinned layer-0 relative-position CPU capture structure and values."""
+
 from __future__ import annotations
 
 import argparse
@@ -70,8 +71,12 @@ def main() -> int:
     if args.model_sha256 != MODEL_SHA256:
         raise ValueError("model SHA-256 differs from the pinned IQ3_S model")
     header, records = parse(args.capture)
-    expected_header = {"source_revision": SOURCE_REVISION, "prompt": "What is 1 + 1?",
-                       "prompt_token_count": "8", "rcur_callback": "Rcur-0"}
+    expected_header = {
+        "source_revision": SOURCE_REVISION,
+        "prompt": "What is 1 + 1?",
+        "prompt_token_count": "8",
+        "rcur_callback": "Rcur-0",
+    }
     if any(header.get(key) != value for key, value in expected_header.items()):
         raise ValueError("capture header differs from the pinned source/prompt contract")
     if set(records) != set(EXPECTED):
@@ -82,22 +87,34 @@ def main() -> int:
         shape = tuple(int(value) for value in item["shape"].split(","))
         if item.get("type", "").upper() != expected_type or shape != expected_shape:
             raise ValueError(f"capture tensor contract differs for {role}")
-        if role == "relative_projection_output" and item.get("source0_name") != "blk.0.attn_rel.weight":
+        if (
+            role == "relative_projection_output"
+            and item.get("source0_name") != "blk.0.attn_rel.weight"
+        ):
             raise ValueError("raw projection does not use the pinned BF16 weight")
         if role == "rcur_output" and item.get("node_name") != "Rcur-0":
             raise ValueError("post-clip callback node identity differs")
         values = [float.fromhex(value) for value in item["values_hex"].split(",")]
-        if len(values) != math.prod(expected_shape) or not all(math.isfinite(value) for value in values):
+        if len(values) != math.prod(expected_shape) or not all(
+            math.isfinite(value) for value in values
+        ):
             raise ValueError(f"capture values are incomplete or non-finite for {role}")
-        role_results[role] = {"node_name": item["node_name"], "shape": list(expected_shape),
-                              "finite_values": len(values)}
+        role_results[role] = {
+            "node_name": item["node_name"],
+            "shape": list(expected_shape),
+            "finite_values": len(values),
+        }
     result = {
-        "task": "P1.341", "source_revision": SOURCE_REVISION, "model_sha256": MODEL_SHA256,
+        "task": "P1.341",
+        "source_revision": SOURCE_REVISION,
+        "model_sha256": MODEL_SHA256,
         "capture_source_sha256": args.capture_source_sha256,
         "capture_binary_sha256": args.capture_binary_sha256,
         "capture_sha256": hashlib.sha256(args.capture.read_bytes()).hexdigest(),
-        "roles": role_results, "all_values_finite": True,
-        "arithmetic_parity_claim": False, "gpu_or_performance_claim": False,
+        "roles": role_results,
+        "all_values_finite": True,
+        "arithmetic_parity_claim": False,
+        "gpu_or_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")

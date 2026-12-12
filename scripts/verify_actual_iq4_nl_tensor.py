@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare one IQ4_NL tensor payload to a compiled source-formula C oracle in chunks."""
+
 from __future__ import annotations
 
 import argparse
@@ -20,7 +21,9 @@ DEFAULT_ORACLE = ROOT / "scripts/reference/iq4_nl_upstream_oracle.c"
 CHUNK_BLOCKS = (4 * 1024 * 1024) // BLOCK_BYTES
 
 
-def verify_tensor_payload(tensor: dict, payload: bytes, oracle_source: Path = DEFAULT_ORACLE) -> dict:
+def verify_tensor_payload(
+    tensor: dict, payload: bytes, oracle_source: Path = DEFAULT_ORACLE
+) -> dict:
     if tensor.get("type_id") != 20 or tensor.get("type_name") != "IQ4_NL":
         raise ValueError("tensor must be GGML IQ4_NL type ID 20")
     shape = tuple(int(dim) for dim in tensor["shape"])
@@ -29,13 +32,31 @@ def verify_tensor_payload(tensor: dict, payload: bytes, oracle_source: Path = DE
         raise ValueError("IQ4_NL element count must be divisible by 32")
     expected_bytes = (elements // 32) * BLOCK_BYTES
     if tensor.get("byte_size") != expected_bytes or len(payload) != expected_bytes:
-        raise ValueError(f"tensor payload length mismatch: expected {expected_bytes}, got {len(payload)}")
+        raise ValueError(
+            f"tensor payload length mismatch: expected {expected_bytes}, got {len(payload)}"
+        )
 
     with tempfile.TemporaryDirectory(prefix="actual-iq4-nl-oracle-") as temp:
         library = Path(temp) / "libiq4_nl_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(oracle_source), "-o", str(library)], check=True)
+        subprocess.run(
+            [
+                "gcc",
+                "-O2",
+                "-std=gnu11",
+                "-shared",
+                "-fPIC",
+                str(oracle_source),
+                "-o",
+                str(library),
+            ],
+            check=True,
+        )
         oracle = ctypes.CDLL(str(library)).ggml_iq4_nl_dequantize_fixture
-        oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+        oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         oracle.restype = ctypes.c_int
 
         source_hash = hashlib.sha256()
@@ -61,12 +82,17 @@ def verify_tensor_payload(tensor: dict, payload: bytes, oracle_source: Path = DE
     if python_hash.digest() != c_hash.digest():
         raise ValueError("decoded stream hashes differ")
     return {
-        "name": tensor["name"], "shape": list(shape), "type_id": tensor["type_id"],
-        "type_name": tensor["type_name"], "offset": tensor["offset"],
-        "payload_bytes": len(payload), "blocks": elements // 32,
+        "name": tensor["name"],
+        "shape": list(shape),
+        "type_id": tensor["type_id"],
+        "type_name": tensor["type_name"],
+        "offset": tensor["offset"],
+        "payload_bytes": len(payload),
+        "blocks": elements // 32,
         "payload_sha256": source_hash.hexdigest(),
         "decoded_f32_sha256": python_hash.hexdigest(),
-        "python_c_bitwise_equal": True, "chunk_blocks": CHUNK_BLOCKS,
+        "python_c_bitwise_equal": True,
+        "chunk_blocks": CHUNK_BLOCKS,
         "oracle": "compiled transcription of pinned ggml IQ4_NL block decoder",
     }
 
@@ -85,8 +111,10 @@ def main() -> int:
         raise SystemExit(f"tensor not found in inventory: {args.tensor_name}")
     result = verify_tensor_payload(tensor, args.payload.read_bytes(), args.oracle)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['name']} {result['payload_bytes']} bytes; "
-          f"{result['blocks']} blocks bitwise equal Python/C")
+    print(
+        f"PASS: {result['name']} {result['payload_bytes']} bytes; "
+        f"{result['blocks']} blocks bitwise equal Python/C"
+    )
     return 0
 
 

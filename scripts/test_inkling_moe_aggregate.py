@@ -94,9 +94,7 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(output.tobytes(), expected.tobytes())
 
     def test_inactive_route_is_skipped_and_empty_token_is_zero(self) -> None:
-        values = np.array(
-            [[[1.0, -2.0], [5.0, 6.0]], [[8.0, 9.0], [7.0, 4.0]]], dtype=np.float32
-        )
+        values = np.array([[[1.0, -2.0], [5.0, 6.0]], [[8.0, 9.0], [7.0, 4.0]]], dtype=np.float32)
         weights = np.array([[3.0, 4.0], [1.0, 2.0]], dtype=np.float32)
         ids = np.array([[2, -1], [-1, -1]], dtype=np.int32)
         output = np.full((2, 2), 99.0, dtype=np.float32)

@@ -79,16 +79,10 @@ def read_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, str]]]
     return metadata, stages
 
 
-def parse_stage(
-    stage: dict[str, str], name: str, dtype: str
-) -> list[float] | list[int]:
+def parse_stage(stage: dict[str, str], name: str, dtype: str) -> list[float] | list[int]:
     shape = tuple(int(value) for value in stage["shape"].split(","))
     expected_shape, expected_type = REQUIRED_STAGES[name]
-    if (
-        shape != expected_shape
-        or stage.get("type") != expected_type
-        or dtype != expected_type
-    ):
+    if shape != expected_shape or stage.get("type") != expected_type or dtype != expected_type:
         raise ValueError(f"{name} type/shape mismatch: {stage.get('type')} {shape}")
     value_key = "values_int" if expected_type == "i32" else "values_hex"
     if value_key not in stage:
@@ -132,13 +126,9 @@ def main() -> int:
     model_source = args.model_graph_source.read_text(encoding="utf-8")
     moe_source = args.moe_source.read_text(encoding="utf-8")
     if any(fragment not in model_source for fragment in MODEL_SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned Inkling graph no longer defines the expected router inputs"
-        )
+        raise ValueError("pinned Inkling graph no longer defines the expected router inputs")
     if any(fragment not in moe_source for fragment in MOE_SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned MoE graph no longer defines the audited routing operations"
-        )
+        raise ValueError("pinned MoE graph no longer defines the audited routing operations")
 
     metadata, stages = read_capture(args.capture)
     expected_metadata = {
@@ -156,9 +146,7 @@ def main() -> int:
         "selection_scores_stage": "router_selection_scores",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "router trace metadata differs from the pinned prompt/model path"
-        )
+        raise ValueError("router trace metadata differs from the pinned prompt/model path")
     expected_stages = set(REQUIRED_STAGES) | {"router_selection_scores"}
     if set(stages) != expected_stages:
         raise ValueError("router capture stage set differs")
@@ -167,22 +155,16 @@ def main() -> int:
         for name, stage in stages.items()
         if name in REQUIRED_STAGES
     }
-    selection_scores = parse_stage(
-        stages["router_selection_scores"], "router_probabilities", "f32"
-    )
+    selection_scores = parse_stage(stages["router_selection_scores"], "router_probabilities", "f32")
     logits = parsed["router_logits"]
     probabilities = parsed["router_probabilities"]
     experts = parsed["selected_experts"]
     weights = parsed["selected_weights"]
     assert isinstance(logits, list) and isinstance(probabilities, list)
     assert isinstance(experts, list) and isinstance(weights, list)
-    sigmoid_error = max(
-        abs(probabilities[i] - sigmoid(logits[i])) for i in range(len(logits))
-    )
+    sigmoid_error = max(abs(probabilities[i] - sigmoid(logits[i])) for i in range(len(logits)))
     if sigmoid_error > 1e-6:
-        raise ValueError(
-            f"sigmoid probability maximum error too large: {sigmoid_error}"
-        )
+        raise ValueError(f"sigmoid probability maximum error too large: {sigmoid_error}")
 
     expert_count = 128
     token_count = 8
@@ -193,20 +175,16 @@ def main() -> int:
         if len(set(ids)) != selected_count or any(
             index < 0 or index >= expert_count for index in ids
         ):
-            raise ValueError(
-                f"selected expert IDs invalid or duplicated for token {token}"
-            )
-        expected = sorted(
-            range(expert_count), key=lambda index: score_row[index], reverse=True
-        )[:selected_count]
+            raise ValueError(f"selected expert IDs invalid or duplicated for token {token}")
+        expected = sorted(range(expert_count), key=lambda index: score_row[index], reverse=True)[
+            :selected_count
+        ]
         if ids != expected:
             raise ValueError(
                 f"top-k IDs differ from the captured selection scores for token {token}"
             )
         actual_weights = weights[token * selected_count : (token + 1) * selected_count]
-        expected_weights = [
-            probabilities[token * expert_count + index] for index in ids
-        ]
+        expected_weights = [probabilities[token * expert_count + index] for index in ids]
         if actual_weights != expected_weights:
             raise ValueError(
                 f"selected weights do not gather unbiased sigmoid probabilities for token {token}"

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify one bounded Q5_K output row against an independent scalar C dot oracle."""
+
 from __future__ import annotations
 
 import argparse
@@ -23,8 +24,9 @@ MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
 
 def activation_vector(width: int) -> np.ndarray:
     """Small deterministic exactly representable FP32 inputs, independent of host RNG."""
-    return np.fromiter((((i * 37 + 11) % 257 - 128) / 128.0 for i in range(width)),
-                       dtype=np.float32, count=width)
+    return np.fromiter(
+        (((i * 37 + 11) % 257 - 128) / 128.0 for i in range(width)), dtype=np.float32, count=width
+    )
 
 
 def projection_python(decoded: np.ndarray, activation: np.ndarray) -> np.float32:
@@ -36,10 +38,16 @@ def projection_python(decoded: np.ndarray, activation: np.ndarray) -> np.float32
     return acc
 
 
-def verify_row(model: Path, row_index: int = 0, activation_override: np.ndarray | None = None,
-               upstream_logit: float | None = None) -> dict:
+def verify_row(
+    model: Path,
+    row_index: int = 0,
+    activation_override: np.ndarray | None = None,
+    upstream_logit: float | None = None,
+) -> dict:
     manifest = json.loads((EVIDENCE / "2026-12-04-inkling-model-manifest.json").read_text())
-    inventory = json.loads((EVIDENCE / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+    inventory = json.loads(
+        (EVIDENCE / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()
+    )
     sidecar = json.loads((EVIDENCE / "2026-12-05-p1-132-inkling-sidecar-v1.json").read_text())
     role_map = json.loads((EVIDENCE / "2026-12-05-p1-122-inkling-tensor-role-map.json").read_text())
     catalog = InklingTensorCatalog.from_evidence(manifest, inventory, sidecar, role_map)
@@ -63,17 +71,37 @@ def verify_row(model: Path, row_index: int = 0, activation_override: np.ndarray 
         source_sha = reader.source_sha256
 
     decoded = decode_q5_k(raw, (width,)).reshape(-1)
-    activation = activation_vector(width) if activation_override is None else np.asarray(activation_override, dtype=np.float32)
+    activation = (
+        activation_vector(width)
+        if activation_override is None
+        else np.asarray(activation_override, dtype=np.float32)
+    )
     if activation.ndim != 1 or activation.size != width or not np.isfinite(activation).all():
         raise ValueError(f"activation must contain {width} finite FP32 values")
     py_projection = projection_python(decoded, activation)
     with tempfile.TemporaryDirectory(prefix="inkling-q5-row-") as tmp:
         library = Path(tmp) / "libq5_projection.so"
-        subprocess.run(["gcc", "-O2", "-ffp-contract=off", "-std=gnu11", "-shared", "-fPIC",
-                        str(ORACLE), "-o", str(library)], check=True)
+        subprocess.run(
+            [
+                "gcc",
+                "-O2",
+                "-ffp-contract=off",
+                "-std=gnu11",
+                "-shared",
+                "-fPIC",
+                str(ORACLE),
+                "-o",
+                str(library),
+            ],
+            check=True,
+        )
         oracle = ctypes.CDLL(str(library)).q5_k_row_projection
-        oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64,
-                           ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float)]
+        oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+            ctypes.POINTER(ctypes.c_float),
+        ]
         oracle.restype = ctypes.c_int
         raw_buf = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
         act_buf = (ctypes.c_float * width).from_buffer_copy(activation.tobytes())
@@ -90,7 +118,9 @@ def verify_row(model: Path, row_index: int = 0, activation_override: np.ndarray 
         softcapped = np.float32(cap * np.tanh(np.float32(py_projection / cap)))
         error = abs(float(softcapped) - float(upstream_logit))
         if error > 5e-3:
-            raise ValueError(f"softcapped row dot differs from upstream token-0 logit by {error:.7g}")
+            raise ValueError(
+                f"softcapped row dot differs from upstream token-0 logit by {error:.7g}"
+            )
         logit_check = {
             "upstream_logit_token_id": 0,
             "upstream_logit_f32": float(upstream_logit),
@@ -114,8 +144,11 @@ def verify_row(model: Path, row_index: int = 0, activation_override: np.ndarray 
         "row_bytes_read": len(raw),
         "q5_k_blocks": blocks_per_row,
         "row_payload_sha256": hashlib.sha256(raw).hexdigest(),
-        "activation": ("model-derived final RMS-normalized hidden state" if activation_override is not None
-                       else "((i*37+11)%257-128)/128, FP32"),
+        "activation": (
+            "model-derived final RMS-normalized hidden state"
+            if activation_override is not None
+            else "((i*37+11)%257-128)/128, FP32"
+        ),
         "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
         "python_projection_f32": float(py_projection),
         "compiled_c_projection_f32": float(c_projection.value),
@@ -136,8 +169,10 @@ def main() -> int:
     args = parser.parse_args()
     result = verify_row(args.model, args.row)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['tensor']} row {result['row_index']} ({result['row_bytes_read']} bytes), "
-          f"projection {result['projection_bits_hex']}")
+    print(
+        f"PASS: {result['tensor']} row {result['row_index']} ({result['row_bytes_read']} bytes), "
+        f"projection {result['projection_bits_hex']}"
+    )
     return 0
 
 

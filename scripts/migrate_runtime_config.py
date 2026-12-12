@@ -30,7 +30,9 @@ def migrate_cli_args(
         raise ValueError(f"unsupported backend: {backend}")
     if backend == "cpu" and device_uuid is not None:
         raise ValueError("CPU backend must not specify a device UUID")
-    if backend != "cpu" and (device_uuid is None or not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", device_uuid)):
+    if backend != "cpu" and (
+        device_uuid is None or not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", device_uuid)
+    ):
         raise ValueError("CUDA backend requires a full GPU UUID")
 
     parser = StrictArgumentParser(add_help=False, allow_abbrev=False)
@@ -66,8 +68,17 @@ def migrate_cli_args(
         "policy": {"mode": "manual"},
         "model": {"path": args.model_path, "sha256": model_sha256},
         "selection": {"backend": backend, "device_uuid": device_uuid},
-        "runtime": {"threads": args.threads, "context_tokens": args.context_tokens, "max_new_tokens": args.max_new_tokens},
-        "sampling": {"temperature": args.temperature, "top_p": args.top_p, "seed": args.seed, "think": args.think},
+        "runtime": {
+            "threads": args.threads,
+            "context_tokens": args.context_tokens,
+            "max_new_tokens": args.max_new_tokens,
+        },
+        "sampling": {
+            "temperature": args.temperature,
+            "top_p": args.top_p,
+            "seed": args.seed,
+            "think": args.think,
+        },
     }
     violations = validate_runtime_config(config)
     if violations:
@@ -78,6 +89,7 @@ def migrate_cli_args(
 def validate_runtime_config(config: object) -> list[str]:
     """Validate the supported v1 shape without requiring a schema package."""
     errors: list[str] = []
+
     def object_keys(value: object, required: set[str], path: str) -> dict:
         if not isinstance(value, dict):
             errors.append(f"{path}:expected_object")
@@ -88,7 +100,9 @@ def validate_runtime_config(config: object) -> list[str]:
             errors.append(f"{path}.{key}:unsupported_option")
         return value
 
-    root = object_keys(config, {"schema_version", "policy", "model", "selection", "runtime", "sampling"}, "config")
+    root = object_keys(
+        config, {"schema_version", "policy", "model", "selection", "runtime", "sampling"}, "config"
+    )
     if root.get("schema_version") != 1 or isinstance(root.get("schema_version"), bool):
         errors.append("schema_version:unsupported")
     policy = object_keys(root.get("policy"), {"mode"}, "policy")
@@ -106,19 +120,33 @@ def validate_runtime_config(config: object) -> list[str]:
         errors.append("selection.backend:unsupported")
     if backend == "cpu" and uuid is not None:
         errors.append("selection.device_uuid:must_be_null_for_cpu")
-    elif isinstance(backend, str) and backend in {"cuda-sm80", "cuda-volta"} and (not isinstance(uuid, str) or not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", uuid)):
+    elif (
+        isinstance(backend, str)
+        and backend in {"cuda-sm80", "cuda-volta"}
+        and (not isinstance(uuid, str) or not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", uuid))
+    ):
         errors.append("selection.device_uuid:required_gpu_uuid")
-    runtime = object_keys(root.get("runtime"), {"threads", "context_tokens", "max_new_tokens"}, "runtime")
+    runtime = object_keys(
+        root.get("runtime"), {"threads", "context_tokens", "max_new_tokens"}, "runtime"
+    )
     threads = runtime.get("threads")
-    if threads != "auto" and (not isinstance(threads, int) or isinstance(threads, bool) or not 1 <= threads <= 256):
+    if threads != "auto" and (
+        not isinstance(threads, int) or isinstance(threads, bool) or not 1 <= threads <= 256
+    ):
         errors.append("runtime.threads:out_of_range")
     for key, maximum in (("context_tokens", 32768), ("max_new_tokens", 32768)):
         value = runtime.get(key)
         if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= maximum:
             errors.append(f"runtime.{key}:out_of_range")
-    sampling = object_keys(root.get("sampling"), {"temperature", "top_p", "seed", "think"}, "sampling")
+    sampling = object_keys(
+        root.get("sampling"), {"temperature", "top_p", "seed", "think"}, "sampling"
+    )
     temperature = sampling.get("temperature")
-    if not isinstance(temperature, (int, float)) or isinstance(temperature, bool) or not 0 <= temperature <= 2:
+    if (
+        not isinstance(temperature, (int, float))
+        or isinstance(temperature, bool)
+        or not 0 <= temperature <= 2
+    ):
         errors.append("sampling.temperature:out_of_range")
     top_p = sampling.get("top_p")
     if not isinstance(top_p, (int, float)) or isinstance(top_p, bool) or not 0 < top_p <= 1:
@@ -136,11 +164,18 @@ def main() -> int:
     parser.add_argument("--model-sha256", required=True)
     parser.add_argument("--backend", choices=("cpu", "cuda-sm80", "cuda-volta"), default="cpu")
     parser.add_argument("--device-uuid")
-    parser.add_argument("legacy_args", nargs=argparse.REMAINDER, help="legacy asm-llm options after --")
+    parser.add_argument(
+        "legacy_args", nargs=argparse.REMAINDER, help="legacy asm-llm options after --"
+    )
     args = parser.parse_args()
     try:
         legacy_args = args.legacy_args[1:] if args.legacy_args[:1] == ["--"] else args.legacy_args
-        config = migrate_cli_args(legacy_args, model_sha256=args.model_sha256, backend=args.backend, device_uuid=args.device_uuid)
+        config = migrate_cli_args(
+            legacy_args,
+            model_sha256=args.model_sha256,
+            backend=args.backend,
+            device_uuid=args.device_uuid,
+        )
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(config, indent=2))

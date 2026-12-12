@@ -12,8 +12,15 @@ class Q8InventoryVerifierTest(unittest.TestCase):
     def setUp(self) -> None:
         self.inventory = {
             "architecture": "inkling2_loop",
-            "tensors": [{"name": "blk.6.attn_v.weight", "shape": [1, 32],
-                         "type_id": 8, "offset": 128, "byte_size": 34}],
+            "tensors": [
+                {
+                    "name": "blk.6.attn_v.weight",
+                    "shape": [1, 32],
+                    "type_id": 8,
+                    "offset": 128,
+                    "byte_size": 34,
+                }
+            ],
         }
         self.payload = bytes.fromhex("003c") + bytes(range(32))
 

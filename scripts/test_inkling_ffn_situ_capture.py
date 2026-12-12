@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for merged gate/up layout and the staged SITU reference."""
+
 from __future__ import annotations
 
 import unittest
@@ -27,12 +28,20 @@ def make_roles(slot: str) -> dict[str, dict]:
         "situ_output": ("MUL", "1152,8,8,1", output),
         "down_projection": ("MUL_MAT_ID", "2304,8,8,1", np.zeros_like(merged)),
     }
-    names = {"merged_gate_up": f"ffn_moe_gate_up-{slot}", "gate_view": f"ffn_moe_gate-{slot}",
-             "up_view": f"ffn_moe_up-{slot}", "situ_output": f"ffn_moe_situ-{slot}",
-             "down_projection": f"ffn_moe_down-{slot}"}
-    return {role: {"meta": {"node_name": names[role], "op": op, "type": "f32", "shape": shape},
-                   "values": values}
-            for role, (op, shape, values) in contracts.items()}
+    names = {
+        "merged_gate_up": f"ffn_moe_gate_up-{slot}",
+        "gate_view": f"ffn_moe_gate-{slot}",
+        "up_view": f"ffn_moe_up-{slot}",
+        "situ_output": f"ffn_moe_situ-{slot}",
+        "down_projection": f"ffn_moe_down-{slot}",
+    }
+    return {
+        role: {
+            "meta": {"node_name": names[role], "op": op, "type": "f32", "shape": shape},
+            "values": values,
+        }
+        for role, (op, shape, values) in contracts.items()
+    }
 
 
 class SituCaptureTest(unittest.TestCase):

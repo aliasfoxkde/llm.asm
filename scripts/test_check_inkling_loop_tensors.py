@@ -16,13 +16,29 @@ def fixture() -> tuple[dict, dict]:
         prefix = f"blk.{layer}.loop_"
         tensors.append({"name": prefix + "msg_query.weight", "shape": [hidden, 4], "type_id": 0})
         for controller in ("q", "k", "v", "ffn"):
-            tensors.extend([
-                {"name": prefix + f"{controller}_ctrl_down.weight", "shape": [2 * hidden, rank], "type_id": 0},
-                {"name": prefix + f"{controller}_ctrl_gain.weight", "shape": [rank, hidden], "type_id": 0},
-                {"name": prefix + f"{controller}_ctrl_forget.weight", "shape": [rank, hidden], "type_id": 0},
-            ])
+            tensors.extend(
+                [
+                    {
+                        "name": prefix + f"{controller}_ctrl_down.weight",
+                        "shape": [2 * hidden, rank],
+                        "type_id": 0,
+                    },
+                    {
+                        "name": prefix + f"{controller}_ctrl_gain.weight",
+                        "shape": [rank, hidden],
+                        "type_id": 0,
+                    },
+                    {
+                        "name": prefix + f"{controller}_ctrl_forget.weight",
+                        "shape": [rank, hidden],
+                        "type_id": 0,
+                    },
+                ]
+            )
     inventory = {
-        "file": "tiny.gguf", "file_size": 100, "architecture": "inkling2_loop",
+        "file": "tiny.gguf",
+        "file_size": 100,
+        "architecture": "inkling2_loop",
         "metadata": {
             "general.architecture": "inkling2_loop",
             "inkling2_loop.block_count": 4,
@@ -37,10 +53,15 @@ def fixture() -> tuple[dict, dict]:
     }
     manifest = {
         "gguf_candidates": [{"file": "tiny.gguf", "bytes": 100}],
-        "base_model": {"config": {
-            "layers": 4, "hidden_size": hidden, "loop_start_layer": 1,
-            "loop_end_layer": 3, "loop_passes": 2,
-        }},
+        "base_model": {
+            "config": {
+                "layers": 4,
+                "hidden_size": hidden,
+                "loop_start_layer": 1,
+                "loop_end_layer": 3,
+                "loop_passes": 2,
+            }
+        },
     }
     return inventory, manifest
 

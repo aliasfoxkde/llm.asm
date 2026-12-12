@@ -16,13 +16,17 @@ SCHEMA_PATH = ROOT / "docs/formats/model-fingerprint-v1.schema.json"
 
 
 def canonical_json(value: object) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+        "utf-8"
+    )
 
 
 def calculate_fingerprints(document: dict) -> dict[str, str]:
     model_sha256 = hashlib.sha256(canonical_json(document["model"])).hexdigest()
     runtime_contract_sha256 = hashlib.sha256(
-        canonical_json({"model_sha256": model_sha256, "runtime_contract": document["runtime_contract"]})
+        canonical_json(
+            {"model_sha256": model_sha256, "runtime_contract": document["runtime_contract"]}
+        )
     ).hexdigest()
     return {"model_sha256": model_sha256, "runtime_contract_sha256": runtime_contract_sha256}
 
@@ -39,7 +43,9 @@ class ModelFingerprintTests(unittest.TestCase):
             self.skipTest("optional jsonschema package is unavailable")
         schema = json.loads(SCHEMA_PATH.read_text())
         jsonschema.Draft202012Validator.check_schema(schema)
-        validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+        validator = jsonschema.Draft202012Validator(
+            schema, format_checker=jsonschema.FormatChecker()
+        )
         for name in ("qwen4", "inkling"):
             with self.subTest(name=name):
                 validator.validate(load_example(name))
@@ -61,7 +67,11 @@ class ModelFingerprintTests(unittest.TestCase):
 
     def test_adapter_or_table_change_invalidates_model_and_runtime(self) -> None:
         document = load_example("qwen4")
-        document["model"]["lookup_table"] = {"sha256": "a" * 64, "layout": "rows-v1", "entry_count": 4}
+        document["model"]["lookup_table"] = {
+            "sha256": "a" * 64,
+            "layout": "rows-v1",
+            "entry_count": 4,
+        }
         changed = copy.deepcopy(document)
         changed["model"]["adapter"]["scale"] = 0.75
         baseline = calculate_fingerprints(document)

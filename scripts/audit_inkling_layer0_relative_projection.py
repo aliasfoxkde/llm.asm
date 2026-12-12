@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Pin the layer-0 relative-position projection and Rcur callback contract."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,16 +16,25 @@ MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
 INVENTORY_SHA256 = "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39"
 TENSORS = {
     "blk.0.attn_rel.weight": {
-        "shape": [2304, 384], "type_id": 30, "type_name": "BF16",
-        "offset": 1273096320, "byte_size": 1769472,
+        "shape": [2304, 384],
+        "type_id": 30,
+        "type_name": "BF16",
+        "offset": 1273096320,
+        "byte_size": 1769472,
     },
     "blk.0.attn_rel_clip.weight": {
-        "shape": [16, 24], "type_id": 0, "type_name": "F32",
-        "offset": 1274931328, "byte_size": 1536,
+        "shape": [16, 24],
+        "type_id": 0,
+        "type_name": "F32",
+        "offset": 1274931328,
+        "byte_size": 1536,
     },
     "blk.0.attn_rel_bias.weight": {
-        "shape": [16, 1024], "type_id": 0, "type_name": "F32",
-        "offset": 1274865792, "byte_size": 65536,
+        "shape": [16, 1024],
+        "type_id": 0,
+        "type_name": "F32",
+        "offset": 1274865792,
+        "byte_size": 65536,
     },
 }
 
@@ -40,7 +50,9 @@ def sha256(path: Path) -> str:
 def audit(upstream: Path, evidence: Path) -> dict:
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != SOURCE_REVISION:
         raise ValueError(f"pinned upstream revision differs: {revision}")
@@ -63,7 +75,10 @@ def audit(upstream: Path, evidence: Path) -> dict:
     positions = [layer.index(anchor) for anchor in anchors]
     if positions != sorted(positions):
         raise AssertionError("relative projection/reshape/clip/tau/callback source order differs")
-    if "if (!is_swa) {\n            Qcur = ggml_mul(ctx0, Qcur, tau);\n            Rcur = ggml_mul(ctx0, Rcur, tau);\n        }" not in layer:
+    if (
+        "if (!is_swa) {\n            Qcur = ggml_mul(ctx0, Qcur, tau);\n            Rcur = ggml_mul(ctx0, Rcur, tau);\n        }"
+        not in layer
+    ):
         raise AssertionError("relative tau scaling is no longer restricted to non-SWA layers")
 
     inventory_path = evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
@@ -78,13 +93,19 @@ def audit(upstream: Path, evidence: Path) -> dict:
     metadata = inventory["metadata"]
     relative_length = metadata.get("inkling2_loop.attention.relative_length")
     head_count = metadata.get("inkling2_loop.attention.head_count")
-    if (relative_length != 16 or not head_count or set(head_count) != {24}
-            or metadata.get("inkling2_loop.attention.relative_clip") != 8.0
-            or metadata.get("inkling2_loop.attention.sliding_window_pattern", [False])[0] is not True):
+    if (
+        relative_length != 16
+        or not head_count
+        or set(head_count) != {24}
+        or metadata.get("inkling2_loop.attention.relative_clip") != 8.0
+        or metadata.get("inkling2_loop.attention.sliding_window_pattern", [False])[0] is not True
+    ):
         raise ValueError("relative length, head count, clipping or SWA metadata differs")
     output_width = relative_length * head_count[0]
     if output_width != 384:
-        raise ValueError("relative projection width does not match relative length times head count")
+        raise ValueError(
+            "relative projection width does not match relative length times head count"
+        )
     return {
         "task": "P1.340",
         "source_revision": revision,
@@ -95,12 +116,22 @@ def audit(upstream: Path, evidence: Path) -> dict:
         "input": {"type": "F32", "shape": [2304, 8], "producer": "shared SWA attn_norm input[0]"},
         "projection_tensor": {"name": "blk.0.attn_rel.weight", **TENSORS["blk.0.attn_rel.weight"]},
         "projection_output_before_reshape": {"type": "F32", "shape": [384, 8]},
-        "reshape": {"shape": [16, 24, 8], "relative_length": relative_length, "heads": head_count[0]},
-        "clip_tensor": {"name": "blk.0.attn_rel_clip.weight", **TENSORS["blk.0.attn_rel_clip.weight"]},
+        "reshape": {
+            "shape": [16, 24, 8],
+            "relative_length": relative_length,
+            "heads": head_count[0],
+        },
+        "clip_tensor": {
+            "name": "blk.0.attn_rel_clip.weight",
+            **TENSORS["blk.0.attn_rel_clip.weight"],
+        },
         "relative_clip": metadata["inkling2_loop.attention.relative_clip"],
         "tau_scaling": "skipped for SWA layer 0; applied only under !is_swa",
         "callback": {"name": "Rcur-0", "type": "F32", "shape": [16, 24, 8]},
-        "relative_bias_tensor": {"name": "blk.0.attn_rel_bias.weight", **TENSORS["blk.0.attn_rel_bias.weight"]},
+        "relative_bias_tensor": {
+            "name": "blk.0.attn_rel_bias.weight",
+            **TENSORS["blk.0.attn_rel_bias.weight"],
+        },
         "projection_parity_claim": False,
         "gpu_or_performance_claim": False,
     }

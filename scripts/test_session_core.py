@@ -3,6 +3,7 @@
 
 Run: python3 scripts/test_session_core.py -v
 """
+
 import sys
 import time
 import unittest
@@ -10,7 +11,6 @@ import unittest
 sys.path.insert(0, "scripts")
 
 from session import (
-    CancelledError,
     EventKind,
     FakeEngineAdapter,
     GenerationError,
@@ -24,8 +24,6 @@ from session import (
     SessionIdentity,
     SessionState,
     StaleRevisionError,
-    ToolCall,
-    ToolResult,
 )
 from session.coordinator import SessionCoordinator
 
@@ -33,31 +31,51 @@ from session.coordinator import SessionCoordinator
 class TestSessionIdentity(unittest.TestCase):
     def test_fingerprint_deterministic(self):
         id1 = SessionIdentity(
-            session_id="sess_1", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_1",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         id2 = SessionIdentity(
-            session_id="sess_2", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_2",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         self.assertEqual(id1.fingerprint(), id2.fingerprint())
 
     def test_fingerprint_changes_on_mismatch(self):
         id1 = SessionIdentity(
-            session_id="sess_1", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_1",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         id2 = SessionIdentity(
-            session_id="sess_1", schema_version="1", model_hash="m2",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_1",
+            schema_version="1",
+            model_hash="m2",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         self.assertNotEqual(id1.fingerprint(), id2.fingerprint())
 
@@ -77,26 +95,34 @@ class TestRevision(unittest.TestCase):
 class TestSessionState(unittest.TestCase):
     def _make_identity(self):
         return SessionIdentity(
-            session_id="sess_test", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
 
     def test_initial_state(self):
         from session.state import SessionState_
+
         state = SessionState_(self._make_identity())
         self.assertEqual(state.state, SessionState.CREATED)
         self.assertEqual(state.revision.number, 0)
 
     def test_mark_ready(self):
         from session.state import SessionState_
+
         state = SessionState_(self._make_identity())
         state.mark_ready()
         self.assertEqual(state.state, SessionState.READY)
 
     def test_invalid_transition(self):
         from session.state import SessionState_
+
         state = SessionState_(self._make_identity())
         with self.assertRaises(InvalidStateError):
             state.mark_generating()  # CREATED -> GENERATING not allowed
@@ -104,12 +130,17 @@ class TestSessionState(unittest.TestCase):
     def test_append_event_advances_revision(self):
         from session.state import SessionState_
         from session.types import Event
+
         state = SessionState_(self._make_identity())
         state.mark_ready()
         event = Event(
-            event_id="evt_1", kind=EventKind.USER_MESSAGE, sequence=0,
-            parent_revision=Revision(0), content={"text": "hello"},
-            content_hash="abc", timestamp=time.time(),
+            event_id="evt_1",
+            kind=EventKind.USER_MESSAGE,
+            sequence=0,
+            parent_revision=Revision(0),
+            content={"text": "hello"},
+            content_hash="abc",
+            timestamp=time.time(),
         )
         state.append_event(event)
         self.assertEqual(state.revision.number, 1)
@@ -157,10 +188,15 @@ class TestFakeAdapter(unittest.TestCase):
 class TestCoordinator(unittest.TestCase):
     def _make_coordinator(self, queue_capacity=10):
         identity = SessionIdentity(
-            session_id="sess_test", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         adapter = FakeEngineAdapter()
         return SessionCoordinator(identity, adapter, queue_capacity=queue_capacity)
@@ -217,14 +253,18 @@ class TestCoordinator(unittest.TestCase):
 class TestIdempotency(unittest.TestCase):
     def test_duplicate_key_same_payload(self):
         from session.transactions import TransactionManager
+
         tm = TransactionManager()
         payload = {"text": "hello"}
         # First check: no record
         self.assertIsNone(tm.check_idempotency("key1", payload))
         # Begin operation
         op = Operation(
-            operation_id="op1", session_id="sess1", idempotency_key="key1",
-            expected_revision=Revision(0), kind=EventKind.USER_MESSAGE,
+            operation_id="op1",
+            session_id="sess1",
+            idempotency_key="key1",
+            expected_revision=Revision(0),
+            kind=EventKind.USER_MESSAGE,
             payload=payload,
         )
         tm.begin_operation(op)
@@ -235,10 +275,14 @@ class TestIdempotency(unittest.TestCase):
 
     def test_duplicate_key_different_payload(self):
         from session.transactions import TransactionManager
+
         tm = TransactionManager()
         op = Operation(
-            operation_id="op1", session_id="sess1", idempotency_key="key1",
-            expected_revision=Revision(0), kind=EventKind.USER_MESSAGE,
+            operation_id="op1",
+            session_id="sess1",
+            idempotency_key="key1",
+            expected_revision=Revision(0),
+            kind=EventKind.USER_MESSAGE,
             payload={"text": "hello"},
         )
         tm.begin_operation(op)

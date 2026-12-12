@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """Round-trip and malformed-input tests for versioned .asmbin tensor metadata."""
+
 import struct
 import unittest
 
 from asmbin_metadata import (
-    DTYPE_F32, DTYPE_Q4_0, DTYPE_Q8, GLOBAL_LAYER, LAYOUT_F32,
-    LAYOUT_Q4_0, LAYOUT_Q8_SPLIT_F16, TensorDescriptor, decode_table,
+    DTYPE_F32,
+    DTYPE_Q4_0,
+    DTYPE_Q8,
+    GLOBAL_LAYER,
+    LAYOUT_F32,
+    LAYOUT_Q4_0,
+    LAYOUT_Q8_SPLIT_F16,
+    TensorDescriptor,
+    decode_table,
     encode_table,
 )
 
@@ -38,7 +46,9 @@ class TensorMetadataTests(unittest.TestCase):
                 decode_table(bad, 1024)
 
     def test_rejects_bad_tensor_length_and_out_of_file_range(self):
-        bad_length = TensorDescriptor(1, GLOBAL_LAYER, DTYPE_Q8, LAYOUT_Q8_SPLIT_F16, (2, 64), 64, 135)
+        bad_length = TensorDescriptor(
+            1, GLOBAL_LAYER, DTYPE_Q8, LAYOUT_Q8_SPLIT_F16, (2, 64), 64, 135
+        )
         with self.assertRaises(ValueError):
             encode_table((bad_length,))
         encoded = bytearray(encode_table(self.descriptors()))

@@ -136,9 +136,7 @@ def ggml_x5675_sse_dot(lhs: list[float], rhs: list[float]) -> float:
             for lane in range(4):
                 index = start + lane
                 product = f32(lhs[index] * rhs[index])
-                accumulators[vector][lane] = f32(
-                    accumulators[vector][lane] + product
-                )
+                accumulators[vector][lane] = f32(accumulators[vector][lane] + product)
     for offset in (4, 2, 1):
         for vector in range(offset):
             for lane in range(4):
@@ -219,17 +217,15 @@ def main() -> int:
     scores = stages["layer4_mix_scores"]
     probabilities = stages["layer4_mix_probabilities"]
     mixed = stages["layer4_mix_output"]
-    norm_weights = {
-        key: stages[f"layer4_{key}_norm_weight"] for key in ("q", "k", "v")
-    }
-    qkv_inputs = {
-        key: stages[f"layer4_{key}_projection_input"] for key in ("q", "k", "v")
-    }
+    norm_weights = {key: stages[f"layer4_{key}_norm_weight"] for key in ("q", "k", "v")}
+    qkv_inputs = {key: stages[f"layer4_{key}_projection_input"] for key in ("q", "k", "v")}
     scale = float.fromhex(metadata["mix_score_scale_hex"])
     state_count = int(metadata["mix_state_count"])
     _, prior_fields = read_capture(args.layer3_ffn_capture)
     prior_validation = json.loads(args.layer3_ffn_validation.read_text(encoding="utf-8"))
-    if prior_validation.get("task") != "P1.417" or prior_validation.get("capture_sha256") != capture_content_sha256(args.layer3_ffn_capture):
+    if prior_validation.get("task") != "P1.417" or prior_validation.get(
+        "capture_sha256"
+    ) != capture_content_sha256(args.layer3_ffn_capture):
         raise ValueError("P1.417 layer-2 FFN capture identity differs")
     prior_l_out = parse_stage("layer3_l_out", prior_fields["l_out"])
     if layer3 != prior_l_out or current_raw != prior_l_out:
@@ -262,9 +258,7 @@ def main() -> int:
                 inverse = f32(1.0 / math.sqrt(mean_square + 1e-6))
                 for actual, value in zip(row, source_row, strict=True):
                     expected = f32(value * inverse)
-                    current_state_error = max(
-                        current_state_error, abs(actual - expected)
-                    )
+                    current_state_error = max(current_state_error, abs(actual - expected))
         maximum = max(logits)
         exponentials = [math.exp(value - maximum) for value in logits]
         total = sum(exponentials)
@@ -300,9 +294,7 @@ def main() -> int:
     if not query_repeat_exact:
         raise ValueError("single-query attention unexpectedly varies across tokens")
     if current_state_error > 5e-6:
-        raise ValueError(
-            f"layer-3 output RMSNorm state mismatch: {current_state_error}"
-        )
+        raise ValueError(f"layer-3 output RMSNorm state mismatch: {current_state_error}")
     if score_error != 0.0:
         raise ValueError(
             "attention score differs from pinned X5675 SSE accumulation: "
@@ -313,9 +305,7 @@ def main() -> int:
     if mix_error != 0.0:
         raise ValueError(f"attention weighted-state output mismatch: {mix_error}")
     if projection_input_error > 2e-6:
-        raise ValueError(
-            f"Q normalization and weight input mismatch: {projection_input_error}"
-        )
+        raise ValueError(f"Q normalization and weight input mismatch: {projection_input_error}")
 
     result = {
         "task": "P1.418",

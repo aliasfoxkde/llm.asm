@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the layer-0 Q5 gate, sigmoid and attention product against prior references."""
+
 from __future__ import annotations
 
 import argparse
@@ -33,8 +34,12 @@ EXPECTED_NODES = {
     "gated_attention": "node_74",
 }
 LATE_METADATA = {
-    "gate_weight_name", "flash_node", "flash_bias_source",
-    "gate_projection_node", "sigmoid_node", "gated_node",
+    "gate_weight_name",
+    "flash_node",
+    "flash_bias_source",
+    "gate_projection_node",
+    "sigmoid_node",
+    "gated_node",
 }
 
 
@@ -61,8 +66,10 @@ def parse_gate(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]]
             if key == "stage":
                 if current is not None:
                     tensors[current["stage"]] = {
-                        "node": current["node"], "type": current["type"],
-                        "shape": current["shape"], "values": current["values"],
+                        "node": current["node"],
+                        "type": current["type"],
+                        "shape": current["shape"],
+                        "values": current["values"],
                     }
                 current = {"stage": value}
             elif key.startswith("flash_callback_") or key in LATE_METADATA or current is None:
@@ -75,15 +82,19 @@ def parse_gate(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]]
                 current[key] = value
                 if key == "values_hex":
                     shape = tuple(int(dim) for dim in current["shape"].split(","))
-                    values = np.fromiter((float.fromhex(item) for item in value.split(",")), dtype=np.float32)
+                    values = np.fromiter(
+                        (float.fromhex(item) for item in value.split(",")), dtype=np.float32
+                    )
                     if math.prod(shape) != values.size:
                         raise ValueError(f"element count differs for {current['stage']}")
                     current["shape"] = shape
                     current["values"] = values
     if current is not None:
         tensors[current["stage"]] = {
-            "node": current["node"], "type": current["type"],
-            "shape": current["shape"], "values": current["values"],
+            "node": current["node"],
+            "type": current["type"],
+            "shape": current["shape"],
+            "values": current["values"],
         }
     return metadata, tensors
 
@@ -139,17 +150,24 @@ def main() -> int:
     if model_hash != MODEL_SHA256 or source_hash != SOURCE_FILE_SHA256:
         raise ValueError("pinned model/source hash differs")
     metadata, tensors = parse_gate(args.capture)
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8" or \
-            metadata.get("position_ids") != "0,1,2,3,4,5,6,7" or \
-            metadata.get("visit") != "0" or metadata.get("slot") != "0" or \
-            metadata.get("flash_callback_requests") != "48" or \
-            metadata.get("flash_callback_observations") != "48":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("position_ids") != "0,1,2,3,4,5,6,7"
+        or metadata.get("visit") != "0"
+        or metadata.get("slot") != "0"
+        or metadata.get("flash_callback_requests") != "48"
+        or metadata.get("flash_callback_observations") != "48"
+    ):
         raise ValueError("layer-0 prompt, visit or callback-coverage contract differs")
     if set(tensors) != set(EXPECTED):
         raise ValueError(f"gate capture stages differ: {sorted(tensors)}")
     for name, (shape, count) in EXPECTED.items():
         tensor = tensors[name]
-        if tensor["shape"] != tuple(int(dim) for dim in shape.split(",")) or tensor["values"].size != count:
+        if (
+            tensor["shape"] != tuple(int(dim) for dim in shape.split(","))
+            or tensor["values"].size != count
+        ):
             raise ValueError(f"{name} type/shape/count differs")
         if tensor["node"] != EXPECTED_NODES[name]:
             raise ValueError(f"{name} graph node differs: {tensor['node']}")
@@ -166,21 +184,33 @@ def main() -> int:
 
     q5_validation = json.loads(args.q5_validation.read_text())
     flash_validation = json.loads(args.flash_validation.read_text())
-    if q5_validation.get("model_sha256") != model_hash or \
-            q5_validation.get("pinned_llama_cpp_revision") != SOURCE_REVISION or \
-            digest(args.q5_trace) != P174_Q5_TRACE_SHA256 or \
-            q5_validation.get("trace_sha256") != P174_Q5_TRACE_SHA256:
+    if (
+        q5_validation.get("model_sha256") != model_hash
+        or q5_validation.get("pinned_llama_cpp_revision") != SOURCE_REVISION
+        or digest(args.q5_trace) != P174_Q5_TRACE_SHA256
+        or q5_validation.get("trace_sha256") != P174_Q5_TRACE_SHA256
+    ):
         raise ValueError("prior P1.174 gate projection evidence identity differs")
-    if flash_validation.get("model_sha256") != model_hash or \
-            flash_validation.get("source_file_sha256") != source_hash or \
-            flash_validation.get("capture_sha256") != digest(args.flash_capture):
+    if (
+        flash_validation.get("model_sha256") != model_hash
+        or flash_validation.get("source_file_sha256") != source_hash
+        or flash_validation.get("capture_sha256") != digest(args.flash_capture)
+    ):
         raise ValueError("prior P1.366 dense attention capture identity differs")
     q5_header, prior_gate = q5_gate_record(args.q5_trace)
-    if q5_header.get("prompt_token_count") != "8" or prior_gate.get("weight_name") != "blk.0.attn_gate.weight" or \
-            prior_gate.get("input_width") != "2304" or prior_gate.get("output_width") != "3072":
+    if (
+        q5_header.get("prompt_token_count") != "8"
+        or prior_gate.get("weight_name") != "blk.0.attn_gate.weight"
+        or prior_gate.get("input_width") != "2304"
+        or prior_gate.get("output_width") != "3072"
+    ):
         raise ValueError("prior layer-0 Q5 gate projection contract differs")
-    prior_input = np.fromiter((float.fromhex(x) for x in prior_gate["activation_hex"].split(",")), dtype=np.float32)
-    prior_output = np.fromiter((float.fromhex(x) for x in prior_gate["projection_hex"].split(",")), dtype=np.float32)
+    prior_input = np.fromiter(
+        (float.fromhex(x) for x in prior_gate["activation_hex"].split(",")), dtype=np.float32
+    )
+    prior_output = np.fromiter(
+        (float.fromhex(x) for x in prior_gate["projection_hex"].split(",")), dtype=np.float32
+    )
     gate_input = tensors["gate_input"]["values"].reshape((8, 2304))
     gate_preact = tensors["gate_preact"]["values"].reshape((8, 3072))
     gate_sigmoid = tensors["gate_sigmoid"]["values"].reshape((8, 3072))
@@ -193,7 +223,9 @@ def main() -> int:
         raise ValueError("layer-0 gate activation does not match the accepted P1.174 fixture")
     gate_projection_error = float(np.max(np.abs(gate_preact[-1] - prior_output)))
     if gate_projection_error > args.atol:
-        raise AssertionError(f"same-run gate projection differs from P1.174: {gate_projection_error}")
+        raise AssertionError(
+            f"same-run gate projection differs from P1.174: {gate_projection_error}"
+        )
 
     sigmoid_ref = (1.0 / (1.0 + np.exp(-gate_preact.astype(np.float64)))).astype(np.float32)
     sigmoid_error = float(np.max(np.abs(gate_sigmoid - sigmoid_ref)))
@@ -203,7 +235,9 @@ def main() -> int:
         raise ValueError("P1.366 dense-attention capture identity differs")
     flash_dense = dense_reference(flash_visits[0])
     flash_error = float(np.max(np.abs(flash_actual - flash_dense)))
-    gated_ref = (flash_dense.reshape(8, 3072).astype(np.float64) * sigmoid_ref.astype(np.float64)).astype(np.float32)
+    gated_ref = (
+        flash_dense.reshape(8, 3072).astype(np.float64) * sigmoid_ref.astype(np.float64)
+    ).astype(np.float32)
     gated_error = float(np.max(np.abs(gated - gated_ref)))
     if sigmoid_error > args.atol or flash_error > 5e-4 or gated_error > args.atol:
         raise AssertionError("layer-0 sigmoid/gated-attention arithmetic exceeded tolerance")

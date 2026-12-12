@@ -222,12 +222,15 @@ def main() -> int:
         weight_type = metadata.get(f"{key}_weight_type")
         weight_type_id = metadata.get(f"{key}_weight_type_id")
         weight_shape = tuple(
-            int(value)
-            for value in metadata.get(f"{key}_weight_shape", "").split(",")
+            int(value) for value in metadata.get(f"{key}_weight_shape", "").split(",")
         )
         weight_bytes = int(metadata.get(f"{key}_weight_bytes", "0"))
-        if (not weight_type or weight_type_id is None or
-                weight_shape != expected_shape or weight_bytes <= 0):
+        if (
+            not weight_type
+            or weight_type_id is None
+            or weight_shape != expected_shape
+            or weight_bytes <= 0
+        ):
             raise ValueError(f"layer-4 {key} weight identity or layout is invalid")
         weight_metadata[key] = {
             "type_id": int(weight_type_id),
@@ -239,11 +242,14 @@ def main() -> int:
         raise ValueError("layer-4 relative-logit stage set differs")
     stages = {name: parse_stage(name, fields) for name, fields in stage_fields.items()}
     bridge_validation = json.loads(args.bridge_validation.read_text(encoding="utf-8"))
-    if (bridge_validation.get("task") != "P1.418" or
-            bridge_validation.get("capture_sha256") != capture_content_sha256(args.bridge_capture)):
+    if bridge_validation.get("task") != "P1.418" or bridge_validation.get(
+        "capture_sha256"
+    ) != capture_content_sha256(args.bridge_capture):
         raise ValueError("P1.418 layer-4 attention bridge identity differs")
     _, bridge_fields = read_capture(args.bridge_capture)
-    bridge_q_input = parse_stage("layer4_q_projection_input", bridge_fields["layer4_q_projection_input"])
+    bridge_q_input = parse_stage(
+        "layer4_q_projection_input", bridge_fields["layer4_q_projection_input"]
+    )
     if stages["layer4_q_projection_input"] != bridge_q_input:
         raise ValueError("relative Q input differs from P1.418 layer-4 bridge")
     if not (
@@ -254,9 +260,11 @@ def main() -> int:
         raise ValueError("Q/R/sink projection inputs differ despite SWA source sharing")
 
     qkv_validation = json.loads(args.qkv_validation.read_text(encoding="utf-8"))
-    if (qkv_validation.get("task") != "P1.420" or
-            qkv_validation.get("capture_sha256") != capture_content_sha256(args.qkv_capture) or
-            qkv_validation.get("model_sha256") != args.model_sha256):
+    if (
+        qkv_validation.get("task") != "P1.420"
+        or qkv_validation.get("capture_sha256") != capture_content_sha256(args.qkv_capture)
+        or qkv_validation.get("model_sha256") != args.model_sha256
+    ):
         raise ValueError("P1.420 Q/K/V projection identity differs")
     qkv_metadata, qkv_fields = read_capture(args.qkv_capture)
     if qkv_metadata.get("format") != "inkling-layer4-qkv-projection-v1":
@@ -266,9 +274,11 @@ def main() -> int:
         raise ValueError("P1.420 Q projection output is missing")
     prior_q_shape = tuple(int(value) for value in prior_q["shape"].split(","))
     prior_q_values = [float.fromhex(value) for value in prior_q["values_hex"].split(",")]
-    if (prior_q.get("type") != "f32" or
-            prior_q_shape != STAGE_SHAPES["layer4_q_projection_output"] or
-            prior_q_values != stages["layer4_q_projection_output"]):
+    if (
+        prior_q.get("type") != "f32"
+        or prior_q_shape != STAGE_SHAPES["layer4_q_projection_output"]
+        or prior_q_values != stages["layer4_q_projection_output"]
+    ):
         raise ValueError("layer-4 Q raw projection differs from validated P1.420 output")
 
     q_epsilon = float.fromhex(metadata["q_l2_norm_epsilon_hex"])
@@ -310,10 +320,7 @@ def main() -> int:
                 if relative_index < 1024:
                     b_offset = relative_index * 16
                     for feature in range(16):
-                        dot = f32(
-                            dot
-                            + f32(bias[b_offset + feature] * rcur[r_offset + feature])
-                        )
+                        dot = f32(dot + f32(bias[b_offset + feature] * rcur[r_offset + feature]))
                 output_index = relative_index + 1025 * head + 1025 * 24 * token
                 table_error = max(table_error, abs(table[output_index] - dot))
 
@@ -335,9 +342,7 @@ def main() -> int:
     if table_error > 1e-4:
         raise ValueError(f"relative-bias table dot-product mismatch: {table_error}")
     if subtract_error != 0.0:
-        raise ValueError(
-            f"relative table minus learned sink mismatch: {subtract_error}"
-        )
+        raise ValueError(f"relative table minus learned sink mismatch: {subtract_error}")
 
     result = {
         "task": "P1.424",

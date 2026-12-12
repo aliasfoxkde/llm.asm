@@ -29,7 +29,9 @@ class InklingTensorViewTests(unittest.TestCase):
 
     def catalog(self, sidecar=None, inventory=None, role_map=None):
         return InklingTensorCatalog.from_evidence(
-            self.manifest, inventory or self.inventory, sidecar or self.sidecar,
+            self.manifest,
+            inventory or self.inventory,
+            sidecar or self.sidecar,
             role_map or self.role_map,
         )
 
@@ -61,9 +63,12 @@ class InklingTensorViewTests(unittest.TestCase):
             self.catalog(sidecar=bad)
 
     def test_rank_shape_and_overflow_range_drift_rejected(self):
-        for field, value in (("rank", 999), ("shape", [1]),
-                             ("source_offset", 1 << 128),
-                             ("byte_size", 1 << 128)):
+        for field, value in (
+            ("rank", 999),
+            ("shape", [1]),
+            ("source_offset", 1 << 128),
+            ("byte_size", 1 << 128),
+        ):
             with self.subTest(field=field):
                 bad = copy.deepcopy(self.sidecar)
                 bad["tensors"][0][field] = value
@@ -71,8 +76,10 @@ class InklingTensorViewTests(unittest.TestCase):
                     self.catalog(sidecar=bad)
 
     def test_missing_or_extra_tensor_rejected(self):
-        for mutate in (lambda tensors: tensors.pop(),
-                       lambda tensors: tensors.append(copy.deepcopy(tensors[0]))):
+        for mutate in (
+            lambda tensors: tensors.pop(),
+            lambda tensors: tensors.append(copy.deepcopy(tensors[0])),
+        ):
             with self.subTest(size="mutated"):
                 bad = copy.deepcopy(self.sidecar)
                 mutate(bad["tensors"])
@@ -93,11 +100,29 @@ class InklingTensorViewTests(unittest.TestCase):
 
     def payload_catalog(self, payload):
         source_bytes = bytes(32) + payload
-        view = TensorView("test.weight", (8,), 1, 999, "FUTURE_RAW_TYPE", 32, 0,
-                          len(payload), 32, "synthetic source tensor")
-        return InklingTensorCatalog({"file": "fixture.gguf", "sha256": hashlib.sha256(source_bytes).hexdigest(),
-                                     "file_size": len(source_bytes)}, {"name": "inkling2_loop"},
-                                    [view], "inventory", "sidecar")
+        view = TensorView(
+            "test.weight",
+            (8,),
+            1,
+            999,
+            "FUTURE_RAW_TYPE",
+            32,
+            0,
+            len(payload),
+            32,
+            "synthetic source tensor",
+        )
+        return InklingTensorCatalog(
+            {
+                "file": "fixture.gguf",
+                "sha256": hashlib.sha256(source_bytes).hexdigest(),
+                "file_size": len(source_bytes),
+            },
+            {"name": "inkling2_loop"},
+            [view],
+            "inventory",
+            "sidecar",
+        )
 
     def test_verified_raw_range_read_and_chunking(self):
         payload = bytes(range(37))

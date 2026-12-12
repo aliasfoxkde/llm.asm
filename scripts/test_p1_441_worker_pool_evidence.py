@@ -21,11 +21,11 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def read_sample(raw_dir: Path, pair: int, workers: int, mode: str, candidate: int | None = None) -> dict:
+def read_sample(
+    raw_dir: Path, pair: int, workers: int, mode: str, candidate: int | None = None
+) -> dict:
     candidate = candidate or (workers if workers != 1 else 2)
-    path = raw_dir / (
-        f"pair-{pair:02d}-candidate-{candidate:02d}-{mode}-workers-{workers}.json"
-    )
+    path = raw_dir / (f"pair-{pair:02d}-candidate-{candidate:02d}-{mode}-workers-{workers}.json")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -53,7 +53,10 @@ def verify_run(manifest_path: Path, raw_dir: Path) -> None:
     provenance = manifest["source_provenance"]
     if sha256(ROOT / "runner-source-p1-441.c") != provenance["native_source_sha256"]:
         raise SystemExit("native source hash differs from measured provenance")
-    if sha256(Path("scripts/benchmark_inkling_layer4_moe_scaling.py")) != provenance["matrix_driver_sha256"]:
+    if (
+        sha256(Path("scripts/benchmark_inkling_layer4_moe_scaling.py"))
+        != provenance["matrix_driver_sha256"]
+    ):
         raise SystemExit("matrix driver hash differs from measured provenance")
     if manifest["artifacts"]["bundle_sha256"] != EXPECTED_BUNDLE:
         raise SystemExit("input bundle differs from the pinned P1.437 capture")
@@ -128,7 +131,12 @@ def verify_run(manifest_path: Path, raw_dir: Path) -> None:
                 raise SystemExit("pool/spawn summary does not match raw captures")
             if abs(direct["speedup_mad"] - direct_mad) > 1e-12:
                 raise SystemExit("pool/spawn spread does not match raw captures")
-            if abs(direct["median_process_wall_speedup"] - statistics.median(direct_process_ratios)) > 1e-12:
+            if (
+                abs(
+                    direct["median_process_wall_speedup"] - statistics.median(direct_process_ratios)
+                )
+                > 1e-12
+            ):
                 raise SystemExit("pool/spawn process-wall summary does not match raw captures")
 
 

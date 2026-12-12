@@ -12,10 +12,14 @@ from tokenizers import Tokenizer
 from transformers import PreTrainedTokenizerFast, __version__ as TRANSFORMERS_VERSION
 
 
-def render_template(tokenizer_bytes: bytes, template_bytes: bytes, manifest: dict, context: dict) -> dict:
+def render_template(
+    tokenizer_bytes: bytes, template_bytes: bytes, manifest: dict, context: dict
+) -> dict:
     model = manifest["base_model"]
-    for label, data, pinned in (("tokenizer", tokenizer_bytes, model["tokenizer"]),
-                                ("chat template", template_bytes, model["chat_template"])):
+    for label, data, pinned in (
+        ("tokenizer", tokenizer_bytes, model["tokenizer"]),
+        ("chat template", template_bytes, model["chat_template"]),
+    ):
         if len(data) != pinned["bytes"]:
             raise ValueError(f"{label} byte count differs from the pinned manifest")
         if hashlib.sha256(data).hexdigest() != pinned["sha256"]:
@@ -34,19 +38,31 @@ def render_template(tokenizer_bytes: bytes, template_bytes: bytes, manifest: dic
 
     raw_tokenizer = Tokenizer.from_str(tokenizer_bytes.decode("utf-8"))
     template_text = template_bytes.decode("utf-8")
-    hf_tokenizer = PreTrainedTokenizerFast(tokenizer_object=raw_tokenizer, chat_template=template_text)
+    hf_tokenizer = PreTrainedTokenizerFast(
+        tokenizer_object=raw_tokenizer, chat_template=template_text
+    )
     rendered = hf_tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=context["add_generation_prompt"], **kwargs)
+        messages, tokenize=False, add_generation_prompt=context["add_generation_prompt"], **kwargs
+    )
     hf_encoded = hf_tokenizer.apply_chat_template(
-        messages, tokenize=True, add_generation_prompt=context["add_generation_prompt"], **kwargs)
+        messages, tokenize=True, add_generation_prompt=context["add_generation_prompt"], **kwargs
+    )
     alternate_rendered = hf_tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=not context["add_generation_prompt"], **kwargs)
+        messages,
+        tokenize=False,
+        add_generation_prompt=not context["add_generation_prompt"],
+        **kwargs,
+    )
     direct_ids = raw_tokenizer.encode(rendered, add_special_tokens=False).ids
     ids = hf_encoded["input_ids"]
     if ids != direct_ids:
-        raise ValueError("Transformers tokenized template output differs from direct pinned-tokenizer encoding")
-    if not ids or any(type(token_id) is not int or token_id < 0 or token_id >= model["config"]["vocab_size"]
-                      for token_id in ids):
+        raise ValueError(
+            "Transformers tokenized template output differs from direct pinned-tokenizer encoding"
+        )
+    if not ids or any(
+        type(token_id) is not int or token_id < 0 or token_id >= model["config"]["vocab_size"]
+        for token_id in ids
+    ):
         raise ValueError("rendered token IDs are empty or outside the pinned model vocabulary")
 
     return {
@@ -63,7 +79,8 @@ def render_template(tokenizer_bytes: bytes, template_bytes: bytes, manifest: dic
         "token_ids": ids,
         "token_count": len(ids),
         "alternate_generation_prompt_rendered_sha256": hashlib.sha256(
-            alternate_rendered.encode("utf-8")).hexdigest(),
+            alternate_rendered.encode("utf-8")
+        ).hexdigest(),
         "generation_prompt_changes_render": alternate_rendered != rendered,
         "transformers_ids_match_direct_encoding": True,
         "template_rendered": True,
@@ -86,7 +103,9 @@ def main() -> int:
     template = _fetch_asset(manifest["base_model"]["chat_template"])
     result = render_template(tok, template, manifest, context)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: rendered pinned template and verified {result['token_count']} token IDs; no inference")
+    print(
+        f"PASS: rendered pinned template and verified {result['token_count']} token IDs; no inference"
+    )
     return 0
 
 

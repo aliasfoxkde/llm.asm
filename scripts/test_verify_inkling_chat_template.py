@@ -21,16 +21,27 @@ def fixture():
         "{% for message in messages %}{{ '<|user|> ' + message['content'] + ' <|end|>' }}{% endfor %}"
         "{% if add_generation_prompt %}{{ ' <|assistant|>' }}{% endif %}"
     ).encode()
-    manifest = {"base_model": {
-        "revision": "a" * 40,
-        "tokenizer": {"bytes": len(tokenizer_bytes), "sha256": hashlib.sha256(tokenizer_bytes).hexdigest(),
-                      "repository_revision": "a" * 40},
-        "chat_template": {"bytes": len(template_bytes), "sha256": hashlib.sha256(template_bytes).hexdigest(),
-                           "repository_revision": "a" * 40},
-        "config": {"vocab_size": 5},
-    }}
-    context = {"messages": [{"role": "user", "content": "Hello"}], "add_generation_prompt": True,
-               "template_kwargs": {}}
+    manifest = {
+        "base_model": {
+            "revision": "a" * 40,
+            "tokenizer": {
+                "bytes": len(tokenizer_bytes),
+                "sha256": hashlib.sha256(tokenizer_bytes).hexdigest(),
+                "repository_revision": "a" * 40,
+            },
+            "chat_template": {
+                "bytes": len(template_bytes),
+                "sha256": hashlib.sha256(template_bytes).hexdigest(),
+                "repository_revision": "a" * 40,
+            },
+            "config": {"vocab_size": 5},
+        }
+    }
+    context = {
+        "messages": [{"role": "user", "content": "Hello"}],
+        "add_generation_prompt": True,
+        "template_kwargs": {},
+    }
     return tokenizer_bytes, template_bytes, manifest, context
 
 

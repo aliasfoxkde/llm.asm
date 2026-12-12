@@ -32,10 +32,12 @@ def make_export(vllm=False, changed_key=None):
 
 
 def manifest_for(peft, vllm):
-    return {"pi_adapter": {
-        "source_weight_file": {"bytes": len(peft), "sha256": sha256(peft)},
-        "vllm_weight_file": {"bytes": len(vllm), "sha256": sha256(vllm)},
-    }}
+    return {
+        "pi_adapter": {
+            "source_weight_file": {"bytes": len(peft), "sha256": sha256(peft)},
+            "vllm_weight_file": {"bytes": len(vllm), "sha256": sha256(vllm)},
+        }
+    }
 
 
 class AdapterExportParityTests(unittest.TestCase):
@@ -44,8 +46,12 @@ class AdapterExportParityTests(unittest.TestCase):
         result = compare_exports(peft, vllm, manifest_for(peft, vllm))
         self.assertEqual(result["tensor_pairs_compared"], 192)
         self.assertTrue(result["tensor_metadata_and_payloads_identical"])
-        self.assertIn("base_model.model.model.llm.layers.0.attn.wq_du.lora_A.weight",
-                      result["tensor_name_pairs"]["base_model.model.model.language_model.layers.0.self_attn.q_proj.linear.lora_A.weight"])
+        self.assertIn(
+            "base_model.model.model.llm.layers.0.attn.wq_du.lora_A.weight",
+            result["tensor_name_pairs"][
+                "base_model.model.model.language_model.layers.0.self_attn.q_proj.linear.lora_A.weight"
+            ],
+        )
         self.assertFalse(result["model_loaded"])
 
     def test_rejects_wrong_pinned_file_hash(self):
@@ -64,13 +70,17 @@ class AdapterExportParityTests(unittest.TestCase):
         manifest = manifest_for(peft, vllm)
         # Remove one name and refresh the pinned file hash; complete pair coverage must still fail.
         import compare_inkling_adapter_exports as module
+
         header_end = 8 + int.from_bytes(vllm[:8], "little")
         header = json.loads(vllm[8:header_end])
         header.pop(next(k for k in header if k != "__metadata__"))
         body = vllm[header_end:]
         broken_header = json.dumps(header, separators=(",", ":")).encode()
         broken = len(broken_header).to_bytes(8, "little") + broken_header + body
-        manifest["pi_adapter"]["vllm_weight_file"] = {"bytes": len(broken), "sha256": module.sha256(broken)}
+        manifest["pi_adapter"]["vllm_weight_file"] = {
+            "bytes": len(broken),
+            "sha256": module.sha256(broken),
+        }
         with self.assertRaisesRegex(ValueError, "invalid or overlapping"):
             compare_exports(peft, broken, manifest)
 

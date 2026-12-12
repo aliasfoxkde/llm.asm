@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit exact later-pass control-to-FFN-RMS input joins across pinned captures."""
+
 from __future__ import annotations
 
 import argparse
@@ -23,8 +24,9 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def audit(model: Path, mix_trace: Path, norm_trace: Path,
-          model_identity_verified: bool = False) -> dict:
+def audit(
+    model: Path, mix_trace: Path, norm_trace: Path, model_identity_verified: bool = False
+) -> dict:
     if not model_identity_verified and sha256(model) != MODEL_SHA256:
         raise ValueError("pinned model hash mismatch")
     mix_meta, mix_visits = parse_mix(mix_trace, "inkling-ffn-control-capture-v2")
@@ -32,7 +34,9 @@ def audit(model: Path, mix_trace: Path, norm_trace: Path,
     for metadata in (mix_meta, norm_meta):
         if metadata.get("source_revision") != REVISION or metadata.get("prompt_token_count") != "8":
             raise ValueError("source revision or prompt mismatch")
-    if mix_meta.get("state_slots") != ",".join(SLOTS) or norm_meta.get("state_slots") != "11," + ",".join(SLOTS):
+    if mix_meta.get("state_slots") != ",".join(SLOTS) or norm_meta.get(
+        "state_slots"
+    ) != "11," + ",".join(SLOTS):
         raise ValueError("capture state-slot metadata differs")
     if set(mix_visits) != set(SLOTS) or set(norm_visits) != {"11", *SLOTS}:
         raise ValueError("captured visit set differs")
@@ -47,12 +51,23 @@ def audit(model: Path, mix_trace: Path, norm_trace: Path,
         control = control_record["values"]
         rms_input = norm_input["values"]
         rms_output = norm_output["values"]
-        for name, values in (("control output", control), ("RMS input", rms_input), ("RMS output", rms_output)):
+        for name, values in (
+            ("control output", control),
+            ("RMS input", rms_input),
+            ("RMS output", rms_output),
+        ):
             if values is None or values.dtype.name != "float32" or values.size != ELEMENTS:
                 raise ValueError(f"{name} type/count differs at slot {slot}")
         if control.tobytes() != rms_input.tobytes():
             raise AssertionError(f"later-pass control output differs from RMS input at slot {slot}")
-        results.append({"state_slot": int(slot), "elements": ELEMENTS, "control_to_rms_input_bitwise": True, "rms_output_elements": int(rms_output.size)})
+        results.append(
+            {
+                "state_slot": int(slot),
+                "elements": ELEMENTS,
+                "control_to_rms_input_bitwise": True,
+                "rms_output_elements": int(rms_output.size),
+            }
+        )
 
     return {
         "task": "P1.264",

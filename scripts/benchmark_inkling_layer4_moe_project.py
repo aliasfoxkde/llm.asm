@@ -103,11 +103,7 @@ def parse_log(path: Path) -> dict:
             }
         elif line.startswith(("peak_rss_kib=", "measured_process_cpu_ns=")):
             output.update(
-                {
-                    key: int(value)
-                    for item in line.split()
-                    for key, value in (item.split("=", 1),)
-                }
+                {key: int(value) for item in line.split() for key, value in (item.split("=", 1),)}
             )
     required = {
         "parity_max_abs",
@@ -169,9 +165,7 @@ def run(args: argparse.Namespace) -> dict:
     if len(records) != args.repeats:
         raise ValueError("native benchmark produced the wrong number of samples")
     raw_summary = parse_log(args.log)
-    cpu_equivalent_cores = (
-        raw_summary["measured_process_cpu_ns"] / raw_summary["measured_wall_ns"]
-    )
+    cpu_equivalent_cores = raw_summary["measured_process_cpu_ns"] / raw_summary["measured_wall_ns"]
     metrics = {
         field: median_mad([float(row[field]) for row in records])
         for field in (
@@ -286,12 +280,8 @@ def main() -> int:
     parser.add_argument("--worker-threads", type=int, default=1)
     parser.add_argument("--warmups", type=int, default=3)
     parser.add_argument("--repeats", type=int, default=11)
-    parser.add_argument(
-        "--iq2-isa", choices=("auto", "scalar", "ssse3"), default="auto"
-    )
-    parser.add_argument(
-        "--iq4-isa", choices=("auto", "scalar", "ssse3"), default="scalar"
-    )
+    parser.add_argument("--iq2-isa", choices=("auto", "scalar", "ssse3"), default="auto")
+    parser.add_argument("--iq4-isa", choices=("auto", "scalar", "ssse3"), default="scalar")
     args = parser.parse_args()
     if (
         args.worker_threads < 1

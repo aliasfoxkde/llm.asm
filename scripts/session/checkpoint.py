@@ -6,6 +6,7 @@ Implements:
 - Restore validation with identity and checksum verification
 - Failure-closed restore (invalid snapshot -> explicit error)
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -33,16 +34,12 @@ COMMIT_MARKER = b"SESSION_CHECKPOINT_COMMITTED\n"
 def _compute_manifest_checksum(manifest: dict[str, Any]) -> str:
     """Compute checksum over manifest content (excluding checksum field)."""
     data = {k: v for k, v in manifest.items() if k != "checksum"}
-    return hashlib.sha256(
-        json.dumps(data, sort_keys=True).encode()
-    ).hexdigest()[:16]
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def _compute_events_checksum(events: list[dict[str, Any]]) -> str:
     """Compute checksum over serialized events."""
-    return hashlib.sha256(
-        json.dumps(events, sort_keys=True).encode()
-    ).hexdigest()[:16]
+    return hashlib.sha256(json.dumps(events, sort_keys=True).encode()).hexdigest()[:16]
 
 
 @dataclass
@@ -52,6 +49,7 @@ class SessionManifest:
     Binds session identity, revision, transcript head, token ledger state,
     pending tool batch, KV boundary, and integrity checksums.
     """
+
     version: str
     session_id: str
     identity_fingerprint: str

@@ -64,9 +64,7 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
     max_bias = float.fromhex(visit["max_bias_hex"])
     softcap = np.float32(float.fromhex(visit["logit_softcap_hex"]))
     if max_bias != 0.0 or softcap != 0.0:
-        raise ValueError(
-            "dense reference currently requires zero ALiBi bias and softcap"
-        )
+        raise ValueError("dense reference currently requires zero ALiBi bias and softcap")
     if sink.size != query_heads:
         raise ValueError("flash sink width differs from query head count")
     if np.any((indices < 0) | (indices >= 1025)):
@@ -123,56 +121,64 @@ def main() -> int:
         raise ValueError(f"expected one layer-4 flash visit, found {len(visits)}")
     visit = visits[0]
     relative_validation = json.loads(args.relative_validation.read_text(encoding="utf-8"))
-    if (relative_validation.get("task") != "P1.424" or
-            relative_validation.get("capture_sha256") != capture_content_sha256(args.relative_capture)):
+    if relative_validation.get("task") != "P1.424" or relative_validation.get(
+        "capture_sha256"
+    ) != capture_content_sha256(args.relative_capture):
         raise ValueError("P1.424 relative-logit capture identity differs")
     _, relative_fields = read_relative_capture(args.relative_capture)
     relative_bias = parse_relative_stage(
         "layer4_table_minus_sink", relative_fields["layer4_table_minus_sink"]
     )
     kv_validation = json.loads(args.kv_validation.read_text(encoding="utf-8"))
-    if (kv_validation.get("task") != "P1.422" or
-            kv_validation.get("capture_sha256") != capture_content_sha256(args.kv_capture)):
+    if kv_validation.get("task") != "P1.422" or kv_validation.get(
+        "capture_sha256"
+    ) != capture_content_sha256(args.kv_capture):
         raise ValueError("P1.422 K/V capture identity differs")
     _, kv_fields = read_kv_capture(args.kv_capture)
-    if (
-        visit.get("callback_requests") != "48"
-        or visit.get("callback_observations") != "48"
-    ):
+    if visit.get("callback_requests") != "48" or visit.get("callback_observations") != "48":
         raise ValueError("layer-4 FLASH_ATTN_EXT callback coverage differs")
     tensors = visit["tensors"]
     required = (
-        "relative_table", "learned_sink", "relative_bias", "query", "key",
-        "value", "mask", "sink", "relative_indices", "output",
+        "relative_table",
+        "learned_sink",
+        "relative_bias",
+        "query",
+        "key",
+        "value",
+        "mask",
+        "sink",
+        "relative_indices",
+        "output",
     )
     if any(name not in tensors for name in required):
         raise ValueError("one or more required layer-4 attention operands are missing")
     query_shape = tensors["query"]["shape"]
     key_shape = tensors["key"]["shape"]
-    if (query_shape != (128, 8, 24, 1) or key_shape[0] != 128 or
-            key_shape[2:] != (8, 1) or tensors["value"]["shape"] != key_shape):
+    if (
+        query_shape != (128, 8, 24, 1)
+        or key_shape[0] != 128
+        or key_shape[2:] != (8, 1)
+        or tensors["value"]["shape"] != key_shape
+    ):
         raise ValueError("layer-4 Q/K/V shapes differ from the SWA grouped-query contract")
     key_length = key_shape[1]
     if key_length < 8:
         raise ValueError("layer-4 key cache is shorter than the captured prompt")
     if tensors["relative_bias"]["values"].reshape(-1).tolist() != relative_bias:
         raise ValueError("flash relative-bias input differs from P1.424 table-minus-sink")
-    query = tensors["query"]["values"].reshape(
-        query_shape[2], query_shape[1], query_shape[0]
-    )
+    query = tensors["query"]["values"].reshape(query_shape[2], query_shape[1], query_shape[0])
     qcur = np.asarray(
         parse_relative_stage("layer4_qcur", relative_fields["layer4_qcur"]),
         dtype=np.float32,
     ).reshape(8, 24, 128)
     if not np.array_equal(query, qcur.transpose(1, 0, 2)):
         raise ValueError("flash query differs from the positioned P1.424 Q transform")
-    valid_mask = np.isfinite(
-        tensors["mask"]["values"].reshape(1, 1, 8, key_length)[0, 0]
-    )
+    valid_mask = np.isfinite(tensors["mask"]["values"].reshape(1, 1, 8, key_length)[0, 0])
     cache_quantization_errors = {}
     for kind in ("k", "v"):
         layer_output = parse_kv_stage(
-            f"layer4_{kind}_output", kv_fields[f"layer4_{kind}_output"],
+            f"layer4_{kind}_output",
+            kv_fields[f"layer4_{kind}_output"],
             (128, 8, 8, 1),
         )
         cache = tensors["key" if kind == "k" else "value"]
@@ -186,9 +192,7 @@ def main() -> int:
             for position in range(8):
                 if not valid_mask[:, position].any():
                     continue
-                difference = np.abs(
-                    cache_values[head, position] - source_f16[position, head]
-                )
+                difference = np.abs(cache_values[head, position] - source_f16[position, head])
                 maximum_error = max(maximum_error, float(np.max(difference)))
             if np.any(cache_values[head, 8:] != 0.0):
                 raise ValueError(f"flash {kind.upper()} unused initial cache is nonzero")
@@ -203,9 +207,7 @@ def main() -> int:
         or key_shape[0] != 128
         or (key_shape[2:] != (8, 1) or value_shape != key_shape)
     ):
-        raise ValueError(
-            "layer-4 Q/K/V shapes differ from the SWA grouped-query contract"
-        )
+        raise ValueError("layer-4 Q/K/V shapes differ from the SWA grouped-query contract")
     if mask_shape != (key_length, 8, 1, 1) or index_shape != mask_shape:
         raise ValueError("layer-4 mask/index dimensions differ from the K/V cache")
     if tensors["relative_table"]["shape"] != (1025, 24, 8, 1) or (

@@ -45,7 +45,8 @@ def check(root: Path) -> list[str]:
 
     task_dir = docs / "tasks"
     task_files = sorted(
-        path for path in task_dir.glob("*.md")
+        path
+        for path in task_dir.glob("*.md")
         if path.name.startswith("phase-") or path.name == "documentation-ai-governance.md"
     )
     identifiers: dict[str, Path] = {}

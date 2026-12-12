@@ -51,9 +51,7 @@ def sha256(path: Path) -> str:
 
 
 def parse_float_values(text: str) -> np.ndarray:
-    return np.asarray(
-        [float.fromhex(value) for value in text.split(",")], dtype=np.float32
-    )
+    return np.asarray([float.fromhex(value) for value in text.split(",")], dtype=np.float32)
 
 
 def load_weights(path: Path, expected_ids: set[int]) -> dict[int, bytes]:
@@ -64,9 +62,7 @@ def load_weights(path: Path, expected_ids: set[int]) -> dict[int, bytes]:
             raise ValueError("truncated IQ2_XXS expert weight export")
         magic, count = struct.unpack("<II", prefix)
         if magic != MAGIC or count != len(expected_ids):
-            raise ValueError(
-                "IQ2_XXS expert export header differs from route inventory"
-            )
+            raise ValueError("IQ2_XXS expert export header differs from route inventory")
         for _ in range(count):
             header = stream.read(12)
             if len(header) != 12:
@@ -74,9 +70,7 @@ def load_weights(path: Path, expected_ids: set[int]) -> dict[int, bytes]:
             expert_id, size = struct.unpack("<iQ", header)
             payload = stream.read(size)
             if expert_id in payloads or size != EXPERT_BYTES or len(payload) != size:
-                raise ValueError(
-                    "duplicate, malformed or truncated IQ2_XXS expert slice"
-                )
+                raise ValueError("duplicate, malformed or truncated IQ2_XXS expert slice")
             payloads[expert_id] = payload
         if stream.read(1):
             raise ValueError("unexpected trailing IQ2_XXS expert export bytes")
@@ -103,8 +97,11 @@ def configure(path: Path):
     ]
     lib.inkling_iq2_xxs_project_range.restype = ctypes.c_int
     lib.inkling_iq2_xxs_project_range_isa.argtypes = [
-        ctypes.POINTER(TensorRange), ctypes.c_void_p, ctypes.c_uint64,
-        ctypes.POINTER(ctypes.c_float), ctypes.c_int,
+        ctypes.POINTER(TensorRange),
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.c_int,
     ]
     lib.inkling_iq2_xxs_project_range_isa.restype = ctypes.c_int
     lib.inkling_iq2_xxs_runtime_has_ssse3.restype = ctypes.c_int
@@ -132,28 +129,18 @@ def verify(
         or metadata.get("gate_up_weight_shape") != "2304,2304,128,1"
         or metadata.get("gate_up_weight_bytes") != "175177728"
     ):
-        raise ValueError(
-            "active gate/up tensor identity or shape differs from contract"
-        )
-    ids = np.asarray(
-        parse_stage("selected_experts", stages["selected_experts"]), dtype=np.int32
-    )
-    if (
-        ids.shape != (TOKEN_COUNT * TOP_K,)
-        or np.any(ids < 0)
-        or np.any(ids >= EXPERT_COUNT)
-    ):
+        raise ValueError("active gate/up tensor identity or shape differs from contract")
+    ids = np.asarray(parse_stage("selected_experts", stages["selected_experts"]), dtype=np.int32)
+    if ids.shape != (TOKEN_COUNT * TOP_K,) or np.any(ids < 0) or np.any(ids >= EXPERT_COUNT):
         raise ValueError("captured expert IDs are invalid")
-    upstream = np.asarray(
-        parse_stage("gate_up", stages["gate_up"]), dtype=np.float32
-    ).reshape(TOKEN_COUNT * TOP_K, OUTPUT_WIDTH)
+    upstream = np.asarray(parse_stage("gate_up", stages["gate_up"]), dtype=np.float32).reshape(
+        TOKEN_COUNT * TOP_K, OUTPUT_WIDTH
+    )
     input_bytes = input_path.read_bytes()
     if len(input_bytes) != TOKEN_COUNT * INPUT_WIDTH * 4:
         raise ValueError("gate/up input export has an unexpected byte size")
     activations = (
-        np.frombuffer(input_bytes, dtype="<f4")
-        .astype(np.float32)
-        .reshape(TOKEN_COUNT, INPUT_WIDTH)
+        np.frombuffer(input_bytes, dtype="<f4").astype(np.float32).reshape(TOKEN_COUNT, INPUT_WIDTH)
     )
     router_metadata, router_stages = read_capture(router_capture)
     if (
@@ -165,16 +152,11 @@ def verify(
         parse_stage("selected_experts", router_stages["selected_experts"]),
         dtype=np.int32,
     )
-    router_input = parse_float_values(
-        router_stages["router_input"]["values_hex"]
-    ).reshape(TOKEN_COUNT, INPUT_WIDTH)
-    if (
-        not np.array_equal(ids, router_ids)
-        or activations.tobytes() != router_input.tobytes()
-    ):
-        raise ValueError(
-            "gate/up input or IDs differ from the P1.432 normalized router boundary"
-        )
+    router_input = parse_float_values(router_stages["router_input"]["values_hex"]).reshape(
+        TOKEN_COUNT, INPUT_WIDTH
+    )
+    if not np.array_equal(ids, router_ids) or activations.tobytes() != router_input.tobytes():
+        raise ValueError("gate/up input or IDs differ from the P1.432 normalized router boundary")
     payloads = load_weights(weight_path, set(map(int, ids)))
     lib = configure(runtime)
     max_project_upstream = max_project_f64 = 0.0
@@ -218,9 +200,7 @@ def verify(
                 INPUT_WIDTH // 256,
                 actual.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             ):
-                raise RuntimeError(
-                    f"project IQ2_XXS path failed at token {token}, route {route}"
-                )
+                raise RuntimeError(f"project IQ2_XXS path failed at token {token}, route {route}")
             if compare_isas:
                 if not lib.inkling_iq2_xxs_runtime_has_ssse3():
                     raise RuntimeError("SSSE3 comparison requested on unsupported CPU")
@@ -228,33 +208,26 @@ def verify(
                 ssse3 = np.empty_like(actual)
                 for isa, output in ((1, scalar), (2, ssse3)):
                     if lib.inkling_iq2_xxs_project_range_isa(
-                        ctypes.byref(view), q8_buffer, INPUT_WIDTH // 256,
-                        output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), isa,
+                        ctypes.byref(view),
+                        q8_buffer,
+                        INPUT_WIDTH // 256,
+                        output.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                        isa,
                     ):
                         raise RuntimeError(f"forced ISA projection failed for ISA {isa}")
                 if not np.array_equal(scalar.view(np.uint32), ssse3.view(np.uint32)):
-                    raise AssertionError(
-                        f"scalar/SSSE3 mismatch at token {token}, route {route}"
-                    )
-            decoded = decode_iq2_xxs(payload, (OUTPUT_WIDTH, INPUT_WIDTH)).astype(
-                np.float64
-            )
+                    raise AssertionError(f"scalar/SSSE3 mismatch at token {token}, route {route}")
+            decoded = decode_iq2_xxs(payload, (OUTPUT_WIDTH, INPUT_WIDTH)).astype(np.float64)
             reference = (decoded @ q8_values).astype(np.float32)
             captured = upstream[token * TOP_K + route]
             max_project_upstream = max(
                 max_project_upstream, float(np.max(np.abs(actual - captured)))
             )
-            max_project_f64 = max(
-                max_project_f64, float(np.max(np.abs(actual - reference)))
-            )
+            max_project_f64 = max(max_project_f64, float(np.max(np.abs(actual - reference))))
             if np.max(np.abs(actual - captured)) > PROJECT_UPSTREAM_TOLERANCE:
-                raise AssertionError(
-                    f"project/upstream mismatch at token {token}, route {route}"
-                )
+                raise AssertionError(f"project/upstream mismatch at token {token}, route {route}")
             if np.max(np.abs(actual - reference)) > F64_TOLERANCE:
-                raise AssertionError(
-                    f"project/F64 mismatch at token {token}, route {route}"
-                )
+                raise AssertionError(f"project/F64 mismatch at token {token}, route {route}")
             route_hashes.append(hashlib.sha256(actual.tobytes()).hexdigest())
     return {
         "task": "P1.435",
@@ -305,7 +278,11 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = verify(
-        args.capture, args.activations, args.weights, args.router_capture, args.runtime,
+        args.capture,
+        args.activations,
+        args.weights,
+        args.router_capture,
+        args.runtime,
         args.compare_isas,
     )
     result["capture_source_sha256"] = args.capture_source_sha256

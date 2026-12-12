@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit captured layer-11 relative-table and sink projection graph contracts."""
+
 from __future__ import annotations
 
 import argparse
@@ -38,13 +39,29 @@ def parse_projection_trace(path: Path) -> tuple[dict[str, str], dict[str, np.nda
         if not sep or key in fields or key in values:
             raise ValueError("malformed or duplicate generic MUL_MAT field")
         if key.endswith("_hex"):
-            values[key] = np.asarray([float.fromhex(item) for item in value.split(",")], dtype=np.float32)
+            values[key] = np.asarray(
+                [float.fromhex(item) for item in value.split(",")], dtype=np.float32
+            )
         else:
             fields[key] = value
-    expected_fields = {"prompt", "prompt_token_count", "weight_name", "output_name", "weight_type_id",
-                       "requested_occurrence", "selected_occurrence", "matching_nodes_observed",
-                       "weight_ne", "activation_ne", "projection_ne"}
-    if set(fields) != expected_fields or "activation_hex" not in values or "projection_hex" not in values:
+    expected_fields = {
+        "prompt",
+        "prompt_token_count",
+        "weight_name",
+        "output_name",
+        "weight_type_id",
+        "requested_occurrence",
+        "selected_occurrence",
+        "matching_nodes_observed",
+        "weight_ne",
+        "activation_ne",
+        "projection_ne",
+    }
+    if (
+        set(fields) != expected_fields
+        or "activation_hex" not in values
+        or "projection_hex" not in values
+    ):
         raise ValueError("generic MUL_MAT fields do not match the trace schema")
     return fields, values
 
@@ -77,13 +94,20 @@ def main() -> int:
     if len(table_rows) != 3 or len(sink_rows) != 3:
         raise ValueError("P1.175 must contain three relative-table and three sink projection nodes")
     for index, row in enumerate(table_rows):
-        if row["weight_name"] != TABLE_WEIGHTS[index] or (row["weight_type"], row["weight_ne"],
-                row["input_ne"], row["output_ne"]) != (
-                "0", "16,1025,1,1", "16,24,8,1", "1025,24,8,1"):
+        if row["weight_name"] != TABLE_WEIGHTS[index] or (
+            row["weight_type"],
+            row["weight_ne"],
+            row["input_ne"],
+            row["output_ne"],
+        ) != ("0", "16,1025,1,1", "16,24,8,1", "1025,24,8,1"):
             raise ValueError("relative-table matrix metadata differs from visit mapping")
     for row in sink_rows:
         if (row["weight_type"], row["weight_ne"], row["input_ne"], row["output_ne"]) != (
-                "30", "2304,24,1,1", "2304,8,1,1", "24,8,1,1"):
+            "30",
+            "2304,24,1,1",
+            "2304,8,1,1",
+            "24,8,1,1",
+        ):
             raise ValueError("sink projection matrix metadata differs from BF16 source contract")
 
     catalog = load_catalog()
@@ -98,17 +122,23 @@ def main() -> int:
     expected_padded_bias = np.concatenate((original_bias, np.zeros(16, dtype=np.float32)))
 
     visits = []
-    for index, (table_path, sink_path, rcur_path) in enumerate(zip(
-            args.table_traces, args.sink_traces, args.rcur_traces, strict=True)):
+    for index, (table_path, sink_path, rcur_path) in enumerate(
+        zip(args.table_traces, args.sink_traces, args.rcur_traces, strict=True)
+    ):
         table_fields, table_values = parse_projection_trace(table_path)
         sink_fields, sink_values = parse_projection_trace(sink_path)
         rcur_fields, rcur_values = parse_named_trace(rcur_path)
         table_name = TABLE_WEIGHTS[index]
-        if (table_fields["weight_name"], table_fields["weight_type_id"],
-                table_fields["requested_occurrence"], table_fields["selected_occurrence"],
-                table_fields["matching_nodes_observed"], table_fields["weight_ne"],
-                table_fields["activation_ne"], table_fields["projection_ne"]) != (
-                table_name, "0", "0", "0", "1", "16,1025,1,1", "16,24,8,1", "1025,24,8,1"):
+        if (
+            table_fields["weight_name"],
+            table_fields["weight_type_id"],
+            table_fields["requested_occurrence"],
+            table_fields["selected_occurrence"],
+            table_fields["matching_nodes_observed"],
+            table_fields["weight_ne"],
+            table_fields["activation_ne"],
+            table_fields["projection_ne"],
+        ) != (table_name, "0", "0", "0", "1", "16,1025,1,1", "16,24,8,1", "1025,24,8,1"):
             raise ValueError(f"relative-table capture identity/shape differs for visit {index}")
         if rcur_fields["tensor_name"] != RCUR_NAMES[index]:
             raise ValueError(f"Rcur/table visit mapping differs at visit {index}")
@@ -116,36 +146,66 @@ def main() -> int:
         table_input = table_values["activation_hex"]
         table_output = table_values["projection_hex"]
         rcur_output = rcur_values["output_hex"]
-        if padded_bias is None or padded_bias.size != expected_padded_bias.size or \
-                table_input.size != rcur_output.size or table_output.size != 1025 * 24 * 8:
-            raise ValueError(f"relative-table captured values have unexpected size at visit {index}")
+        if (
+            padded_bias is None
+            or padded_bias.size != expected_padded_bias.size
+            or table_input.size != rcur_output.size
+            or table_output.size != 1025 * 24 * 8
+        ):
+            raise ValueError(
+                f"relative-table captured values have unexpected size at visit {index}"
+            )
         if not np.array_equal(padded_bias, expected_padded_bias):
-            raise AssertionError(f"ggml_pad relative-bias input differs from model tensor at visit {index}")
+            raise AssertionError(
+                f"ggml_pad relative-bias input differs from model tensor at visit {index}"
+            )
         if not np.array_equal(table_input, rcur_output):
-            raise AssertionError(f"relative-table input differs from matching Rcur output at visit {index}")
+            raise AssertionError(
+                f"relative-table input differs from matching Rcur output at visit {index}"
+            )
 
-        if (sink_fields["weight_name"], sink_fields["weight_type_id"],
-                sink_fields["requested_occurrence"], sink_fields["selected_occurrence"],
-                sink_fields["matching_nodes_observed"], sink_fields["weight_ne"],
-                sink_fields["activation_ne"], sink_fields["projection_ne"]) != (
-                SINK_WEIGHT, "30", str(index), str(index), "3", "2304,24,1,1",
-                "2304,8,1,1", "24,8,1,1"):
+        if (
+            sink_fields["weight_name"],
+            sink_fields["weight_type_id"],
+            sink_fields["requested_occurrence"],
+            sink_fields["selected_occurrence"],
+            sink_fields["matching_nodes_observed"],
+            sink_fields["weight_ne"],
+            sink_fields["activation_ne"],
+            sink_fields["projection_ne"],
+        ) != (
+            SINK_WEIGHT,
+            "30",
+            str(index),
+            str(index),
+            "3",
+            "2304,24,1,1",
+            "2304,8,1,1",
+            "24,8,1,1",
+        ):
             raise ValueError(f"sink projection capture identity/shape differs for visit {index}")
-        if sink_values["activation_hex"].size != 2304 * 8 or sink_values["projection_hex"].size != 24 * 8:
-            raise ValueError(f"sink projection capture values have unexpected length at visit {index}")
-        visits.append({
-            "visit_index": index,
-            "state_slot": (11, 29, 41)[index],
-            "relative_table_source_node": table_name,
-            "relative_table_output_node": table_fields["output_name"],
-            "relative_table_trace_sha256": hashlib.sha256(table_path.read_bytes()).hexdigest(),
-            "relative_table_input_matches_r_cur": True,
-            "padded_bias_matches_model_bytes": True,
-            "sink_projection_trace_sha256": hashlib.sha256(sink_path.read_bytes()).hexdigest(),
-            "sink_projection_output_node": sink_fields["output_name"],
-            "sink_projection_activation_values": int(sink_values["activation_hex"].size),
-            "sink_projection_output_values": int(sink_values["projection_hex"].size),
-        })
+        if (
+            sink_values["activation_hex"].size != 2304 * 8
+            or sink_values["projection_hex"].size != 24 * 8
+        ):
+            raise ValueError(
+                f"sink projection capture values have unexpected length at visit {index}"
+            )
+        visits.append(
+            {
+                "visit_index": index,
+                "state_slot": (11, 29, 41)[index],
+                "relative_table_source_node": table_name,
+                "relative_table_output_node": table_fields["output_name"],
+                "relative_table_trace_sha256": hashlib.sha256(table_path.read_bytes()).hexdigest(),
+                "relative_table_input_matches_r_cur": True,
+                "padded_bias_matches_model_bytes": True,
+                "sink_projection_trace_sha256": hashlib.sha256(sink_path.read_bytes()).hexdigest(),
+                "sink_projection_output_node": sink_fields["output_name"],
+                "sink_projection_activation_values": int(sink_values["activation_hex"].size),
+                "sink_projection_output_values": int(sink_values["projection_hex"].size),
+            }
+        )
 
     result = {
         "task": "P1.208 capture feasibility audit",
@@ -165,8 +225,10 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS relative-bias/sink feasibility: three padded table nodes connect to matching Rcur captures; "
-          "three BF16 sink projections are captured; arithmetic validation remains next")
+    print(
+        "PASS relative-bias/sink feasibility: three padded table nodes connect to matching Rcur captures; "
+        "three BF16 sink projections are captured; arithmetic validation remains next"
+    )
     return 0
 
 

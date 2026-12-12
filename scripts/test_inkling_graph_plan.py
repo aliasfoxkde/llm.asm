@@ -25,7 +25,8 @@ class InklingGraphPlanTests(unittest.TestCase):
     def setUp(self) -> None:
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.catalog = InklingTensorCatalog.from_evidence(
-            load("2026-12-04-inkling-model-manifest.json"), self.inventory,
+            load("2026-12-04-inkling-model-manifest.json"),
+            self.inventory,
             load("2026-12-05-p1-132-inkling-sidecar-v1.json"),
             load("2026-12-05-p1-122-inkling-tensor-role-map.json"),
         )
@@ -50,8 +51,9 @@ class InklingGraphPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from validated catalog"):
             build_visit_plan(self.catalog, InklingLoopConfig(24, 6, 18, 2, 64))
         catalog = copy.copy(self.catalog)
-        catalog._tensors = {name: view for name, view in catalog._tensors.items()
-                            if not name.startswith("blk.0.")}
+        catalog._tensors = {
+            name: view for name, view in catalog._tensors.items() if not name.startswith("blk.0.")
+        }
         with self.assertRaisesRegex(ValueError, "lacks tensors"):
             build_visit_plan(catalog, self.config)
 

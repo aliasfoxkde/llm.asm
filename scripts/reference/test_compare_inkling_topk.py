@@ -1,4 +1,3 @@
-import copy
 import json
 import unittest
 from pathlib import Path
@@ -27,11 +26,18 @@ class TopKComparisonTests(unittest.TestCase):
         raw = self.base if mode == "base" else self.adapter_tsv
         ref = parse_reference(raw)
         return {
-            "schema": "llm.asm.inkling-topk-candidate", "schema_version": 1,
+            "schema": "llm.asm.inkling-topk-candidate",
+            "schema_version": 1,
             "runtime": {"engine": "llm.asm", "build_commit": "test"},
-            "model": {"file": self.fixture["model"]["file"], "sha256": self.fixture["model"]["sha256"]},
-            "adapter": ({"file": adapter["file"], "sha256": adapter["sha256"], "scale": adapter["scale"]}
-                        if adapter else {"file": None, "sha256": None, "scale": 0.0}),
+            "model": {
+                "file": self.fixture["model"]["file"],
+                "sha256": self.fixture["model"]["sha256"],
+            },
+            "adapter": (
+                {"file": adapter["file"], "sha256": adapter["sha256"], "scale": adapter["scale"]}
+                if adapter
+                else {"file": None, "sha256": None, "scale": 0.0}
+            ),
             "input": {"token_ids": self.fixture["input"]["token_ids"]},
             "outputs": [
                 {"position": pos, "topk": rows["topk"], "greedy_token_id": rows["greedy"]}
@@ -40,8 +46,17 @@ class TopKComparisonTests(unittest.TestCase):
         }
 
     def compare(self, candidate, mode="base", atol=0.0):
-        return compare_candidate(candidate, mode, self.fixture, self.model, self.tokenizer,
-                                 self.base, self.adapter_tsv, atol, 0.0)
+        return compare_candidate(
+            candidate,
+            mode,
+            self.fixture,
+            self.model,
+            self.tokenizer,
+            self.base,
+            self.adapter_tsv,
+            atol,
+            0.0,
+        )
 
     def test_base_and_adapter_exact_goldens_pass(self):
         for mode in ("base", "adapter"):
@@ -68,8 +83,17 @@ class TopKComparisonTests(unittest.TestCase):
     def test_nonfinite_or_negative_tolerance_rejected(self):
         for value in (-1.0, float("inf")):
             with self.assertRaisesRegex(ValueError, "finite nonnegative"):
-                compare_candidate(self.candidate(), "base", self.fixture, self.model, self.tokenizer,
-                                  self.base, self.adapter_tsv, value, 0.0)
+                compare_candidate(
+                    self.candidate(),
+                    "base",
+                    self.fixture,
+                    self.model,
+                    self.tokenizer,
+                    self.base,
+                    self.adapter_tsv,
+                    value,
+                    0.0,
+                )
 
 
 if __name__ == "__main__":

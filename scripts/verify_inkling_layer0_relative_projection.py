@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate all layer-0 BF16 relative projections and clipping against the capture."""
+
 from __future__ import annotations
 
 import argparse
@@ -24,8 +25,9 @@ CLIP_TOLERANCE = 5e-5
 
 
 def read_capture_values(item: dict[str, str]) -> np.ndarray:
-    return np.fromiter((float.fromhex(value) for value in item["values_hex"].split(",")),
-                       dtype=np.float32)
+    return np.fromiter(
+        (float.fromhex(value) for value in item["values_hex"].split(",")), dtype=np.float32
+    )
 
 
 def main() -> int:
@@ -41,9 +43,13 @@ def main() -> int:
     if capture_hash != CAPTURE_SHA256:
         raise ValueError("capture hash differs from P1.341 accepted trace")
     capture_header, records = parse_capture(args.capture)
-    if capture_header != {"source_revision": "171527522610996f5f0acf12334e185156ca8f44",
-                          "prompt": "What is 1 + 1?", "prompt_token_count": "8",
-                          "rcur_callback": "Rcur-0", "visit": "0"}:
+    if capture_header != {
+        "source_revision": "171527522610996f5f0acf12334e185156ca8f44",
+        "prompt": "What is 1 + 1?",
+        "prompt_token_count": "8",
+        "rcur_callback": "Rcur-0",
+        "visit": "0",
+    }:
         raise ValueError("capture source or prompt identity differs")
     if set(records) != {"relative_projection_input", "relative_projection_output", "rcur_output"}:
         raise ValueError("capture tensor role set differs")
@@ -61,8 +67,12 @@ def main() -> int:
         descriptor = payload_descriptors.get(name, {})
         payload = path.read_bytes()
         digest = hashlib.sha256(payload).hexdigest()
-        if (descriptor.get("type_id"), descriptor.get("shape"), descriptor.get("bytes"),
-                descriptor.get("sha256")) != (type_id, shape, size, digest) or len(payload) != size:
+        if (
+            descriptor.get("type_id"),
+            descriptor.get("shape"),
+            descriptor.get("bytes"),
+            descriptor.get("sha256"),
+        ) != (type_id, shape, size, digest) or len(payload) != size:
             raise ValueError(f"payload bytes or descriptor differ from pinned tensor: {name}")
         payloads[name] = payload
 
@@ -88,24 +98,27 @@ def main() -> int:
     activation_by_token = input_values.reshape(8, 2304)
     observed_projection = raw_values.reshape(8, 384)
     observed_rcur = rcur_values.reshape(8, 24, 16)
-    computed_projection = np.stack([
-        bf16_f32_projection(weight, activation, rows=384, columns=2304)
-        for activation in activation_by_token
-    ])
+    computed_projection = np.stack(
+        [
+            bf16_f32_projection(weight, activation, rows=384, columns=2304)
+            for activation in activation_by_token
+        ]
+    )
     projection_error = np.abs(computed_projection - observed_projection)
     if np.any(projection_error > PROJECTION_TOLERANCE):
         raise AssertionError(f"BF16×F32 projection mismatch: {float(projection_error.max())}")
 
-    computed_rcur = np.stack([
-        clip_rows(token.reshape(24, 16), scales, np.float32(8.0))
-        for token in computed_projection
-    ])
+    computed_rcur = np.stack(
+        [clip_rows(token.reshape(24, 16), scales, np.float32(8.0)) for token in computed_projection]
+    )
     clip_error = np.abs(computed_rcur - observed_rcur)
     if np.any(clip_error > CLIP_TOLERANCE):
         raise AssertionError(f"relative-position clipping mismatch: {float(clip_error.max())}")
 
     result = {
-        "task": "P1.342", "model_sha256": MODEL_SHA256, "capture_sha256": capture_hash,
+        "task": "P1.342",
+        "model_sha256": MODEL_SHA256,
+        "capture_sha256": capture_hash,
         "shared_input_matches_p1_332_bitwise": True,
         "weight_payload_sha256": hashlib.sha256(weight).hexdigest(),
         "clip_payload_sha256": hashlib.sha256(clip_payload).hexdigest(),
@@ -121,9 +134,11 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS P1.342 BF16 projection {observed_projection.size} values, "
-          f"clip {observed_rcur.size} values; max errors "
-          f"{result['projection_max_absolute_error']:.7g}, {result['clip_max_absolute_error']:.7g}")
+    print(
+        f"PASS P1.342 BF16 projection {observed_projection.size} values, "
+        f"clip {observed_rcur.size} values; max errors "
+        f"{result['projection_max_absolute_error']:.7g}, {result['clip_max_absolute_error']:.7g}"
+    )
     return 0
 
 

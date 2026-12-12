@@ -105,8 +105,7 @@ def validate(
     gate_trace: Path,
     situ_trace: Path,
     down_trace: Path,
-    down_projection_consumer: Callable[[str, np.ndarray, np.ndarray], dict]
-    | None = None,
+    down_projection_consumer: Callable[[str, np.ndarray, np.ndarray], dict] | None = None,
     activation_overrides: dict[str, np.ndarray] | None = None,
     route_ids_overrides: dict[str, np.ndarray] | None = None,
 ) -> dict:
@@ -119,9 +118,9 @@ def validate(
     gate_meta, gate_visits = parse(gate_trace, "inkling-ffn-gate-up-input-capture-v1")
     situ_meta, situ_visits = parse(situ_trace, "inkling-ffn-situ-capture-v1")
     for meta in (gate_meta, situ_meta):
-        if meta.get("source_revision") != SOURCE_REVISION or meta.get(
-            "prompt_token_count"
-        ) != str(TOKENS):
+        if meta.get("source_revision") != SOURCE_REVISION or meta.get("prompt_token_count") != str(
+            TOKENS
+        ):
             raise ValueError("source revision or prompt metadata mismatch")
     _, down_records = parse_capture(down_trace)
     down_records = [
@@ -200,11 +199,13 @@ def validate(
                     roles["selected_experts"]["values"].reshape(TOKENS, TOP_K), dtype=np.int32
                 )
                 ids = np.ascontiguousarray(
-                    route_ids_overrides[slot] if route_ids_overrides is not None
-                    else captured_ids, dtype=np.int32,
+                    route_ids_overrides[slot] if route_ids_overrides is not None else captured_ids,
+                    dtype=np.int32,
                 ).reshape(TOKENS, TOP_K)
                 if ids.tobytes() != captured_ids.tobytes():
-                    raise ValueError(f"computed CPU top-k differs from P1.240 routes at slot {slot}")
+                    raise ValueError(
+                        f"computed CPU top-k differs from P1.240 routes at slot {slot}"
+                    )
                 packed = b"".join(quantize_q8_k(token) for token in activation)
                 projection = np.empty(TOKENS * TOP_K * INPUT_WIDTH, np.float32)
                 status = up_lib.inkling_iq3_xxs_project_indexed(
@@ -219,9 +220,7 @@ def validate(
                     projection.size,
                 )
                 if status:
-                    raise ValueError(
-                        f"IQ3 indexed projection failed at slot {slot}: {status}"
-                    )
+                    raise ValueError(f"IQ3 indexed projection failed at slot {slot}: {status}")
                 situ = np.empty(TOKENS * TOP_K * GATE_WIDTH, np.float32)
                 status = situ_lib.inkling_situ_activate(
                     projection.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
@@ -235,9 +234,7 @@ def validate(
                     raise ValueError(f"SITU failed at slot {slot}: {status}")
                 ref_situ = situroles["situ_output"]["values"]
                 situ_max = float(
-                    np.max(
-                        np.abs(situ.astype(np.float64) - ref_situ.astype(np.float64))
-                    )
+                    np.max(np.abs(situ.astype(np.float64) - ref_situ.astype(np.float64)))
                 )
                 if situ_max > 2e-6:
                     raise AssertionError(f"slot {slot}: SITU max error {situ_max}")
@@ -256,12 +253,8 @@ def validate(
                     [int(v) for v in record["expert_ids"].split(",")], dtype=np.int32
                 ).reshape(TOKENS, TOP_K)
                 if ids.tobytes() != reference_ids.tobytes():
-                    raise ValueError(
-                        f"P1.231 expert IDs differ from P1.185 routes at slot {slot}"
-                    )
-                expected = values(record["projection_hex"]).reshape(
-                    TOKENS, TOP_K, OUTPUT_WIDTH
-                )
+                    raise ValueError(f"P1.231 expert IDs differ from P1.185 routes at slot {slot}")
+                expected = values(record["projection_hex"]).reshape(TOKENS, TOP_K, OUTPUT_WIDTH)
                 out = np.empty(TOKENS * TOP_K * OUTPUT_WIDTH, np.float32)
                 active = ctypes.c_uint64()
                 inactive = ctypes.c_uint64()
@@ -287,13 +280,9 @@ def validate(
                 )
                 max_error = float(errors.max())
                 if max_error > DOWN_ATOL:
-                    raise AssertionError(
-                        f"slot {slot}: down error {max_error} > {DOWN_ATOL}"
-                    )
+                    raise AssertionError(f"slot {slot}: down error {max_error} > {DOWN_ATOL}")
                 downstream = (
-                    down_projection_consumer(
-                        slot, ids, out.reshape(TOKENS, TOP_K, OUTPUT_WIDTH)
-                    )
+                    down_projection_consumer(slot, ids, out.reshape(TOKENS, TOP_K, OUTPUT_WIDTH))
                     if down_projection_consumer is not None
                     else None
                 )
@@ -309,9 +298,7 @@ def validate(
                         "reference_activation_bitwise": True,
                         "selected_ids_bitwise": True,
                         **(
-                            {"downstream_aggregation": downstream}
-                            if downstream is not None
-                            else {}
+                            {"downstream_aggregation": downstream} if downstream is not None else {}
                         ),
                     }
                 )

@@ -12,8 +12,12 @@ SCHEMA_VERSION = 1
 
 
 def build_q8_0_conversion_manifest(
-    *, source_name: str, source_shape: tuple[int, int], source_payload: bytes,
-    target_payload: bytes, target_tensor_id: int | None = None,
+    *,
+    source_name: str,
+    source_shape: tuple[int, int],
+    source_payload: bytes,
+    target_payload: bytes,
+    target_tensor_id: int | None = None,
     target_layer: int | None = None,
 ) -> dict:
     rows, columns = source_shape
@@ -40,16 +44,21 @@ def build_q8_0_conversion_manifest(
         "schema": SCHEMA,
         "schema_version": SCHEMA_VERSION,
         "source": {
-            "name": source_name, "format": "GGUF/GGML", "type_id": 8,
-            "type": "Q8_0", "shape_rows_columns": [rows, columns],
+            "name": source_name,
+            "format": "GGUF/GGML",
+            "type_id": 8,
+            "type": "Q8_0",
+            "shape_rows_columns": [rows, columns],
             "payload_bytes": len(source_payload),
             "payload_sha256": hashlib.sha256(source_payload).hexdigest(),
             "layout": "per-block [fp16 scale][32 signed int8 values]",
         },
         "conversion": "repack_q8_0_interleaved_to_split_row",
         "target": {
-            "format": ".asmbin-v3", "dtype_id": DTYPE_Q8,
-            "layout_id": LAYOUT_Q8_SPLIT_F16, "shape_rows_columns": [rows, columns],
+            "format": ".asmbin-v3",
+            "dtype_id": DTYPE_Q8,
+            "layout_id": LAYOUT_Q8_SPLIT_F16,
+            "shape_rows_columns": [rows, columns],
             "payload_bytes": len(target_payload),
             "payload_sha256": hashlib.sha256(target_payload).hexdigest(),
             "layout": "per-row [all signed int8 values][fp16 scales]",
@@ -63,14 +72,24 @@ def build_q8_0_conversion_manifest(
     return manifest
 
 
-def validate_q8_0_conversion_manifest(manifest: dict, source_payload: bytes, target_payload: bytes) -> None:
+def validate_q8_0_conversion_manifest(
+    manifest: dict, source_payload: bytes, target_payload: bytes
+) -> None:
     if manifest.get("schema") != SCHEMA or manifest.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("unsupported conversion manifest schema")
     source = manifest.get("source", {})
     target = manifest.get("target", {})
-    if source.get("format") != "GGUF/GGML" or source.get("type_id") != 8 or source.get("type") != "Q8_0":
+    if (
+        source.get("format") != "GGUF/GGML"
+        or source.get("type_id") != 8
+        or source.get("type") != "Q8_0"
+    ):
         raise ValueError("unsupported source tensor representation")
-    if target.get("format") != ".asmbin-v3" or target.get("dtype_id") != DTYPE_Q8 or target.get("layout_id") != LAYOUT_Q8_SPLIT_F16:
+    if (
+        target.get("format") != ".asmbin-v3"
+        or target.get("dtype_id") != DTYPE_Q8
+        or target.get("layout_id") != LAYOUT_Q8_SPLIT_F16
+    ):
         raise ValueError("unsupported target tensor representation")
     if source.get("shape_rows_columns") != target.get("shape_rows_columns"):
         raise ValueError("source and target tensor shapes differ")
@@ -83,8 +102,9 @@ def validate_q8_0_conversion_manifest(manifest: dict, source_payload: bytes, tar
     if rows <= 0 or columns <= 0 or columns % 32:
         raise ValueError("declared Q8_0 shape is invalid")
     expected_src = rows * (columns // 32) * 34
-    desc = TensorDescriptor(1, 0, DTYPE_Q8, LAYOUT_Q8_SPLIT_F16,
-                            (rows, columns), 0, len(target_payload))
+    desc = TensorDescriptor(
+        1, 0, DTYPE_Q8, LAYOUT_Q8_SPLIT_F16, (rows, columns), 0, len(target_payload)
+    )
     if len(source_payload) != expected_src or len(target_payload) != expected_length(desc):
         raise ValueError("payload length does not match declared layouts")
     identity_assigned = target.get("tensor_id") is not None and target.get("layer") is not None

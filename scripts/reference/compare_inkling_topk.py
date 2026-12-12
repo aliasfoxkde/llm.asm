@@ -19,16 +19,28 @@ def parse_reference(raw: bytes) -> dict[int, dict]:
         if columns[0] == "logit":
             _, position, rank, token_id, logit = columns
             record = positions.setdefault(int(position), {"topk": [], "greedy": None})
-            record["topk"].append({"rank": int(rank), "token_id": int(token_id), "logit": float(logit)})
+            record["topk"].append(
+                {"rank": int(rank), "token_id": int(token_id), "logit": float(logit)}
+            )
         elif columns[0] == "greedy_token":
             _, position, token_id = columns
-            positions.setdefault(int(position), {"topk": [], "greedy": None})["greedy"] = int(token_id)
+            positions.setdefault(int(position), {"topk": [], "greedy": None})["greedy"] = int(
+                token_id
+            )
     return positions
 
 
-def compare_candidate(candidate: dict, mode: str, reference_manifest: dict,
-                      model_manifest: dict, tokenizer_contract: dict, base_tsv: bytes,
-                      adapter_tsv: bytes, atol: float, rtol: float) -> dict:
+def compare_candidate(
+    candidate: dict,
+    mode: str,
+    reference_manifest: dict,
+    model_manifest: dict,
+    tokenizer_contract: dict,
+    base_tsv: bytes,
+    adapter_tsv: bytes,
+    atol: float,
+    rtol: float,
+) -> dict:
     if not math.isfinite(atol) or not math.isfinite(rtol) or atol < 0 or rtol < 0:
         raise ValueError("tolerances must be finite nonnegative numbers")
     if mode not in ("base", "adapter"):
@@ -37,15 +49,20 @@ def compare_candidate(candidate: dict, mode: str, reference_manifest: dict,
     validate_fixture(reference_manifest, model_manifest, tokenizer_contract, base_tsv, adapter_tsv)
     expected = reference_manifest["model"]
     adapter = reference_manifest["adapter"] if mode == "adapter" else None
-    if (candidate.get("schema") != "llm.asm.inkling-topk-candidate"
-            or candidate.get("schema_version") != 1
-            or candidate.get("runtime", {}).get("engine") != "llm.asm"
-            or candidate.get("model", {}).get("file") != expected["file"]
-            or candidate.get("model", {}).get("sha256") != expected["sha256"]
-            or candidate.get("input", {}).get("token_ids") != reference_manifest["input"]["token_ids"]):
+    if (
+        candidate.get("schema") != "llm.asm.inkling-topk-candidate"
+        or candidate.get("schema_version") != 1
+        or candidate.get("runtime", {}).get("engine") != "llm.asm"
+        or candidate.get("model", {}).get("file") != expected["file"]
+        or candidate.get("model", {}).get("sha256") != expected["sha256"]
+        or candidate.get("input", {}).get("token_ids") != reference_manifest["input"]["token_ids"]
+    ):
         raise ValueError("candidate runtime, model identity, or input tokens differ from reference")
-    expected_adapter = ({"file": adapter["file"], "sha256": adapter["sha256"], "scale": adapter["scale"]}
-                       if adapter else {"file": None, "sha256": None, "scale": 0.0})
+    expected_adapter = (
+        {"file": adapter["file"], "sha256": adapter["sha256"], "scale": adapter["scale"]}
+        if adapter
+        else {"file": None, "sha256": None, "scale": 0.0}
+    )
     if candidate.get("adapter") != expected_adapter:
         raise ValueError("candidate adapter identity/scale differs from requested reference mode")
     golden_raw = base_tsv if mode == "base" else adapter_tsv
@@ -69,12 +86,20 @@ def compare_candidate(candidate: dict, mode: str, reference_manifest: dict,
         for gold in expected_output["topk"]:
             row = by_rank[gold["rank"]]
             value = row.get("logit")
-            if row.get("token_id") != gold["token_id"] or not isinstance(value, (int, float)) or not math.isfinite(value):
-                raise ValueError(f"candidate token/logit is invalid at position {position}, rank {gold['rank']}")
+            if (
+                row.get("token_id") != gold["token_id"]
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ValueError(
+                    f"candidate token/logit is invalid at position {position}, rank {gold['rank']}"
+                )
             error = abs(float(value) - gold["logit"])
             max_abs_error = max(max_abs_error, error)
             if error > atol + rtol * abs(gold["logit"]):
-                raise ValueError(f"logit tolerance failed at position {position}, rank {gold['rank']}: {error}")
+                raise ValueError(
+                    f"logit tolerance failed at position {position}, rank {gold['rank']}: {error}"
+                )
             compared += 1
         if actual.get("greedy_token_id") != expected_output["greedy"]:
             raise ValueError(f"greedy token differs at position {position}")
@@ -107,10 +132,15 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = compare_candidate(
-        json.loads(args.candidate.read_text()), args.mode,
-        json.loads(args.fixture_manifest.read_text()), json.loads(args.model_manifest.read_text()),
-        json.loads(args.tokenizer_contract.read_text()), args.base_tsv.read_bytes(),
-        args.adapter_tsv.read_bytes(), args.atol, args.rtol,
+        json.loads(args.candidate.read_text()),
+        args.mode,
+        json.loads(args.fixture_manifest.read_text()),
+        json.loads(args.model_manifest.read_text()),
+        json.loads(args.tokenizer_contract.read_text()),
+        args.base_tsv.read_bytes(),
+        args.adapter_tsv.read_bytes(),
+        args.atol,
+        args.rtol,
     )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(f"PASS: {result['logits_compared']} logits compared; no model execution performed")

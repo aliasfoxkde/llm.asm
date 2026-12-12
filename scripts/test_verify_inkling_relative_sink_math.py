@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Focused tests for the F32 relative-table reference."""
+
 from __future__ import annotations
 
 import sys

@@ -33,13 +33,15 @@ class GpuInventoryTests(unittest.TestCase):
         LnkCap: Port #0, Speed 8GT/s, Width x16
         LnkSta: Speed 5GT/s, Width x16
 """
-        self.assertEqual(
-            gpu_inventory.parse_bar1(bar)["00000000:03:00.0"]["used"], "2 MiB"
-        )
+        self.assertEqual(gpu_inventory.parse_bar1(bar)["00000000:03:00.0"]["used"], "2 MiB")
         self.assertEqual(
             gpu_inventory.parse_sysfs_link(
-                {"max_link_speed": "8.0 GT/s PCIe", "max_link_width": "16",
-                 "current_link_speed": "5.0 GT/s PCIe", "current_link_width": "16"}
+                {
+                    "max_link_speed": "8.0 GT/s PCIe",
+                    "max_link_width": "16",
+                    "current_link_speed": "5.0 GT/s PCIe",
+                    "current_link_width": "16",
+                }
             ),
             {
                 "capability": {"speed": "8.0 GT/s PCIe", "width": "x16"},
@@ -57,32 +59,63 @@ class GpuInventoryTests(unittest.TestCase):
     def test_reports_static_ptx_compatibility_without_claiming_execution(self) -> None:
         rows = [
             {
-                "name": "RTX", "uuid": "GPU-a", "pci.bus_id": "00000000:01:00.0",
-                "pci.device_id": "0x2D0410DE", "compute_cap": "12.0", "driver_version": "615.71.09",
-                "memory.total": "16311 MiB", "memory.used": "15191 MiB", "temperature.gpu": "58",
-                "utilization.gpu": "100 %", "power.draw": "123.09 W", "power.limit": "180.00 W",
-                "pcie.link.gen.current": "4", "pcie.link.width.current": "8",
-                "pcie.link.gen.max": "4", "pcie.link.width.max": "16",
+                "name": "RTX",
+                "uuid": "GPU-a",
+                "pci.bus_id": "00000000:01:00.0",
+                "pci.device_id": "0x2D0410DE",
+                "compute_cap": "12.0",
+                "driver_version": "615.71.09",
+                "memory.total": "16311 MiB",
+                "memory.used": "15191 MiB",
+                "temperature.gpu": "58",
+                "utilization.gpu": "100 %",
+                "power.draw": "123.09 W",
+                "power.limit": "180.00 W",
+                "pcie.link.gen.current": "4",
+                "pcie.link.width.current": "8",
+                "pcie.link.gen.max": "4",
+                "pcie.link.width.max": "16",
             },
             {
-                "name": "V100", "uuid": "GPU-b", "pci.bus_id": "00000000:03:00.0",
-                "pci.device_id": "0x1DB110DE", "compute_cap": "7.0", "driver_version": "580.196.07",
-                "memory.total": "16384 MiB", "memory.used": "0 MiB", "temperature.gpu": "43",
-                "utilization.gpu": "0 %", "power.draw": "26.38 W", "power.limit": "150.00 W",
-                "pcie.link.gen.current": "2", "pcie.link.width.current": "16",
-                "pcie.link.gen.max": "2", "pcie.link.width.max": "16",
+                "name": "V100",
+                "uuid": "GPU-b",
+                "pci.bus_id": "00000000:03:00.0",
+                "pci.device_id": "0x1DB110DE",
+                "compute_cap": "7.0",
+                "driver_version": "580.196.07",
+                "memory.total": "16384 MiB",
+                "memory.used": "0 MiB",
+                "temperature.gpu": "43",
+                "utilization.gpu": "0 %",
+                "power.draw": "26.38 W",
+                "power.limit": "150.00 W",
+                "pcie.link.gen.current": "2",
+                "pcie.link.width.current": "16",
+                "pcie.link.gen.max": "2",
+                "pcie.link.width.max": "16",
             },
         ]
-        links = {"00000000:03:00.0": {"sysfs": gpu_inventory.parse_sysfs_link(
-            {"max_link_speed": "8.0 GT/s PCIe", "max_link_width": "16",
-             "current_link_speed": "5.0 GT/s PCIe", "current_link_width": "16"}
-        )}}
+        links = {
+            "00000000:03:00.0": {
+                "sysfs": gpu_inventory.parse_sysfs_link(
+                    {
+                        "max_link_speed": "8.0 GT/s PCIe",
+                        "max_link_width": "16",
+                        "current_link_speed": "5.0 GT/s PCIe",
+                        "current_link_width": "16",
+                    }
+                )
+            }
+        }
         report = gpu_inventory.build_report(rows, {}, links, "host", "time")
         devices = report["devices"]
         self.assertTrue(devices[0]["architecture_eligible"])
         self.assertFalse(devices[1]["architecture_eligible"])
         self.assertEqual(devices[1]["pcie_nvidia_smi"]["current_width"], "x16")
-        self.assertEqual(devices[0]["selected_backend"], "not selected; read-only diagnostics do not initialize CUDA")
+        self.assertEqual(
+            devices[0]["selected_backend"],
+            "not selected; read-only diagnostics do not initialize CUDA",
+        )
         self.assertIsNotNone(devices[0]["compatible_backend_candidate"])
         self.assertIsNone(devices[1]["compatible_backend_candidate"])
         self.assertIn("no module load", devices[1]["compatibility_basis"])

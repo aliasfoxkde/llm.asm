@@ -13,7 +13,9 @@ CONTROLLERS = ("q", "k", "v", "ffn")
 
 def validate_inventory(inventory: dict, model_manifest: dict) -> dict:
     candidates = model_manifest.get("gguf_candidates", [])
-    candidate = next((item for item in candidates if item.get("file") == inventory.get("file")), None)
+    candidate = next(
+        (item for item in candidates if item.get("file") == inventory.get("file")), None
+    )
     if candidate is None:
         raise ValueError("inventory file is not a pinned GGUF candidate")
     if candidate.get("bytes") != inventory.get("file_size"):
@@ -64,7 +66,9 @@ def validate_inventory(inventory: dict, model_manifest: dict) -> dict:
     missing = sorted(expected_names - actual_loop_names)
     extra = sorted(actual_loop_names - expected_names)
     if missing or extra:
-        raise ValueError(f"loop tensor inventory mismatch: missing={len(missing)} extra={len(extra)}")
+        raise ValueError(
+            f"loop tensor inventory mismatch: missing={len(missing)} extra={len(extra)}"
+        )
 
     for name, (shape, type_id) in expected.items():
         tensor = by_name[name]
@@ -72,8 +76,11 @@ def validate_inventory(inventory: dict, model_manifest: dict) -> dict:
             raise ValueError(f"tensor descriptor mismatch for {name}")
 
     return {
-        "file": candidate["file"], "tensor_count": len(expected),
-        "core_layers": end - start, "gate_rank": rank, "hidden_size": hidden,
+        "file": candidate["file"],
+        "tensor_count": len(expected),
+        "core_layers": end - start,
+        "gate_rank": rank,
+        "hidden_size": hidden,
         "controllers_per_layer": len(CONTROLLERS),
     }
 

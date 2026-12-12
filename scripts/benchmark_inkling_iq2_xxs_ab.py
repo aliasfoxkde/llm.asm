@@ -45,16 +45,17 @@ def cpu_manifest() -> dict:
     try:
         frequency = int(
             Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq")
-            .read_text(encoding="ascii").strip()
+            .read_text(encoding="ascii")
+            .strip()
         )
     except (OSError, ValueError):
         pass
     thermal = []
     for path in sorted(Path("/sys/class/thermal").glob("thermal_zone*/temp")):
         try:
-            thermal.append({"path": str(path), "millidegrees_c": int(
-                path.read_text(encoding="ascii").strip()
-            )})
+            thermal.append(
+                {"path": str(path), "millidegrees_c": int(path.read_text(encoding="ascii").strip())}
+            )
         except (OSError, ValueError):
             continue
     return {
@@ -96,20 +97,27 @@ def run_one(runner: Path, bundle: Path, isa: str, warmups: int, cpu: int) -> dic
     if int(row["cpu"]) != cpu:
         raise RuntimeError(f"benchmark migrated from CPU {cpu} to {row['cpu']}")
     cpu_line = next(
-        line for line in result.stderr.splitlines()
-        if line.startswith("measured_process_cpu_ns=")
+        line for line in result.stderr.splitlines() if line.startswith("measured_process_cpu_ns=")
     )
     cpu_stats = {
-        key: int(value)
-        for key, value in (field.split("=", 1) for field in cpu_line.split())
+        key: int(value) for key, value in (field.split("=", 1) for field in cpu_line.split())
     }
-    return {key: float(row[key]) for key in (
-        "gate_up_ns", "situ_ns", "down_ns", "weighting_ns", "aggregation_ns", "total_ns"
-    )} | {
+    return {
+        key: float(row[key])
+        for key in (
+            "gate_up_ns",
+            "situ_ns",
+            "down_ns",
+            "weighting_ns",
+            "aggregation_ns",
+            "total_ns",
+        )
+    } | {
         "parity_max_abs": parity,
         "measured_process_cpu_ns": cpu_stats["measured_process_cpu_ns"],
         "measured_wall_ns": cpu_stats["measured_wall_ns"],
-        "cpu_utilization_one_core_percent": 100.0 * cpu_stats["measured_process_cpu_ns"]
+        "cpu_utilization_one_core_percent": 100.0
+        * cpu_stats["measured_process_cpu_ns"]
         / cpu_stats["measured_wall_ns"],
     }
 
@@ -138,8 +146,9 @@ def main() -> int:
     for pair in range(args.pairs):
         order = ("scalar", "ssse3") if pair % 2 == 0 else ("ssse3", "scalar")
         for isa in order:
-            sample = run_one(args.runner.resolve(), args.bundle.resolve(), isa,
-                             args.warmups, args.cpu)
+            sample = run_one(
+                args.runner.resolve(), args.bundle.resolve(), isa, args.warmups, args.cpu
+            )
             sample["pair"] = pair
             samples[isa].append(sample)
     metrics = {
@@ -149,15 +158,22 @@ def main() -> int:
         }
         for isa, runs in samples.items()
     }
-    gate_gain = 1.0 - metrics["ssse3"]["gate_up_ns"]["median"] / metrics["scalar"]["gate_up_ns"]["median"]
-    chain_change = metrics["ssse3"]["total_ns"]["median"] / metrics["scalar"]["total_ns"]["median"] - 1.0
+    gate_gain = (
+        1.0 - metrics["ssse3"]["gate_up_ns"]["median"] / metrics["scalar"]["gate_up_ns"]["median"]
+    )
+    chain_change = (
+        metrics["ssse3"]["total_ns"]["median"] / metrics["scalar"]["total_ns"]["median"] - 1.0
+    )
     accepted = gate_gain >= 0.05 and chain_change <= 0.01
     report = {
         "task": "P1.438",
-        "result": "PASS measurements and parity" if all(
+        "result": "PASS measurements and parity"
+        if all(
             max(sample["parity_max_abs"].values()) <= 1e-3
-            for runs in samples.values() for sample in runs
-        ) else "FAIL parity",
+            for runs in samples.values()
+            for sample in runs
+        )
+        else "FAIL parity",
         "timestamp_utc": started,
         "host": platform.node(),
         "os": platform.platform(),
@@ -177,8 +193,10 @@ def main() -> int:
         },
         "gate_up_median_improvement_fraction": gate_gain,
         "full_chain_median_regression_fraction": chain_change,
-        "acceptance_thresholds": {"gate_up_improvement_minimum": 0.05,
-                                   "full_chain_regression_maximum": 0.01},
+        "acceptance_thresholds": {
+            "gate_up_improvement_minimum": 0.05,
+            "full_chain_regression_maximum": 0.01,
+        },
         "optimization_accepted": accepted,
         "runner_sha256": sha256(args.runner),
         "bundle_sha256": sha256(args.bundle),
@@ -190,10 +208,21 @@ def main() -> int:
     args.raw.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     args.raw.write_text(json.dumps(samples, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({key: report[key] for key in (
-        "result", "metrics", "gate_up_median_improvement_fraction",
-        "full_chain_median_regression_fraction", "optimization_accepted"
-    )}, indent=2))
+    print(
+        json.dumps(
+            {
+                key: report[key]
+                for key in (
+                    "result",
+                    "metrics",
+                    "gate_up_median_improvement_fraction",
+                    "full_chain_median_regression_fraction",
+                    "optimization_accepted",
+                )
+            },
+            indent=2,
+        )
+    )
     return 0 if report["result"].startswith("PASS") else 1
 
 

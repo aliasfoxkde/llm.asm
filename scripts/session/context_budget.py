@@ -13,6 +13,7 @@ Defines profiles:
 - Fast: minimal context, no thinking, bounded output
 - Quality: more context, reasoning when warranted
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -28,6 +29,7 @@ class ProfileName(Enum):
 @dataclass(frozen=True)
 class AgentProfile:
     """Immutable agent profile configuration."""
+
     name: ProfileName
     max_output_tokens: int
     temperature: float
@@ -88,6 +90,7 @@ class ContextBudget:
     - compacted: Compacted durable context
     - output_reserved: Tokens reserved for generation output
     """
+
     engine_capacity: int
     working_budget: int
     output_reserved: int

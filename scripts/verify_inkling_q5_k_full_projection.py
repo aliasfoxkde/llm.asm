@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stream the pinned Inkling Q5_K output matrix and compare its full logits vector."""
+
 from __future__ import annotations
 
 import argparse
@@ -39,11 +40,28 @@ def load_catalog() -> InklingTensorCatalog:
 
 def compile_oracle(directory: Path):
     library = directory / "libq5_k_projection.so"
-    subprocess.run(["gcc", "-O2", "-ffp-contract=off", "-std=gnu11", "-shared", "-fPIC",
-                    str(ORACLE), "-o", str(library)], check=True)
+    subprocess.run(
+        [
+            "gcc",
+            "-O2",
+            "-ffp-contract=off",
+            "-std=gnu11",
+            "-shared",
+            "-fPIC",
+            str(ORACLE),
+            "-o",
+            str(library),
+        ],
+        check=True,
+    )
     oracle = ctypes.CDLL(str(library)).q5_k_matvec_rows
-    oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.c_int64,
-                       ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float)]
+    oracle.argtypes = [
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.POINTER(ctypes.c_float),
+    ]
     oracle.restype = ctypes.c_int
     return oracle
 
@@ -62,7 +80,7 @@ def quantize_q8_k_activation(activation: np.ndarray) -> np.ndarray:
         raise ValueError("activation width must contain complete Q8_K blocks")
     quantized = np.empty_like(activation, dtype=np.float32)
     for first in range(0, activation.size, QK_K):
-        block = activation[first:first + QK_K]
+        block = activation[first : first + QK_K]
         maximum = np.float32(0.0)
         signed_maximum = np.float32(0.0)
         for value in block:
@@ -71,19 +89,21 @@ def quantize_q8_k_activation(activation: np.ndarray) -> np.ndarray:
                 maximum = absolute
                 signed_maximum = value
         if maximum == 0:
-            quantized[first:first + QK_K] = 0
+            quantized[first : first + QK_K] = 0
             continue
         inverse_scale = np.float32(np.float32(-127.0) / signed_maximum)
         scale = np.float32(np.float32(1.0) / inverse_scale)
         # ggml nearest_int uses the processor's current nearest-even rounding mode.
         codes = np.rint(block * inverse_scale).clip(-127, 127).astype(np.int8)
-        quantized[first:first + QK_K] = codes.astype(np.float32) * scale
+        quantized[first : first + QK_K] = codes.astype(np.float32) * scale
     return quantized
 
 
 def verify_full_projection(model: Path, capture_path: Path, upstream_logits_path: Path) -> dict:
     if sys.byteorder != "little":
-        raise ValueError("the pinned GGUF and raw upstream logits evidence require a little-endian host")
+        raise ValueError(
+            "the pinned GGUF and raw upstream logits evidence require a little-endian host"
+        )
     activation, captured_logit0, capture_meta = parse_capture(capture_path)
     projection_activation = quantize_q8_k_activation(activation)
     if int(capture_meta.get("output_logit_count", "-1")) != EXPECTED_ROWS:
@@ -99,9 +119,15 @@ def verify_full_projection(model: Path, capture_path: Path, upstream_logits_path
 
     catalog = load_catalog()
     tensor = catalog.get("output.weight")
-    if (tensor.ggml_type_id != 13 or tensor.ggml_type_name != "Q5_K"
-            or tensor.shape != (2304, 201024) or tensor.shape[1] < EXPECTED_ROWS):
-        raise ValueError("pinned output.weight layout differs from the verified Q5_K projection contract")
+    if (
+        tensor.ggml_type_id != 13
+        or tensor.ggml_type_name != "Q5_K"
+        or tensor.shape != (2304, 201024)
+        or tensor.shape[1] < EXPECTED_ROWS
+    ):
+        raise ValueError(
+            "pinned output.weight layout differs from the verified Q5_K projection contract"
+        )
     width = tensor.shape[0]
     if width % QK_K:
         raise ValueError("output row width is not Q5_K block aligned")
@@ -128,16 +154,22 @@ def verify_full_projection(model: Path, capture_path: Path, upstream_logits_path
                 decoded = decode_q5_k(raw, (nrows, width)).reshape(nrows, width)
                 py_chunk = python_ordered_matvec(decoded, projection_activation)
                 raw_buffer = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
-                activation_buffer = (ctypes.c_float * width).from_buffer_copy(projection_activation.tobytes())
+                activation_buffer = (ctypes.c_float * width).from_buffer_copy(
+                    projection_activation.tobytes()
+                )
                 c_buffer = (ctypes.c_float * nrows)()
                 if oracle(raw_buffer, nrows, blocks_per_row, activation_buffer, c_buffer) != 0:
-                    raise ValueError(f"compiled C oracle rejected output rows beginning at {first_row}")
+                    raise ValueError(
+                        f"compiled C oracle rejected output rows beginning at {first_row}"
+                    )
                 c_chunk = np.ctypeslib.as_array(c_buffer).copy()
-                python_values[first_row:first_row + nrows] = py_chunk
-                c_values[first_row:first_row + nrows] = c_chunk
+                python_values[first_row : first_row + nrows] = py_chunk
+                c_values[first_row : first_row + nrows] = c_chunk
                 max_payload_chunk = max(max_payload_chunk, len(raw))
                 max_decoded_chunk = max(max_decoded_chunk, decoded.nbytes)
-                max_working_chunk = max(max_working_chunk, len(raw) + decoded.nbytes + py_chunk.nbytes + c_chunk.nbytes)
+                max_working_chunk = max(
+                    max_working_chunk, len(raw) + decoded.nbytes + py_chunk.nbytes + c_chunk.nbytes
+                )
                 chunk_count += 1
 
     python_c_error = np.abs(python_values - c_values)
@@ -171,12 +203,16 @@ def verify_full_projection(model: Path, capture_path: Path, upstream_logits_path
         "upstream_logits_bytes": upstream_logits_path.stat().st_size,
         "upstream_logits_sha256": hashlib.sha256(upstream_logits.tobytes()).hexdigest(),
         "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
-        "q8_k_dequantized_activation_sha256": hashlib.sha256(projection_activation.tobytes()).hexdigest(),
+        "q8_k_dequantized_activation_sha256": hashlib.sha256(
+            projection_activation.tobytes()
+        ).hexdigest(),
         "q8_k_activation_quantization": "pinned ggml quantize_row_q8_K_ref; 256 element blocks, nearest-even",
         "python_c_all_rows_within_tolerance": bool(np.all(python_c_error <= PYTHON_C_TOLERANCE)),
         "python_c_absolute_tolerance": PYTHON_C_TOLERANCE,
         "python_c_max_absolute_error": float(np.max(python_c_error)),
-        "upstream_softcapped_logits_all_rows_within_tolerance": bool(np.all(logit_error <= LOGIT_TOLERANCE)),
+        "upstream_softcapped_logits_all_rows_within_tolerance": bool(
+            np.all(logit_error <= LOGIT_TOLERANCE)
+        ),
         "upstream_logit_absolute_tolerance": LOGIT_TOLERANCE,
         "upstream_logit_max_absolute_error": float(np.max(logit_error)),
         "upstream_logit_p95_absolute_error": p95_error,
@@ -200,9 +236,11 @@ def main() -> int:
     args = parser.parse_args()
     result = verify_full_projection(args.model, args.capture, args.upstream_logits)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['rows_compared']} output rows; Python/C max error "
-          f"{result['python_c_max_absolute_error']:.7g}; upstream max logit error "
-          f"{result['upstream_logit_max_absolute_error']:.7g}")
+    print(
+        f"PASS: {result['rows_compared']} output rows; Python/C max error "
+        f"{result['python_c_max_absolute_error']:.7g}; upstream max logit error "
+        f"{result['upstream_logit_max_absolute_error']:.7g}"
+    )
     return 0
 
 

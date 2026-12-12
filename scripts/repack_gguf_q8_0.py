@@ -24,8 +24,8 @@ def repack_q8_0_split_rows(payload: bytes, rows: int, columns: int) -> bytes:
         qrow = bytearray()
         scales = bytearray()
         for _block in range(blocks_per_row):
-            scales.extend(payload[source_offset:source_offset + 2])
-            qrow.extend(payload[source_offset + 2:source_offset + 34])
+            scales.extend(payload[source_offset : source_offset + 2])
+            qrow.extend(payload[source_offset + 2 : source_offset + 34])
             source_offset += 34
         out.extend(qrow)
         out.extend(scales)

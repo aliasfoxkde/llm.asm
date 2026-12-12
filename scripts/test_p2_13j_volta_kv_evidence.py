@@ -81,7 +81,10 @@ def verify_telemetry(manifest: dict) -> None:
         all_rows.extend(rows)
     if len(all_rows) != manifest["telemetry"]["sample_count"]:
         raise SystemExit("combined telemetry sample count mismatch")
-    if max(float(row[3].strip().split()[0]) for row in all_rows) != manifest["telemetry"]["max_power_w"]:
+    if (
+        max(float(row[3].strip().split()[0]) for row in all_rows)
+        != manifest["telemetry"]["max_power_w"]
+    ):
         raise SystemExit("combined sampled maximum power mismatch")
     post = (ROOT / "t5500-post-run.txt").read_text(encoding="utf-8")
     if "1, Tesla V100-SXM2-16GB, " + EXPECTED_UUID + ", 0 MiB, 0 %," not in post:
@@ -98,11 +101,17 @@ def main() -> None:
         raise SystemExit("task/device identity mismatch")
     if manifest["model"]["sha256"] != EXPECTED_MODEL_SHA256:
         raise SystemExit("model identity mismatch")
-    if manifest["execution"]["context_tokens"] != 256 or manifest["execution"]["repetitions_per_variant"] != 3:
+    if (
+        manifest["execution"]["context_tokens"] != 256
+        or manifest["execution"]["repetitions_per_variant"] != 3
+    ):
         raise SystemExit("workload dimensions/repeat count mismatch")
     if manifest["execution"]["gpu_uuid_visibility"] != [EXPECTED_UUID]:
         raise SystemExit("GPU visibility was not restricted to physical GPU1")
-    if sha256(ROOT / "makefile-variant-targets.patch") != manifest["source"]["makefile_variant_rules_patch_sha256"]:
+    if (
+        sha256(ROOT / "makefile-variant-targets.patch")
+        != manifest["source"]["makefile_variant_rules_patch_sha256"]
+    ):
         raise SystemExit("Makefile target patch hash mismatch")
     if sha256(Path("shared/gpu.asm")) != manifest["source"]["shared_gpu_asm_sha256"]:
         raise SystemExit("GPU assembly source identity mismatch")
@@ -126,7 +135,10 @@ def main() -> None:
         for pair in range(1, 4):
             fp32_log = ROOT / f"matched-fp32-{pair}.log"
             variant_log = ROOT / f"matched-{variant}-{pair}.log"
-            if token_output(fp32_log) != EXPECTED_TOKENS or token_output(variant_log) != EXPECTED_TOKENS:
+            if (
+                token_output(fp32_log) != EXPECTED_TOKENS
+                or token_output(variant_log) != EXPECTED_TOKENS
+            ):
                 raise SystemExit(f"{variant} pair {pair} token mismatch")
             fp32_logits = np.fromfile(ROOT / f"matched-fp32-{pair}-logits.bin", dtype=np.float32)
             got = np.fromfile(ROOT / f"matched-{variant}-{pair}-logits.bin", dtype=np.float32)
@@ -146,11 +158,23 @@ def main() -> None:
             logits_repeats.append(got)
         if not all(np.array_equal(logits_repeats[0], values) for values in logits_repeats[1:]):
             raise SystemExit(f"{variant} repeated logits are not bitwise equal")
-        close(statistics.median(prefill_values), entry["median_prefill_tok_s"], 1e-12, f"{variant} prefill median")
-        close(statistics.median(decode_values), entry["median_decode_tok_s"], 1e-12, f"{variant} decode median")
+        close(
+            statistics.median(prefill_values),
+            entry["median_prefill_tok_s"],
+            1e-12,
+            f"{variant} prefill median",
+        )
+        close(
+            statistics.median(decode_values),
+            entry["median_decode_tok_s"],
+            1e-12,
+            f"{variant} decode median",
+        )
 
     verify_telemetry(manifest)
-    print("P2.13j evidence verified: interleaved FP32/KV8/KV16, repeated outputs, logits metrics, telemetry and cleanup")
+    print(
+        "P2.13j evidence verified: interleaved FP32/KV8/KV16, repeated outputs, logits metrics, telemetry and cleanup"
+    )
 
 
 if __name__ == "__main__":

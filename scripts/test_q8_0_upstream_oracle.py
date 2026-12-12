@@ -23,9 +23,16 @@ class Q8OracleParityTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="q8-oracle-")
         library = Path(cls.tempdir.name) / "libq8_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)], check=True)
+        subprocess.run(
+            ["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(SOURCE), "-o", str(library)],
+            check=True,
+        )
         cls.oracle = ctypes.CDLL(str(library)).ggml_q8_0_dequantize_fixture
-        cls.oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+        cls.oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         cls.oracle.restype = ctypes.c_int
 
     @classmethod
@@ -41,9 +48,11 @@ class Q8OracleParityTest(unittest.TestCase):
 
         reader = GGUF.__new__(GGUF)
         import io
+
         reader.f = io.BytesIO(raw)
-        reader.tensors = {"fixture": {"shape": (3, 32), "type": GGML_Q8_0,
-                                       "start": 0, "nbytes": len(raw)}}
+        reader.tensors = {
+            "fixture": {"shape": (3, 32), "type": GGML_Q8_0, "start": 0, "nbytes": len(raw)}
+        }
         python_values = reader.read_f32("fixture").reshape(-1)
 
         input_array = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)

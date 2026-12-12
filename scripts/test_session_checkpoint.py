@@ -3,6 +3,7 @@
 
 Run: python3 scripts/test_session_checkpoint.py -v
 """
+
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,6 @@ sys.path.insert(0, "scripts")
 from session.checkpoint import (
     CheckpointManager,
     SessionManifest,
-    _compute_events_checksum,
 )
 from session.types import (
     Event,
@@ -41,15 +41,17 @@ def make_identity(session_id="sess_test"):
 def make_events(n=3):
     events = []
     for i in range(n):
-        events.append(Event(
-            event_id=f"evt_{i}",
-            kind=EventKind.USER_MESSAGE,
-            sequence=i,
-            parent_revision=Revision(i),
-            content={"text": f"message {i}"},
-            content_hash=Event.compute_hash(EventKind.USER_MESSAGE, {"text": f"message {i}"}),
-            timestamp=1000.0 + i,
-        ))
+        events.append(
+            Event(
+                event_id=f"evt_{i}",
+                kind=EventKind.USER_MESSAGE,
+                sequence=i,
+                parent_revision=Revision(i),
+                content={"text": f"message {i}"},
+                content_hash=Event.compute_hash(EventKind.USER_MESSAGE, {"text": f"message {i}"}),
+                timestamp=1000.0 + i,
+            )
+        )
     return events
 
 
@@ -201,6 +203,7 @@ class TestCheckpointManager(unittest.TestCase):
 
         # Corrupt the checkpoint file
         import json
+
         path = f"{self.tmpdir}/sess_test.json"
         with open(path, "r") as f:
             data = json.load(f)

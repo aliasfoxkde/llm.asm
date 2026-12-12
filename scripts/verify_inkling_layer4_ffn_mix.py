@@ -84,9 +84,7 @@ def main() -> int:
         raise ValueError("upstream model graph source hash differs")
     source = args.model_graph_source.read_text(encoding="utf-8")
     if any(fragment not in source for fragment in SOURCE_FRAGMENTS):
-        raise ValueError(
-            "upstream mixer/normalization source differs from pinned formulas"
-        )
+        raise ValueError("upstream mixer/normalization source differs from pinned formulas")
 
     metadata, stages = parse_gate_capture(args.capture, "inkling-layer4-ffn-mix-v1")
     required_metadata = {
@@ -123,14 +121,11 @@ def main() -> int:
     if current_state != arrays["ffn_input"]:
         raise ValueError("mixer current-state source differs from ffn_inp callback")
     input_validation = json.loads(args.ffn_input_validation.read_text(encoding="utf-8"))
-    if (
-        input_validation.get("task") != "P1.430"
-        or input_validation.get("capture_sha256")
-        != capture_content_sha256(args.ffn_input_capture)
-    ):
+    if input_validation.get("task") != "P1.430" or input_validation.get(
+        "capture_sha256"
+    ) != capture_content_sha256(args.ffn_input_capture):
         raise ValueError("P1.430 FFN input capture identity differs")
-    _, input_stages = parse_gate_capture(
-        args.ffn_input_capture, "inkling-layer4-ffn-input-join-v1")
+    _, input_stages = parse_gate_capture(args.ffn_input_capture, "inkling-layer4-ffn-input-join-v1")
     if arrays["ffn_input"] != input_stages["ffn_inp"]["values"].reshape(-1).tolist():
         raise ValueError("mixer current-state input differs from P1.430 ffn_inp")
     for token in range(TOKENS):
@@ -161,10 +156,7 @@ def main() -> int:
 
     expected_probs: list[float] = []
     for token in range(TOKENS):
-        scaled = [
-            value / math.sqrt(WIDTH)
-            for value in expected_scores[token * 2 : token * 2 + 2]
-        ]
+        scaled = [value / math.sqrt(WIDTH) for value in expected_scores[token * 2 : token * 2 + 2]]
         expected_probs.extend(softmax(scaled))
     errors["softmax"] = max_error(expected_probs, arrays["mix_probabilities"])
     if errors["softmax"] > 2e-6:
@@ -193,16 +185,11 @@ def main() -> int:
         offset = token * WIDTH
         normalized = rms(arrays["ffn_norm_input"], offset)
         expected_norm.extend(
-            value * arrays["ffn_norm_weight"][channel]
-            for channel, value in enumerate(normalized)
+            value * arrays["ffn_norm_weight"][channel] for channel, value in enumerate(normalized)
         )
-    errors["ffn_norm_and_weight"] = max_error(
-        expected_norm, arrays["ffn_norm_scaled_output"]
-    )
+    errors["ffn_norm_and_weight"] = max_error(expected_norm, arrays["ffn_norm_scaled_output"])
     if errors["ffn_norm_and_weight"] > 3e-5:
-        raise ValueError(
-            f"FFN RMSNorm+weight error too high: {errors['ffn_norm_and_weight']}"
-        )
+        raise ValueError(f"FFN RMSNorm+weight error too high: {errors['ffn_norm_and_weight']}")
     callbacks = {
         name: {
             "requests": int(metadata[f"{name}_callback_requests"]),
@@ -222,9 +209,7 @@ def main() -> int:
         counts["requests"] <= 0 or counts["requests"] != counts["observations"]
         for counts in callbacks.values()
     ):
-        raise ValueError(
-            "requested callback counts do not match evaluated graph callbacks"
-        )
+        raise ValueError("requested callback counts do not match evaluated graph callbacks")
 
     result = {
         "task": "P1.431",

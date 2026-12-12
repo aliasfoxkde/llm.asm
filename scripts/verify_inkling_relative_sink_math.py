@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate relative-bias table and sink projection math for layer 11."""
+
 from __future__ import annotations
 
 import argparse
@@ -58,25 +59,35 @@ def main() -> int:
     expected_bias_operand = np.concatenate((bias_values, np.zeros(16, dtype=np.float32)))
 
     visits = []
-    for index, (table_path, sink_path, rcur_path) in enumerate(zip(
-            args.table_traces, args.sink_traces, args.rcur_traces, strict=True)):
+    for index, (table_path, sink_path, rcur_path) in enumerate(
+        zip(args.table_traces, args.sink_traces, args.rcur_traces, strict=True)
+    ):
         table_fields, table_values = parse_projection_trace(table_path)
         sink_fields, sink_values = parse_projection_trace(sink_path)
         rcur_fields, rcur_values = parse_named_trace(rcur_path)
-        if table_fields["weight_name"] != TABLE_WEIGHT_NAMES[index] or \
-                table_fields["weight_type_id"] != "0" or table_fields["weight_ne"] != "16,1025,1,1" or \
-                table_fields["activation_ne"] != "16,24,8,1" or table_fields["projection_ne"] != "1025,24,8,1":
+        if (
+            table_fields["weight_name"] != TABLE_WEIGHT_NAMES[index]
+            or table_fields["weight_type_id"] != "0"
+            or table_fields["weight_ne"] != "16,1025,1,1"
+            or table_fields["activation_ne"] != "16,24,8,1"
+            or table_fields["projection_ne"] != "1025,24,8,1"
+        ):
             raise ValueError(f"relative-table trace contract differs at visit {index}")
         if rcur_fields["tensor_name"] != RCUR_NAMES[index]:
             raise ValueError(f"Rcur visit mapping differs at visit {index}")
         weight_values = table_values["weight_f32_hex"]
         activation_values = table_values["activation_hex"]
         table_output = table_values["projection_hex"]
-        if weight_values.size != expected_bias_operand.size or activation_values.size != 16 * 24 * 8 or \
-                table_output.size != 1025 * 24 * 8:
+        if (
+            weight_values.size != expected_bias_operand.size
+            or activation_values.size != 16 * 24 * 8
+            or table_output.size != 1025 * 24 * 8
+        ):
             raise ValueError(f"relative-table trace value count differs at visit {index}")
         if not np.array_equal(weight_values, expected_bias_operand):
-            raise AssertionError(f"padded relative-bias operand differs from source at visit {index}")
+            raise AssertionError(
+                f"padded relative-bias operand differs from source at visit {index}"
+            )
         if not np.array_equal(activation_values, rcur_values["output_hex"]):
             raise AssertionError(f"relative-table input differs from Rcur output at visit {index}")
         activation_last = activation_values.reshape(8, 24, 16)[7]
@@ -84,36 +95,55 @@ def main() -> int:
         actual_table = table_output.reshape(8, 24, 1025)[7]
         table_error = np.abs(expected_table - actual_table)
         if np.any(table_error > TABLE_TOLERANCE):
-            raise AssertionError(f"relative-table F32 matmul mismatch at visit {index}: {table_error.max()}")
+            raise AssertionError(
+                f"relative-table F32 matmul mismatch at visit {index}: {table_error.max()}"
+            )
 
-        if (sink_fields["weight_name"], sink_fields["weight_type_id"],
-                sink_fields["requested_occurrence"], sink_fields["selected_occurrence"],
-                sink_fields["matching_nodes_observed"], sink_fields["weight_ne"],
-                sink_fields["activation_ne"], sink_fields["projection_ne"]) != (
-                SINK_WEIGHT_NAME, "30", str(index), str(index), "3", "2304,24,1,1",
-                "2304,8,1,1", "24,8,1,1"):
+        if (
+            sink_fields["weight_name"],
+            sink_fields["weight_type_id"],
+            sink_fields["requested_occurrence"],
+            sink_fields["selected_occurrence"],
+            sink_fields["matching_nodes_observed"],
+            sink_fields["weight_ne"],
+            sink_fields["activation_ne"],
+            sink_fields["projection_ne"],
+        ) != (
+            SINK_WEIGHT_NAME,
+            "30",
+            str(index),
+            str(index),
+            "3",
+            "2304,24,1,1",
+            "2304,8,1,1",
+            "24,8,1,1",
+        ):
             raise ValueError(f"sink projection trace contract differs at visit {index}")
         sink_activation = sink_values["activation_hex"].reshape(8, 2304)[7]
         sink_output = sink_values["projection_hex"].reshape(8, 24)[7]
         expected_sink = bf16_f32_projection(sink_payload, sink_activation, rows=24, columns=2304)
         sink_error = np.abs(expected_sink - sink_output)
         if np.any(sink_error > SINK_TOLERANCE):
-            raise AssertionError(f"sink BF16 projection mismatch at visit {index}: {sink_error.max()}")
+            raise AssertionError(
+                f"sink BF16 projection mismatch at visit {index}: {sink_error.max()}"
+            )
 
-        visits.append({
-            "visit_index": index,
-            "state_slot": (11, 29, 41)[index],
-            "relative_table_output_node": table_fields["output_name"],
-            "relative_table_trace_sha256": hashlib.sha256(table_path.read_bytes()).hexdigest(),
-            "relative_table_final_token_values": int(actual_table.size),
-            "relative_table_max_absolute_error": float(table_error.max()),
-            "relative_table_tolerance": TABLE_TOLERANCE,
-            "sink_projection_output_node": sink_fields["output_name"],
-            "sink_trace_sha256": hashlib.sha256(sink_path.read_bytes()).hexdigest(),
-            "sink_final_token_values": int(sink_output.size),
-            "sink_projection_max_absolute_error": float(sink_error.max()),
-            "sink_tolerance": SINK_TOLERANCE,
-        })
+        visits.append(
+            {
+                "visit_index": index,
+                "state_slot": (11, 29, 41)[index],
+                "relative_table_output_node": table_fields["output_name"],
+                "relative_table_trace_sha256": hashlib.sha256(table_path.read_bytes()).hexdigest(),
+                "relative_table_final_token_values": int(actual_table.size),
+                "relative_table_max_absolute_error": float(table_error.max()),
+                "relative_table_tolerance": TABLE_TOLERANCE,
+                "sink_projection_output_node": sink_fields["output_name"],
+                "sink_trace_sha256": hashlib.sha256(sink_path.read_bytes()).hexdigest(),
+                "sink_final_token_values": int(sink_output.size),
+                "sink_projection_max_absolute_error": float(sink_error.max()),
+                "sink_tolerance": SINK_TOLERANCE,
+            }
+        )
 
     result = {
         "task": "P1.209",
@@ -129,9 +159,14 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS relative-table and sink projection math: " + "; ".join(
-        f"slot {row['state_slot']} table {row['relative_table_max_absolute_error']:.7g}, "
-        f"sink {row['sink_projection_max_absolute_error']:.7g}" for row in visits))
+    print(
+        "PASS relative-table and sink projection math: "
+        + "; ".join(
+            f"slot {row['state_slot']} table {row['relative_table_max_absolute_error']:.7g}, "
+            f"sink {row['sink_projection_max_absolute_error']:.7g}"
+            for row in visits
+        )
+    )
     return 0
 
 

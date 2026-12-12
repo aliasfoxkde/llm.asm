@@ -36,12 +36,14 @@ class AutomaticRuntimeEvidenceTests(unittest.TestCase):
         calibration_schema = read_json(formats / "first-run-calibration-v1.schema.json")
         recommendation_schema = read_json(formats / "automatic-recommendation-v1.schema.json")
         workflow_schema = read_json(formats / "automatic-runtime-v1.schema.json")
-        registry = Registry().with_resource(profile_schema["$id"], Resource.from_contents(profile_schema))
+        registry = Registry().with_resource(
+            profile_schema["$id"], Resource.from_contents(profile_schema)
+        )
         for schema in (profile_schema, calibration_schema, recommendation_schema, workflow_schema):
             Draft202012Validator.check_schema(schema)
-        Draft202012Validator(calibration_schema, registry=registry, format_checker=FormatChecker()).validate(
-            read_json(EVIDENCE / "final/calibration/calibration.json")
-        )
+        Draft202012Validator(
+            calibration_schema, registry=registry, format_checker=FormatChecker()
+        ).validate(read_json(EVIDENCE / "final/calibration/calibration.json"))
         Draft202012Validator(profile_schema, format_checker=FormatChecker()).validate(
             read_json(EVIDENCE / "final/calibration/profile.json")
         )
@@ -59,13 +61,26 @@ class AutomaticRuntimeEvidenceTests(unittest.TestCase):
         candidates = calibration["candidates"]
         self.assertEqual(len(candidates), 3)
         self.assertTrue(all(candidate["token_sequences_consistent"] for candidate in candidates))
-        self.assertEqual(len({tuple(candidate["generated_token_ids"]) for candidate in candidates}), 1)
+        self.assertEqual(
+            len({tuple(candidate["generated_token_ids"]) for candidate in candidates}), 1
+        )
         gpu_preflights = calibration["gpu_live_preflights"]
-        self.assertEqual([row["stage"] for row in gpu_preflights], [
-            "before_calibration", "before_probe_1", "before_probe_2", "before_probe_3",
-        ])
+        self.assertEqual(
+            [row["stage"] for row in gpu_preflights],
+            [
+                "before_calibration",
+                "before_probe_1",
+                "before_probe_2",
+                "before_probe_3",
+            ],
+        )
         self.assertTrue(all(row["device_uuid"] == GPU1_UUID for row in gpu_preflights))
-        self.assertTrue(all(row["power_limit_watts"] == 150 and not row["compute_processes"] for row in gpu_preflights))
+        self.assertTrue(
+            all(
+                row["power_limit_watts"] == 150 and not row["compute_processes"]
+                for row in gpu_preflights
+            )
+        )
 
     def test_recommendation_and_execution_are_uuid_pinned_and_successful(self) -> None:
         result = read_json(EVIDENCE / "final/automatic-result.json")
@@ -91,9 +106,14 @@ class AutomaticRuntimeEvidenceTests(unittest.TestCase):
         self.assertEqual(before[GPU1_UUID][2], "0 MiB")
         self.assertEqual(settled[GPU1_UUID][2:4], ["0 MiB", "0 %"])
         self.assertEqual(settled[GPU1_UUID][5], "150.00 W")
-        self.assertEqual((EVIDENCE / "processes-before-retry2.csv").read_text(),
-                         (EVIDENCE / "processes-after-retry2.csv").read_text())
-        self.assertIn("GPU-cdc2564a-ac60-dcd0-0664-580086167182, 1164", (EVIDENCE / "processes-after-retry2.csv").read_text())
+        self.assertEqual(
+            (EVIDENCE / "processes-before-retry2.csv").read_text(),
+            (EVIDENCE / "processes-after-retry2.csv").read_text(),
+        )
+        self.assertIn(
+            "GPU-cdc2564a-ac60-dcd0-0664-580086167182, 1164",
+            (EVIDENCE / "processes-after-retry2.csv").read_text(),
+        )
         self.assertEqual((EVIDENCE / "lock-after-retry2.txt").read_text().strip(), "free")
 
     def test_sampled_gpu1_power_stayed_below_configured_limit(self) -> None:

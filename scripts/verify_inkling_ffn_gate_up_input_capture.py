@@ -30,9 +30,7 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def require_bitwise_match(
-    label: str, expected: np.ndarray, actual: np.ndarray, slot: str
-) -> None:
+def require_bitwise_match(label: str, expected: np.ndarray, actual: np.ndarray, slot: str) -> None:
     expected = np.asarray(expected)
     actual = np.asarray(actual)
     if expected.shape != actual.shape or expected.tobytes() != actual.tobytes():
@@ -66,17 +64,15 @@ def validate(
     ):
         raise ValueError("gate/up weight identity differs")
     for pin in (p226_meta, p231_meta, p240_meta):
-        if pin.get("source_revision") != SOURCE_REVISION or pin.get(
-            "prompt_token_count"
-        ) != str(TOKENS):
+        if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != str(
+            TOKENS
+        ):
             raise ValueError("prior capture source/prompt pin differs")
         if pin.get("state_slots") != ",".join(SLOTS):
             raise ValueError("prior capture state slots differ")
     if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS):
         raise ValueError("gate/up state slots differ")
-    if any(
-        set(items) != set(SLOTS) for items in (p226_visits, p231_visits, p240_visits)
-    ):
+    if any(set(items) != set(SLOTS) for items in (p226_visits, p231_visits, p240_visits)):
         raise ValueError("prior capture visits differ")
 
     results = []
@@ -96,9 +92,7 @@ def validate(
             or activation_record["meta"].get("type") != "f32"
             or activation_record["meta"].get("shape") != "2304,1,8,1"
         ):
-            raise ValueError(
-                f"gate/up activation tensor contract differs at slot {slot}"
-            )
+            raise ValueError(f"gate/up activation tensor contract differs at slot {slot}")
         if (
             ids_record["meta"].get("op") != "VIEW"
             or ids_record["meta"].get("type") != "i32"
@@ -126,26 +120,18 @@ def validate(
         p226_activation = np.fromiter(
             (
                 float.fromhex(item)
-                for item in p226_visits[slot]["roles"]["weighted_output"][
-                    "values_hex"
-                ].split(",")
+                for item in p226_visits[slot]["roles"]["weighted_output"]["values_hex"].split(",")
             ),
             dtype=np.float32,
         )
         p231_ids = p231_visits[slot]["roles"]["selected_experts"]["values"]
         p240_projection = p240_visits[slot]["roles"]["merged_gate_up"]["values"]
-        require_bitwise_match(
-            "gate/up input vs P1.226", p226_activation, activation, slot
-        )
+        require_bitwise_match("gate/up input vs P1.226", p226_activation, activation, slot)
         require_bitwise_match("gate/up IDs vs P1.231", p231_ids, ids, slot)
-        require_bitwise_match(
-            "gate/up projection vs P1.240", p240_projection, projection, slot
-        )
+        require_bitwise_match("gate/up projection vs P1.240", p240_projection, projection, slot)
         prior_node = p226_visits[slot]["roles"]["weighted_output"]["node_name"]
         if activation_record["meta"].get("node_name") != prior_node + " (reshaped)":
-            raise ValueError(
-                f"gate/up input reshape ancestry label differs at slot {slot}"
-            )
+            raise ValueError(f"gate/up input reshape ancestry label differs at slot {slot}")
         results.append(
             {
                 "state_slot": int(slot),
@@ -180,14 +166,10 @@ def main() -> None:
     parser.add_argument("--p240-trace", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = validate(
-        args.model, args.trace, args.p226_trace, args.p231_trace, args.p240_trace
-    )
+    result = validate(args.model, args.trace, args.p226_trace, args.p231_trace, args.p240_trace)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(
-        "PASS exact IQ3_XXS gate/up matrix input and output bridges at slots 11/29/41"
-    )
+    print("PASS exact IQ3_XXS gate/up matrix input and output bridges at slots 11/29/41")
 
 
 if __name__ == "__main__":

@@ -17,7 +17,9 @@ class RouterWeightNormCaptureTest(unittest.TestCase):
         self.weights = np.arange(1, 65, dtype=np.float32).reshape(8, 8) / 128
         sums = np.sum(self.weights, axis=1, dtype=np.float32)
         self.denominators = (sums.astype(np.float64) + EPSILON).astype(np.float32)
-        self.normalized = (self.weights.astype(np.float64) / self.denominators.astype(np.float64)[:, None]).astype(np.float32)
+        self.normalized = (
+            self.weights.astype(np.float64) / self.denominators.astype(np.float64)[:, None]
+        ).astype(np.float32)
         self.sums = sums
 
     def test_accepts_f64_sum_and_division_oracle(self) -> None:
@@ -46,7 +48,9 @@ class RouterWeightNormCaptureTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-finite"):
             validate_normalization(bad_weights, self.sums, self.denominators, self.normalized)
         with self.assertRaisesRegex(ValueError, "epsilon"):
-            validate_normalization(self.weights, self.sums, self.denominators, self.normalized, 1e-5)
+            validate_normalization(
+                self.weights, self.sums, self.denominators, self.normalized, 1e-5
+            )
 
 
 if __name__ == "__main__":

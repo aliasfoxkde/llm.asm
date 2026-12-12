@@ -18,14 +18,13 @@ UPSTREAM = ROOT / "build/p1-165-upstream"
 REVISION = "171527522610996f5f0acf12334e185156ca8f44"
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 CAPTURES = {
-    "q": ("2026-12-07-p1-332-layer0-q-projection.tsv.gz",
-          "2026-12-07-p1-332-validation.json"),
-    "k": ("2026-12-07-p1-335-layer0-k-projection.tsv.gz",
-          "2026-12-07-p1-335-validation.json"),
-    "v": ("2026-12-07-p1-338-layer0-v-projection.tsv.gz",
-          "2026-12-07-p1-338-validation.json"),
-    "relative": ("2026-12-07-p1-341-layer0-relative-projection.tsv.gz",
-                 "2026-12-07-p1-341-validation.json"),
+    "q": ("2026-12-07-p1-332-layer0-q-projection.tsv.gz", "2026-12-07-p1-332-validation.json"),
+    "k": ("2026-12-07-p1-335-layer0-k-projection.tsv.gz", "2026-12-07-p1-335-validation.json"),
+    "v": ("2026-12-07-p1-338-layer0-v-projection.tsv.gz", "2026-12-07-p1-338-validation.json"),
+    "relative": (
+        "2026-12-07-p1-341-layer0-relative-projection.tsv.gz",
+        "2026-12-07-p1-341-validation.json",
+    ),
 }
 JOIN_TENSORS = (
     "blk.0.attn_norm.weight",
@@ -76,17 +75,22 @@ def read_capture_inputs() -> tuple[dict[str, np.ndarray], dict[str, str]]:
             role = f"{name}_projection_input"
             if visit is None or role not in visit:
                 raise ValueError(f"{name} capture lacks its layer-0 normalized input")
-            if metadata.get("source_revision") != REVISION or \
-                    metadata.get("prompt") != "What is 1 + 1?" or \
-                    metadata.get("prompt_token_count") != "8":
+            if (
+                metadata.get("source_revision") != REVISION
+                or metadata.get("prompt") != "What is 1 + 1?"
+                or metadata.get("prompt_token_count") != "8"
+            ):
                 raise ValueError(f"{name} capture metadata differs")
             captures[name] = read_values(visit[role]).reshape(-1)
         else:
             metadata, records = parse_relative(path)
             item = records.get("relative_projection_input")
-            if (metadata.get("source_revision") != REVISION or
-                    metadata.get("prompt") != "What is 1 + 1?" or
-                    metadata.get("prompt_token_count") != "8" or item is None):
+            if (
+                metadata.get("source_revision") != REVISION
+                or metadata.get("prompt") != "What is 1 + 1?"
+                or metadata.get("prompt_token_count") != "8"
+                or item is None
+            ):
                 raise ValueError("relative projection capture metadata differs")
             captures[name] = np.fromiter(
                 (float.fromhex(value) for value in item["values_hex"].split(",")),
@@ -101,17 +105,23 @@ def audit() -> dict:
     sys.path.insert(0, str(ROOT / "scripts"))
     from inkling_tensor_views import InklingTensorCatalog
 
-    commit = subprocess.run(["git", "-C", str(UPSTREAM), "rev-parse", "HEAD"],
-                            check=True, capture_output=True, text=True).stdout.strip()
+    commit = subprocess.run(
+        ["git", "-C", str(UPSTREAM), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
     if commit != REVISION:
         raise ValueError(f"pinned upstream checkout revision differs: {commit}")
     source_path = UPSTREAM / "src/models/inkling2.cpp"
     source = source_path.read_text()
     source_hash = sha256(source_path)
     lineage = json.loads((EVIDENCE / "2026-12-06-p1-331-audit.json").read_text())
-    if (lineage.get("source_revision") != REVISION or
-            lineage.get("source_file_sha256") != source_hash or
-            lineage.get("model_sha256") != MODEL_SHA256):
+    if (
+        lineage.get("source_revision") != REVISION
+        or lineage.get("source_file_sha256") != source_hash
+        or lineage.get("model_sha256") != MODEL_SHA256
+    ):
         raise ValueError("layer-0 source lineage differs from the accepted P1.331 audit")
 
     source_expressions = (
@@ -131,14 +141,17 @@ def audit() -> dict:
         'cb(cur, "attn_out", il);',
     )
     source_positions = [source.find(expression) for expression in source_expressions]
-    if any(position < 0 for position in source_positions) or \
-            source_positions != sorted(source_positions):
+    if any(position < 0 for position in source_positions) or source_positions != sorted(
+        source_positions
+    ):
         raise ValueError("pinned source attention expressions/order differ")
     tracer_path = ROOT / "scripts/reference/inkling_attention_path_audit.cpp"
     tracer = tracer_path.read_text()
-    for expression in ('{"node_2010", "node_4598", "node_7703"}',
-                       "for (int visit = 0; visit < 3; ++visit)",
-                       "node->op == GGML_OP_FLASH_ATTN_EXT && node->src[6] == sub"):
+    for expression in (
+        '{"node_2010", "node_4598", "node_7703"}',
+        "for (int visit = 0; visit < 3; ++visit)",
+        "node->op == GGML_OP_FLASH_ATTN_EXT && node->src[6] == sub",
+    ):
         if expression not in tracer:
             raise ValueError("existing P1.211 tracer selection contract changed")
 
@@ -152,15 +165,24 @@ def audit() -> dict:
     tensors = {}
     for name in JOIN_TENSORS:
         view = catalog.get(name)
-        tensors[name] = {"type_id": view.ggml_type_id, "type_name": view.ggml_type_name,
-                         "shape": list(view.shape), "bytes": view.byte_size}
+        tensors[name] = {
+            "type_id": view.ggml_type_id,
+            "type_name": view.ggml_type_name,
+            "shape": list(view.shape),
+            "bytes": view.byte_size,
+        }
 
     inputs, capture_hashes = read_capture_inputs()
     reference = inputs["q"]
-    exact_bridges = {name: bool(np.array_equal(reference, values))
-                     for name, values in inputs.items() if name != "q"}
+    exact_bridges = {
+        name: bool(np.array_equal(reference, values))
+        for name, values in inputs.items()
+        if name != "q"
+    }
     if not all(exact_bridges.values()):
-        raise AssertionError("layer-0 Q/K/V/relative captures do not share the same normalized input")
+        raise AssertionError(
+            "layer-0 Q/K/V/relative captures do not share the same normalized input"
+        )
 
     return {
         "task": "P1.364",

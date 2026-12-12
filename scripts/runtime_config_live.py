@@ -30,19 +30,46 @@ def check_live_cpu(hardware_doc: dict[str, Any], threads: int) -> dict[str, Any]
     except OSError as exc:
         raise LiveCheckError("live_cpu_inventory_unavailable") from exc
     expected = str(cpu.get("model", "")).lower().replace("intel xeon", "xeon")
-    actual_lines = [line.split(":", 1)[1].strip().lower() for line in cpuinfo.splitlines() if line.startswith("model name")]
+    actual_lines = [
+        line.split(":", 1)[1].strip().lower()
+        for line in cpuinfo.splitlines()
+        if line.startswith("model name")
+    ]
     _require(bool(actual_lines), "live_cpu_model_unavailable")
-    expected_tokens = [token for token in expected.replace("(r)", "").split() if token not in {"cpu", "processor"}]
+    expected_tokens = [
+        token for token in expected.replace("(r)", "").split() if token not in {"cpu", "processor"}
+    ]
     normalized_actual = actual_lines[0].replace("(r)", "")
-    _require(all(token in normalized_actual for token in expected_tokens), "live_cpu_model_mismatch")
-    flags_line = next((line.split(":", 1)[1].strip().lower() for line in cpuinfo.splitlines() if line.startswith("flags")), "")
+    _require(
+        all(token in normalized_actual for token in expected_tokens), "live_cpu_model_mismatch"
+    )
+    flags_line = next(
+        (
+            line.split(":", 1)[1].strip().lower()
+            for line in cpuinfo.splitlines()
+            if line.startswith("flags")
+        ),
+        "",
+    )
     actual_flags = set(flags_line.split())
     isa_flags = {"SSE4.2": "sse4_2", "AVX2": "avx2", "FMA": "fma", "F16C": "f16c"}
-    missing = [name for name in cpu.get("runtime_isa", []) if name in isa_flags and isa_flags[name] not in actual_flags]
+    missing = [
+        name
+        for name in cpu.get("runtime_isa", [])
+        if name in isa_flags and isa_flags[name] not in actual_flags
+    ]
     _require(not missing, "live_cpu_isa_mismatch:" + ",".join(missing))
-    affinity = os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else set(range(os.cpu_count() or 1))
+    affinity = (
+        os.sched_getaffinity(0)
+        if hasattr(os, "sched_getaffinity")
+        else set(range(os.cpu_count() or 1))
+    )
     _require(len(affinity) >= threads, "live_cpu_affinity_too_small")
-    return {"architecture": platform.machine(), "model": actual_lines[0], "affinity_cpu_count": len(affinity)}
+    return {
+        "architecture": platform.machine(),
+        "model": actual_lines[0],
+        "affinity_cpu_count": len(affinity),
+    }
 
 
 def configured_power_limit_watts(hardware_doc: dict[str, Any], device_uuid: str) -> float:
@@ -66,7 +93,11 @@ def check_live_gpu(
     hardware_doc: dict[str, Any], backend: str, device_uuid: str, expected_power_limit: float
 ) -> dict[str, Any]:
     expected = next(
-        (gpu for gpu in hardware_doc.get("hardware", {}).get("gpus", []) if gpu.get("uuid") == device_uuid),
+        (
+            gpu
+            for gpu in hardware_doc.get("hardware", {}).get("gpus", [])
+            if gpu.get("uuid") == device_uuid
+        ),
         None,
     )
     _require(isinstance(expected, dict), "gpu_missing_from_hardware_fingerprint")
@@ -80,14 +111,19 @@ def check_live_gpu(
         ),
         None,
     )
-    _require(isinstance(backend_record, dict) and backend_record.get("status") == "tested", "live_gpu_backend_not_validated")
+    _require(
+        isinstance(backend_record, dict) and backend_record.get("status") == "tested",
+        "live_gpu_backend_not_validated",
+    )
     vram_bytes = int(expected.get("vram_bytes", 0))
     _require(vram_bytes > 0, "gpu_vram_missing_from_hardware_fingerprint")
 
     for attempt in range(5):
         result = subprocess.run(
             [
-                "nvidia-smi", "-i", device_uuid,
+                "nvidia-smi",
+                "-i",
+                device_uuid,
                 "--query-gpu=uuid,name,compute_cap,memory.total,memory.used,utilization.gpu,power.limit,driver_version",
                 "--format=csv,noheader,nounits",
             ],
@@ -104,7 +140,10 @@ def check_live_gpu(
         _require(name == expected.get("name"), "live_gpu_model_mismatch")
         _require(cc == expected.get("compute_capability"), "live_gpu_compute_capability_mismatch")
         _require(driver == backend_record.get("driver_version"), "live_gpu_driver_mismatch")
-        _require(abs(int(total_mb) * 1024 * 1024 - vram_bytes) <= 0.02 * vram_bytes, "live_gpu_memory_mismatch")
+        _require(
+            abs(int(total_mb) * 1024 * 1024 - vram_bytes) <= 0.02 * vram_bytes,
+            "live_gpu_memory_mismatch",
+        )
         _require(float(power_limit) == float(expected_power_limit), "live_gpu_power_limit_mismatch")
         used_mib = int(used_mb)
         utilization_percent = float(utilization)
@@ -112,7 +151,13 @@ def check_live_gpu(
         utilization_busy = utilization_percent > 5
 
         processes = subprocess.run(
-            ["nvidia-smi", "-i", device_uuid, "--query-compute-apps=gpu_uuid,pid", "--format=csv,noheader"],
+            [
+                "nvidia-smi",
+                "-i",
+                device_uuid,
+                "--query-compute-apps=gpu_uuid,pid",
+                "--format=csv,noheader",
+            ],
             check=False,
             capture_output=True,
             text=True,

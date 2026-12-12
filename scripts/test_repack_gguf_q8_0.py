@@ -19,14 +19,17 @@ class Q8RepackTest(unittest.TestCase):
         result = repack_q8_0_split_rows(source, 1, 64)
         self.assertEqual(result, codes_a + codes_b + scale_a + scale_b)
 
-        source_values = np.concatenate([
-            np.frombuffer(codes_a, dtype=np.int8).astype(np.float32) * 1.0,
-            np.frombuffer(codes_b, dtype=np.int8).astype(np.float32) * 0.5,
-        ])
+        source_values = np.concatenate(
+            [
+                np.frombuffer(codes_a, dtype=np.int8).astype(np.float32) * 1.0,
+                np.frombuffer(codes_b, dtype=np.int8).astype(np.float32) * 0.5,
+            ]
+        )
         packed_codes = np.frombuffer(result[:64], dtype=np.int8).astype(np.float32)
         packed_scales = np.frombuffer(result[64:], dtype="<f2").astype(np.float32)
-        split_values = np.concatenate([packed_codes[:32] * packed_scales[0],
-                                       packed_codes[32:] * packed_scales[1]])
+        split_values = np.concatenate(
+            [packed_codes[:32] * packed_scales[0], packed_codes[32:] * packed_scales[1]]
+        )
         np.testing.assert_array_equal(source_values, split_values)
 
     def test_multiple_rows_keep_per_row_code_scale_boundaries(self) -> None:

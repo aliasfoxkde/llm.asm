@@ -40,13 +40,17 @@ class InklingModelProjectionCaptureTests(unittest.TestCase):
                     parse_capture(path)
 
     def test_duplicate_and_nonfinite_activation_reject(self):
-        text = capture_text().replace("prompt_token_count\t8\n", "prompt_token_count\t8\nprompt_token_count\t8\n")
+        text = capture_text().replace(
+            "prompt_token_count\t8\n", "prompt_token_count\t8\nprompt_token_count\t8\n"
+        )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "capture.tsv"
             path.write_text(text)
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 parse_capture(path)
-            path.write_text(capture_text().replace("activation_hex\t0x0p+0", "activation_hex\tnan", 1))
+            path.write_text(
+                capture_text().replace("activation_hex\t0x0p+0", "activation_hex\tnan", 1)
+            )
             with self.assertRaisesRegex(ValueError, "finite"):
                 parse_capture(path)
 

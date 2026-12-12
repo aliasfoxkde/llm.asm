@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit the remaining model-backed FFN loop-controller connector seam."""
+
 from __future__ import annotations
 
 import argparse
@@ -23,7 +24,10 @@ def audit(catalog_map: Path, control_trace: Path) -> dict:
     if hashlib.sha256(control_trace.read_bytes()).hexdigest() != TRACE_SHA256:
         raise ValueError("P1.263 controller trace hash mismatch")
     tensors_doc = json.loads(catalog_map.read_text())
-    if tensors_doc.get("catalog_tensor_count") != 704 or tensors_doc.get("catalog_runtime_executable") is not False:
+    if (
+        tensors_doc.get("catalog_tensor_count") != 704
+        or tensors_doc.get("catalog_runtime_executable") is not False
+    ):
         raise ValueError("catalog inventory identity or scope mismatch")
     tensors = {row["name"]: row for row in tensors_doc["tensors"]}
     descriptors = []
@@ -31,20 +35,30 @@ def audit(catalog_map: Path, control_trace: Path) -> dict:
         row = tensors.get(name)
         if row is None:
             raise ValueError(f"missing catalog tensor {name}")
-        if (row["ggml_type_id"], row["rank"], tuple(row["gguf_shape"]), row["byte_size"]) != (type_id, rank, shape, byte_size):
+        if (row["ggml_type_id"], row["rank"], tuple(row["gguf_shape"]), row["byte_size"]) != (
+            type_id,
+            rank,
+            shape,
+            byte_size,
+        ):
             raise ValueError(f"catalog descriptor mismatch for {name}")
-        descriptors.append({
-            "name": name,
-            "type": row["ggml_type_name"],
-            "shape": list(shape),
-            "byte_size": byte_size,
-            "offset": row["offset"],
-        })
+        descriptors.append(
+            {
+                "name": name,
+                "type": row["ggml_type_name"],
+                "shape": list(shape),
+                "byte_size": byte_size,
+                "offset": row["offset"],
+            }
+        )
 
     metadata, visits = parse(control_trace, "inkling-ffn-control-capture-v2")
-    if (metadata.get("source_revision") != REVISION or
-        metadata.get("prompt_token_count") != "8" or
-        metadata.get("state_slots") != "29,41" or set(visits) != {"29", "41"}):
+    if (
+        metadata.get("source_revision") != REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("state_slots") != "29,41"
+        or set(visits) != {"29", "41"}
+    ):
         raise ValueError("controller trace source or visit metadata mismatch")
     captures = []
     for slot in ("29", "41"):
@@ -63,7 +77,9 @@ def audit(catalog_map: Path, control_trace: Path) -> dict:
         for line in header.read_text().splitlines():
             if line.lstrip().startswith("int inkling_"):
                 exported_apis.append(line.strip())
-    f32_matvec_apis = [line for line in exported_apis if "matvec" in line.lower() and "f32" in line.lower()]
+    f32_matvec_apis = [
+        line for line in exported_apis if "matvec" in line.lower() and "f32" in line.lower()
+    ]
     if f32_matvec_apis:
         raise ValueError("an Inkling F32 matvec API exists; audit selection must be revisited")
 

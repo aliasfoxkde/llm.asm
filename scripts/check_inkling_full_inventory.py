@@ -19,16 +19,33 @@ def _tensor_contract(inventory: dict) -> dict[str, dict]:
 
 def validate_full_inventory(actual: dict, golden: dict, model_manifest: dict) -> dict:
     model = model_manifest["base_model"]
-    candidate = next((item for item in model_manifest.get("gguf_candidates", [])
-                      if item.get("file") == actual.get("file")), None)
+    candidate = next(
+        (
+            item
+            for item in model_manifest.get("gguf_candidates", [])
+            if item.get("file") == actual.get("file")
+        ),
+        None,
+    )
     if candidate is None or candidate.get("bytes") != actual.get("file_size"):
         raise ValueError("inventory is not the pinned model artifact")
-    if actual.get("file") != golden.get("file") or actual.get("file_size") != golden.get("file_size"):
+    if actual.get("file") != golden.get("file") or actual.get("file_size") != golden.get(
+        "file_size"
+    ):
         raise ValueError("inventory artifact identity differs from metadata baseline")
-    for key in ("gguf_version", "alignment", "data_offset", "architecture", "tensor_count", "metadata"):
+    for key in (
+        "gguf_version",
+        "alignment",
+        "data_offset",
+        "architecture",
+        "tensor_count",
+        "metadata",
+    ):
         if actual.get(key) != golden.get(key):
             raise ValueError(f"GGUF header/architecture metadata mismatch: {key}")
-    if actual.get("architecture") != "inkling2_loop" or "inkling2_loop" not in model.get("architecture", ""):
+    if actual.get("architecture") != "inkling2_loop" or "inkling2_loop" not in model.get(
+        "architecture", ""
+    ):
         raise ValueError("unsupported architecture")
 
     config = model["config"]
@@ -54,7 +71,15 @@ def validate_full_inventory(actual: dict, golden: dict, model_manifest: dict) ->
         raise ValueError(f"tensor name inventory mismatch: missing={missing} extra={extra}")
     for name, expected in golden_tensors.items():
         found = actual_tensors[name]
-        for field in ("shape", "dimensions", "type_id", "type_name", "offset", "data_offset_relative", "byte_size"):
+        for field in (
+            "shape",
+            "dimensions",
+            "type_id",
+            "type_name",
+            "offset",
+            "data_offset_relative",
+            "byte_size",
+        ):
             if found.get(field) != expected.get(field):
                 raise ValueError(f"tensor metadata mismatch: {name} field={field}")
 
@@ -69,7 +94,8 @@ def validate_full_inventory(actual: dict, golden: dict, model_manifest: dict) ->
         else:
             counts["global"] += 1
     return {
-        "file": actual["file"], "tensor_count": len(actual_tensors),
+        "file": actual["file"],
+        "tensor_count": len(actual_tensors),
         "type_counts": actual.get("type_counts", {}),
         "global_tensor_count": counts["global"],
         "family_counts": dict(sorted(counts.items())),
@@ -84,12 +110,18 @@ def main() -> int:
     parser.add_argument("model_manifest", type=Path)
     parser.add_argument("--out", type=Path, help="write the verified family summary as JSON")
     args = parser.parse_args()
-    result = validate_full_inventory(*(json.loads(path.read_text()) for path in
-                                        (args.inventory, args.golden, args.model_manifest)))
+    result = validate_full_inventory(
+        *(
+            json.loads(path.read_text())
+            for path in (args.inventory, args.golden, args.model_manifest)
+        )
+    )
     if args.out:
         args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['tensor_count']} tensors, {result['global_tensor_count']} global, "
-          f"{len(result['family_counts']) - 1} layer families; metadata only")
+    print(
+        f"PASS: {result['tensor_count']} tensors, {result['global_tensor_count']} global, "
+        f"{len(result['family_counts']) - 1} layer families; metadata only"
+    )
     return 0
 
 

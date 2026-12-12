@@ -125,9 +125,7 @@ def validate(model: Path, gate_up_trace: Path, situ_trace: Path) -> dict[str, ob
         raise ValueError("pinned Inkling model SHA-256 mismatch")
     if sha256(gate_up_trace) != P244_SHA256 or sha256(situ_trace) != P240_SHA256:
         raise ValueError("pinned P1.244/P1.240 capture hash mismatch")
-    gate_meta, gate_visits = parse(
-        gate_up_trace, "inkling-ffn-gate-up-input-capture-v1"
-    )
+    gate_meta, gate_visits = parse(gate_up_trace, "inkling-ffn-gate-up-input-capture-v1")
     situ_meta, situ_visits = parse(situ_trace, "inkling-ffn-situ-capture-v1")
     for metadata in (gate_meta, situ_meta):
         if (
@@ -197,9 +195,7 @@ def validate(model: Path, gate_up_trace: Path, situ_trace: Path) -> dict[str, ob
                     or upstream_projection.tobytes() != p240_projection.tobytes()
                 ):
                     raise ValueError(f"P1.244/P1.240 projection bridge differs at slot {slot}")
-                packed_activations = b"".join(
-                    quantize_q8_k(token) for token in activations
-                )
+                packed_activations = b"".join(quantize_q8_k(token) for token in activations)
                 projection = np.empty(upstream_projection.size, dtype=np.float32)
                 status = projection_lib.inkling_iq3_xxs_project_indexed(
                     ctypes.byref(tensor_view),
@@ -215,8 +211,7 @@ def validate(model: Path, gate_up_trace: Path, situ_trace: Path) -> dict[str, ob
                 if status != 0:
                     raise ValueError(f"indexed projection rejected valid routes at slot {slot}")
                 projection_errors = np.abs(
-                    projection.astype(np.float64)
-                    - upstream_projection.astype(np.float64)
+                    projection.astype(np.float64) - upstream_projection.astype(np.float64)
                 )
                 projection_max = float(np.max(projection_errors))
                 if projection_max > PROJECTION_ATOL:
@@ -257,12 +252,8 @@ def validate(model: Path, gate_up_trace: Path, situ_trace: Path) -> dict[str, ob
                         "situ_values": int(situ_output.size),
                         "projection_bridge_to_upstream_max_error": projection_max,
                         "composed_situ_max_error": situ_max,
-                        "composed_situ_rms_error": float(
-                            np.sqrt(np.mean(situ_errors**2))
-                        ),
-                        "packed_activations_sha256": hashlib.sha256(
-                            packed_activations
-                        ).hexdigest(),
+                        "composed_situ_rms_error": float(np.sqrt(np.mean(situ_errors**2))),
+                        "packed_activations_sha256": hashlib.sha256(packed_activations).hexdigest(),
                         "selected_ids_sha256": hashlib.sha256(ids.tobytes()).hexdigest(),
                     }
                 )

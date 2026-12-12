@@ -230,10 +230,7 @@ def main() -> int:
                 if relative_index < 1024:
                     b_offset = relative_index * 16
                     for feature in range(16):
-                        dot = f32(
-                            dot
-                            + f32(bias[b_offset + feature] * rcur[r_offset + feature])
-                        )
+                        dot = f32(dot + f32(bias[b_offset + feature] * rcur[r_offset + feature]))
                 output_index = relative_index + 1025 * head + 1025 * 24 * token
                 table_error = max(table_error, abs(table[output_index] - dot))
 
@@ -255,9 +252,7 @@ def main() -> int:
     if table_error > 1e-4:
         raise ValueError(f"relative-bias table dot-product mismatch: {table_error}")
     if subtract_error != 0.0:
-        raise ValueError(
-            f"relative table minus learned sink mismatch: {subtract_error}"
-        )
+        raise ValueError(f"relative table minus learned sink mismatch: {subtract_error}")
 
     result = {
         "task": "P1.380",

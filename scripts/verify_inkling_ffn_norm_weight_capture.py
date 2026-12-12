@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the learned FFN norm-weight multiply at layer-11 core visits."""
+
 from __future__ import annotations
 
 import argparse
@@ -74,14 +75,21 @@ def validate(model: Path, trace: Path, norm_trace: Path) -> dict:
     for pin in (metadata, norm_meta):
         if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != "8":
             raise ValueError("source/prompt pin mismatch")
-    if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS) or set(norm_visits) != set(SLOTS):
+    if (
+        metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+        or set(norm_visits) != set(SLOTS)
+    ):
         raise ValueError("state-slot mapping differs")
 
     results = []
     for slot in SLOTS:
         visit = visits[slot]
         norm_visit = norm_visits[slot]
-        if visit["meta"].get("norm_node") != f"norm-{slot}" or norm_visit["meta"].get("norm_node") != f"norm-{slot}":
+        if (
+            visit["meta"].get("norm_node") != f"norm-{slot}"
+            or norm_visit["meta"].get("norm_node") != f"norm-{slot}"
+        ):
             raise ValueError(f"norm callback mapping differs at slot {slot}")
         if visit["meta"].get("weight_name") != "blk.11.ffn_norm.weight":
             raise ValueError(f"learned norm weight name differs at slot {slot}")
@@ -92,30 +100,49 @@ def validate(model: Path, trace: Path, norm_trace: Path) -> dict:
         norm_record = norm_visit["roles"].get("norm_output")
         if norm_record is None or norm_record["values"] is None:
             raise ValueError(f"P1.225 RMS output missing at slot {slot}")
-        if weight_record["meta"].get("type") != "f32" or weight_record["meta"].get("shape") != WEIGHT_SHAPE:
+        if (
+            weight_record["meta"].get("type") != "f32"
+            or weight_record["meta"].get("shape") != WEIGHT_SHAPE
+        ):
             raise ValueError(f"norm weight contract differs at slot {slot}")
-        if output_record["meta"].get("type") != "f32" or output_record["meta"].get("shape") != SHAPE or output_record["meta"].get("op") != "MUL":
+        if (
+            output_record["meta"].get("type") != "f32"
+            or output_record["meta"].get("shape") != SHAPE
+            or output_record["meta"].get("op") != "MUL"
+        ):
             raise ValueError(f"weighted output contract differs at slot {slot}")
         weight = weight_record["values"]
         actual = output_record["values"]
         normalized = norm_record["values"]
-        if weight is None or weight.size != 2304 or actual is None or actual.size != ELEMENTS or normalized.size != ELEMENTS:
+        if (
+            weight is None
+            or weight.size != 2304
+            or actual is None
+            or actual.size != ELEMENTS
+            or normalized.size != ELEMENTS
+        ):
             raise ValueError(f"element count differs at slot {slot}")
 
         norm_matrix = normalized.reshape(8, 2304)
         expected_f32 = (norm_matrix * weight.reshape(1, 2304)).astype(np.float32).reshape(-1)
         actual_flat = actual.reshape(-1)
         bitwise = expected_f32.tobytes() == actual_flat.tobytes()
-        error = float(np.max(np.abs(actual_flat.astype(np.float64) - expected_f32.astype(np.float64))))
+        error = float(
+            np.max(np.abs(actual_flat.astype(np.float64) - expected_f32.astype(np.float64)))
+        )
         if error > TOLERANCE:
-            raise AssertionError(f"norm-weight multiply mismatch at slot {slot}: {error} > {TOLERANCE}")
-        results.append({
-            "state_slot": int(slot),
-            "elements": ELEMENTS,
-            "f32_reference_max_abs_error": error,
-            "bitwise_equal_to_f32_elementwise_product": bitwise,
-            "tolerance": TOLERANCE,
-        })
+            raise AssertionError(
+                f"norm-weight multiply mismatch at slot {slot}: {error} > {TOLERANCE}"
+            )
+        results.append(
+            {
+                "state_slot": int(slot),
+                "elements": ELEMENTS,
+                "f32_reference_max_abs_error": error,
+                "bitwise_equal_to_f32_elementwise_product": bitwise,
+                "tolerance": TOLERANCE,
+            }
+        )
 
     return {
         "task": "P1.226",

@@ -32,9 +32,13 @@ def flatten(trace: dict, prefix: str) -> dict[str, float]:
         values[f"{prefix}.k{index}.norm"] = clip["norm"]
         values[f"{prefix}.k{index}.clipped"] = clip["output"][0]
     attention = trace["attention"]
-    for field, short in (("raw_qk", "raw"), ("relative_scores", "relative"),
-                         ("relative_scores_after_sink", "relative_sink"), ("logits", "logit"),
-                         ("key_weights", "weight")):
+    for field, short in (
+        ("raw_qk", "raw"),
+        ("relative_scores", "relative"),
+        ("relative_scores_after_sink", "relative_sink"),
+        ("logits", "logit"),
+        ("key_weights", "weight"),
+    ):
         for index, value in enumerate(attention[field]):
             values[f"{prefix}.attn.{short}{index}"] = value
     values[f"{prefix}.attn.sink"] = attention["sink_weight"]
@@ -66,7 +70,9 @@ class InklingAttentionResidualSliceTest(unittest.TestCase):
             names = [name for name in self.fixture["expected"] if name.startswith(prefix + ".")]
             self.assertEqual(set(observed), set(names))
             for name in names:
-                self.assertAlmostEqual(observed[name], self.fixture["expected"][name], delta=1e-12, msg=name)
+                self.assertAlmostEqual(
+                    observed[name], self.fixture["expected"][name], delta=1e-12, msg=name
+                )
 
     def test_state_and_residual_branch_contract(self):
         inputs = self.fixture["inputs"]
@@ -75,8 +81,13 @@ class InklingAttentionResidualSliceTest(unittest.TestCase):
         self.assertEqual(boundary["blocks_after"], [inputs["residual"]])
         self.assertEqual(boundary["output"], boundary["post_convolution"]["output"])
         self.assertEqual(residual["blocks_after"], [])
-        self.assertEqual(residual["output"], [inputs["residual"][0] + residual["post_convolution"]["output"][0]])
-        self.assertEqual(boundary["post_convolution"]["next_history"], residual["post_convolution"]["next_history"])
+        self.assertEqual(
+            residual["output"], [inputs["residual"][0] + residual["post_convolution"]["output"][0]]
+        )
+        self.assertEqual(
+            boundary["post_convolution"]["next_history"],
+            residual["post_convolution"]["next_history"],
+        )
 
     def test_shape_and_expected_value_mutations_reject(self):
         bad = copy.deepcopy(self.fixture["inputs"])
@@ -95,7 +106,9 @@ class InklingAttentionResidualSliceTest(unittest.TestCase):
             exe = Path(directory) / "attention-residual-oracle"
             subprocess.run([compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(exe)], check=True)
             output = subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
-        observed = {name: float(value) for name, value in (line.split() for line in output.splitlines())}
+        observed = {
+            name: float(value) for name, value in (line.split() for line in output.splitlines())
+        }
         self.assertEqual(set(observed), set(self.fixture["expected"]))
         for name, expected in self.fixture["expected"].items():
             self.assertAlmostEqual(observed[name], expected, delta=1e-12, msg=name)

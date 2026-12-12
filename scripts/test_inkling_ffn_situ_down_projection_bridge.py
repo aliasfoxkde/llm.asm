@@ -25,9 +25,7 @@ def fixture() -> tuple[np.ndarray, ...]:
 class SituDownProjectionBridgeTest(unittest.TestCase):
     def test_accepts_all_exact_bridges(self) -> None:
         situ, ids, down = fixture()
-        result = validate_visit(
-            situ, situ.copy(), ids, ids.copy(), down, down.copy(), down.copy()
-        )
+        result = validate_visit(situ, situ.copy(), ids, ids.copy(), down, down.copy(), down.copy())
         self.assertTrue(result["situ_to_iq4_nl_input_bitwise"])
         self.assertTrue(result["topk_expert_ids_bitwise"])
         self.assertTrue(result["down_output_to_iq4_nl_reference_bitwise"])

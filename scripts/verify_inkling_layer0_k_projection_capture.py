@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify source ancestry and tensor contracts in the pinned layer-0 K capture."""
+
 from __future__ import annotations
 
 import argparse
@@ -46,10 +47,15 @@ def verify(capture: Path, expected_capture_sha256: str | None) -> dict:
         raise ValueError("K capture format, source, prompt or visit differs")
     visit = visits["0"]
     if set(visit) != set(EXPECTED_ROLES):
-        raise ValueError("layer-0 SWA K-input normalization path differs from the pinned no-message path")
+        raise ValueError(
+            "layer-0 SWA K-input normalization path differs from the pinned no-message path"
+        )
     for role, (type_name, shape) in EXPECTED_ROLES.items():
         item = visit[role]
-        if item.get("type") != type_name or tuple(int(x) for x in item["shape"].split(",")) != shape:
+        if (
+            item.get("type") != type_name
+            or tuple(int(x) for x in item["shape"].split(",")) != shape
+        ):
             raise ValueError(f"{role} type or dimensions differ")
         values = read_values(item)
         if not np.isfinite(values).all():
@@ -60,9 +66,11 @@ def verify(capture: Path, expected_capture_sha256: str | None) -> dict:
     kcur = visit["kcur_output"]
     if activation.get("op") != "MUL" or activation.get("source1_name") != "blk.0.attn_norm.weight":
         raise ValueError("K projection input is not the learned layer-0 SWA normalization output")
-    if (projection.get("op") != "MUL_MAT"
-            or projection.get("source0_name") != "blk.0.attn_k.weight"
-            or projection.get("source1_name") != activation.get("node_name")):
+    if (
+        projection.get("op") != "MUL_MAT"
+        or projection.get("source0_name") != "blk.0.attn_k.weight"
+        or projection.get("source1_name") != activation.get("node_name")
+    ):
         raise ValueError("captured raw K projection source ancestry differs")
     if kcur.get("node_name") != "Kcur-0":
         raise ValueError("post-convolution callback identity differs")
@@ -73,11 +81,15 @@ def verify(capture: Path, expected_capture_sha256: str | None) -> dict:
     q_visit = q_visits.get("0", {})
     q_input = q_visit.get("q_projection_input", {})
     q_rms = q_visit.get("attention_rms_output", {})
-    if (q_metadata.get("source_revision") != SOURCE_REVISION
-            or activation.get("node_name") != q_input.get("node_name")
-            or activation.get("source0_name") != q_rms.get("node_name")
-            or not np.array_equal(input_values, read_values(q_input).reshape(-1))):
-        raise AssertionError("captured K input does not alias the pinned shared Q/SWA normalized input")
+    if (
+        q_metadata.get("source_revision") != SOURCE_REVISION
+        or activation.get("node_name") != q_input.get("node_name")
+        or activation.get("source0_name") != q_rms.get("node_name")
+        or not np.array_equal(input_values, read_values(q_input).reshape(-1))
+    ):
+        raise AssertionError(
+            "captured K input does not alias the pinned shared Q/SWA normalized input"
+        )
     return {
         "task": "P1.335",
         "model_sha256": MODEL_SHA256,

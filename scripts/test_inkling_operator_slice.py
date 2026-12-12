@@ -24,21 +24,33 @@ def flatten_trace(trace: dict) -> dict[str, float]:
         for index, value in enumerate(trace[field]["output"]):
             flat[f"{prefix}.output.{index}"] = value
     convolution = trace["convolution_state"]
-    for field, short in (("output", "output"), ("static_convolution", "static"),
-                         ("dynamic_convolution", "dynamic"), ("next_history", "next_history")):
+    for field, short in (
+        ("output", "output"),
+        ("static_convolution", "static"),
+        ("dynamic_convolution", "dynamic"),
+        ("next_history", "next_history"),
+    ):
         for index, value in enumerate(convolution[field]):
             flat[f"conv.{short}.{index}"] = value
     attention = trace["attention"]
-    for field, short in (("logits", "logit"), ("relative_scores", "relative"),
-                         ("key_weights", "weight"), ("output", "output")):
+    for field, short in (
+        ("logits", "logit"),
+        ("relative_scores", "relative"),
+        ("key_weights", "weight"),
+        ("output", "output"),
+    ):
         for index, value in enumerate(attention[field]):
             flat[f"attention.{short}.{index}"] = value
     flat["attention.sink_weight"] = attention["sink_weight"]
     router = trace["router"]
     for index, value in enumerate(router["router_logits"]):
         flat[f"router.logit.{index}"] = value
-    for field, short in (("probabilities", "probability"), ("selection_scores", "selection_score"),
-                         ("selected_experts", "selected"), ("scaled_weights", "weight")):
+    for field, short in (
+        ("probabilities", "probability"),
+        ("selection_scores", "selection_score"),
+        ("selected_experts", "selected"),
+        ("scaled_weights", "weight"),
+    ):
         for index, value in enumerate(router[field]):
             flat[f"router.{short}.{index}"] = value
     for rank, expert in enumerate(router["selected_experts"]):
@@ -64,7 +76,10 @@ class InklingOperatorSliceTest(unittest.TestCase):
 
     def test_router_selects_before_only_selected_situ_stages(self):
         trace = run_synthetic_operator_slice(self.fixture["inputs"])
-        self.assertEqual(set(trace["selected_situ"]), {str(index) for index in trace["router"]["selected_experts"]})
+        self.assertEqual(
+            set(trace["selected_situ"]),
+            {str(index) for index in trace["router"]["selected_experts"]},
+        )
 
     def test_repeat_state_and_stage_order_mutation_reject(self):
         trace = run_synthetic_operator_slice(self.fixture["inputs"])
@@ -84,9 +99,15 @@ class InklingOperatorSliceTest(unittest.TestCase):
         self.assertIsNotNone(compiler, "C compiler required for independent composition oracle")
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-operator-slice-oracle"
-            subprocess.run([compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True)
-            output = subprocess.run([str(executable)], check=True, capture_output=True, text=True).stdout
-        observed = {name: float(value) for name, value in (line.split() for line in output.splitlines())}
+            subprocess.run(
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+            )
+            output = subprocess.run(
+                [str(executable)], check=True, capture_output=True, text=True
+            ).stdout
+        observed = {
+            name: float(value) for name, value in (line.split() for line in output.splitlines())
+        }
         self.assertEqual(set(observed), set(self.fixture["expected"]))
         for name, expected in self.fixture["expected"].items():
             self.assertAlmostEqual(observed[name], expected, delta=1e-12, msg=name)

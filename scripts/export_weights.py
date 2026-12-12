@@ -19,9 +19,17 @@ import struct
 import time
 import numpy as np
 from asmbin_metadata import (
-    DTYPE_F32, DTYPE_Q8, GLOBAL_LAYER, LAYOUT_F32, LAYOUT_Q8_SPLIT_F16,
-    LAYOUT_Q8_SPLIT_F32, DTYPE_Q4_0, LAYOUT_Q4_0, TENSOR_IDS,
-    TensorDescriptor, encode_table, ENTRY_BYTES,
+    DTYPE_F32,
+    DTYPE_Q8,
+    GLOBAL_LAYER,
+    LAYOUT_F32,
+    LAYOUT_Q8_SPLIT_F16,
+    LAYOUT_Q8_SPLIT_F32,
+    DTYPE_Q4_0,
+    LAYOUT_Q4_0,
+    TensorDescriptor,
+    encode_table,
+    ENTRY_BYTES,
 )
 
 MAGIC = b"ASML"
@@ -105,7 +113,7 @@ def eos_token_ids(model_dir, cfg, tok_path):
             generation = json.load(f)
     for source in (generation, cfg):
         e = source.get("eos_token_id")
-        for x in (e if isinstance(e, list) else [e] if e is not None else []):
+        for x in e if isinstance(e, list) else [e] if e is not None else []:
             if int(x) not in ids:
                 ids.append(int(x))
     try:
@@ -133,12 +141,16 @@ def quantize_matrix_q8_0_row_split(w: np.ndarray, scale_dtype: str = "fp16") -> 
     if scale_dtype == "fp16":
         scale_f16 = scale_f32.astype(np.float16)
         scale_eff = scale_f16.astype(np.float32)
-        inv_scale = np.where(scale_eff > 0.0, np.float32(1.0) / scale_eff, np.float32(0.0)).astype(np.float32)
+        inv_scale = np.where(scale_eff > 0.0, np.float32(1.0) / scale_eff, np.float32(0.0)).astype(
+            np.float32
+        )
         q = np.clip(np.rint(blocks * inv_scale[:, :, None]), -127, 127).astype(np.int8)
         s_bytes = scale_f16.astype("<f2").view(np.uint8).reshape(M, nb * 2)
         scale_bytes_per_block = 2
     elif scale_dtype == "fp32":
-        inv_scale = np.where(scale_f32 > 0.0, np.float32(1.0) / scale_f32, np.float32(0.0)).astype(np.float32)
+        inv_scale = np.where(scale_f32 > 0.0, np.float32(1.0) / scale_f32, np.float32(0.0)).astype(
+            np.float32
+        )
         q = np.clip(np.rint(blocks * inv_scale[:, :, None]), -127, 127).astype(np.int8)
         s_bytes = scale_f32.astype("<f4").view(np.uint8).reshape(M, nb * 4)
         scale_bytes_per_block = 4
@@ -160,7 +172,7 @@ def quantize_matrix_q4_0(w: np.ndarray) -> bytes:
     output = bytearray()
     # Bound temporary storage while avoiding a Python call per 32-value block.
     for row_start in range(0, rows, 4096):
-        batch = np.ascontiguousarray(w[row_start:row_start + 4096], dtype=np.float32)
+        batch = np.ascontiguousarray(w[row_start : row_start + 4096], dtype=np.float32)
         if not np.isfinite(batch).all():
             raise ValueError("Q4_0 input values must be finite")
         blocks = batch.reshape(batch.shape[0], blocks_per_row, 32)
@@ -170,7 +182,8 @@ def quantize_matrix_q4_0(w: np.ndarray) -> bytes:
         inverse = np.divide(np.float32(1.0), scales, out=np.zeros_like(scales), where=scales != 0.0)
         normalized = np.add(
             np.multiply(blocks, inverse[..., None], dtype=np.float32),
-            np.float32(8.5), dtype=np.float32,
+            np.float32(8.5),
+            dtype=np.float32,
         )
         quantized = np.clip(normalized.astype(np.int32), 0, 15).astype(np.uint8)
         packed = quantized[..., :16] | (quantized[..., 16:] << 4)
@@ -197,7 +210,9 @@ def build_tokenizer_blob(tok_json_path: str, vocab_size: int) -> bytes:
     unk_id = vocab.get(tj["model"].get("unk_token") or "", 0)
     missing = [b for b in range(256) if b2u[b] not in vocab]
     if missing:
-        print(f"Tokenizer: {len(missing)} byte(s) without a token (e.g. 0x{missing[0]:02x}) -> id {unk_id}")
+        print(
+            f"Tokenizer: {len(missing)} byte(s) without a token (e.g. 0x{missing[0]:02x}) -> id {unk_id}"
+        )
     byte_to_tok = np.array([vocab.get(b2u[b], unk_id) for b in range(256)], dtype=np.uint32)
 
     # 2. Raw decoded UTF-8 byte string for every token ID 0..vocab_size-1
@@ -253,7 +268,7 @@ def build_tokenizer_blob(tok_json_path: str, vocab_size: int) -> bytes:
     avg_probe = total_probes / len(merges) if merges else 0.0
     print(
         f"Tokenizer: {len(merges)} merges in {HT_SIZE} slots "
-        f"(load={len(merges)/HT_SIZE:.3f}, avg_probe={avg_probe:.2f}, max_probe={max_probe}), "
+        f"(load={len(merges) / HT_SIZE:.3f}, avg_probe={avg_probe:.2f}, max_probe={max_probe}), "
         f"tok_bytes={len(tok_bytes):,} B"
     )
 
@@ -289,7 +304,14 @@ def build_tokenizer_blob(tok_json_path: str, vocab_size: int) -> bytes:
     return bytes(buf)
 
 
-def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtype: str = "fp16", tensor_metadata: bool = False, q4_tensors=()):
+def export_model(
+    model_dir: str,
+    out_path: str,
+    max_seq_len: int = 0,
+    scale_dtype: str = "fp16",
+    tensor_metadata: bool = False,
+    q4_tensors=(),
+):
     """max_seq_len: context limit stored in the header (0 = the model's max_position_embeddings);
     the runtime -c option can only lower it."""
     t0 = time.time()
@@ -321,7 +343,9 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
         rope_factor = float(rs["factor"])
         rope_orig_ctx = int(rs["original_max_position_embeddings"])
         for k in ("beta_fast", "beta_slow", "attention_factor", "mscale", "mscale_all_dim"):
-            assert k not in rs, f"rope_scaling.{k} is not supported (llm.asm assumes the HF defaults)"
+            assert k not in rs, (
+                f"rope_scaling.{k} is not supported (llm.asm assumes the HF defaults)"
+            )
     elif rs_type in (None, "default"):
         rope_factor, rope_orig_ctx = 0.0, 0
     else:
@@ -337,7 +361,9 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
     if tie_emb and 14 in q4_tensors:
         raise ValueError("Q4_0 tensor ID 14 is absent when embeddings are tied")
     qk_norm = "model.layers.0.self_attn.q_norm.weight" in hdr  # Qwen3; Llama / Mistral have none
-    if any(k.endswith((".q_proj.bias", ".k_proj.bias", ".v_proj.bias", ".o_proj.bias")) for k in hdr):
+    if any(
+        k.endswith((".q_proj.bias", ".k_proj.bias", ".v_proj.bias", ".o_proj.bias")) for k in hdr
+    ):
         raise ValueError("attention biases (Qwen2-style) are not supported")
     eos_ids = eos_token_ids(model_dir, cfg, tok_path)
 
@@ -349,15 +375,29 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
     def write_tensor(tensor_id, layer, dtype, layout, dims, payload):
         offset = out.tell()
         out.write(payload)
-        descriptors.append(TensorDescriptor(tensor_id, layer, dtype, layout, tuple(dims), offset, len(payload)))
+        descriptors.append(
+            TensorDescriptor(tensor_id, layer, dtype, layout, tuple(dims), offset, len(payload))
+        )
 
     def write_weight(tensor_id, layer, matrix):
         if tensor_id in q4_tensors:
-            write_tensor(tensor_id, layer, DTYPE_Q4_0, LAYOUT_Q4_0, matrix.shape,
-                         quantize_matrix_q4_0(matrix))
+            write_tensor(
+                tensor_id,
+                layer,
+                DTYPE_Q4_0,
+                LAYOUT_Q4_0,
+                matrix.shape,
+                quantize_matrix_q4_0(matrix),
+            )
         else:
-            write_tensor(tensor_id, layer, DTYPE_Q8, q8_layout, matrix.shape,
-                         quantize_matrix_q8_0_row_split(matrix, scale_dtype=scale_dtype))
+            write_tensor(
+                tensor_id,
+                layer,
+                DTYPE_Q8,
+                q8_layout,
+                matrix.shape,
+                quantize_matrix_q8_0_row_split(matrix, scale_dtype=scale_dtype),
+            )
 
     with open(st_path, "rb") as sf, open(out_path, "wb") as out:
         # Reserve header
@@ -396,17 +436,23 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
                 k_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.self_attn.k_norm.weight")
             else:  # unused slots (flag clear) keep the layer layout identical
                 q_norm = k_norm = np.ones(head_dim, np.float32)
-            post_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.post_attention_layernorm.weight")
+            post_norm = read_tensor_f32(
+                sf, hdr, data_offset, f"{prefix}.post_attention_layernorm.weight"
+            )
 
             assert in_norm.shape == (dim,)
             assert q_norm.shape == (head_dim,)
             assert k_norm.shape == (head_dim,)
             assert post_norm.shape == (dim,)
 
-            write_tensor(2, l, DTYPE_F32, LAYOUT_F32, in_norm.shape, in_norm.astype("<f4").tobytes())
+            write_tensor(
+                2, l, DTYPE_F32, LAYOUT_F32, in_norm.shape, in_norm.astype("<f4").tobytes()
+            )
             write_tensor(3, l, DTYPE_F32, LAYOUT_F32, q_norm.shape, q_norm.astype("<f4").tobytes())
             write_tensor(4, l, DTYPE_F32, LAYOUT_F32, k_norm.shape, k_norm.astype("<f4").tobytes())
-            write_tensor(5, l, DTYPE_F32, LAYOUT_F32, post_norm.shape, post_norm.astype("<f4").tobytes())
+            write_tensor(
+                5, l, DTYPE_F32, LAYOUT_F32, post_norm.shape, post_norm.astype("<f4").tobytes()
+            )
 
             # 7 Q8_0 projection matrices in fixed order
             proj_specs = [
@@ -421,7 +467,9 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
             for tensor_id, (name, expected_shape) in enumerate(proj_specs, 6):
                 pad64(out)
                 mat = read_tensor_f32(sf, hdr, data_offset, name)
-                assert mat.shape == expected_shape, f"{name}: got {mat.shape}, expected {expected_shape}"
+                assert mat.shape == expected_shape, (
+                    f"{name}: got {mat.shape}, expected {expected_shape}"
+                )
                 write_weight(tensor_id, l, mat)
 
             layer_end = pad64(out)
@@ -429,7 +477,9 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
             if l == 0:
                 layer_stride = this_stride
             else:
-                assert this_stride == layer_stride, f"Layer {l} stride {this_stride} != {layer_stride}"
+                assert this_stride == layer_stride, (
+                    f"Layer {l} stride {this_stride} != {layer_stride}"
+                )
 
             if (l + 1) % 7 == 0 or l == n_layers - 1:
                 print(f"  Exported layer {l + 1}/{n_layers} (stride={layer_stride:,} B)")
@@ -438,7 +488,14 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
         off_final_norm = pad64(out)
         final_norm = read_tensor_f32(sf, hdr, data_offset, "model.norm.weight")
         assert final_norm.shape == (dim,)
-        write_tensor(13, GLOBAL_LAYER, DTYPE_F32, LAYOUT_F32, final_norm.shape, final_norm.astype("<f4").tobytes())
+        write_tensor(
+            13,
+            GLOBAL_LAYER,
+            DTYPE_F32,
+            LAYOUT_F32,
+            final_norm.shape,
+            final_norm.astype("<f4").tobytes(),
+        )
 
         # 5. Untied LM head (same Q8_0 row format as the embedding)
         off_lm_head = 0
@@ -462,7 +519,11 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
         file_size = pad64(out)
 
         # Write 128-byte header
-        flags = (FLAG_TIED_EMB if tie_emb else 0) | (FLAG_QK_NORM if qk_norm else 0) | (FLAG_FP16_SCALES if use_fp16 else 0)
+        flags = (
+            (FLAG_TIED_EMB if tie_emb else 0)
+            | (FLAG_QK_NORM if qk_norm else 0)
+            | (FLAG_FP16_SCALES if use_fp16 else 0)
+        )
         eos_1, eos_2 = eos_ids
         header = struct.pack(
             "<4sIIIIIIIIIffIIIIQQQQQQfIQ",
@@ -496,7 +557,9 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
         out.seek(0)
         out.write(header)
         if tensor_metadata:
-            extension = struct.pack("<QQII8x", metadata_offset, metadata_size, len(descriptors), ENTRY_BYTES)
+            extension = struct.pack(
+                "<QQII8x", metadata_offset, metadata_size, len(descriptors), ENTRY_BYTES
+            )
             assert len(extension) == 32
             out.write(extension)
 
@@ -513,16 +576,39 @@ def export_model(model_dir: str, out_path: str, max_seq_len: int = 0, scale_dtyp
 
 def main():
     ap = argparse.ArgumentParser(description="Export Qwen3-0.6B safetensors to .asmbin Q8_0/Q4_0")
-    ap.add_argument("--model-dir", default="models/qwen3-0.6b-bf16", help="Directory containing Qwen3-0.6B config.json, model.safetensors, tokenizer.json")
+    ap.add_argument(
+        "--model-dir",
+        default="models/qwen3-0.6b-bf16",
+        help="Directory containing Qwen3-0.6B config.json, model.safetensors, tokenizer.json",
+    )
     ap.add_argument("--out", default="models/qwen3-0.6b-q8_0.asmbin", help="Output .asmbin path")
-    ap.add_argument("--max-seq-len", type=int, default=0, help="header context limit (default: the model's)")
-    ap.add_argument("--scale-dtype", choices=["fp16", "fp32"], default="fp16", help="Per-block Q8_0 scale dtype (fp16 -> v2 compact, fp32 -> v1 legacy)")
-    ap.add_argument("--tensor-metadata", action="store_true", help="write .asmbin v3 per-tensor descriptors")
-    ap.add_argument("--q4-tensors", default="", help="comma-separated tensor IDs to store as experimental Q4_0 (requires --tensor-metadata)")
+    ap.add_argument(
+        "--max-seq-len", type=int, default=0, help="header context limit (default: the model's)"
+    )
+    ap.add_argument(
+        "--scale-dtype",
+        choices=["fp16", "fp32"],
+        default="fp16",
+        help="Per-block Q8_0 scale dtype (fp16 -> v2 compact, fp32 -> v1 legacy)",
+    )
+    ap.add_argument(
+        "--tensor-metadata", action="store_true", help="write .asmbin v3 per-tensor descriptors"
+    )
+    ap.add_argument(
+        "--q4-tensors",
+        default="",
+        help="comma-separated tensor IDs to store as experimental Q4_0 (requires --tensor-metadata)",
+    )
     args = ap.parse_args()
     q4_tensors = [int(value) for value in args.q4_tensors.split(",") if value]
-    export_model(args.model_dir, args.out, args.max_seq_len, scale_dtype=args.scale_dtype,
-                 tensor_metadata=args.tensor_metadata, q4_tensors=q4_tensors)
+    export_model(
+        args.model_dir,
+        args.out,
+        args.max_seq_len,
+        scale_dtype=args.scale_dtype,
+        tensor_metadata=args.tensor_metadata,
+        q4_tensors=q4_tensors,
+    )
 
 
 if __name__ == "__main__":

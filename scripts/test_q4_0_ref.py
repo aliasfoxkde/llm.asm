@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Known-vector and deterministic error checks for the independent Q4_0 oracle."""
+
 import hashlib
 import json
 import math
@@ -7,7 +8,7 @@ import random
 import struct
 import unittest
 
-from q4_0_ref import BLOCK_BYTES, BLOCK_VALUES, dequantize_q4_0, quantize_q4_0
+from q4_0_ref import BLOCK_BYTES, dequantize_q4_0, quantize_q4_0
 
 
 class Q4_0ReferenceTests(unittest.TestCase):
@@ -65,10 +66,16 @@ def error_report():
     norm_a = math.sqrt(sum(a * a for a in source))
     norm_b = math.sqrt(sum(b * b for b in decoded))
     return {
-        "seed": "0x514030", "values": len(source), "blocks": len(packed) // BLOCK_BYTES,
-        "source_sha256_f32_le": hashlib.sha256(b"".join(struct.pack("<f", x) for x in source)).hexdigest(),
-        "packed_bytes": len(packed), "packed_sha256": hashlib.sha256(packed).hexdigest(),
-        "mae": sum(abs(e) for e in errors) / len(errors), "rmse": math.sqrt(mse),
+        "seed": "0x514030",
+        "values": len(source),
+        "blocks": len(packed) // BLOCK_BYTES,
+        "source_sha256_f32_le": hashlib.sha256(
+            b"".join(struct.pack("<f", x) for x in source)
+        ).hexdigest(),
+        "packed_bytes": len(packed),
+        "packed_sha256": hashlib.sha256(packed).hexdigest(),
+        "mae": sum(abs(e) for e in errors) / len(errors),
+        "rmse": math.sqrt(mse),
         "max_abs_error": max(abs(e) for e in errors),
         "cosine_similarity": dot / (norm_a * norm_b),
     }

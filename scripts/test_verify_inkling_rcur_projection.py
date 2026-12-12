@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Focused tests for BF16×F32 reference and relative clipping."""
+
 from __future__ import annotations
 
 import sys
@@ -25,8 +26,12 @@ class RcurProjectionTests(unittest.TestCase):
         activation = np.asarray([1.00390625, 2.0], dtype=np.float32)
         result = bf16_f32_projection(words.tobytes(), activation, rows=2, columns=2)
         rounded = round_f32_to_bf16(activation)
-        expected = np.asarray(np.sum(weights.astype(np.float64) * rounded.astype(np.float64),
-                                     axis=1, dtype=np.float64), dtype=np.float32)
+        expected = np.asarray(
+            np.sum(
+                weights.astype(np.float64) * rounded.astype(np.float64), axis=1, dtype=np.float64
+            ),
+            dtype=np.float32,
+        )
         np.testing.assert_array_equal(result, expected)
 
     def test_clip_rows_limits_each_relative_head(self) -> None:

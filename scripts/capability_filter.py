@@ -56,7 +56,10 @@ def check_candidate(
     minimum_driver = requirements.get("min_driver_version")
     if minimum_driver is not None:
         backend_name = requirements.get("driver_backend")
-        backend = next((item for item in environment.get("backends", []) if item.get("name") == backend_name), None)
+        backend = next(
+            (item for item in environment.get("backends", []) if item.get("name") == backend_name),
+            None,
+        )
         actual = version_tuple(str(backend.get("driver_version", ""))) if backend else None
         required = version_tuple(str(minimum_driver))
         if actual is None or required is None or actual < required:
@@ -80,9 +83,13 @@ def check_candidate(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hardware", required=True, type=Path, help="hardware fingerprint JSON")
-    parser.add_argument("--environment", required=True, type=Path, help="execution-environment fingerprint JSON")
+    parser.add_argument(
+        "--environment", required=True, type=Path, help="execution-environment fingerprint JSON"
+    )
     parser.add_argument("--model", required=True, type=Path, help="model fingerprint JSON")
-    parser.add_argument("--plan", required=True, type=Path, help="JSON with candidates and physical_gates")
+    parser.add_argument(
+        "--plan", required=True, type=Path, help="JSON with candidates and physical_gates"
+    )
     args = parser.parse_args()
     hardware_doc = json.loads(args.hardware.read_text())
     environment_doc = json.loads(args.environment.read_text())
@@ -97,7 +104,9 @@ def main() -> int:
             model_doc["model"],
             plan.get("physical_gates", {}),
         )
-        results.append({"id": candidate.get("id"), "eligible": not reasons, "rejection_reasons": reasons})
+        results.append(
+            {"id": candidate.get("id"), "eligible": not reasons, "rejection_reasons": reasons}
+        )
     print(json.dumps({"results": results}, indent=2))
     return 0 if all(item["eligible"] for item in results) else 2
 

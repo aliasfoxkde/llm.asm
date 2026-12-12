@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconstruct captured Inkling layer-4 state from source-ordered operands."""
+
 from __future__ import annotations
 
 import argparse
@@ -35,21 +36,46 @@ def sha256(path: Path) -> str:
 
 def load_operator(root: Path, temporary: Path):
     library_path = temporary / "libinkling_residual_add.so"
-    subprocess.run([
-        "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-        "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-        "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-        "-shared", str(root / "shared/inkling_residual_add.c"), "-lm",
-        "-o", str(library_path),
-    ], check=True)
-    subprocess.run([
-        "python3", str(root / "scripts/audit_isa.py"), "--no-avx",
-        str(library_path),
-    ], check=True)
+    subprocess.run(
+        [
+            "cc",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-ffp-contract=off",
+            "-fno-tree-vectorize",
+            "-march=x86-64",
+            "-mno-avx",
+            "-mno-avx2",
+            "-mno-fma",
+            "-mno-f16c",
+            "-fPIC",
+            "-shared",
+            str(root / "shared/inkling_residual_add.c"),
+            "-lm",
+            "-o",
+            str(library_path),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "python3",
+            str(root / "scripts/audit_isa.py"),
+            "--no-avx",
+            str(library_path),
+        ],
+        check=True,
+    )
     library = ctypes.CDLL(str(library_path))
     pointer = ctypes.POINTER(ctypes.c_float)
     library.inkling_residual_add_f32.argtypes = [
-        pointer, pointer, ctypes.c_uint64, pointer,
+        pointer,
+        pointer,
+        ctypes.c_uint64,
+        pointer,
     ]
     library.inkling_residual_add_f32.restype = ctypes.c_int
     return library.inkling_residual_add_f32
@@ -77,8 +103,10 @@ def add(function, left: np.ndarray, right: np.ndarray) -> np.ndarray:
     output = np.empty_like(left)
     pointer = ctypes.POINTER(ctypes.c_float)
     status = function(
-        left.ctypes.data_as(pointer), right.ctypes.data_as(pointer),
-        ELEMENTS, output.ctypes.data_as(pointer),
+        left.ctypes.data_as(pointer),
+        right.ctypes.data_as(pointer),
+        ELEMENTS,
+        output.ctypes.data_as(pointer),
     )
     if status:
         raise ValueError(f"baseline residual add rejected layer-4 input: {status}")
@@ -129,7 +157,10 @@ def validate(root: Path, model: Path, trace: Path, oracle: Path) -> dict:
                 for role, (node, operation) in EXPECTED_ROLES.items()
             }
             expected = values(
-                oracle_visits[slot]["prior_l_out"], "l_out-4 oracle", "l_out-4", "ADD",
+                oracle_visits[slot]["prior_l_out"],
+                "l_out-4 oracle",
+                "l_out-4",
+                "ADD",
             )
             actual = add(
                 function,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Paired operator benchmark for the experimental AVX2 and SSE2 batch8 paths."""
+
 from __future__ import annotations
 
 import argparse
@@ -38,13 +39,25 @@ def main() -> None:
     weight_bytes = args.weight_payload.read_bytes()
     matrix_storage = (ctypes.c_uint16 * (2304 * 384)).from_buffer_copy(weight_bytes)
     matrix = ctypes.cast(matrix_storage, ctypes.POINTER(ctypes.c_uint16))
-    descriptor = TensorRange(30, 2, (ctypes.c_uint64 * 2)(2304, 384), len(weight_bytes),
-                             0, 384, len(weight_bytes), matrix)
+    descriptor = TensorRange(
+        30,
+        2,
+        (ctypes.c_uint64 * 2)(2304, 384),
+        len(weight_bytes),
+        0,
+        384,
+        len(weight_bytes),
+        matrix,
+    )
     outputs = np.empty((8, 384), dtype=np.float32)
 
     library = ctypes.CDLL(str(args.runtime.resolve()))
-    signature = [ctypes.POINTER(TensorRange), ctypes.POINTER(ctypes.c_float),
-                 ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
+    signature = [
+        ctypes.POINTER(TensorRange),
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float),
+    ]
     candidate = library.inkling_bf16_project_batch8_avx2
     candidate.argtypes, candidate.restype = signature, ctypes.c_int
     sse2 = library.inkling_bf16_project_batch8_sse2
@@ -64,8 +77,7 @@ def main() -> None:
         elapsed = time.perf_counter_ns() - start
         return elapsed, time.process_time_ns() - cpu_start
 
-    backends = {"sse2": sse2, "avx2_gather": candidate,
-                "avx2_staged": staged, "avx2_nasm": nasm}
+    backends = {"sse2": sse2, "avx2_gather": candidate, "avx2_staged": staged, "avx2_nasm": nasm}
     for _ in range(args.warmups):
         for api in backends.values():
             measure(api)
@@ -87,25 +99,42 @@ def main() -> None:
     args.raw.parent.mkdir(parents=True, exist_ok=True)
     args.raw.write_text(
         "sample\torder\tsse2_ns\tsse2_cpu_ns\tavx2_gather_ns\tavx2_gather_cpu_ns\t"
-        "avx2_staged_ns\tavx2_staged_cpu_ns\tavx2_nasm_ns\tavx2_nasm_cpu_ns\n" + "".join(
+        "avx2_staged_ns\tavx2_staged_cpu_ns\tavx2_nasm_ns\tavx2_nasm_cpu_ns\n"
+        + "".join(
             f"{r['sample']}\t{r['order']}\t{r['sse2_ns']}\t{r['sse2_cpu_ns']}\t"
             f"{r['avx2_gather_ns']}\t{r['avx2_gather_cpu_ns']}\t"
             f"{r['avx2_staged_ns']}\t{r['avx2_staged_cpu_ns']}\t"
-            f"{r['avx2_nasm_ns']}\t{r['avx2_nasm_cpu_ns']}\n" for r in rows))
+            f"{r['avx2_nasm_ns']}\t{r['avx2_nasm_cpu_ns']}\n"
+            for r in rows
+        )
+    )
     sse2_median = statistics.median(r["sse2_ns"] for r in rows)
     avx2_median = statistics.median(r["avx2_gather_ns"] for r in rows)
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], check=True,
-                            capture_output=True, text=True).stdout.strip()
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
     report = {
-        "task": args.task, "run_id": f"{args.task.lower()}-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(), "source_commit": commit,
-        "dirty_tree": bool(subprocess.run(["git", "status", "--porcelain"], check=True,
-                                          capture_output=True, text=True).stdout.strip()),
-        "host": {"node": platform.node(), "system": platform.system(), "release": platform.release(),
-                 "machine": platform.machine(), "cpu": cpu_info()},
+        "task": args.task,
+        "run_id": f"{args.task.lower()}-{platform.node()}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "source_commit": commit,
+        "dirty_tree": bool(
+            subprocess.run(
+                ["git", "status", "--porcelain"], check=True, capture_output=True, text=True
+            ).stdout.strip()
+        ),
+        "host": {
+            "node": platform.node(),
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "cpu": cpu_info(),
+        },
         "source_sha256": {
-            path: sha256(Path(path)) for path in (
-                "shared/inkling_bf16_runtime.c", "shared/inkling_bf16_runtime.h",
+            path: sha256(Path(path))
+            for path in (
+                "shared/inkling_bf16_runtime.c",
+                "shared/inkling_bf16_runtime.h",
                 "shared/inkling_bf16_batch8_avx2.c",
                 "shared/inkling_bf16_batch8_avx2_nasm.c",
                 "shared/inkling_bf16_batch8_avx2_nasm.asm",
@@ -114,34 +143,50 @@ def main() -> None:
             )
         },
         "runtime_binary_sha256": sha256(args.runtime),
-        "fixture": {"weight_sha256": sha256(args.weight_payload), "capture_sha256": sha256(args.capture),
-                    "input_width": 2304, "rows": 384, "tokens": 8, "weight_bytes": len(weight_bytes)},
-        "execution": {"threads": 1, "warmups_per_backend": args.warmups,
-                      "paired_samples": args.samples, "pairing": "alternating order",
-                      "scope": "CPU operator only; warm resident matrix",
-                      "cpu_affinity": sorted(os.sched_getaffinity(0))},
+        "fixture": {
+            "weight_sha256": sha256(args.weight_payload),
+            "capture_sha256": sha256(args.capture),
+            "input_width": 2304,
+            "rows": 384,
+            "tokens": 8,
+            "weight_bytes": len(weight_bytes),
+        },
+        "execution": {
+            "threads": 1,
+            "warmups_per_backend": args.warmups,
+            "paired_samples": args.samples,
+            "pairing": "alternating order",
+            "scope": "CPU operator only; warm resident matrix",
+            "cpu_affinity": sorted(os.sched_getaffinity(0)),
+        },
         "sse2": summary(rows, "sse2_ns", 2 * 2304 * 384 * 8),
         "avx2_gather_candidate": summary(rows, "avx2_gather_ns", 2 * 2304 * 384 * 8),
         "avx2_staged_candidate": summary(rows, "avx2_staged_ns", 2 * 2304 * 384 * 8),
         "avx2_nasm_candidate": summary(rows, "avx2_nasm_ns", 2 * 2304 * 384 * 8),
         "gather_speedup_vs_sse2": sse2_median / avx2_median,
-        "staged_speedup_vs_sse2": sse2_median / statistics.median(
-            r["avx2_staged_ns"] for r in rows),
-        "nasm_speedup_vs_sse2": sse2_median / statistics.median(
-            r["avx2_nasm_ns"] for r in rows),
-        "raw_log_sha256": sha256(args.raw), "samples": rows,
+        "staged_speedup_vs_sse2": sse2_median
+        / statistics.median(r["avx2_staged_ns"] for r in rows),
+        "nasm_speedup_vs_sse2": sse2_median / statistics.median(r["avx2_nasm_ns"] for r in rows),
+        "raw_log_sha256": sha256(args.raw),
+        "samples": rows,
         "end_to_end_model_performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({"task": args.task, "sse2_median_ns": sse2_median,
-                      "avx2_gather_median_ns": avx2_median,
-                      "avx2_staged_median_ns": statistics.median(
-                          r["avx2_staged_ns"] for r in rows),
-                      "avx2_nasm_median_ns": statistics.median(
-                          r["avx2_nasm_ns"] for r in rows),
-                      "staged_speedup_vs_sse2": report["staged_speedup_vs_sse2"],
-                      "nasm_speedup_vs_sse2": report["nasm_speedup_vs_sse2"]}, indent=2))
+    print(
+        json.dumps(
+            {
+                "task": args.task,
+                "sse2_median_ns": sse2_median,
+                "avx2_gather_median_ns": avx2_median,
+                "avx2_staged_median_ns": statistics.median(r["avx2_staged_ns"] for r in rows),
+                "avx2_nasm_median_ns": statistics.median(r["avx2_nasm_ns"] for r in rows),
+                "staged_speedup_vs_sse2": report["staged_speedup_vs_sse2"],
+                "nasm_speedup_vs_sse2": report["nasm_speedup_vs_sse2"],
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

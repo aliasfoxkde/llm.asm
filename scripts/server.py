@@ -23,6 +23,7 @@ with the prompt (multi-turn chats only prefill the new turn). An engine that die
 error) is restarted; the request it was serving fails with HTTP 500.
 Only the Python standard library and `tokenizers` (HF) are needed.
 """
+
 import argparse
 import hashlib
 import json
@@ -35,6 +36,7 @@ import time
 import uuid
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
 from tokenizers import Tokenizer
 
@@ -220,7 +222,6 @@ class Engine:
     def __init__(self, idx, cmd):
         self.idx, self.cmd = idx, cmd
         self.cached = []  # token ids whose KV the engine holds (prompt + output)
-        self.proc = None
         self.start()
 
     def start(self):
@@ -232,7 +233,10 @@ class Engine:
             text=True,
             bufsize=1,
         )
-        line = self.proc.stdout.readline()
+        stdout = self.proc.stdout
+        if stdout is None:  # stdout=PIPE guarantees this
+            raise EngineError(f"engine {self.idx} has no stdout pipe")
+        line = stdout.readline()
         if not line.startswith("READY"):
             raise EngineError(f"engine {self.idx} failed to start: {line!r}")
         _, self.max_seq, self.vocab = line.split()
@@ -252,19 +256,23 @@ class Engine:
         body = "".join(s.encode().hex() + "\n" for s in stops) + ",".join(map(str, ids)) + "\n"
         out = []
         clean = False  # True once the engine is idle again (its "E" or "X" line was read)
+        stdin = self.proc.stdin
+        stdout = self.proc.stdout
+        if stdin is None or stdout is None:  # stdin/stdout=PIPE guarantee these
+            raise EngineError(f"engine {self.idx} has no stdin/stdout pipe")
         try:
-            self.proc.stdin.write(hdr + body)
-            self.proc.stdin.flush()
+            stdin.write(hdr + body)
+            stdin.flush()
             while True:
-                line = self.proc.stdout.readline()
+                line = stdout.readline()
                 if not line:
                     raise EngineError("engine exited")
                 f = line.split()
                 if f[0] == "C":
                     n = int(f[1])
                     cands = [(int(f[2 + 2 * j]), int(f[3 + 2 * j]) / 1e6) for j in range(n)]
-                    self.proc.stdin.write(f"S {chooser(cands)}\n")
-                    self.proc.stdin.flush()
+                    stdin.write(f"S {chooser(cands)}\n")
+                    stdin.flush()
                 elif f[0] == "P":
                     yield ("P", int(f[1]))
                 elif f[0] == "T":
@@ -970,6 +978,8 @@ class App:
         session ToolCall dataclasses instead of OpenAI dicts.
         """
         sess = self._sess
+        if sess is None:  # session mode guarantees the module is imported
+            raise RuntimeError("session module unavailable")
 
         def extract(text):
             reasoning = None
@@ -1032,6 +1042,8 @@ class App:
                 gen_defaults[k] = gen[k]
 
         sess = self._sess
+        if sess is None:  # session mode guarantees the module is imported
+            raise ApiError(500, "session module unavailable", code="internal")
         session_id = "sess_" + uuid.uuid4().hex[:24]
         adapter = sess.ServerEngineAdapter(
             pool=self.pool,
@@ -1082,7 +1094,7 @@ class App:
                 _, old = self.sessions.popitem(last=False)
                 try:
                     old["coord"].stop()
-                except self._sess.InvalidStateError:
+                except sess.InvalidStateError:
                     pass  # already closed by a concurrent DELETE
         return rec
 
@@ -1495,7 +1507,7 @@ def make_handler(app):
                 self.sse_event({"type": typ, "sequence_number": seq[0], **kw})
                 seq[0] += 1
 
-            cur = {"kind": None, "item": None, "text": ""}
+            cur: dict[str, Any] = {"kind": None, "item": None, "text": ""}
 
             def close_current(status="completed"):
                 kind, item, i = cur["kind"], cur["item"], len(resp["output"]) - 1

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic assembly/C/Python checks for the baseline Q4_K row operator."""
+
 from __future__ import annotations
 
 import argparse
@@ -45,11 +46,15 @@ def main() -> int:
         fp64_error = abs(float(assembly) - reference)
         max_fp64 = max(max_fp64, fp64_error)
         if c_error > 1e-6 or fp64_error > 0.05 + 2e-5 * abs(reference):
-            raise AssertionError(f"Q4_K parity failed for {nblocks} blocks: C={c_error}, FP64={fp64_error}")
+            raise AssertionError(
+                f"Q4_K parity failed for {nblocks} blocks: C={c_error}, FP64={fp64_error}"
+            )
     invalid = subprocess.run([str(args.bin), "--invalid"], capture_output=True)
     if invalid.returncode:
         raise AssertionError("Q4_K operator did not reject invalid ABI arguments")
-    print(f"PASS Q4_K x Q8_K scalar row: blocks=1/2/9, assembly/C max error {max_c:.7g}, Python FP64-dot max error {max_fp64:.7g}")
+    print(
+        f"PASS Q4_K x Q8_K scalar row: blocks=1/2/9, assembly/C max error {max_c:.7g}, Python FP64-dot max error {max_fp64:.7g}"
+    )
     return 0
 
 

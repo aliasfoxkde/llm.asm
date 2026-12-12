@@ -16,6 +16,7 @@ Examples:
 
 Exit status 0 = all assertions passed, 1 = assertion failed, 2 = usage/setup.
 """
+
 import argparse
 import os
 import re
@@ -46,10 +47,17 @@ def build_cmd(a):
         if a.mode == "gen":
             cmd += ["-append", f'prompt="{a.prompt}" max_tokens={a.max_tokens} think=0 shutdown=1']
     cmd += [
-        "-display", "none", "-no-reboot",
-        "-chardev", "stdio,id=s0,mux=on,signal=off",
-        "-serial", "chardev:s0", "-mon", "chardev=s0",
-        "-device", "isa-debug-exit,iobase=0x501,iosize=0x02",
+        "-display",
+        "none",
+        "-no-reboot",
+        "-chardev",
+        "stdio,id=s0,mux=on,signal=off",
+        "-serial",
+        "chardev:s0",
+        "-mon",
+        "chardev=s0",
+        "-device",
+        "isa-debug-exit,iobase=0x501,iosize=0x02",
     ]
     return cmd
 
@@ -57,8 +65,9 @@ def build_cmd(a):
 def run_qemu(cmd, goal, timeout):
     """Run QEMU, return (output bytes, goal_seen, exit code, elapsed)."""
     t0 = time.time()
-    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, bufsize=0)
+    p = subprocess.Popen(
+        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0
+    )
     buf, seen = b"", False
     end = t0 + timeout
     while time.time() < end:
@@ -97,11 +106,15 @@ def run_qemu(cmd, goal, timeout):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("mode", choices=["banner", "gen"])
     ap.add_argument("--kernel", default="build/asm-llm-os.elf")
     ap.add_argument("--model", default="models/qwen3-0.6b-q8_0.asmbin")
-    ap.add_argument("--iso", help="boot this GRUB ISO instead of -kernel/-initrd (banner mode only)")
+    ap.add_argument(
+        "--iso", help="boot this GRUB ISO instead of -kernel/-initrd (banner mode only)"
+    )
     ap.add_argument("--accel", choices=["kvm", "tcg"], default="kvm")
     ap.add_argument("--ram", default="2G")
     ap.add_argument("--smp", type=int, default=4)
@@ -110,13 +123,15 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=8)
     ap.add_argument("--expect-model", help="e.g. Qwen3-0.6B (exact banner model name)")
     ap.add_argument("--expect-text", help="substring the generated reply must contain")
-    ap.add_argument("--min-decode-toks", type=float, default=0.0, help="fail if decode tok/s is lower")
+    ap.add_argument(
+        "--min-decode-toks", type=float, default=0.0, help="fail if decode tok/s is lower"
+    )
     ap.add_argument("--log", help="write raw serial output here")
     a = ap.parse_args()
 
     if a.iso and a.mode == "gen":
         ap.error("--iso supports banner mode only (the ISO's cmdline is fixed at build time)")
-    for path in ([a.iso] if a.iso else [a.kernel, a.model]):
+    for path in [a.iso] if a.iso else [a.kernel, a.model]:
         if not os.path.isfile(path):
             print(f"error: missing file: {path}", file=sys.stderr)
             return 2
@@ -140,27 +155,40 @@ def main():
         if not cond:
             failures.append(msg)
 
-    check(seen, f"reached {'prompt' if a.mode == 'banner' else 'end of generation'} within {timeout}s")
+    check(
+        seen, f"reached {'prompt' if a.mode == 'banner' else 'end of generation'} within {timeout}s"
+    )
     m = BANNER_RE.search(buf)
     check(m is not None, "banner has `Model : Qwen3-<N>B Q8_0 (<MiB> MiB @ <addr>, <L>L, ctx=<N>)`")
     if m:
         name, _, mib, _, layers, ctx = m.groups()
-        print(f"[test] banner: model={name.decode()} size={mib.decode()} MiB layers={layers.decode()} ctx={ctx.decode()}")
+        print(
+            f"[test] banner: model={name.decode()} size={mib.decode()} MiB layers={layers.decode()} ctx={ctx.decode()}"
+        )
         if a.expect_model:
-            check(name.decode() == a.expect_model,
-                  f"banner model is {a.expect_model} (got {name.decode()})")
+            check(
+                name.decode() == a.expect_model,
+                f"banner model is {a.expect_model} (got {name.decode()})",
+            )
     c = CPU_RE.search(buf)
     check(c is not None, "banner has a CPU line")
     if c:
         print(f"[test] cpu: {c.group(1).decode(errors='replace').strip()}")
         check(b"AVX2" in c.group(1), "CPU line reports AVX2")
     s = SMP_RE.search(buf)
-    check(s is not None and s.group(1) == s.group(2) and int(s.group(1)) == a.smp,
-          f"all {a.smp} cores online")
+    check(
+        s is not None and s.group(1) == s.group(2) and int(s.group(1)) == a.smp,
+        f"all {a.smp} cores online",
+    )
 
     if a.mode == "gen":
-        pm = re.search(rb"Prompt: " + re.escape(a.prompt.encode()) + rb"[ \t]*\r?\n(.*?)\r?\n\[asm-llm-os\] prefill",
-                       buf, re.S)
+        pm = re.search(
+            rb"Prompt: "
+            + re.escape(a.prompt.encode())
+            + rb"[ \t]*\r?\n(.*?)\r?\n\[asm-llm-os\] prefill",
+            buf,
+            re.S,
+        )
         reply = pm.group(1).decode("utf-8", "replace").strip() if pm else ""
         print(f"[test] reply: {reply!r}")
         check(bool(reply), "model produced a non-empty reply")

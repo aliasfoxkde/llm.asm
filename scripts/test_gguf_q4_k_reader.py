@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests Q4_K decoding through the generic GGUF reader."""
+
 from __future__ import annotations
 
 import io
@@ -14,8 +15,14 @@ def read_values(raw: bytes, shape: tuple[int, ...], declared_nbytes: int | None 
     reader = GGUF.__new__(GGUF)
     reader.f = io.BytesIO(raw)
     name = "fixture.weight"
-    reader.tensors = {name: {"shape": shape, "type": GGML_Q4_K, "start": 0,
-                             "nbytes": len(raw) if declared_nbytes is None else declared_nbytes}}
+    reader.tensors = {
+        name: {
+            "shape": shape,
+            "type": GGML_Q4_K,
+            "start": 0,
+            "nbytes": len(raw) if declared_nbytes is None else declared_nbytes,
+        }
+    }
     return reader.read_f32(name)
 
 

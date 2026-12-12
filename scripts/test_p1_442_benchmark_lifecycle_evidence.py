@@ -35,7 +35,11 @@ def main() -> None:
         except ValueError as error:
             raise SystemExit(f"missing sanitizer run for {worker_count} workers") from error
         end = next(
-            (index for index in range(start + 1, len(lines)) if lines[index].startswith("workers=")),
+            (
+                index
+                for index in range(start + 1, len(lines))
+                if lines[index].startswith("workers=")
+            ),
             len(lines),
         )
         run = lines[start:end]
@@ -45,14 +49,25 @@ def main() -> None:
         parity = next((line for line in run if line.startswith("parity_max_abs ")), None)
         if parity is None or "situ=1.43051147e-06" not in parity:
             raise SystemExit(f"worker count {worker_count} parity record mismatch")
-    source_hash_lines = (ROOT / "source-and-binary-sha256.txt").read_text(encoding="utf-8").splitlines()
-    current_hash = next(line.split()[0] for line in source_hash_lines if line.endswith("scripts/reference/inkling_layer4_moe_project_bench.c"))
+    source_hash_lines = (
+        (ROOT / "source-and-binary-sha256.txt").read_text(encoding="utf-8").splitlines()
+    )
+    current_hash = next(
+        line.split()[0]
+        for line in source_hash_lines
+        if line.endswith("scripts/reference/inkling_layer4_moe_project_bench.c")
+    )
     if sha256(Path("scripts/reference/inkling_layer4_moe_project_bench.c")) != current_hash:
         raise SystemExit("current runner source differs from sanitizer source hash")
     limitation = (ROOT / "tsan-limitation.txt").read_text(encoding="utf-8")
-    if "unexpected memory mapping" not in limitation or "no ThreadSanitizer race verdict" not in limitation:
+    if (
+        "unexpected memory mapping" not in limitation
+        or "no ThreadSanitizer race verdict" not in limitation
+    ):
         raise SystemExit("ThreadSanitizer limitation is not clearly recorded")
-    print("P1.442 evidence verified: four pool sizes, 36 samples, sanitizer-clean exits, source identity")
+    print(
+        "P1.442 evidence verified: four pool sizes, 36 samples, sanitizer-clean exits, source identity"
+    )
 
 
 if __name__ == "__main__":

@@ -20,20 +20,32 @@ def sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def validate_adapter(manifest: dict, config: dict, config_raw: bytes, inventory: dict, inventory_raw: bytes) -> dict:
+def validate_adapter(
+    manifest: dict, config: dict, config_raw: bytes, inventory: dict, inventory_raw: bytes
+) -> dict:
     adapter = manifest.get("pi_adapter", {})
-    if adapter.get("revision") != ADAPTER_REVISION or adapter.get("repository") != "harness-hub/Inkling-2-Mini-pi-adapted":
+    if (
+        adapter.get("revision") != ADAPTER_REVISION
+        or adapter.get("repository") != "harness-hub/Inkling-2-Mini-pi-adapted"
+    ):
         raise ValueError("manifest adapter identity is not pinned")
-    if inventory.get("revision") != ADAPTER_REVISION or ADAPTER_REVISION not in inventory.get("source_url", ""):
+    if inventory.get("revision") != ADAPTER_REVISION or ADAPTER_REVISION not in inventory.get(
+        "source_url", ""
+    ):
         raise ValueError("tensor inventory is not from the pinned adapter revision")
-    if (config.get("base_model_name_or_path") != adapter.get("base_model")
-            or adapter.get("base_model") != "thinkingmachines/Inkling-2-Mini"):
+    if (
+        config.get("base_model_name_or_path") != adapter.get("base_model")
+        or adapter.get("base_model") != "thinkingmachines/Inkling-2-Mini"
+    ):
         raise ValueError("adapter base-model identity mismatch")
-    if (config.get("peft_type") != "LORA" or config.get("r") != adapter.get("adapter_config", {}).get("rank")
-            or config.get("lora_alpha") != adapter.get("adapter_config", {}).get("alpha")
-            or config.get("task_type") != adapter.get("adapter_config", {}).get("task_type")
-            or config.get("bias") != adapter.get("adapter_config", {}).get("bias")
-            or config.get("use_dora") != adapter.get("adapter_config", {}).get("dora")):
+    if (
+        config.get("peft_type") != "LORA"
+        or config.get("r") != adapter.get("adapter_config", {}).get("rank")
+        or config.get("lora_alpha") != adapter.get("adapter_config", {}).get("alpha")
+        or config.get("task_type") != adapter.get("adapter_config", {}).get("task_type")
+        or config.get("bias") != adapter.get("adapter_config", {}).get("bias")
+        or config.get("use_dora") != adapter.get("adapter_config", {}).get("dora")
+    ):
         raise ValueError("upstream PEFT config differs from manifest adapter settings")
     if config.get("revision") is not None:
         raise ValueError("adapter config now specifies an unexpected base revision")
@@ -41,7 +53,12 @@ def validate_adapter(manifest: dict, config: dict, config_raw: bytes, inventory:
     if not isinstance(target_pattern, str):
         raise ValueError("upstream target module expression missing")
     targets = set(re.findall(r"(?:q_proj|k_proj|v_proj|o_proj)", target_pattern))
-    if targets != CANONICAL_TARGETS or set(adapter["adapter_config"]["target_module_families"]) != {"q", "k", "v", "o"}:
+    if targets != CANONICAL_TARGETS or set(adapter["adapter_config"]["target_module_families"]) != {
+        "q",
+        "k",
+        "v",
+        "o",
+    }:
         raise ValueError("adapter target families are incomplete or unexpected")
 
     if inventory.get("tensor_count") != 192 or len(inventory.get("tensors", {})) != 192:
@@ -50,7 +67,9 @@ def validate_adapter(manifest: dict, config: dict, config_raw: bytes, inventory:
         raise ValueError("unexpected vLLM safetensors header size")
     tensors = inventory["tensors"]
     parsed = {}
-    pattern = re.compile(r"^base_model\.model\.model\.llm\.layers\.(\d+)\.attn\.([a-z_]+)\.lora_([AB])\.weight$")
+    pattern = re.compile(
+        r"^base_model\.model\.model\.llm\.layers\.(\d+)\.attn\.([a-z_]+)\.lora_([AB])\.weight$"
+    )
     for name, item in tensors.items():
         match = pattern.fullmatch(name)
         if not match:
@@ -72,8 +91,9 @@ def validate_adapter(manifest: dict, config: dict, config_raw: bytes, inventory:
             if len(a) != 2 or len(b) != 2 or a[0] != rank or b[1] != rank:
                 raise ValueError(f"LoRA A/B factor rank mismatch at layer {layer}, {module}")
 
-    offsets = sorted((item["data_offsets"][0], item["data_offsets"][1], name)
-                     for name, item in tensors.items())
+    offsets = sorted(
+        (item["data_offsets"][0], item["data_offsets"][1], name) for name, item in tensors.items()
+    )
     cursor = 0
     for start, end, name in offsets:
         if start != cursor or end <= start:
@@ -100,8 +120,9 @@ def validate_adapter(manifest: dict, config: dict, config_raw: bytes, inventory:
         "vllm_module_families_observed": sorted(VLLM_MODULES),
         "observed_factor_shapes_by_family": {
             module: {
-                factor: sorted({tuple(parsed[(layer, module, factor)]["shape"])
-                                for layer in range(24)})
+                factor: sorted(
+                    {tuple(parsed[(layer, module, factor)]["shape"]) for layer in range(24)}
+                )
                 for factor in ("A", "B")
             }
             for module in sorted(VLLM_MODULES)
@@ -130,10 +151,17 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     config_raw, inventory_raw = args.config.read_bytes(), args.inventory.read_bytes()
-    result = validate_adapter(json.loads(args.manifest.read_text()), json.loads(config_raw), config_raw,
-                              json.loads(inventory_raw), inventory_raw)
+    result = validate_adapter(
+        json.loads(args.manifest.read_text()),
+        json.loads(config_raw),
+        config_raw,
+        json.loads(inventory_raw),
+        inventory_raw,
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: reconciled adapter config and {result['tensor_count']} tensor records; runtime remains disabled")
+    print(
+        f"PASS: reconciled adapter config and {result['tensor_count']} tensor records; runtime remains disabled"
+    )
     return 0
 
 

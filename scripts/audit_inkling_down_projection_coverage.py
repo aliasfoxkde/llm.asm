@@ -47,9 +47,7 @@ def audit(inventory: dict, projection: dict, activation: dict) -> dict:
             raise ValueError(f"expert down tensor shape differs for {name}")
     records = projection.get("records", [])
     down_records = [
-        item
-        for item in records
-        if str(item.get("tensor", "")).endswith(".ffn_down_exps.weight")
+        item for item in records if str(item.get("tensor", "")).endswith(".ffn_down_exps.weight")
     ]
     covered_names = {str(item["tensor"]) for item in down_records}
     if covered_names != set(expected):
@@ -63,18 +61,14 @@ def audit(inventory: dict, projection: dict, activation: dict) -> dict:
         for item in down_records
     ):
         raise ValueError("P1.185 route or assembly/C parity evidence differs")
-    if projection.get("active_routes") != 2880 or projection.get("iq4_nl_nodes") != len(
-        records
-    ):
+    if projection.get("active_routes") != 2880 or projection.get("iq4_nl_nodes") != len(records):
         raise ValueError("P1.185 full-prompt projection coverage totals differ")
     if (
         activation.get("source_revision") != SOURCE_REVISION
         or len(activation.get("visits", [])) != 3
     ):
         raise ValueError("P1.240 SITU capture lineage differs")
-    situ = next(
-        (item for item in activation["visits"] if item.get("state_slot") == 11), None
-    )
+    situ = next((item for item in activation["visits"] if item.get("state_slot") == 11), None)
     if not situ or situ.get("activation_values") != 8 * 8 * 1152:
         raise ValueError("P1.240 layer-11 SITU output evidence missing")
     return {

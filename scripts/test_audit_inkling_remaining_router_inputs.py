@@ -1,4 +1,5 @@
 """Deterministic tests for the remaining router input audit."""
+
 from __future__ import annotations
 
 import unittest

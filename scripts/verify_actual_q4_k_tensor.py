@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare one Q4_K tensor payload to a compiled source-formula C oracle in chunks."""
+
 from __future__ import annotations
 
 import argparse
@@ -20,7 +21,9 @@ DEFAULT_ORACLE = ROOT / "scripts/reference/q4_k_upstream_oracle.c"
 CHUNK_BLOCKS = (3 * 1024 * 1024) // BLOCK_BYTES
 
 
-def verify_tensor_payload(tensor: dict, payload: bytes, oracle_source: Path = DEFAULT_ORACLE) -> dict:
+def verify_tensor_payload(
+    tensor: dict, payload: bytes, oracle_source: Path = DEFAULT_ORACLE
+) -> dict:
     if tensor.get("type_id") != 12 or tensor.get("type_name") != "Q4_K":
         raise ValueError("tensor must be GGML Q4_K type ID 12")
     shape = tuple(int(dim) for dim in tensor["shape"])
@@ -33,9 +36,25 @@ def verify_tensor_payload(tensor: dict, payload: bytes, oracle_source: Path = DE
 
     with tempfile.TemporaryDirectory(prefix="actual-q4-k-oracle-") as temp:
         library = Path(temp) / "libq4_k_oracle.so"
-        subprocess.run(["gcc", "-O2", "-std=gnu11", "-shared", "-fPIC", str(oracle_source), "-o", str(library)], check=True)
+        subprocess.run(
+            [
+                "gcc",
+                "-O2",
+                "-std=gnu11",
+                "-shared",
+                "-fPIC",
+                str(oracle_source),
+                "-o",
+                str(library),
+            ],
+            check=True,
+        )
         oracle = ctypes.CDLL(str(library)).ggml_q4_k_dequantize_fixture
-        oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+        oracle.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int64,
+            ctypes.POINTER(ctypes.c_float),
+        ]
         oracle.restype = ctypes.c_int
         payload_hash = hashlib.sha256()
         decoded_hash = hashlib.sha256()
@@ -43,7 +62,7 @@ def verify_tensor_payload(tensor: dict, payload: bytes, oracle_source: Path = DE
         for first in range(0, total_blocks, CHUNK_BLOCKS):
             count = min(CHUNK_BLOCKS, total_blocks - first)
             start = first * BLOCK_BYTES
-            raw = payload[start:start + count * BLOCK_BYTES]
+            raw = payload[start : start + count * BLOCK_BYTES]
             payload_hash.update(raw)
             python_values = decode_q4_k(raw, (count * 256,))
             data = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
@@ -54,12 +73,20 @@ def verify_tensor_payload(tensor: dict, payload: bytes, oracle_source: Path = DE
             if not np.array_equal(python_values.view(np.uint32), c_values.view(np.uint32)):
                 raise ValueError(f"Python/C mismatch at block {first}")
             decoded_hash.update(python_values.tobytes())
-    return {"name": tensor["name"], "shape": list(shape), "type_id": 12,
-            "type_name": "Q4_K", "offset": tensor["offset"], "payload_bytes": expected,
-            "blocks": elements // 256, "payload_sha256": payload_hash.hexdigest(),
-            "decoded_f32_sha256": decoded_hash.hexdigest(), "python_c_bitwise_equal": True,
-            "chunk_blocks": CHUNK_BLOCKS,
-            "oracle": "compiled transcription of pinned ggml Q4_K block decoder"}
+    return {
+        "name": tensor["name"],
+        "shape": list(shape),
+        "type_id": 12,
+        "type_name": "Q4_K",
+        "offset": tensor["offset"],
+        "payload_bytes": expected,
+        "blocks": elements // 256,
+        "payload_sha256": payload_hash.hexdigest(),
+        "decoded_f32_sha256": decoded_hash.hexdigest(),
+        "python_c_bitwise_equal": True,
+        "chunk_blocks": CHUNK_BLOCKS,
+        "oracle": "compiled transcription of pinned ggml Q4_K block decoder",
+    }
 
 
 def main() -> int:
@@ -76,7 +103,9 @@ def main() -> int:
         raise SystemExit(f"tensor not found in inventory: {args.tensor_name}")
     result = verify_tensor_payload(tensor, args.payload.read_bytes(), args.oracle)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['name']} {result['payload_bytes']} bytes; {result['blocks']} blocks match")
+    print(
+        f"PASS: {result['name']} {result['payload_bytes']} bytes; {result['blocks']} blocks match"
+    )
     return 0
 
 

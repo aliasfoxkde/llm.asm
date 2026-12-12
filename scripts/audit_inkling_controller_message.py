@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit the remaining layer-11 loop-message input against pinned graph data."""
+
 from __future__ import annotations
 
 import argparse
@@ -46,7 +47,9 @@ def audit(root: Path, trace: Path) -> dict:
     }
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != REVISION:
         raise ValueError(f"pinned source revision differs: {revision}")
@@ -72,34 +75,45 @@ def audit(root: Path, trace: Path) -> dict:
     if sha256(trace) != EXPECTED_TRACE_SHA256:
         raise ValueError("P1.263 control trace hash mismatch")
     metadata, visits = parse_control(trace, "inkling-ffn-control-capture-v2")
-    if (metadata.get("source_revision") != REVISION or
-        metadata.get("prompt_token_count") != "8" or
-        metadata.get("state_slots") != "29,41" or
-        set(visits) != {"29", "41"}):
+    if (
+        metadata.get("source_revision") != REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("state_slots") != "29,41"
+        or set(visits) != {"29", "41"}
+    ):
         raise ValueError("pinned control capture metadata differs")
     for slot in ("29", "41"):
         message = visits[slot]["message"]
         state_stack = visits[slot]["normalized_state_stack"]
-        if (message["meta"].get("shape") != "2304,8,1,1" or
-            message["values"].size != 2304 * 8 or
-            state_stack["meta"].get("shape") != "2304,3,8,1" or
-            state_stack["values"].size != 2304 * 3 * 8):
+        if (
+            message["meta"].get("shape") != "2304,8,1,1"
+            or message["values"].size != 2304 * 8
+            or state_stack["meta"].get("shape") != "2304,3,8,1"
+            or state_stack["values"].size != 2304 * 3 * 8
+        ):
             raise ValueError(f"captured main FFN mix/message dimensions differ at slot {slot}")
 
     catalog = load_catalog(root)
     query = catalog.get("blk.11.loop_msg_query.weight")
     if (query.ggml_type_id, query.rank, query.shape, query.byte_size) != (
-        0, 2, (2304, 4), 2304 * 4 * 4
+        0,
+        2,
+        (2304, 4),
+        2304 * 4 * 4,
     ):
         raise ValueError("loop message query tensor descriptor differs")
     inventory = json.loads(
-        (root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()
+        (
+            root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
+        ).read_text()
     )
     loop_config = inventory["metadata"]
-    if (loop_config.get("inkling2_loop.loop.start") != 6 or
-        loop_config.get("inkling2_loop.loop.end") != 18 or
-        loop_config.get("inkling2_loop.loop.count") != 3 or
-        loop_config.get("inkling2_loop.loop.gate_rank") != 64):
+    if (
+        loop_config.get("inkling2_loop.loop.start") != 6
+        or loop_config.get("inkling2_loop.loop.end") != 18
+        or loop_config.get("inkling2_loop.loop.count") != 3
+        or loop_config.get("inkling2_loop.loop.gate_rank") != 64
+    ):
         raise ValueError("loop topology metadata differs from the pinned model")
 
     return {
@@ -107,14 +121,16 @@ def audit(root: Path, trace: Path) -> dict:
         "model_sha256": MODEL_SHA256,
         "source_revision": REVISION,
         "source_files": {
-            name: {"path": str(path), "sha256": sha256(path)}
-            for name, path in source_files.items()
+            name: {"path": str(path), "sha256": sha256(path)} for name, path in source_files.items()
         },
         "capture_sha256": EXPECTED_TRACE_SHA256,
-        "captured_message": {slot: {
-            "elements": int(visits[slot]["message"]["values"].size),
-            "shape": [2304, 8, 1, 1],
-        } for slot in ("29", "41")},
+        "captured_message": {
+            slot: {
+                "elements": int(visits[slot]["message"]["values"].size),
+                "shape": [2304, 8, 1, 1],
+            }
+            for slot in ("29", "41")
+        },
         "main_ffn_mix_state_stack_capture": {
             "shape": [2304, 3, 8, 1],
             "message_mix_input": False,

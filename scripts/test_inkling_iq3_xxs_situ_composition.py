@@ -59,8 +59,7 @@ class CompositionTests(unittest.TestCase):
             check=True,
         )
         subprocess.run(
-            common
-            + [str(ROOT / "shared/inkling_situ.c"), "-lm", "-o", str(situ_path)],
+            common + [str(ROOT / "shared/inkling_situ.c"), "-lm", "-o", str(situ_path)],
             check=True,
         )
         cls.projection = ctypes.CDLL(str(projection_path))
@@ -162,8 +161,7 @@ class CompositionTests(unittest.TestCase):
         gate, up = merged[:, :2], merged[:, 2:]
         with np.errstate(over="ignore"):
             expected_situ = (
-                (4.0 * np.tanh(gate / 4.0) / (1.0 + np.exp(-gate)))
-                * (25.0 * np.tanh(up / 25.0))
+                (4.0 * np.tanh(gate / 4.0) / (1.0 + np.exp(-gate))) * (25.0 * np.tanh(up / 25.0))
             ).reshape(-1)
         np.testing.assert_allclose(actual_situ, expected_situ, atol=0.02, rtol=2e-5)
 

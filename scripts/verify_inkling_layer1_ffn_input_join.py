@@ -12,9 +12,7 @@ from verify_inkling_flash_attn import MODEL_SHA256, SOURCE_REVISION
 from verify_inkling_layer1_output_projection import parse_capture_stages, sha256_file
 
 GRAPH_SOURCE_SHA256 = "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
-POST_CONV_CAPTURE_SHA256 = (
-    "b3c96018a3b3b867acb738354cca93da73f9199f28fe383b0b00ea6d18c891da"
-)
+POST_CONV_CAPTURE_SHA256 = "b3c96018a3b3b867acb738354cca93da73f9199f28fe383b0b00ea6d18c891da"
 STAGE_SHAPES = {
     "flash": ((128, 24, 8, 1), "node_232"),
     "gate_input": ((2304, 8, 1, 1), "node_178"),
@@ -87,9 +85,7 @@ def main() -> int:
         "ffn_inp_callback_observations": "1",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "source, callback count, layer/slot or residual graph identity differs"
-        )
+        raise ValueError("source, callback count, layer/slot or residual graph identity differs")
 
     attention_output = stages["attn_out"]["values"].reshape(8, 2304)
     block_input = stages["block_input"]["values"].reshape(8, 2304)
@@ -118,9 +114,7 @@ def main() -> int:
     errors = np.abs(ffn_input - expected_ffn_input)
     max_error = float(np.max(errors))
     if max_error != 0.0:
-        raise AssertionError(
-            f"ffn_inp differs from source-ordered F32 residual add: {max_error}"
-        )
+        raise AssertionError(f"ffn_inp differs from source-ordered F32 residual add: {max_error}")
 
     result = {
         "task": "P1.385",

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate expert-selection bias addition to Inkling router probabilities."""
+
 from __future__ import annotations
 
 import argparse
@@ -71,18 +72,27 @@ def validate(model: Path, trace: Path, probabilities_trace: Path) -> dict:
     for pin in (metadata, probs_meta):
         if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != "8":
             raise ValueError("source/prompt pin mismatch")
-    if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS) or set(probs_visits) != set(SLOTS):
+    if (
+        metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+        or set(probs_visits) != set(SLOTS)
+    ):
         raise ValueError("router bias visit slots differ")
 
     results = []
     for slot in SLOTS:
         visit = visits[slot]
         probability_visit = probs_visits[slot]
-        if visit["meta"].get("probabilities_node") != f"ffn_moe_probs-{slot}" or visit["meta"].get("biased_node") != f"ffn_moe_probs_biased-{slot}":
+        if (
+            visit["meta"].get("probabilities_node") != f"ffn_moe_probs-{slot}"
+            or visit["meta"].get("biased_node") != f"ffn_moe_probs_biased-{slot}"
+        ):
             raise ValueError(f"bias callback names differ at slot {slot}")
         if set(visit["roles"]) != {"probabilities", "selection_bias", "biased_scores"}:
             raise ValueError(f"bias capture roles differ at slot {slot}")
-        probabilities, bias, actual = (visit["roles"][key] for key in ("probabilities", "selection_bias", "biased_scores"))
+        probabilities, bias, actual = (
+            visit["roles"][key] for key in ("probabilities", "selection_bias", "biased_scores")
+        )
         expected_contracts = {
             "probabilities": ("UNARY", "f32", "128,8,1,1"),
             "selection_bias": ("NONE", "f32", "128,1,1,1"),
@@ -109,15 +119,19 @@ def validate(model: Path, trace: Path, probabilities_trace: Path) -> dict:
         error = float(np.max(np.abs(output.astype(np.float64) - expected.astype(np.float64))))
         bitwise = output.tobytes() == expected.tobytes()
         if error > TOLERANCE:
-            raise AssertionError(f"selection-bias addition mismatch at slot {slot}: {error} > {TOLERANCE}")
-        results.append({
-            "state_slot": int(slot),
-            "biased_score_elements": 1024,
-            "selection_bias_elements": 128,
-            "max_abs_error_vs_f32_add": error,
-            "bitwise_equal_to_f32_probability_plus_bias": bitwise,
-            "tolerance": TOLERANCE,
-        })
+            raise AssertionError(
+                f"selection-bias addition mismatch at slot {slot}: {error} > {TOLERANCE}"
+            )
+        results.append(
+            {
+                "state_slot": int(slot),
+                "biased_score_elements": 1024,
+                "selection_bias_elements": 128,
+                "max_abs_error_vs_f32_add": error,
+                "bitwise_equal_to_f32_probability_plus_bias": bitwise,
+                "tolerance": TOLERANCE,
+            }
+        )
     return {
         "task": "P1.230",
         "model_sha256": MODEL_SHA256,

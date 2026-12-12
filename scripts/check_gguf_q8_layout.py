@@ -23,14 +23,25 @@ def check_inventory(inventory: dict) -> dict:
         padding = tensor["byte_size"] - expected
         if not 0 <= padding < inventory.get("alignment", 32):
             raise ValueError(f"{tensor['name']}: Q8_0 byte size disagrees with block layout")
-        records.append({"name": tensor["name"], "shape": tensor["shape"],
-                        "elements": elements, "blocks": elements // 32,
-                        "expected_payload_bytes": expected,
-                        "container_padding_bytes": padding})
+        records.append(
+            {
+                "name": tensor["name"],
+                "shape": tensor["shape"],
+                "elements": elements,
+                "blocks": elements // 32,
+                "expected_payload_bytes": expected,
+                "container_padding_bytes": padding,
+            }
+        )
     if not records:
         raise ValueError("inventory contains no Q8_0 tensors")
-    return {"architecture": inventory["architecture"], "tensor_count": len(records),
-            "block_bytes": 34, "block_elements": 32, "tensors": records}
+    return {
+        "architecture": inventory["architecture"],
+        "tensor_count": len(records),
+        "block_bytes": 34,
+        "block_elements": 32,
+        "tensors": records,
+    }
 
 
 def main() -> int:

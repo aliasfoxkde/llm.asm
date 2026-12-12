@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for exact residual scaling after the static FFN convolution."""
+
 from __future__ import annotations
 
 import unittest
@@ -13,7 +14,9 @@ class FfnConvCompositionTest(unittest.TestCase):
         current = np.array([1.25, -2.0, 0.125], dtype=np.float32)
         convolution = np.array([-0.25, 1.0, 0.375], dtype=np.float32)
         scale = np.float32(1.0 / np.sqrt(np.float32(5)))
-        actual = np.multiply(np.add(current, convolution, dtype=np.float32), scale, dtype=np.float32)
+        actual = np.multiply(
+            np.add(current, convolution, dtype=np.float32), scale, dtype=np.float32
+        )
         result = validate_ffn_output(current, convolution, actual, 3)
         self.assertEqual(result["ffn_output_values"], 3)
         self.assertTrue(result["residual_scale_bitwise_match"])

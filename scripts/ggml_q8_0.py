@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Pinned GGML Q8_0 activation block packing and decoding helpers."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -21,8 +22,9 @@ def quantize_q8_0(values: np.ndarray) -> bytes:
         d = np.float32(amax / np.float32(127.0))
         inv = np.float32(0.0) if d == 0 else np.float32(np.float32(1.0) / d)
         scaled = (block * inv).astype(np.float32)
-        rounded = np.where(scaled >= 0, np.floor(scaled + np.float32(0.5)),
-                           np.ceil(scaled - np.float32(0.5))).astype(np.int16)
+        rounded = np.where(
+            scaled >= 0, np.floor(scaled + np.float32(0.5)), np.ceil(scaled - np.float32(0.5))
+        ).astype(np.int16)
         np.clip(rounded, -127, 127, out=rounded)
         output.extend(np.asarray([d], dtype="<f2").tobytes())
         output.extend(rounded.astype(np.int8).tobytes())

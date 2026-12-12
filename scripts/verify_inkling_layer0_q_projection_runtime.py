@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compose the baseline Q8_K assembly packer and Q4_K range API for layer-0 Q."""
+
 from __future__ import annotations
 
 import argparse
@@ -37,8 +38,9 @@ def project(binary: Path, matrix: bytes, q8: bytes) -> tuple[np.ndarray, np.ndar
     if len(q8) != nblocks * Q8_BLOCK_BYTES:
         raise ValueError("Q8_K activation payload length differs from [2304]")
     header = struct.pack("<IQQQQ", nblocks, ROWS, 0, ROWS, len(matrix))
-    result = subprocess.run([str(binary)], input=header + matrix + q8,
-                            capture_output=True, check=True, timeout=60)
+    result = subprocess.run(
+        [str(binary)], input=header + matrix + q8, capture_output=True, check=True, timeout=60
+    )
     pairs = np.frombuffer(result.stdout, dtype="<f4")
     if pairs.size != ROWS * 2 or not np.isfinite(pairs).all():
         raise ValueError("Q4_K runtime returned an invalid result vector")
@@ -49,12 +51,18 @@ def project(binary: Path, matrix: bytes, q8: bytes) -> tuple[np.ndarray, np.ndar
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--model", type=Path,
-                        help="pinned GGUF; its source hash and tensor bytes are verified")
-    source.add_argument("--weight-payload", type=Path,
-                        help="exact blk.0.attn_q.weight bytes extracted from the pinned model")
-    parser.add_argument("--model-sha256",
-                        help="required with --weight-payload; independently verified source model hash")
+    source.add_argument(
+        "--model", type=Path, help="pinned GGUF; its source hash and tensor bytes are verified"
+    )
+    source.add_argument(
+        "--weight-payload",
+        type=Path,
+        help="exact blk.0.attn_q.weight bytes extracted from the pinned model",
+    )
+    parser.add_argument(
+        "--model-sha256",
+        help="required with --weight-payload; independently verified source model hash",
+    )
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--upstream-trace", type=Path, required=True)
     parser.add_argument("--runtime", type=Path, default=ROOT / "build/test_q4_k_runtime")
@@ -70,8 +78,9 @@ def main() -> int:
         with VerifiedTensorPayloads(catalog, args.model) as reader:
             if reader.source_sha256 != MODEL_SHA256:
                 raise ValueError("source model SHA-256 differs from pinned Inkling IQ3_S")
-            matrix = reader.read_range("blk.0.attn_q.weight", 0,
-                                       catalog.get("blk.0.attn_q.weight").byte_size)
+            matrix = reader.read_range(
+                "blk.0.attn_q.weight", 0, catalog.get("blk.0.attn_q.weight").byte_size
+            )
         args.model_sha256 = reader.source_sha256
     else:
         matrix = args.weight_payload.read_bytes()
@@ -93,12 +102,14 @@ def main() -> int:
     q4_header, q4_records = parse_trace(args.upstream_trace)
     if q4_header.get("prompt") != "What is 1 + 1?":
         raise ValueError("P1.178 upstream trace prompt differs")
-    reference_record = next(record for record in q4_records
-                            if record["weight_name"] == "blk.0.attn_q.weight")
+    reference_record = next(
+        record for record in q4_records if record["weight_name"] == "blk.0.attn_q.weight"
+    )
     p178_manifest_path = ROOT / "docs/history/evidence/2026-12-05-p1-178-all-q4-projections.json"
     p178_manifest = json.loads(p178_manifest_path.read_text())
-    p178_hash_record = next(record for record in p178_manifest["records"]
-                            if record["weight"] == "blk.0.attn_q.weight")
+    p178_hash_record = next(
+        record for record in p178_manifest["records"] if record["weight"] == "blk.0.attn_q.weight"
+    )
     assembly_errors: list[float] = []
     upstream_errors: list[float] = []
     q8_hashes: list[str] = []
@@ -119,7 +130,9 @@ def main() -> int:
         upstream_error = np.abs(actual - upstream[token])
         if np.any(upstream_error > TOLERANCE):
             index = int(np.argmax(upstream_error))
-            raise AssertionError(f"upstream Q projection error {upstream_error[index]} at token {token}, row {index}")
+            raise AssertionError(
+                f"upstream Q projection error {upstream_error[index]} at token {token}, row {index}"
+            )
         assembly_errors.extend(c_error.tolist())
         upstream_errors.extend(upstream_error.tolist())
 
@@ -129,11 +142,15 @@ def main() -> int:
     )
     if not np.array_equal(activations[-1], p178_activation):
         raise AssertionError("P1.332 final-token Q input differs from P1.178 activation")
-    if hashlib.sha256(p178_activation.tobytes()).hexdigest() != \
-            p178_hash_record["activation_sha256"]:
+    if (
+        hashlib.sha256(p178_activation.tobytes()).hexdigest()
+        != p178_hash_record["activation_sha256"]
+    ):
         raise ValueError("P1.178 final-token activation hash differs from pinned evidence")
-    if hashlib.sha256(quantize_q8_k(activations[-1])).hexdigest() != \
-            p178_hash_record["q8_k_sha256"]:
+    if (
+        hashlib.sha256(quantize_q8_k(activations[-1])).hexdigest()
+        != p178_hash_record["q8_k_sha256"]
+    ):
         raise AssertionError("final-token Q8_K packing differs from P1.178 evidence")
 
     result = {
@@ -161,7 +178,9 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS P1.333 layer-0 Q projection: 8 tokens, 24,576 outputs, assembly/C and upstream parity")
+    print(
+        "PASS P1.333 layer-0 Q projection: 8 tokens, 24,576 outputs, assembly/C and upstream parity"
+    )
     return 0
 
 

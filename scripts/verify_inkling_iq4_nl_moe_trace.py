@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit pinned IQ4_NL MUL_MAT_ID route captures without claiming dot parity."""
+
 from __future__ import annotations
 
 import argparse
@@ -50,9 +51,19 @@ def parse_trace(path: Path) -> tuple[dict[str, str], list[dict[str, str]]]:
         raise ValueError("trace header differs from contract")
     if int(header["capture_count"]) != len(records):
         raise ValueError("capture count differs from records")
-    required = {"weight_name", "weight_ggml_type_id", "input_width", "output_width",
-                "expert_count", "selection_count", "source_token_slots", "captured_token_slot",
-                "expert_ids", "activation_hex", "projection_hex"}
+    required = {
+        "weight_name",
+        "weight_ggml_type_id",
+        "input_width",
+        "output_width",
+        "expert_count",
+        "selection_count",
+        "source_token_slots",
+        "captured_token_slot",
+        "expert_ids",
+        "activation_hex",
+        "projection_hex",
+    }
     if any(set(record) != required for record in records):
         raise ValueError("indexed projection record differs from schema")
     return header, records
@@ -93,17 +104,35 @@ def verify_trace(trace_path: Path, model_path: Path) -> dict:
             token_slots = int(record["source_token_slots"])
             experts = int(record["expert_count"])
             width, rows = int(record["input_width"]), int(record["output_width"])
-            if (tensor.ggml_type_id != IQ4_NL_TYPE or tensor.rank != 3 or
-                tensor.shape != (width, rows, experts) or width % 32 or
-                int(record["weight_ggml_type_id"]) != IQ4_NL_TYPE or
-                selections != 8 or experts != 128 or token_slots != int(header["prompt_token_count"]) or
-                int(record["captured_token_slot"]) != token_slots - 1):
-                raise ValueError(f"MUL_MAT_ID dimensions differ from tensor metadata: {tensor.name}")
+            if (
+                tensor.ggml_type_id != IQ4_NL_TYPE
+                or tensor.rank != 3
+                or tensor.shape != (width, rows, experts)
+                or width % 32
+                or int(record["weight_ggml_type_id"]) != IQ4_NL_TYPE
+                or selections != 8
+                or experts != 128
+                or token_slots != int(header["prompt_token_count"])
+                or int(record["captured_token_slot"]) != token_slots - 1
+            ):
+                raise ValueError(
+                    f"MUL_MAT_ID dimensions differ from tensor metadata: {tensor.name}"
+                )
             ids = [int(x) for x in record["expert_ids"].split(",")]
-            activation = np.asarray([float.fromhex(x) for x in record["activation_hex"].split(",")], dtype=np.float32)
-            projection = np.asarray([float.fromhex(x) for x in record["projection_hex"].split(",")], dtype=np.float32)
-            if len(ids) != selections or activation.size != width * selections or projection.size != rows * selections:
-                raise ValueError(f"route vector lengths differ from captured expert dimension: {tensor.name}")
+            activation = np.asarray(
+                [float.fromhex(x) for x in record["activation_hex"].split(",")], dtype=np.float32
+            )
+            projection = np.asarray(
+                [float.fromhex(x) for x in record["projection_hex"].split(",")], dtype=np.float32
+            )
+            if (
+                len(ids) != selections
+                or activation.size != width * selections
+                or projection.size != rows * selections
+            ):
+                raise ValueError(
+                    f"route vector lengths differ from captured expert dimension: {tensor.name}"
+                )
             if not np.isfinite(activation).all() or not np.isfinite(projection).all():
                 raise ValueError(f"non-finite captured route value: {tensor.name}")
             if any(expert < -1 or expert >= experts for expert in ids):
@@ -111,27 +140,43 @@ def verify_trace(trace_path: Path, model_path: Path) -> dict:
             for slot, expert in enumerate(ids):
                 if expert == -1:
                     inactive_routes += 1
-                    if np.any(projection[slot * rows:(slot + 1) * rows] != 0):
+                    if np.any(projection[slot * rows : (slot + 1) * rows] != 0):
                         raise ValueError(f"inactive expert route has nonzero output: {tensor.name}")
                 else:
                     selected_routes += 1
                     expert_histogram[expert] += 1
-            records_out.append({"graph_order": order, "weight": tensor.name,
-                "weight_occurrence": sum(r["weight_name"] == tensor.name for r in records[:order]),
-                "weight_shape": list(tensor.shape), "selected_expert_ids": ids,
-                "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
-                "upstream_projection_sha256": hashlib.sha256(projection.tobytes()).hexdigest()})
+            records_out.append(
+                {
+                    "graph_order": order,
+                    "weight": tensor.name,
+                    "weight_occurrence": sum(
+                        r["weight_name"] == tensor.name for r in records[:order]
+                    ),
+                    "weight_shape": list(tensor.shape),
+                    "selected_expert_ids": ids,
+                    "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
+                    "upstream_projection_sha256": hashlib.sha256(projection.tobytes()).hexdigest(),
+                }
+            )
 
-    return {"pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
-        "model_sha256": MODEL_SHA256, "trace_sha256": hashlib.sha256(trace_bytes).hexdigest(),
-        "prompt": PROMPT, "prompt_token_count": int(header["prompt_token_count"]),
-        "capture_count": len(records), "unique_iq4_nl_expert_tensors": len(counts),
-        "all_iq4_nl_expert_tensors_observed": True, "selected_routes_last_prompt_token": selected_routes,
+    return {
+        "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
+        "model_sha256": MODEL_SHA256,
+        "trace_sha256": hashlib.sha256(trace_bytes).hexdigest(),
+        "prompt": PROMPT,
+        "prompt_token_count": int(header["prompt_token_count"]),
+        "capture_count": len(records),
+        "unique_iq4_nl_expert_tensors": len(counts),
+        "all_iq4_nl_expert_tensors_observed": True,
+        "selected_routes_last_prompt_token": selected_routes,
         "inactive_routes_last_prompt_token": inactive_routes,
         "unique_experts_selected": len(expert_histogram),
-        "ggml_operation": "MUL_MAT_ID", "pinned_cpu_vec_dot_activation_type": "Q8_0",
-        "full_numeric_projection_parity": False, "performance_claim": False,
-        "records": records_out}
+        "ggml_operation": "MUL_MAT_ID",
+        "pinned_cpu_vec_dot_activation_type": "Q8_0",
+        "full_numeric_projection_parity": False,
+        "performance_claim": False,
+        "records": records_out,
+    }
 
 
 def main() -> int:
@@ -143,9 +188,11 @@ def main() -> int:
     result = verify_trace(args.trace, args.model)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS IQ4_NL indexed route audit: {result['capture_count']} MUL_MAT_ID uses / "
-          f"{result['unique_iq4_nl_expert_tensors']} tensors; {result['selected_routes_last_prompt_token']} active routes / "
-          f"{result['unique_experts_selected']} selected experts; activation contract Q8_0")
+    print(
+        f"PASS IQ4_NL indexed route audit: {result['capture_count']} MUL_MAT_ID uses / "
+        f"{result['unique_iq4_nl_expert_tensors']} tensors; {result['selected_routes_last_prompt_token']} active routes / "
+        f"{result['unique_experts_selected']} selected experts; activation contract Q8_0"
+    )
     return 0
 
 

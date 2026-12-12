@@ -107,9 +107,7 @@ def main() -> int:
         "norm_weight": "blk.0.ffn_norm.weight",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "trace prompt, position, initial-state slot or model identity differs"
-        )
+        raise ValueError("trace prompt, position, initial-state slot or model identity differs")
     if set(stages) != set(EXPECTED_SHAPES):
         raise ValueError("captured stage set differs from the FFN mixer contract")
 
@@ -118,9 +116,7 @@ def main() -> int:
         stage = stages[name]
         actual_shape = tuple(int(item) for item in stage["shape"].split(","))
         if stage.get("type") != "f32" or actual_shape != shape:
-            raise ValueError(
-                f"{name} type or shape differs: {stage.get('type')} {actual_shape}"
-            )
+            raise ValueError(f"{name} type or shape differs: {stage.get('type')} {actual_shape}")
         parsed[name] = values(stage, name)
         expected_count = math.prod(shape)
         if len(parsed[name]) != expected_count:

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the pinned Inkling indexed flash-attention graph audit."""
+
 from __future__ import annotations
 
 import argparse
@@ -35,11 +36,18 @@ def parse_trace(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
         elif fields[0] == "node":
             if len(fields) != 9:
                 raise ValueError(f"malformed node record at line {line_number}")
-            records.append({
-                "visit": int(fields[1]), "role": fields[2], "op": fields[3],
-                "name": fields[4], "type": fields[5], "shape": fields[6],
-                "distance": int(fields[7]), "sources": fields[8].split(","),
-            })
+            records.append(
+                {
+                    "visit": int(fields[1]),
+                    "role": fields[2],
+                    "op": fields[3],
+                    "name": fields[4],
+                    "type": fields[5],
+                    "shape": fields[6],
+                    "distance": int(fields[7]),
+                    "sources": fields[8].split(","),
+                }
+            )
         elif len(fields) == 2 and fields[0] not in metadata:
             metadata[fields[0]] = fields[1]
         else:
@@ -54,14 +62,22 @@ def unique_record(records: list[dict[str, object]], visit: int, role: str) -> di
     return found[0]
 
 
-def validate(metadata: dict[str, str], records: list[dict[str, object]], model_hash: str) -> dict[str, object]:
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+def validate(
+    metadata: dict[str, str], records: list[dict[str, object]], model_hash: str
+) -> dict[str, object]:
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("pinned source or prompt contract differs")
     if model_hash != MODEL_SHA256:
         raise ValueError("model SHA256 differs from the pinned IQ3_S artifact")
     callback_rows = [row for row in records if row["role"] == "evaluated_flash_attention_callback"]
-    if len(callback_rows) != 48 or metadata.get("callback_requests") != "48" or \
-            metadata.get("callback_observations") != "48":
+    if (
+        len(callback_rows) != 48
+        or metadata.get("callback_requests") != "48"
+        or metadata.get("callback_observations") != "48"
+    ):
         raise ValueError("flash-attention evaluation callback coverage differs")
 
     visits = []
@@ -106,24 +122,33 @@ def validate(metadata: dict[str, str], records: list[dict[str, object]], model_h
         if expected != required:
             raise ValueError(f"attention tensor contract differs at visit {index}: {expected}")
         if len(observed) != 1 or observed[0]["op"] != "FLASH_ATTN_EXT":
-            raise ValueError(f"selected fused node was not observed in evaluation callback at visit {index}")
-        if (flash["sources"][4], flash["sources"][6], flash["sources"][7]) != \
-                (zero_sink["name"], sub["name"], indices["name"]):
+            raise ValueError(
+                f"selected fused node was not observed in evaluation callback at visit {index}"
+            )
+        if (flash["sources"][4], flash["sources"][6], flash["sources"][7]) != (
+            zero_sink["name"],
+            sub["name"],
+            indices["name"],
+        ):
             raise ValueError(f"fused sink/bias/index bindings differ at visit {index}")
         if (bias["sources"][0], sink["sources"][0]) != (TABLE_NODES[index], SINK_NODES[index]):
-            raise ValueError(f"relative table or learned sink projection producer differs at visit {index}")
-        visits.append({
-            "visit_index": index,
-            "state_slot": slot,
-            "table_node": table["name"],
-            "table_sink_sub_node": sub["name"],
-            "fused_attention_node": flash["name"],
-            "fused_output_shape": flash["shape"],
-            "sink_source_slot": 4,
-            "indexed_bias_source_slot": 6,
-            "relative_position_index_source_slot": 7,
-            "evaluation_callback_observed": True,
-        })
+            raise ValueError(
+                f"relative table or learned sink projection producer differs at visit {index}"
+            )
+        visits.append(
+            {
+                "visit_index": index,
+                "state_slot": slot,
+                "table_node": table["name"],
+                "table_sink_sub_node": sub["name"],
+                "fused_attention_node": flash["name"],
+                "fused_output_shape": flash["shape"],
+                "sink_source_slot": 4,
+                "indexed_bias_source_slot": 6,
+                "relative_position_index_source_slot": 7,
+                "evaluation_callback_observed": True,
+            }
+        )
     return {
         "task": "P1.211",
         "source_revision": SOURCE_REVISION,
@@ -148,7 +173,9 @@ def main() -> int:
     result = validate(metadata, records, sha256_file(args.model))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS indexed FLASH_ATTN_EXT mapping: table, zero sink, mask, K/V, and position indices at slots 11/29/41")
+    print(
+        "PASS indexed FLASH_ATTN_EXT mapping: table, zero sink, mask, K/V, and position indices at slots 11/29/41"
+    )
     return 0
 
 

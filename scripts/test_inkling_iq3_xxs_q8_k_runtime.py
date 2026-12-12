@@ -107,9 +107,7 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
         activation = rng.normal(0, 0.7, size=9 * 256).astype(np.float32)
         packed_activation = quantize_q8_k(activation)
         result = ctypes.c_float()
-        self.assertEqual(
-            self.row_dot(weight, packed_activation, 9, ctypes.byref(result)), 0
-        )
+        self.assertEqual(self.row_dot(weight, packed_activation, 9, ctypes.byref(result)), 0)
 
         decoded_weight = decode_iq3_xxs(weight, (9 * 256,))
         decoded_activation = dequantize_q8_k(packed_activation, 9 * 256)
@@ -120,9 +118,7 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
         rng = np.random.default_rng(245)
         width = 512
         rows = 3
-        weights = rng.integers(
-            0, 256, size=rows * (width // 256) * BLOCK_BYTES, dtype=np.uint8
-        )
+        weights = rng.integers(0, 256, size=rows * (width // 256) * BLOCK_BYTES, dtype=np.uint8)
         weights[::BLOCK_BYTES] = 0x00
         weights[1::BLOCK_BYTES] = 0x3C
         activation = quantize_q8_k(rng.normal(size=width).astype(np.float32))
@@ -147,9 +143,7 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
             )
             dequantized = dequantize_q8_k(activation, width)
             reference = float(np.dot(decoded_weight.astype(np.float64), dequantized))
-            self.assertAlmostEqual(
-                output[index], reference, delta=max(0.01, abs(reference) * 2e-6)
-            )
+            self.assertAlmostEqual(output[index], reference, delta=max(0.01, abs(reference) * 2e-6))
 
         view.payload_byte_size -= 1
         self.assertNotEqual(self.project(ctypes.byref(view), activation, 2, output), 0)
@@ -166,9 +160,7 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
         rng = np.random.default_rng(248)
         rows = 2
         experts = 2
-        weights = rng.integers(
-            0, 256, size=rows * experts * BLOCK_BYTES, dtype=np.uint8
-        )
+        weights = rng.integers(0, 256, size=rows * experts * BLOCK_BYTES, dtype=np.uint8)
         weights[::BLOCK_BYTES] = 0
         weights[1::BLOCK_BYTES] = 0x3C
         activations = rng.normal(size=(2, 256)).astype(np.float32)
@@ -203,13 +195,9 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
                 first = (expert * rows) * BLOCK_BYTES
                 weight_rows = weights[first : first + rows * BLOCK_BYTES]
                 decoded = decode_iq3_xxs(weight_rows.tobytes(), (rows, 256))
-                decoded_activation = dequantize_q8_k(
-                    packed[token * 292 : (token + 1) * 292], 256
-                )
+                decoded_activation = dequantize_q8_k(packed[token * 292 : (token + 1) * 292], 256)
                 expected = decoded.astype(np.float64) @ decoded_activation
-                np.testing.assert_allclose(
-                    output[token, route], expected, rtol=2e-6, atol=0.01
-                )
+                np.testing.assert_allclose(output[token, route], expected, rtol=2e-6, atol=0.01)
         ids[1, 1] = experts
         self.assertNotEqual(
             self.indexed(

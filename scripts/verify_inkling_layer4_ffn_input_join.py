@@ -90,9 +90,7 @@ def main() -> int:
         "ffn_inp_callback_observations": "1",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "source, callback count, layer/slot or residual graph identity differs"
-        )
+        raise ValueError("source, callback count, layer/slot or residual graph identity differs")
 
     attention_output = stages["attn_out"]["values"].reshape(8, 2304)
     block_input = stages["block_input"]["values"].reshape(8, 2304)
@@ -123,7 +121,8 @@ def main() -> int:
             raise ValueError(f"{name} contains non-finite values")
 
     post_metadata, post_stages = parse_gate_capture(
-        args.post_conv_capture, "inkling-layer4-post-conv-v1")
+        args.post_conv_capture, "inkling-layer4-post-conv-v1"
+    )
     if post_metadata.get("attn_out_node") != "attn_out-4":
         raise ValueError("P1.429 layer-4 attn_out identity differs")
     prior_output = post_stages["attn_out"]["values"].reshape(8, 2304)
@@ -134,9 +133,7 @@ def main() -> int:
     errors = np.abs(ffn_input - expected_ffn_input)
     max_error = float(np.max(errors))
     if max_error != 0.0:
-        raise AssertionError(
-            f"ffn_inp differs from source-ordered F32 residual add: {max_error}"
-        )
+        raise AssertionError(f"ffn_inp differs from source-ordered F32 residual add: {max_error}")
 
     result = {
         "task": "P1.430",

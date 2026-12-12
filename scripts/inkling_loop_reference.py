@@ -87,13 +87,8 @@ class InklingLoopConfig:
         self.validate()
         visits = [(layer, 0) for layer in range(self.loop_start)]
         for pass_index in range(self.passes):
-            visits.extend(
-                (layer, pass_index)
-                for layer in range(self.loop_start, self.loop_end)
-            )
-        visits.extend(
-            (layer, 0) for layer in range(self.loop_end, self.physical_layers)
-        )
+            visits.extend((layer, pass_index) for layer in range(self.loop_start, self.loop_end))
+        visits.extend((layer, 0) for layer in range(self.loop_end, self.physical_layers))
         return visits
 
     def _check_layer(self, physical_layer: int) -> None:

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for generic projection trace schema validation."""
+
 from __future__ import annotations
 
 import gzip

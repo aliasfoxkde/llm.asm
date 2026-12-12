@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the model-backed MoE-to-post-convolution graph bridge."""
+
 from __future__ import annotations
 
 import argparse
@@ -36,11 +37,15 @@ def sha256(path: Path) -> str:
 def validate_post_conv_output(values: np.ndarray) -> dict:
     output = np.asarray(values, dtype=np.float32).reshape(-1)
     if output.size != POST_CONV_VALUES:
-        raise ValueError(f"post-convolution output has {output.size} values; expected {POST_CONV_VALUES}")
+        raise ValueError(
+            f"post-convolution output has {output.size} values; expected {POST_CONV_VALUES}"
+        )
     if not np.isfinite(output).all():
         raise ValueError("post-convolution output contains non-finite values")
-    return {"ffn_post_conv_values": int(output.size),
-            "ffn_post_conv_max_abs": float(np.max(np.abs(output.astype(np.float64))))}
+    return {
+        "ffn_post_conv_values": int(output.size),
+        "ffn_post_conv_max_abs": float(np.max(np.abs(output.astype(np.float64)))),
+    }
 
 
 def aggregate_ordered_experts(weighted_values: np.ndarray, actual: np.ndarray) -> dict:
@@ -69,42 +74,69 @@ def parse_conv_input(path: Path, expected_slot: int) -> np.ndarray:
             if not separator or key in record:
                 raise ValueError("convolution trace has malformed or duplicate fields")
             record[key] = value
-    expected = {"format": "inkling-static-conv-trace-v1", "physical_layer": "11",
-                "state_slot": str(expected_slot), "channel_offset": "4352", "channels": "2304",
-                "history_len": "3", "token_count": "8", "prompt_token_count": "8"}
+    expected = {
+        "format": "inkling-static-conv-trace-v1",
+        "physical_layer": "11",
+        "state_slot": str(expected_slot),
+        "channel_offset": "4352",
+        "channels": "2304",
+        "history_len": "3",
+        "token_count": "8",
+        "prompt_token_count": "8",
+    }
     for key, value in expected.items():
         if record.get(key) != value:
             raise ValueError(f"convolution trace {key} differs for slot {expected_slot}")
-    return np.asarray([float.fromhex(item) for item in record["current_hex"].split(",")], dtype=np.float32)
+    return np.asarray(
+        [float.fromhex(item) for item in record["current_hex"].split(",")], dtype=np.float32
+    )
 
 
-def validate_product(expert_outputs: np.ndarray, normalized_weights: np.ndarray,
-                     applied_weights: np.ndarray, actual: np.ndarray) -> dict:
+def validate_product(
+    expert_outputs: np.ndarray,
+    normalized_weights: np.ndarray,
+    applied_weights: np.ndarray,
+    actual: np.ndarray,
+) -> dict:
     expert_outputs = np.asarray(expert_outputs, dtype=np.float32).reshape(8, TOP_K, EMBEDDING)
     normalized_weights = np.asarray(normalized_weights, dtype=np.float32).reshape(8, TOP_K)
     applied_weights = np.asarray(applied_weights, dtype=np.float32).reshape(8, TOP_K)
     actual = np.asarray(actual, dtype=np.float32).reshape(8, TOP_K, EMBEDDING)
-    if not all(np.isfinite(values).all() for values in (expert_outputs, normalized_weights, applied_weights, actual)):
+    if not all(
+        np.isfinite(values).all()
+        for values in (expert_outputs, normalized_weights, applied_weights, actual)
+    ):
         raise ValueError("expert weighting trace contains non-finite values")
     expected_applied = (normalized_weights * np.float32(WEIGHT_SCALE)).astype(np.float32)
     if applied_weights.tobytes() != expected_applied.tobytes():
-        raise AssertionError("applied router weights differ from normalized weights times pinned scale 8")
+        raise AssertionError(
+            "applied router weights differ from normalized weights times pinned scale 8"
+        )
     expected = (expert_outputs * applied_weights[:, :, None]).astype(np.float32)
     if actual.tobytes() != expected.tobytes():
         mismatch = int(np.count_nonzero(actual != expected))
         max_error = float(np.max(np.abs(actual.astype(np.float64) - expected.astype(np.float64))))
-        raise AssertionError(f"weighted expert output differs at {mismatch} values; max error={max_error}")
-    return {"tokens": 8, "embedding_width": EMBEDDING, "selected_experts_per_token": TOP_K,
-            "weighted_values": int(actual.size), "router_weight_scale": WEIGHT_SCALE,
-            "applied_weights_bitwise_match_scale": True,
-            "weighted_output_bitwise_match_f32_mul": True}
+        raise AssertionError(
+            f"weighted expert output differs at {mismatch} values; max error={max_error}"
+        )
+    return {
+        "tokens": 8,
+        "embedding_width": EMBEDDING,
+        "selected_experts_per_token": TOP_K,
+        "weighted_values": int(actual.size),
+        "router_weight_scale": WEIGHT_SCALE,
+        "applied_weights_bitwise_match_scale": True,
+        "weighted_output_bitwise_match_f32_mul": True,
+    }
 
 
 def validate(model: Path, trace: Path, normalized_trace: Path, conv_traces: list[Path]) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
     metadata, visits = parse(trace, "inkling-ffn-moe-aggregate-capture-v1")
-    prior_metadata, prior_visits = parse(normalized_trace, "inkling-ffn-router-weight-norm-capture-v1")
+    prior_metadata, prior_visits = parse(
+        normalized_trace, "inkling-ffn-router-weight-norm-capture-v1"
+    )
     for pin in (metadata, prior_metadata):
         if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != "8":
             raise ValueError("source/prompt pin mismatch")
@@ -112,17 +144,34 @@ def validate(model: Path, trace: Path, normalized_trace: Path, conv_traces: list
         raise ValueError("expert-weighting visit slots differ")
     if len(conv_traces) != len(SLOTS):
         raise ValueError("exactly three layer-11 convolution input captures are required")
-    if metadata.get("embedding_width") != str(EMBEDDING) or metadata.get("expert_count") != str(EXPERTS) or metadata.get("top_k") != str(TOP_K):
+    if (
+        metadata.get("embedding_width") != str(EMBEDDING)
+        or metadata.get("expert_count") != str(EXPERTS)
+        or metadata.get("top_k") != str(TOP_K)
+    ):
         raise ValueError("model dimensions differ")
     results = []
     for slot in SLOTS:
         visit = visits[slot]
-        expected_roles = {"expert_outputs", "normalized_weights", "applied_weights",
-                          "weighted_expert_outputs", "ffn_moe_aggregated_output", "ffn_post_conv_output"}
+        expected_roles = {
+            "expert_outputs",
+            "normalized_weights",
+            "applied_weights",
+            "weighted_expert_outputs",
+            "ffn_moe_aggregated_output",
+            "ffn_post_conv_output",
+        }
         if set(visit["roles"]) != expected_roles:
             raise ValueError(f"expert-weighting roles differ at slot {slot}")
-        expert, normalized, applied, weighted = (visit["roles"][name] for name in
-                                                  ("expert_outputs", "normalized_weights", "applied_weights", "weighted_expert_outputs"))
+        expert, normalized, applied, weighted = (
+            visit["roles"][name]
+            for name in (
+                "expert_outputs",
+                "normalized_weights",
+                "applied_weights",
+                "weighted_expert_outputs",
+            )
+        )
         contracts = {
             "expert_outputs": (f"ffn_moe_down-{slot}", "MUL_MAT_ID", "f32", "2304,8,8,1"),
             "normalized_weights": (f"ffn_moe_weights_norm-{slot}", "DIV", "f32", "8,8,1,1"),
@@ -132,8 +181,12 @@ def validate(model: Path, trace: Path, normalized_trace: Path, conv_traces: list
             "ffn_post_conv_output": (f"ffn_out-{slot}", "SCALE", "f32", "2304,8,1,1"),
         }
         for name, record in visit["roles"].items():
-            actual_contract = (record["meta"].get("node_name"), record["meta"].get("op"),
-                               record["meta"].get("type"), record["meta"].get("shape"))
+            actual_contract = (
+                record["meta"].get("node_name"),
+                record["meta"].get("op"),
+                record["meta"].get("type"),
+                record["meta"].get("shape"),
+            )
             if actual_contract != contracts[name]:
                 raise ValueError(f"{name} contract differs at slot {slot}: {actual_contract}")
             if record["values"] is None:
@@ -141,12 +194,16 @@ def validate(model: Path, trace: Path, normalized_trace: Path, conv_traces: list
         prior = prior_visits[slot]["roles"]["normalized_weights"]["values"]
         if normalized["values"].tobytes() != prior.tobytes():
             raise ValueError(f"P1.233 normalized-weight bridge differs at slot {slot}")
-        result = validate_product(expert["values"], normalized["values"], applied["values"], weighted["values"])
+        result = validate_product(
+            expert["values"], normalized["values"], applied["values"], weighted["values"]
+        )
         aggregated = visit["roles"]["ffn_moe_aggregated_output"]["values"]
         aggregate_result = aggregate_ordered_experts(weighted["values"], aggregated)
         conv_current = parse_conv_input(conv_traces[SLOTS.index(slot)], int(slot))
         if aggregated.tobytes() != conv_current.tobytes():
-            raise ValueError(f"aggregated expert output does not bitwise match convolution input at slot {slot}")
+            raise ValueError(
+                f"aggregated expert output does not bitwise match convolution input at slot {slot}"
+            )
         post_conv = validate_post_conv_output(visit["roles"]["ffn_post_conv_output"]["values"])
         result["state_slot"] = int(slot)
         result["graph"] = "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))"
@@ -155,10 +212,15 @@ def validate(model: Path, trace: Path, normalized_trace: Path, conv_traces: list
         result.update(aggregate_result)
         result["aggregate_matches_convolution_input_bitwise"] = True
         results.append(result)
-    return {"task": "P1.237", "model_sha256": MODEL_SHA256, "source_revision": SOURCE_REVISION,
-            "reference": "source-ordered F32 expert reduction and exact bridge to model-backed convolution input",
-            "visits": results, "ffn_post_convolution_arithmetic_independently_validated": False,
-            "full_runtime_claim": False}
+    return {
+        "task": "P1.237",
+        "model_sha256": MODEL_SHA256,
+        "source_revision": SOURCE_REVISION,
+        "reference": "source-ordered F32 expert reduction and exact bridge to model-backed convolution input",
+        "visits": results,
+        "ffn_post_convolution_arithmetic_independently_validated": False,
+        "full_runtime_claim": False,
+    }
 
 
 def main() -> None:

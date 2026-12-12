@@ -15,15 +15,39 @@ class Q2OracleTests(unittest.TestCase):
     def test_reader_matches_oracle_for_group64_and_128(self):
         with tempfile.TemporaryDirectory() as tmp:
             lib = Path(tmp) / "q2.so"
-            subprocess.run(["gcc", "-O2", "-shared", "-fPIC", str(ROOT / "scripts/reference/q2_0_upstream_oracle.c"), "-o", str(lib)], check=True)
+            subprocess.run(
+                [
+                    "gcc",
+                    "-O2",
+                    "-shared",
+                    "-fPIC",
+                    str(ROOT / "scripts/reference/q2_0_upstream_oracle.c"),
+                    "-o",
+                    str(lib),
+                ],
+                check=True,
+            )
             oracle = ctypes.CDLL(str(lib)).ggml_q2_0_dequantize_fixture
-            oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64, ctypes.c_int64, ctypes.POINTER(ctypes.c_float)]
+            oracle.argtypes = [
+                ctypes.POINTER(ctypes.c_uint8),
+                ctypes.c_int64,
+                ctypes.c_int64,
+                ctypes.POINTER(ctypes.c_float),
+            ]
             for group in (64, 128):
                 # Two blocks exercise all four codes, subnormal scale, and block boundaries.
                 raw = bytes.fromhex("0100" + "e4" * (group // 4) + "003c" + "1b" * (group // 4))
                 reader = GGUF.__new__(GGUF)
                 reader.f = __import__("io").BytesIO(raw)
-                reader.tensors = {"fixture": {"shape": (group * 2,), "type": GGML_Q2_0, "start": 0, "nbytes": len(raw), "q2_group": group}}
+                reader.tensors = {
+                    "fixture": {
+                        "shape": (group * 2,),
+                        "type": GGML_Q2_0,
+                        "start": 0,
+                        "nbytes": len(raw),
+                        "q2_group": group,
+                    }
+                }
                 actual = reader.read_f32("fixture")
                 expected = np.empty(group * 2, dtype=np.float32)
                 src = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
@@ -41,7 +65,9 @@ class Q2OracleTests(unittest.TestCase):
     def test_reader_rejects_ambiguous_group_instead_of_silent_wrong_decode(self):
         reader = GGUF.__new__(GGUF)
         reader.f = __import__("io").BytesIO(b"\0" * 36)
-        reader.tensors = {"ambiguous": {"shape": (128,), "type": GGML_Q2_0, "start": 0, "nbytes": 36}}
+        reader.tensors = {
+            "ambiguous": {"shape": (128,), "type": GGML_Q2_0, "start": 0, "nbytes": 36}
+        }
         with self.assertRaisesRegex(ValueError, "ambiguous Q2_0 group size"):
             reader.read_f32("ambiguous")
 

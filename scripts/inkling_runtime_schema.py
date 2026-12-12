@@ -30,7 +30,11 @@ def build_proposal(inventory: dict, model_manifest: dict, inventory_path: str) -
     if "inkling2_loop" not in model.get("architecture", ""):
         raise ValueError("pinned model manifest is not Inkling2Loop")
     candidate = next(
-        (item for item in model_manifest.get("gguf_candidates", []) if item.get("file") == inventory.get("file")),
+        (
+            item
+            for item in model_manifest.get("gguf_candidates", [])
+            if item.get("file") == inventory.get("file")
+        ),
         None,
     )
     if candidate is None or candidate.get("bytes") != inventory.get("file_size"):
@@ -60,13 +64,15 @@ def build_proposal(inventory: dict, model_manifest: dict, inventory_path: str) -
     )
     visits = []
     for visit_id, (physical_layer, pass_index) in enumerate(loop.layer_visits()):
-        visits.append({
-            "visit_id": visit_id,
-            "physical_layer": physical_layer,
-            "pass_index": pass_index,
-            "weight_key": f"blk.{physical_layer}",
-            "state_slot": loop.state_slot(physical_layer, pass_index),
-        })
+        visits.append(
+            {
+                "visit_id": visit_id,
+                "physical_layer": physical_layer,
+                "pass_index": pass_index,
+                "weight_key": f"blk.{physical_layer}",
+                "state_slot": loop.state_slot(physical_layer, pass_index),
+            }
+        )
     names = [item.get("name") for item in inventory.get("tensors", [])]
     if len(names) != inventory.get("tensor_count") or len(set(names)) != len(names):
         raise ValueError("physical tensor inventory count or names are invalid")
@@ -96,7 +102,10 @@ def build_proposal(inventory: dict, model_manifest: dict, inventory_path: str) -
 
 
 def validate_proposal(proposal: dict) -> None:
-    if proposal.get("schema") != "llm.asm.inkling-runtime-proposal" or proposal.get("schema_version") != 1:
+    if (
+        proposal.get("schema") != "llm.asm.inkling-runtime-proposal"
+        or proposal.get("schema_version") != 1
+    ):
         raise ValueError("unsupported proposal schema")
     if proposal.get("runtime_executable") is not False:
         raise ValueError("proposal must remain non-executable")
@@ -105,13 +114,20 @@ def validate_proposal(proposal: dict) -> None:
     loop = proposal.get("loop", {})
     cfg = InklingLoopConfig(
         physical_layers=proposal.get("physical_layers", 0),
-        loop_start=loop.get("start", -1), loop_end=loop.get("end_exclusive", -1),
-        passes=loop.get("passes", 0), gate_rank=loop.get("gate_rank", 0),
+        loop_start=loop.get("start", -1),
+        loop_end=loop.get("end_exclusive", -1),
+        passes=loop.get("passes", 0),
+        gate_rank=loop.get("gate_rank", 0),
         varying=loop.get("varying", True),
     )
     expected = [
-        {"visit_id": i, "physical_layer": layer, "pass_index": pass_index,
-         "weight_key": f"blk.{layer}", "state_slot": cfg.state_slot(layer, pass_index)}
+        {
+            "visit_id": i,
+            "physical_layer": layer,
+            "pass_index": pass_index,
+            "weight_key": f"blk.{layer}",
+            "state_slot": cfg.state_slot(layer, pass_index),
+        }
         for i, (layer, pass_index) in enumerate(cfg.layer_visits())
     ]
     visits = proposal.get("visits")
@@ -139,8 +155,10 @@ def main() -> int:
     args = parser.parse_args()
     proposal = load_and_build(args.inventory, args.model_manifest)
     args.out.write_text(json.dumps(proposal, indent=2) + "\n")
-    print(f"PASS: non-executable schema proposal; {len(proposal['visits'])} visits, "
-          f"{proposal['source_tensor_count']} physical tensors")
+    print(
+        f"PASS: non-executable schema proposal; {len(proposal['visits'])} visits, "
+        f"{proposal['source_tensor_count']} physical tensors"
+    )
     return 0
 
 

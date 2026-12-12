@@ -36,9 +36,7 @@ def main() -> int:
         for pair in range(1, EXPECTED_PAIRS + 1):
             prefix = f"pair-{pair:02d}-candidate-{workers:02d}"
             base = json.loads((raw_dir / f"{prefix}-workers-1.json").read_text())
-            candidate = json.loads(
-                (raw_dir / f"{prefix}-workers-{workers}.json").read_text()
-            )
+            candidate = json.loads((raw_dir / f"{prefix}-workers-{workers}.json").read_text())
             for sample, expected_workers in ((base, 1), (candidate, workers)):
                 if sample["worker_threads"] != expected_workers:
                     raise SystemExit("sample worker count disagrees with its filename")
@@ -68,7 +66,9 @@ def main() -> int:
 
     if len(base_samples) != 35 or manifest["execution"]["baseline_sample_count"] != 35:
         raise SystemExit("one-worker baseline sample count mismatch")
-    print("P1.440 evidence verified: 70 raw samples; five seven-pair comparisons; parity and hashes pass")
+    print(
+        "P1.440 evidence verified: 70 raw samples; five seven-pair comparisons; parity and hashes pass"
+    )
     return 0
 
 

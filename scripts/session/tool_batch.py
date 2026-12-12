@@ -6,9 +6,9 @@ This module implements:
 - Partial/failure semantics
 - Exactly-one continuation per batch
 """
+
 from __future__ import annotations
 
-import hashlib
 import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -23,6 +23,7 @@ from .types import (
 @dataclass
 class PendingToolCall:
     """A tool call awaiting its result."""
+
     call_id: str
     name: str
     arguments: dict[str, Any]
@@ -46,6 +47,7 @@ class ToolBatchTransaction:
     Tracks pending calls and collected results.
     Commits atomically when all results are in.
     """
+
     batch_id: str
     assistant_message_id: str
     pending_calls: list[PendingToolCall]
@@ -55,6 +57,7 @@ class ToolBatchTransaction:
     @staticmethod
     def new_id() -> str:
         import uuid
+
         return "batch_" + uuid.uuid4().hex[:16]
 
     @property
@@ -76,13 +79,9 @@ class ToolBatchTransaction:
         """
         valid_ids = {pc.call_id for pc in self.pending_calls}
         if result.call_id not in valid_ids:
-            raise InvalidStateError(
-                f"Unknown call_id: {result.call_id}"
-            )
+            raise InvalidStateError(f"Unknown call_id: {result.call_id}")
         if result.call_id in self.collected_results:
-            raise InvalidStateError(
-                f"Duplicate result for call_id: {result.call_id}"
-            )
+            raise InvalidStateError(f"Duplicate result for call_id: {result.call_id}")
         self.collected_results[result.call_id] = result
 
     def get_ordered_results(self) -> list[ToolResult]:
@@ -152,14 +151,9 @@ class ToolBatchManager:
             InvalidStateError: If there's already an active batch.
         """
         if self._active_batch is not None:
-            raise InvalidStateError(
-                "Cannot begin new batch while one is active"
-            )
+            raise InvalidStateError("Cannot begin new batch while one is active")
 
-        pending = [
-            PendingToolCall.from_tool_call(tc, i)
-            for i, tc in enumerate(tool_calls)
-        ]
+        pending = [PendingToolCall.from_tool_call(tc, i) for i, tc in enumerate(tool_calls)]
 
         self._active_batch = ToolBatchTransaction(
             batch_id=ToolBatchTransaction.new_id(),
@@ -189,9 +183,7 @@ class ToolBatchManager:
             raise InvalidStateError("No active tool batch")
         if not self._active_batch.is_complete:
             missing = self._active_batch.missing_calls
-            raise InvalidStateError(
-                f"Batch incomplete, missing results for: {missing}"
-            )
+            raise InvalidStateError(f"Batch incomplete, missing results for: {missing}")
 
         results = self._active_batch.get_ordered_results()
         self._completed_batches.append(self._active_batch)

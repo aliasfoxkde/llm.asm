@@ -55,14 +55,25 @@ def _selected_calibration(
     _require(isinstance(profile, dict), "recommendation_profile_missing")
     index = profile.get("candidate_index")
     candidates = calibration.get("candidates")
-    _require(isinstance(index, int) and not isinstance(index, bool), "recommendation_candidate_index_invalid")
-    _require(isinstance(candidates, list) and 0 <= index < len(candidates), "recommendation_candidate_not_found")
+    _require(
+        isinstance(index, int) and not isinstance(index, bool),
+        "recommendation_candidate_index_invalid",
+    )
+    _require(
+        isinstance(candidates, list) and 0 <= index < len(candidates),
+        "recommendation_candidate_not_found",
+    )
     candidate = candidates[index]
     _require(isinstance(candidate, dict), "calibration_candidate_invalid")
     _require(candidate.get("backend") == profile.get("backend"), "recommendation_backend_mismatch")
-    _require(candidate.get("device_uuid") == profile.get("device_uuid"), "recommendation_device_mismatch")
+    _require(
+        candidate.get("device_uuid") == profile.get("device_uuid"), "recommendation_device_mismatch"
+    )
     _require(candidate.get("threads") == profile.get("threads"), "recommendation_threads_mismatch")
-    _require(candidate.get("balanced_score") == profile.get("balanced_score"), "recommendation_score_mismatch")
+    _require(
+        candidate.get("balanced_score") == profile.get("balanced_score"),
+        "recommendation_score_mismatch",
+    )
     return candidate
 
 
@@ -72,7 +83,9 @@ def _profile_identity(
     profile = recommendation["selected_profile"]
     material = {
         "calibration_sha256": recommendation["calibration_sha256"],
-        "source_calibration_sha256": candidate.get("_source_calibration_sha256", recommendation["calibration_sha256"]),
+        "source_calibration_sha256": candidate.get(
+            "_source_calibration_sha256", recommendation["calibration_sha256"]
+        ),
         "candidate_index": candidate.get("_source_candidate_index", profile["candidate_index"]),
         "hardware_sha256": hardware_sha,
         "model_sha256": model_sha,
@@ -80,7 +93,9 @@ def _profile_identity(
         "device_uuid": profile.get("device_uuid"),
         "threads": profile["threads"],
     }
-    encoded = json.dumps(material, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    encoded = json.dumps(
+        material, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -97,40 +112,86 @@ def prepare_launch(
     verified_model_sha256: str | None,
 ) -> dict[str, Any]:
     """Revalidate recommendation provenance and construct a deterministic argv/env plan."""
-    _require(recommendation.get("schema") == "llm.asm.automatic-recommendation-v1", "recommendation_schema_invalid")
+    _require(
+        recommendation.get("schema") == "llm.asm.automatic-recommendation-v1",
+        "recommendation_schema_invalid",
+    )
     _require(recommendation.get("status") == "selected", "recommendation_has_no_selected_profile")
     _require(recommendation.get("mode") == "automatic", "recommendation_mode_invalid")
-    _require(recommendation.get("application") == "not_applied", "recommendation_application_state_invalid")
-    _require(recommendation.get("calibration_sha256") == calibration_sha256, "recommendation_calibration_digest_mismatch")
-    _require(recommendation.get("hardware_sha256") == hardware_doc.get("fingerprints", {}).get("hardware_sha256"), "recommendation_hardware_mismatch")
-    _require(recommendation.get("model_sha256") == recommendation.get("suggested_config", {}).get("model", {}).get("sha256"), "recommendation_model_mismatch")
-    _require(runtime_binary.is_file() and os.access(runtime_binary, os.X_OK), "runtime_binary_missing_or_not_executable")
+    _require(
+        recommendation.get("application") == "not_applied",
+        "recommendation_application_state_invalid",
+    )
+    _require(
+        recommendation.get("calibration_sha256") == calibration_sha256,
+        "recommendation_calibration_digest_mismatch",
+    )
+    _require(
+        recommendation.get("hardware_sha256")
+        == hardware_doc.get("fingerprints", {}).get("hardware_sha256"),
+        "recommendation_hardware_mismatch",
+    )
+    _require(
+        recommendation.get("model_sha256")
+        == recommendation.get("suggested_config", {}).get("model", {}).get("sha256"),
+        "recommendation_model_mismatch",
+    )
+    _require(
+        runtime_binary.is_file() and os.access(runtime_binary, os.X_OK),
+        "runtime_binary_missing_or_not_executable",
+    )
     _require(isinstance(prompt, str) and prompt.strip(), "prompt_required")
 
     profile = recommendation.get("selected_profile")
     config = recommendation.get("suggested_config")
-    _require(isinstance(profile, dict) and isinstance(config, dict), "recommendation_payload_invalid")
+    _require(
+        isinstance(profile, dict) and isinstance(config, dict), "recommendation_payload_invalid"
+    )
     candidate = _selected_calibration(recommendation, calibration)
     backend = profile.get("backend")
     _require(backend in {"cpu", "cuda-volta", "cuda-sm80"}, "recommended_backend_unsupported")
-    selected_binary_key = "_source_cpu_binary_sha256" if backend == "cpu" else "_source_gpu_binary_sha256"
-    expected_binary_sha = candidate.get(selected_binary_key, calibration.get("cpu_binary_sha256" if backend == "cpu" else "gpu_binary_sha256"))
+    selected_binary_key = (
+        "_source_cpu_binary_sha256" if backend == "cpu" else "_source_gpu_binary_sha256"
+    )
+    expected_binary_sha = candidate.get(
+        selected_binary_key,
+        calibration.get("cpu_binary_sha256" if backend == "cpu" else "gpu_binary_sha256"),
+    )
     actual_binary_sha = file_sha256(runtime_binary)
-    _require(isinstance(expected_binary_sha, str) and actual_binary_sha == expected_binary_sha, "runtime_binary_sha256_mismatch")
+    _require(
+        isinstance(expected_binary_sha, str) and actual_binary_sha == expected_binary_sha,
+        "runtime_binary_sha256_mismatch",
+    )
 
     hardware_sha = hardware_doc.get("fingerprints", {}).get("hardware_sha256")
     model_sha = config.get("model", {}).get("sha256")
-    _require(isinstance(hardware_sha, str) and isinstance(model_sha, str), "recommendation_fingerprint_missing")
-    _require(profile.get("profile_id") == _profile_identity(recommendation, candidate, hardware_sha, model_sha), "recommendation_profile_id_mismatch")
+    _require(
+        isinstance(hardware_sha, str) and isinstance(model_sha, str),
+        "recommendation_fingerprint_missing",
+    )
+    _require(
+        profile.get("profile_id")
+        == _profile_identity(recommendation, candidate, hardware_sha, model_sha),
+        "recommendation_profile_id_mismatch",
+    )
     _require(verified_model_sha256 == model_sha, "model_file_sha256_mismatch")
 
     backend_name = profile["backend"]
     device_uuid = profile.get("device_uuid")
     visible = [device_uuid] if backend_name != "cpu" else None
-    preflight = validate_config(config, hardware_doc, model_doc, physical_gates, verified_model_sha256, visible)
-    _require(preflight.get("status") == "eligible", "runtime_preflight_rejected:" + ",".join(preflight.get("rejection_reasons", [])))
-    cpu_binary_sha = actual_binary_sha if backend_name == "cpu" else calibration.get("cpu_binary_sha256")
-    gpu_binary_sha = actual_binary_sha if backend_name != "cpu" else calibration.get("gpu_binary_sha256")
+    preflight = validate_config(
+        config, hardware_doc, model_doc, physical_gates, verified_model_sha256, visible
+    )
+    _require(
+        preflight.get("status") == "eligible",
+        "runtime_preflight_rejected:" + ",".join(preflight.get("rejection_reasons", [])),
+    )
+    cpu_binary_sha = (
+        actual_binary_sha if backend_name == "cpu" else calibration.get("cpu_binary_sha256")
+    )
+    gpu_binary_sha = (
+        actual_binary_sha if backend_name != "cpu" else calibration.get("gpu_binary_sha256")
+    )
     replay = recommend_profile(
         config=config,
         calibration=calibration,
@@ -150,11 +211,23 @@ def prepare_launch(
     runtime = config["runtime"]
     sampling = config["sampling"]
     argv = [
-        str(runtime_binary.resolve()), "-m", str(model_path),
-        "-t", str(runtime["threads"]), "-c", str(runtime["context_tokens"]),
-        "-n", str(runtime["max_new_tokens"]), "--temp", str(sampling["temperature"]),
-        "--topp", str(sampling["top_p"]), "--seed", str(sampling["seed"]),
-        "-p", prompt,
+        str(runtime_binary.resolve()),
+        "-m",
+        str(model_path),
+        "-t",
+        str(runtime["threads"]),
+        "-c",
+        str(runtime["context_tokens"]),
+        "-n",
+        str(runtime["max_new_tokens"]),
+        "--temp",
+        str(sampling["temperature"]),
+        "--topp",
+        str(sampling["top_p"]),
+        "--seed",
+        str(sampling["seed"]),
+        "-p",
+        prompt,
     ]
     if sampling["think"]:
         argv.append("--think")
@@ -173,7 +246,10 @@ def prepare_launch(
         "runtime_binary_sha256": actual_binary_sha,
         "argv": argv,
         "shell_command_preview": shlex.join(argv),
-        "environment": {"CUDA_VISIBLE_DEVICES": child_environment["CUDA_VISIBLE_DEVICES"], "OMP_NUM_THREADS": child_environment["OMP_NUM_THREADS"]},
+        "environment": {
+            "CUDA_VISIBLE_DEVICES": child_environment["CUDA_VISIBLE_DEVICES"],
+            "OMP_NUM_THREADS": child_environment["OMP_NUM_THREADS"],
+        },
         "preflight": preflight,
         "_child_environment": child_environment,
     }
@@ -208,11 +284,23 @@ def _profile_safety_lock(path: Path) -> Iterator[None]:
         os.close(descriptor)
 
 
-def _safety_start(path: Path, profile_id: str, score: float, now: float, cooldown: float, hysteresis: float, session_id: str) -> None:
+def _safety_start(
+    path: Path,
+    profile_id: str,
+    score: float,
+    now: float,
+    cooldown: float,
+    hysteresis: float,
+    session_id: str,
+) -> None:
     with _profile_safety_lock(path):
         state = load_state(path) if path.exists() else initial_state()
         state, decision = propose_profile(
-            state, profile_id, score, now=now, cooldown_seconds=cooldown,
+            state,
+            profile_id,
+            score,
+            now=now,
+            cooldown_seconds=cooldown,
             hysteresis_fraction=hysteresis,
         )
         if decision["status"] not in {"accepted", "unchanged"}:
@@ -258,7 +346,13 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--recommendation", required=True, type=Path)
-    parser.add_argument("--calibration", required=True, type=Path, action="append", help="calibration input used by recommend; repeat for combined captures")
+    parser.add_argument(
+        "--calibration",
+        required=True,
+        type=Path,
+        action="append",
+        help="calibration input used by recommend; repeat for combined captures",
+    )
     parser.add_argument("--hardware", required=True, type=Path)
     parser.add_argument("--model-fingerprint", required=True, type=Path)
     parser.add_argument("--physical-gates", type=Path)
@@ -266,10 +360,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--gpu-lock", type=Path)
     parser.add_argument("--expected-power-limit-watts", type=float)
-    parser.add_argument("--safety-state", type=Path, help="persist hysteresis/cooldown/session/rollback state for profile transitions")
+    parser.add_argument(
+        "--safety-state",
+        type=Path,
+        help="persist hysteresis/cooldown/session/rollback state for profile transitions",
+    )
     parser.add_argument("--safety-cooldown-seconds", type=float, default=300)
     parser.add_argument("--safety-hysteresis-fraction", type=float, default=0.05)
-    parser.add_argument("--execute", action="store_true", help="run after fresh live checks; default only prints a launch plan")
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="run after fresh live checks; default only prints a launch plan",
+    )
     parser.add_argument("--timeout-seconds", type=float, default=300)
     args = parser.parse_args(argv)
     try:
@@ -314,17 +416,31 @@ def main(argv: list[str] | None = None) -> int:
         def run_with_safety() -> subprocess.CompletedProcess[str]:
             if args.safety_state is not None:
                 score = profile.get("balanced_score")
-                _require(isinstance(score, (int, float)) and not isinstance(score, bool), "safety_profile_score_missing")
+                _require(
+                    isinstance(score, (int, float)) and not isinstance(score, bool),
+                    "safety_profile_score_missing",
+                )
                 try:
                     _safety_start(
-                        args.safety_state, profile["profile_id"], float(score), time.time(),
-                        args.safety_cooldown_seconds, args.safety_hysteresis_fraction,
+                        args.safety_state,
+                        profile["profile_id"],
+                        float(score),
+                        time.time(),
+                        args.safety_cooldown_seconds,
+                        args.safety_hysteresis_fraction,
                         safety_session_id,
                     )
                 except SafetyPolicyError as exc:
                     raise ApplyError(str(exc)) from exc
             try:
-                process = subprocess.run(plan["argv"], env=child_environment, check=False, timeout=args.timeout_seconds, capture_output=True, text=True)
+                process = subprocess.run(
+                    plan["argv"],
+                    env=child_environment,
+                    check=False,
+                    timeout=args.timeout_seconds,
+                    capture_output=True,
+                    text=True,
+                )
             except BaseException:
                 if args.safety_state is not None:
                     _safety_finish(args.safety_state, safety_session_id, False)
@@ -339,14 +455,34 @@ def main(argv: list[str] | None = None) -> int:
         else:
             _require(args.gpu_lock is not None, "gpu_lock_path_required")
             with _gpu_lock(args.gpu_lock):
-                _live_gpu_check(hardware, profile["backend"], profile["device_uuid"], args.expected_power_limit_watts)
+                _live_gpu_check(
+                    hardware,
+                    profile["backend"],
+                    profile["device_uuid"],
+                    args.expected_power_limit_watts,
+                )
                 process = run_with_safety()
-        plan.update({"status": "completed" if process.returncode == 0 else "runtime_failed", "application": "applied", "runtime_exit_code": process.returncode, "runtime_stdout": process.stdout, "runtime_stderr": process.stderr, "live_preflight": "passed", "safety_state": str(args.safety_state) if args.safety_state else "disabled"})
+        plan.update(
+            {
+                "status": "completed" if process.returncode == 0 else "runtime_failed",
+                "application": "applied",
+                "runtime_exit_code": process.returncode,
+                "runtime_stdout": process.stdout,
+                "runtime_stderr": process.stderr,
+                "live_preflight": "passed",
+                "safety_state": str(args.safety_state) if args.safety_state else "disabled",
+            }
+        )
         print(json.dumps(plan, indent=2, sort_keys=True))
         return process.returncode
     except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError, ValueError, KeyError) as exc:
         error = str(exc) or type(exc).__name__
-        print(json.dumps({"status": "rejected", "application": "not_applied", "error": error}, sort_keys=True), file=sys.stderr)
+        print(
+            json.dumps(
+                {"status": "rejected", "application": "not_applied", "error": error}, sort_keys=True
+            ),
+            file=sys.stderr,
+        )
         return 2
 
 

@@ -31,9 +31,7 @@ def validate(
 ) -> dict:
     results: dict[str, dict] = {}
 
-    def run_convolution(
-        slot: str, current: np.ndarray, captured_ffn_out: np.ndarray
-    ) -> dict:
+    def run_convolution(slot: str, current: np.ndarray, captured_ffn_out: np.ndarray) -> dict:
         trace = conv_traces[(11, 29, 41).index(int(slot))]
         result = verify_convolution(
             trace,
@@ -41,20 +39,14 @@ def validate(
             conv_library,
             current_override=np.asarray(current, dtype=np.float32).reshape(-1).tolist(),
             comparison_tolerance=CONV_TOLERANCE,
-            output_reference=np.asarray(captured_ffn_out, dtype=np.float32)
-            .reshape(-1)
-            .tolist(),
+            output_reference=np.asarray(captured_ffn_out, dtype=np.float32).reshape(-1).tolist(),
             output_reference_tolerance=CAPTURED_FFN_OUT_TOLERANCE,
         )
         results[slot] = result
         return {
             "state_slot": int(slot),
-            "oracle_max_absolute_error": result[
-                "scalar_vs_independent_reference_max_abs_error"
-            ],
-            "captured_ffn_out_max_absolute_error": result[
-                "captured_ffn_out_max_abs_error"
-            ],
+            "oracle_max_absolute_error": result["scalar_vs_independent_reference_max_abs_error"],
+            "captured_ffn_out_max_absolute_error": result["captured_ffn_out_max_abs_error"],
             "tolerance": CONV_TOLERANCE,
             "updated_history_matches_composed_input_tail": result[
                 "updated_history_matches_source_tail"
@@ -86,8 +78,7 @@ def validate(
         "down_and_aggregation": upstream,
         "convolution_visits": [results[slot] for slot in ("11", "29", "41")],
         "convolution_max_absolute_error": max(
-            item["scalar_vs_independent_reference_max_abs_error"]
-            for item in results.values()
+            item["scalar_vs_independent_reference_max_abs_error"] for item in results.values()
         ),
         "convolution_tolerance": CONV_TOLERANCE,
         "routes_validated": 192,

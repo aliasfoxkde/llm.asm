@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit the captured MoE route boundary and select its next connector."""
+
 from __future__ import annotations
 
 import argparse
@@ -39,9 +40,7 @@ def summarize_scores(scores: np.ndarray) -> dict:
         "top_k": TOP_K,
         "score_ties": 0,
         "minimum_adjacent_score_gap": float(gaps.min()),
-        "minimum_topk_boundary_margin": float(
-            (margins[:, -TOP_K] - margins[:, -TOP_K - 1]).min()
-        ),
+        "minimum_topk_boundary_margin": float((margins[:, -TOP_K] - margins[:, -TOP_K - 1]).min()),
     }
 
 
@@ -49,10 +48,12 @@ def audit(root: Path, trace: Path) -> dict:
     if sha256(trace) != TOPK_SHA256:
         raise ValueError("P1.231 top-k trace hash mismatch")
     metadata, visits = parse(trace)
-    if (metadata.get("source_revision") != SOURCE_REVISION or
-        metadata.get("prompt_token_count") != str(TOKENS) or
-        metadata.get("state_slots") != ",".join(SLOTS) or
-        set(visits) != set(SLOTS)):
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != str(TOKENS)
+        or metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+    ):
         raise ValueError("P1.231 top-k trace identity differs")
 
     source_root = root / "build/p1-165-upstream"
@@ -66,7 +67,12 @@ def audit(root: Path, trace: Path) -> dict:
         "ggml_argsort(ctx, a, GGML_SORT_ORDER_DESC)",
         "return data[a] > data[b];",
     )
-    if required[0] not in graph or required[1] not in graph or required[2] not in ggml or required[3] not in cpu:
+    if (
+        required[0] not in graph
+        or required[1] not in graph
+        or required[2] not in ggml
+        or required[3] not in cpu
+    ):
         raise AssertionError("pinned router top-k source contract differs")
 
     results = {}
@@ -90,8 +96,7 @@ def audit(root: Path, trace: Path) -> dict:
         "source_revision": SOURCE_REVISION,
         "trace_sha256": TOPK_SHA256,
         "source_files": {
-            path.name: {"sha256": sha256(path)}
-            for path in (graph_path, ggml_path, cpu_path)
+            path.name: {"sha256": sha256(path)} for path in (graph_path, ggml_path, cpu_path)
         },
         "visits": results,
         "finding": "Router expert IDs are a deterministic descending top-8 of the biased F32 score rows for these captured visits; all scores are distinct, so tie policy does not affect this evidence.",

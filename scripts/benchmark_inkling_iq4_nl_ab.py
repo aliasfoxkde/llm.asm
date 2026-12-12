@@ -89,9 +89,7 @@ def run_one(runner: Path, bundle: Path, iq4_isa: str, warmups: int, cpu: int) ->
     )
     row = next(csv.DictReader(result.stdout.splitlines()))
     parity_line = next(
-        line
-        for line in result.stderr.splitlines()
-        if line.startswith("parity_max_abs ")
+        line for line in result.stderr.splitlines() if line.startswith("parity_max_abs ")
     )
     parity = {
         key: float(value)
@@ -102,13 +100,10 @@ def run_one(runner: Path, bundle: Path, iq4_isa: str, warmups: int, cpu: int) ->
     if int(row["cpu"]) != cpu:
         raise RuntimeError(f"benchmark migrated from CPU {cpu} to {row['cpu']}")
     cpu_line = next(
-        line
-        for line in result.stderr.splitlines()
-        if line.startswith("measured_process_cpu_ns=")
+        line for line in result.stderr.splitlines() if line.startswith("measured_process_cpu_ns=")
     )
     cpu_stats = {
-        key: int(value)
-        for key, value in (field.split("=", 1) for field in cpu_line.split())
+        key: int(value) for key, value in (field.split("=", 1) for field in cpu_line.split())
     }
     return {
         key: float(row[key])
@@ -170,13 +165,9 @@ def main() -> int:
         }
         for isa, runs in samples.items()
     }
-    down_gain = (
-        1.0
-        - metrics["ssse3"]["down_ns"]["median"] / metrics["scalar"]["down_ns"]["median"]
-    )
+    down_gain = 1.0 - metrics["ssse3"]["down_ns"]["median"] / metrics["scalar"]["down_ns"]["median"]
     chain_change = (
-        metrics["ssse3"]["total_ns"]["median"] / metrics["scalar"]["total_ns"]["median"]
-        - 1.0
+        metrics["ssse3"]["total_ns"]["median"] / metrics["scalar"]["total_ns"]["median"] - 1.0
     )
     accepted = down_gain >= 0.20 and chain_change <= 0.01
     report = {
@@ -202,9 +193,7 @@ def main() -> int:
         "samples": samples,
         "metrics": metrics,
         "cpu_utilization_one_core_percent": {
-            isa: summarize(
-                [sample["cpu_utilization_one_core_percent"] for sample in runs]
-            )
+            isa: summarize([sample["cpu_utilization_one_core_percent"] for sample in runs])
             for isa, runs in samples.items()
         },
         "iq2_xxs_isa": "ssse3",
@@ -217,23 +206,15 @@ def main() -> int:
         "optimization_accepted_on_host": accepted,
         "runner_sha256": sha256(args.runner),
         "bundle_sha256": sha256(args.bundle),
-        "iq2_runtime_library_sha256": sha256(
-            args.runner.parent / "libinkling_iq2_xxs_q8_k.so"
-        ),
-        "iq4_runtime_library_sha256": sha256(
-            args.runner.parent / "libinkling_iq4_nl_dispatch.so"
-        ),
+        "iq2_runtime_library_sha256": sha256(args.runner.parent / "libinkling_iq2_xxs_q8_k.so"),
+        "iq4_runtime_library_sha256": sha256(args.runner.parent / "libinkling_iq4_nl_dispatch.so"),
         "source_commit": args.source_commit,
         "dirty_tree": args.dirty_tree,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.raw.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    args.raw.write_text(
-        json.dumps(samples, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.raw.write_text(json.dumps(samples, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         json.dumps(
             {

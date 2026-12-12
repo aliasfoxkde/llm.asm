@@ -147,13 +147,9 @@ def validate_indexed_routes(
         unique_experts: set[int] = set()
         for slot in visit_slots:
             roles = visits[slot]["roles"]
-            activation = roles["gate_up_activation_input"]["values"].reshape(
-                TOKENS, INPUT_WIDTH
-            )
+            activation = roles["gate_up_activation_input"]["values"].reshape(TOKENS, INPUT_WIDTH)
             expert_ids = roles["selected_experts"]["values"].reshape(TOKENS, 8)
-            expected = roles["gate_up_projection"]["values"].reshape(
-                TOKENS, 8, INPUT_WIDTH
-            )
+            expected = roles["gate_up_projection"]["values"].reshape(TOKENS, 8, INPUT_WIDTH)
             packed_activations = b"".join(
                 quantize_q8_k(token_activation) for token_activation in activation
             )
@@ -200,9 +196,7 @@ def validate_indexed_routes(
                     "state_slot": int(slot),
                     "route_count": TOKENS * 8,
                     "output_count": int(actual.size),
-                    "packed_activations_sha256": hashlib.sha256(
-                        packed_activations
-                    ).hexdigest(),
+                    "packed_activations_sha256": hashlib.sha256(packed_activations).hexdigest(),
                     "selected_ids_sha256": hashlib.sha256(packed_ids.tobytes()).hexdigest(),
                     "maximum_absolute_error": max_error,
                     "rms_error": float(np.sqrt(np.mean(errors * errors))),
@@ -273,19 +267,13 @@ def validate(
 
         if all_routes:
             route_slots = SLOTS if all_visits else (SLOTS[0],)
-            return validate_indexed_routes(
-                gguf, tensor, visits, model_hash, route_slots
-            )
+            return validate_indexed_routes(gguf, tensor, visits, model_hash, route_slots)
 
         slot = SLOTS[0]
         roles = visits[slot]["roles"]
-        activation = roles["gate_up_activation_input"]["values"].reshape(
-            TOKENS, INPUT_WIDTH
-        )
+        activation = roles["gate_up_activation_input"]["values"].reshape(TOKENS, INPUT_WIDTH)
         expert_ids = roles["selected_experts"]["values"].reshape(TOKENS, 8)
-        projection = roles["gate_up_projection"]["values"].reshape(
-            TOKENS, 8, INPUT_WIDTH
-        )
+        projection = roles["gate_up_projection"]["values"].reshape(TOKENS, 8, INPUT_WIDTH)
         token_index = 0
         route_index = 0
         expert = int(expert_ids[token_index, route_index])
@@ -394,9 +382,7 @@ def validate(
             "projection_mode": "bounded full-row range" if all_rows else "selected scalar rows",
             "output_rows_validated": INPUT_WIDTH if all_rows else len(operator_result),
             "checked_rows": operator_result,
-            "maximum_absolute_error": max(
-                item["absolute_error"] for item in operator_result
-            ),
+            "maximum_absolute_error": max(item["absolute_error"] for item in operator_result),
             "tolerance": ATOL,
             "full_runtime_claim": False,
             "performance_claim": False,

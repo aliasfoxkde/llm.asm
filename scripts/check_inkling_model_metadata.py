@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate pinned Inkling GGUF architecture metadata against its model manifest."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,7 +16,9 @@ def _expect(actual: dict, key: str, expected) -> None:
         raise ValueError(f"required GGUF metadata is missing: {key}")
     value = actual[key]
     if isinstance(expected, float):
-        if not isinstance(value, (int, float)) or not math.isclose(value, expected, rel_tol=1e-7, abs_tol=1e-7):
+        if not isinstance(value, (int, float)) or not math.isclose(
+            value, expected, rel_tol=1e-7, abs_tol=1e-7
+        ):
             raise ValueError(f"GGUF metadata mismatch for {key}: {value!r} != {expected!r}")
     elif value != expected:
         raise ValueError(f"GGUF metadata mismatch for {key}: {value!r} != {expected!r}")
@@ -33,8 +36,14 @@ def validate(inventory: dict, manifest: dict, inventory_path: str, inventory_sha
     cfg = model.get("config", {})
     if "inkling2_loop" not in model.get("architecture", ""):
         raise ValueError("model manifest architecture must be inkling2_loop")
-    candidate = next((item for item in manifest.get("gguf_candidates", [])
-                      if item.get("file") == inventory.get("file")), None)
+    candidate = next(
+        (
+            item
+            for item in manifest.get("gguf_candidates", [])
+            if item.get("file") == inventory.get("file")
+        ),
+        None,
+    )
     if candidate is None:
         raise ValueError("GGUF inventory is not a pinned model candidate")
     if inventory.get("file_size") != candidate.get("bytes"):
@@ -50,7 +59,10 @@ def validate(inventory: dict, manifest: dict, inventory_path: str, inventory_sha
     layers = int(cfg["layers"])
     heads = int(cfg["attention_heads"])
     kv_heads = int(cfg["kv_heads"])
-    if cfg["attention_pattern"] != "five local layers followed by one full attention layer, repeated four times":
+    if (
+        cfg["attention_pattern"]
+        != "five local layers followed by one full attention layer, repeated four times"
+    ):
         raise ValueError("unsupported attention pattern description")
     pattern = ([True] * 5 + [False]) * (layers // 6)
     if len(pattern) != layers:
@@ -88,13 +100,20 @@ def validate(inventory: dict, manifest: dict, inventory_path: str, inventory_sha
     tokenizer = model.get("tokenizer", {})
     template = model.get("chat_template", {})
     for label, pinned in (("tokenizer", tokenizer), ("chat_template", template)):
-        if not all(pinned.get(key) for key in ("repository", "repository_revision", "file", "sha256")):
+        if not all(
+            pinned.get(key) for key in ("repository", "repository_revision", "file", "sha256")
+        ):
             raise ValueError(f"pinned {label} identity is incomplete")
-        if (not re.fullmatch(r"[0-9a-f]{40}", pinned["repository_revision"])
-                or not re.fullmatch(r"[0-9a-f]{64}", pinned["sha256"])
-                or not isinstance(pinned.get("bytes"), int) or pinned["bytes"] <= 0):
+        if (
+            not re.fullmatch(r"[0-9a-f]{40}", pinned["repository_revision"])
+            or not re.fullmatch(r"[0-9a-f]{64}", pinned["sha256"])
+            or not isinstance(pinned.get("bytes"), int)
+            or pinned["bytes"] <= 0
+        ):
             raise ValueError(f"pinned {label} revision/hash/size is invalid")
-    if tokenizer["repository_revision"] != model.get("revision") or template["repository_revision"] != model.get("revision"):
+    if tokenizer["repository_revision"] != model.get("revision") or template[
+        "repository_revision"
+    ] != model.get("revision"):
         raise ValueError("tokenizer/template revisions do not match the pinned model revision")
     if cfg.get("shared_experts") != 0 or "sigmoid top-8" not in cfg.get("routing", ""):
         raise ValueError("model config is outside the pinned Inkling routing contract")
@@ -117,8 +136,12 @@ def validate(inventory: dict, manifest: dict, inventory_path: str, inventory_sha
 
 def load_and_validate(inventory_path: Path, manifest_path: Path) -> dict:
     raw = inventory_path.read_bytes()
-    return validate(json.loads(raw), json.loads(manifest_path.read_text()), inventory_path.name,
-                    hashlib.sha256(raw).hexdigest())
+    return validate(
+        json.loads(raw),
+        json.loads(manifest_path.read_text()),
+        inventory_path.name,
+        hashlib.sha256(raw).hexdigest(),
+    )
 
 
 def main() -> int:
@@ -129,7 +152,9 @@ def main() -> int:
     args = parser.parse_args()
     result = load_and_validate(args.inventory, args.model_manifest)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {len(result['validated_metadata_keys'])} metadata keys match pinned Inkling config; runtime remains unsupported")
+    print(
+        f"PASS: {len(result['validated_metadata_keys'])} metadata keys match pinned Inkling config; runtime remains unsupported"
+    )
     return 0
 
 

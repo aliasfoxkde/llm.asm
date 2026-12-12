@@ -37,7 +37,11 @@ def _decode_sources(bundle: dict[str, Any]) -> tuple[list[dict[str, Any]], list[
     documents: list[dict[str, Any]] = []
     hashes: list[str] = []
     for entry in sources:
-        if not isinstance(entry, dict) or not isinstance(entry.get("sha256"), str) or not isinstance(entry.get("json_utf8_base64"), str):
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("sha256"), str)
+            or not isinstance(entry.get("json_utf8_base64"), str)
+        ):
             raise ProfileBundleError("calibration_source_invalid")
         try:
             raw = base64.b64decode(entry["json_utf8_base64"], validate=True)
@@ -104,7 +108,9 @@ def export_profile_bundle(
         digest = hashlib.sha256(raw).hexdigest()
         documents.append(document)
         source_hashes.append(digest)
-        source_entries.append({"sha256": digest, "json_utf8_base64": base64.b64encode(raw).decode("ascii")})
+        source_entries.append(
+            {"sha256": digest, "json_utf8_base64": base64.b64encode(raw).decode("ascii")}
+        )
     combined, combined_digest = combine_calibrations(documents, source_hashes)
     recommendation = recommend_profile(
         config=config,
@@ -122,7 +128,9 @@ def export_profile_bundle(
         raise ProfileBundleError("no_eligible_profile_to_export")
     if not isinstance(source_revision, str) or not source_revision.strip():
         raise ProfileBundleError("source_revision_required")
-    timestamp = created_at_utc or datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    timestamp = created_at_utc or datetime.now(timezone.utc).replace(
+        microsecond=0
+    ).isoformat().replace("+00:00", "Z")
     bundle: dict[str, Any] = {
         "schema": BUNDLE_SCHEMA,
         "version": 1,
@@ -156,7 +164,12 @@ def import_profile_bundle(
     old_hardware = bundle.get("hardware_fingerprint")
     old_model = bundle.get("model_fingerprint")
     binaries = bundle.get("runtime_binaries")
-    if not isinstance(config, dict) or not isinstance(old_hardware, dict) or not isinstance(old_model, dict) or not isinstance(binaries, dict):
+    if (
+        not isinstance(config, dict)
+        or not isinstance(old_hardware, dict)
+        or not isinstance(old_model, dict)
+        or not isinstance(binaries, dict)
+    ):
         raise ProfileBundleError("bundle_provenance_invalid")
     identity_errors = fingerprint_errors(hardware_doc, model_doc)
     if identity_errors:
@@ -166,10 +179,15 @@ def import_profile_bundle(
     old_model_fingerprints = old_model.get("fingerprints")
     current_hardware_fingerprints = hardware_doc.get("fingerprints")
     current_model_fingerprints = model_doc.get("fingerprints")
-    if not all(isinstance(value, dict) for value in (
-        old_hardware_fingerprints, old_model_fingerprints,
-        current_hardware_fingerprints, current_model_fingerprints,
-    )):
+    if not all(
+        isinstance(value, dict)
+        for value in (
+            old_hardware_fingerprints,
+            old_model_fingerprints,
+            current_hardware_fingerprints,
+            current_model_fingerprints,
+        )
+    ):
         raise ProfileBundleError("bundle_fingerprint_shape_invalid")
     assert isinstance(old_hardware_fingerprints, dict)
     assert isinstance(old_model_fingerprints, dict)
@@ -182,14 +200,21 @@ def import_profile_bundle(
     if current_model_fingerprints.get("model_sha256") != old_model_sha:
         reasons.append("model_fingerprint_mismatch")
     model_config = config.get("model")
-    if not isinstance(model_config, dict) or not model_file.is_file() or file_sha256(model_file) != model_config.get("sha256"):
+    if (
+        not isinstance(model_config, dict)
+        or not model_file.is_file()
+        or file_sha256(model_file) != model_config.get("sha256")
+    ):
         reasons.append("model_file_sha256_mismatch")
     if cpu_binary_sha256 != binaries.get("cpu_sha256"):
         reasons.append("cpu_runtime_binary_sha256_mismatch")
     if gpu_binary_sha256 != binaries.get("gpu_sha256"):
         reasons.append("gpu_runtime_binary_sha256_mismatch")
     recorded_recommendation = bundle.get("recommendation")
-    if not isinstance(recorded_recommendation, dict) or recorded_recommendation.get("status") != "selected":
+    if (
+        not isinstance(recorded_recommendation, dict)
+        or recorded_recommendation.get("status") != "selected"
+    ):
         raise ProfileBundleError("bundle_recommendation_invalid")
     if reasons:
         return {
@@ -229,7 +254,9 @@ def import_profile_bundle(
             "revalidation": replay,
             "application": "not_applied",
         }
-    if replay["selected_profile"]["profile_id"] != recorded_recommendation["selected_profile"].get("profile_id"):
+    if replay["selected_profile"]["profile_id"] != recorded_recommendation["selected_profile"].get(
+        "profile_id"
+    ):
         return {
             "schema": IMPORT_SCHEMA,
             "status": "ineligible",
@@ -265,7 +292,9 @@ def _visible_uuids(args: argparse.Namespace) -> list[str] | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    export = commands.add_parser("export", help="bundle a validated measured recommendation and its provenance")
+    export = commands.add_parser(
+        "export", help="bundle a validated measured recommendation and its provenance"
+    )
     export.add_argument("--config", required=True, type=Path)
     export.add_argument("--hardware", required=True, type=Path)
     export.add_argument("--model-fingerprint", required=True, type=Path)
@@ -275,7 +304,9 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--physical-gates", type=Path)
     export.add_argument("--visible-gpu-uuid", action="append", default=[])
     export.add_argument("--source-revision", required=True)
-    imp = commands.add_parser("import", help="revalidate an exported bundle against local artifacts and capabilities")
+    imp = commands.add_parser(
+        "import", help="revalidate an exported bundle against local artifacts and capabilities"
+    )
     imp.add_argument("--bundle", required=True, type=Path)
     imp.add_argument("--hardware", required=True, type=Path)
     imp.add_argument("--model-fingerprint", required=True, type=Path)
@@ -292,7 +323,9 @@ def main(argv: list[str] | None = None) -> int:
         if any(not isinstance(value, bool) for value in gates.values()):
             raise ProfileBundleError("physical_gate_values_must_be_boolean")
         cpu_hash = file_sha256(args.cpu_binary) if args.cpu_binary.is_file() else None
-        gpu_hash = file_sha256(args.gpu_binary) if args.gpu_binary and args.gpu_binary.is_file() else None
+        gpu_hash = (
+            file_sha256(args.gpu_binary) if args.gpu_binary and args.gpu_binary.is_file() else None
+        )
         visible = _visible_uuids(args)
         if args.command == "export":
             config = read_json(args.config)

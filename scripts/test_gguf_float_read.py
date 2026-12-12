@@ -9,12 +9,20 @@ import unittest
 from gguf_q2_to_asmbin import GGML_BF16, GGML_F16, GGML_F32, GGML_Q8_0, GGUF
 
 
-def read_values(raw: bytes, ggml_type: int, shape: tuple[int, ...], declared_nbytes: int | None = None):
+def read_values(
+    raw: bytes, ggml_type: int, shape: tuple[int, ...], declared_nbytes: int | None = None
+):
     reader = GGUF.__new__(GGUF)
     reader.f = io.BytesIO(raw)
     name = "fixture.weight"
-    reader.tensors = {name: {"shape": shape, "type": ggml_type, "start": 0,
-                             "nbytes": len(raw) if declared_nbytes is None else declared_nbytes}}
+    reader.tensors = {
+        name: {
+            "shape": shape,
+            "type": ggml_type,
+            "start": 0,
+            "nbytes": len(raw) if declared_nbytes is None else declared_nbytes,
+        }
+    }
     return reader.read_f32(name)
 
 
@@ -23,18 +31,24 @@ class GGUFFloatReadTest(unittest.TestCase):
         raw = bytes.fromhex("00000000 00000080 0000c03f 000020c0")
         values = read_values(raw, GGML_F32, (4,))
         self.assertEqual(values.dtype.str, "<f4")
-        self.assertEqual(values.view("<u4").tolist(), [0x00000000, 0x80000000, 0x3FC00000, 0xC0200000])
+        self.assertEqual(
+            values.view("<u4").tolist(), [0x00000000, 0x80000000, 0x3FC00000, 0xC0200000]
+        )
 
     def test_bf16_widens_by_exact_high_word_placement(self) -> None:
         raw = bytes.fromhex("803f 20c0 0100 0000")
         values = read_values(raw, GGML_BF16, (4,))
-        self.assertEqual(values.view("<u4").tolist(), [0x3F800000, 0xC0200000, 0x00010000, 0x00000000])
+        self.assertEqual(
+            values.view("<u4").tolist(), [0x3F800000, 0xC0200000, 0x00010000, 0x00000000]
+        )
 
     def test_f16_conversion_known_values(self) -> None:
         raw = bytes.fromhex("003c 00c1 0000 0080")
         values = read_values(raw, GGML_F16, (4,))
         self.assertEqual(values.tolist(), [1.0, -2.5, 0.0, -0.0])
-        self.assertEqual(values.view("<u4").tolist(), [0x3F800000, 0xC0200000, 0x00000000, 0x80000000])
+        self.assertEqual(
+            values.view("<u4").tolist(), [0x3F800000, 0xC0200000, 0x00000000, 0x80000000]
+        )
 
     def test_q8_0_block_scale_and_signed_values(self) -> None:
         codes = list(range(-16, 16))

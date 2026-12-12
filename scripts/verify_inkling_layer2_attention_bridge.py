@@ -129,10 +129,7 @@ def main() -> int:
         raise ValueError("model identity differs from the pinned Inkling fixture")
     model_source_hash = sha256(args.model_graph_source)
     graph_source_hash = sha256(args.llama_graph_source)
-    if (
-        model_source_hash != MODEL_SOURCE_SHA256
-        or graph_source_hash != GRAPH_SOURCE_SHA256
-    ):
+    if model_source_hash != MODEL_SOURCE_SHA256 or graph_source_hash != GRAPH_SOURCE_SHA256:
         raise ValueError("pinned upstream source identity differs")
     model_source = args.model_graph_source.read_text(encoding="utf-8")
     graph_source = args.llama_graph_source.read_text(encoding="utf-8")
@@ -176,12 +173,8 @@ def main() -> int:
     scores = stages["layer2_mix_scores"]
     probabilities = stages["layer2_mix_probabilities"]
     mixed = stages["layer2_mix_output"]
-    norm_weights = {
-        key: stages[f"layer2_{key}_norm_weight"] for key in ("q", "k", "v")
-    }
-    qkv_inputs = {
-        key: stages[f"layer2_{key}_projection_input"] for key in ("q", "k", "v")
-    }
+    norm_weights = {key: stages[f"layer2_{key}_norm_weight"] for key in ("q", "k", "v")}
+    qkv_inputs = {key: stages[f"layer2_{key}_projection_input"] for key in ("q", "k", "v")}
     scale = float.fromhex(metadata["mix_score_scale_hex"])
     state_count = int(metadata["mix_state_count"])
     _, prior_fields = read_capture(args.layer1_ffn_capture)
@@ -212,9 +205,7 @@ def main() -> int:
                 inverse = f32(1.0 / math.sqrt(mean_square + 1e-6))
                 for actual, value in zip(row, source_row, strict=True):
                     expected = f32(value * inverse)
-                    current_state_error = max(
-                        current_state_error, abs(actual - expected)
-                    )
+                    current_state_error = max(current_state_error, abs(actual - expected))
         maximum = max(logits)
         exponentials = [math.exp(value - maximum) for value in logits]
         total = sum(exponentials)
@@ -250,9 +241,7 @@ def main() -> int:
     if not query_repeat_exact:
         raise ValueError("single-query attention unexpectedly varies across tokens")
     if current_state_error > 5e-6:
-        raise ValueError(
-            f"layer-1 output RMSNorm state mismatch: {current_state_error}"
-        )
+        raise ValueError(f"layer-1 output RMSNorm state mismatch: {current_state_error}")
     if score_error > 1e-4:
         raise ValueError(f"attention score dot-product mismatch: {score_error}")
     if softmax_error > 1e-6 or probability_sum_error > 1e-6:
@@ -260,9 +249,7 @@ def main() -> int:
     if mix_error != 0.0:
         raise ValueError(f"attention weighted-state output mismatch: {mix_error}")
     if projection_input_error > 2e-6:
-        raise ValueError(
-            f"Q normalization and weight input mismatch: {projection_input_error}"
-        )
+        raise ValueError(f"Q normalization and weight input mismatch: {projection_input_error}")
 
     result = {
         "task": "P1.390",

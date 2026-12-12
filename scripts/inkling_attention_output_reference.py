@@ -8,10 +8,15 @@ from inkling_clip_gate_reference import qkv_gate_trace
 from inkling_conv_reference import causal_conv1d_trace
 
 
-def attention_output_residual_trace(residual_stream: Sequence[float], attention_output: Sequence[float],
-                                    gate_projection: Sequence[float], output_projection_scale: float,
-                                    history: Sequence[float], kernel: Sequence[float],
-                                    block_boundary: bool) -> dict:
+def attention_output_residual_trace(
+    residual_stream: Sequence[float],
+    attention_output: Sequence[float],
+    gate_projection: Sequence[float],
+    output_projection_scale: float,
+    history: Sequence[float],
+    kernel: Sequence[float],
+    block_boundary: bool,
+) -> dict:
     """Apply QKV sigmoid gate, scalar output projection, post-conv, then block residual rule."""
     if len(residual_stream) != len(attention_output) or not residual_stream:
         raise ValueError("residual and attention sequences must have matching nonzero length")

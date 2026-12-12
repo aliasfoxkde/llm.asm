@@ -115,10 +115,7 @@ def main() -> int:
         raise ValueError("model identity differs from the pinned Inkling fixture")
     model_source_hash = sha256(args.model_graph_source)
     graph_source_hash = sha256(args.llama_graph_source)
-    if (
-        model_source_hash != MODEL_SOURCE_SHA256
-        or graph_source_hash != GRAPH_SOURCE_SHA256
-    ):
+    if model_source_hash != MODEL_SOURCE_SHA256 or graph_source_hash != GRAPH_SOURCE_SHA256:
         raise ValueError("pinned upstream source identity differs")
     model_source = args.model_graph_source.read_text(encoding="utf-8")
     graph_source = args.llama_graph_source.read_text(encoding="utf-8")
@@ -182,22 +179,16 @@ def main() -> int:
                 inverse = f32(1.0 / math.sqrt(mean_square + 1e-6))
                 for actual, value in zip(row, source_row, strict=True):
                     expected = f32(value * inverse)
-                    current_state_error = max(
-                        current_state_error, abs(actual - expected)
-                    )
+                    current_state_error = max(current_state_error, abs(actual - expected))
         maximum = max(logits)
         exponentials = [math.exp(value - maximum) for value in logits]
         total = sum(exponentials)
         for state in range(2):
             expected = f32(exponentials[state] / total)
-            softmax_error = max(
-                softmax_error, abs(probabilities[token * 2 + state] - expected)
-            )
+            softmax_error = max(softmax_error, abs(probabilities[token * 2 + state] - expected))
         for channel in range(2304):
             first = f32(states[token * 4608 + channel] * probabilities[token * 2])
-            second = f32(
-                states[token * 4608 + 2304 + channel] * probabilities[token * 2 + 1]
-            )
+            second = f32(states[token * 4608 + 2304 + channel] * probabilities[token * 2 + 1])
             expected = f32(first + second)
             mix_error = max(mix_error, abs(mixed[token * 2304 + channel] - expected))
         mixed_row = mixed[token * 2304 : (token + 1) * 2304]
@@ -211,15 +202,12 @@ def main() -> int:
             )
 
     probability_sum_error = max(
-        abs(probabilities[token * 2] + probabilities[token * 2 + 1] - 1.0)
-        for token in range(8)
+        abs(probabilities[token * 2] + probabilities[token * 2 + 1] - 1.0) for token in range(8)
     )
     if not query_repeat_exact:
         raise ValueError("single-query attention unexpectedly varies across tokens")
     if current_state_error > 5e-6:
-        raise ValueError(
-            f"layer-0 output RMSNorm state mismatch: {current_state_error}"
-        )
+        raise ValueError(f"layer-0 output RMSNorm state mismatch: {current_state_error}")
     if score_error > 1e-4:
         raise ValueError(f"attention score dot-product mismatch: {score_error}")
     if softmax_error > 1e-6 or probability_sum_error > 1e-6:
@@ -227,9 +215,7 @@ def main() -> int:
     if mix_error != 0.0:
         raise ValueError(f"attention weighted-state output mismatch: {mix_error}")
     if projection_input_error > 2e-6:
-        raise ValueError(
-            f"Q normalization and weight input mismatch: {projection_input_error}"
-        )
+        raise ValueError(f"Q normalization and weight input mismatch: {projection_input_error}")
 
     result = {
         "task": "P1.377",

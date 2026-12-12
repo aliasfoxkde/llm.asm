@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Decode GGML IQ4_NL blocks to float32 without reading or converting GGUF files."""
+
 from __future__ import annotations
 
 import math

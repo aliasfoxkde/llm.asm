@@ -18,9 +18,7 @@ from verify_inkling_layer1_attn_gate import parse_gate_capture
 
 SOURCE_FILE_SHA256 = "bd12e7d43fa1854de1545097524575e100fa5ad9b803c30afe701d7bcb65bce8"
 GATE_CAPTURE_SHA256 = "a289dbc51201662f0eec8d39ac508ad686313750160d86d3e2b328cc8e080710"
-WEIGHT_PAYLOAD_SHA256 = (
-    "07af79f6dc41fe1df5f28e5963129fc93c9fc4a2305d7029af47c27cacd6b08f"
-)
+WEIGHT_PAYLOAD_SHA256 = "07af79f6dc41fe1df5f28e5963129fc93c9fc4a2305d7029af47c27cacd6b08f"
 EXPECTED_SHAPES = {
     "flash": (128, 24, 8, 1),
     "gate_input": (2304, 8, 1, 1),

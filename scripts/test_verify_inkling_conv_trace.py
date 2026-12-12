@@ -12,13 +12,23 @@ from verify_inkling_conv_trace import TRACE_FIELDS, parse_trace, validate_bindin
 class InklingConvTraceVerifierTests(unittest.TestCase):
     def valid_record(self) -> dict[str, str]:
         values = {
-            "format": "inkling-static-conv-trace-v1", "prompt": "What is 1 + 1?",
-            "prompt_token_count": "8", "weight_name": "blk.0.ffn_post_conv.weight",
-            "weight_type": "0", "weight_ne": "4,2304", "physical_layer": "0",
-            "pass_index": "0", "state_slot": "0", "channel_offset": "4352",
-            "channels": "2304", "history_len": "3", "token_count": "8",
-            "history_hex": "0x0p+0", "current_hex": "0x0p+0",
-            "kernel_hex": "0x0p+0", "convolution_hex": "0x0p+0",
+            "format": "inkling-static-conv-trace-v1",
+            "prompt": "What is 1 + 1?",
+            "prompt_token_count": "8",
+            "weight_name": "blk.0.ffn_post_conv.weight",
+            "weight_type": "0",
+            "weight_ne": "4,2304",
+            "physical_layer": "0",
+            "pass_index": "0",
+            "state_slot": "0",
+            "channel_offset": "4352",
+            "channels": "2304",
+            "history_len": "3",
+            "token_count": "8",
+            "history_hex": "0x0p+0",
+            "current_hex": "0x0p+0",
+            "kernel_hex": "0x0p+0",
+            "convolution_hex": "0x0p+0",
         }
         self.assertEqual(set(values), TRACE_FIELDS)
         return values

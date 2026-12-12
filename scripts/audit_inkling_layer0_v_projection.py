@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Pin the layer-0 V projection source and tensor contract before capture."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,12 +16,18 @@ MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb
 INVENTORY_SHA256 = "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39"
 TENSORS = {
     "blk.0.attn_v.weight": {
-        "shape": [2304, 1024], "type_id": 13, "type_name": "Q5_K",
-        "offset": 1275043456, "byte_size": 1622016,
+        "shape": [2304, 1024],
+        "type_id": 13,
+        "type_name": "Q5_K",
+        "offset": 1275043456,
+        "byte_size": 1622016,
     },
     "blk.0.attn_v_conv.weight": {
-        "shape": [4, 1024], "type_id": 0, "type_name": "F32",
-        "offset": 1276665472, "byte_size": 16384,
+        "shape": [4, 1024],
+        "type_id": 0,
+        "type_name": "F32",
+        "offset": 1276665472,
+        "byte_size": 16384,
     },
 }
 
@@ -36,7 +43,9 @@ def sha256(path: Path) -> str:
 def audit(upstream: Path, evidence: Path) -> dict:
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != SOURCE_REVISION:
         raise ValueError(f"pinned upstream revision differs: {revision}")
@@ -61,7 +70,9 @@ def audit(upstream: Path, evidence: Path) -> dict:
     )
     positions = [layer.index(anchor) for anchor in anchors]
     if positions != sorted(positions):
-        raise AssertionError("layer-0 V norm/projection/convolution/RMS/callback source order differs")
+        raise AssertionError(
+            "layer-0 V norm/projection/convolution/RMS/callback source order differs"
+        )
 
     inventory_path = evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
     if sha256(inventory_path) != INVENTORY_SHA256:
@@ -74,12 +85,16 @@ def audit(upstream: Path, evidence: Path) -> dict:
             raise ValueError(f"layer-0 V tensor contract differs: {name}")
     absent = ("blk.0.attn_v_conv_proj.weight", "blk.0.attn_v_inp_norm.weight")
     if any(name in tensors for name in absent):
-        raise ValueError("SWA layer-0 V unexpectedly contains full-attention projection/normalization tensors")
+        raise ValueError(
+            "SWA layer-0 V unexpectedly contains full-attention projection/normalization tensors"
+        )
     metadata = inventory["metadata"]
-    if (metadata.get("inkling2_loop.embedding_length") != 2304
-            or set(metadata.get("inkling2_loop.attention.head_count_kv", [])) != {8}
-            or metadata.get("inkling2_loop.attention.value_length") != 128
-            or metadata.get("inkling2_loop.attention.sliding_window_pattern", [False])[0] is not True):
+    if (
+        metadata.get("inkling2_loop.embedding_length") != 2304
+        or set(metadata.get("inkling2_loop.attention.head_count_kv", [])) != {8}
+        or metadata.get("inkling2_loop.attention.value_length") != 128
+        or metadata.get("inkling2_loop.attention.sliding_window_pattern", [False])[0] is not True
+    ):
         raise ValueError("model dimensions or SWA metadata do not support the V reshape contract")
     derived_bytes = (2304 // 256) * 176 * 1024
     if derived_bytes != TENSORS["blk.0.attn_v.weight"]["byte_size"]:
@@ -99,7 +114,10 @@ def audit(upstream: Path, evidence: Path) -> dict:
             "non_swa": "attn_v_inp_norm.weight (absent on layer 0)",
         },
         "projection_output_before_convolution": {"type": "F32", "shape": [1024, 8]},
-        "convolution_weight": {"name": "blk.0.attn_v_conv.weight", **TENSORS["blk.0.attn_v_conv.weight"]},
+        "convolution_weight": {
+            "name": "blk.0.attn_v_conv.weight",
+            **TENSORS["blk.0.attn_v_conv.weight"],
+        },
         "swa_conv_projection": None,
         "post_convolution_transform": "reshape [128,8,8], then RMSNorm",
         "callback": {"name": "Vcur-0", "type": "F32", "shape": [128, 8, 8]},

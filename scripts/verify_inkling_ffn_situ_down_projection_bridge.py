@@ -57,12 +57,8 @@ def validate_visit(
     )
     selected_ids = np.asarray(selected_ids, dtype=np.int32).reshape(TOKENS, TOP_K)
     route_ids = np.asarray(route_ids, dtype=np.int32).reshape(TOKENS, TOP_K)
-    down_output = np.asarray(down_output, dtype=np.float32).reshape(
-        expected_output_shape
-    )
-    route_projection = np.asarray(route_projection, dtype=np.float32).reshape(
-        expected_output_shape
-    )
+    down_output = np.asarray(down_output, dtype=np.float32).reshape(expected_output_shape)
+    route_projection = np.asarray(route_projection, dtype=np.float32).reshape(expected_output_shape)
     prior_down_output = np.asarray(prior_down_output, dtype=np.float32).reshape(
         expected_output_shape
     )
@@ -78,17 +74,13 @@ def validate_visit(
     ):
         raise ValueError("non-finite value in SITU/down-projection bridge")
     exact_bridge("P1.240 SITU output to P1.185 down input", situ, route_activation)
-    exact_bridge(
-        "P1.231 selected experts to P1.185 expert IDs", selected_ids, route_ids
-    )
+    exact_bridge("P1.231 selected experts to P1.185 expert IDs", selected_ids, route_ids)
     exact_bridge(
         "P1.240 down projection to P1.185 route projection",
         down_output,
         route_projection,
     )
-    exact_bridge(
-        "P1.240 down projection to P1.234 expert output", down_output, prior_down_output
-    )
+    exact_bridge("P1.240 down projection to P1.234 expert output", down_output, prior_down_output)
     return {
         "tokens": TOKENS,
         "selected_experts_per_token": TOP_K,
@@ -122,12 +114,8 @@ def validate(
         or len(p185_records) != 45
     ):
         raise ValueError("P1.185 capture provenance or node coverage differs")
-    p231_meta, p231_visits = parse_trace(
-        p231_trace, "inkling-ffn-router-topk-capture-v1"
-    )
-    p234_meta, p234_visits = parse_weighted(
-        p234_trace, "inkling-ffn-moe-weighted-capture-v1"
-    )
+    p231_meta, p231_visits = parse_trace(p231_trace, "inkling-ffn-router-topk-capture-v1")
+    p234_meta, p234_visits = parse_weighted(p234_trace, "inkling-ffn-moe-weighted-capture-v1")
     p240_meta, p240_visits = parse_trace(p240_trace, "inkling-ffn-situ-capture-v1")
     for metadata in (p231_meta, p234_meta, p240_meta):
         if metadata.get("source_revision") != SOURCE_REVISION or metadata.get(
@@ -136,9 +124,7 @@ def validate(
             raise ValueError("reference capture source/prompt pin differs")
         if metadata.get("state_slots") != ",".join(SLOTS):
             raise ValueError("reference capture state slots differ")
-    if any(
-        set(visits) != set(SLOTS) for visits in (p231_visits, p234_visits, p240_visits)
-    ):
+    if any(set(visits) != set(SLOTS) for visits in (p231_visits, p234_visits, p240_visits)):
         raise ValueError("reference capture visits differ")
 
     down_records = [
@@ -161,22 +147,17 @@ def validate(
         ):
             raise ValueError("P1.185 layer-11 IQ4_NL projection contract differs")
         activation = values(record["activation_hex"]).reshape(TOKENS, TOP_K, WIDTH)
-        route_projection = values(record["projection_hex"]).reshape(
-            TOKENS, TOP_K, EMBEDDING
-        )
+        route_projection = values(record["projection_hex"]).reshape(TOKENS, TOP_K, EMBEDDING)
         route_ids = np.asarray(
             [int(item) for item in record["expert_ids"].split(",")], dtype=np.int32
         )
         slot_matches = [
             slot
             for slot in SLOTS
-            if activation.tobytes()
-            == p240_visits[slot]["roles"]["situ_output"]["values"].tobytes()
+            if activation.tobytes() == p240_visits[slot]["roles"]["situ_output"]["values"].tobytes()
         ]
         if len(slot_matches) != 1:
-            raise ValueError(
-                "P1.185 route activation does not uniquely match a P1.240 visit"
-            )
+            raise ValueError("P1.185 route activation does not uniquely match a P1.240 visit")
         slot = slot_matches[0]
         if slot in matched_slots:
             raise ValueError("duplicate P1.185-to-P1.240 state-slot match")

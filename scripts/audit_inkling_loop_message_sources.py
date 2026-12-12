@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit the two raw states normalized into the captured FFN loop message."""
+
 from __future__ import annotations
 
 import argparse
@@ -32,7 +33,9 @@ def audit(root: Path, sidecar: Path) -> dict:
     }
     revision = subprocess.run(
         ["git", "-C", str(source_root), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != REVISION:
         raise ValueError(f"pinned source revision differs: {revision}")
@@ -56,20 +59,25 @@ def audit(root: Path, sidecar: Path) -> dict:
     if sha256(sidecar) != MESSAGE_SHA256:
         raise ValueError("P1.287 message sidecar hash mismatch")
     metadata, visits = parse(sidecar)
-    if (metadata.get("format") != "inkling-ffn-loop-message-v1" or
-        metadata.get("source_revision") != REVISION or
-        metadata.get("prompt_token_count") != "8" or
-        metadata.get("state_slots") != ",".join(SLOTS) or
-        set(visits) != set(SLOTS)):
+    if (
+        metadata.get("format") != "inkling-ffn-loop-message-v1"
+        or metadata.get("source_revision") != REVISION
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+    ):
         raise ValueError("P1.287 message capture identity differs")
 
     state_visits = {}
     for slot in SLOTS:
         record = visits[slot]["normalized_message_state_stack"]
-        if (record.get("op") != "CONCAT" or record.get("type") != "f32" or
-            record.get("shape") != "2304,2,8,1" or
-            record.get("query_tensor") != "blk.11.loop_msg_query.weight" or
-            record.get("query_index") != "3"):
+        if (
+            record.get("op") != "CONCAT"
+            or record.get("type") != "f32"
+            or record.get("shape") != "2304,2,8,1"
+            or record.get("query_tensor") != "blk.11.loop_msg_query.weight"
+            or record.get("query_index") != "3"
+        ):
             raise ValueError(f"normalized message stack metadata differs at slot {slot}")
         state_visits[slot] = {
             "normalized_state_count": 2,
@@ -82,16 +90,17 @@ def audit(root: Path, sidecar: Path) -> dict:
     catalog = load_catalog(root)
     query = catalog.get("blk.11.loop_msg_query.weight")
     if (query.ggml_type_id, query.rank, query.shape, query.byte_size) != (
-        0, 2, (2304, 4), 2304 * 4 * 4
+        0,
+        2,
+        (2304, 4),
+        2304 * 4 * 4,
     ):
         raise ValueError("catalog loop-message query descriptor differs")
     return {
         "task": "P1.289",
         "model_sha256": MODEL_SHA256,
         "source_revision": REVISION,
-        "source_files": {
-            name: {"sha256": sha256(path)} for name, path in source_paths.items()
-        },
+        "source_files": {name: {"sha256": sha256(path)} for name, path in source_paths.items()},
         "message_sidecar_sha256": MESSAGE_SHA256,
         "visits": state_visits,
         "catalog_bound_query": {

@@ -39,10 +39,26 @@ class AutomaticRuntimeTests(unittest.TestCase):
         binary.write_bytes(b"runtime fixture")
         binary.chmod(0o755)
         return [
-            "--config", str(config_file), "--hardware", str(root / "hardware.json"),
-            "--model-fingerprint", str(root / "fingerprint.json"), "--model-file", str(model),
-            "--cpu-binary", str(binary), "--prompt-ids", "1,2", "--prompt", "Say hello.",
-            "--context-tokens", "256", "--max-new-tokens", "8", "--output", str(output),
+            "--config",
+            str(config_file),
+            "--hardware",
+            str(root / "hardware.json"),
+            "--model-fingerprint",
+            str(root / "fingerprint.json"),
+            "--model-file",
+            str(model),
+            "--cpu-binary",
+            str(binary),
+            "--prompt-ids",
+            "1,2",
+            "--prompt",
+            "Say hello.",
+            "--context-tokens",
+            "256",
+            "--max-new-tokens",
+            "8",
+            "--output",
+            str(output),
         ]
 
     def test_plan_only_records_each_stage_without_applying(self) -> None:
@@ -50,7 +66,11 @@ class AutomaticRuntimeTests(unittest.TestCase):
             root = Path(temporary)
             output = root / "run"
             arguments = self._inputs(root, output) + [
-                "--context-tokens", "512", "--max-new-tokens", "12", "--plan-only",
+                "--context-tokens",
+                "512",
+                "--max-new-tokens",
+                "12",
+                "--plan-only",
             ]
 
             def calibrate(argv: list[str]) -> int:
@@ -61,7 +81,15 @@ class AutomaticRuntimeTests(unittest.TestCase):
                 return 0
 
             def recommend(_argv: list[str]) -> int:
-                print(json.dumps({"status": "selected", "selected_profile": {"backend": "cpu"}, "decision_reasons": ["fixture"]}))
+                print(
+                    json.dumps(
+                        {
+                            "status": "selected",
+                            "selected_profile": {"backend": "cpu"},
+                            "decision_reasons": ["fixture"],
+                        }
+                    )
+                )
                 return 0
 
             def plan(_argv: list[str]) -> int:
@@ -86,13 +114,19 @@ class AutomaticRuntimeTests(unittest.TestCase):
             self.assertFalse((output / "failure.json").exists())
             self.assertNotIn("--execute", apply.call_args.args[0])
             calibration_arguments = calibrate_mock.call_args.args[0]
-            self.assertEqual(calibration_arguments[calibration_arguments.index("--context-tokens") + 1], "512")
-            self.assertEqual(calibration_arguments[calibration_arguments.index("--max-new-tokens") + 1], "12")
+            self.assertEqual(
+                calibration_arguments[calibration_arguments.index("--context-tokens") + 1], "512"
+            )
+            self.assertEqual(
+                calibration_arguments[calibration_arguments.index("--max-new-tokens") + 1], "12"
+            )
             try:
                 from jsonschema import Draft202012Validator
             except ImportError:
                 return
-            schema = json.loads((ROOT / "docs/formats/automatic-runtime-v1.schema.json").read_text())
+            schema = json.loads(
+                (ROOT / "docs/formats/automatic-runtime-v1.schema.json").read_text()
+            )
             Draft202012Validator.check_schema(schema)
             Draft202012Validator(schema).validate(result)
 
@@ -168,7 +202,15 @@ class AutomaticRuntimeTests(unittest.TestCase):
                 return 0
 
             def apply(_argv: list[str]) -> int:
-                print(json.dumps({"status": "runtime_failed", "application": "applied", "runtime_exit_code": 1}))
+                print(
+                    json.dumps(
+                        {
+                            "status": "runtime_failed",
+                            "application": "applied",
+                            "runtime_exit_code": 1,
+                        }
+                    )
+                )
                 return 1
 
             stdout = io.StringIO()

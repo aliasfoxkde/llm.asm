@@ -30,27 +30,42 @@ RCUR_TOLERANCE = 5e-5
 
 
 class OpenFileIdentity(ctypes.Structure):
-    _fields_ = [("device", ctypes.c_uint64), ("inode", ctypes.c_uint64),
-                ("file_size", ctypes.c_uint64)]
+    _fields_ = [
+        ("device", ctypes.c_uint64),
+        ("inode", ctypes.c_uint64),
+        ("file_size", ctypes.c_uint64),
+    ]
 
 
 class CatalogTensor(ctypes.Structure):
-    _fields_ = [("ggml_type_id", ctypes.c_uint32), ("rank", ctypes.c_uint32),
-                ("dimensions", ctypes.c_uint64 * 2), ("tensor_offset", ctypes.c_uint64),
-                ("tensor_byte_size", ctypes.c_uint64)]
+    _fields_ = [
+        ("ggml_type_id", ctypes.c_uint32),
+        ("rank", ctypes.c_uint32),
+        ("dimensions", ctypes.c_uint64 * 2),
+        ("tensor_offset", ctypes.c_uint64),
+        ("tensor_byte_size", ctypes.c_uint64),
+    ]
 
 
 class TensorRange(ctypes.Structure):
-    _fields_ = [("ggml_type_id", ctypes.c_uint32), ("rank", ctypes.c_uint32),
-                ("dimensions", ctypes.c_uint64 * 2), ("tensor_byte_size", ctypes.c_uint64),
-                ("first_row", ctypes.c_uint64), ("row_count", ctypes.c_uint64),
-                ("payload_byte_size", ctypes.c_uint64),
-                ("row_payload", ctypes.POINTER(ctypes.c_uint16))]
+    _fields_ = [
+        ("ggml_type_id", ctypes.c_uint32),
+        ("rank", ctypes.c_uint32),
+        ("dimensions", ctypes.c_uint64 * 2),
+        ("tensor_byte_size", ctypes.c_uint64),
+        ("first_row", ctypes.c_uint64),
+        ("row_count", ctypes.c_uint64),
+        ("payload_byte_size", ctypes.c_uint64),
+        ("row_payload", ctypes.POINTER(ctypes.c_uint16)),
+    ]
 
 
 class Mapping(ctypes.Structure):
-    _fields_ = [("view", TensorRange), ("mapping_base", ctypes.c_void_p),
-                ("mapping_size", ctypes.c_size_t)]
+    _fields_ = [
+        ("view", TensorRange),
+        ("mapping_base", ctypes.c_void_p),
+        ("mapping_size", ctypes.c_size_t),
+    ]
 
 
 def parse_tensor_inputs(capture: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -59,15 +74,24 @@ def parse_tensor_inputs(capture: Path) -> tuple[np.ndarray, np.ndarray, np.ndarr
     if hashlib.sha256(capture.read_bytes()).hexdigest() != CAPTURE_SHA256:
         raise ValueError("P1.341 capture SHA-256 differs from the pinned trace")
     _, records = parse(capture)
-    inputs = np.fromiter((float.fromhex(value) for value in
-                          records["relative_projection_input"]["values_hex"].split(",")),
-                         dtype=np.float32).reshape(TOKEN_COUNT, INPUT_WIDTH)
-    expected = np.fromiter((float.fromhex(value) for value in
-                            records["relative_projection_output"]["values_hex"].split(",")),
-                           dtype=np.float32).reshape(TOKEN_COUNT, OUTPUT_ROWS)
-    expected_rcur = np.fromiter((float.fromhex(value) for value in
-                                 records["rcur_output"]["values_hex"].split(",")),
-                                dtype=np.float32).reshape(TOKEN_COUNT, OUTPUT_ROWS)
+    inputs = np.fromiter(
+        (
+            float.fromhex(value)
+            for value in records["relative_projection_input"]["values_hex"].split(",")
+        ),
+        dtype=np.float32,
+    ).reshape(TOKEN_COUNT, INPUT_WIDTH)
+    expected = np.fromiter(
+        (
+            float.fromhex(value)
+            for value in records["relative_projection_output"]["values_hex"].split(",")
+        ),
+        dtype=np.float32,
+    ).reshape(TOKEN_COUNT, OUTPUT_ROWS)
+    expected_rcur = np.fromiter(
+        (float.fromhex(value) for value in records["rcur_output"]["values_hex"].split(",")),
+        dtype=np.float32,
+    ).reshape(TOKEN_COUNT, OUTPUT_ROWS)
     if not all(np.isfinite(values).all() for values in (inputs, expected, expected_rcur)):
         raise ValueError("capture contains non-finite projection/callback values")
     return inputs, expected, expected_rcur
@@ -107,16 +131,26 @@ def main() -> int:
     mapping_lib = ctypes.CDLL(str(args.mapping_library))
     runtime_lib = ctypes.CDLL(str(args.runtime_library))
     map_rows = mapping_lib.inkling_bf16_map_rows
-    map_rows.argtypes = [ctypes.c_int, ctypes.POINTER(OpenFileIdentity),
-                         ctypes.POINTER(CatalogTensor), ctypes.c_uint64, ctypes.c_uint64,
-                         ctypes.POINTER(Mapping)]
+    map_rows.argtypes = [
+        ctypes.c_int,
+        ctypes.POINTER(OpenFileIdentity),
+        ctypes.POINTER(CatalogTensor),
+        ctypes.c_uint64,
+        ctypes.c_uint64,
+        ctypes.POINTER(Mapping),
+    ]
     map_rows.restype = ctypes.c_int
     unmap = mapping_lib.inkling_bf16_unmap
     unmap.argtypes = [ctypes.POINTER(Mapping)]
     unmap.restype = ctypes.c_int
     dispatch = runtime_lib.inkling_bf16_project_batch
-    dispatch.argtypes = [ctypes.POINTER(TensorRange), ctypes.POINTER(ctypes.c_float),
-                         ctypes.c_uint64, ctypes.c_uint64, ctypes.POINTER(ctypes.c_float)]
+    dispatch.argtypes = [
+        ctypes.POINTER(TensorRange),
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.c_uint64,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float),
+    ]
     dispatch.restype = ctypes.c_int
     explicit_sse2 = runtime_lib.inkling_bf16_project_batch_sse2
     explicit_sse2.argtypes = dispatch.argtypes
@@ -129,10 +163,16 @@ def main() -> int:
     if args.clip_library is not None:
         clip_lib = ctypes.CDLL(str(args.clip_library))
         clip_api = clip_lib.inkling_rcur_clip_f32
-        clip_api.argtypes = [ctypes.POINTER(ctypes.c_float), ctypes.c_uint64,
-                             ctypes.POINTER(ctypes.c_float), ctypes.c_uint64,
-                             ctypes.c_uint64, ctypes.c_float,
-                             ctypes.POINTER(ctypes.c_float), ctypes.c_uint64]
+        clip_api.argtypes = [
+            ctypes.POINTER(ctypes.c_float),
+            ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_float),
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.c_float,
+            ctypes.POINTER(ctypes.c_float),
+            ctypes.c_uint64,
+        ]
         clip_api.restype = ctypes.c_int
     elif args.clip_payload is not None:
         parser.error("--clip-payload requires --clip-library")
@@ -151,18 +191,32 @@ def main() -> int:
             before = reader.verify_identity()
             view = catalog.get(TENSOR_NAME)
             if (view.ggml_type_id, view.rank, view.shape, view.byte_size) != (
-                    30, 2, (INPUT_WIDTH, OUTPUT_ROWS), INPUT_WIDTH * OUTPUT_ROWS * 2):
+                30,
+                2,
+                (INPUT_WIDTH, OUTPUT_ROWS),
+                INPUT_WIDTH * OUTPUT_ROWS * 2,
+            ):
                 raise ValueError("catalog BF16 tensor metadata differs from pinned descriptor")
             mode = "full_gguf_verified_catalog"
             source_sha256 = MODEL_SHA256
-            descriptor = CatalogTensor(view.ggml_type_id, view.rank,
-                                       (ctypes.c_uint64 * 2)(*view.shape), view.offset,
-                                       view.byte_size)
+            descriptor = CatalogTensor(
+                view.ggml_type_id,
+                view.rank,
+                (ctypes.c_uint64 * 2)(*view.shape),
+                view.offset,
+                view.byte_size,
+            )
             if clip_api is not None:
                 clip_view = catalog.get(CLIP_NAME)
-                if (clip_view.ggml_type_id, clip_view.rank, clip_view.shape,
-                        clip_view.byte_size) != (0, 2, (16, 24), 16 * 24 * 4):
-                    raise ValueError("catalog F32 clip tensor metadata differs from pinned descriptor")
+                if (
+                    clip_view.ggml_type_id,
+                    clip_view.rank,
+                    clip_view.shape,
+                    clip_view.byte_size,
+                ) != (0, 2, (16, 24), 16 * 24 * 4):
+                    raise ValueError(
+                        "catalog F32 clip tensor metadata differs from pinned descriptor"
+                    )
                 clip_bytes = reader.read_range(CLIP_NAME, 0, clip_view.byte_size)
                 if hashlib.sha256(clip_bytes).hexdigest() != CLIP_SHA256:
                     raise ValueError("mapped GGUF clip tensor SHA-256 differs from P1.342")
@@ -178,15 +232,21 @@ def main() -> int:
             before = os.fstat(source_file.fileno())
             mode = "previously_verified_tensor_payload"
             source_sha256 = payload_hash
-            descriptor = CatalogTensor(30, 2,
-                                       (ctypes.c_uint64 * 2)(INPUT_WIDTH, OUTPUT_ROWS),
-                                       0, INPUT_WIDTH * OUTPUT_ROWS * 2)
+            descriptor = CatalogTensor(
+                30,
+                2,
+                (ctypes.c_uint64 * 2)(INPUT_WIDTH, OUTPUT_ROWS),
+                0,
+                INPUT_WIDTH * OUTPUT_ROWS * 2,
+            )
             if clip_api is not None:
                 if args.clip_payload is None:
                     raise ValueError("payload mode with clip callback requires --clip-payload")
                 clip_bytes = args.clip_payload.read_bytes()
-                if (len(clip_bytes) != 16 * 24 * 4 or
-                        hashlib.sha256(clip_bytes).hexdigest() != CLIP_SHA256):
+                if (
+                    len(clip_bytes) != 16 * 24 * 4
+                    or hashlib.sha256(clip_bytes).hexdigest() != CLIP_SHA256
+                ):
                     raise ValueError("F32 clip payload differs from the pinned P1.342 tensor")
 
         if args.payload is not None:
@@ -194,12 +254,24 @@ def main() -> int:
         if source_file is not None:
             before = os.fstat(fd)
         identity = OpenFileIdentity(before.st_dev, before.st_ino, before.st_size)
-        if map_rows(fd, ctypes.byref(identity), ctypes.byref(descriptor), 0,
-                    OUTPUT_ROWS, ctypes.byref(mapped)) != 0:
+        if (
+            map_rows(
+                fd,
+                ctypes.byref(identity),
+                ctypes.byref(descriptor),
+                0,
+                OUTPUT_ROWS,
+                ctypes.byref(mapped),
+            )
+            != 0
+        ):
             raise RuntimeError("C binder rejected verified BF16 source descriptor")
-        if not mapped.mapping_base or not mapped.view.row_payload or \
-                mapped.view.row_count != OUTPUT_ROWS or \
-                mapped.view.payload_byte_size != INPUT_WIDTH * OUTPUT_ROWS * 2:
+        if (
+            not mapped.mapping_base
+            or not mapped.view.row_payload
+            or mapped.view.row_count != OUTPUT_ROWS
+            or mapped.view.payload_byte_size != INPUT_WIDTH * OUTPUT_ROWS * 2
+        ):
             raise AssertionError("mapped view dimensions/ownership differ from catalog")
 
         dispatch_output = np.full((TOKEN_COUNT, OUTPUT_ROWS), np.nan, dtype=np.float32)
@@ -207,15 +279,23 @@ def main() -> int:
         input_ptr = inputs.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
         dispatch_ptr = dispatch_output.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
         sse2_ptr = sse2_output.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
-        if dispatch(ctypes.byref(mapped.view), input_ptr, INPUT_WIDTH, TOKEN_COUNT,
-                    dispatch_ptr) != 0:
+        if (
+            dispatch(ctypes.byref(mapped.view), input_ptr, INPUT_WIDTH, TOKEN_COUNT, dispatch_ptr)
+            != 0
+        ):
             raise RuntimeError("generic batch dispatch rejected mapped view")
-        if explicit_sse2(ctypes.byref(mapped.view), input_ptr, INPUT_WIDTH, TOKEN_COUNT,
-                         sse2_ptr) != 0:
+        if (
+            explicit_sse2(ctypes.byref(mapped.view), input_ptr, INPUT_WIDTH, TOKEN_COUNT, sse2_ptr)
+            != 0
+        ):
             raise RuntimeError("explicit SSE2 fallback rejected mapped view")
         after = reader.verify_identity() if reader is not None else os.fstat(fd)
         if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
-                after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
+            after.st_dev,
+            after.st_ino,
+            after.st_size,
+            after.st_mtime_ns,
+        ):
             raise RuntimeError("source file identity changed during mapped projection")
         if not np.isfinite(dispatch_output).all() or not np.isfinite(sse2_output).all():
             raise AssertionError("mapped projection produced non-finite outputs")
@@ -231,8 +311,19 @@ def main() -> int:
             callback_output = np.full((TOKEN_COUNT, OUTPUT_ROWS), np.nan, dtype=np.float32)
             scale_ptr = scales.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
             callback_ptr = callback_output.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
-            if clip_api(dispatch_ptr, dispatch_output.size, scale_ptr, scales.size,
-                        TOKEN_COUNT, 8.0, callback_ptr, callback_output.size) != 0:
+            if (
+                clip_api(
+                    dispatch_ptr,
+                    dispatch_output.size,
+                    scale_ptr,
+                    scales.size,
+                    TOKEN_COUNT,
+                    8.0,
+                    callback_ptr,
+                    callback_output.size,
+                )
+                != 0
+            ):
                 raise RuntimeError("layer-0 clip/Rcur callback rejected mapped projection")
             if not np.isfinite(callback_output).all():
                 raise AssertionError("layer-0 clipping callback produced non-finite values")
@@ -262,9 +353,11 @@ def main() -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=2) + "\n")
         task_id = "P1.363" if rcur_error is not None else "P1.362"
-        print(f"PASS {task_id} mapped BF16 projection: {mode}; "
-              f"dispatch max error {dispatch_error:.8g}; SSE2 max error {sse2_error:.8g}" +
-              ("" if rcur_error is None else f"; Rcur max error {rcur_error:.8g}"))
+        print(
+            f"PASS {task_id} mapped BF16 projection: {mode}; "
+            f"dispatch max error {dispatch_error:.8g}; SSE2 max error {sse2_error:.8g}"
+            + ("" if rcur_error is None else f"; Rcur max error {rcur_error:.8g}")
+        )
     finally:
         if mapped.mapping_base and unmap(ctypes.byref(mapped)) != 0:
             raise RuntimeError("failed to release BF16 mapped view")

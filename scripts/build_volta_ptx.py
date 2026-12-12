@@ -12,17 +12,33 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "shared/kernels.ptx"
 TERNARY = ROOT / "shared/kernels_t2.ptx.inc"
 BASE_ENTRIES = (
-    "embed", "rmsnorm", "matvec_q8", "qk_rope", "attn_combine",
-    "silu_mul", "argmax", "advance", "sample_tp",
+    "embed",
+    "rmsnorm",
+    "matvec_q8",
+    "qk_rope",
+    "attn_combine",
+    "silu_mul",
+    "argmax",
+    "advance",
+    "sample_tp",
 )
 TERNARY_ENTRIES = (
-    "q8_to_t2", "embed_t2", "rmsnorm_q", "silu_q", "attn_combine_q",
-    "attn_part_g", "attn_part_g16", "matvec_t2q", "matmul_t2q",
-    "attn_prefill", "attn_prefill8", "kv_quant8", "attn_dec8", "quant_q",
+    "q8_to_t2",
+    "embed_t2",
+    "rmsnorm_q",
+    "silu_q",
+    "attn_combine_q",
+    "attn_part_g",
+    "attn_part_g16",
+    "matvec_t2q",
+    "matmul_t2q",
+    "attn_prefill",
+    "attn_prefill8",
+    "kv_quant8",
+    "attn_dec8",
+    "quant_q",
 )
-FORBIDDEN = re.compile(
-    r"\b(?:mma\.sync|ldmatrix|griddepcontrol|cp\.async|mbarrier\.)"
-)
+FORBIDDEN = re.compile(r"\b(?:mma\.sync|ldmatrix|griddepcontrol|cp\.async|mbarrier\.)")
 
 
 def build() -> str:

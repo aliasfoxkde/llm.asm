@@ -120,21 +120,19 @@ def verify(
     if metadata.get("source_revision") != SOURCE_REVISION:
         raise ValueError("capture source revision differs from pinned source")
 
-    ids = np.asarray(
-        parse_stage("selected_experts", stages["selected_experts"]), dtype=np.int32
-    )
+    ids = np.asarray(parse_stage("selected_experts", stages["selected_experts"]), dtype=np.int32)
     route_weights = np.asarray(
         parse_stage("scaled_weights", stages["scaled_weights"]), dtype=np.float32
     ).reshape(ROUTE_COUNT)
-    expected_gate = np.asarray(
-        parse_stage("gate_up", stages["gate_up"]), dtype=np.float32
-    ).reshape(ROUTE_COUNT, GATE_OUTPUT_WIDTH)
-    expected_situ = np.asarray(
-        parse_stage("situ", stages["situ"]), dtype=np.float32
-    ).reshape(ROUTE_COUNT, DOWN_INPUT_WIDTH)
-    expected_down = np.asarray(
-        parse_stage("down", stages["down"]), dtype=np.float32
-    ).reshape(ROUTE_COUNT, DOWN_OUTPUT_WIDTH)
+    expected_gate = np.asarray(parse_stage("gate_up", stages["gate_up"]), dtype=np.float32).reshape(
+        ROUTE_COUNT, GATE_OUTPUT_WIDTH
+    )
+    expected_situ = np.asarray(parse_stage("situ", stages["situ"]), dtype=np.float32).reshape(
+        ROUTE_COUNT, DOWN_INPUT_WIDTH
+    )
+    expected_down = np.asarray(parse_stage("down", stages["down"]), dtype=np.float32).reshape(
+        ROUTE_COUNT, DOWN_OUTPUT_WIDTH
+    )
     expected_weighted = np.asarray(
         parse_stage("weighted_experts", stages["weighted_experts"]), dtype=np.float32
     ).reshape(ROUTE_COUNT, DOWN_OUTPUT_WIDTH)
@@ -214,9 +212,7 @@ def verify(
         activation = np.ascontiguousarray(situ_outputs[route], dtype=np.float32)
         q8_size = DOWN_INPUT_WIDTH // 32 * 34
         q8 = ctypes.create_string_buffer(q8_size)
-        if iq4.inkling_iq4_nl_quantize_q8_0(
-            f32_pointer(activation), DOWN_INPUT_WIDTH, q8, q8_size
-        ):
+        if iq4.inkling_iq4_nl_quantize_q8_0(f32_pointer(activation), DOWN_INPUT_WIDTH, q8, q8_size):
             raise RuntimeError(f"Q8_0 pack failed at route {route}")
         weights = ctypes.create_string_buffer(down_payloads[int(expert)])
         view = IQ4TensorRange(
@@ -303,9 +299,7 @@ def main() -> int:
         "out",
     ):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    parser.add_argument(
-        "--iq4-isa", choices=("auto", "scalar", "ssse3"), default="auto"
-    )
+    parser.add_argument("--iq4-isa", choices=("auto", "scalar", "ssse3"), default="auto")
     args = parser.parse_args()
     result = verify(
         args.capture,

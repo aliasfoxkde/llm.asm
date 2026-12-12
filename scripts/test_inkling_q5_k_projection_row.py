@@ -25,8 +25,8 @@ class InklingQ5KProjectionTests(unittest.TestCase):
         blocks = bytearray(176 * 2)
         for b in range(2):
             start = b * 176
-            blocks[start:start + 2] = b"\x00<"
-            blocks[start + 4:start + 16] = bytes([1] * 12)
+            blocks[start : start + 2] = b"\x00<"
+            blocks[start + 4 : start + 16] = bytes([1] * 12)
             for i in range(32):
                 blocks[start + 16 + i] = (i * 29 + b * 7) & 0xFF
                 blocks[start + 48 + i] = (i * 13 + b * 17) & 0xFF
@@ -39,18 +39,36 @@ class InklingQ5KProjectionTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix="q5-k-projection-test-") as tmp:
             library = Path(tmp) / "oracle.so"
-            subprocess.run(["gcc", "-O2", "-ffp-contract=off", "-std=gnu11", "-shared", "-fPIC",
-                            str(ORACLE), "-o", str(library)], check=True)
+            subprocess.run(
+                [
+                    "gcc",
+                    "-O2",
+                    "-ffp-contract=off",
+                    "-std=gnu11",
+                    "-shared",
+                    "-fPIC",
+                    str(ORACLE),
+                    "-o",
+                    str(library),
+                ],
+                check=True,
+            )
             oracle = ctypes.CDLL(str(library)).q5_k_row_projection
-            oracle.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_int64,
-                               ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float)]
+            oracle.argtypes = [
+                ctypes.POINTER(ctypes.c_uint8),
+                ctypes.c_int64,
+                ctypes.POINTER(ctypes.c_float),
+                ctypes.POINTER(ctypes.c_float),
+            ]
             oracle.restype = ctypes.c_int
             data = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
             act = (ctypes.c_float * 512).from_buffer_copy(activation.tobytes())
             c_value = ctypes.c_float()
             self.assertEqual(oracle(data, 2, act, ctypes.byref(c_value)), 0)
-        self.assertEqual(np.asarray(py_value).view(np.uint32),
-                         np.asarray(c_value.value, dtype=np.float32).view(np.uint32))
+        self.assertEqual(
+            np.asarray(py_value).view(np.uint32),
+            np.asarray(c_value.value, dtype=np.float32).view(np.uint32),
+        )
 
 
 if __name__ == "__main__":

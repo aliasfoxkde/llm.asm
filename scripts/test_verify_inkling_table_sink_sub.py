@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for broadcast table-minus-sink subtraction."""
+
 from __future__ import annotations
 
 import sys
@@ -23,7 +24,9 @@ class TableSinkSubTests(unittest.TestCase):
         for token in (0, 7):
             for head in (0, 23):
                 expected = np.float32(5.0 - sink[token * 24 + head])
-                np.testing.assert_array_equal(output[token, head], np.full(1025, expected, dtype=np.float32))
+                np.testing.assert_array_equal(
+                    output[token, head], np.full(1025, expected, dtype=np.float32)
+                )
 
     def test_rejects_wrong_tensor_sizes(self) -> None:
         with self.assertRaisesRegex(ValueError, "unexpected lengths"):

@@ -77,18 +77,27 @@ def finish_stage(stages: dict[str, dict[str, object]], fields: dict[str, str]) -
     )
     if values.size != math.prod(shape) or not np.isfinite(values).all():
         raise ValueError(f"invalid values in stage {name}")
-    stages[name] = {"node": fields["node"], "type": fields["type"],
-                    "shape": shape, "values": values}
+    stages[name] = {
+        "node": fields["node"],
+        "type": fields["type"],
+        "shape": shape,
+        "values": values,
+    }
 
 
-def run_project(runner: Path, mode: int, rows: int, weights: bytes,
-                activation: np.ndarray) -> tuple[np.ndarray, bytes]:
+def run_project(
+    runner: Path, mode: int, rows: int, weights: bytes, activation: np.ndarray
+) -> tuple[np.ndarray, bytes]:
     if activation.shape != (WIDTH,) or not np.isfinite(activation).all():
         raise ValueError("projection activation shape or finite-value check failed")
-    payload = (struct.pack("<IQ", rows, len(weights)) + weights +
-               np.asarray(activation, dtype="<f4").tobytes())
-    completed = subprocess.run([str(runner), str(mode)], input=payload,
-                               capture_output=True, check=True, timeout=60)
+    payload = (
+        struct.pack("<IQ", rows, len(weights))
+        + weights
+        + np.asarray(activation, dtype="<f4").tobytes()
+    )
+    completed = subprocess.run(
+        [str(runner), str(mode)], input=payload, capture_output=True, check=True, timeout=60
+    )
     result = completed.stdout
     float_bytes = rows * 4
     expected_bytes = float_bytes + (Q8_K_BYTES if mode in (5, 6) else 0)
@@ -102,8 +111,9 @@ def run_project(runner: Path, mode: int, rows: int, weights: bytes,
 
 
 def f64_projection(decoded: np.ndarray, activation: np.ndarray) -> np.ndarray:
-    return np.sum(decoded.astype(np.float64) * activation.astype(np.float64),
-                  axis=1, dtype=np.float64).astype(np.float64)
+    return np.sum(
+        decoded.astype(np.float64) * activation.astype(np.float64), axis=1, dtype=np.float64
+    ).astype(np.float64)
 
 
 def main() -> int:
@@ -123,16 +133,20 @@ def main() -> int:
         raise ValueError("capture source and binary SHA-256 identities are required")
 
     metadata, stages = read_trace(args.capture)
-    if (metadata.get("format") != "inkling-layer2-qkv-projection-v1" or
-        metadata.get("source_revision") != SOURCE_REVISION or
-        metadata.get("prompt") != "What is 1 + 1?" or
-        metadata.get("prompt_token_count") != "8" or
-        metadata.get("position_ids") != "0,1,2,3,4,5,6,7" or
-        metadata.get("visit") != "0" or metadata.get("slot") != "0"):
+    if (
+        metadata.get("format") != "inkling-layer2-qkv-projection-v1"
+        or metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt") != "What is 1 + 1?"
+        or metadata.get("prompt_token_count") != "8"
+        or metadata.get("position_ids") != "0,1,2,3,4,5,6,7"
+        or metadata.get("visit") != "0"
+        or metadata.get("slot") != "0"
+    ):
         raise ValueError("Q/K/V capture fixture identity differs")
     expected_stages = {
         f"layer2_{key}_projection_{direction}"
-        for key in PROJECTIONS for direction in ("input", "output")
+        for key in PROJECTIONS
+        for direction in ("input", "output")
     }
     if set(stages) != expected_stages:
         raise ValueError("Q/K/V projection stage set differs")
@@ -141,11 +155,19 @@ def main() -> int:
     if bridge_metadata.get("format") != "inkling-layer2-attention-bridge-v1":
         raise ValueError("P1.390 bridge capture identity differs")
     if set(bridge_stages) != {
-        "layer1_l_out", "layer2_current_state_raw", "layer2_mix_states",
-        "layer2_mix_queries", "layer2_mix_scores", "layer2_mix_probabilities",
-        "layer2_mix_output", "layer2_q_norm_weight", "layer2_q_projection_input",
-        "layer2_k_norm_weight", "layer2_k_projection_input",
-        "layer2_v_norm_weight", "layer2_v_projection_input",
+        "layer1_l_out",
+        "layer2_current_state_raw",
+        "layer2_mix_states",
+        "layer2_mix_queries",
+        "layer2_mix_scores",
+        "layer2_mix_probabilities",
+        "layer2_mix_output",
+        "layer2_q_norm_weight",
+        "layer2_q_projection_input",
+        "layer2_k_norm_weight",
+        "layer2_k_projection_input",
+        "layer2_v_norm_weight",
+        "layer2_v_projection_input",
     }:
         raise ValueError("P1.390 bridge stage set differs")
 
@@ -166,19 +188,21 @@ def main() -> int:
             f"projection_{key}_callback_requests": "1",
             f"projection_{key}_callback_observations": "1",
         }
-        if any(metadata.get(name) != value
-               for name, value in expected_weight_metadata.items()):
+        if any(metadata.get(name) != value for name, value in expected_weight_metadata.items()):
             raise ValueError(f"{key.upper()} weight metadata or callback coverage differs")
 
         input_stage = stages[f"layer2_{key}_projection_input"]
         output_stage = stages[f"layer2_{key}_projection_output"]
         bridge_input = bridge_stages[f"layer2_{key}_projection_input"]
-        if (input_stage["shape"] != (WIDTH, TOKENS, 1, 1) or
-            output_stage["shape"] != (rows, TOKENS, 1, 1) or
-            input_stage["type"] != "f32" or output_stage["type"] != "f32" or
-            bridge_input["shape"] != (WIDTH, TOKENS, 1, 1) or
-            bridge_input["type"] != "f32" or
-            not np.array_equal(input_stage["values"], bridge_input["values"])):
+        if (
+            input_stage["shape"] != (WIDTH, TOKENS, 1, 1)
+            or output_stage["shape"] != (rows, TOKENS, 1, 1)
+            or input_stage["type"] != "f32"
+            or output_stage["type"] != "f32"
+            or bridge_input["shape"] != (WIDTH, TOKENS, 1, 1)
+            or bridge_input["type"] != "f32"
+            or not np.array_equal(input_stage["values"], bridge_input["values"])
+        ):
             raise ValueError(f"{key.upper()} projection graph boundary differs from P1.390")
         activations = input_stage["values"].reshape(TOKENS, WIDTH)
         upstream = output_stage["values"].reshape(TOKENS, rows)
@@ -197,22 +221,29 @@ def main() -> int:
             decoded = None
 
         for token in range(TOKENS):
-            actual, packed = run_project(args.runner, int(contract["mode"]), rows,
-                                         weight_payload, activations[token])
+            actual, packed = run_project(
+                args.runner, int(contract["mode"]), rows, weight_payload, activations[token]
+            )
             if key in ("q", "k"):
                 expected_packed = quantize_q8_k(activations[token])
                 if packed != expected_packed:
-                    raise ValueError(f"{key.upper()} assembly Q8_K packing differs at token {token}")
+                    raise ValueError(
+                        f"{key.upper()} assembly Q8_K packing differs at token {token}"
+                    )
                 q8_hashes.append(sha256_bytes(packed))
                 reference = f64_projection(decoded, dequantize_q8_k(packed, WIDTH))
                 reference_error = np.abs(actual.astype(np.float64) - reference)
                 if np.max(reference_error) > 5e-3:
                     raise ValueError(f"{key.upper()} projection differs from independent F64 dot")
                 reference_errors.extend(reference_error.tolist())
-                assembly_error = np.abs(actual.astype(np.float64) - upstream[token].astype(np.float64))
+                assembly_error = np.abs(
+                    actual.astype(np.float64) - upstream[token].astype(np.float64)
+                )
                 if np.max(assembly_error) > 5e-3:
                     row = int(np.argmax(assembly_error))
-                    raise ValueError(f"{key.upper()} upstream parity error {assembly_error[row]} at row {row}")
+                    raise ValueError(
+                        f"{key.upper()} upstream parity error {assembly_error[row]} at row {row}"
+                    )
                 assembly_errors.extend(assembly_error.tolist())
             else:
                 # The SAFE_CPU assembly path consumes F32 activations; upstream
@@ -223,7 +254,9 @@ def main() -> int:
                 )
                 reference_error = np.abs(actual.astype(np.float64) - reference)
                 if np.max(reference_error) > 5e-3:
-                    raise ValueError("V SAFE_CPU Q8_0 x F32 assembly differs from dense F64 reference")
+                    raise ValueError(
+                        "V SAFE_CPU Q8_0 x F32 assembly differs from dense F64 reference"
+                    )
                 reference_errors.extend(reference_error.tolist())
 
                 packed_activation = quantize_q8_0(activations[token])
@@ -234,15 +267,21 @@ def main() -> int:
                 upstream_error = np.abs(quantized_reference - upstream[token].astype(np.float64))
                 if np.max(upstream_error) > 5e-3:
                     row = int(np.argmax(upstream_error))
-                    raise ValueError(f"V upstream Q8_0 reference error {upstream_error[row]} at row {row}")
+                    raise ValueError(
+                        f"V upstream Q8_0 reference error {upstream_error[row]} at row {row}"
+                    )
                 upstream_errors.extend(upstream_error.tolist())
-                assembly_error = np.abs(actual.astype(np.float64) - upstream[token].astype(np.float64))
+                assembly_error = np.abs(
+                    actual.astype(np.float64) - upstream[token].astype(np.float64)
+                )
                 assembly_errors.extend(assembly_error.tolist())
                 expected_delta = reference - quantized_reference
                 observed_delta = actual.astype(np.float64) - upstream[token].astype(np.float64)
                 attribution = np.abs(observed_delta - expected_delta)
                 if np.max(attribution) > 1e-4:
-                    raise ValueError("V assembly/upstream difference is not explained by Q8_0 activation quantization")
+                    raise ValueError(
+                        "V assembly/upstream difference is not explained by Q8_0 activation quantization"
+                    )
                 quantization_deltas.extend(np.abs(expected_delta).tolist())
                 attribution_residuals.extend(attribution.tolist())
 

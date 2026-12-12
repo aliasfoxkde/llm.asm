@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the normalized FFN activation reaches the pinned MoE router."""
+
 from __future__ import annotations
 
 import argparse
@@ -74,20 +75,25 @@ def validate(model: Path, trace: Path, weighted_trace: Path) -> dict:
             raise ValueError(f"router activation op/type differs at slot {slot}")
         if tuple(map(int, visit.get("activation_shape", "").split(","))) != (2304, 8, 1, 1):
             raise ValueError(f"router activation shape differs at slot {slot}")
-        if visit.get("router_op") != "MUL_MAT" or visit.get("router_weight_name") != "blk.11.ffn_gate_inp.weight":
+        if (
+            visit.get("router_op") != "MUL_MAT"
+            or visit.get("router_weight_name") != "blk.11.ffn_gate_inp.weight"
+        ):
             raise ValueError(f"router projection contract differs at slot {slot}")
         router_shape = tuple(map(int, visit.get("router_shape", "").split(",")))
         if len(router_shape) != 4 or router_shape[0] <= 0 or router_shape[1] != 8:
             raise ValueError(f"router logits shape differs at slot {slot}")
         if visit.get("activation_pointer_matches_norm_weight_mul") != "true":
             raise ValueError(f"same-run activation pointer bridge missing at slot {slot}")
-        results.append({
-            "state_slot": int(slot),
-            "norm_weighted_activation_node": expected_activation,
-            "router_weight": visit["router_weight_name"],
-            "router_logits_shape": router_shape,
-            "same_run_activation_pointer_bridge": True,
-        })
+        results.append(
+            {
+                "state_slot": int(slot),
+                "norm_weighted_activation_node": expected_activation,
+                "router_weight": visit["router_weight_name"],
+                "router_logits_shape": router_shape,
+                "same_run_activation_pointer_bridge": True,
+            }
+        )
     return {
         "task": "P1.227",
         "model_sha256": MODEL_SHA256,

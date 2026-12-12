@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify layer-11 FFN score, softmax, and weighted mix against F64 references."""
+
 from __future__ import annotations
 
 import argparse
@@ -60,13 +61,28 @@ def validate(model: Path, trace: Path) -> dict:
     metadata, tensors = parse_trace(trace)
     if metadata.get("source_revision") != SOURCE_REVISION:
         raise ValueError("source revision mismatch")
-    if metadata.get("prompt_token_count") != "8" or metadata.get("graph_index") != "11" or metadata.get("state_slot") != "11":
+    if (
+        metadata.get("prompt_token_count") != "8"
+        or metadata.get("graph_index") != "11"
+        or metadata.get("state_slot") != "11"
+    ):
         raise ValueError("prompt or visit mapping mismatch")
     if metadata.get("query_tensor") != "blk.11.ffn_res_query.weight":
         raise ValueError("query tensor mismatch")
-    if not math.isclose(float(metadata.get("score_scale", "nan")), 1 / math.sqrt(EMBEDDING), rel_tol=0, abs_tol=1e-16):
+    if not math.isclose(
+        float(metadata.get("score_scale", "nan")),
+        1 / math.sqrt(EMBEDDING),
+        rel_tol=0,
+        abs_tol=1e-16,
+    ):
         raise ValueError("score scale mismatch")
-    if set(tensors) != {"normalized_state_stack", "query", "score_node_buffer_after_softmax", "probabilities", "mix_output"}:
+    if set(tensors) != {
+        "normalized_state_stack",
+        "query",
+        "score_node_buffer_after_softmax",
+        "probabilities",
+        "mix_output",
+    }:
         raise ValueError("captured tensor roles differ")
     if metadata.get("score_softmax_data_alias") != "true":
         raise ValueError("expected in-place score/softmax storage alias")
@@ -81,13 +97,18 @@ def validate(model: Path, trace: Path) -> dict:
     values = {}
     for role, expected_shape in shapes.items():
         tensor = tensors[role]
-        if tensor.get("type") != "f32" or tuple(map(int, tensor.get("shape", "").split(","))) != expected_shape:
+        if (
+            tensor.get("type") != "f32"
+            or tuple(map(int, tensor.get("shape", "").split(","))) != expected_shape
+        ):
             raise ValueError(f"type/shape mismatch for {role}")
         if tensor.get("values") is None or tensor["values"].size != math.prod(expected_shape):
             raise ValueError(f"value count mismatch for {role}")
         values[role] = tensor["values"]
 
-    states = values["normalized_state_stack"].reshape(TOKENS, STATE_COUNT, EMBEDDING).astype(np.float64)
+    states = (
+        values["normalized_state_stack"].reshape(TOKENS, STATE_COUNT, EMBEDDING).astype(np.float64)
+    )
     query = values["query"].astype(np.float64)
     score_reference = np.einsum("tse,e->ts", states, query)
     scaled_scores = score_reference / math.sqrt(EMBEDDING)
@@ -96,9 +117,7 @@ def validate(model: Path, trace: Path) -> dict:
     probability_reference = exp_scores / np.sum(exp_scores, axis=1, keepdims=True)
     mix_reference = np.einsum("ts,tse->te", probability_reference, states)
 
-    if not np.array_equal(
-        values["score_node_buffer_after_softmax"], values["probabilities"]
-    ):
+    if not np.array_equal(values["score_node_buffer_after_softmax"], values["probabilities"]):
         raise ValueError("score node buffer differs from in-place softmax output")
 
     references = {
@@ -111,7 +130,11 @@ def validate(model: Path, trace: Path) -> dict:
         max_error = float(np.max(np.abs(actual - reference)))
         if max_error > TOLERANCES[role]:
             raise AssertionError(f"{role} reference mismatch: max {max_error} > {TOLERANCES[role]}")
-        metrics[role] = {"elements": int(actual.size), "max_abs_error": max_error, "tolerance": TOLERANCES[role]}
+        metrics[role] = {
+            "elements": int(actual.size),
+            "max_abs_error": max_error,
+            "tolerance": TOLERANCES[role],
+        }
     probability_sums = values["probabilities"].reshape(TOKENS, STATE_COUNT).sum(axis=1)
     metrics["probabilities"]["max_sum_to_one_error"] = float(np.max(np.abs(probability_sums - 1)))
     if metrics["probabilities"]["max_sum_to_one_error"] > TOLERANCES["probabilities"]:
@@ -124,10 +147,19 @@ def validate(model: Path, trace: Path) -> dict:
         "visit": {"graph_index": 11, "state_slot": 11, "tokens": TOKENS, "states": STATE_COUNT},
         "reference": "independent NumPy F64 dot, stable softmax, and weighted-state sum over captured F32 stack/query",
         "metrics": metrics,
-        "validated": ["independent F64 score/scale/softmax probability reference", "weighted mix output"],
+        "validated": [
+            "independent F64 score/scale/softmax probability reference",
+            "weighted mix output",
+        ],
         "score_matmul_raw_output_directly_captured": False,
         "score_softmax_storage_alias_observed": True,
-        "excluded": ["RMS-normalized stack construction", "cross-pass control", "other visits", "FFN/MoE", "full runtime"],
+        "excluded": [
+            "RMS-normalized stack construction",
+            "cross-pass control",
+            "other visits",
+            "FFN/MoE",
+            "full runtime",
+        ],
         "full_runtime_claim": False,
     }
 

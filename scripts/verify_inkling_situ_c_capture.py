@@ -82,9 +82,7 @@ def validate(model: Path, gate_up_trace: Path, situ_trace: Path) -> dict[str, ob
         raise ValueError("pinned Inkling model SHA-256 mismatch")
     if sha256(gate_up_trace) != P244_SHA256 or sha256(situ_trace) != P240_SHA256:
         raise ValueError("pinned gate/up or SITU trace hash mismatch")
-    gate_meta, gate_visits = parse(
-        gate_up_trace, "inkling-ffn-gate-up-input-capture-v1"
-    )
+    gate_meta, gate_visits = parse(gate_up_trace, "inkling-ffn-gate-up-input-capture-v1")
     situ_meta, situ_visits = parse(situ_trace, "inkling-ffn-situ-capture-v1")
     for metadata in (gate_meta, situ_meta):
         if (

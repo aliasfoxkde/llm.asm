@@ -11,8 +11,12 @@ from pathlib import Path
 
 
 PEFT_TO_VLLM = {"q_proj": "wq_du", "k_proj": "wk_dv", "v_proj": "wv_dv", "o_proj": "wo_ud"}
-PEFT_NAME = re.compile(r"^base_model\.model\.model\.language_model\.layers\.(\d+)\.self_attn\.(q_proj|k_proj|v_proj|o_proj)\.linear\.lora_([AB])\.weight$")
-VLLM_NAME = re.compile(r"^base_model\.model\.model\.llm\.layers\.(\d+)\.attn\.(wq_du|wk_dv|wv_dv|wo_ud)\.lora_([AB])\.weight$")
+PEFT_NAME = re.compile(
+    r"^base_model\.model\.model\.language_model\.layers\.(\d+)\.self_attn\.(q_proj|k_proj|v_proj|o_proj)\.linear\.lora_([AB])\.weight$"
+)
+VLLM_NAME = re.compile(
+    r"^base_model\.model\.model\.llm\.layers\.(\d+)\.attn\.(wq_du|wk_dv|wv_dv|wo_ud)\.lora_([AB])\.weight$"
+)
 
 
 def sha256(raw: bytes) -> str:
@@ -28,7 +32,9 @@ def parse_safetensors(raw: bytes):
         raise ValueError("truncated safetensors header")
     header = json.loads(raw[8:header_end])
     tensors = {name: item for name, item in header.items() if name != "__metadata__"}
-    spans = sorted((item["data_offsets"][0], item["data_offsets"][1], name) for name, item in tensors.items())
+    spans = sorted(
+        (item["data_offsets"][0], item["data_offsets"][1], name) for name, item in tensors.items()
+    )
     cursor = 0
     for start, end, name in spans:
         if start != cursor or end <= start:
@@ -84,8 +90,8 @@ def compare_exports(peft_raw: bytes, vllm_raw: bytes, manifest: dict) -> dict:
             raise ValueError(f"PEFT/vLLM tensor metadata mismatch: {peft_name} / {vllm_name}")
         p0, p1 = peft_item["data_offsets"]
         v0, v1 = vllm_item["data_offsets"]
-        pbytes = peft_raw[peft_offset + p0:peft_offset + p1]
-        vbytes = vllm_raw[vllm_offset + v0:vllm_offset + v1]
+        pbytes = peft_raw[peft_offset + p0 : peft_offset + p1]
+        vbytes = vllm_raw[vllm_offset + v0 : vllm_offset + v1]
         if pbytes != vbytes:
             raise ValueError(f"PEFT/vLLM tensor payload differs: {peft_name} / {vllm_name}")
         pair_hashes[f"{key[0]}:{key[1]}:{key[2]}"] = sha256(pbytes)
@@ -115,10 +121,15 @@ def main() -> int:
     parser.add_argument("--vllm-adapter", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = compare_exports(args.peft_adapter.read_bytes(), args.vllm_adapter.read_bytes(),
-                             json.loads(args.manifest.read_text()))
+    result = compare_exports(
+        args.peft_adapter.read_bytes(),
+        args.vllm_adapter.read_bytes(),
+        json.loads(args.manifest.read_text()),
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: compared {result['tensor_pairs_compared']} PEFT/vLLM payload pairs; no inference performed")
+    print(
+        f"PASS: compared {result['tensor_pairs_compared']} PEFT/vLLM payload pairs; no inference performed"
+    )
     return 0
 
 

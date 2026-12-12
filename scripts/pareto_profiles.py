@@ -44,19 +44,13 @@ def _load_candidates(
             raise ParetoProfileError("candidate_must_be_object")
         candidate_id = candidate.get("candidate_id")
         metrics = candidate.get("metrics")
-        if (
-            not isinstance(candidate_id, str)
-            or not candidate_id
-            or candidate_id in seen
-        ):
+        if not isinstance(candidate_id, str) or not candidate_id or candidate_id in seen:
             raise ParetoProfileError("candidate_id_invalid_or_duplicate")
         seen.add(candidate_id)
         if not isinstance(metrics, dict):
             raise ParetoProfileError("candidate_metrics_must_be_object")
         missing = [
-            name
-            for name in METRIC_DIRECTIONS
-            if name not in metrics or metrics[name] is None
+            name for name in METRIC_DIRECTIONS if name not in metrics or metrics[name] is None
         ]
         invalid = [
             name
@@ -73,9 +67,7 @@ def _load_candidates(
         ]
         unsupported = sorted(set(metrics) - set(METRIC_DIRECTIONS))
         if unsupported:
-            raise ParetoProfileError(
-                "candidate_metric_unsupported:" + ",".join(unsupported)
-            )
+            raise ParetoProfileError("candidate_metric_unsupported:" + ",".join(unsupported))
         if invalid:
             raise ParetoProfileError("candidate_metric_invalid:" + ",".join(invalid))
         if missing:
@@ -136,10 +128,7 @@ def compare_profiles(
     frontier = [
         candidate
         for candidate in complete
-        if not any(
-            other is not candidate and _dominates(other, candidate)
-            for other in complete
-        )
+        if not any(other is not candidate and _dominates(other, candidate) for other in complete)
     ]
     frontier.sort(key=lambda item: item["candidate_id"])
     selected_id: str | None = None
@@ -179,9 +168,7 @@ def compare_profiles(
             )
         ranked.sort(key=lambda item: (-item["weighted_score"], item["candidate_id"]))
         selected_id = ranked[0]["candidate_id"]
-    selected = next(
-        (item for item in ranked if item["candidate_id"] == selected_id), None
-    )
+    selected = next((item for item in ranked if item["candidate_id"] == selected_id), None)
     comparisons = []
     for candidate in ranked if ranked else frontier:
         comparisons.append(
@@ -231,11 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         document = json.loads(args.candidates.read_text(encoding="utf-8"))
-        weights = (
-            json.loads(args.weights.read_text(encoding="utf-8"))
-            if args.weights
-            else None
-        )
+        weights = json.loads(args.weights.read_text(encoding="utf-8")) if args.weights else None
         result = compare_profiles(document, weights)
     except (OSError, json.JSONDecodeError, ParetoProfileError) as exc:
         print(

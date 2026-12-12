@@ -59,9 +59,15 @@ class InklingSituReferenceTest(unittest.TestCase):
         self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-situ-oracle"
-            subprocess.run([compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True)
-            output = subprocess.run([str(executable)], check=True, capture_output=True, text=True).stdout
-        observed = {name: float(value) for name, value in (line.split() for line in output.splitlines())}
+            subprocess.run(
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+            )
+            output = subprocess.run(
+                [str(executable)], check=True, capture_output=True, text=True
+            ).stdout
+        observed = {
+            name: float(value) for name, value in (line.split() for line in output.splitlines())
+        }
         expected = {}
         for case_name, prefix in (("bounded_up_case", "bounded"), ("unbounded_up_case", "linear")):
             case = self.fixture[case_name]

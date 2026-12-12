@@ -11,7 +11,9 @@ from inkling_runtime_schema import build_proposal, validate_proposal
 
 def fixture() -> tuple[dict, dict]:
     inventory = {
-        "file": "inkling.gguf", "file_size": 4096, "tensor_count": 2,
+        "file": "inkling.gguf",
+        "file_size": 4096,
+        "tensor_count": 2,
         "architecture": "inkling2_loop",
         "metadata": {
             "inkling2_loop.block_count": 4,
@@ -24,11 +26,20 @@ def fixture() -> tuple[dict, dict]:
         },
         "tensors": [{"name": "a"}, {"name": "b"}],
     }
-    manifest = {"base_model": {
-        "revision": "abc", "architecture": "inkling2_loop",
-        "config": {"layers": 4, "hidden_size": 8, "loop_start_layer": 1,
-                   "loop_end_layer": 3, "loop_passes": 2},
-    }, "gguf_candidates": [{"file": "inkling.gguf", "bytes": 4096, "sha256": "def"}]}
+    manifest = {
+        "base_model": {
+            "revision": "abc",
+            "architecture": "inkling2_loop",
+            "config": {
+                "layers": 4,
+                "hidden_size": 8,
+                "loop_start_layer": 1,
+                "loop_end_layer": 3,
+                "loop_passes": 2,
+            },
+        },
+        "gguf_candidates": [{"file": "inkling.gguf", "bytes": 4096, "sha256": "def"}],
+    }
     return inventory, manifest
 
 

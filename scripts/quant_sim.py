@@ -13,7 +13,11 @@ with a given scheme; the last positions' logits are compared with the unquantize
 
   python scripts/quant_sim.py --n 512 --schemes q32,q128,q128b
 """
-import argparse, math, os, sys
+
+import argparse
+import math
+import os
+import sys
 
 import numpy as np
 from tokenizers import Tokenizer
@@ -55,10 +59,18 @@ class Sim:
         """quant(name, layer, x) -> x'; collect(name, layer, x) observes inputs. Returns logits of the last positions."""
         m = self.m
         N, hd, nh, nkv = len(ids), m.head_dim, m.n_heads, m.n_kv_heads
-        x = np.stack([(m.emb_q[t].reshape(-1, 32).astype(np.float32) * m.emb_s[t][:, None]).reshape(-1) for t in ids])
+        x = np.stack(
+            [
+                (m.emb_q[t].reshape(-1, 32).astype(np.float32) * m.emb_s[t][:, None]).reshape(-1)
+                for t in ids
+            ]
+        )
         freqs, mscale = m.rope_freqs()
         ang = np.arange(N)[:, None] * freqs[None]
-        cos, sin = (np.cos(ang) * mscale).astype(np.float32), (np.sin(ang) * mscale).astype(np.float32)
+        cos, sin = (
+            (np.cos(ang) * mscale).astype(np.float32),
+            (np.sin(ang) * mscale).astype(np.float32),
+        )
         half, gqa = hd // 2, nh // nkv
         mask = np.triu(np.full((N, N), -np.inf, np.float32), 1)
 
@@ -70,7 +82,9 @@ class Sim:
             return [inp @ deq(*w).T for w in mats]
 
         def rms(v, w):
-            return (v / np.sqrt(np.mean(v * v, axis=-1, keepdims=True) + m.rms_norm_eps) * w).astype(np.float32)
+            return (
+                v / np.sqrt(np.mean(v * v, axis=-1, keepdims=True) + m.rms_norm_eps) * w
+            ).astype(np.float32)
 
         def rope(t):  # [N, heads, hd]
             a, b = t[..., :half], t[..., half:]
@@ -129,21 +143,28 @@ def calibrate(sim, prompts, emax, stat):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=os.path.join(ROOT, "models", "tb17-q8_0-yarn.asmbin"))
-    ap.add_argument("--tokenizer", default=os.path.join(ROOT, "models", "tb17-q2", "tokenizer.json"))
-    ap.add_argument("--text", default=os.path.join(ROOT, "..", "eval", "data", "wikitext-2-raw", "wiki.test.raw"))
+    ap.add_argument(
+        "--tokenizer", default=os.path.join(ROOT, "models", "tb17-q2", "tokenizer.json")
+    )
+    ap.add_argument(
+        "--text",
+        default=os.path.join(ROOT, "..", "eval", "data", "wikitext-2-raw", "wiki.test.raw"),
+    )
     ap.add_argument("--n", type=int, default=512)
     ap.add_argument("--prompts", type=int, default=3)
     ap.add_argument("--calib", type=int, default=2)
     ap.add_argument("--schemes", default="q32,q128,q128b")
     ap.add_argument("--emax", type=int, default=6)
-    ap.add_argument("--stat", type=float, default=50, help="percentile of block amax used to balance")
+    ap.add_argument(
+        "--stat", type=float, default=50, help="percentile of block amax used to balance"
+    )
     ap.add_argument("--stats", action="store_true")
     a = ap.parse_args()
     ids = Tokenizer.from_file(a.tokenizer).encode(open(a.text).read()).ids
     rng = np.random.default_rng(1)
     starts = rng.integers(0, len(ids) - a.n, a.prompts + a.calib)
-    test = [ids[s:s + a.n] for s in starts[:a.prompts]]
-    calib = [ids[s:s + a.n] for s in starts[a.prompts:]]
+    test = [ids[s : s + a.n] for s in starts[: a.prompts]]
+    calib = [ids[s : s + a.n] for s in starts[a.prompts :]]
     sim = Sim(a.model)
     schemes = a.schemes.split(",")
     e = None
@@ -153,12 +174,16 @@ def main():
             for key in sorted(acc, key=lambda k: (k[1], INPUTS.index(k[0]))):
                 x = np.concatenate(acc[key])
                 g = x.reshape(x.shape[0], -1, 4)
-                spread = (g.max(axis=2) / g.min(axis=2).clip(1e-12))   # per token, group: max/min block amax
+                spread = g.max(axis=2) / g.min(axis=2).clip(
+                    1e-12
+                )  # per token, group: max/min block amax
                 cmax = x.max(axis=0)
-                print(f"L{key[1]:2d} {key[0]:4s} amax {x.max():8.2f} median-block {np.median(x):.3f} "
-                      f"group spread median {np.median(spread):5.2f} p99 {np.percentile(spread, 99):6.1f} | "
-                      f"top channels-blocks {np.argsort(-cmax)[:4]} | e>0 blocks {int((e[key] > 0).sum())}/{e[key].size}"
-                      f" | consistency {np.mean(np.argmax(x, axis=1) == np.argmax(cmax)):.2f}")
+                print(
+                    f"L{key[1]:2d} {key[0]:4s} amax {x.max():8.2f} median-block {np.median(x):.3f} "
+                    f"group spread median {np.median(spread):5.2f} p99 {np.percentile(spread, 99):6.1f} | "
+                    f"top channels-blocks {np.argsort(-cmax)[:4]} | e>0 blocks {int((e[key] > 0).sum())}/{e[key].size}"
+                    f" | consistency {np.mean(np.argmax(x, axis=1) == np.argmax(cmax)):.2f}"
+                )
             return
     quants = {
         "q32": lambda name, l, x: fake_quant(x, 32),
@@ -167,14 +192,19 @@ def main():
     }
     for nm in list(quants):
         for inp in INPUTS:  # e.g. q128b_down: only that input
-            quants[f"{nm}_{inp}"] = (lambda nm_, inp_: lambda name, l, x: quants[nm_](name, l, x) if name == inp_ else x)(nm, inp)
+            quants[f"{nm}_{inp}"] = (
+                lambda nm_, inp_: lambda name, l, x: quants[nm_](name, l, x) if name == inp_ else x
+            )(nm, inp)
     kl = {s: [] for s in schemes}
     for i, p in enumerate(test):
         R = lsm(sim.forward(p))
         for s in schemes:
             Z = lsm(sim.forward(p, quant=quants[s]))
             kl[s].append(float((np.exp(R) * (R - Z)).sum(axis=-1).mean()))
-        print(f"[{i+1}/{len(test)}] " + "  ".join(f"{s}: {kl[s][-1]:.2e}" for s in schemes), flush=True)
+        print(
+            f"[{i + 1}/{len(test)}] " + "  ".join(f"{s}: {kl[s][-1]:.2e}" for s in schemes),
+            flush=True,
+        )
     for s in schemes:
         print(f"{s:14s} mean KL {np.mean(kl[s]):.3e}")
 

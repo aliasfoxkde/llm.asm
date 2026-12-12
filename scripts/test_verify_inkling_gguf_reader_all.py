@@ -12,7 +12,9 @@ EVIDENCE = ROOT / "docs/history/evidence"
 class FullReaderSweepTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.inventory = json.loads((EVIDENCE / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+        cls.inventory = json.loads(
+            (EVIDENCE / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()
+        )
         cls.expected = collect_expected_hashes(cls.inventory, EVIDENCE)
 
     def test_all_704_expected_oracle_hashes_resolve(self):

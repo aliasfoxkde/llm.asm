@@ -13,7 +13,11 @@ from inkling_loop_reference import InklingLoopConfig, pinned_inkling_mini_config
 class InklingLoopReferenceTest(unittest.TestCase):
     def test_pinned_gguf_metadata_builds_the_reference_plan(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        inventory = json.loads((root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+        inventory = json.loads(
+            (
+                root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
+            ).read_text()
+        )
         config = InklingLoopConfig.from_gguf_metadata(inventory["metadata"])
         self.assertEqual(config, pinned_inkling_mini_config())
         self.assertEqual(len(config.layer_visits()), 48)
@@ -21,7 +25,11 @@ class InklingLoopReferenceTest(unittest.TestCase):
 
     def test_metadata_plan_rejects_missing_types_and_unsupported_variation(self) -> None:
         root = Path(__file__).resolve().parents[1]
-        inventory = json.loads((root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+        inventory = json.loads(
+            (
+                root / "docs/history/evidence/2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
+            ).read_text()
+        )
         metadata = inventory["metadata"]
         for key, value, error in (
             ("inkling2_loop.loop.count", True, "must be an integer"),

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Parity tests for the AVX2 Q4_0 matrix-vector kernel against the Python oracle."""
+
 import argparse
 import struct
 import subprocess
@@ -11,13 +12,17 @@ from q4_0_ref import dequantize_q4_0, quantize_q4_0
 
 def run_case(binary, rows, cols, row_start, row_end, weights, x, threads=None):
     packed = b"".join(quantize_q4_0(row) for row in weights)
-    payload = struct.pack("<IIII", rows, cols, row_start, row_end) + packed + x.astype("<f4").tobytes()
+    payload = (
+        struct.pack("<IIII", rows, cols, row_start, row_end) + packed + x.astype("<f4").tobytes()
+    )
     command = [binary] + ([str(threads)] if threads is not None else [])
     result = subprocess.run(command, input=payload, capture_output=True, timeout=30)
     if result.returncode == 77:
         raise SystemExit(result.stderr.decode(errors="replace").strip())
     if result.returncode:
-        raise RuntimeError(f"kernel harness exited {result.returncode}: {result.stderr.decode(errors='replace')}")
+        raise RuntimeError(
+            f"kernel harness exited {result.returncode}: {result.stderr.decode(errors='replace')}"
+        )
     actual = np.frombuffer(result.stdout, dtype="<f4")
     if actual.size != rows:
         raise AssertionError(f"expected {rows} output rows, received {actual.size}")
@@ -59,9 +64,14 @@ def main():
             x[::2] = 0.0
         ranges = [(0, rows), (rows // 3, rows)]
         for row_start, row_end in ranges:
-            max_error = max(max_error, run_case(args.bin, rows, cols, row_start, row_end, weights, x, args.threads))
+            max_error = max(
+                max_error,
+                run_case(args.bin, rows, cols, row_start, row_end, weights, x, args.threads),
+            )
     thread_label = f", threads={args.threads}" if args.threads is not None else ""
-    print(f"PASS Q4_0 {args.label} parity{thread_label}: {len(cases)} shapes, {2 * len(cases)} row ranges, max_abs_error={max_error:.8g}")
+    print(
+        f"PASS Q4_0 {args.label} parity{thread_label}: {len(cases)} shapes, {2 * len(cases)} row ranges, max_abs_error={max_error:.8g}"
+    )
 
 
 if __name__ == "__main__":

@@ -20,20 +20,43 @@ class ActualQuantReaderTests(unittest.TestCase):
             with self.subTest(type_name=type_name):
                 payload = bytes(nbytes)
                 decoded = decoder(payload, (elements,))
-                tensor = {"name": f"fixture.{type_name}", "shape": [elements], "type_name": type_name,
-                          "type_id": type_id, "offset": 0, "byte_size": nbytes}
-                expected = {"name": tensor["name"], "shape": [elements], "offset": 0,
-                            "payload_bytes": nbytes, "payload_sha256": hashlib.sha256(payload).hexdigest(),
-                            "decoded_f32_sha256": hashlib.sha256(decoded.tobytes()).hexdigest()}
+                tensor = {
+                    "name": f"fixture.{type_name}",
+                    "shape": [elements],
+                    "type_name": type_name,
+                    "type_id": type_id,
+                    "offset": 0,
+                    "byte_size": nbytes,
+                }
+                expected = {
+                    "name": tensor["name"],
+                    "shape": [elements],
+                    "offset": 0,
+                    "payload_bytes": nbytes,
+                    "payload_sha256": hashlib.sha256(payload).hexdigest(),
+                    "decoded_f32_sha256": hashlib.sha256(decoded.tobytes()).hexdigest(),
+                }
                 result = verify_payload(tensor, payload, expected)
                 self.assertTrue(result["matches_compiled_oracle_evidence"])
 
     def test_bad_payload_hash_rejected(self):
         payload = bytes(144)
-        tensor = {"name": "fixture", "shape": [256], "type_name": "Q4_K", "type_id": 12,
-                  "offset": 0, "byte_size": 144}
-        expected = {"name": "fixture", "shape": [256], "offset": 0, "payload_bytes": 144,
-                    "payload_sha256": "wrong", "decoded_f32_sha256": "unused"}
+        tensor = {
+            "name": "fixture",
+            "shape": [256],
+            "type_name": "Q4_K",
+            "type_id": 12,
+            "offset": 0,
+            "byte_size": 144,
+        }
+        expected = {
+            "name": "fixture",
+            "shape": [256],
+            "offset": 0,
+            "payload_bytes": 144,
+            "payload_sha256": "wrong",
+            "decoded_f32_sha256": "unused",
+        }
         with self.assertRaisesRegex(ValueError, "payload hash mismatch"):
             verify_payload(tensor, payload, expected)
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate indexed router-weight gathering from selected expert IDs."""
+
 from __future__ import annotations
 
 import argparse
@@ -37,9 +38,16 @@ def validate_gather(probabilities: np.ndarray, selected: np.ndarray, actual: np.
     expected = np.take_along_axis(probabilities, selected, axis=1)
     if actual.tobytes() != expected.tobytes():
         mismatch = int(np.count_nonzero(actual != expected))
-        raise AssertionError(f"router GET_ROWS values differ from indexed probabilities at {mismatch} positions")
-    return {"tokens": 8, "experts": EXPERTS, "selected_experts_per_token": TOP_K,
-            "gathered_values": int(actual.size), "bitwise_equal_to_indexed_probabilities": True}
+        raise AssertionError(
+            f"router GET_ROWS values differ from indexed probabilities at {mismatch} positions"
+        )
+    return {
+        "tokens": 8,
+        "experts": EXPERTS,
+        "selected_experts_per_token": TOP_K,
+        "gathered_values": int(actual.size),
+        "bitwise_equal_to_indexed_probabilities": True,
+    }
 
 
 def validate(model: Path, trace: Path, probs_trace: Path, topk_trace: Path) -> dict:
@@ -63,29 +71,51 @@ def validate(model: Path, trace: Path, probs_trace: Path, topk_trace: Path) -> d
         probs = visit["roles"]["router_probabilities"]
         selected = visit["roles"]["selected_experts"]
         weights = visit["roles"]["gathered_weights"]
-        if (probs["meta"].get("node_name"), probs["meta"].get("type"), probs["meta"].get("shape")) != (
-            f"ffn_moe_probs-{slot}", "f32", "128,8,1,1"):
+        if (
+            probs["meta"].get("node_name"),
+            probs["meta"].get("type"),
+            probs["meta"].get("shape"),
+        ) != (f"ffn_moe_probs-{slot}", "f32", "128,8,1,1"):
             raise ValueError(f"router probability contract differs at slot {slot}")
-        if (selected["meta"].get("node_name"), selected["meta"].get("type"), selected["meta"].get("shape")) != (
-            f"ffn_moe_topk-{slot}", "i32", "8,8,1,1"):
+        if (
+            selected["meta"].get("node_name"),
+            selected["meta"].get("type"),
+            selected["meta"].get("shape"),
+        ) != (f"ffn_moe_topk-{slot}", "i32", "8,8,1,1"):
             raise ValueError(f"selected expert contract differs at slot {slot}")
-        if (weights["meta"].get("node_name"), weights["meta"].get("op"), weights["meta"].get("type"), weights["meta"].get("shape")) != (
-            f"ffn_moe_weights-{slot}", "GET_ROWS", "f32", "1,8,8,1"):
+        if (
+            weights["meta"].get("node_name"),
+            weights["meta"].get("op"),
+            weights["meta"].get("type"),
+            weights["meta"].get("shape"),
+        ) != (f"ffn_moe_weights-{slot}", "GET_ROWS", "f32", "1,8,8,1"):
             raise ValueError(f"gathered weight contract differs at slot {slot}")
         if probs["values"] is None or selected["values"] is None or weights["values"] is None:
             raise ValueError(f"router gather values missing at slot {slot}")
-        if probs["values"].tobytes() != probs_visits[slot]["roles"]["router_probabilities"]["values"].tobytes():
+        if (
+            probs["values"].tobytes()
+            != probs_visits[slot]["roles"]["router_probabilities"]["values"].tobytes()
+        ):
             raise ValueError(f"P1.229 probability bridge differs at slot {slot}")
-        if selected["values"].tobytes() != topk_visits[slot]["roles"]["selected_experts"]["values"].tobytes():
+        if (
+            selected["values"].tobytes()
+            != topk_visits[slot]["roles"]["selected_experts"]["values"].tobytes()
+        ):
             raise ValueError(f"P1.231 selected-ID bridge differs at slot {slot}")
         result = validate_gather(probs["values"], selected["values"], weights["values"])
         result["state_slot"] = int(slot)
         result["graph_ancestry"] = "GET_ROWS(probabilities, selected_expert_ids)"
         results.append(result)
-    return {"task": "P1.232", "model_sha256": MODEL_SHA256, "source_revision": SOURCE_REVISION,
-            "reference": "captured F32 router probabilities gathered at captured top-k expert indices",
-            "visits": results, "weight_normalization_validated": False,
-            "expert_ffn_validated": False, "full_runtime_claim": False}
+    return {
+        "task": "P1.232",
+        "model_sha256": MODEL_SHA256,
+        "source_revision": SOURCE_REVISION,
+        "reference": "captured F32 router probabilities gathered at captured top-k expert indices",
+        "visits": results,
+        "weight_normalization_validated": False,
+        "expert_ffn_validated": False,
+        "full_runtime_claim": False,
+    }
 
 
 def main() -> None:

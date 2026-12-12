@@ -13,7 +13,9 @@ def validate_fingerprint(evidence: dict, adapter_config: dict) -> dict:
     snapshots = evidence.get("base_snapshots_at_or_before_adapter_publication", [])
     if len(snapshots) < 2:
         raise ValueError("at least two public base revisions required")
-    publication = datetime.fromisoformat(evidence["adapter_publication_date"].replace("Z", "+00:00"))
+    publication = datetime.fromisoformat(
+        evidence["adapter_publication_date"].replace("Z", "+00:00")
+    )
     revisions = set()
     oids = set()
     sizes = set()
@@ -55,9 +57,13 @@ def main() -> int:
     parser.add_argument("--adapter-config", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = validate_fingerprint(json.loads(args.evidence.read_text()), json.loads(args.adapter_config.read_text()))
+    result = validate_fingerprint(
+        json.loads(args.evidence.read_text()), json.loads(args.adapter_config.read_text())
+    )
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS: {result['public_revisions_checked']} public snapshots share the same base weight object")
+    print(
+        f"PASS: {result['public_revisions_checked']} public snapshots share the same base weight object"
+    )
     return 0
 
 

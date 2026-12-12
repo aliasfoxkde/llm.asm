@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the layer-0 causal convolution, residual and attn_out bridge."""
+
 from __future__ import annotations
 
 import argparse
@@ -29,11 +30,26 @@ STAGES = {
     "attn_out": ((2304, 8, 1, 1), "ffn_inp-0"),
 }
 METADATA_KEYS = {
-    "flash_callback_requests", "flash_callback_observations", "gate_weight_name", "flash_node",
-    "flash_bias_source", "gate_projection_node", "sigmoid_node", "gated_node", "output_weight_name",
-    "output_weight_type", "output_weight_shape", "output_projection_node", "convolution_node",
-    "convolution_weight_name", "convolution_weight_shape", "convolution_window_shape",
-    "convolution_raw_shape", "residual_node", "attn_out_node", "attn_out_scale_hex",
+    "flash_callback_requests",
+    "flash_callback_observations",
+    "gate_weight_name",
+    "flash_node",
+    "flash_bias_source",
+    "gate_projection_node",
+    "sigmoid_node",
+    "gated_node",
+    "output_weight_name",
+    "output_weight_type",
+    "output_weight_shape",
+    "output_projection_node",
+    "convolution_node",
+    "convolution_weight_name",
+    "convolution_weight_shape",
+    "convolution_window_shape",
+    "convolution_raw_shape",
+    "residual_node",
+    "attn_out_node",
+    "attn_out_scale_hex",
 }
 
 
@@ -71,7 +87,9 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
                 current[key] = value
                 if key == "values_hex":
                     shape = tuple(int(x) for x in current["shape"].split(","))
-                    values = np.fromiter((float.fromhex(x) for x in value.split(",")), dtype=np.float32)
+                    values = np.fromiter(
+                        (float.fromhex(x) for x in value.split(",")), dtype=np.float32
+                    )
                     if math.prod(shape) != values.size:
                         raise ValueError(f"element count differs for {current['stage']}")
                     current["shape"] = shape
@@ -109,16 +127,30 @@ def main() -> int:
     for name, (shape, _) in STAGES.items():
         tensor(stages, name, shape)
     required_metadata = {
-        "source_revision": SOURCE_REVISION, "prompt_token_count": "8", "position_ids": "0,1,2,3,4,5,6,7",
-        "visit": "0", "slot": "0",
-        "flash_callback_requests": "48", "flash_callback_observations": "48",
-        "gate_weight_name": "blk.0.attn_gate.weight", "flash_node": "node_69", "flash_bias_source": "node_68",
-        "gate_projection_node": "node_72", "sigmoid_node": "node_73", "gated_node": "node_74",
-        "output_weight_name": "blk.0.attn_output.weight", "output_weight_type": "q6_K",
-        "output_weight_shape": "3072,2304,1,1", "output_projection_node": "node_75",
-        "convolution_node": "node_84", "convolution_weight_name": "blk.0.attn_post_conv.weight",
-        "convolution_weight_shape": "4,2304,1,1", "convolution_window_shape": "11,2304,1,1",
-        "convolution_raw_shape": "2304,8,1,1", "residual_node": "node_86", "attn_out_node": "ffn_inp-0",
+        "source_revision": SOURCE_REVISION,
+        "prompt_token_count": "8",
+        "position_ids": "0,1,2,3,4,5,6,7",
+        "visit": "0",
+        "slot": "0",
+        "flash_callback_requests": "48",
+        "flash_callback_observations": "48",
+        "gate_weight_name": "blk.0.attn_gate.weight",
+        "flash_node": "node_69",
+        "flash_bias_source": "node_68",
+        "gate_projection_node": "node_72",
+        "sigmoid_node": "node_73",
+        "gated_node": "node_74",
+        "output_weight_name": "blk.0.attn_output.weight",
+        "output_weight_type": "q6_K",
+        "output_weight_shape": "3072,2304,1,1",
+        "output_projection_node": "node_75",
+        "convolution_node": "node_84",
+        "convolution_weight_name": "blk.0.attn_post_conv.weight",
+        "convolution_weight_shape": "4,2304,1,1",
+        "convolution_window_shape": "11,2304,1,1",
+        "convolution_raw_shape": "2304,8,1,1",
+        "residual_node": "node_86",
+        "attn_out_node": "ffn_inp-0",
     }
     if any(metadata.get(key) != value for key, value in required_metadata.items()):
         raise ValueError("source/prompt/state/graph binding differs")
@@ -156,15 +188,21 @@ def main() -> int:
         raise AssertionError(f"post-convolution bridge error {max(errors)} exceeds {args.atol}")
 
     result = {
-        "task": "P1.369", "result": "PASS layer-0 causal convolution and attn_out bridge",
-        "model_sha256": args.model_sha256, "source_revision": SOURCE_REVISION,
+        "task": "P1.369",
+        "result": "PASS layer-0 causal convolution and attn_out bridge",
+        "model_sha256": args.model_sha256,
+        "source_revision": SOURCE_REVISION,
         "position_ids": [0, 1, 2, 3, 4, 5, 6, 7],
         "capture_source_sha256": args.capture_source_sha256,
         "capture_binary_sha256": args.capture_binary_sha256,
         "upstream_inkling2_cpp_sha256": args.upstream_source_sha256,
-        "capture_sha256": sha256_file(args.capture), "visit_index": 0, "state_slot": 0,
-        "attention_projection_node": "node_75", "convolution_node": "node_84",
-        "residual_node": "node_86", "attn_out_callback_node": "ffn_inp-0",
+        "capture_sha256": sha256_file(args.capture),
+        "visit_index": 0,
+        "state_slot": 0,
+        "attention_projection_node": "node_75",
+        "convolution_node": "node_84",
+        "residual_node": "node_86",
+        "attn_out_callback_node": "ffn_inp-0",
         "convolution_kernel": "GGML SSM_CONV F32 scalar, 4 taps, 2304 channels, 8 tokens",
         "initial_history_is_zero": True,
         "window_suffix_equals_projection_output_bitwise": True,
@@ -172,8 +210,11 @@ def main() -> int:
         "reshape_max_absolute_error": reshape_error,
         "residual_max_absolute_error_vs_f32": residual_error,
         "attn_out_max_absolute_error_vs_source_scale": attn_error,
-        "absolute_tolerance": args.atol, "elements": 18432,
-        "cpu_only": True, "full_runtime_claim": False, "performance_claim": False,
+        "absolute_tolerance": args.atol,
+        "elements": 18432,
+        "cpu_only": True,
+        "full_runtime_claim": False,
+        "performance_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")

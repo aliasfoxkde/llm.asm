@@ -90,7 +90,9 @@ class RuntimeProfileBundleTests(unittest.TestCase):
         changed["calibration_sources"][0]["json_utf8_base64"] = "e30="
         from runtime_config_cli import canonical_digest
 
-        changed["bundle_sha256"] = canonical_digest({key: value for key, value in changed.items() if key != "bundle_sha256"})
+        changed["bundle_sha256"] = canonical_digest(
+            {key: value for key, value in changed.items() if key != "bundle_sha256"}
+        )
         with self.assertRaisesRegex(ProfileBundleError, "calibration_source_sha256_mismatch"):
             verify_bundle(changed)
 
@@ -107,7 +109,9 @@ class RuntimeProfileBundleTests(unittest.TestCase):
         bundle["hardware_fingerprint"]["fingerprints"] = None
         from runtime_config_cli import canonical_digest
 
-        bundle["bundle_sha256"] = canonical_digest({key: value for key, value in bundle.items() if key != "bundle_sha256"})
+        bundle["bundle_sha256"] = canonical_digest(
+            {key: value for key, value in bundle.items() if key != "bundle_sha256"}
+        )
         with self.assertRaisesRegex(ProfileBundleError, "import_fingerprint_invalid"):
             self.import_bundle(bundle)
 
@@ -123,21 +127,46 @@ class RuntimeProfileBundleTests(unittest.TestCase):
         calibration.write_bytes(self.raw_calibration)
         export_output = io.StringIO()
         with contextlib.redirect_stdout(export_output):
-            export_status = main([
-                "export", "--config", str(config), "--hardware", str(hardware),
-                "--model-fingerprint", str(model), "--calibration", str(calibration),
-                "--cpu-binary", str(self.cpu), "--gpu-binary", str(self.gpu),
-                "--source-revision", "test-revision",
-            ])
+            export_status = main(
+                [
+                    "export",
+                    "--config",
+                    str(config),
+                    "--hardware",
+                    str(hardware),
+                    "--model-fingerprint",
+                    str(model),
+                    "--calibration",
+                    str(calibration),
+                    "--cpu-binary",
+                    str(self.cpu),
+                    "--gpu-binary",
+                    str(self.gpu),
+                    "--source-revision",
+                    "test-revision",
+                ]
+            )
         bundle = json.loads(export_output.getvalue())
         bundle_path.write_text(json.dumps(bundle))
         import_output = io.StringIO()
         with contextlib.redirect_stdout(import_output):
-            import_status = main([
-                "import", "--bundle", str(bundle_path), "--hardware", str(hardware),
-                "--model-fingerprint", str(model), "--model-file", self.inputs["config"]["model"]["path"],
-                "--cpu-binary", str(self.cpu), "--gpu-binary", str(self.gpu),
-            ])
+            import_status = main(
+                [
+                    "import",
+                    "--bundle",
+                    str(bundle_path),
+                    "--hardware",
+                    str(hardware),
+                    "--model-fingerprint",
+                    str(model),
+                    "--model-file",
+                    self.inputs["config"]["model"]["path"],
+                    "--cpu-binary",
+                    str(self.cpu),
+                    "--gpu-binary",
+                    str(self.gpu),
+                ]
+            )
         result = json.loads(import_output.getvalue())
         self.assertEqual(export_status, 0)
         self.assertEqual(import_status, 0)

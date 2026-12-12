@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic tests for the pinned FFN recurrent-state byte mapping."""
+
 from __future__ import annotations
 
 import json
@@ -31,9 +32,14 @@ class FfnConvStateAddressTest(unittest.TestCase):
             "model_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
             "one_state_allocation_across_passes": True,
             "visits": [
-                {"physical_layer": 11, "pass_index": index, "state_slot": slot,
-                 "roles": {"ffn_post": {"offset": 4352, "end": 6656,
-                                            "outside_slice_unchanged": True}}}
+                {
+                    "physical_layer": 11,
+                    "pass_index": index,
+                    "state_slot": slot,
+                    "roles": {
+                        "ffn_post": {"offset": 4352, "end": 6656, "outside_slice_unchanged": True}
+                    },
+                }
                 for index, slot in enumerate((11, 29, 41))
             ],
         }

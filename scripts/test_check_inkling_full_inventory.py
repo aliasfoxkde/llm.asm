@@ -18,7 +18,9 @@ EVIDENCE = ROOT / "docs/history/evidence"
 class InklingFullInventoryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.golden = json.loads((EVIDENCE / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text())
+        cls.golden = json.loads(
+            (EVIDENCE / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json").read_text()
+        )
         cls.manifest = json.loads((EVIDENCE / "2026-12-04-inkling-model-manifest.json").read_text())
 
     def actual(self) -> dict:

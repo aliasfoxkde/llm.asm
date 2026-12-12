@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests IQ3_S tensor decoding through the generic GGUF reader."""
+
 from __future__ import annotations
 
 import io
@@ -16,8 +17,14 @@ def read_values(raw: bytes, shape: tuple[int, ...], declared_nbytes: int | None 
     reader = GGUF.__new__(GGUF)
     reader.f = io.BytesIO(raw)
     name = "fixture.weight"
-    reader.tensors = {name: {"shape": shape, "type": GGML_IQ3_S, "start": 0,
-                             "nbytes": len(raw) if declared_nbytes is None else declared_nbytes}}
+    reader.tensors = {
+        name: {
+            "shape": shape,
+            "type": GGML_IQ3_S,
+            "start": 0,
+            "nbytes": len(raw) if declared_nbytes is None else declared_nbytes,
+        }
+    }
     return reader.read_f32(name)
 
 
@@ -30,7 +37,9 @@ class IQ3SReaderTests(unittest.TestCase):
         raw[106] = 0x21
         values = read_values(bytes(raw), (256,))
         codeword = struct.unpack("<4B", struct.pack("<I", IQ3S_GRID[256]))
-        expected = [float(v * 3 * (-1 if raw[74] & (1 << i) else 1)) for i, v in enumerate(codeword)]
+        expected = [
+            float(v * 3 * (-1 if raw[74] & (1 << i) else 1)) for i, v in enumerate(codeword)
+        ]
         self.assertEqual(values[:4].tolist(), expected)
         self.assertEqual(values.shape, (256,))
         self.assertTrue(np.any(values < 0))

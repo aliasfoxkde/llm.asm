@@ -79,9 +79,7 @@ def _validate(
         raise ValueError("search_candidates_required")
     _finite_positive(policy.budget_seconds, "budget_seconds")
     probe_limits = (policy.max_probes, policy.top_k)
-    if any(
-        not isinstance(value, int) or isinstance(value, bool) for value in probe_limits
-    ):
+    if any(not isinstance(value, int) or isinstance(value, bool) for value in probe_limits):
         raise TypeError("probe_limit_and_top_k_must_be_positive_integers")
     if policy.max_probes < 1 or policy.top_k < 1:
         raise ValueError("probe_limit_and_top_k_must_be_positive_integers")
@@ -90,8 +88,7 @@ def _validate(
         "plateau_patience": policy.plateau_patience,
     }
     if any(
-        not isinstance(value, int) or isinstance(value, bool)
-        for value in repeated_limits.values()
+        not isinstance(value, int) or isinstance(value, bool) for value in repeated_limits.values()
     ):
         raise TypeError("repeat_and_plateau_limits_must_be_integers")
     if policy.promising_repeats < 2:
@@ -214,11 +211,7 @@ def _result(
         threshold = scores[best_id] * (1 - policy.near_best_fraction)
         near_best = tuple(
             sorted(
-                (
-                    candidate_id
-                    for candidate_id, score in scores.items()
-                    if score >= threshold
-                ),
+                (candidate_id for candidate_id, score in scores.items() if score >= threshold),
                 key=lambda item: (-scores[item], item),
             )
         )
@@ -261,20 +254,14 @@ def plan_search(
     for stage in range(max(item.stage for item in candidates) + 1):
         if stage == 0:
             active = sorted(
-                (
-                    item.candidate_id
-                    for item in candidates
-                    if item.stage == 0 and item.eligible
-                ),
+                (item.candidate_id for item in candidates if item.stage == 0 and item.eligible),
             )
         else:
             active = sorted(
                 (
                     item.candidate_id
                     for item in candidates
-                    if item.stage == stage
-                    and item.eligible
-                    and item.parent_id in promising
+                    if item.stage == stage and item.eligible and item.parent_id in promising
                 ),
             )
         if not active:
@@ -341,9 +328,7 @@ def plan_search(
             return None
 
         initial = [
-            (candidate_id, 0, "coarse")
-            if stage == 0
-            else (candidate_id, 0, "refinement")
+            (candidate_id, 0, "coarse") if stage == 0 else (candidate_id, 0, "refinement")
             for candidate_id in active
             if candidate_id not in observation_map and candidate_id not in failed
         ]
@@ -393,9 +378,7 @@ def plan_search(
                 if previous_best == 0
                 else stage_best / previous_best - 1
             )
-            flat_stages = (
-                flat_stages + 1 if improvement < policy.minimum_improvement else 0
-            )
+            flat_stages = flat_stages + 1 if improvement < policy.minimum_improvement else 0
             if flat_stages >= policy.plateau_patience:
                 return _result(
                     by_id,
@@ -407,7 +390,5 @@ def plan_search(
                     promising,
                 )
 
-    reason = (
-        "budget_exhausted" if elapsed_seconds >= policy.budget_seconds else "complete"
-    )
+    reason = "budget_exhausted" if elapsed_seconds >= policy.budget_seconds else "complete"
     return _result(by_id, observations, policy, elapsed_seconds, [], reason, promising)

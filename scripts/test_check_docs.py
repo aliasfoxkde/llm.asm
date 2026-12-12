@@ -18,9 +18,7 @@ class DocumentationCheckerTests(unittest.TestCase):
             "- [ ] **P0.1 — Example.**\n", encoding="utf-8"
         )
         (root / "docs/README.md").write_text(f"[target]({link})\n", encoding="utf-8")
-        (root / "docs/TASKS.md").write_text(
-            "[phase](tasks/phase-0-example.md)\n", encoding="utf-8"
-        )
+        (root / "docs/TASKS.md").write_text("[phase](tasks/phase-0-example.md)\n", encoding="utf-8")
         (root / "docs/target.md").write_text("target\n", encoding="utf-8")
         return root
 
@@ -65,7 +63,10 @@ class DocumentationCheckerTests(unittest.TestCase):
         root = self.make_repo("target.md")
         (root / "docs/research").mkdir()
         errors = check(root)
-        self.assertTrue(any("missing folder index: docs/research/README.md" in error for error in errors), errors)
+        self.assertTrue(
+            any("missing folder index: docs/research/README.md" in error for error in errors),
+            errors,
+        )
 
 
 if __name__ == "__main__":

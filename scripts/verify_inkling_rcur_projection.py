@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate layer-11 BF16 relative-position projections, clipping, and tau."""
+
 from __future__ import annotations
 
 import argparse
@@ -44,12 +45,23 @@ def parse_projection_trace(path: Path) -> tuple[dict[str, str], dict[str, np.nda
         if not sep or key in fields or key in values:
             raise ValueError("malformed or duplicate BF16 projection field")
         if key.endswith("_hex"):
-            values[key] = np.asarray([float.fromhex(item) for item in value.split(",")], dtype=np.float32)
+            values[key] = np.asarray(
+                [float.fromhex(item) for item in value.split(",")], dtype=np.float32
+            )
         else:
             fields[key] = value
-    expected_fields = {"prompt", "prompt_token_count", "weight_name", "weight_type_id",
-                       "requested_occurrence", "selected_occurrence", "matching_nodes_observed",
-                       "weight_ne", "activation_ne", "projection_ne"}
+    expected_fields = {
+        "prompt",
+        "prompt_token_count",
+        "weight_name",
+        "weight_type_id",
+        "requested_occurrence",
+        "selected_occurrence",
+        "matching_nodes_observed",
+        "weight_ne",
+        "activation_ne",
+        "projection_ne",
+    }
     if set(fields) != expected_fields or set(values) != {"activation_hex", "projection_hex"}:
         raise ValueError("BF16 projection trace fields do not match schema")
     return fields, values
@@ -63,7 +75,9 @@ def round_f32_to_bf16(values: np.ndarray) -> np.ndarray:
     return ((rounded >> 16).astype(np.uint16).astype(np.uint32) << 16).view(np.float32)
 
 
-def bf16_f32_projection(payload: bytes, activation: np.ndarray, rows: int, columns: int) -> np.ndarray:
+def bf16_f32_projection(
+    payload: bytes, activation: np.ndarray, rows: int, columns: int
+) -> np.ndarray:
     if len(payload) != rows * columns * 2 or activation.shape != (columns,):
         raise ValueError("BF16 matrix payload or activation has an unexpected size")
     # Weight BF16 widens from the high word; GGML's vec_dot_type also rounds F32
@@ -81,7 +95,9 @@ def clip_rows(projection: np.ndarray, scales: np.ndarray, threshold: np.float32)
     scaled = np.asarray(projection * scales, dtype=np.float32)
     result = np.empty_like(scaled)
     for row_index, row in enumerate(scaled):
-        sum_squares = float(np.sum(row.astype(np.float64) * row.astype(np.float64), dtype=np.float64))
+        sum_squares = float(
+            np.sum(row.astype(np.float64) * row.astype(np.float64), dtype=np.float64)
+        )
         norm = np.float32(math.sqrt(sum_squares))
         denominator = np.maximum(norm, threshold)
         reciprocal = np.float32(np.float32(1.0) / denominator)
@@ -117,30 +133,58 @@ def main() -> int:
         raise ValueError("relative-position clip scale has non-finite values")
 
     positions = np.arange(8, dtype=np.float32)
-    source_tau = np.asarray(1 + LOG_ALPHA * np.log(np.maximum(
-        1, (positions + 1) / LOG_FLOOR)), dtype=np.float32)
+    source_tau = np.asarray(
+        1 + LOG_ALPHA * np.log(np.maximum(1, (positions + 1) / LOG_FLOOR)), dtype=np.float32
+    )
     if not np.array_equal(source_tau, np.ones(8, dtype=np.float32)):
         raise AssertionError("fixed prompt no longer has identity tau under pinned source formula")
 
     visit_results = []
-    for index, (projection_item, rcur_item) in enumerate(zip(projection_traces, rcur_traces, strict=True)):
+    for index, (projection_item, rcur_item) in enumerate(
+        zip(projection_traces, rcur_traces, strict=True)
+    ):
         projection_fields, projection_values = projection_item
         rcur_fields, rcur_values = rcur_item
         callback_name = CALLBACK_NAMES[index]
-        if (projection_fields["prompt"], projection_fields["prompt_token_count"],
-                projection_fields["weight_name"], projection_fields["weight_type_id"],
-                projection_fields["requested_occurrence"], projection_fields["selected_occurrence"],
-                projection_fields["matching_nodes_observed"], projection_fields["weight_ne"],
-                projection_fields["activation_ne"], projection_fields["projection_ne"]) != (
-                PROMPT, "8", WEIGHT_NAME, "30", str(index), str(index), "3",
-                "2304,384,1,1", "2304,8,1,1", "384,8,1,1"):
+        if (
+            projection_fields["prompt"],
+            projection_fields["prompt_token_count"],
+            projection_fields["weight_name"],
+            projection_fields["weight_type_id"],
+            projection_fields["requested_occurrence"],
+            projection_fields["selected_occurrence"],
+            projection_fields["matching_nodes_observed"],
+            projection_fields["weight_ne"],
+            projection_fields["activation_ne"],
+            projection_fields["projection_ne"],
+        ) != (
+            PROMPT,
+            "8",
+            WEIGHT_NAME,
+            "30",
+            str(index),
+            str(index),
+            "3",
+            "2304,384,1,1",
+            "2304,8,1,1",
+            "384,8,1,1",
+        ):
             raise ValueError(f"BF16 projection trace contract differs at visit {index}")
-        if rcur_fields["tensor_name"] != callback_name or rcur_fields["matching_callback_nodes"] != "1" or \
-                rcur_fields["prompt"] != PROMPT or rcur_fields["prompt_token_count"] != "8" or \
-                rcur_fields["requested_occurrence"] != "0" or rcur_fields["selected_occurrence"] != "0":
+        if (
+            rcur_fields["tensor_name"] != callback_name
+            or rcur_fields["matching_callback_nodes"] != "1"
+            or rcur_fields["prompt"] != PROMPT
+            or rcur_fields["prompt_token_count"] != "8"
+            or rcur_fields["requested_occurrence"] != "0"
+            or rcur_fields["selected_occurrence"] != "0"
+        ):
             raise ValueError(f"Rcur callback identity differs at visit {index}")
-        if (rcur_fields["tensor_ne"], rcur_fields["input0_ne"], rcur_fields["input1_ne"],
-                rcur_fields["operation_id"]) != ("16,24,8,1", "16,24,8,1", "1,1,8,1", "6"):
+        if (
+            rcur_fields["tensor_ne"],
+            rcur_fields["input0_ne"],
+            rcur_fields["input1_ne"],
+            rcur_fields["operation_id"],
+        ) != ("16,24,8,1", "16,24,8,1", "1,1,8,1", "6"):
             raise ValueError(f"Rcur callback tensor shape differs at visit {index}")
 
         activation = projection_values["activation_hex"]
@@ -152,7 +196,9 @@ def main() -> int:
         computed = bf16_f32_projection(weight_payload, activation_last, rows=384, columns=2304)
         projection_error = np.abs(computed - upstream_last)
         if np.any(projection_error > PROJECTION_TOLERANCE):
-            raise AssertionError(f"BF16×F32 projection mismatch at visit {index}: {projection_error.max()}")
+            raise AssertionError(
+                f"BF16×F32 projection mismatch at visit {index}: {projection_error.max()}"
+            )
 
         expected_clip = clip_rows(computed.reshape(24, 16), scales, CLIP_THRESHOLD)
         before_tau = rcur_values["input0_hex"].reshape(8, 24, 16).transpose(1, 2, 0)
@@ -166,19 +212,25 @@ def main() -> int:
         clip_error = np.abs(expected_clip - before_tau[:, :, 7])
         if np.any(clip_error > CLIP_TOLERANCE):
             raise AssertionError(f"Rcur clipping mismatch at visit {index}: {clip_error.max()}")
-        visit_results.append({
-            "visit_index": index,
-            "state_slot": (11, 29, 41)[index],
-            "projection_occurrence": index,
-            "callback_name": callback_name,
-            "projection_trace_sha256": hashlib.sha256(args.projection_traces[index].read_bytes()).hexdigest(),
-            "rcur_trace_sha256": hashlib.sha256(args.rcur_traces[index].read_bytes()).hexdigest(),
-            "projection_max_absolute_error": float(projection_error.max()),
-            "projection_tolerance": PROJECTION_TOLERANCE,
-            "clip_max_absolute_error": float(clip_error.max()),
-            "clip_tolerance": CLIP_TOLERANCE,
-            "tau_max_absolute_error": float(tau_error.max()),
-        })
+        visit_results.append(
+            {
+                "visit_index": index,
+                "state_slot": (11, 29, 41)[index],
+                "projection_occurrence": index,
+                "callback_name": callback_name,
+                "projection_trace_sha256": hashlib.sha256(
+                    args.projection_traces[index].read_bytes()
+                ).hexdigest(),
+                "rcur_trace_sha256": hashlib.sha256(
+                    args.rcur_traces[index].read_bytes()
+                ).hexdigest(),
+                "projection_max_absolute_error": float(projection_error.max()),
+                "projection_tolerance": PROJECTION_TOLERANCE,
+                "clip_max_absolute_error": float(clip_error.max()),
+                "clip_tolerance": CLIP_TOLERANCE,
+                "tau_max_absolute_error": float(tau_error.max()),
+            }
+        )
 
     result = {
         "task": "P1.207",
@@ -187,8 +239,12 @@ def main() -> int:
         "bf16_weight_payload_sha256": hashlib.sha256(weight_payload).hexdigest(),
         "clip_payload_sha256": hashlib.sha256(clip_payload).hexdigest(),
         "clip_threshold": float(CLIP_THRESHOLD),
-        "tau_source": {"floor": LOG_FLOOR, "alpha": float(LOG_ALPHA), "positions": list(range(8)),
-                       "identity_for_fixture": True},
+        "tau_source": {
+            "floor": LOG_FLOOR,
+            "alpha": float(LOG_ALPHA),
+            "positions": list(range(8)),
+            "identity_for_fixture": True,
+        },
         "visits": visit_results,
         "all_three_core_passes_validated": True,
         "relative_bias_or_attention_claim": False,
@@ -196,9 +252,14 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS Rcur BF16 projection and clip across slots 11/29/41: " + "; ".join(
-        f"{row['callback_name']} projection {row['projection_max_absolute_error']:.7g}, "
-        f"clip {row['clip_max_absolute_error']:.7g}" for row in visit_results))
+    print(
+        "PASS Rcur BF16 projection and clip across slots 11/29/41: "
+        + "; ".join(
+            f"{row['callback_name']} projection {row['projection_max_absolute_error']:.7g}, "
+            f"clip {row['clip_max_absolute_error']:.7g}"
+            for row in visit_results
+        )
+    )
     return 0
 
 

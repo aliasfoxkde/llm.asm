@@ -29,6 +29,8 @@ EXPECTED_SHAPES = {
     "projection_input": (3072, 8, 1, 1),
     "projection_output": (2304, 8, 1, 1),
 }
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -37,12 +39,12 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run_assembly_project(runner: list[str], rows: int, width: int, weights: bytes,
-                         activation: np.ndarray) -> tuple[np.ndarray, bytes]:
+def run_assembly_project(
+    runner: list[str], rows: int, width: int, weights: bytes, activation: np.ndarray
+) -> tuple[np.ndarray, bytes]:
     header = struct.pack("<IIQ", rows, width, len(weights))
     payload = header + weights + np.asarray(activation, dtype="<f4").tobytes()
-    completed = subprocess.run(runner, input=payload, capture_output=True,
-                               check=True, timeout=60)
+    completed = subprocess.run(runner, input=payload, capture_output=True, check=True, timeout=60)
     output_bytes = rows * 4
     q8_bytes = (width // 256) * 292
     if len(completed.stdout) != output_bytes + q8_bytes:
@@ -237,7 +239,10 @@ def main() -> int:
         remote_command = ["ssh", remote_host, remote_path]
     for token in range(8):
         assembly, packed = run_assembly_project(
-            [str(args.runner)], rows=2304, width=3072, weights=raw,
+            [str(args.runner)],
+            rows=2304,
+            width=3072,
+            weights=raw,
             activation=projection_input[token],
         )
         if packed != quantize_q8_k(projection_input[token]):
@@ -249,7 +254,10 @@ def main() -> int:
         )
         if remote_command:
             remote, remote_packed = run_assembly_project(
-                remote_command, rows=2304, width=3072, weights=raw,
+                remote_command,
+                rows=2304,
+                width=3072,
+                weights=raw,
                 activation=projection_input[token],
             )
             if remote_packed != packed:
@@ -268,9 +276,7 @@ def main() -> int:
     if remote_outputs:
         remote_array = np.stack(remote_outputs).astype(np.float64)
         remote_reference_error = float(np.max(np.abs(remote_array - expected)))
-        remote_cross_host_error = float(
-            np.max(np.abs(remote_array - assembly_outputs_array))
-        )
+        remote_cross_host_error = float(np.max(np.abs(remote_array - assembly_outputs_array)))
         if remote_input_error > args.atol or remote_reference_error > args.atol:
             raise AssertionError("T5500 Q4_K assembly output exceeds the dense reference tolerance")
         if remote_cross_host_error != 0.0:

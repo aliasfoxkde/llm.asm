@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test the portable C top-k kernel and pinned Inkling route selections."""
+
 from __future__ import annotations
 
 import argparse
@@ -31,11 +32,26 @@ def sha256(path: Path) -> str:
 
 def build_library(root: Path, output: Path) -> None:
     command = [
-        os.environ.get("CC", "cc"), "-std=c11", "-O2", "-Wall", "-Wextra",
-        "-Werror", "-ffp-contract=off", "-fno-tree-vectorize", "-fPIC", "-shared",
-        "-march=x86-64", "-mno-avx", "-mno-avx2", "-mno-fma",
-        "-I", str(root / "shared"), str(root / "shared/inkling_topk.c"),
-        "-lm", "-o", str(output),
+        os.environ.get("CC", "cc"),
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ffp-contract=off",
+        "-fno-tree-vectorize",
+        "-fPIC",
+        "-shared",
+        "-march=x86-64",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-fma",
+        "-I",
+        str(root / "shared"),
+        str(root / "shared/inkling_topk.c"),
+        "-lm",
+        "-o",
+        str(output),
     ]
     subprocess.run(command, check=True)
 
@@ -44,17 +60,25 @@ def test_synthetic(function) -> None:
     scores = np.array([[2.0, 3.0, 3.0, -1.0], [0.0, 5.0, 4.0, 2.0]], dtype=np.float32)
     output = np.full((2, 2), -99, dtype=np.int32)
     result = function(
-        scores.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 2, 4, 2,
+        scores.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+        2,
+        4,
+        2,
         output.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
     )
     if result != 0 or output.tolist() != [[1, 2], [1, 2]]:
-        raise AssertionError(f"synthetic stable top-k test failed: status={result}, output={output}")
+        raise AssertionError(
+            f"synthetic stable top-k test failed: status={result}, output={output}"
+        )
 
     invalid = scores.copy()
     invalid[0, 0] = np.nan
     untouched = np.full((2, 2), -7, dtype=np.int32)
     result = function(
-        invalid.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), 2, 4, 2,
+        invalid.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+        2,
+        4,
+        2,
         untouched.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
     )
     if result != 3 or not np.all(untouched == -7):
@@ -65,8 +89,11 @@ def validate(root: Path, trace: Path) -> dict:
     if sha256(trace) != TRACE_SHA256:
         raise ValueError("pinned P1.231 trace hash mismatch")
     metadata, visits = parse(trace)
-    if (metadata.get("source_revision") != SOURCE_REVISION or
-        metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS)):
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+    ):
         raise ValueError("pinned source or route visits differ")
 
     with tempfile.TemporaryDirectory(prefix="p1-296-topk-") as temp:
@@ -76,8 +103,13 @@ def validate(root: Path, trace: Path) -> dict:
         function = library.inkling_topk_f32
         float_pointer = ctypes.POINTER(ctypes.c_float)
         index_pointer = ctypes.POINTER(ctypes.c_int32)
-        function.argtypes = [float_pointer, ctypes.c_uint64, ctypes.c_uint64,
-                             ctypes.c_uint64, index_pointer]
+        function.argtypes = [
+            float_pointer,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            ctypes.c_uint64,
+            index_pointer,
+        ]
         function.restype = ctypes.c_int
         test_synthetic(function)
 
@@ -86,13 +118,24 @@ def validate(root: Path, trace: Path) -> dict:
             scores = visits[slot]["roles"]["biased_scores"]["values"].reshape(TOKENS, EXPERTS)
             expected = visits[slot]["roles"]["selected_experts"]["values"].reshape(TOKENS, TOP_K)
             actual = np.empty((TOKENS, TOP_K), dtype=np.int32)
-            status = function(scores.ctypes.data_as(float_pointer), TOKENS, EXPERTS,
-                              TOP_K, actual.ctypes.data_as(index_pointer))
+            status = function(
+                scores.ctypes.data_as(float_pointer),
+                TOKENS,
+                EXPERTS,
+                TOP_K,
+                actual.ctypes.data_as(index_pointer),
+            )
             if status != 0 or actual.tobytes() != expected.tobytes():
                 raise AssertionError(f"CPU top-k differs at slot {slot}: status={status}")
-            results.append({"state_slot": int(slot), "rows": TOKENS,
-                            "expert_count": EXPERTS, "top_k": TOP_K,
-                            "selected_ids_bitwise": True})
+            results.append(
+                {
+                    "state_slot": int(slot),
+                    "rows": TOKENS,
+                    "expert_count": EXPERTS,
+                    "top_k": TOP_K,
+                    "selected_ids_bitwise": True,
+                }
+            )
 
     return {
         "task": "P1.296",

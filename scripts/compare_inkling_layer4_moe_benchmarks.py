@@ -51,10 +51,7 @@ def compare(local_path: Path, remote_path: Path) -> dict:
         != remote["source"]["dirty_tree_at_measurement"]
     ):
         raise ValueError("host manifests disagree on source-tree cleanliness")
-    if (
-        local["execution"]["worker_threads"] != 1
-        or remote["execution"]["worker_threads"] != 1
-    ):
+    if local["execution"]["worker_threads"] != 1 or remote["execution"]["worker_threads"] != 1:
         raise ValueError("benchmark did not execute with exactly one worker")
     if (
         local["execution"]["cuda_visible_devices"] != "empty"

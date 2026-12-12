@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate every Q5_K MUL_MAT captured during one pinned Inkling prompt."""
+
 from __future__ import annotations
 
 import argparse
@@ -53,8 +54,15 @@ def parse_trace(path: Path) -> tuple[dict[str, str], list[dict[str, str]]]:
         raise ValueError("trace header does not match expected fields")
     if int(header["capture_count"]) != len(records):
         raise ValueError("capture count differs from parsed records")
-    required = {"weight_name", "weight_ggml_type_id", "input_width", "output_width",
-                "captured_token_count", "activation_hex", "projection_hex"}
+    required = {
+        "weight_name",
+        "weight_ggml_type_id",
+        "input_width",
+        "output_width",
+        "captured_token_count",
+        "activation_hex",
+        "projection_hex",
+    }
     if any(set(record) != required for record in records):
         raise ValueError("projection record fields do not match expected schema")
     return header, records
@@ -101,16 +109,27 @@ def main() -> int:
         for order, record in enumerate(records):
             name = record["weight_name"]
             tensor = catalog.get(name)
-            if (tensor.ggml_type_id != 13 or tensor.rank != 2 or tensor.shape[0] % 256 != 0 or
-                int(record["weight_ggml_type_id"]) != tensor.ggml_type_id or
-                int(record["input_width"]) != tensor.shape[0] or
-                int(record["output_width"]) != tensor.shape[1] or
-                int(record["captured_token_count"]) != (1 if name == "output.weight" else int(header["prompt_token_count"]))):
-                raise ValueError(f"captured dimensions differ from pinned tensor descriptor: {name}")
-            activation = np.asarray([float.fromhex(value) for value in record["activation_hex"].split(",")],
-                                    dtype=np.float32)
-            upstream = np.asarray([float.fromhex(value) for value in record["projection_hex"].split(",")],
-                                  dtype=np.float32)
+            if (
+                tensor.ggml_type_id != 13
+                or tensor.rank != 2
+                or tensor.shape[0] % 256 != 0
+                or int(record["weight_ggml_type_id"]) != tensor.ggml_type_id
+                or int(record["input_width"]) != tensor.shape[0]
+                or int(record["output_width"]) != tensor.shape[1]
+                or int(record["captured_token_count"])
+                != (1 if name == "output.weight" else int(header["prompt_token_count"]))
+            ):
+                raise ValueError(
+                    f"captured dimensions differ from pinned tensor descriptor: {name}"
+                )
+            activation = np.asarray(
+                [float.fromhex(value) for value in record["activation_hex"].split(",")],
+                dtype=np.float32,
+            )
+            upstream = np.asarray(
+                [float.fromhex(value) for value in record["projection_hex"].split(",")],
+                dtype=np.float32,
+            )
             if activation.size != tensor.shape[0] or upstream.size != tensor.shape[1]:
                 raise ValueError(f"captured vector lengths differ from tensor shape: {name}")
             if not np.isfinite(activation).all() or not np.isfinite(upstream).all():
@@ -127,42 +146,57 @@ def main() -> int:
                 count = min(1024, tensor.shape[1] - first)
                 packed = reader.read_range(name, first * row_bytes, count * row_bytes)
                 payload_hash.update(packed)
-                payload = struct.pack("<IIIII", nblocks, tensor.shape[1], first, count, count) + packed + q8
-                completed = subprocess.run([str(args.bin), "--matvec"], input=payload,
-                                           capture_output=True, timeout=60)
+                payload = (
+                    struct.pack("<IIIII", nblocks, tensor.shape[1], first, count, count)
+                    + packed
+                    + q8
+                )
+                completed = subprocess.run(
+                    [str(args.bin), "--matvec"], input=payload, capture_output=True, timeout=60
+                )
                 if completed.returncode:
-                    raise RuntimeError(f"typed operator failed for {name} rows {first}:{first + count}: "
-                                       f"{completed.stderr.decode(errors='replace')}")
+                    raise RuntimeError(
+                        f"typed operator failed for {name} rows {first}:{first + count}: "
+                        f"{completed.stderr.decode(errors='replace')}"
+                    )
                 pairs = np.frombuffer(completed.stdout, dtype="<f4")
                 if pairs.size != count * 2:
-                    raise AssertionError(f"invalid result count for {name} rows {first}:{first + count}")
+                    raise AssertionError(
+                        f"invalid result count for {name} rows {first}:{first + count}"
+                    )
                 pairs = pairs.reshape(count, 2)
-                actual[first:first + count] = pairs[:, 0]
-                c_reference[first:first + count] = pairs[:, 1]
+                actual[first : first + count] = pairs[:, 0]
+                c_reference[first : first + count] = pairs[:, 1]
             c_error = np.abs(actual - c_reference)
             upstream_error = np.abs(actual - upstream)
             if np.any(c_error > 2e-4 + 2e-6 * np.abs(c_reference)):
                 raise AssertionError(f"assembly/C mismatch for {name} occurrence {order}")
             if np.any(upstream_error > TOLERANCE):
                 index = int(np.argmax(upstream_error))
-                raise AssertionError(f"upstream mismatch for {name} occurrence {order} row {index}: "
-                                     f"{float(upstream_error[index])}")
+                raise AssertionError(
+                    f"upstream mismatch for {name} occurrence {order} row {index}: "
+                    f"{float(upstream_error[index])}"
+                )
             all_c_errors.append(float(c_error.max()))
             all_upstream_errors.append(float(upstream_error.max()))
-            record_results.append({
-                "graph_order": order,
-                "weight": name,
-                "weight_occurrence": sum(1 for prior in records[:order] if prior["weight_name"] == name),
-                "input_width": int(activation.size),
-                "output_rows": int(upstream.size),
-                "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
-                "q8_k_sha256": hashlib.sha256(q8).hexdigest(),
-                "tensor_payload_sha256": payload_hash.hexdigest(),
-                "assembly_c_max_absolute_error": float(c_error.max()),
-                "upstream_max_absolute_error": float(upstream_error.max()),
-                "rows_streamed": int(upstream.size),
-                "chunk_rows": 1024,
-            })
+            record_results.append(
+                {
+                    "graph_order": order,
+                    "weight": name,
+                    "weight_occurrence": sum(
+                        1 for prior in records[:order] if prior["weight_name"] == name
+                    ),
+                    "input_width": int(activation.size),
+                    "output_rows": int(upstream.size),
+                    "activation_sha256": hashlib.sha256(activation.tobytes()).hexdigest(),
+                    "q8_k_sha256": hashlib.sha256(q8).hexdigest(),
+                    "tensor_payload_sha256": payload_hash.hexdigest(),
+                    "assembly_c_max_absolute_error": float(c_error.max()),
+                    "upstream_max_absolute_error": float(upstream_error.max()),
+                    "rows_streamed": int(upstream.size),
+                    "chunk_rows": 1024,
+                }
+            )
 
     result = {
         "pinned_llama_cpp_revision": "171527522610996f5f0acf12334e185156ca8f44",
@@ -185,8 +219,10 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS Q5_K graph projections: {len(records)} uses / {len(counts)} tensors; "
-          f"assembly/C max error {max(all_c_errors):.7g}; upstream max error {max(all_upstream_errors):.7g}")
+    print(
+        f"PASS Q5_K graph projections: {len(records)} uses / {len(counts)} tensors; "
+        f"assembly/C max error {max(all_c_errors):.7g}; upstream max error {max(all_upstream_errors):.7g}"
+    )
     return 0
 
 

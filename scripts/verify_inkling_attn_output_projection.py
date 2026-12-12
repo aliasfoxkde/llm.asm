@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare Inkling layer-11 Q8_0 output projections with dense F64 matmul."""
+
 from __future__ import annotations
 
 import argparse
@@ -16,7 +17,14 @@ from ggml_q8_0 import dequantize_q8_0, quantize_q8_0
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
 SLOTS = (11, 29, 41)
-STAGES = {"flash", "gate_preact", "gate_sigmoid", "gated_attention", "projection_input", "projection_output"}
+STAGES = {
+    "flash",
+    "gate_preact",
+    "gate_sigmoid",
+    "gated_attention",
+    "projection_input",
+    "projection_output",
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -60,7 +68,10 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
             else:
                 raise ValueError(f"unexpected field {key} at line {line_number}")
     ordered = [visits[i] for i in sorted(visits)]
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("source or prompt contract mismatch")
     if len(ordered) != 3:
         raise ValueError(f"expected three visits, found {len(ordered)}")
@@ -69,7 +80,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
 
 def matrix(values: tuple[tuple[int, ...], np.ndarray], shape: tuple[int, ...]) -> np.ndarray:
     ne, flat = values
-    if ne[:len(shape)] != shape or any(dim != 1 for dim in ne[len(shape):]):
+    if ne[: len(shape)] != shape or any(dim != 1 for dim in ne[len(shape) :]):
         raise ValueError(f"expected GGML shape {shape}, found {ne}")
     array = flat.reshape(tuple(reversed(ne)))
     while array.ndim > 2 and array.shape[0] == 1:
@@ -83,7 +94,11 @@ def validate(model_path: Path, visits: list[dict[str, object]], atol: float) -> 
         raise ValueError("pinned IQ3_S model SHA256 mismatch")
     gguf = GGUF(str(model_path))
     tensor = gguf.tensors["blk.11.attn_output.weight"]
-    if tensor["type"] != GGML_Q8_0 or tensor["shape"] != (2304, 3072) or tensor["nbytes"] != 7_520_256:
+    if (
+        tensor["type"] != GGML_Q8_0
+        or tensor["shape"] != (2304, 3072)
+        or tensor["nbytes"] != 7_520_256
+    ):
         raise ValueError("attention output Q8_0 tensor metadata differs from pinned contract")
     gguf.f.seek(tensor["start"])
     weight_payload = gguf.f.read(tensor["nbytes"])
@@ -102,20 +117,26 @@ def validate(model_path: Path, visits: list[dict[str, object]], atol: float) -> 
         actual = matrix(tensors["projection_output"], (2304, 8)).astype(np.float64)
         gated = matrix(tensors["gated_attention"], (3072, 8)).astype(np.float64)
         if not np.array_equal(x_source.astype(np.float64), gated):
-            raise AssertionError(f"projection input differs from gated attention at slot {SLOTS[i]}")
+            raise AssertionError(
+                f"projection input differs from gated attention at slot {SLOTS[i]}"
+            )
         x_q8 = np.stack([dequantize_q8_0(quantize_q8_0(row), 3072) for row in x_source])
         expected = x_q8.astype(np.float64) @ weight.T
         errors = np.abs(actual - expected)
         max_error = float(np.max(errors))
         if max_error > atol:
             raise AssertionError(f"Q8_0 output projection differs at slot {SLOTS[i]}: {max_error}")
-        results.append({
-            "visit_index": i, "state_slot": SLOTS[i], "node": visit.get("node"),
-            "output_elements": int(actual.size),
-            "maximum_absolute_error": max_error,
-            "mean_absolute_error": float(np.mean(errors)),
-            "projection_input_matches_gated_attention_bitwise": True,
-        })
+        results.append(
+            {
+                "visit_index": i,
+                "state_slot": SLOTS[i],
+                "node": visit.get("node"),
+                "output_elements": int(actual.size),
+                "maximum_absolute_error": max_error,
+                "mean_absolute_error": float(np.mean(errors)),
+                "projection_input_matches_gated_attention_bitwise": True,
+            }
+        )
     gguf.f.close()
     return {
         "task": "P1.215",
@@ -145,8 +166,10 @@ def main() -> int:
     result = validate(args.model, visits, args.atol)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS layer-11 Q8_0 output projection slots 11/29/41; worst max abs error "
-          f"{max(row['maximum_absolute_error'] for row in result['visits']):.6g}")
+    print(
+        f"PASS layer-11 Q8_0 output projection slots 11/29/41; worst max abs error "
+        f"{max(row['maximum_absolute_error'] for row in result['visits']):.6g}"
+    )
     return 0
 
 

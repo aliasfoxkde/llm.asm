@@ -11,20 +11,36 @@ from pathlib import Path
 
 
 SCALARS = {
-    0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i",
-    6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d",
+    0: "<B",
+    1: "<b",
+    2: "<H",
+    3: "<h",
+    4: "<I",
+    5: "<i",
+    6: "<f",
+    7: "<?",
+    10: "<Q",
+    11: "<q",
+    12: "<d",
 }
 
 # (block elements, bytes per block, name), from ggml's type traits at the
 # pinned llama.cpp revision. Unknown types fail closed instead of being guessed.
 GGML_TYPES = {
-    0: (1, 4, "F32"), 8: (32, 34, "Q8_0"),
-    12: (256, 144, "Q4_K"), 13: (256, 176, "Q5_K"),
-    14: (256, 210, "Q6_K"), 16: (256, 66, "IQ2_XXS"),
-    17: (256, 74, "IQ2_XS"), 18: (256, 98, "IQ3_XXS"),
-    19: (256, 50, "IQ1_S"), 20: (32, 18, "IQ4_NL"),
-    21: (256, 110, "IQ3_S"), 22: (256, 82, "IQ2_S"),
-    23: (256, 136, "IQ4_XS"), 30: (1, 2, "BF16"),
+    0: (1, 4, "F32"),
+    8: (32, 34, "Q8_0"),
+    12: (256, 144, "Q4_K"),
+    13: (256, 176, "Q5_K"),
+    14: (256, 210, "Q6_K"),
+    16: (256, 66, "IQ2_XXS"),
+    17: (256, 74, "IQ2_XS"),
+    18: (256, 98, "IQ3_XXS"),
+    19: (256, 50, "IQ1_S"),
+    20: (32, 18, "IQ4_NL"),
+    21: (256, 110, "IQ3_S"),
+    22: (256, 82, "IQ2_S"),
+    23: (256, 136, "IQ4_XS"),
+    30: (1, 2, "BF16"),
     42: (64, 18, "Q2_0"),
 }
 
@@ -92,12 +108,24 @@ class Reader:
             key = self.string()
             (value_type,) = self.unpack("<I")
             selected_indices = None
-            if key in ("tokenizer.ggml.tokens", "tokenizer.ggml.token_type") and self.special_token_ids:
+            if (
+                key in ("tokenizer.ggml.tokens", "tokenizer.ggml.token_type")
+                and self.special_token_ids
+            ):
                 selected_indices = self.special_token_ids
-            keep = (key in ("general.architecture", "general.alignment", "tokenizer.ggml.eos_token_id",
-                            "tokenizer.ggml.eot_token_id", "tokenizer.ggml.vocab_size",
-                            "tokenizer.ggml.vocab_size_unpadded")
-                    or key.startswith("inkling2_loop.") or selected_indices is not None)
+            keep = (
+                key
+                in (
+                    "general.architecture",
+                    "general.alignment",
+                    "tokenizer.ggml.eos_token_id",
+                    "tokenizer.ggml.eot_token_id",
+                    "tokenizer.ggml.vocab_size",
+                    "tokenizer.ggml.vocab_size_unpadded",
+                )
+                or key.startswith("inkling2_loop.")
+                or selected_indices is not None
+            )
             if keep:
                 metadata[key] = self.metadata_value(value_type, True, selected_indices)
             else:
@@ -138,21 +166,30 @@ class Reader:
             absolute_offset = data_offset + relative_offset
             if absolute_offset + byte_size > file_size:
                 raise ValueError(f"tensor extends beyond file: {name}")
-            tensors.append({
-                "name": name, "shape": list(shape), "dimensions": len(shape),
-                "type_id": type_id, "type_name": type_name,
-                "offset": absolute_offset,
-                "data_offset_relative": relative_offset,
-                "byte_size": byte_size,
-                "alignment": absolute_offset % alignment,
-            })
+            tensors.append(
+                {
+                    "name": name,
+                    "shape": list(shape),
+                    "dimensions": len(shape),
+                    "type_id": type_id,
+                    "type_name": type_name,
+                    "offset": absolute_offset,
+                    "data_offset_relative": relative_offset,
+                    "byte_size": byte_size,
+                    "alignment": absolute_offset % alignment,
+                }
+            )
         return {
-            "file": self.path.name, "file_size": file_size,
+            "file": self.path.name,
+            "file_size": file_size,
             "reader": "scripts/gguf_raw_metadata_inventory.py",
             "metadata": metadata,
-            "gguf_version": version, "alignment": alignment,
-            "data_offset": data_offset, "architecture": architecture,
-            "tensor_count": len(tensors), "tensors": tensors,
+            "gguf_version": version,
+            "alignment": alignment,
+            "data_offset": data_offset,
+            "architecture": architecture,
+            "tensor_count": len(tensors),
+            "tensors": tensors,
         }
 
 

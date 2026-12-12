@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Read-only inventory of staged Qwen4 artifacts and existing T5500 results."""
+
 from __future__ import annotations
 
 import argparse
@@ -49,11 +50,7 @@ def model_config(path: Path) -> dict:
     for key in ("text_config", "vision_config"):
         nested = config.get(key)
         if isinstance(nested, dict):
-            summary[key] = {
-                field: nested[field]
-                for field in MODEL_FIELDS
-                if field in nested
-            }
+            summary[key] = {field: nested[field] for field in MODEL_FIELDS if field in nested}
     return {"present": True, **summary}
 
 
@@ -170,7 +167,9 @@ def historical_sweeps(root: Path) -> list[dict]:
             {
                 "file": name,
                 "record_count": len(rows),
-                "selection": "highest aggregate_tps" if "aggregate_tps" in selected else "only record",
+                "selection": "highest aggregate_tps"
+                if "aggregate_tps" in selected
+                else "only record",
                 "selected": {field: selected[field] for field in fields if field in selected},
                 "acceptance_field_empty": not bool(selected.get("acceptance")),
             }
@@ -216,7 +215,15 @@ def quality_runs(root: Path) -> list[dict]:
                 "file": name,
                 **{
                     key: run.get(key)
-                    for key in ("label", "dataset", "revision", "seed", "score", "count", "accuracy")
+                    for key in (
+                        "label",
+                        "dataset",
+                        "revision",
+                        "seed",
+                        "score",
+                        "count",
+                        "accuracy",
+                    )
                 },
                 "raw_responses_included": False,
             }

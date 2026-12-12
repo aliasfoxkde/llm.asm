@@ -90,9 +90,7 @@ def parse_stage(name: str, fields: dict[str, str]) -> list[float]:
     if shape != STAGE_SHAPES[name] or fields.get("type") != "f32":
         raise ValueError(f"{name} F32 shape differs: {shape}")
     values = [float.fromhex(value) for value in fields["values_hex"].split(",")]
-    if len(values) != math.prod(shape) or not all(
-        math.isfinite(value) for value in values
-    ):
+    if len(values) != math.prod(shape) or not all(math.isfinite(value) for value in values):
         raise ValueError(f"{name} element count or finite-value check failed")
     return values
 
@@ -121,9 +119,7 @@ def main() -> int:
         raise ValueError("pinned Inkling graph source identity differs")
     source = args.model_graph_source.read_text(encoding="utf-8")
     if any(fragment not in source for fragment in SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned source no longer defines the audited FFN convolution path"
-        )
+        raise ValueError("pinned source no longer defines the audited FFN convolution path")
 
     metadata, stage_fields = read_capture(args.capture)
     expected_metadata = {
@@ -140,9 +136,7 @@ def main() -> int:
         "ffn_out_op": "SCALE",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "trace prompt, positions, weight or graph node identity differs"
-        )
+        raise ValueError("trace prompt, positions, weight or graph node identity differs")
     if (
         not metadata.get("ffn_out_src0", "").startswith("node_")
         or metadata.get("ffn_out_add_src0") != "ffn_moe_out-2"
@@ -156,13 +150,17 @@ def main() -> int:
     if moe_metadata.get("format") != "inkling-layer2-moe-ffn-v1":
         raise ValueError("P1.402 MoE output trace identity differs")
     moe_validation = json.loads(args.moe_ffn_validation.read_text(encoding="utf-8"))
-    if moe_validation.get("task") != "P1.402" or moe_validation.get("capture_sha256") != sha256(args.moe_ffn_capture):
+    if moe_validation.get("task") != "P1.402" or moe_validation.get("capture_sha256") != sha256(
+        args.moe_ffn_capture
+    ):
         raise ValueError("P1.402 MoE capture identity differs")
     prior_moe_output = parse_stage("moe_output", moe_fields["moe_output"])
     if stages["moe_output"] != prior_moe_output:
         raise ValueError("post-convolution MoE input differs from P1.402 output")
     ffn_input_validation = json.loads(args.ffn_input_join_validation.read_text(encoding="utf-8"))
-    if ffn_input_validation.get("task") != "P1.399" or ffn_input_validation.get("capture_sha256") != sha256(args.ffn_input_join_capture):
+    if ffn_input_validation.get("task") != "P1.399" or ffn_input_validation.get(
+        "capture_sha256"
+    ) != sha256(args.ffn_input_join_capture):
         raise ValueError("P1.399 FFN input capture identity differs")
     _, ffn_input_fields = read_capture(args.ffn_input_join_capture)
     prior_ffn_input = parse_stage("ffn_input", ffn_input_fields["ffn_inp"])
@@ -182,9 +180,7 @@ def main() -> int:
             raise ValueError("initial-state FFN convolution history is not zero")
         for token in range(8):
             if window[channel * 11 + token + 3] != moe_output[token * 2304 + channel]:
-                raise ValueError(
-                    "FFN convolution window suffix differs from MoE output"
-                )
+                raise ValueError("FFN convolution window suffix differs from MoE output")
 
     conv_reference: list[float] = []
     conv_error = 0.0
@@ -192,36 +188,24 @@ def main() -> int:
         for channel in range(2304):
             total = 0.0
             for tap in range(4):
-                product = f32(
-                    window[channel * 11 + token + tap] * weights[channel * 4 + tap]
-                )
+                product = f32(window[channel * 11 + token + tap] * weights[channel * 4 + tap])
                 total = f32(total + product)
             conv_reference.append(total)
-            conv_error = max(
-                conv_error, abs(conv_actual[token * 2304 + channel] - total)
-            )
+            conv_error = max(conv_error, abs(conv_actual[token * 2304 + channel] - total))
     if conv_error != 0.0 or conv_reshaped != conv_actual:
-        raise ValueError(
-            "ordered F32 convolution or reshape does not match the captured result"
-        )
+        raise ValueError("ordered F32 convolution or reshape does not match the captured result")
 
     scale = float.fromhex(metadata["ffn_out_scale_hex"])
     expected_scale = f32(1.0 / math.sqrt(5.0))
     if scale != expected_scale:
-        raise ValueError(
-            "FFN post-convolution scale differs from four-tap source formula"
-        )
+        raise ValueError("FFN post-convolution scale differs from four-tap source formula")
     expected_ffn_out = [
         f32(f32(source + conv) * scale)
         for source, conv in zip(moe_output, conv_reference, strict=True)
     ]
     if ffn_out != expected_ffn_out:
-        raise ValueError(
-            "FFN post-convolution output differs from ordered source arithmetic"
-        )
-    expected_layer_out = [
-        f32(source + ffn) for source, ffn in zip(ffn_input, ffn_out, strict=True)
-    ]
+        raise ValueError("FFN post-convolution output differs from ordered source arithmetic")
+    expected_layer_out = [f32(source + ffn) for source, ffn in zip(ffn_input, ffn_out, strict=True)]
     if layer_out != expected_layer_out:
         raise ValueError("layer output differs from the FFN residual addition")
 

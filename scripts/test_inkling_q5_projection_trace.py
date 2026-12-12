@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate one captured internal Q5_K projection against upstream and assembly."""
+
 from __future__ import annotations
 
 import argparse
@@ -28,9 +29,19 @@ def parse_trace(path: Path) -> dict[str, str]:
         if not separator or key in data:
             raise ValueError("trace has malformed or duplicate fields")
         data[key] = value
-    required = {"format", "prompt", "prompt_token_count", "last_prompt_token_id", "weight_name",
-                "weight_ggml_type_id", "input_width", "output_width", "captured_token_count",
-                "activation_hex", "projection_hex"}
+    required = {
+        "format",
+        "prompt",
+        "prompt_token_count",
+        "last_prompt_token_id",
+        "weight_name",
+        "weight_ggml_type_id",
+        "input_width",
+        "output_width",
+        "captured_token_count",
+        "activation_hex",
+        "projection_hex",
+    }
     if set(data) != required or data["format"] != "inkling-q5-projection-trace-v1":
         raise ValueError("trace fields or format differ from the pinned projection trace contract")
     return data
@@ -48,15 +59,22 @@ def main() -> int:
     trace = parse_trace(args.trace)
     catalog = load_catalog()
     tensor = catalog.get(WEIGHT)
-    if (trace["prompt"] != PROMPT or trace["weight_name"] != WEIGHT or
-        trace["weight_ggml_type_id"] != str(tensor.ggml_type_id) or tensor.ggml_type_id != 13 or
-        tensor.shape != (2304, 3072) or trace["input_width"] != "2304" or
-        trace["output_width"] != "3072"):
+    if (
+        trace["prompt"] != PROMPT
+        or trace["weight_name"] != WEIGHT
+        or trace["weight_ggml_type_id"] != str(tensor.ggml_type_id)
+        or tensor.ggml_type_id != 13
+        or tensor.shape != (2304, 3072)
+        or trace["input_width"] != "2304"
+        or trace["output_width"] != "3072"
+    ):
         raise ValueError("captured projection metadata differs from pinned tensor contract")
-    activation = np.asarray([float.fromhex(value) for value in trace["activation_hex"].split(",")],
-                            dtype=np.float32)
-    upstream = np.asarray([float.fromhex(value) for value in trace["projection_hex"].split(",")],
-                          dtype=np.float32)
+    activation = np.asarray(
+        [float.fromhex(value) for value in trace["activation_hex"].split(",")], dtype=np.float32
+    )
+    upstream = np.asarray(
+        [float.fromhex(value) for value in trace["projection_hex"].split(",")], dtype=np.float32
+    )
     if activation.size != tensor.shape[0] or upstream.size != tensor.shape[1]:
         raise ValueError("captured activation/output widths differ from the tensor shape")
     if not np.isfinite(activation).all() or not np.isfinite(upstream).all():
@@ -71,12 +89,17 @@ def main() -> int:
         if reader.source_sha256 != MODEL_SHA256:
             raise ValueError("pinned model source hash differs")
         packed = reader.read_range(WEIGHT, 0, tensor.byte_size)
-    payload = struct.pack("<IIIII", 9, tensor.shape[1], 0, tensor.shape[1], tensor.shape[1]) + packed + q8
-    completed = subprocess.run([str(args.bin), "--matvec"], input=payload,
-                               capture_output=True, timeout=60)
+    payload = (
+        struct.pack("<IIIII", 9, tensor.shape[1], 0, tensor.shape[1], tensor.shape[1]) + packed + q8
+    )
+    completed = subprocess.run(
+        [str(args.bin), "--matvec"], input=payload, capture_output=True, timeout=60
+    )
     if completed.returncode:
-        raise RuntimeError(f"typed Q5_K operator failed ({completed.returncode}): "
-                           f"{completed.stderr.decode(errors='replace')}")
+        raise RuntimeError(
+            f"typed Q5_K operator failed ({completed.returncode}): "
+            f"{completed.stderr.decode(errors='replace')}"
+        )
     values = np.frombuffer(completed.stdout, dtype="<f4")
     if values.size != tensor.shape[1] * 2:
         raise AssertionError("projection harness returned an invalid result vector")
@@ -86,8 +109,10 @@ def main() -> int:
     if np.any(c_error > 2e-4 + 2e-6 * np.abs(c_reference)):
         raise AssertionError(f"assembly/C mismatch at row {int(np.argmax(c_error))}")
     if np.any(upstream_error > TOLERANCE):
-        raise AssertionError(f"upstream mismatch at row {int(np.argmax(upstream_error))}: "
-                             f"{float(upstream_error.max())}")
+        raise AssertionError(
+            f"upstream mismatch at row {int(np.argmax(upstream_error))}: "
+            f"{float(upstream_error.max())}"
+        )
 
     result = {
         "model_sha256": MODEL_SHA256,
@@ -113,8 +138,10 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS {WEIGHT}: {activation.size} input values, {upstream.size} rows; "
-          f"assembly/C max error {c_error.max():.7g}, upstream max error {upstream_error.max():.7g}")
+    print(
+        f"PASS {WEIGHT}: {activation.size} input values, {upstream.size} rows; "
+        f"assembly/C max error {c_error.max():.7g}, upstream max error {upstream_error.max():.7g}"
+    )
     return 0
 
 

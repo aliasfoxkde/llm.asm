@@ -34,9 +34,7 @@ def main() -> int:
         q8 = quantize_q8_0(x)
         row_bytes = nblocks * BLOCK_BYTES
         proto = struct.pack("<IQQQQ", nblocks, 1, 0, 1, row_bytes) + weights + q8
-        result = subprocess.run(
-            [str(args.bin)], input=proto, capture_output=True, check=True
-        )
+        result = subprocess.run([str(args.bin)], input=proto, capture_output=True, check=True)
         assembly, oracle = np.frombuffer(result.stdout, dtype="<f4")
         c_error = abs(float(assembly) - float(oracle))
         max_c = max(max_c, c_error)
@@ -50,19 +48,13 @@ def main() -> int:
             )
         edge_q8 = bytearray(q8)
         edge_q8[2 + (q8_blocks // 2) % 32] = 0x80
-        edge_proto = (
-            struct.pack("<IQQQQ", nblocks, 1, 0, 1, row_bytes) + weights + edge_q8
-        )
+        edge_proto = struct.pack("<IQQQQ", nblocks, 1, 0, 1, row_bytes) + weights + edge_q8
         edge_result = subprocess.run(
             [str(args.bin)], input=edge_proto, capture_output=True, check=True
         )
         edge_assembly, edge_oracle = np.frombuffer(edge_result.stdout, dtype="<f4")
-        if not np.array_equal(
-            edge_assembly.view(np.uint32), edge_oracle.view(np.uint32)
-        ):
-            raise AssertionError(
-                f"IQ4_NL/Q8_0 -128 fallback mismatch for {q8_blocks} blocks"
-            )
+        if not np.array_equal(edge_assembly.view(np.uint32), edge_oracle.view(np.uint32)):
+            raise AssertionError(f"IQ4_NL/Q8_0 -128 fallback mismatch for {q8_blocks} blocks")
     print(
         f"PASS IQ4_NL x Q8_0 row: blocks=1/36/288, scalar/SSSE3/auto bitwise parity, -128 fallback, assembly/C max error {max_c:.7g}, Python FP64-dot max error {max_fp64:.7g}"
     )

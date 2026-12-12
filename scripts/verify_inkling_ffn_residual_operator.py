@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Recompute P1.293 current raw FFN states from P1.218 residual operands."""
+
 from __future__ import annotations
 
 import argparse
@@ -32,16 +33,39 @@ def sha256(path: Path) -> str:
 
 def build_operator(root: Path, directory: Path) -> ctypes.CDLL:
     library = directory / "libinkling_residual_add.so"
-    subprocess.run([
-        "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-        "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-        "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-        "-shared", str(root / "shared/inkling_residual_add.c"), "-lm",
-        "-o", str(library),
-    ], check=True)
-    subprocess.run([
-        "python3", str(root / "scripts/audit_isa.py"), "--no-avx", str(library),
-    ], check=True)
+    subprocess.run(
+        [
+            "cc",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-ffp-contract=off",
+            "-fno-tree-vectorize",
+            "-march=x86-64",
+            "-mno-avx",
+            "-mno-avx2",
+            "-mno-fma",
+            "-mno-f16c",
+            "-fPIC",
+            "-shared",
+            str(root / "shared/inkling_residual_add.c"),
+            "-lm",
+            "-o",
+            str(library),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "python3",
+            str(root / "scripts/audit_isa.py"),
+            "--no-avx",
+            str(library),
+        ],
+        check=True,
+    )
     result = ctypes.CDLL(str(library))
     function = result.inkling_residual_add_f32
     pointer = ctypes.POINTER(ctypes.c_float)
@@ -57,11 +81,13 @@ def validate(root: Path, evidence: Path) -> dict:
         raise ValueError("P1.218/P1.293 pinned trace hash mismatch")
     raw_meta, raw_visits = parse_raw(raw_path)
     residual_meta, residual_visits = parse_residual(residual_path)
-    if (raw_meta.get("source_revision") != SOURCE_REVISION or
-        raw_meta.get("state_slots") != "29,41" or
-        residual_meta.get("source_revision") != SOURCE_REVISION or
-        residual_meta.get("prompt_token_count") != "8" or
-        residual_meta.get("attn_res_block_size") != "6"):
+    if (
+        raw_meta.get("source_revision") != SOURCE_REVISION
+        or raw_meta.get("state_slots") != "29,41"
+        or residual_meta.get("source_revision") != SOURCE_REVISION
+        or residual_meta.get("prompt_token_count") != "8"
+        or residual_meta.get("attn_res_block_size") != "6"
+    ):
         raise ValueError("P1.218/P1.293 trace metadata differs")
     residual_by_slot = {int(item["slot"]): item for item in residual_visits}
     with tempfile.TemporaryDirectory(prefix="p1-308-residual-add-") as temporary:
@@ -71,8 +97,12 @@ def validate(root: Path, evidence: Path) -> dict:
         results = []
         for slot in SLOTS:
             visit = residual_by_slot[slot]["roles"]
-            prior = np.ascontiguousarray(visit["prior_l_out"]["values"], dtype=np.float32).reshape(-1)
-            attention = np.ascontiguousarray(visit["attn_out"]["values"], dtype=np.float32).reshape(-1)
+            prior = np.ascontiguousarray(visit["prior_l_out"]["values"], dtype=np.float32).reshape(
+                -1
+            )
+            attention = np.ascontiguousarray(visit["attn_out"]["values"], dtype=np.float32).reshape(
+                -1
+            )
             current_record = raw_visits[str(slot)]["current_raw_state"]
             expected = np.fromiter(
                 (float.fromhex(value) for value in current_record["values_hex"].split(",")),
@@ -82,25 +112,40 @@ def validate(root: Path, evidence: Path) -> dict:
             if prior.size != ELEMENTS or attention.size != ELEMENTS or expected.size != ELEMENTS:
                 raise ValueError(f"residual width differs at state slot {slot}")
             actual = np.empty_like(expected)
-            status = function(prior.ctypes.data_as(pointer), attention.ctypes.data_as(pointer),
-                              ELEMENTS, actual.ctypes.data_as(pointer))
+            status = function(
+                prior.ctypes.data_as(pointer),
+                attention.ctypes.data_as(pointer),
+                ELEMENTS,
+                actual.ctypes.data_as(pointer),
+            )
             if status:
                 raise ValueError(f"C residual operator rejected state slot {slot}: {status}")
             if actual.tobytes() != expected.tobytes():
-                raise AssertionError(f"computed ffn_inp differs from P1.293 raw state at slot {slot}")
-            results.append({"state_slot": slot, "elements": ELEMENTS,
-                            "prior_l_out_node": visit["prior_l_out"]["node"],
-                            "attention_node": visit["attn_out"]["node"],
-                            "expected_current_node": current_record["node_name"],
-                            "bitwise_equal": True})
-        return {"task": "P1.308", "model_sha256": MODEL_SHA256,
-                "source_revision": SOURCE_REVISION,
-                "p1_218_trace_sha256": RESIDUAL_TRACE_SHA256,
-                "p1_293_trace_sha256": RAW_TRACE_SHA256,
-                "operator_source_sha256": sha256(root / "shared/inkling_residual_add.c"),
-                "computed_state_role": "current_raw_state",
-                "visits": results,
-                "full_runtime_claim": False, "gpu_or_performance_claim": False}
+                raise AssertionError(
+                    f"computed ffn_inp differs from P1.293 raw state at slot {slot}"
+                )
+            results.append(
+                {
+                    "state_slot": slot,
+                    "elements": ELEMENTS,
+                    "prior_l_out_node": visit["prior_l_out"]["node"],
+                    "attention_node": visit["attn_out"]["node"],
+                    "expected_current_node": current_record["node_name"],
+                    "bitwise_equal": True,
+                }
+            )
+        return {
+            "task": "P1.308",
+            "model_sha256": MODEL_SHA256,
+            "source_revision": SOURCE_REVISION,
+            "p1_218_trace_sha256": RESIDUAL_TRACE_SHA256,
+            "p1_293_trace_sha256": RAW_TRACE_SHA256,
+            "operator_source_sha256": sha256(root / "shared/inkling_residual_add.c"),
+            "computed_state_role": "current_raw_state",
+            "visits": results,
+            "full_runtime_claim": False,
+            "gpu_or_performance_claim": False,
+        }
 
 
 def main() -> None:

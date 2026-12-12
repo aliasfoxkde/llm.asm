@@ -18,7 +18,14 @@ Checks (each binary that exists in build/ is tested):
   fuzz     scripts/fuzz_asmbin.py (corrupted model files never crash the loader); --fuzz to enable.
 Exit status 0 only if every check that ran passed.
 """
-import argparse, json, math, os, re, subprocess, sys, tempfile
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
 
 import numpy as np
 
@@ -31,15 +38,27 @@ PROMPTS = {
     "chat_think": ["-p", "What is 17 * 23?", "--think", "-n", "48"],
     "raw": ["--raw", "-p", "The quick brown fox", "-n", "32"],
     # > 256 tokens: the GPU prefill runs it as two batches
-    "long": ["--raw", "--tokens", ",".join(str(1000 + (i * 7919) % 50000) for i in range(300)), "-n", "32"],
+    "long": [
+        "--raw",
+        "--tokens",
+        ",".join(str(1000 + (i * 7919) % 50000) for i in range(300)),
+        "-n",
+        "32",
+    ],
 }
 
 
 def run(binary, model, args, timeout=900):
-    r = subprocess.run([binary, "-m", model, "--print-tokens", "-t", str(os.cpu_count()), *args],
-                       capture_output=True, text=True, timeout=timeout)
+    r = subprocess.run(
+        [binary, "-m", model, "--print-tokens", "-t", str(os.cpu_count()), *args],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
     if r.returncode != 0:
-        raise RuntimeError(f"{os.path.basename(binary)} {' '.join(args[:3])}: exit {r.returncode}\n{r.stderr[-500:]}")
+        raise RuntimeError(
+            f"{os.path.basename(binary)} {' '.join(args[:3])}: exit {r.returncode}\n{r.stderr[-500:]}"
+        )
     gen = [ln for ln in r.stderr.splitlines() if ln.startswith("GEN_TOKENS:")]
     return [int(x) for x in gen[0].split(":", 1)[1].split(",") if x] if gen else []
 
@@ -51,19 +70,31 @@ def lp(x):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--model", default=os.path.join(ROOT, "models", "tb17-q8_0-yarn.asmbin"))
-    ap.add_argument("--tokenizer", default=os.path.join(ROOT, "models", "tb17-q2", "tokenizer.json"))
-    ap.add_argument("--wikitext", default=os.path.expanduser("~/LLM/eval/data/wikitext-2-raw/wiki.test.raw"))
+    ap.add_argument(
+        "--tokenizer", default=os.path.join(ROOT, "models", "tb17-q2", "tokenizer.json")
+    )
+    ap.add_argument(
+        "--wikitext", default=os.path.expanduser("~/LLM/eval/data/wikitext-2-raw/wiki.test.raw")
+    )
     ap.add_argument("--ppl-chunks", type=int, default=4)
-    ap.add_argument("--ppl-tol", type=float, default=0.005, help="relative tolerance of the PPL check")
-    ap.add_argument("--update", action="store_true", help="record new golden values instead of checking")
+    ap.add_argument(
+        "--ppl-tol", type=float, default=0.005, help="relative tolerance of the PPL check"
+    )
+    ap.add_argument(
+        "--update", action="store_true", help="record new golden values instead of checking"
+    )
     ap.add_argument("--fuzz", action="store_true", help="also run the .asmbin fuzzer (~2 min)")
     ap.add_argument("--skip", default="", help="comma-separated checks to skip")
     a = ap.parse_args()
     skip = set(filter(None, a.skip.split(",")))
 
-    bins = {n: os.path.join(ROOT, "build", n) for n in ("asm-llm-gpu", "asm-llm-gpu-kv8", "asm-llm")}
+    bins = {
+        n: os.path.join(ROOT, "build", n) for n in ("asm-llm-gpu", "asm-llm-gpu-kv8", "asm-llm")
+    }
     bins = {n: p for n, p in bins.items() if os.path.exists(p)}
     if not os.path.exists(a.model):
         sys.exit(f"model not found: {a.model}")
@@ -92,7 +123,10 @@ def main():
                         record(key, False, "no golden value (run with --update)")
                     else:
                         want = gm[key]
-                        n = next((i for i, (x, y) in enumerate(zip(toks, want)) if x != y), min(len(toks), len(want)))
+                        n = next(
+                            (i for i, (x, y) in enumerate(zip(toks, want)) if x != y),
+                            min(len(toks), len(want)),
+                        )
                         ok = toks == want
                         record(key, ok, "identical" if ok else f"diverges at token {n}/{len(want)}")
 
@@ -103,25 +137,51 @@ def main():
             n = len(ids.split(","))
             b_last, s_all = os.path.join(tmp, "b.bin"), os.path.join(tmp, "s.bin")
             g = bins["asm-llm-gpu"]
-            subprocess.run([g, "-m", a.model, "--raw", "--tokens", ids, "-n", "1", "--dump-logits", b_last],
-                           capture_output=True, check=True)
-            subprocess.run([g, "-m", a.model, "--raw", "--tokens", ids, "-n", "1", "--dump-all-logits", s_all],
-                           capture_output=True, check=True)
+            subprocess.run(
+                [g, "-m", a.model, "--raw", "--tokens", ids, "-n", "1", "--dump-logits", b_last],
+                capture_output=True,
+                check=True,
+            )
+            subprocess.run(
+                [g, "-m", a.model, "--raw", "--tokens", ids, "-n", "1", "--dump-all-logits", s_all],
+                capture_output=True,
+                check=True,
+            )
             b = np.fromfile(b_last, np.float32)
             s = np.fromfile(s_all, np.float32).reshape(n, -1)[-1]
             A, B = lp(s), lp(b)
             kl = float((np.exp(A) * (A - B)).sum())
-            record("prefill/kl_last", kl < 1e-3 and s.argmax() == b.argmax(),
-                   f"KL={kl:.2e} argmax {s.argmax()}/{b.argmax()}")
+            record(
+                "prefill/kl_last",
+                kl < 1e-3 and s.argmax() == b.argmax(),
+                f"KL={kl:.2e} argmax {s.argmax()}/{b.argmax()}",
+            )
             os.remove(s_all)
 
         # ---- perplexity
         if "ppl" not in skip and os.path.exists(a.wikitext):
             print(f"perplexity (wikitext-2, {a.ppl_chunks} x 512)")
             for bname, bpath in bins.items():
-                r = subprocess.run([PY, os.path.join(ROOT, "scripts", "ppl_eval.py"), "--bin", bpath, "--model", a.model,
-                                    "--tokenizer", a.tokenizer, "--text", a.wikitext, "--chunks", str(a.ppl_chunks),
-                                    "--tmpdir", tmp], capture_output=True, text=True)
+                r = subprocess.run(
+                    [
+                        PY,
+                        os.path.join(ROOT, "scripts", "ppl_eval.py"),
+                        "--bin",
+                        bpath,
+                        "--model",
+                        a.model,
+                        "--tokenizer",
+                        a.tokenizer,
+                        "--text",
+                        a.wikitext,
+                        "--chunks",
+                        str(a.ppl_chunks),
+                        "--tmpdir",
+                        tmp,
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
                 line = [ln for ln in r.stdout.splitlines() if "PPL =" in ln]
                 if r.returncode != 0 or not line:
                     record(f"{bname}/ppl", False, (r.stderr or r.stdout)[-300:])
@@ -140,39 +200,98 @@ def main():
         # ---- kernel unit tests
         if "kernels" not in skip and "asm-llm-gpu" in bins:
             print("GPU kernel unit tests")
-            r = subprocess.run([PY, os.path.join(ROOT, "scripts", "test_ptx.py")], capture_output=True, text=True)
+            r = subprocess.run(
+                [PY, os.path.join(ROOT, "scripts", "test_ptx.py")], capture_output=True, text=True
+            )
             npass = r.stdout.count("PASS ")
             fails = [ln.strip() for ln in r.stdout.splitlines() if "FAIL" in ln]
-            record("kernels/test_ptx", r.returncode == 0, f"{npass} passed" + (f"; {fails[:3]}" if fails else ""))
+            record(
+                "kernels/test_ptx",
+                r.returncode == 0,
+                f"{npass} passed" + (f"; {fails[:3]}" if fails else ""),
+            )
 
         # ---- architecture variants vs the NumPy reference
         if "arch" not in skip:
             print("architecture variants (tiny models vs NumPy reference)")
-            r = subprocess.run([PY, os.path.join(ROOT, "scripts", "test_arch.py"), "--tokenizer", a.tokenizer,
-                                "--bins", ",".join(n for n in ("asm-llm-ref", "asm-llm", "asm-llm-gpu")
-                                                   if os.path.exists(os.path.join(ROOT, "build", n)))],
-                               capture_output=True, text=True)
+            r = subprocess.run(
+                [
+                    PY,
+                    os.path.join(ROOT, "scripts", "test_arch.py"),
+                    "--tokenizer",
+                    a.tokenizer,
+                    "--bins",
+                    ",".join(
+                        n
+                        for n in ("asm-llm-ref", "asm-llm", "asm-llm-gpu")
+                        if os.path.exists(os.path.join(ROOT, "build", n))
+                    ),
+                ],
+                capture_output=True,
+                text=True,
+            )
             fails = [ln.split()[0] for ln in r.stdout.splitlines() if "FAIL" in ln and "|" in ln]
-            record("arch/variants", r.returncode == 0, "7 variants ok" if r.returncode == 0 else f"failed: {fails}")
+            record(
+                "arch/variants",
+                r.returncode == 0,
+                "7 variants ok" if r.returncode == 0 else f"failed: {fails}",
+            )
 
         # ---- KV-cache snapshots (--serve SAVE / LOAD)
         if "snapshot" not in skip:
             print("KV-cache snapshots (SAVE / LOAD round trip, invalid files)")
-            snap_bins = [n for n in ("asm-llm", "asm-llm-ref", "asm-llm-gpu", "asm-llm-gpu-kv8", "asm-llm-gpu-kv16")
-                         if os.path.exists(os.path.join(ROOT, "build", n))]
-            r = subprocess.run([PY, os.path.join(ROOT, "scripts", "test_snapshot.py"), "--bins", ",".join(snap_bins),
-                                "--cpu-model", a.model, "--gpu-model", a.model, "--no-lock"], capture_output=True, text=True)
+            snap_bins = [
+                n
+                for n in (
+                    "asm-llm",
+                    "asm-llm-ref",
+                    "asm-llm-gpu",
+                    "asm-llm-gpu-kv8",
+                    "asm-llm-gpu-kv16",
+                )
+                if os.path.exists(os.path.join(ROOT, "build", n))
+            ]
+            r = subprocess.run(
+                [
+                    PY,
+                    os.path.join(ROOT, "scripts", "test_snapshot.py"),
+                    "--bins",
+                    ",".join(snap_bins),
+                    "--cpu-model",
+                    a.model,
+                    "--gpu-model",
+                    a.model,
+                    "--no-lock",
+                ],
+                capture_output=True,
+                text=True,
+            )
             last = [ln for ln in r.stdout.splitlines() if "snapshot checks passed" in ln]
             summary = last[0].strip() if last else (r.stderr or r.stdout)[-300:]
             match = re.search(r"(\d+)/(\d+) snapshot checks passed", summary)
-            ok = r.returncode == 0 and match is not None and int(match.group(2)) > 0 and match.group(1) == match.group(2)
+            ok = (
+                r.returncode == 0
+                and match is not None
+                and int(match.group(2)) > 0
+                and match.group(1) == match.group(2)
+            )
             record("snapshot/roundtrip", ok, summary)
 
         # ---- loader fuzzing
         if a.fuzz and "asm-llm" in bins:
             print(".asmbin loader fuzzing")
-            r = subprocess.run([PY, os.path.join(ROOT, "scripts", "fuzz_asmbin.py"), "--bin", bins["asm-llm"],
-                                "--tokenizer", a.tokenizer], capture_output=True, text=True)
+            r = subprocess.run(
+                [
+                    PY,
+                    os.path.join(ROOT, "scripts", "fuzz_asmbin.py"),
+                    "--bin",
+                    bins["asm-llm"],
+                    "--tokenizer",
+                    a.tokenizer,
+                ],
+                capture_output=True,
+                text=True,
+            )
             last = [ln for ln in r.stdout.splitlines() if "corrupted files" in ln]
             record("fuzz/asmbin", r.returncode == 0, last[0] if last else r.stdout[-300:])
     finally:
@@ -183,12 +302,24 @@ def main():
     if a.update:
         os.makedirs(os.path.dirname(GOLDEN), exist_ok=True)
         with open(GOLDEN, "w") as f:  # one line per entry
-            f.write("{\n" + ",\n".join(
-                f" {json.dumps(m)}: {{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(e.items())) + "\n }"
-                for m, e in golden.items()) + "\n}\n")
+            f.write(
+                "{\n"
+                + ",\n".join(
+                    f" {json.dumps(m)}: {{\n"
+                    + ",\n".join(
+                        f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(e.items())
+                    )
+                    + "\n }"
+                    for m, e in golden.items()
+                )
+                + "\n}\n"
+            )
         print(f"wrote {GOLDEN}")
     bad = [c for c, ok in results if not ok]
-    print(f"\n{len(results) - len(bad)}/{len(results)} checks passed" + (f"; failed: {', '.join(bad)}" if bad else ""))
+    print(
+        f"\n{len(results) - len(bad)}/{len(results)} checks passed"
+        + (f"; failed: {', '.join(bad)}" if bad else "")
+    )
     sys.exit(1 if bad else 0)
 
 

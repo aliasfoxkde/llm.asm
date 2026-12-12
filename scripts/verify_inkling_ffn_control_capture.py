@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify later-pass Inkling FFN control arithmetic against captured F32 operands."""
+
 from __future__ import annotations
 
 import argparse
@@ -101,7 +102,10 @@ def validate(model: Path, trace: Path) -> dict:
     if sha256_file(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
     metadata, visits = parse_trace(trace)
-    if metadata.get("source_revision") != SOURCE_REVISION or metadata.get("prompt_token_count") != "8":
+    if (
+        metadata.get("source_revision") != SOURCE_REVISION
+        or metadata.get("prompt_token_count") != "8"
+    ):
         raise ValueError("source/prompt mismatch")
     if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS):
         raise ValueError("state-slot mapping differs")
@@ -137,7 +141,9 @@ def validate(model: Path, trace: Path) -> dict:
         expected_sub = (cur - expected_forget_product).astype(np.float32)
         expected_gain_product = (gain * message).astype(np.float32)
         expected_output_f32 = (expected_sub + expected_gain_product).astype(np.float32)
-        expected_output_f64 = cur.astype(np.float64) - forget.astype(np.float64) * cur.astype(np.float64)
+        expected_output_f64 = cur.astype(np.float64) - forget.astype(np.float64) * cur.astype(
+            np.float64
+        )
         expected_output_f64 += gain.astype(np.float64) * message.astype(np.float64)
 
         comparisons = {
@@ -150,10 +156,14 @@ def validate(model: Path, trace: Path) -> dict:
         bitwise = {}
         for role, expected in comparisons.items():
             actual = records[role]["values"]
-            errors[role] = float(np.max(np.abs(actual.astype(np.float64) - expected.astype(np.float64))))
+            errors[role] = float(
+                np.max(np.abs(actual.astype(np.float64) - expected.astype(np.float64)))
+            )
             bitwise[role] = actual.tobytes() == expected.tobytes()
             if errors[role] > TOLERANCE:
-                raise AssertionError(f"{role} mismatch at slot {slot}: {errors[role]} > {TOLERANCE}")
+                raise AssertionError(
+                    f"{role} mismatch at slot {slot}: {errors[role]} > {TOLERANCE}"
+                )
         actual_output = records["control_output"]["values"].astype(np.float64)
         output_error_f64 = float(np.max(np.abs(actual_output - expected_output_f64)))
         summaries.append(

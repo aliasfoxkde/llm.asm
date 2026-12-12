@@ -2,6 +2,7 @@
 """
 Phase 2 Bare-Metal OS Verification, Determinism, Benchmark, REPL & VGA Capture Suite.
 """
+
 import argparse
 import os
 import re
@@ -20,10 +21,14 @@ OS_ELF = "./build/asm-llm-os.elf"
 def run_phase1(model: str, prompt: str, max_tokens: int, think: bool = False, threads: int = 32):
     cmd = [
         PHASE1_BIN,
-        "-m", model,
-        "-p", prompt,
-        "-n", str(max_tokens),
-        "-t", str(threads),
+        "-m",
+        model,
+        "-p",
+        prompt,
+        "-n",
+        str(max_tokens),
+        "-t",
+        str(threads),
         "--print-tokens",
     ]
     if think:
@@ -45,9 +50,17 @@ def parse_os_output(raw_bytes: bytes):
     text = raw_bytes.decode("utf-8", errors="replace")
     # Extract markers
     m_smp = re.search(r"SMP\s*:\s*(\d+)/(\d+)\s+x86-64 cores online", text)
-    m_boot = re.search(r"\[asm-llm-os\] boot\s*:\s*ready\s+([0-9.]+)\s+ms\s*\|\s*boot->1st-tok\s+([0-9.]+)\s+ms", text)
-    m_pf = re.search(r"\[asm-llm-os\] prefill:\s*(\d+)\s+tok in\s+([0-9.]+)\s+ms\s*\(([0-9.]+)\s+tok/s\)", text)
-    m_dec = re.search(r"\[asm-llm-os\] decode\s*:\s*(\d+)\s+tok in\s+([0-9.]+)\s+ms\s*\(([0-9.]+)\s+tok/s,\s*cores=(\d+)\)(?:\s*ctx=(\d+)/(\d+))?", text)
+    m_boot = re.search(
+        r"\[asm-llm-os\] boot\s*:\s*ready\s+([0-9.]+)\s+ms\s*\|\s*boot->1st-tok\s+([0-9.]+)\s+ms",
+        text,
+    )
+    m_pf = re.search(
+        r"\[asm-llm-os\] prefill:\s*(\d+)\s+tok in\s+([0-9.]+)\s+ms\s*\(([0-9.]+)\s+tok/s\)", text
+    )
+    m_dec = re.search(
+        r"\[asm-llm-os\] decode\s*:\s*(\d+)\s+tok in\s+([0-9.]+)\s+ms\s*\(([0-9.]+)\s+tok/s,\s*cores=(\d+)\)(?:\s*ctx=(\d+)/(\d+))?",
+        text,
+    )
     m_p = re.search(r"PROMPT_TOKENS:([0-9,]+)", text)
     m_g = re.search(r"GEN_TOKENS:([0-9,]+)", text)
 
@@ -86,19 +99,34 @@ def parse_os_output(raw_bytes: bytes):
     }
 
 
-def run_os_batch(model: str, prompt: str, max_tokens: int, smp: int = 16,
-                 think: bool = False, print_tokens: bool = True, timeout_s: int = 90):
+def run_os_batch(
+    model: str,
+    prompt: str,
+    max_tokens: int,
+    smp: int = 16,
+    think: bool = False,
+    print_tokens: bool = True,
+    timeout_s: int = 90,
+):
     esc_prompt = prompt.replace("\\", "\\\\").replace('"', '\\"')
     cmdline = f'prompt="{esc_prompt}" max_tokens={max_tokens} think={1 if think else 0} shutdown=1'
     if print_tokens:
         cmdline += " print_tokens=1"
     cmd = [
         "qemu-system-x86_64",
-        "-enable-kvm", "-cpu", "host",
-        "-m", "2G", "-smp", str(smp),
-        "-kernel", OS_ELF,
-        "-initrd", model,
-        "-append", cmdline,
+        "-enable-kvm",
+        "-cpu",
+        "host",
+        "-m",
+        "2G",
+        "-smp",
+        str(smp),
+        "-kernel",
+        OS_ELF,
+        "-initrd",
+        model,
+        "-append",
+        cmdline,
         "-nographic",
     ]
     t0 = time.monotonic()
@@ -112,11 +140,19 @@ def run_os_batch(model: str, prompt: str, max_tokens: int, smp: int = 16,
 def test_repl(model: str, smp: int = 16):
     cmd = [
         "qemu-system-x86_64",
-        "-enable-kvm", "-cpu", "host",
-        "-m", "2G", "-smp", str(smp),
-        "-kernel", OS_ELF,
-        "-initrd", model,
-        "-append", "max_tokens=48 think=0",
+        "-enable-kvm",
+        "-cpu",
+        "host",
+        "-m",
+        "2G",
+        "-smp",
+        str(smp),
+        "-kernel",
+        OS_ELF,
+        "-initrd",
+        model,
+        "-append",
+        "max_tokens=48 think=0",
         "-nographic",
     ]
     proc = subprocess.Popen(
@@ -135,7 +171,9 @@ def test_repl(model: str, smp: int = 16):
             rem = deadline - time.monotonic()
             if rem <= 0:
                 proc.kill()
-                raise TimeoutError(f"Timed out waiting for {marker!r}; got tail:\n{buf[-500:].decode('utf-8', 'replace')}")
+                raise TimeoutError(
+                    f"Timed out waiting for {marker!r}; got tail:\n{buf[-500:].decode('utf-8', 'replace')}"
+                )
             r, _, _ = select.select([proc.stdout], [], [], min(rem, 0.25))
             if r:
                 chunk = os.read(proc.stdout.fileno(), 4096)
@@ -179,11 +217,19 @@ def test_repl(model: str, smp: int = 16):
 def test_multiturn_os(model: str, smp: int = 16):
     cmd = [
         "qemu-system-x86_64",
-        "-enable-kvm", "-cpu", "host",
-        "-m", "2G", "-smp", str(smp),
-        "-kernel", OS_ELF,
-        "-initrd", model,
-        "-append", "max_tokens=64 think=0",
+        "-enable-kvm",
+        "-cpu",
+        "host",
+        "-m",
+        "2G",
+        "-smp",
+        str(smp),
+        "-kernel",
+        OS_ELF,
+        "-initrd",
+        model,
+        "-append",
+        "max_tokens=64 think=0",
         "-nographic",
     ]
     proc = subprocess.Popen(
@@ -272,10 +318,13 @@ def test_multiturn_os(model: str, smp: int = 16):
 def test_multiturn_phase1(model: str, threads: int = 16):
     cmd = [
         PHASE1_BIN,
-        "-m", model,
+        "-m",
+        model,
         "--chat",
-        "-n", "64",
-        "-t", str(threads),
+        "-n",
+        "64",
+        "-t",
+        str(threads),
     ]
     script_in = (
         "My name is Alex and my favorite number is 42. Reply with just OK.\n"
@@ -345,15 +394,27 @@ def capture_vga_screenshot(model: str, out_dir: Path, smp: int = 16):
     cmdline = f'prompt="{prompt}" max_tokens=96 think=0 shutdown=0'
     cmd = [
         "qemu-system-x86_64",
-        "-enable-kvm", "-cpu", "host",
-        "-m", "2G", "-smp", str(smp),
-        "-kernel", OS_ELF,
-        "-initrd", model,
-        "-append", cmdline,
-        "-vga", "std",
-        "-display", "none",
-        "-serial", f"file:{ser_path}",
-        "-monitor", f"unix:{sock_path},server,nowait",
+        "-enable-kvm",
+        "-cpu",
+        "host",
+        "-m",
+        "2G",
+        "-smp",
+        str(smp),
+        "-kernel",
+        OS_ELF,
+        "-initrd",
+        model,
+        "-append",
+        cmdline,
+        "-vga",
+        "std",
+        "-display",
+        "none",
+        "-serial",
+        f"file:{ser_path}",
+        "-monitor",
+        f"unix:{sock_path},server,nowait",
     ]
     proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -372,6 +433,7 @@ def capture_vga_screenshot(model: str, out_dir: Path, smp: int = 16):
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
             s.connect(sock_path)
             s.settimeout(3.0)
+
             def read_prompt():
                 data = b""
                 end = time.monotonic() + 3.0
@@ -384,6 +446,7 @@ def capture_vga_screenshot(model: str, out_dir: Path, smp: int = 16):
                     except socket.timeout:
                         break
                 return data
+
             read_prompt()
             s.sendall(f"screendump {ppm_path}\r\n".encode())
             read_prompt()
@@ -427,18 +490,24 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     if args.only_vga:
         png_path, size = capture_vga_screenshot(args.model, out_dir, smp=min(16, args.max_threads))
-        print(f"[PASS] Saved VGA screenshot: {png_path} ({size[0]}x{size[1]}, {png_path.stat().st_size} bytes)")
+        print(
+            f"[PASS] Saved VGA screenshot: {png_path} ({size[0]}x{size[1]}, {png_path.stat().st_size} bytes)"
+        )
         return
     if args.only_chat:
         smp = min(16, args.max_threads)
         mt_os = test_multiturn_os(args.model, smp=smp)
         mt_p1 = test_multiturn_phase1(args.model, threads=smp)
-        print(f"[{'PASS' if mt_os['ok'] else 'FAIL'}] Phase 2 Bare-Metal Multi-Turn Chat (smp={smp}, ctx={mt_os['ctx']})")
+        print(
+            f"[{'PASS' if mt_os['ok'] else 'FAIL'}] Phase 2 Bare-Metal Multi-Turn Chat (smp={smp}, ctx={mt_os['ctx']})"
+        )
         print("--- OS Turn 1 ---\n" + mt_os["turn1"])
         print("--- OS Turn 2 (Memory Recall) ---\n" + mt_os["turn2"])
         print("--- OS /clear ---\n" + mt_os["turn3_clear"])
         print("--- OS Turn 4 (After /clear) ---\n" + mt_os["turn4_after_clear"])
-        print(f"\n[{'PASS' if mt_p1['ok'] else 'FAIL'}] Phase 1 Linux --chat Multi-Turn (threads={smp}, ctx={mt_p1['ctx']})")
+        print(
+            f"\n[{'PASS' if mt_p1['ok'] else 'FAIL'}] Phase 1 Linux --chat Multi-Turn (threads={smp}, ctx={mt_p1['ctx']})"
+        )
         print("--- P1 Turn 1 ---\n" + mt_p1["turn1"])
         print("--- P1 Turn 2 (Memory Recall) ---\n" + mt_p1["turn2"])
         print("--- P1 /clear ---\n" + mt_p1["turn3_clear"])
@@ -460,10 +529,25 @@ def main():
     # 1. Exact Parity vs Phase 1 across 5 diverse prompts (EN, RU UTF-8, Math, Think)
     log("\n=== 1. EXACT PARITY VS PHASE 1 (LINUX build/asm-llm vs BARE-METAL KVM 16 vCPU) ===")
     prompts = [
-        ("Phase1-Cache-64", "Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.", 64, False),
+        (
+            "Phase1-Cache-64",
+            "Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.",
+            64,
+            False,
+        ),
         ("EN-Concise-64", "Explain how a CPU cache works in 3 concise sentences.", 64, False),
-        ("RU-UTF8-64", "Объясни в двух предложениях, как работает стек вызовов в процессоре.", 64, False),
-        ("Logic-Math-96", "If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?", 96, False),
+        (
+            "RU-UTF8-64",
+            "Объясни в двух предложениях, как работает стек вызовов в процессоре.",
+            64,
+            False,
+        ),
+        (
+            "Logic-Math-96",
+            "If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?",
+            96,
+            False,
+        ),
         ("Think-Mode-192", "What is 17 * 23?", 192, True),
     ]
     all_parity_ok = True
@@ -471,19 +555,25 @@ def main():
     os_smp = min(16, args.max_threads)
     for name, prompt, max_tok, think in prompts:
         p1 = run_phase1(args.model, prompt, max_tok, think=think, threads=p1_threads)
-        os_res = run_os_batch(args.model, prompt, max_tok, smp=os_smp, think=think, print_tokens=True)
+        os_res = run_os_batch(
+            args.model, prompt, max_tok, smp=os_smp, think=think, print_tokens=True
+        )
         ptok_ok = (p1["prompt_tokens"] == os_res["prompt_tokens"]) and bool(p1["prompt_tokens"])
         gtok_ok = (p1["gen_tokens"] == os_res["gen_tokens"]) and bool(p1["gen_tokens"])
-        text_ok = (p1["text"] == os_res["text"])
+        text_ok = p1["text"] == os_res["text"]
         ok = ptok_ok and gtok_ok and text_ok
         all_parity_ok = all_parity_ok and ok
         n_ptok = len(p1["prompt_tokens"].split(",")) if p1["prompt_tokens"] else 0
         n_gtok = len(p1["gen_tokens"].split(",")) if p1["gen_tokens"] else 0
         status = "PASS (100% EXACT)" if ok else "FAIL"
-        log(f"[{status}] {name:16s} | prompt_tok={n_ptok:3d} gen_tok={n_gtok:3d} | "
-            f"prefill={os_res['prefill_tps']:6.2f} tok/s decode={os_res['decode_tps']:6.2f} tok/s")
+        log(
+            f"[{status}] {name:16s} | prompt_tok={n_ptok:3d} gen_tok={n_gtok:3d} | "
+            f"prefill={os_res['prefill_tps']:6.2f} tok/s decode={os_res['decode_tps']:6.2f} tok/s"
+        )
         if not ok:
-            log(f"  Phase1 ptok={p1['prompt_tokens'][:80]} | OS ptok={os_res['prompt_tokens'][:80]}")
+            log(
+                f"  Phase1 ptok={p1['prompt_tokens'][:80]} | OS ptok={os_res['prompt_tokens'][:80]}"
+            )
             log(f"  Phase1 gtok={p1['gen_tokens'][:80]} | OS gtok={os_res['gen_tokens'][:80]}")
             log(f"  Phase1 text={p1['text']!r}")
             log(f"  OS     text={os_res['text']!r}")
@@ -493,26 +583,39 @@ def main():
 
     # 2. SMP Determinism & KVM Scaling Benchmark (1, 4, 8, 16, 24, 32 vCPUs)
     log("\n=== 2. BARE-METAL SMP SCALING & DETERMINISM BENCHMARK (QEMU KVM, AMD EPYC 7642) ===")
-    bench_prompt = "Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters."
+    bench_prompt = (
+        "Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters."
+    )
     ref_p1 = run_phase1(args.model, bench_prompt, 64, think=False, threads=p1_threads)
     log(f"Prompt: {bench_prompt!r} (34 prompt tok, 64 gen tok, greedy)")
-    log(f"{'vCPUs':>5s} | {'Online':>6s} | {'Boot(ms)':>8s} | {'Boot->1st':>9s} | {'Prefill ms':>10s} | {'Prefill t/s':>11s} | {'Decode ms':>9s} | {'Decode t/s':>10s} | {'QEMU Wall':>9s} | Determinism")
+    log(
+        f"{'vCPUs':>5s} | {'Online':>6s} | {'Boot(ms)':>8s} | {'Boot->1st':>9s} | {'Prefill ms':>10s} | {'Prefill t/s':>11s} | {'Decode ms':>9s} | {'Decode t/s':>10s} | {'QEMU Wall':>9s} | Determinism"
+    )
     log("-" * 116)
     smp_all_ok = True
     for smp in [s for s in (1, 4, 8, 16, 24, 32) if s <= args.max_threads]:
-        r = run_os_batch(args.model, bench_prompt, 64, smp=smp, think=False, print_tokens=True, timeout_s=120)
-        online_ok = (r["smp_online"] == smp)
+        r = run_os_batch(
+            args.model, bench_prompt, 64, smp=smp, think=False, print_tokens=True, timeout_s=120
+        )
+        online_ok = r["smp_online"] == smp
         det_ok = (r["gen_tokens"] == ref_p1["gen_tokens"]) and (r["text"] == ref_p1["text"])
         smp_all_ok = smp_all_ok and online_ok and det_ok
         det_str = "EXACT (64/64)" if det_ok else "MISMATCH"
-        log(f"{smp:5d} | {r['smp_online']:2d}/{r['smp_total']:<3d} | {r['boot_ready_ms']:8.2f} | {r['boot_ttft_ms']:9.2f} | "
+        log(
+            f"{smp:5d} | {r['smp_online']:2d}/{r['smp_total']:<3d} | {r['boot_ready_ms']:8.2f} | {r['boot_ttft_ms']:9.2f} | "
             f"{r['prefill_ms']:10.2f} | {r['prefill_tps']:11.2f} | {r['decode_ms']:9.2f} | {r['decode_tps']:10.2f} | "
-            f"{r['wall_ms']:9.1f} | {det_str}")
+            f"{r['wall_ms']:9.1f} | {det_str}"
+        )
 
     # 3. Interactive REPL Test (2 consecutive questions + /halt)
     log("\n=== 3. INTERACTIVE BARE-METAL REPL TEST (COM1 SERIAL, 2 TURNS + /halt) ===")
     repl = test_repl(args.model, smp=os_smp)
-    repl_ok = (repl["returncode"] == 0 and "Paris" in repl["turn1"] and "56" in repl["turn2"] and "Powering off" in repl["shutdown_msg"])
+    repl_ok = (
+        repl["returncode"] == 0
+        and "Paris" in repl["turn1"]
+        and "56" in repl["turn2"]
+        and "Powering off" in repl["shutdown_msg"]
+    )
     log(f"[{'PASS' if repl_ok else 'FAIL'}] REPL exit_code={repl['returncode']}")
     log("--- Turn 1 ---\n" + repl["turn1"].strip())
     log("--- Turn 2 ---\n" + repl["turn2"].strip())
@@ -521,14 +624,18 @@ def main():
     # 4. Multi-Turn KV-Cache Memory & /clear Tests (Phase 2 OS + Phase 1 --chat)
     log("\n=== 4. MULTI-TURN KV-CACHE MEMORY & /clear TESTS (PHASE 2 OS + PHASE 1 --chat) ===")
     mt_os = test_multiturn_os(args.model, smp=os_smp)
-    log(f"[{'PASS' if mt_os['ok'] else 'FAIL'}] Phase 2 Bare-Metal Multi-Turn (smp={os_smp}, ctx={mt_os['ctx']})")
+    log(
+        f"[{'PASS' if mt_os['ok'] else 'FAIL'}] Phase 2 Bare-Metal Multi-Turn (smp={os_smp}, ctx={mt_os['ctx']})"
+    )
     log("--- OS Turn 1 ---\n" + mt_os["turn1"])
     log("--- OS Turn 2 (Memory Recall) ---\n" + mt_os["turn2"])
     log("--- OS /clear ---\n" + mt_os["turn3_clear"])
     log("--- OS Turn 4 (After /clear) ---\n" + mt_os["turn4_after_clear"])
 
     mt_p1 = test_multiturn_phase1(args.model, threads=os_smp)
-    log(f"[{'PASS' if mt_p1['ok'] else 'FAIL'}] Phase 1 Linux --chat Multi-Turn (threads={os_smp}, ctx={mt_p1['ctx']})")
+    log(
+        f"[{'PASS' if mt_p1['ok'] else 'FAIL'}] Phase 1 Linux --chat Multi-Turn (threads={os_smp}, ctx={mt_p1['ctx']})"
+    )
     log("--- P1 Turn 1 ---\n" + mt_p1["turn1"])
     log("--- P1 Turn 2 (Memory Recall) ---\n" + mt_p1["turn2"])
     log("--- P1 /clear ---\n" + mt_p1["turn3_clear"])
@@ -537,7 +644,9 @@ def main():
     # 5. VGA Screenshot Capture
     log("\n=== 5. VGA TEXT MODE (0xB8000) SCREENSHOT CAPTURE ===")
     png_path, size = capture_vga_screenshot(args.model, out_dir, smp=os_smp)
-    log(f"[PASS] Saved VGA screenshot: {png_path} ({size[0]}x{size[1]}, {png_path.stat().st_size} bytes)")
+    log(
+        f"[PASS] Saved VGA screenshot: {png_path} ({size[0]}x{size[1]}, {png_path.stat().st_size} bytes)"
+    )
 
     log("\n=== SUMMARY ===")
     log(f"Parity vs Phase 1 (5 prompts): {'PASS' if all_parity_ok else 'FAIL'}")

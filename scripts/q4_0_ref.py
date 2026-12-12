@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Readable, dependency-free reference implementation of GGML Q4_0 blocks."""
+
 import math
 import struct
 
@@ -21,7 +22,7 @@ def quantize_q4_0(values):
         raise ValueError("Q4_0 input length must be divisible by 32")
     output = bytearray()
     for offset in range(0, len(values), BLOCK_VALUES):
-        block = [_f32(v) for v in values[offset:offset + BLOCK_VALUES]]
+        block = [_f32(v) for v in values[offset : offset + BLOCK_VALUES]]
         if not all(math.isfinite(v) for v in block):
             raise ValueError("Q4_0 input values must be finite")
         maximum = 0.0
@@ -53,7 +54,7 @@ def dequantize_q4_0(packed):
     values = []
     for offset in range(0, len(packed), BLOCK_BYTES):
         scale = struct.unpack_from("<e", packed, offset)[0]
-        block = packed[offset + 2:offset + BLOCK_BYTES]
+        block = packed[offset + 2 : offset + BLOCK_BYTES]
         for index, byte in enumerate(block):
             low = (byte & 0x0F) - 8
             high = (byte >> 4) - 8
@@ -62,7 +63,7 @@ def dequantize_q4_0(packed):
     # Packed order interleaves the first and second 16-value halves. Restore row order.
     restored = []
     for offset in range(0, len(values), BLOCK_VALUES):
-        interleaved = values[offset:offset + BLOCK_VALUES]
+        interleaved = values[offset : offset + BLOCK_VALUES]
         restored.extend(interleaved[0::2])
         restored.extend(interleaved[1::2])
     return restored

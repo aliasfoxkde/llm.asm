@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Derive the pinned Inkling FFN history-read and recurrent-write byte ranges."""
+
 from __future__ import annotations
 
 import argparse
@@ -59,8 +60,14 @@ def validate(shared_state: Path) -> dict:
             raise ValueError("FFN state slice differs from pinned model/source plan")
         if role.get("outside_slice_unchanged") is not True:
             raise ValueError("FFN state transition did not preserve out-of-slice values")
-        selected.append({"pass_index": visit.get("pass_index"), **derive_visit(visit.get("state_slot"))})
-    if [(item["pass_index"], item["state_slot"]) for item in selected] != [(0, 11), (1, 29), (2, 41)]:
+        selected.append(
+            {"pass_index": visit.get("pass_index"), **derive_visit(visit.get("state_slot"))}
+        )
+    if [(item["pass_index"], item["state_slot"]) for item in selected] != [
+        (0, 11),
+        (1, 29),
+        (2, 41),
+    ]:
         raise ValueError("layer-11 core visit slots differ from the validated topology")
     return {
         "task": "P1.236",

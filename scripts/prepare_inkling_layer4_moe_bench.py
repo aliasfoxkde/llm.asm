@@ -47,12 +47,8 @@ def main() -> int:
         or metadata.get("slot") != "0"
     ):
         raise ValueError("benchmark capture is not the pinned P1.433 fixture")
-    ids = np.asarray(
-        parse_stage("selected_experts", stages["selected_experts"]), dtype="<i4"
-    )
-    weights = np.asarray(
-        parse_stage("scaled_weights", stages["scaled_weights"]), dtype="<f4"
-    )
+    ids = np.asarray(parse_stage("selected_experts", stages["selected_experts"]), dtype="<i4")
+    weights = np.asarray(parse_stage("scaled_weights", stages["scaled_weights"]), dtype="<f4")
     unique_ids = sorted(set(map(int, ids)))
     gate_weights = load_iq2_weights(args.gate_weights, set(unique_ids))
     down_weights = load_iq4_weights(args.down_weights, set(unique_ids))
@@ -64,9 +60,7 @@ def main() -> int:
         np.asarray(parse_stage("gate_up", stages["gate_up"]), dtype="<f4"),
         np.asarray(parse_stage("situ", stages["situ"]), dtype="<f4"),
         np.asarray(parse_stage("down", stages["down"]), dtype="<f4"),
-        np.asarray(
-            parse_stage("weighted_experts", stages["weighted_experts"]), dtype="<f4"
-        ),
+        np.asarray(parse_stage("weighted_experts", stages["weighted_experts"]), dtype="<f4"),
         np.asarray(parse_stage("moe_output", stages["moe_output"]), dtype="<f4"),
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -93,17 +87,13 @@ def main() -> int:
             gate = gate_weights[expert_id]
             down = down_weights[expert_id]
             if len(gate) != IQ2_EXPERT_BYTES or len(down) != IQ4_EXPERT_BYTES:
-                raise ValueError(
-                    f"expert {expert_id} payload size differs from contract"
-                )
+                raise ValueError(f"expert {expert_id} payload size differs from contract")
             write_exact(stream, struct.pack("<iQQ", expert_id, len(gate), len(down)))
             write_exact(stream, gate)
             write_exact(stream, down)
         for array in expected:
             write_exact(stream, np.ascontiguousarray(array).tobytes())
-    print(
-        f"wrote {args.out} ({args.out.stat().st_size} bytes), experts={len(unique_ids)}"
-    )
+    print(f"wrote {args.out} ({args.out.stat().st_size} bytes), experts={len(unique_ids)}")
     return 0
 
 

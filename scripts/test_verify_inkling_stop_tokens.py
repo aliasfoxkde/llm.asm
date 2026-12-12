@@ -40,7 +40,9 @@ class StopTokenFetchTest(unittest.TestCase):
 
     def test_rejects_status_range_length_and_hash_drift(self):
         raw = b"head"
-        with patch.multiple(verify, HEADER_BYTES=4, FILE_BYTES=8, HEADER_SHA256=hashlib.sha256(raw).hexdigest()):
+        with patch.multiple(
+            verify, HEADER_BYTES=4, FILE_BYTES=8, HEADER_SHA256=hashlib.sha256(raw).hexdigest()
+        ):
             with self.assertRaisesRegex(ValueError, "HTTP 206"):
                 verify.fetch_header("x", Session(Response(200, "bytes 0-3/8", raw)))
             with self.assertRaisesRegex(ValueError, "Content-Range"):

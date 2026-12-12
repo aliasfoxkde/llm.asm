@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate post-expert weighting with the model's scaled router weights."""
+
 from __future__ import annotations
 
 import argparse
@@ -26,48 +27,82 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def validate_product(expert_outputs: np.ndarray, normalized_weights: np.ndarray,
-                     applied_weights: np.ndarray, actual: np.ndarray) -> dict:
+def validate_product(
+    expert_outputs: np.ndarray,
+    normalized_weights: np.ndarray,
+    applied_weights: np.ndarray,
+    actual: np.ndarray,
+) -> dict:
     expert_outputs = np.asarray(expert_outputs, dtype=np.float32).reshape(8, TOP_K, EMBEDDING)
     normalized_weights = np.asarray(normalized_weights, dtype=np.float32).reshape(8, TOP_K)
     applied_weights = np.asarray(applied_weights, dtype=np.float32).reshape(8, TOP_K)
     actual = np.asarray(actual, dtype=np.float32).reshape(8, TOP_K, EMBEDDING)
-    if not all(np.isfinite(values).all() for values in (expert_outputs, normalized_weights, applied_weights, actual)):
+    if not all(
+        np.isfinite(values).all()
+        for values in (expert_outputs, normalized_weights, applied_weights, actual)
+    ):
         raise ValueError("expert weighting trace contains non-finite values")
     expected_applied = (normalized_weights * np.float32(WEIGHT_SCALE)).astype(np.float32)
     if applied_weights.tobytes() != expected_applied.tobytes():
-        raise AssertionError("applied router weights differ from normalized weights times pinned scale 8")
+        raise AssertionError(
+            "applied router weights differ from normalized weights times pinned scale 8"
+        )
     expected = (expert_outputs * applied_weights[:, :, None]).astype(np.float32)
     if actual.tobytes() != expected.tobytes():
         mismatch = int(np.count_nonzero(actual != expected))
         max_error = float(np.max(np.abs(actual.astype(np.float64) - expected.astype(np.float64))))
-        raise AssertionError(f"weighted expert output differs at {mismatch} values; max error={max_error}")
-    return {"tokens": 8, "embedding_width": EMBEDDING, "selected_experts_per_token": TOP_K,
-            "weighted_values": int(actual.size), "router_weight_scale": WEIGHT_SCALE,
-            "applied_weights_bitwise_match_scale": True,
-            "weighted_output_bitwise_match_f32_mul": True}
+        raise AssertionError(
+            f"weighted expert output differs at {mismatch} values; max error={max_error}"
+        )
+    return {
+        "tokens": 8,
+        "embedding_width": EMBEDDING,
+        "selected_experts_per_token": TOP_K,
+        "weighted_values": int(actual.size),
+        "router_weight_scale": WEIGHT_SCALE,
+        "applied_weights_bitwise_match_scale": True,
+        "weighted_output_bitwise_match_f32_mul": True,
+    }
 
 
 def validate(model: Path, trace: Path, normalized_trace: Path) -> dict:
     if sha256(model) != MODEL_SHA256:
         raise ValueError("model hash mismatch")
     metadata, visits = parse(trace, "inkling-ffn-moe-weighted-capture-v1")
-    prior_metadata, prior_visits = parse(normalized_trace, "inkling-ffn-router-weight-norm-capture-v1")
+    prior_metadata, prior_visits = parse(
+        normalized_trace, "inkling-ffn-router-weight-norm-capture-v1"
+    )
     for pin in (metadata, prior_metadata):
         if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != "8":
             raise ValueError("source/prompt pin mismatch")
     if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS):
         raise ValueError("expert-weighting visit slots differ")
-    if metadata.get("embedding_width") != str(EMBEDDING) or metadata.get("expert_count") != str(EXPERTS) or metadata.get("top_k") != str(TOP_K):
+    if (
+        metadata.get("embedding_width") != str(EMBEDDING)
+        or metadata.get("expert_count") != str(EXPERTS)
+        or metadata.get("top_k") != str(TOP_K)
+    ):
         raise ValueError("model dimensions differ")
     results = []
     for slot in SLOTS:
         visit = visits[slot]
-        expected_roles = {"expert_outputs", "normalized_weights", "applied_weights", "weighted_expert_outputs"}
+        expected_roles = {
+            "expert_outputs",
+            "normalized_weights",
+            "applied_weights",
+            "weighted_expert_outputs",
+        }
         if set(visit["roles"]) != expected_roles:
             raise ValueError(f"expert-weighting roles differ at slot {slot}")
-        expert, normalized, applied, weighted = (visit["roles"][name] for name in
-                                                  ("expert_outputs", "normalized_weights", "applied_weights", "weighted_expert_outputs"))
+        expert, normalized, applied, weighted = (
+            visit["roles"][name]
+            for name in (
+                "expert_outputs",
+                "normalized_weights",
+                "applied_weights",
+                "weighted_expert_outputs",
+            )
+        )
         contracts = {
             "expert_outputs": (f"ffn_moe_down-{slot}", "MUL_MAT_ID", "f32", "2304,8,8,1"),
             "normalized_weights": (f"ffn_moe_weights_norm-{slot}", "DIV", "f32", "8,8,1,1"),
@@ -75,8 +110,12 @@ def validate(model: Path, trace: Path, normalized_trace: Path) -> dict:
             "weighted_expert_outputs": (f"ffn_moe_weighted-{slot}", "MUL", "f32", "2304,8,8,1"),
         }
         for name, record in visit["roles"].items():
-            actual_contract = (record["meta"].get("node_name"), record["meta"].get("op"),
-                               record["meta"].get("type"), record["meta"].get("shape"))
+            actual_contract = (
+                record["meta"].get("node_name"),
+                record["meta"].get("op"),
+                record["meta"].get("type"),
+                record["meta"].get("shape"),
+            )
             if actual_contract != contracts[name]:
                 raise ValueError(f"{name} contract differs at slot {slot}: {actual_contract}")
             if record["values"] is None:
@@ -84,14 +123,21 @@ def validate(model: Path, trace: Path, normalized_trace: Path) -> dict:
         prior = prior_visits[slot]["roles"]["normalized_weights"]["values"]
         if normalized["values"].tobytes() != prior.tobytes():
             raise ValueError(f"P1.233 normalized-weight bridge differs at slot {slot}")
-        result = validate_product(expert["values"], normalized["values"], applied["values"], weighted["values"])
+        result = validate_product(
+            expert["values"], normalized["values"], applied["values"], weighted["values"]
+        )
         result["state_slot"] = int(slot)
         result["graph"] = "MUL(MUL_MAT_ID expert-down output, SCALE(normalized router weights, 8))"
         results.append(result)
-    return {"task": "P1.234", "model_sha256": MODEL_SHA256, "source_revision": SOURCE_REVISION,
-            "reference": "pinned F32 model graph operation order and exact broadcast MUL validation",
-            "visits": results, "next_ffn_post_convolution_validated": False,
-            "full_runtime_claim": False}
+    return {
+        "task": "P1.234",
+        "model_sha256": MODEL_SHA256,
+        "source_revision": SOURCE_REVISION,
+        "reference": "pinned F32 model graph operation order and exact broadcast MUL validation",
+        "visits": results,
+        "next_ffn_post_convolution_validated": False,
+        "full_runtime_claim": False,
+    }
 
 
 def main() -> None:

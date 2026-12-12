@@ -187,10 +187,14 @@ def main() -> int:
         raise ValueError("layer-3 relative-logit stage set differs")
     stages = {name: parse_stage(name, fields) for name, fields in stage_fields.items()}
     bridge_validation = json.loads(args.bridge_validation.read_text(encoding="utf-8"))
-    if bridge_validation.get("task") != "P1.404" or bridge_validation.get("capture_sha256") != sha256(args.bridge_capture):
+    if bridge_validation.get("task") != "P1.404" or bridge_validation.get(
+        "capture_sha256"
+    ) != sha256(args.bridge_capture):
         raise ValueError("P1.404 layer-3 attention bridge identity differs")
     _, bridge_fields = read_capture(args.bridge_capture)
-    bridge_q_input = parse_stage("layer3_q_projection_input", bridge_fields["layer3_q_projection_input"])
+    bridge_q_input = parse_stage(
+        "layer3_q_projection_input", bridge_fields["layer3_q_projection_input"]
+    )
     if stages["layer3_q_projection_input"] != bridge_q_input:
         raise ValueError("relative Q input differs from P1.404 layer-3 bridge")
     if not (
@@ -239,10 +243,7 @@ def main() -> int:
                 if relative_index < 1024:
                     b_offset = relative_index * 16
                     for feature in range(16):
-                        dot = f32(
-                            dot
-                            + f32(bias[b_offset + feature] * rcur[r_offset + feature])
-                        )
+                        dot = f32(dot + f32(bias[b_offset + feature] * rcur[r_offset + feature]))
                 output_index = relative_index + 1025 * head + 1025 * 24 * token
                 table_error = max(table_error, abs(table[output_index] - dot))
 
@@ -264,9 +265,7 @@ def main() -> int:
     if table_error > 1e-4:
         raise ValueError(f"relative-bias table dot-product mismatch: {table_error}")
     if subtract_error != 0.0:
-        raise ValueError(
-            f"relative table minus learned sink mismatch: {subtract_error}"
-        )
+        raise ValueError(f"relative table minus learned sink mismatch: {subtract_error}")
 
     result = {
         "task": "P1.408",

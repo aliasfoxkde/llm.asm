@@ -39,8 +39,9 @@ class AllQ5TraceParserTests(unittest.TestCase):
         )
         header, records = parse_trace(self.write(trace))
         self.assertEqual(header["capture_count"], "2")
-        self.assertEqual([r["weight_name"] for r in records],
-                         ["blk.8.attn_k.weight", "blk.8.attn_k.weight"])
+        self.assertEqual(
+            [r["weight_name"] for r in records], ["blk.8.attn_k.weight", "blk.8.attn_k.weight"]
+        )
         self.assertEqual(expected_occurrences("blk.8.attn_k.weight"), 3)
         self.assertEqual(expected_occurrences("blk.5.attn_v.weight"), 1)
         self.assertEqual(expected_occurrences("output.weight"), 1)
@@ -59,9 +60,7 @@ class AllQ5TraceParserTests(unittest.TestCase):
 
     def test_rejects_duplicate_fields(self):
         trace = (
-            "format\tinkling-q5-projection-traces-v1\n"
-            "prompt\tWhat is 1 + 1?\n"
-            "prompt\tduplicate\n"
+            "format\tinkling-q5-projection-traces-v1\nprompt\tWhat is 1 + 1?\nprompt\tduplicate\n"
         )
         with self.assertRaisesRegex(ValueError, "duplicate"):
             parse_trace(self.write(trace))

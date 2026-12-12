@@ -1,4 +1,5 @@
 """Runtime adapter protocol and fake implementation for testing."""
+
 from __future__ import annotations
 
 import time
@@ -9,7 +10,6 @@ from .types import (
     CancelledError,
     GenerationError,
     GenerationResult,
-    ToolCall,
 )
 
 

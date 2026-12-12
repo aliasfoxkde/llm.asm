@@ -90,9 +90,7 @@ def parse_stage(name: str, fields: dict[str, str]) -> list[float]:
     if shape != STAGE_SHAPES[name] or fields.get("type") != "f32":
         raise ValueError(f"{name} F32 shape differs: {shape}")
     values = [float.fromhex(value) for value in fields["values_hex"].split(",")]
-    if len(values) != math.prod(shape) or not all(
-        math.isfinite(value) for value in values
-    ):
+    if len(values) != math.prod(shape) or not all(math.isfinite(value) for value in values):
         raise ValueError(f"{name} element count or finite-value check failed")
     return values
 
@@ -117,9 +115,7 @@ def main() -> int:
         raise ValueError("pinned Inkling graph source identity differs")
     source = args.model_graph_source.read_text(encoding="utf-8")
     if any(fragment not in source for fragment in SOURCE_FRAGMENTS):
-        raise ValueError(
-            "pinned source no longer defines the audited FFN convolution path"
-        )
+        raise ValueError("pinned source no longer defines the audited FFN convolution path")
 
     metadata, stage_fields = read_capture(args.capture)
     expected_metadata = {
@@ -139,9 +135,7 @@ def main() -> int:
         "ffn_out_add_src1": " (reshaped)",
     }
     if any(metadata.get(key) != value for key, value in expected_metadata.items()):
-        raise ValueError(
-            "trace prompt, positions, weight or graph node identity differs"
-        )
+        raise ValueError("trace prompt, positions, weight or graph node identity differs")
     if set(stage_fields) != set(STAGE_SHAPES):
         raise ValueError("FFN convolution capture stage set differs")
     stages = {name: parse_stage(name, fields) for name, fields in stage_fields.items()}
@@ -159,9 +153,7 @@ def main() -> int:
             raise ValueError("initial-state FFN convolution history is not zero")
         for token in range(8):
             if window[channel * 11 + token + 3] != moe_output[token * 2304 + channel]:
-                raise ValueError(
-                    "FFN convolution window suffix differs from MoE output"
-                )
+                raise ValueError("FFN convolution window suffix differs from MoE output")
 
     conv_reference: list[float] = []
     conv_error = 0.0
@@ -169,36 +161,24 @@ def main() -> int:
         for channel in range(2304):
             total = 0.0
             for tap in range(4):
-                product = f32(
-                    window[channel * 11 + token + tap] * weights[channel * 4 + tap]
-                )
+                product = f32(window[channel * 11 + token + tap] * weights[channel * 4 + tap])
                 total = f32(total + product)
             conv_reference.append(total)
-            conv_error = max(
-                conv_error, abs(conv_actual[token * 2304 + channel] - total)
-            )
+            conv_error = max(conv_error, abs(conv_actual[token * 2304 + channel] - total))
     if conv_error != 0.0 or conv_reshaped != conv_actual:
-        raise ValueError(
-            "ordered F32 convolution or reshape does not match the captured result"
-        )
+        raise ValueError("ordered F32 convolution or reshape does not match the captured result")
 
     scale = float.fromhex(metadata["ffn_out_scale_hex"])
     expected_scale = f32(1.0 / math.sqrt(5.0))
     if scale != expected_scale:
-        raise ValueError(
-            "FFN post-convolution scale differs from four-tap source formula"
-        )
+        raise ValueError("FFN post-convolution scale differs from four-tap source formula")
     expected_ffn_out = [
         f32(f32(source + conv) * scale)
         for source, conv in zip(moe_output, conv_reference, strict=True)
     ]
     if ffn_out != expected_ffn_out:
-        raise ValueError(
-            "FFN post-convolution output differs from ordered source arithmetic"
-        )
-    expected_layer_out = [
-        f32(source + ffn) for source, ffn in zip(ffn_input, ffn_out, strict=True)
-    ]
+        raise ValueError("FFN post-convolution output differs from ordered source arithmetic")
+    expected_layer_out = [f32(source + ffn) for source, ffn in zip(ffn_input, ffn_out, strict=True)]
     if layer_out != expected_layer_out:
         raise ValueError("layer output differs from the FFN residual addition")
 

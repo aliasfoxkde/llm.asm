@@ -6,9 +6,12 @@ import math
 from collections.abc import Sequence
 
 
-def causal_conv1d_trace(history: Sequence[float], current: Sequence[float],
-                        static_kernel: Sequence[float],
-                        dynamic_taps: Sequence[float] | None = None) -> dict[str, list[float]]:
+def causal_conv1d_trace(
+    history: Sequence[float],
+    current: Sequence[float],
+    static_kernel: Sequence[float],
+    dynamic_taps: Sequence[float] | None = None,
+) -> dict[str, list[float]]:
     """Trace one channel using pinned GGML window order and Inkling residual scaling."""
     n_conv = len(static_kernel)
     if n_conv < 2 or len(history) != n_conv - 1:
@@ -31,11 +34,10 @@ def causal_conv1d_trace(history: Sequence[float], current: Sequence[float],
         ]
     divisor = math.sqrt((2 if dynamic_taps is not None else 1) * n_conv + 1)
     output = [
-        (current[token] + static[token] + dynamic[token]) / divisor
-        for token in range(len(current))
+        (current[token] + static[token] + dynamic[token]) / divisor for token in range(len(current))
     ]
     # Upstream stores the final n_conv-1 entries of [history, current].
-    next_history = x[-(n_conv - 1):]
+    next_history = x[-(n_conv - 1) :]
     return {
         "joined_history_and_current": x,
         "static_convolution": static,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate captured Inkling MoE router logits against an F64 reference."""
+
 from __future__ import annotations
 
 import argparse
@@ -27,7 +28,9 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def parse(path: Path, format_name: str, with_values: bool) -> tuple[dict[str, str], dict[str, dict]]:
+def parse(
+    path: Path, format_name: str, with_values: bool
+) -> tuple[dict[str, str], dict[str, dict]]:
     opener = gzip.open if path.suffix == ".gz" else open
     metadata: dict[str, str] = {}
     visits: dict[str, dict] = {}
@@ -74,7 +77,11 @@ def validate(model: Path, trace: Path, audit_trace: Path) -> dict:
     for pin in (metadata, audit_meta):
         if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != "8":
             raise ValueError("source/prompt pin mismatch")
-    if metadata.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS) or set(audit_visits) != set(SLOTS):
+    if (
+        metadata.get("state_slots") != ",".join(SLOTS)
+        or set(visits) != set(SLOTS)
+        or set(audit_visits) != set(SLOTS)
+    ):
         raise ValueError("router visit slots differ")
 
     results = []
@@ -88,14 +95,20 @@ def validate(model: Path, trace: Path, audit_trace: Path) -> dict:
         roles = visit["roles"]
         if set(roles) != {"router_weight", "router_activation", "router_logits"}:
             raise ValueError(f"router tensor roles differ at slot {slot}")
-        weight, activation, logits = (roles[key] for key in ("router_weight", "router_activation", "router_logits"))
+        weight, activation, logits = (
+            roles[key] for key in ("router_weight", "router_activation", "router_logits")
+        )
         contracts = {
             "router_weight": ("NONE", "f32", "2304,128,1,1"),
             "router_activation": ("MUL", "f32", "2304,8,1,1"),
             "router_logits": ("MUL_MAT", "f32", "128,8,1,1"),
         }
         for role, record in roles.items():
-            if (record["meta"].get("op"), record["meta"].get("type"), record["meta"].get("shape")) != contracts[role]:
+            if (
+                record["meta"].get("op"),
+                record["meta"].get("type"),
+                record["meta"].get("shape"),
+            ) != contracts[role]:
                 raise ValueError(f"{role} op/type/shape differs at slot {slot}")
             if record["values"] is None:
                 raise ValueError(f"{role} values missing at slot {slot}")
@@ -112,15 +125,19 @@ def validate(model: Path, trace: Path, audit_trace: Path) -> dict:
         expected = x @ w.T
         max_error = float(np.max(np.abs(actual - expected)))
         if max_error > TOLERANCE:
-            raise AssertionError(f"router logits mismatch at slot {slot}: {max_error} > {TOLERANCE}")
-        results.append({
-            "state_slot": int(slot),
-            "logits": TOKENS * EXPERTS,
-            "input_elements": TOKENS * INPUTS,
-            "router_weight_elements": EXPERTS * INPUTS,
-            "max_abs_error_vs_f64_dot": max_error,
-            "tolerance": TOLERANCE,
-        })
+            raise AssertionError(
+                f"router logits mismatch at slot {slot}: {max_error} > {TOLERANCE}"
+            )
+        results.append(
+            {
+                "state_slot": int(slot),
+                "logits": TOKENS * EXPERTS,
+                "input_elements": TOKENS * INPUTS,
+                "router_weight_elements": EXPERTS * INPUTS,
+                "max_abs_error_vs_f64_dot": max_error,
+                "tolerance": TOLERANCE,
+            }
+        )
     return {
         "task": "P1.228",
         "model_sha256": MODEL_SHA256,

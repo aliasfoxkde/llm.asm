@@ -117,9 +117,7 @@ def main() -> int:
         raise ValueError("upstream model graph source hash differs")
     source = args.model_graph_source.read_text(encoding="utf-8")
     if any(fragment not in source for fragment in SOURCE_FRAGMENTS):
-        raise ValueError(
-            "upstream mixer/normalization source differs from pinned formulas"
-        )
+        raise ValueError("upstream mixer/normalization source differs from pinned formulas")
 
     metadata, stages = read_trace(args.capture)
     required_metadata = {
@@ -183,10 +181,7 @@ def main() -> int:
 
     expected_probs: list[float] = []
     for token in range(TOKENS):
-        scaled = [
-            value / math.sqrt(WIDTH)
-            for value in expected_scores[token * 2 : token * 2 + 2]
-        ]
+        scaled = [value / math.sqrt(WIDTH) for value in expected_scores[token * 2 : token * 2 + 2]]
         expected_probs.extend(softmax(scaled))
     errors["softmax"] = max_error(expected_probs, arrays["mix_probabilities"])
     if errors["softmax"] > 2e-6:
@@ -215,16 +210,11 @@ def main() -> int:
         offset = token * WIDTH
         normalized = rms(arrays["ffn_norm_input"], offset)
         expected_norm.extend(
-            value * arrays["ffn_norm_weight"][channel]
-            for channel, value in enumerate(normalized)
+            value * arrays["ffn_norm_weight"][channel] for channel, value in enumerate(normalized)
         )
-    errors["ffn_norm_and_weight"] = max_error(
-        expected_norm, arrays["ffn_norm_scaled_output"]
-    )
+    errors["ffn_norm_and_weight"] = max_error(expected_norm, arrays["ffn_norm_scaled_output"])
     if errors["ffn_norm_and_weight"] > 3e-5:
-        raise ValueError(
-            f"FFN RMSNorm+weight error too high: {errors['ffn_norm_and_weight']}"
-        )
+        raise ValueError(f"FFN RMSNorm+weight error too high: {errors['ffn_norm_and_weight']}")
     callbacks = {
         name: {
             "requests": int(metadata[f"{name}_callback_requests"]),
@@ -244,9 +234,7 @@ def main() -> int:
         counts["requests"] <= 0 or counts["requests"] != counts["observations"]
         for counts in callbacks.values()
     ):
-        raise ValueError(
-            "requested callback counts do not match evaluated graph callbacks"
-        )
+        raise ValueError("requested callback counts do not match evaluated graph callbacks")
 
     result = {
         "task": "P1.386",

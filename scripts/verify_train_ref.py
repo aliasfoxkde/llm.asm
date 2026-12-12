@@ -208,24 +208,41 @@ def tensor_metrics(a: np.ndarray, b: np.ndarray):
 def run_asm_debug(binary: str, data: str, out_dir: Path, cfg: dict, threads: int):
     cmd = [
         binary,
-        "--data", data,
-        "--layers", str(cfg["layers"]),
-        "--dim", str(cfg["dim"]),
-        "--heads", str(cfg["heads"]),
-        "--hidden", str(cfg["hidden"]),
-        "--batch", str(cfg["batch"]),
-        "--seq", str(cfg["seq"]),
-        "--steps", str(cfg["steps"]),
-        "--lr", str(cfg["lr"]),
-        "--wd", str(cfg["wd"]),
-        "--grad-clip", str(cfg["grad_clip"]),
-        "--warmup", str(cfg["warmup"]),
-        "--seed", str(cfg["seed"]),
-        "-t", str(threads),
-        "--eval-every", "0",
-        "--sample-every", "0",
+        "--data",
+        data,
+        "--layers",
+        str(cfg["layers"]),
+        "--dim",
+        str(cfg["dim"]),
+        "--heads",
+        str(cfg["heads"]),
+        "--hidden",
+        str(cfg["hidden"]),
+        "--batch",
+        str(cfg["batch"]),
+        "--seq",
+        str(cfg["seq"]),
+        "--steps",
+        str(cfg["steps"]),
+        "--lr",
+        str(cfg["lr"]),
+        "--wd",
+        str(cfg["wd"]),
+        "--grad-clip",
+        str(cfg["grad_clip"]),
+        "--warmup",
+        str(cfg["warmup"]),
+        "--seed",
+        str(cfg["seed"]),
+        "-t",
+        str(threads),
+        "--eval-every",
+        "0",
+        "--sample-every",
+        "0",
         "--plain",
-        "--dump-debug", str(out_dir),
+        "--dump-debug",
+        str(out_dir),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
     return proc
@@ -235,14 +252,38 @@ def load_debug_dir(d: Path):
     meta_raw = (d / "meta.bin").read_bytes()
     assert len(meta_raw) == 64, f"Bad meta.bin size: {len(meta_raw)}"
     (
-        vocab, dim, n_layers, n_heads, hidden_dim, seq_len, batch_size, steps,
-        n_params, lr, wd, grad_clip, rms_eps, rope_theta, warmup_steps
+        vocab,
+        dim,
+        n_layers,
+        n_heads,
+        hidden_dim,
+        seq_len,
+        batch_size,
+        steps,
+        n_params,
+        lr,
+        wd,
+        grad_clip,
+        rms_eps,
+        rope_theta,
+        warmup_steps,
     ) = struct.unpack("<IIIIIIIIQfffffI", meta_raw)
     meta = dict(
-        vocab=vocab, dim=dim, n_layers=n_layers, n_heads=n_heads,
-        hidden_dim=hidden_dim, seq_len=seq_len, batch_size=batch_size, steps=steps,
-        n_params=n_params, lr=lr, wd=wd, grad_clip=grad_clip,
-        rms_eps=rms_eps, rope_theta=rope_theta, warmup_steps=warmup_steps,
+        vocab=vocab,
+        dim=dim,
+        n_layers=n_layers,
+        n_heads=n_heads,
+        hidden_dim=hidden_dim,
+        seq_len=seq_len,
+        batch_size=batch_size,
+        steps=steps,
+        n_params=n_params,
+        lr=lr,
+        wd=wd,
+        grad_clip=grad_clip,
+        rms_eps=rms_eps,
+        rope_theta=rope_theta,
+        warmup_steps=warmup_steps,
     )
     init_w = np.fromfile(d / "init_weights.bin", dtype="<f4")
     bx = np.fromfile(d / "batch_x.bin", dtype="<u4").reshape(batch_size, seq_len)
@@ -374,7 +415,9 @@ def main():
         # 2. Per-Tensor Analytical Gradient Check (Step 0, pre-clip)
         # --------------------------------------------------------------------
         print("\n[2] Per-Tensor Analytical Gradient Check (Step 0, pre-clip):")
-        print(f"    {'Tensor':<14} {'Shape':<12} {'max_abs_diff':>13} {'mean_abs_diff':>14} {'cosine_sim':>14}  Status")
+        print(
+            f"    {'Tensor':<14} {'Shape':<12} {'max_abs_diff':>13} {'mean_abs_diff':>14} {'cosine_sim':>14}  Status"
+        )
         print("    " + "-" * 72)
 
         off = 0
@@ -405,7 +448,9 @@ def main():
         # 3. 10-Step Consecutive AdamW + Warmup/Cosine LR Trajectory Check
         # --------------------------------------------------------------------
         print(f"\n[3] {meta['steps']}-Step Consecutive AdamW Trajectory Check:")
-        print(f"    {'Step':>4} {'LR (ASM)':>11} {'LR (PT)':>11} {'Loss (ASM)':>12} {'Loss (PT)':>12} {'abs_diff':>11}")
+        print(
+            f"    {'Step':>4} {'LR (ASM)':>11} {'LR (PT)':>11} {'Loss (ASM)':>12} {'Loss (PT)':>12} {'abs_diff':>11}"
+        )
         max_loss_diff = 0.0
         max_lr_diff = 0.0
         for s in range(meta["steps"]):
@@ -421,7 +466,9 @@ def main():
         w_max_d, w_mean_d, w_cos = tensor_metrics(asm_final_w, pt_final_w)
         ok_adam = (max_loss_diff < 1e-4) and (w_max_d < 1e-4)
         print(f"    Max LR diff            : {max_lr_diff:.3e}")
-        print(f"    Max Loss diff [0..{meta['steps']-1}]   : {max_loss_diff:.3e}  (gate < 1.0e-4)")
+        print(
+            f"    Max Loss diff [0..{meta['steps'] - 1}]   : {max_loss_diff:.3e}  (gate < 1.0e-4)"
+        )
         print(f"    Final Weights max_diff : {w_max_d:.3e}  (gate < 1.0e-4)")
         print(f"    Final Weights mean_diff: {w_mean_d:.3e}")
         print(f"    Final Weights cos_sim  : {w_cos:.10f}")
@@ -437,8 +484,8 @@ def main():
             dl = float(np.max(np.abs(l_t - asm_losses)))
             dg = float(np.max(np.abs(g_t - asm_g0)))
             dw = float(np.max(np.abs(fw_t - asm_final_w)))
-            exact = (dl == 0.0 and dg == 0.0 and dw == 0.0)
-            passed = (dl < 1e-5 and dg < 1e-5 and dw < 1e-5)
+            exact = dl == 0.0 and dg == 0.0 and dw == 0.0
+            passed = dl < 1e-5 and dg < 1e-5 and dw < 1e-5
             ok_det = ok_det and passed
             tag = "BIT-EXACT" if exact else ("PASS" if passed else "FAIL")
             print(

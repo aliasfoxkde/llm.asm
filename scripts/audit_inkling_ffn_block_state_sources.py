@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Map captured FFN block states to source producers and select the next input."""
+
 from __future__ import annotations
 
 import argparse
@@ -21,7 +22,7 @@ ANCHORS = (
     "ggml_tensor * inpSA = cur;",
     "if (ip % hparams.attn_res_block_size == 0) {",
     "blocks.push_back(inpSA);",
-    "cb(cur, \"l_out\", il);",
+    'cb(cur, "l_out", il);',
     "return cur;",
     "ggml_rms_norm(ctx0, cur, hparams.f_norm_rms_eps)",
     "cur = ggml_mul(ctx0, cur, mw);",
@@ -39,7 +40,9 @@ def sha256(path: Path) -> str:
 def audit(upstream: Path, evidence: Path) -> dict:
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != SOURCE_REVISION:
         raise ValueError(f"upstream source revision differs: {revision}")
@@ -57,30 +60,38 @@ def audit(upstream: Path, evidence: Path) -> dict:
     raw_path = evidence / "2026-12-06-p1-293-main-ffn-mix-raw.tsv.gz"
     token_path = evidence / "2026-12-05-p1-124-tokenizer-fixture-validation.json"
     inventory_path = evidence / "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
-    if (sha256(raw_path) != RAW_TRACE_SHA256 or
-        sha256(token_path) != TOKEN_FIXTURE_SHA256 or
-        sha256(inventory_path) != INVENTORY_SHA256):
+    if (
+        sha256(raw_path) != RAW_TRACE_SHA256
+        or sha256(token_path) != TOKEN_FIXTURE_SHA256
+        or sha256(inventory_path) != INVENTORY_SHA256
+    ):
         raise ValueError("pinned model/input evidence hash mismatch")
     raw_meta, visits = parse_raw(raw_path)
     token_fixture = json.loads(token_path.read_text())
     inventory = json.loads(inventory_path.read_text())
-    if (raw_meta.get("source_revision") != SOURCE_REVISION or
-        raw_meta.get("prompt_token_count") != "8" or
-        raw_meta.get("state_slots") != "29,41" or
-        token_fixture.get("token_ids") is None or
-        len(token_fixture["token_ids"]) != 8 or
-        token_fixture.get("matches_upstream_fixture") is not True):
+    if (
+        raw_meta.get("source_revision") != SOURCE_REVISION
+        or raw_meta.get("prompt_token_count") != "8"
+        or raw_meta.get("state_slots") != "29,41"
+        or token_fixture.get("token_ids") is None
+        or len(token_fixture["token_ids"]) != 8
+        or token_fixture.get("matches_upstream_fixture") is not True
+    ):
         raise ValueError("raw state/tokenizer fixture identity differs")
     records = {record["name"]: record for record in inventory["tensors"]}
     token_embeddings = records.get("token_embd.weight", {})
     token_norm = records.get("token_embd_norm.weight", {})
-    if (token_embeddings.get("shape") != [2304, 201024] or
-        token_embeddings.get("type_name") != "BF16" or
-        token_norm.get("shape") != [2304] or
-        token_norm.get("type_name") != "F32"):
+    if (
+        token_embeddings.get("shape") != [2304, 201024]
+        or token_embeddings.get("type_name") != "BF16"
+        or token_norm.get("shape") != [2304]
+        or token_norm.get("type_name") != "F32"
+    ):
         raise ValueError("token embedding tensor descriptors differ")
-    if (inventory.get("file_size") is None or
-        inventory.get("file") != "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf"):
+    if (
+        inventory.get("file_size") is None
+        or inventory.get("file") != "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf"
+    ):
         raise ValueError("token embedding inventory identity differs")
 
     observed = {}
@@ -94,8 +105,12 @@ def audit(upstream: Path, evidence: Path) -> dict:
         }
         for name, (node, op, dtype, shape) in expected.items():
             record = roles[name]
-            actual = (record.get("node_name"), record.get("op"),
-                      record.get("type"), record.get("shape"))
+            actual = (
+                record.get("node_name"),
+                record.get("op"),
+                record.get("type"),
+                record.get("shape"),
+            )
             if actual != (node, op, dtype, shape):
                 raise ValueError(f"{name} source callback differs at slot {slot}: {actual}")
         observed[slot] = {
@@ -114,15 +129,15 @@ def audit(upstream: Path, evidence: Path) -> dict:
         "source_revision": revision,
         "model_sha256": MODEL_SHA256,
         "source_files": {
-            str(path.relative_to(upstream)): sha256(path)
-            for path in (source_path, graph_path)
+            str(path.relative_to(upstream)): sha256(path) for path in (source_path, graph_path)
         },
         "raw_trace_sha256": RAW_TRACE_SHA256,
         "token_fixture_sha256": TOKEN_FIXTURE_SHA256,
         "inventory_sha256": INVENTORY_SHA256,
         "token_ids": token_fixture["token_ids"],
         "token_embedding": {
-            "name": "token_embd.weight", "shape": token_embeddings["shape"],
+            "name": "token_embd.weight",
+            "shape": token_embeddings["shape"],
             "format": token_embeddings["type_name"],
             "norm_weight": "token_embd_norm.weight",
             "normalization": "GGML RMS norm with pinned model epsilon, followed by F32 elementwise multiply",

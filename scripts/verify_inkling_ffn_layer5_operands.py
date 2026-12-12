@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconstruct the captured layer-5 block output from source-ordered operands."""
+
 from __future__ import annotations
 
 import argparse
@@ -35,21 +36,45 @@ def sha256(path: Path) -> str:
 
 def build_operator(root: Path, directory: Path) -> ctypes.CDLL:
     library_path = directory / "libinkling_residual_add.so"
-    subprocess.run([
-        "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-        "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-        "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-        "-shared", str(root / "shared/inkling_residual_add.c"), "-lm",
-        "-o", str(library_path),
-    ], check=True)
-    subprocess.run([
-        "python3", str(root / "scripts/audit_isa.py"), "--no-avx",
-        str(library_path),
-    ], check=True)
+    subprocess.run(
+        [
+            "cc",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-ffp-contract=off",
+            "-fno-tree-vectorize",
+            "-march=x86-64",
+            "-mno-avx",
+            "-mno-avx2",
+            "-mno-fma",
+            "-mno-f16c",
+            "-fPIC",
+            "-shared",
+            str(root / "shared/inkling_residual_add.c"),
+            "-lm",
+            "-o",
+            str(library_path),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "python3",
+            str(root / "scripts/audit_isa.py"),
+            "--no-avx",
+            str(library_path),
+        ],
+        check=True,
+    )
     library = ctypes.CDLL(str(library_path))
     library.inkling_residual_add_f32.argtypes = [
-        ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_float),
-        ctypes.c_uint64, ctypes.POINTER(ctypes.c_float),
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.POINTER(ctypes.c_float),
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_float),
     ]
     library.inkling_residual_add_f32.restype = ctypes.c_int
     return library
@@ -72,20 +97,25 @@ def read_values(record: dict, role: str, expected_node: str) -> np.ndarray:
     return values
 
 
-def reconstruct(function, prior: np.ndarray, attention: np.ndarray,
-                ffn_output: np.ndarray) -> np.ndarray:
+def reconstruct(
+    function, prior: np.ndarray, attention: np.ndarray, ffn_output: np.ndarray
+) -> np.ndarray:
     first_sum = np.empty_like(prior)
     result = np.empty_like(prior)
     pointer = ctypes.POINTER(ctypes.c_float)
     status = function(
-        prior.ctypes.data_as(pointer), attention.ctypes.data_as(pointer),
-        ELEMENTS, first_sum.ctypes.data_as(pointer),
+        prior.ctypes.data_as(pointer),
+        attention.ctypes.data_as(pointer),
+        ELEMENTS,
+        first_sum.ctypes.data_as(pointer),
     )
     if status:
         raise ValueError(f"first layer-5 residual add failed: status {status}")
     status = function(
-        first_sum.ctypes.data_as(pointer), ffn_output.ctypes.data_as(pointer),
-        ELEMENTS, result.ctypes.data_as(pointer),
+        first_sum.ctypes.data_as(pointer),
+        ffn_output.ctypes.data_as(pointer),
+        ELEMENTS,
+        result.ctypes.data_as(pointer),
     )
     if status:
         raise ValueError(f"second layer-5 residual add failed: status {status}")
@@ -149,8 +179,7 @@ def validate(root: Path, model: Path, trace: Path, oracle_path: Path) -> dict:
             if actual.tobytes() != expected.tobytes():
                 differing = int(np.count_nonzero(actual != expected))
                 raise AssertionError(
-                    f"layer-5 residual reconstruction differs at slot {slot}: "
-                    f"{differing} values"
+                    f"layer-5 residual reconstruction differs at slot {slot}: {differing} values"
                 )
             results[slot] = {
                 "elements": ELEMENTS,

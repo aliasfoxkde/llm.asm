@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Check that Fedora hybrid P/E cores expose the same selected CPU kernel."""
+
 import argparse
 import re
 import subprocess
 
 
 def report(binary, cpu):
-    result = subprocess.run(["taskset", "-c", str(cpu), binary, "--cpu-info"],
-                            capture_output=True, text=True, timeout=30)
+    result = subprocess.run(
+        ["taskset", "-c", str(cpu), binary, "--cpu-info"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     if result.returncode:
         raise SystemExit(f"CPU {cpu} --cpu-info failed: {result.returncode}\n{result.stderr}")
     fields = dict(re.findall(r"([A-Za-z0-9_.]+)=([A-Za-z0-9_]+)", result.stdout))
@@ -31,8 +36,12 @@ def main():
     if mismatches:
         raise SystemExit(f"hybrid P/E feature mismatch: {mismatches}")
     if p.get("selected_kernel_family") != "AVX2_Q8" or e.get("selected_kernel_family") != "AVX2_Q8":
-        raise SystemExit(f"expected AVX2_Q8 on both core types; P={p.get('selected_kernel_family')} E={e.get('selected_kernel_family')}")
-    print(f"PASS hybrid core dispatch: P CPU {a.p_cpu} and E CPU {a.e_cpu} both select AVX2_Q8 with matching ISA flags")
+        raise SystemExit(
+            f"expected AVX2_Q8 on both core types; P={p.get('selected_kernel_family')} E={e.get('selected_kernel_family')}"
+        )
+    print(
+        f"PASS hybrid core dispatch: P CPU {a.p_cpu} and E CPU {a.e_cpu} both select AVX2_Q8 with matching ISA flags"
+    )
 
 
 if __name__ == "__main__":

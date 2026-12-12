@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconstruct the captured three-state FFN mix stack from raw inputs."""
+
 from __future__ import annotations
 
 import argparse
@@ -54,25 +55,45 @@ def main() -> None:
     control_meta, control_visits = parse_control(
         args.control_trace, "inkling-ffn-control-capture-v2"
     )
-    if (raw_meta.get("format") != "inkling-ffn-main-mix-raw-v1" or
-        raw_meta.get("source_revision") != REVISION or
-        raw_meta.get("prompt_token_count") != str(ROWS) or
-        raw_meta.get("state_slots") != ",".join(SLOTS) or
-        control_meta.get("source_revision") != REVISION or
-        set(raw_visits) != set(SLOTS) or set(control_visits) != set(SLOTS)):
+    if (
+        raw_meta.get("format") != "inkling-ffn-main-mix-raw-v1"
+        or raw_meta.get("source_revision") != REVISION
+        or raw_meta.get("prompt_token_count") != str(ROWS)
+        or raw_meta.get("state_slots") != ",".join(SLOTS)
+        or control_meta.get("source_revision") != REVISION
+        or set(raw_visits) != set(SLOTS)
+        or set(control_visits) != set(SLOTS)
+    ):
         raise ValueError("raw/control trace identity differs")
 
     root = Path(__file__).resolve().parents[1]
     results = {}
     with tempfile.TemporaryDirectory(prefix="inkling-main-ffn-mix-raw-") as directory:
         library_path = Path(directory) / "libinkling_norm.so"
-        subprocess.run([
-            "cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-            "-ffp-contract=off", "-fno-tree-vectorize", "-march=x86-64",
-            "-mno-avx", "-mno-avx2", "-mno-fma", "-mno-f16c", "-fPIC",
-            "-shared", str(root / "shared/inkling_norm.c"), "-lm", "-o",
-            str(library_path),
-        ], check=True)
+        subprocess.run(
+            [
+                "cc",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-ffp-contract=off",
+                "-fno-tree-vectorize",
+                "-march=x86-64",
+                "-mno-avx",
+                "-mno-avx2",
+                "-mno-fma",
+                "-mno-f16c",
+                "-fPIC",
+                "-shared",
+                str(root / "shared/inkling_norm.c"),
+                "-lm",
+                "-o",
+                str(library_path),
+            ],
+            check=True,
+        )
         library = ctypes.CDLL(str(library_path))
         function = library.inkling_rms_norm_apply
         fptr = ctypes.POINTER(ctypes.c_float)
@@ -87,20 +108,28 @@ def main() -> None:
             arrays = []
             for role in roles:
                 record = raw_visits[slot][role]
-                if (record.get("type") != "f32" or
-                    record.get("shape") != "2304,8,1,1" or
-                    record.get("query_tensor") != "blk.11.ffn_res_query.weight" or
-                    record.get("query_index") != "0"):
+                if (
+                    record.get("type") != "f32"
+                    or record.get("shape") != "2304,8,1,1"
+                    or record.get("query_tensor") != "blk.11.ffn_res_query.weight"
+                    or record.get("query_index") != "0"
+                ):
                     raise ValueError(f"raw FFN state metadata differs at slot {slot}: {role}")
-                arrays.append(np.fromiter(
-                    (float.fromhex(value) for value in str(record["values_hex"]).split(",")),
-                    dtype=np.float32, count=ROWS * WIDTH,
-                ).reshape(ROWS, WIDTH))
+                arrays.append(
+                    np.fromiter(
+                        (float.fromhex(value) for value in str(record["values_hex"]).split(",")),
+                        dtype=np.float32,
+                        count=ROWS * WIDTH,
+                    ).reshape(ROWS, WIDTH)
+                )
             raw_stack = np.stack(arrays, axis=1).copy()
             normalized = np.empty_like(raw_stack)
             if function(
-                ptr(raw_stack.reshape(ROWS * STATES, WIDTH)), ROWS * STATES,
-                WIDTH, EPSILON, ptr(normalized.reshape(ROWS * STATES, WIDTH)),
+                ptr(raw_stack.reshape(ROWS * STATES, WIDTH)),
+                ROWS * STATES,
+                WIDTH,
+                EPSILON,
+                ptr(normalized.reshape(ROWS * STATES, WIDTH)),
             ):
                 raise ValueError(f"C RMS rejected raw main FFN states at slot {slot}")
             expected_record = control_visits[slot]["normalized_state_stack"]

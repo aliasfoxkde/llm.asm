@@ -26,11 +26,19 @@ class WorkloadEvidenceTests(unittest.TestCase):
 
     def test_identity_hashes_match_pinned_inventory(self) -> None:
         inventory = json.loads(
-            (ROOT / "docs/history/evidence/2026-12-08-p2-13h-t5500-current-source/manifest.json").read_text()
+            (
+                ROOT / "docs/history/evidence/2026-12-08-p2-13h-t5500-current-source/manifest.json"
+            ).read_text()
         )
         self.assertEqual(self.manifest["model"]["sha256"], inventory["model"]["sha256"])
-        self.assertEqual(self.manifest["source"]["binary_sha256"]["cpu"], inventory["source"]["cpu_binary_sha256"])
-        self.assertEqual(self.manifest["source"]["binary_sha256"]["gpu"], inventory["source"]["gpu_binary_sha256"])
+        self.assertEqual(
+            self.manifest["source"]["binary_sha256"]["cpu"],
+            inventory["source"]["cpu_binary_sha256"],
+        )
+        self.assertEqual(
+            self.manifest["source"]["binary_sha256"]["gpu"],
+            inventory["source"]["gpu_binary_sha256"],
+        )
         hashes = {}
         for line in (EVIDENCE / "artifact-sha256.txt").read_text().splitlines():
             digest, path = line.split(maxsplit=1)
@@ -68,10 +76,14 @@ class WorkloadEvidenceTests(unittest.TestCase):
         for backend in ("cpu", "gpu1"):
             log = (EVIDENCE / f"{backend}-reasoning-answer128.stderr").read_text()
             self.assertRegex(log, r"decode : 112 tok in")
-            self.assertIn("Exit status: 0", (EVIDENCE / f"{backend}-reasoning-answer128.time").read_text())
+            self.assertIn(
+                "Exit status: 0", (EVIDENCE / f"{backend}-reasoning-answer128.time").read_text()
+            )
 
     def test_incomplete_capped_probe_is_preserved_and_gpu_cleanup_is_proven(self) -> None:
-        self.assertIn("quality_status", self.manifest["measurements"]["arithmetic_reasoning_microtask"])
+        self.assertIn(
+            "quality_status", self.manifest["measurements"]["arithmetic_reasoning_microtask"]
+        )
         self.assertEqual(
             self.manifest["measurements"]["arithmetic_reasoning_microtask"]["quality_status"],
             "incomplete_at_32_token_perf_cap",
@@ -93,7 +105,9 @@ class WorkloadEvidenceTests(unittest.TestCase):
             stem = LONG_CONTEXT / f"gpu1-long-prefill-{repetition}"
             log = stem.with_suffix(".stderr").read_text()
             outputs.append(re.search(r"GEN_TOKENS:(\d+)", log).group(1))
-            rates.append(float(re.search(r"prefill: 1024 tok in [\d.]+ ms \(([\d.]+) tok/s\)", log).group(1)))
+            rates.append(
+                float(re.search(r"prefill: 1024 tok in [\d.]+ ms \(([\d.]+) tok/s\)", log).group(1))
+            )
             self.assertIn("Exit status: 0", stem.with_suffix(".time").read_text())
         self.assertEqual(outputs, ["38297"] * 3)
         self.assertEqual(len(set(rates)), 3)
@@ -115,15 +129,24 @@ class WorkloadEvidenceTests(unittest.TestCase):
         concurrent_outputs = []
         for repetition in range(1, 4):
             for slot in ("a", "b"):
-                for mode, records in (("serial", serial_outputs), ("concurrent", concurrent_outputs)):
+                for mode, records in (
+                    ("serial", serial_outputs),
+                    ("concurrent", concurrent_outputs),
+                ):
                     stem = CONCURRENCY / f"{mode}-{repetition}-{slot}"
                     records.append(stem.with_suffix(".stdout").read_bytes())
                     self.assertIn("Exit status: 0", stem.with_suffix(".time").read_text())
         self.assertTrue(all(result == expected for result in serial_outputs + concurrent_outputs))
         self.assertEqual(len(set(serial_outputs + concurrent_outputs)), 1)
-        self.assertAlmostEqual(manifest["measurements"]["serial_pair_wall_seconds"]["median"], 86.922, places=3)
-        self.assertAlmostEqual(manifest["measurements"]["concurrent_pair_wall_seconds"]["median"], 43.769, places=3)
-        self.assertAlmostEqual(manifest["measurements"]["aggregate_throughput_speedup"], 1.986, places=3)
+        self.assertAlmostEqual(
+            manifest["measurements"]["serial_pair_wall_seconds"]["median"], 86.922, places=3
+        )
+        self.assertAlmostEqual(
+            manifest["measurements"]["concurrent_pair_wall_seconds"]["median"], 43.769, places=3
+        )
+        self.assertAlmostEqual(
+            manifest["measurements"]["aggregate_throughput_speedup"], 1.986, places=3
+        )
         self.assertTrue(manifest["quality"]["all_outputs_equal_expected"])
         self.assertIn("0 MiB", (CONCURRENCY / "gpu-after.csv").read_text())
 
@@ -131,10 +154,14 @@ class WorkloadEvidenceTests(unittest.TestCase):
         manifest = json.loads((GPU_CONCURRENCY / "manifest.json").read_text())
         prior = json.loads((EVIDENCE / "manifest.json").read_text())
         self.assertEqual(manifest["model"]["sha256"], prior["model"]["sha256"])
-        self.assertEqual(manifest["source"]["gpu_binary_sha256"], prior["source"]["binary_sha256"]["gpu"])
+        self.assertEqual(
+            manifest["source"]["gpu_binary_sha256"], prior["source"]["binary_sha256"]["gpu"]
+        )
         self.assertEqual(
             manifest["source"]["runner_sha256"],
-            hashlib.sha256((ROOT / "scripts/benchmark_p5_7b_gpu_concurrency.sh").read_bytes()).hexdigest(),
+            hashlib.sha256(
+                (ROOT / "scripts/benchmark_p5_7b_gpu_concurrency.sh").read_bytes()
+            ).hexdigest(),
         )
         expected = manifest["workload"]["expected_output"].encode()
         outputs = []
@@ -149,10 +176,18 @@ class WorkloadEvidenceTests(unittest.TestCase):
         with (GPU_CONCURRENCY / "pair-times.csv").open() as stream:
             pairs = list(csv.DictReader(stream))
         serial = [float(row["pair_wall_seconds"]) for row in pairs if row["mode"] == "serial"]
-        concurrent = [float(row["pair_wall_seconds"]) for row in pairs if row["mode"] == "concurrent"]
+        concurrent = [
+            float(row["pair_wall_seconds"]) for row in pairs if row["mode"] == "concurrent"
+        ]
         measurements = manifest["measurements"]
-        self.assertAlmostEqual(statistics.median(serial), measurements["serial_pair_wall_seconds"]["median"], places=6)
-        self.assertAlmostEqual(statistics.median(concurrent), measurements["concurrent_pair_wall_seconds"]["median"], places=6)
+        self.assertAlmostEqual(
+            statistics.median(serial), measurements["serial_pair_wall_seconds"]["median"], places=6
+        )
+        self.assertAlmostEqual(
+            statistics.median(concurrent),
+            measurements["concurrent_pair_wall_seconds"]["median"],
+            places=6,
+        )
         self.assertAlmostEqual(
             statistics.median(serial) / statistics.median(concurrent),
             measurements["aggregate_throughput_speedup"],
@@ -183,8 +218,12 @@ class WorkloadEvidenceTests(unittest.TestCase):
                 columns = line.split()
                 samples.append((int(columns[3]), int(columns[4]), int(columns[6]), int(columns[7])))
         self.assertGreaterEqual(len(samples), 6)
-        self.assertEqual(max(row[0] for row in samples), manifest["gpu1_telemetry"]["sampled_maxima"]["power_w"])
-        self.assertLessEqual(max(row[0] for row in samples), manifest["gpu1_telemetry"]["configured_power_limit_w"])
+        self.assertEqual(
+            max(row[0] for row in samples), manifest["gpu1_telemetry"]["sampled_maxima"]["power_w"]
+        )
+        self.assertLessEqual(
+            max(row[0] for row in samples), manifest["gpu1_telemetry"]["configured_power_limit_w"]
+        )
 
     def test_natural_context_cpu_gpu_quality_and_telemetry_match_manifest(self) -> None:
         manifest = json.loads((NATURAL_CONTEXT / "manifest.json").read_text())
@@ -194,7 +233,9 @@ class WorkloadEvidenceTests(unittest.TestCase):
             self.manifest["source"]["binary_sha256"]["gpu"],
         )
         prompt_bytes = (NATURAL_CONTEXT / "prompt.txt").read_bytes()
-        self.assertEqual(hashlib.sha256(prompt_bytes).hexdigest(), manifest["workload"]["prompt_sha256"])
+        self.assertEqual(
+            hashlib.sha256(prompt_bytes).hexdigest(), manifest["workload"]["prompt_sha256"]
+        )
         expected = manifest["workload"]["expected_output"].encode()
         outputs = {}
         measured: dict[str, dict[str, list[float]]] = {}
@@ -222,7 +263,9 @@ class WorkloadEvidenceTests(unittest.TestCase):
         self.assertEqual(outputs["cpu"], outputs["gpu1"])
         for backend, rates in measured.items():
             for metric, samples in rates.items():
-                expected_rate = manifest["measurements"][backend][f"median_{metric}_tokens_per_second"]
+                expected_rate = manifest["measurements"][backend][
+                    f"median_{metric}_tokens_per_second"
+                ]
                 self.assertAlmostEqual(statistics.median(samples), expected_rate, places=2)
 
         with (NATURAL_CONTEXT / "all-gpus-before.csv").open() as stream:
@@ -247,7 +290,9 @@ class WorkloadEvidenceTests(unittest.TestCase):
         for line in (NATURAL_CONTEXT / "gpu-dmon.csv").read_text().splitlines():
             if line.startswith(" "):
                 columns = line.split()
-                dmon_samples.append((int(columns[3]), int(columns[4]), int(columns[6]), int(columns[7])))
+                dmon_samples.append(
+                    (int(columns[3]), int(columns[4]), int(columns[6]), int(columns[7]))
+                )
         self.assertGreaterEqual(len(dmon_samples), 350)
         maxima = manifest["gpu1_telemetry"]["sampled_maxima"]
         self.assertEqual(max(row[0] for row in dmon_samples), maxima["power_w"])

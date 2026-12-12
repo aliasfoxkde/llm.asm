@@ -4,6 +4,7 @@ This adapter does not duplicate the model runtime. It delegates to the existing
 Engine and Pool infrastructure from scripts/server.py, providing the session
 coordinator with the SessionEngineAdapter interface.
 """
+
 from __future__ import annotations
 
 import hashlib

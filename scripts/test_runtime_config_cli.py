@@ -43,8 +43,17 @@ class RuntimeConfigCliTests(unittest.TestCase):
         cls.qwen4 = load("2026-12-08-p4-2-model-fingerprint-qwen4.json")
         cls.fedora = load("2026-12-08-p4-1-hardware-fingerprint-fedora.json")
         cls.t5500 = load("2026-12-08-p4-1-hardware-fingerprint-t5500.json")
-        cls.current_t5500 = json.loads((EVIDENCE / "2026-12-08-p2-13h-t5500-current-source/hardware-fingerprint-current-source.json").read_text())
-        cls.calibration = json.loads((EVIDENCE / "2026-12-08-p4-4-first-run-calibration-t5500/final/calibration.json").read_text())
+        cls.current_t5500 = json.loads(
+            (
+                EVIDENCE
+                / "2026-12-08-p2-13h-t5500-current-source/hardware-fingerprint-current-source.json"
+            ).read_text()
+        )
+        cls.calibration = json.loads(
+            (
+                EVIDENCE / "2026-12-08-p4-4-first-run-calibration-t5500/final/calibration.json"
+            ).read_text()
+        )
 
     def test_automatic_recommendation_replays_validated_measured_profiles(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -57,14 +66,18 @@ class RuntimeConfigCliTests(unittest.TestCase):
         self.assertEqual(result["status"], "selected")
         self.assertEqual(result["mode"], "automatic")
         self.assertEqual(result["selected_profile"]["backend"], "cuda-volta")
-        self.assertEqual(result["selected_profile"]["device_uuid"], self.volta_config["selection"]["device_uuid"])
+        self.assertEqual(
+            result["selected_profile"]["device_uuid"], self.volta_config["selection"]["device_uuid"]
+        )
         self.assertTrue(result["selected_profile"]["token_parity_verified"])
         self.assertEqual(result["application"], "not_applied")
         try:
             from jsonschema import Draft202012Validator, FormatChecker
         except ImportError:
             return
-        schema = json.loads((ROOT / "docs/formats/automatic-recommendation-v1.schema.json").read_text())
+        schema = json.loads(
+            (ROOT / "docs/formats/automatic-recommendation-v1.schema.json").read_text()
+        )
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
 
@@ -75,19 +88,33 @@ class RuntimeConfigCliTests(unittest.TestCase):
             result = recommend_profile(**inputs)
         self.assertEqual(result["selected_profile"]["backend"], "cpu")
         self.assertEqual(result["selected_profile"]["threads"], 5)
-        gpu_candidate = next(item for item in result["rejected_candidates"] if item["backend"] == "cuda-volta")
-        self.assertIn("cuda_visible_devices_must_contain_only_selected_uuid", gpu_candidate["rejection_reasons"])
+        gpu_candidate = next(
+            item for item in result["rejected_candidates"] if item["backend"] == "cuda-volta"
+        )
+        self.assertIn(
+            "cuda_visible_devices_must_contain_only_selected_uuid",
+            gpu_candidate["rejection_reasons"],
+        )
         self.assertIsNone(result["selected_profile"]["cpu_affinity"])
         self.assertEqual(result["selected_profile"]["threads"], 5)
         pinned = [item for item in result["rejected_candidates"] if item["backend"] == "cpu"]
-        self.assertTrue(any("cpu_affinity_not_representable_in_runtime_config" in item["rejection_reasons"] for item in pinned))
+        self.assertTrue(
+            any(
+                "cpu_affinity_not_representable_in_runtime_config" in item["rejection_reasons"]
+                for item in pinned
+            )
+        )
 
     def test_automatic_recommendation_combines_matching_captures(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             inputs = self.recommendation_inputs(Path(temporary))
-            cpu_sweep = json.loads((EVIDENCE / "2026-12-08-p4-5a-t5500-cpu/finalists/calibration.json").read_text())
+            cpu_sweep = json.loads(
+                (EVIDENCE / "2026-12-08-p4-5a-t5500-cpu/finalists/calibration.json").read_text()
+            )
             cpu_sweep["model_file_sha256"] = inputs["verified_model_sha256"]
-            cpu_sweep["model_fingerprint_sha256"] = inputs["model_doc"]["fingerprints"]["model_sha256"]
+            cpu_sweep["model_fingerprint_sha256"] = inputs["model_doc"]["fingerprints"][
+                "model_sha256"
+            ]
             cpu_sweep["cpu_binary_sha256"] = inputs["cpu_binary_sha256"]
             for candidate in cpu_sweep["candidates"]:
                 candidate["preflight"]["model_sha256"] = inputs["verified_model_sha256"]
@@ -115,7 +142,9 @@ class RuntimeConfigCliTests(unittest.TestCase):
             inputs["visible_gpu_uuids"] = [self.volta_config["selection"]["device_uuid"]]
             result = recommend_profile(**inputs)
         self.assertEqual(result["selected_profile"]["backend"], "cpu")
-        gpu_candidate = next(item for item in result["rejected_candidates"] if item["backend"] == "cuda-volta")
+        gpu_candidate = next(
+            item for item in result["rejected_candidates"] if item["backend"] == "cuda-volta"
+        )
         self.assertIn(
             "physical_safety_gate_not_cleared:p0_7_gpu1_bounded",
             gpu_candidate["rejection_reasons"],
@@ -126,11 +155,17 @@ class RuntimeConfigCliTests(unittest.TestCase):
             inputs = self.recommendation_inputs(Path(temporary))
             inputs["physical_gates"] = {"p0_7_gpu1_bounded": True}
             inputs["visible_gpu_uuids"] = [self.volta_config["selection"]["device_uuid"]]
-            gpu_candidate = next(candidate for candidate in inputs["calibration"]["candidates"] if candidate.get("backend") == "cuda-volta")
+            gpu_candidate = next(
+                candidate
+                for candidate in inputs["calibration"]["candidates"]
+                if candidate.get("backend") == "cuda-volta"
+            )
             gpu_candidate["runs"][0]["generated_token_ids"][0] += 1
             result = recommend_profile(**inputs)
         self.assertEqual(result["selected_profile"]["backend"], "cpu")
-        gpu_candidate = next(item for item in result["rejected_candidates"] if item["backend"] == "cuda-volta")
+        gpu_candidate = next(
+            item for item in result["rejected_candidates"] if item["backend"] == "cuda-volta"
+        )
         self.assertIn("measurement_output_inconsistent", gpu_candidate["rejection_reasons"])
 
     def test_automatic_recommendation_rejects_stale_hardware_and_binary(self) -> None:
@@ -139,15 +174,22 @@ class RuntimeConfigCliTests(unittest.TestCase):
             inputs["calibration"]["hardware_sha256"] = "0" * 64
             result = recommend_profile(**inputs)
             self.assertEqual(result["status"], "no_eligible_candidates")
-            self.assertIn("calibration_hardware_fingerprint_mismatch", result["rejected_candidates"][0]["rejection_reasons"])
+            self.assertIn(
+                "calibration_hardware_fingerprint_mismatch",
+                result["rejected_candidates"][0]["rejection_reasons"],
+            )
 
             inputs = self.recommendation_inputs(Path(temporary))
             inputs["cpu_binary_sha256"] = "0" * 64
             result = recommend_profile(**inputs)
         self.assertEqual(result["status"], "no_eligible_candidates")
-        self.assertIn("cpu_binary_sha256_mismatch", result["rejected_candidates"][0]["rejection_reasons"])
+        self.assertIn(
+            "cpu_binary_sha256_mismatch", result["rejected_candidates"][0]["rejection_reasons"]
+        )
 
-    def test_optimal_profile_selects_from_balanced_pareto_frontier_and_applies_constraints(self) -> None:
+    def test_optimal_profile_selects_from_balanced_pareto_frontier_and_applies_constraints(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             inputs = self.recommendation_inputs(Path(temporary))
             inputs["physical_gates"] = {"p0_7_gpu1_bounded": True}
@@ -160,23 +202,46 @@ class RuntimeConfigCliTests(unittest.TestCase):
         self.assertEqual(result, replay)
         self.assertEqual(result["status"], "selected")
         self.assertTrue(result["pareto_frontier"])
-        coordinates = [(item["prefill_median"], item["decode_median"]) for item in result["pareto_frontier"]]
+        coordinates = [
+            (item["prefill_median"], item["decode_median"]) for item in result["pareto_frontier"]
+        ]
         self.assertEqual(len(coordinates), len(set(coordinates)))
         for candidate in result["pareto_frontier"]:
-            self.assertFalse(any(other is not candidate and other["prefill_median"] >= candidate["prefill_median"] and other["decode_median"] >= candidate["decode_median"] and (other["prefill_median"] > candidate["prefill_median"] or other["decode_median"] > candidate["decode_median"]) for other in result["pareto_frontier"]))
-        self.assertEqual(result["selected_profile"]["balanced_score"], max(item["balanced_score"] for item in result["pareto_frontier"]))
+            self.assertFalse(
+                any(
+                    other is not candidate
+                    and other["prefill_median"] >= candidate["prefill_median"]
+                    and other["decode_median"] >= candidate["decode_median"]
+                    and (
+                        other["prefill_median"] > candidate["prefill_median"]
+                        or other["decode_median"] > candidate["decode_median"]
+                    )
+                    for other in result["pareto_frontier"]
+                )
+            )
+        self.assertEqual(
+            result["selected_profile"]["balanced_score"],
+            max(item["balanced_score"] for item in result["pareto_frontier"]),
+        )
         self.assertEqual(result["application"], "not_applied")
         try:
             from jsonschema import Draft202012Validator, FormatChecker
         except ImportError:
             pass
         else:
-            schema = json.loads((ROOT / "docs/formats/optimal-recommendation-v1.schema.json").read_text())
+            schema = json.loads(
+                (ROOT / "docs/formats/optimal-recommendation-v1.schema.json").read_text()
+            )
             Draft202012Validator.check_schema(schema)
             Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
         self.assertEqual(cpu_only["selected_profile"]["backend"], "cpu")
         self.assertLessEqual(cpu_only["selected_profile"]["threads"], 5)
-        self.assertTrue(any("backend_not_allowed" in item["rejection_reasons"] for item in cpu_only["rejected_candidates"]))
+        self.assertTrue(
+            any(
+                "backend_not_allowed" in item["rejection_reasons"]
+                for item in cpu_only["rejected_candidates"]
+            )
+        )
         self.assertEqual(no_match["status"], "no_eligible_candidates")
         self.assertEqual(no_match["pareto_frontier"], [])
         self.assertIsNone(no_match["suggested_config"])
@@ -199,7 +264,9 @@ class RuntimeConfigCliTests(unittest.TestCase):
         except ImportError:
             pass
         else:
-            schema = json.loads((ROOT / "docs/formats/custom-recommendation-v1.schema.json").read_text())
+            schema = json.loads(
+                (ROOT / "docs/formats/custom-recommendation-v1.schema.json").read_text()
+            )
             Draft202012Validator.check_schema(schema)
             Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
 
@@ -211,14 +278,19 @@ class RuntimeConfigCliTests(unittest.TestCase):
         self.assertEqual(result["status"], "needs_measurements")
         self.assertIsNone(result["selected_profile"])
         self.assertIsNone(result["suggested_config"])
-        self.assertEqual(result["unmeasured_weighted_objectives"], ["intelligence_quality", "concurrency", "latency"])
+        self.assertEqual(
+            result["unmeasured_weighted_objectives"],
+            ["intelligence_quality", "concurrency", "latency"],
+        )
         self.assertIn("parity", result["metric_availability"]["intelligence_quality"])
         try:
             from jsonschema import Draft202012Validator, FormatChecker
         except ImportError:
             pass
         else:
-            schema = json.loads((ROOT / "docs/formats/custom-recommendation-v1.schema.json").read_text())
+            schema = json.loads(
+                (ROOT / "docs/formats/custom-recommendation-v1.schema.json").read_text()
+            )
             Draft202012Validator.check_schema(schema)
             Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
 
@@ -231,7 +303,9 @@ class RuntimeConfigCliTests(unittest.TestCase):
                 {"speed": -0.1, "intelligence_quality": 0.5, "concurrency": 0.3, "latency": 0.3},
                 {"speed": True, "intelligence_quality": 0.0, "concurrency": 0.0, "latency": 0.0},
             ):
-                with self.subTest(weights=weights), self.assertRaisesRegex(ValueError, "custom_weights_invalid"):
+                with self.subTest(weights=weights), self.assertRaisesRegex(
+                    ValueError, "custom_weights_invalid"
+                ):
                     custom_profile(**inputs, weights=weights)
 
     def test_optimal_profile_rejects_invalid_constraints(self) -> None:
@@ -248,12 +322,52 @@ class RuntimeConfigCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             inputs = self.recommendation_inputs(root)
-            paths = {"config": root / "config.json", "hardware": root / "hardware.json", "model": root / "model.json", "calibration": root / "calibration.json", "gates": root / "gates.json"}
-            for name, value in (("config", inputs["config"]), ("hardware", inputs["hardware_doc"]), ("model", inputs["model_doc"]), ("calibration", inputs["calibration"]), ("gates", {"p0_7_gpu1_bounded": True})):
+            paths = {
+                "config": root / "config.json",
+                "hardware": root / "hardware.json",
+                "model": root / "model.json",
+                "calibration": root / "calibration.json",
+                "gates": root / "gates.json",
+            }
+            for name, value in (
+                ("config", inputs["config"]),
+                ("hardware", inputs["hardware_doc"]),
+                ("model", inputs["model_doc"]),
+                ("calibration", inputs["calibration"]),
+                ("gates", {"p0_7_gpu1_bounded": True}),
+            ):
                 paths[name].write_text(json.dumps(value))
             output = io.StringIO()
             with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(output):
-                code = main(["custom", "--config", str(paths["config"]), "--hardware", str(paths["hardware"]), "--model-fingerprint", str(paths["model"]), "--calibration", str(paths["calibration"]), "--cpu-binary", str(root / "asm-llm-safe"), "--gpu-binary", str(root / "asm-llm-gpu-volta"), "--physical-gates", str(paths["gates"]), "--visible-gpu-uuid", self.volta_config["selection"]["device_uuid"], "--weight-speed", "1", "--weight-intelligence-quality", "0", "--weight-concurrency", "0", "--weight-latency", "0"])
+                code = main(
+                    [
+                        "custom",
+                        "--config",
+                        str(paths["config"]),
+                        "--hardware",
+                        str(paths["hardware"]),
+                        "--model-fingerprint",
+                        str(paths["model"]),
+                        "--calibration",
+                        str(paths["calibration"]),
+                        "--cpu-binary",
+                        str(root / "asm-llm-safe"),
+                        "--gpu-binary",
+                        str(root / "asm-llm-gpu-volta"),
+                        "--physical-gates",
+                        str(paths["gates"]),
+                        "--visible-gpu-uuid",
+                        self.volta_config["selection"]["device_uuid"],
+                        "--weight-speed",
+                        "1",
+                        "--weight-intelligence-quality",
+                        "0",
+                        "--weight-concurrency",
+                        "0",
+                        "--weight-latency",
+                        "0",
+                    ]
+                )
         result = json.loads(output.getvalue())
         self.assertEqual(code, 0)
         self.assertEqual(result["mode"], "custom")
@@ -265,12 +379,48 @@ class RuntimeConfigCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             inputs = self.recommendation_inputs(root)
-            paths = {"config": root / "config.json", "hardware": root / "hardware.json", "model": root / "model.json", "calibration": root / "calibration.json", "gates": root / "gates.json"}
-            for name, value in (("config", inputs["config"]), ("hardware", inputs["hardware_doc"]), ("model", inputs["model_doc"]), ("calibration", inputs["calibration"]), ("gates", {"p0_7_gpu1_bounded": True})):
+            paths = {
+                "config": root / "config.json",
+                "hardware": root / "hardware.json",
+                "model": root / "model.json",
+                "calibration": root / "calibration.json",
+                "gates": root / "gates.json",
+            }
+            for name, value in (
+                ("config", inputs["config"]),
+                ("hardware", inputs["hardware_doc"]),
+                ("model", inputs["model_doc"]),
+                ("calibration", inputs["calibration"]),
+                ("gates", {"p0_7_gpu1_bounded": True}),
+            ):
                 paths[name].write_text(json.dumps(value))
             output = io.StringIO()
             with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(output):
-                code = main(["optimal", "--config", str(paths["config"]), "--hardware", str(paths["hardware"]), "--model-fingerprint", str(paths["model"]), "--calibration", str(paths["calibration"]), "--cpu-binary", str(root / "asm-llm-safe"), "--gpu-binary", str(root / "asm-llm-gpu-volta"), "--physical-gates", str(paths["gates"]), "--visible-gpu-uuid", self.volta_config["selection"]["device_uuid"], "--allowed-backend", "cpu", "--max-threads", "5"])
+                code = main(
+                    [
+                        "optimal",
+                        "--config",
+                        str(paths["config"]),
+                        "--hardware",
+                        str(paths["hardware"]),
+                        "--model-fingerprint",
+                        str(paths["model"]),
+                        "--calibration",
+                        str(paths["calibration"]),
+                        "--cpu-binary",
+                        str(root / "asm-llm-safe"),
+                        "--gpu-binary",
+                        str(root / "asm-llm-gpu-volta"),
+                        "--physical-gates",
+                        str(paths["gates"]),
+                        "--visible-gpu-uuid",
+                        self.volta_config["selection"]["device_uuid"],
+                        "--allowed-backend",
+                        "cpu",
+                        "--max-threads",
+                        "5",
+                    ]
+                )
         result = json.loads(output.getvalue())
         self.assertEqual(code, 0)
         self.assertEqual(result["mode"], "optimal")
@@ -299,16 +449,27 @@ class RuntimeConfigCliTests(unittest.TestCase):
                 paths[name].write_text(json.dumps(value))
             output = io.StringIO()
             with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(output):
-                code = main([
-                    "recommend", "--config", str(paths["config"]),
-                    "--hardware", str(paths["hardware"]),
-                    "--model-fingerprint", str(paths["model"]),
-                    "--calibration", str(paths["calibration"]),
-                    "--cpu-binary", str(root / "asm-llm-safe"),
-                    "--gpu-binary", str(root / "asm-llm-gpu-volta"),
-                    "--physical-gates", str(paths["gates"]),
-                    "--visible-gpu-uuid", self.volta_config["selection"]["device_uuid"],
-                ])
+                code = main(
+                    [
+                        "recommend",
+                        "--config",
+                        str(paths["config"]),
+                        "--hardware",
+                        str(paths["hardware"]),
+                        "--model-fingerprint",
+                        str(paths["model"]),
+                        "--calibration",
+                        str(paths["calibration"]),
+                        "--cpu-binary",
+                        str(root / "asm-llm-safe"),
+                        "--gpu-binary",
+                        str(root / "asm-llm-gpu-volta"),
+                        "--physical-gates",
+                        str(paths["gates"]),
+                        "--visible-gpu-uuid",
+                        self.volta_config["selection"]["device_uuid"],
+                    ]
+                )
         result = json.loads(output.getvalue())
         self.assertEqual(code, 0)
         self.assertEqual(result["status"], "selected")
@@ -327,12 +488,18 @@ class RuntimeConfigCliTests(unittest.TestCase):
     def test_volta_config_fails_closed_without_named_physical_gate(self) -> None:
         result = self.evaluate(self.volta_config, self.t5500, self.qwen3, {})
         self.assertEqual(result["status"], "ineligible")
-        self.assertIn("physical_safety_gate_not_cleared:p0_7_gpu1_bounded", result["rejection_reasons"])
+        self.assertIn(
+            "physical_safety_gate_not_cleared:p0_7_gpu1_bounded", result["rejection_reasons"]
+        )
 
     def test_volta_capability_passes_only_when_gate_is_explicitly_true(self) -> None:
-        result = self.evaluate(self.volta_config, self.t5500, self.qwen3, {"p0_7_gpu1_bounded": True})
+        result = self.evaluate(
+            self.volta_config, self.t5500, self.qwen3, {"p0_7_gpu1_bounded": True}
+        )
         self.assertEqual(result["status"], "eligible")
-        self.assertEqual(result["selected_device_uuid"], self.volta_config["selection"]["device_uuid"])
+        self.assertEqual(
+            result["selected_device_uuid"], self.volta_config["selection"]["device_uuid"]
+        )
 
     def test_cuda_configuration_rejects_unfiltered_device_visibility(self) -> None:
         artifacts = self.qwen3["model"]["weights"]
@@ -344,14 +511,18 @@ class RuntimeConfigCliTests(unittest.TestCase):
             artifacts[0]["sha256"],
             None,
         )
-        self.assertIn("cuda_visible_devices_must_contain_only_selected_uuid", result["rejection_reasons"])
+        self.assertIn(
+            "cuda_visible_devices_must_contain_only_selected_uuid", result["rejection_reasons"]
+        )
 
     def test_qwen4_is_rejected_by_current_qwen3_runtime_contract(self) -> None:
         config = copy.deepcopy(self.cpu_config)
         config["model"]["sha256"] = self.qwen4["model"]["weights"][0]["sha256"]
         result = self.evaluate(config, self.fedora, self.qwen4, {})
         self.assertEqual(result["status"], "ineligible")
-        self.assertIn("model_architecture_not_supported_by_current_runtime", result["rejection_reasons"])
+        self.assertIn(
+            "model_architecture_not_supported_by_current_runtime", result["rejection_reasons"]
+        )
 
     def test_hash_mismatch_and_unvalidated_backend_are_reported(self) -> None:
         config = copy.deepcopy(self.volta_config)
@@ -360,7 +531,10 @@ class RuntimeConfigCliTests(unittest.TestCase):
         self.assertIn("model_sha256_does_not_match_fingerprint", result["rejection_reasons"])
         rtx = copy.deepcopy(config)
         rtx["model"]["sha256"] = self.qwen3["model"]["weights"][0]["sha256"]
-        rtx["selection"] = {"backend": "cuda-sm80", "device_uuid": self.fedora["hardware"]["gpus"][0]["uuid"]}
+        rtx["selection"] = {
+            "backend": "cuda-sm80",
+            "device_uuid": self.fedora["hardware"]["gpus"][0]["uuid"],
+        }
         result = self.evaluate(rtx, self.fedora, self.qwen3, {"p0_10_rtx_runtime": True})
         self.assertIn("backend_not_validated:cuda", result["rejection_reasons"])
 
@@ -393,7 +567,9 @@ class RuntimeConfigCliTests(unittest.TestCase):
     def test_dump_command_has_stable_valid_shape(self) -> None:
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            code = main(["dump", "--config", str(EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json")])
+            code = main(
+                ["dump", "--config", str(EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json")]
+            )
         result = json.loads(output.getvalue())
         self.assertEqual(code, 0)
         self.assertTrue(result["valid"])
@@ -408,11 +584,17 @@ class RuntimeConfigCliTests(unittest.TestCase):
             config_path.write_text(json.dumps(config))
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
-                code = main([
-                    "validate", "--config", str(config_path),
-                    "--hardware", str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
-                    "--model-fingerprint", str(EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json"),
-                ])
+                code = main(
+                    [
+                        "validate",
+                        "--config",
+                        str(config_path),
+                        "--hardware",
+                        str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
+                        "--model-fingerprint",
+                        str(EVIDENCE / "2026-12-08-p5-2-model-fingerprint-qwen3.json"),
+                    ]
+                )
         result = json.loads(output.getvalue())
         self.assertEqual(code, 2)
         self.assertEqual(result["status"], "ineligible")
@@ -430,18 +612,28 @@ class RuntimeConfigCliTests(unittest.TestCase):
             model["model"]["weights"][0]["sha256"] = artifact_hash
             model_hash = canonical_digest(model["model"])
             model["fingerprints"]["model_sha256"] = model_hash
-            model["fingerprints"]["runtime_contract_sha256"] = canonical_digest({"model_sha256": model_hash, "runtime_contract": model["runtime_contract"]})
+            model["fingerprints"]["runtime_contract_sha256"] = canonical_digest(
+                {"model_sha256": model_hash, "runtime_contract": model["runtime_contract"]}
+            )
             config_path = root / "config.json"
             model_path = root / "model-fingerprint.json"
             config_path.write_text(json.dumps(config))
             model_path.write_text(json.dumps(model))
             output = io.StringIO()
-            with mock.patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ""}), contextlib.redirect_stdout(output):
-                code = main([
-                    "validate", "--config", str(config_path),
-                    "--hardware", str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
-                    "--model-fingerprint", str(model_path),
-                ])
+            with mock.patch.dict(
+                os.environ, {"CUDA_VISIBLE_DEVICES": ""}
+            ), contextlib.redirect_stdout(output):
+                code = main(
+                    [
+                        "validate",
+                        "--config",
+                        str(config_path),
+                        "--hardware",
+                        str(EVIDENCE / "2026-12-08-p4-1-hardware-fingerprint-fedora.json"),
+                        "--model-fingerprint",
+                        str(model_path),
+                    ]
+                )
             result = json.loads(output.getvalue())
             self.assertEqual(code, 0)
             self.assertEqual(result["status"], "eligible")
@@ -450,7 +642,11 @@ class RuntimeConfigCliTests(unittest.TestCase):
     def evaluate(self, config: dict, hardware: dict, model: dict, gates: dict) -> dict:
         artifacts = model.get("model", {}).get("weights", [])
         verified_hash = artifacts[0].get("sha256") if artifacts else None
-        visible = [config["selection"]["device_uuid"]] if config["selection"]["backend"] != "cpu" else None
+        visible = (
+            [config["selection"]["device_uuid"]]
+            if config["selection"]["backend"] != "cpu"
+            else None
+        )
         return validate_config(config, hardware, model, gates, verified_hash, visible)
 
     def recommendation_inputs(self, directory: Path) -> dict:
@@ -468,10 +664,12 @@ class RuntimeConfigCliTests(unittest.TestCase):
         model["model"]["weights"][0]["sha256"] = model_sha
         model_hash = canonical_digest(model["model"])
         model["fingerprints"]["model_sha256"] = model_hash
-        model["fingerprints"]["runtime_contract_sha256"] = canonical_digest({
-            "model_sha256": model_hash,
-            "runtime_contract": model["runtime_contract"],
-        })
+        model["fingerprints"]["runtime_contract_sha256"] = canonical_digest(
+            {
+                "model_sha256": model_hash,
+                "runtime_contract": model["runtime_contract"],
+            }
+        )
         config = copy.deepcopy(self.cpu_config)
         config["model"] = {"path": str(model_file), "sha256": model_sha}
         config["runtime"].update({"context_tokens": 256, "max_new_tokens": 8})
@@ -485,7 +683,9 @@ class RuntimeConfigCliTests(unittest.TestCase):
         for candidate in calibration["candidates"]:
             candidate["preflight"]["model_sha256"] = model_sha
             candidate["preflight"]["model_file_verified"] = True
-        unpinned = json.loads((EVIDENCE / "2026-12-08-p4-5a-t5500-cpu/affinity/calibration.json").read_text())
+        unpinned = json.loads(
+            (EVIDENCE / "2026-12-08-p4-5a-t5500-cpu/affinity/calibration.json").read_text()
+        )
         unpinned["model_file_sha256"] = model_sha
         unpinned["model_fingerprint_sha256"] = model_hash
         unpinned["cpu_binary_sha256"] = cpu_sha

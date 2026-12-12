@@ -26,8 +26,7 @@ def snapshot(value: str = "baseline") -> dict:
     return {
         "schema": "llm.asm.bounded-search-dependencies-v1",
         "dimensions": {
-            key: ("a" * 40 if key == "source_commit" else "a" * 64)
-            for key in DIMENSIONS
+            key: ("a" * 40 if key == "source_commit" else "a" * 64) for key in DIMENSIONS
         },
     }
 
@@ -51,9 +50,7 @@ class BoundedSearchInvalidationTests(unittest.TestCase):
                 )
                 result = compare_snapshots(baseline, current)
                 self.assertEqual(set(result["rerun"]), set(expected))
-                self.assertEqual(
-                    set(result["reusable"]), set(TEST_DEPENDENCIES) - set(expected)
-                )
+                self.assertEqual(set(result["reusable"]), set(TEST_DEPENDENCIES) - set(expected))
 
     def test_driver_and_gpu_topology_do_not_invalidate_cpu_searches(self) -> None:
         baseline = snapshot()
@@ -65,9 +62,7 @@ class BoundedSearchInvalidationTests(unittest.TestCase):
             current = json.loads(json.dumps(baseline))
             current["dimensions"][dimension] = "b" * 64
             result = compare_snapshots(baseline, current)
-            self.assertEqual(
-                set(result["rerun"]), {"gpu_model_inference", "gpu_table_lookup"}
-            )
+            self.assertEqual(set(result["rerun"]), {"gpu_model_inference", "gpu_table_lookup"})
             self.assertIn("cpu_model_inference", result["reusable"])
             self.assertIn("cpu_table_lookup", result["reusable"])
 
@@ -86,23 +81,16 @@ class BoundedSearchInvalidationTests(unittest.TestCase):
             current = json.loads(json.dumps(baseline))
             current["dimensions"][dimension] = "b" * 64
             result = compare_snapshots(baseline, current)
-            self.assertEqual(
-                set(result["rerun"]), {"cpu_model_inference", "gpu_model_inference"}
-            )
+            self.assertEqual(set(result["rerun"]), {"cpu_model_inference", "gpu_model_inference"})
 
     def test_unknown_dependency_fails_closed_only_for_dependent_tests(self) -> None:
         baseline = snapshot()
         current = json.loads(json.dumps(baseline))
         current["dimensions"]["driver_sha256"] = None
         result = compare_snapshots(baseline, current)
-        self.assertEqual(
-            set(result["rerun"]), {"gpu_model_inference", "gpu_table_lookup"}
-        )
+        self.assertEqual(set(result["rerun"]), {"gpu_model_inference", "gpu_table_lookup"})
         self.assertTrue(
-            all(
-                item["reason"] == "dependency_unknown"
-                for item in result["rerun"].values()
-            )
+            all(item["reason"] == "dependency_unknown" for item in result["rerun"].values())
         )
 
     def test_malformed_dimensions_are_rejected(self) -> None:
@@ -140,9 +128,7 @@ class BoundedSearchInvalidationTests(unittest.TestCase):
             )
             self.assertEqual(completed.returncode, 0, completed.stderr)
             result = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(
-                set(result["rerun"]), {"gpu_model_inference", "gpu_table_lookup"}
-            )
+            self.assertEqual(set(result["rerun"]), {"gpu_model_inference", "gpu_table_lookup"})
             self.assertEqual(load_snapshot(old_path), snapshot())
 
 

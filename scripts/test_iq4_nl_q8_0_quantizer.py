@@ -19,10 +19,12 @@ class Q8_0QuantizerTests(unittest.TestCase):
             if count >= 32:
                 x[:32] = np.linspace(-1, 1, 32, dtype=np.float32)
             payload = struct.pack("<I", count // 32) + x.astype("<f4").tobytes()
-            runtime = subprocess.run([str(BIN), "--quantize"], input=payload,
-                                     capture_output=True, check=True)
-            oracle = subprocess.run([str(BIN), "--quantize-oracle"], input=payload,
-                                    capture_output=True, check=True)
+            runtime = subprocess.run(
+                [str(BIN), "--quantize"], input=payload, capture_output=True, check=True
+            )
+            oracle = subprocess.run(
+                [str(BIN), "--quantize-oracle"], input=payload, capture_output=True, check=True
+            )
             expected = quantize_q8_0(x)
             self.assertEqual(runtime.stdout, oracle.stdout)
             self.assertEqual(runtime.stdout, expected)

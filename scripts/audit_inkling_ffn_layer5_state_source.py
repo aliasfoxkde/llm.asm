@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit the pinned graph path that produces Inkling's layer-5 raw block state."""
+
 from __future__ import annotations
 
 import argparse
@@ -31,7 +32,9 @@ def sha256(path: Path) -> str:
 def audit(upstream: Path, evidence: Path) -> dict:
     revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if revision != SOURCE_REVISION:
         raise ValueError(f"pinned upstream revision differs: {revision}")
@@ -39,7 +42,8 @@ def audit(upstream: Path, evidence: Path) -> dict:
     source = source_path.read_text()
     start = source.index("ggml_tensor * llama_model_inkling2::graph::build_layer")
     end = source.index(
-        "void llama_model_inkling2::graph::build_output", start,
+        "void llama_model_inkling2::graph::build_output",
+        start,
     )
     layer = source[start:end]
     anchors = (
@@ -82,17 +86,23 @@ def audit(upstream: Path, evidence: Path) -> dict:
     inventory = json.loads(inventory_path.read_text())
     metadata = inventory["metadata"]
     pattern = metadata["inkling2_loop.attention.sliding_window_pattern"]
-    if (raw_meta.get("source_revision") != SOURCE_REVISION or
-        raw_meta.get("state_slots") != "29,41" or
-        residual_meta.get("source_revision") != SOURCE_REVISION or
-        residual_meta.get("attn_res_block_size") != "6" or
-        ffn_meta.get("source_revision") != SOURCE_REVISION or
-        ffn_meta.get("attn_res_block_size") != "6" or
-        inventory.get("metadata", {}).get("inkling2_loop.attn_res.block_size") != 6 or
-        pattern[5] is not False):
-        raise ValueError("model/capture metadata does not identify the layer-5 full-attention boundary")
+    if (
+        raw_meta.get("source_revision") != SOURCE_REVISION
+        or raw_meta.get("state_slots") != "29,41"
+        or residual_meta.get("source_revision") != SOURCE_REVISION
+        or residual_meta.get("attn_res_block_size") != "6"
+        or ffn_meta.get("source_revision") != SOURCE_REVISION
+        or ffn_meta.get("attn_res_block_size") != "6"
+        or inventory.get("metadata", {}).get("inkling2_loop.attn_res.block_size") != 6
+        or pattern[5] is not False
+    ):
+        raise ValueError(
+            "model/capture metadata does not identify the layer-5 full-attention boundary"
+        )
     if len(ffn_records) != 6 or [item["visit"] for item in ffn_records] != [0, 0, 1, 1, 2, 2]:
-        raise ValueError("P1.217 callback trace does not contain the expected limited graph indices")
+        raise ValueError(
+            "P1.217 callback trace does not contain the expected limited graph indices"
+        )
     graph_indices = [
         int(item["node"].rsplit("-", maxsplit=1)[1])
         for item in ffn_records
@@ -101,7 +111,10 @@ def audit(upstream: Path, evidence: Path) -> dict:
     if graph_indices != [11, 29, 41]:
         raise ValueError("P1.217 callback trace does not cover graph indices 11/29/41")
     for index, attention, ffn_input in zip(
-        graph_indices, ffn_records[::2], ffn_records[1::2], strict=True,
+        graph_indices,
+        ffn_records[::2],
+        ffn_records[1::2],
+        strict=True,
     ):
         if (
             (attention.get("role"), attention.get("node"), attention.get("op"))
@@ -116,11 +129,18 @@ def audit(upstream: Path, evidence: Path) -> dict:
 
     for slot in ("29", "41"):
         state = raw_visits[slot]["block_last_raw_state"]
-        if (state.get("node_name") != "l_out-5" or state.get("op") != "ADD" or
-            state.get("type") != "f32" or state.get("shape") != "2304,8,1,1"):
+        if (
+            state.get("node_name") != "l_out-5"
+            or state.get("op") != "ADD"
+            or state.get("type") != "f32"
+            or state.get("shape") != "2304,8,1,1"
+        ):
             raise ValueError(f"captured block-last producer differs at slot {slot}")
-    if (len(residual_visits) != 3 or
-        [item.get("slot") for item in residual_visits] != ["11", "29", "41"]):
+    if len(residual_visits) != 3 or [item.get("slot") for item in residual_visits] != [
+        "11",
+        "29",
+        "41",
+    ]:
         raise ValueError("P1.218 does not match the expected three captured residual visits")
 
     return {

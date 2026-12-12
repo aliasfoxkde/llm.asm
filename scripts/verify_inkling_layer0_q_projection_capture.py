@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the pinned Inkling token-input to layer-0 Q projection capture."""
+
 from __future__ import annotations
 
 import argparse
@@ -44,7 +45,9 @@ def verify(
         raise ValueError("remote model SHA-256 proof is missing or differs")
     source_revision = subprocess.run(
         ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     if source_revision != SOURCE_REVISION:
         raise ValueError(f"pinned source revision mismatch: {source_revision}")
@@ -55,7 +58,9 @@ def verify(
 
     artifact_hashes_path = evidence / "2026-12-07-p1-332-artifact-hashes.json"
     artifact_hashes = json.loads(artifact_hashes_path.read_text())
-    capture_program = Path(__file__).resolve().parent / "reference/inkling_layer0_q_projection_capture.cpp"
+    capture_program = (
+        Path(__file__).resolve().parent / "reference/inkling_layer0_q_projection_capture.cpp"
+    )
     if (
         artifact_hashes.get("model_sha256") != MODEL_SHA256
         or artifact_hashes.get("source_revision") != SOURCE_REVISION
@@ -76,7 +81,16 @@ def verify(
     ):
         if sha256(path) != expected:
             raise ValueError(f"pinned evidence hash differs: {path.name}")
-    if json.loads(token_fixture.read_text()).get("token_ids") != [1775, 149884, 220, 16, 196986, 220, 16, 30]:
+    if json.loads(token_fixture.read_text()).get("token_ids") != [
+        1775,
+        149884,
+        220,
+        16,
+        196986,
+        220,
+        16,
+        30,
+    ]:
         raise ValueError("pinned eight-token fixture differs")
     p1311 = json.loads(p1311_path.read_text())
     if (
@@ -106,17 +120,23 @@ def verify(
         raise ValueError("captured role set differs")
     for role, (type_name, shape) in expected_roles.items():
         record = visit[role]
-        if record.get("type") != type_name.lower() or tuple(int(x) for x in str(record["shape"]).split(",")) != shape:
+        if (
+            record.get("type") != type_name.lower()
+            or tuple(int(x) for x in str(record["shape"]).split(",")) != shape
+        ):
             raise ValueError(f"{role} descriptor differs")
-    if visit["layer_input"].get("op") != "MUL" or visit["layer_input"].get("source1_name") != "token_embd_norm.weight":
-        raise ValueError("layer input is not the token embedding normalization output")
     if (
-        visit["attention_rms_output"].get("op") != "RMS_NORM"
-        or visit["attention_rms_output"].get("source0_name") != visit["layer_input"].get("node_name")
+        visit["layer_input"].get("op") != "MUL"
+        or visit["layer_input"].get("source1_name") != "token_embd_norm.weight"
     ):
+        raise ValueError("layer input is not the token embedding normalization output")
+    if visit["attention_rms_output"].get("op") != "RMS_NORM" or visit["attention_rms_output"].get(
+        "source0_name"
+    ) != visit["layer_input"].get("node_name"):
         raise ValueError("attention input normalization operator differs")
     if (
-        visit["q_projection_input"].get("source0_name") != visit["attention_rms_output"].get("node_name")
+        visit["q_projection_input"].get("source0_name")
+        != visit["attention_rms_output"].get("node_name")
         or visit["q_projection_input"].get("source1_name") != "blk.0.attn_norm.weight"
     ):
         raise ValueError("Q projection activation is not the learned attention-normalized input")
@@ -124,20 +144,32 @@ def verify(
         raise ValueError("selected Q projection output is not MUL_MAT")
     if visit["q_projection_output"].get("source0_name") != "blk.0.attn_q.weight":
         raise ValueError("selected Q projection weight differs")
-    if visit["q_projection_input"].get("node_name") != visit["q_projection_output"].get("source1_name"):
+    if visit["q_projection_input"].get("node_name") != visit["q_projection_output"].get(
+        "source1_name"
+    ):
         raise ValueError("selected Q projection input is not its captured activation source")
 
     _, raw_visits = parse(raw_trace)
     embedded = read_values(visit["layer_input"])
     expected_29 = np.fromiter(
-        (float.fromhex(value) for value in raw_visits["29"]["block_previous_raw_state"]["values_hex"].split(",")),
+        (
+            float.fromhex(value)
+            for value in raw_visits["29"]["block_previous_raw_state"]["values_hex"].split(",")
+        ),
         dtype=np.float32,
     ).reshape(1, 1, 8, 2304)
     expected_41 = np.fromiter(
-        (float.fromhex(value) for value in raw_visits["41"]["block_previous_raw_state"]["values_hex"].split(",")),
+        (
+            float.fromhex(value)
+            for value in raw_visits["41"]["block_previous_raw_state"]["values_hex"].split(",")
+        ),
         dtype=np.float32,
     ).reshape(1, 1, 8, 2304)
-    if embedded.shape != expected_29.shape or not np.array_equal(embedded, expected_29) or not np.array_equal(embedded, expected_41):
+    if (
+        embedded.shape != expected_29.shape
+        or not np.array_equal(embedded, expected_29)
+        or not np.array_equal(embedded, expected_41)
+    ):
         raise AssertionError("captured layer-0 input differs from computed P1.311 token state")
 
     inventory = json.loads(inventory_path.read_text())
@@ -177,7 +209,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     model_group = parser.add_mutually_exclusive_group(required=True)
     model_group.add_argument("--model", type=Path)
-    model_group.add_argument("--model-sha256", help="SHA-256 independently computed on the capture host")
+    model_group.add_argument(
+        "--model-sha256", help="SHA-256 independently computed on the capture host"
+    )
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, default=Path("build/p1-165-upstream"))
     parser.add_argument("--evidence", type=Path, default=Path("docs/history/evidence"))

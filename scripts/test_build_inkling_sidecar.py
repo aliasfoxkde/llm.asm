@@ -17,7 +17,9 @@ def read(name):
 class InklingSidecarTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.inventory_raw, cls.inventory = read("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
+        cls.inventory_raw, cls.inventory = read(
+            "2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"
+        )
         _, cls.manifest = read("2026-12-04-inkling-model-manifest.json")
         _, report = read("2026-12-05-p1-123-metadata-validation-iq3s.json")
         cls.report = report
@@ -27,11 +29,28 @@ class InklingSidecarTests(unittest.TestCase):
         self.assertEqual(len(sidecar["tensors"]), 704)
         self.assertFalse(sidecar["execution"]["executable"])
         self.assertFalse(sidecar["execution"]["payload_transformed"])
-        self.assertEqual(sidecar["source"]["sha256"], "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb")
+        self.assertEqual(
+            sidecar["source"]["sha256"],
+            "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+        )
         original = self.inventory["tensors"][0]
         mapped = sidecar["tensors"][0]
-        self.assertEqual((mapped["source_name"], mapped["shape"], mapped["ggml_type_id"], mapped["source_offset"], mapped["byte_size"]),
-                         (original["name"], original["shape"], original["type_id"], original["offset"], original["byte_size"]))
+        self.assertEqual(
+            (
+                mapped["source_name"],
+                mapped["shape"],
+                mapped["ggml_type_id"],
+                mapped["source_offset"],
+                mapped["byte_size"],
+            ),
+            (
+                original["name"],
+                original["shape"],
+                original["type_id"],
+                original["offset"],
+                original["byte_size"],
+            ),
+        )
         self.assertTrue(all(item["runtime_supported"] is False for item in sidecar["tensors"]))
 
     def test_rejects_unpinned_manifest_revision(self):

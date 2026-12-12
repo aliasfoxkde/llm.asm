@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Bridge later-pass control captures to the FFN normalization input graph."""
+
 from __future__ import annotations
 
 import argparse
@@ -49,8 +50,11 @@ def parse_graph(path: Path) -> tuple[dict[str, str], list[dict]]:
                 if node_id in current["nodes"]:
                     raise ValueError(f"duplicate graph node at line {line_number}")
                 current["nodes"][node_id] = {
-                    "op": fields[2], "type": fields[3], "shape": fields[4],
-                    "name": fields[5], "role": fields[6],
+                    "op": fields[2],
+                    "type": fields[3],
+                    "shape": fields[4],
+                    "name": fields[5],
+                    "role": fields[6],
                     "src": [int(value) for value in fields[7:]],
                 }
             elif len(fields) == 2:
@@ -97,7 +101,10 @@ def validate(model: Path, graph_path: Path, control_path: Path) -> dict:
         raise ValueError("model hash mismatch")
     graph_meta, graphs = parse_graph(graph_path)
     control_meta, controls = parse_control(control_path)
-    if graph_meta.get("source_revision") != SOURCE_REVISION or control_meta.get("source_revision") != SOURCE_REVISION:
+    if (
+        graph_meta.get("source_revision") != SOURCE_REVISION
+        or control_meta.get("source_revision") != SOURCE_REVISION
+    ):
         raise ValueError("source revision mismatch")
     if graph_meta.get("prompt_token_count") != "8" or control_meta.get("prompt_token_count") != "8":
         raise ValueError("prompt token count mismatch")
@@ -131,20 +138,26 @@ def validate(model: Path, graph_path: Path, control_path: Path) -> dict:
             if nodes[src[0]]["op"] != "SUB" or nodes[src[1]]["op"] != "MUL":
                 raise ValueError(f"control ADD source operations differ at slot {slot}")
             control = controls[str(slot)]["control_output"]
-            if (control.get("op"), control.get("type"), control.get("shape")) != ("ADD", "f32", SHAPE):
+            if (control.get("op"), control.get("type"), control.get("shape")) != (
+                "ADD",
+                "f32",
+                SHAPE,
+            ):
                 raise ValueError(f"control capture contract differs at slot {slot}")
             if control.get("node_name") != root["name"]:
                 raise ValueError(f"cross-capture control node label differs at slot {slot}")
             control_node_name = root["name"]
 
-        results.append({
-            "state_slot": slot,
-            "norm_callback": visit["norm_node"],
-            "norm_input_op": root["op"],
-            "norm_input_type": root["type"],
-            "norm_input_shape": root["shape"],
-            "control_node_label": control_node_name,
-        })
+        results.append(
+            {
+                "state_slot": slot,
+                "norm_callback": visit["norm_node"],
+                "norm_input_op": root["op"],
+                "norm_input_type": root["type"],
+                "norm_input_shape": root["shape"],
+                "control_node_label": control_node_name,
+            }
+        )
 
     return {
         "task": "P1.224",

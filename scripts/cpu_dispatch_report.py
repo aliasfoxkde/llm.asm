@@ -8,7 +8,14 @@ import subprocess
 
 
 REQUIRED_FEATURES = {
-    "SSE4.2", "AVX", "AVX2", "FMA", "F16C", "OSXSAVE", "AVX_STATE", "AVX2_USABLE",
+    "SSE4.2",
+    "AVX",
+    "AVX2",
+    "FMA",
+    "F16C",
+    "OSXSAVE",
+    "AVX_STATE",
+    "AVX2_USABLE",
 }
 SUPPORTED_KERNEL_FAMILIES = {"AVX2_Q8", "SCALAR_Q8_SAFE"}
 
@@ -25,7 +32,7 @@ def parse_cpu_dispatch_report(raw: str) -> dict:
         if line.startswith("features:"):
             if feature_text is not None:
                 raise CpuDispatchReportError("duplicate features line")
-            feature_text = line[len("features:"):].strip()
+            feature_text = line[len("features:") :].strip()
             continue
         if "=" not in line:
             raise CpuDispatchReportError(f"unrecognized CPU info line: {line!r}")
@@ -63,7 +70,8 @@ def parse_cpu_dispatch_report(raw: str) -> dict:
     if kernel_family not in SUPPORTED_KERNEL_FAMILIES:
         raise CpuDispatchReportError(f"unsupported startup kernel family: {kernel_family}")
     if kernel_family == "SCALAR_Q8_SAFE" and fields.get("execution_backend") not in {
-        None, "SCALAR_SAFE (baseline CPU fallback)"
+        None,
+        "SCALAR_SAFE (baseline CPU fallback)",
     }:
         raise CpuDispatchReportError("SAFE_CPU report has an unexpected execution backend")
     return {
@@ -80,8 +88,9 @@ def parse_cpu_dispatch_report(raw: str) -> dict:
 def collect_cpu_dispatch_report(binary: str | pathlib.Path) -> dict:
     """Run the binary's lightweight CPU-only info route and return parsed output."""
     try:
-        result = subprocess.run([str(binary), "--cpu-info"], capture_output=True,
-                                text=True, check=False, timeout=15)
+        result = subprocess.run(
+            [str(binary), "--cpu-info"], capture_output=True, text=True, check=False, timeout=15
+        )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise CpuDispatchReportError(f"unable to run --cpu-info: {exc}") from exc
     if result.returncode:

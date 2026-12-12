@@ -79,7 +79,7 @@ def build_access_trace(token_ids: list[int]) -> list[dict[str, object]]:
             raise ValueError(f"token ID {token_id} at position {position} is out of range")
         context = [token_id]
         cut = False
-        history = reversed(token_ids[max(0, position - 2):position])
+        history = reversed(token_ids[max(0, position - 2) : position])
         for prior in history:
             if cut or prior == EOS_TOKEN_ID:
                 cut = True
@@ -89,10 +89,12 @@ def build_access_trace(token_ids: list[int]) -> list[dict[str, object]]:
         while len(context) < NGRAM_SIZE:
             cut = True
             context.append(EOS_TOKEN_ID)
-        trace.append({
-            "position": position,
-            "token_id": token_id,
-            "context": context,
-            "rows": list(reference_rows(tuple(context))),
-        })
+        trace.append(
+            {
+                "position": position,
+                "token_id": token_id,
+                "context": context,
+                "rows": list(reference_rows(tuple(context))),
+            }
+        )
     return trace

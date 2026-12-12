@@ -27,10 +27,14 @@ def inputs():
     }
     raw_inventory = paths["inventory"].read_bytes()
     return (
-        json.loads(paths["model_manifest"].read_text()), json.loads(raw_inventory),
-        hashlib.sha256(raw_inventory).hexdigest(), json.loads(paths["role_map"].read_text()),
-        json.loads(paths["metadata"].read_text()), json.loads(paths["input_contract"].read_text()),
-        json.loads(paths["template_render"].read_text()), json.loads(paths["stop_tokens"].read_text()),
+        json.loads(paths["model_manifest"].read_text()),
+        json.loads(raw_inventory),
+        hashlib.sha256(raw_inventory).hexdigest(),
+        json.loads(paths["role_map"].read_text()),
+        json.loads(paths["metadata"].read_text()),
+        json.loads(paths["input_contract"].read_text()),
+        json.loads(paths["template_render"].read_text()),
+        json.loads(paths["stop_tokens"].read_text()),
     )
 
 
@@ -45,8 +49,10 @@ class InklingConverterInputPreflightTest(unittest.TestCase):
         self.assertFalse(result["conversion_allowed"])
         self.assertFalse(result["runtime_executable"])
         self.assertEqual(result["tensor_count"], 704)
-        self.assertEqual(result["metadata_variants_checked"], [
-            "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf", "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf"])
+        self.assertEqual(
+            result["metadata_variants_checked"],
+            ["Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf", "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf"],
+        )
 
     def test_rejects_inventory_role_map_drift(self):
         args = list(inputs())

@@ -16,7 +16,9 @@ SCHEMA_PATH = ROOT / "docs/formats/hardware-fingerprint-v1.schema.json"
 
 
 def canonical_json(value: object) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+        "utf-8"
+    )
 
 
 def calculate_fingerprints(document: dict) -> dict[str, str]:
@@ -47,7 +49,9 @@ class HardwareFingerprintTests(unittest.TestCase):
             self.skipTest("optional jsonschema package is unavailable")
         schema = json.loads(SCHEMA_PATH.read_text())
         jsonschema.Draft202012Validator.check_schema(schema)
-        validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+        validator = jsonschema.Draft202012Validator(
+            schema, format_checker=jsonschema.FormatChecker()
+        )
         for host in ("fedora", "t5500"):
             with self.subTest(host=host):
                 validator.validate(load_example(host))
@@ -59,15 +63,25 @@ class HardwareFingerprintTests(unittest.TestCase):
                 self.assertEqual(document["fingerprints"], calculate_fingerprints(document))
 
     def test_current_source_t5500_snapshot_matches_schema_and_digests(self) -> None:
-        document = json.loads((EVIDENCE / "2026-12-08-p2-13h-t5500-current-source/hardware-fingerprint-current-source.json").read_text())
+        document = json.loads(
+            (
+                EVIDENCE
+                / "2026-12-08-p2-13h-t5500-current-source/hardware-fingerprint-current-source.json"
+            ).read_text()
+        )
         self.assertEqual(document["fingerprints"], calculate_fingerprints(document))
-        self.assertEqual(document["fingerprints"]["hardware_sha256"], load_example("t5500")["fingerprints"]["hardware_sha256"])
+        self.assertEqual(
+            document["fingerprints"]["hardware_sha256"],
+            load_example("t5500")["fingerprints"]["hardware_sha256"],
+        )
         try:
             import jsonschema
         except ImportError:
             return
         schema = json.loads(SCHEMA_PATH.read_text())
-        jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).validate(document)
+        jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).validate(
+            document
+        )
 
     def test_runtime_observations_and_host_alias_do_not_change_fingerprints(self) -> None:
         document = load_example("t5500")
@@ -81,7 +95,9 @@ class HardwareFingerprintTests(unittest.TestCase):
         document = load_example("t5500")
         for mutate in (
             lambda item: item["system"].__setitem__("kernel", "6.8.0-test"),
-            lambda item: item["execution_environment"]["gpu_peer_access"][0].__setitem__("can_access_peer", False),
+            lambda item: item["execution_environment"]["gpu_peer_access"][0].__setitem__(
+                "can_access_peer", False
+            ),
         ):
             changed = copy.deepcopy(document)
             mutate(changed)

@@ -3,6 +3,7 @@
 
 Run: python3 scripts/test_session_queue.py -v
 """
+
 import sys
 import threading
 import time
@@ -11,22 +12,11 @@ import unittest
 sys.path.insert(0, "scripts")
 
 from session import (
-    CancelledError,
-    EventKind,
     FakeEngineAdapter,
-    GenerationError,
-    GenerationResult,
-    IdempotencyConflictError,
-    InvalidStateError,
-    Operation,
-    OperationStatus,
     QueueFullError,
     Revision,
     SessionIdentity,
-    SessionState,
     StaleRevisionError,
-    ToolCall,
-    ToolResult,
 )
 from session.coordinator import SessionCoordinator
 
@@ -34,10 +24,15 @@ from session.coordinator import SessionCoordinator
 class TestBoundedFIFOQueue(unittest.TestCase):
     def _make_coordinator(self, queue_capacity=5):
         identity = SessionIdentity(
-            session_id="sess_test", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         adapter = FakeEngineAdapter()
         return SessionCoordinator(identity, adapter, queue_capacity=queue_capacity)
@@ -78,10 +73,15 @@ class TestBoundedFIFOQueue(unittest.TestCase):
 class TestOperationStatus(unittest.TestCase):
     def _make_coordinator(self):
         identity = SessionIdentity(
-            session_id="sess_test", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         adapter = FakeEngineAdapter()
         return SessionCoordinator(identity, adapter)
@@ -112,10 +112,15 @@ class TestOperationStatus(unittest.TestCase):
 class TestCancellation(unittest.TestCase):
     def _make_coordinator(self):
         identity = SessionIdentity(
-            session_id="sess_test", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         adapter = FakeEngineAdapter()
         return SessionCoordinator(identity, adapter)
@@ -145,10 +150,15 @@ class TestCancellation(unittest.TestCase):
 class TestConcurrentProducers(unittest.TestCase):
     def _make_coordinator(self):
         identity = SessionIdentity(
-            session_id="sess_test", schema_version="1", model_hash="m1",
-            tokenizer_hash="t1", template_id="qwen3",
-            system_instruction_hash="s1", tool_registry_hash="tr1",
-            kv_format="kv1", context_capacity=4096,
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
         )
         adapter = FakeEngineAdapter()
         return SessionCoordinator(identity, adapter, queue_capacity=20)
@@ -163,9 +173,7 @@ class TestConcurrentProducers(unittest.TestCase):
             try:
                 for i in range(3):
                     rev = coord.revision
-                    op = coord.submit_user_message(
-                        f"{msg_prefix}{i}", rev, f"{key_prefix}{i}"
-                    )
+                    op = coord.submit_user_message(f"{msg_prefix}{i}", rev, f"{key_prefix}{i}")
                     ops.append(op)
                     time.sleep(0.01)
             except Exception as e:

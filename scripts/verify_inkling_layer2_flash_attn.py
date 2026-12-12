@@ -57,9 +57,7 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
     max_bias = float.fromhex(visit["max_bias_hex"])
     softcap = np.float32(float.fromhex(visit["logit_softcap_hex"]))
     if max_bias != 0.0 or softcap != 0.0:
-        raise ValueError(
-            "dense reference currently requires zero ALiBi bias and softcap"
-        )
+        raise ValueError("dense reference currently requires zero ALiBi bias and softcap")
     if sink.size != query_heads:
         raise ValueError("flash sink width differs from query head count")
     if np.any((indices < 0) | (indices >= 1025)):
@@ -111,10 +109,7 @@ def main() -> int:
     if len(visits) != 1:
         raise ValueError(f"expected one layer-2 flash visit, found {len(visits)}")
     visit = visits[0]
-    if (
-        visit.get("callback_requests") != "48"
-        or visit.get("callback_observations") != "48"
-    ):
+    if visit.get("callback_requests") != "48" or visit.get("callback_observations") != "48":
         raise ValueError("layer-2 FLASH_ATTN_EXT callback coverage differs")
     tensors = visit["tensors"]
     required = (
@@ -141,9 +136,7 @@ def main() -> int:
         or key_shape[0] != 128
         or (key_shape[2:] != (8, 1) or value_shape != key_shape)
     ):
-        raise ValueError(
-            "layer-2 Q/K/V shapes differ from the SWA grouped-query contract"
-        )
+        raise ValueError("layer-2 Q/K/V shapes differ from the SWA grouped-query contract")
     key_length = key_shape[1]
     if mask_shape != (key_length, 8, 1, 1) or index_shape != mask_shape:
         raise ValueError("layer-2 mask/index dimensions differ from the K/V cache")

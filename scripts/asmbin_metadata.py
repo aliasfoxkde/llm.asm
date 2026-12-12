@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Versioned tensor descriptor table for the next .asmbin container revision."""
+
 from dataclasses import dataclass
 import struct
 
@@ -100,8 +101,18 @@ def encode_table(descriptors):
         if expected_length(desc) != desc.length:
             raise ValueError("tensor length does not match dimensions and layout")
         dims = (*desc.dims, 0)[:2]
-        body.extend(ENTRY.pack(desc.tensor_id, desc.layer, desc.dtype, desc.layout,
-                               len(desc.dims), *dims, desc.offset, desc.length))
+        body.extend(
+            ENTRY.pack(
+                desc.tensor_id,
+                desc.layer,
+                desc.dtype,
+                desc.layout,
+                len(desc.dims),
+                *dims,
+                desc.offset,
+                desc.length,
+            )
+        )
     ranges = sorted((d.offset, d.offset + d.length) for d in descriptors)
     if any(start < previous_end for (_, previous_end), (start, _) in zip(ranges, ranges[1:])):
         raise ValueError("tensor data ranges overlap")
@@ -113,18 +124,32 @@ def decode_table(blob, file_size):
     if len(blob) < HEADER_BYTES:
         raise ValueError("truncated tensor metadata header")
     magic, version, header_bytes, entry_bytes, count = HEADER.unpack_from(blob)
-    if magic != MAGIC or version != VERSION or header_bytes != HEADER_BYTES or entry_bytes != ENTRY_BYTES:
+    if (
+        magic != MAGIC
+        or version != VERSION
+        or header_bytes != HEADER_BYTES
+        or entry_bytes != ENTRY_BYTES
+    ):
         raise ValueError("unsupported tensor metadata header")
-    if count > (len(blob) - HEADER_BYTES) // ENTRY_BYTES or len(blob) != HEADER_BYTES + count * ENTRY_BYTES:
+    if (
+        count > (len(blob) - HEADER_BYTES) // ENTRY_BYTES
+        or len(blob) != HEADER_BYTES + count * ENTRY_BYTES
+    ):
         raise ValueError("tensor metadata table size mismatch")
     result = []
     for i in range(count):
-        tensor_id, layer, dtype, layout, rank, d0, d1, offset, length = ENTRY.unpack_from(blob, HEADER_BYTES + i * ENTRY_BYTES)
+        tensor_id, layer, dtype, layout, rank, d0, d1, offset, length = ENTRY.unpack_from(
+            blob, HEADER_BYTES + i * ENTRY_BYTES
+        )
         if rank not in (1, 2) or (rank == 1 and d1 != 0):
             raise ValueError("invalid tensor rank")
         dims = (d0,) if rank == 1 else (d0, d1)
         desc = TensorDescriptor(tensor_id, layer, dtype, layout, dims, offset, length)
-        if desc.tensor_id not in KNOWN_IDS or desc.layer != GLOBAL_LAYER and not 0 <= desc.layer < GLOBAL_LAYER:
+        if (
+            desc.tensor_id not in KNOWN_IDS
+            or desc.layer != GLOBAL_LAYER
+            and not 0 <= desc.layer < GLOBAL_LAYER
+        ):
             raise ValueError("unknown tensor descriptor identity")
         if offset > file_size or length > file_size - offset:
             raise ValueError("tensor range exceeds file size")

@@ -99,10 +99,7 @@ def validate(aggregate_trace: Path, topk_trace: Path, conv_traces: list[Path]) -
     meta, visits = parse(aggregate_trace, "inkling-ffn-moe-aggregate-capture-v1")
     topk_meta, topk_visits = parse_topk(topk_trace)
     for pin in (meta, topk_meta):
-        if (
-            pin.get("source_revision") != SOURCE_REVISION
-            or pin.get("prompt_token_count") != "8"
-        ):
+        if pin.get("source_revision") != SOURCE_REVISION or pin.get("prompt_token_count") != "8":
             raise ValueError("capture source/prompt metadata mismatch")
     if meta.get("state_slots") != ",".join(SLOTS) or set(visits) != set(SLOTS):
         raise ValueError("aggregate visit metadata mismatch")
@@ -131,22 +128,14 @@ def validate(aggregate_trace: Path, topk_trace: Path, conv_traces: list[Path]) -
             weights = np.ascontiguousarray(
                 roles["applied_weights"]["values"], dtype=np.float32
             ).reshape(8, TOP_K)
-            weighted = roles["weighted_expert_outputs"]["values"].reshape(
-                8, TOP_K, EMBEDDING
-            )
-            expected = roles["ffn_moe_aggregated_output"]["values"].reshape(
-                8, EMBEDDING
-            )
+            weighted = roles["weighted_expert_outputs"]["values"].reshape(8, TOP_K, EMBEDDING)
+            expected = roles["ffn_moe_aggregated_output"]["values"].reshape(8, EMBEDDING)
             selected = np.ascontiguousarray(
                 topk_visits[slot]["roles"]["selected_experts"]["values"], dtype=np.int32
             ).reshape(8, TOP_K)
             validate_product(expert, normalized, weights, weighted)
             aggregate_ordered_experts(weighted, expected)
-            if (
-                selected.size != 8 * TOP_K
-                or np.any(selected < 0)
-                or np.any(selected >= EXPERTS)
-            ):
+            if selected.size != 8 * TOP_K or np.any(selected < 0) or np.any(selected >= EXPERTS):
                 raise ValueError(f"invalid selected expert IDs at slot {slot}")
             actual = np.empty((8, EMBEDDING), dtype=np.float32)
             status = fn(
@@ -160,9 +149,7 @@ def validate(aggregate_trace: Path, topk_trace: Path, conv_traces: list[Path]) -
                 actual.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             )
             if status:
-                raise ValueError(
-                    f"C aggregate rejected captured data at slot {slot}: {status}"
-                )
+                raise ValueError(f"C aggregate rejected captured data at slot {slot}: {status}")
             if actual.tobytes() != expected.tobytes():
                 errors = np.abs(actual.astype(np.float64) - expected.astype(np.float64))
                 raise AssertionError(
@@ -181,9 +168,7 @@ def validate(aggregate_trace: Path, topk_trace: Path, conv_traces: list[Path]) -
                     "output_values": int(actual.size),
                     "aggregate_bitwise_match": True,
                     "convolution_input_bitwise_match": True,
-                    "selected_ids_sha256": hashlib.sha256(
-                        selected.tobytes()
-                    ).hexdigest(),
+                    "selected_ids_sha256": hashlib.sha256(selected.tobytes()).hexdigest(),
                 }
             )
     return {

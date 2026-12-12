@@ -58,7 +58,9 @@ def depth_message(states: Sequence[Vector], query: Vector) -> list[float]:
     return depth_message_trace(states, query)["output"]
 
 
-def previous_pass_bank(core_block_outputs: Sequence[Vector], pass_output: Vector) -> tuple[list[list[float]], list[float]]:
+def previous_pass_bank(
+    core_block_outputs: Sequence[Vector], pass_output: Vector
+) -> tuple[list[list[float]], list[float]]:
     """Return prior core blocks after the first and the prior pass output separately."""
     if not core_block_outputs:
         raise ValueError("previous pass must contain at least one core block output")
@@ -69,8 +71,9 @@ def previous_pass_bank(core_block_outputs: Sequence[Vector], pass_output: Vector
     return [list(state) for state in core_block_outputs[1:]], list(pass_output)
 
 
-def controller_trace(cur: Vector, message: Vector, down: Matrix, gain: Matrix, forget: Matrix,
-                     epsilon: float = 1e-6) -> dict[str, list | float]:
+def controller_trace(
+    cur: Vector, message: Vector, down: Matrix, gain: Matrix, forget: Matrix, epsilon: float = 1e-6
+) -> dict[str, list | float]:
     """Return deterministic controller intermediates for one vector pair."""
     if not cur or len(cur) != len(message):
         raise ValueError("cur and message must have the same nonzero width")
@@ -88,8 +91,9 @@ def controller_trace(cur: Vector, message: Vector, down: Matrix, gain: Matrix, f
     forget_values = [math.tanh(value) for value in forget_pre]
     output = [
         current * (1.0 - forget_value) + incoming * gain_value
-        for current, incoming, forget_value, gain_value
-        in zip(cur, message, forget_values, gain_values)
+        for current, incoming, forget_value, gain_value in zip(
+            cur, message, forget_values, gain_values
+        )
     ]
     return {
         "normalized_cur": normalized_cur,
@@ -104,7 +108,8 @@ def controller_trace(cur: Vector, message: Vector, down: Matrix, gain: Matrix, f
     }
 
 
-def controller(cur: Vector, message: Vector, down: Matrix, gain: Matrix, forget: Matrix,
-               epsilon: float = 1e-6) -> list[float]:
+def controller(
+    cur: Vector, message: Vector, down: Matrix, gain: Matrix, forget: Matrix, epsilon: float = 1e-6
+) -> list[float]:
     """Apply RMS-normalized low-rank tanh gain/forget gates to one vector pair."""
     return controller_trace(cur, message, down, gain, forget, epsilon)["output"]

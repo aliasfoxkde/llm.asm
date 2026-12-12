@@ -21,19 +21,30 @@ class ContractTests(unittest.TestCase):
         self.inventory_raw = json.dumps(self.inventory, sort_keys=True).encode()
         inv_hash = self.inventory["source_inventory_sha256"]
         self.sidecar = {
-            "format": "llm.asm.inkling-sidecar", "version": 1,
-            "source": {"inventory_sha256": inv_hash}, "tensors": [{}] * 704,
-            "execution": {"executable": False, "payload_transformed": False,
-                          "runtime_family_status": "unsupported"},
+            "format": "llm.asm.inkling-sidecar",
+            "version": 1,
+            "source": {"inventory_sha256": inv_hash},
+            "tensors": [{}] * 704,
+            "execution": {
+                "executable": False,
+                "payload_transformed": False,
+                "runtime_family_status": "unsupported",
+            },
         }
         import hashlib
+
         self.sidecar_validation = {
-            "schema": "llm.asm.inkling-sidecar-validation", "source_inventory_sha256": inv_hash,
-            "tensor_count": 704, "source_identity_match": True, "all_tensor_records_match": True,
-            "ranges_valid_and_non_overlapping": True, "runtime_executable": False,
+            "schema": "llm.asm.inkling-sidecar-validation",
+            "source_inventory_sha256": inv_hash,
+            "tensor_count": 704,
+            "source_identity_match": True,
+            "all_tensor_records_match": True,
+            "ranges_valid_and_non_overlapping": True,
+            "runtime_executable": False,
             "payload_transformed": False,
-            "sidecar_sha256": hashlib.sha256(json.dumps(self.sidecar, sort_keys=True,
-                                                       separators=(",", ":")).encode()).hexdigest(),
+            "sidecar_sha256": hashlib.sha256(
+                json.dumps(self.sidecar, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
         }
         self.input_contract = load("2026-12-05-p1-128-inkling-model-input-contract.json")
         self.preflight = load("2026-12-05-p1-131-converter-input-preflight.json")
@@ -42,9 +53,17 @@ class ContractTests(unittest.TestCase):
         self.adapter_parity = load("2026-12-05-p1-138-adapter-export-parity.json")
 
     def call(self):
-        return build_contract(self.manifest, self.inventory, self.inventory_raw, self.sidecar,
-                              self.sidecar_validation, self.input_contract, self.preflight, self.adapter_validation,
-                              self.adapter_parity)
+        return build_contract(
+            self.manifest,
+            self.inventory,
+            self.inventory_raw,
+            self.sidecar,
+            self.sidecar_validation,
+            self.input_contract,
+            self.preflight,
+            self.adapter_validation,
+            self.adapter_parity,
+        )
 
     def test_valid_contract_is_metadata_only_and_non_executable(self):
         result = self.call()
@@ -60,42 +79,95 @@ class ContractTests(unittest.TestCase):
         bad = copy.deepcopy(self.manifest)
         bad["base_model"]["revision"] = "0" * 40
         with self.assertRaisesRegex(ValueError, "pinned Inkling"):
-            build_contract(bad, self.inventory, self.inventory_raw, self.sidecar, self.sidecar_validation, self.input_contract,
-                           self.preflight, self.adapter_validation, self.adapter_parity)
+            build_contract(
+                bad,
+                self.inventory,
+                self.inventory_raw,
+                self.sidecar,
+                self.sidecar_validation,
+                self.input_contract,
+                self.preflight,
+                self.adapter_validation,
+                self.adapter_parity,
+            )
 
     def test_inventory_crosswalk_mismatch_rejected(self):
         bad = copy.deepcopy(self.sidecar_validation)
         bad["source_inventory_sha256"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "sidecar validation"):
-            build_contract(self.manifest, self.inventory, self.inventory_raw, self.sidecar, bad, self.input_contract,
-                           self.preflight, self.adapter_validation, self.adapter_parity)
+            build_contract(
+                self.manifest,
+                self.inventory,
+                self.inventory_raw,
+                self.sidecar,
+                bad,
+                self.input_contract,
+                self.preflight,
+                self.adapter_validation,
+                self.adapter_parity,
+            )
 
     def test_runtime_enabled_sidecar_rejected(self):
         bad = copy.deepcopy(self.sidecar)
         bad["execution"]["executable"] = True
         with self.assertRaisesRegex(ValueError, "serialized sidecar"):
-            build_contract(self.manifest, self.inventory, self.inventory_raw, bad, self.sidecar_validation,
-                           self.input_contract,
-                           self.preflight, self.adapter_validation, self.adapter_parity)
+            build_contract(
+                self.manifest,
+                self.inventory,
+                self.inventory_raw,
+                bad,
+                self.sidecar_validation,
+                self.input_contract,
+                self.preflight,
+                self.adapter_validation,
+                self.adapter_parity,
+            )
 
     def test_changed_tokenizer_pin_rejected(self):
         bad = copy.deepcopy(self.input_contract)
         bad["source_gguf_sha256"] = "f" * 64
         with self.assertRaisesRegex(ValueError, "input contract"):
-            build_contract(self.manifest, self.inventory, self.inventory_raw, self.sidecar, self.sidecar_validation, bad,
-                           self.preflight, self.adapter_validation, self.adapter_parity)
+            build_contract(
+                self.manifest,
+                self.inventory,
+                self.inventory_raw,
+                self.sidecar,
+                self.sidecar_validation,
+                bad,
+                self.preflight,
+                self.adapter_validation,
+                self.adapter_parity,
+            )
 
     def test_adapter_pair_count_or_execution_claim_rejected(self):
         bad = copy.deepcopy(self.adapter_parity)
         bad["tensor_pairs_compared"] = 191
         with self.assertRaisesRegex(ValueError, "adapter export parity"):
-            build_contract(self.manifest, self.inventory, self.inventory_raw, self.sidecar, self.sidecar_validation,
-                           self.input_contract, self.preflight, self.adapter_validation, bad)
+            build_contract(
+                self.manifest,
+                self.inventory,
+                self.inventory_raw,
+                self.sidecar,
+                self.sidecar_validation,
+                self.input_contract,
+                self.preflight,
+                self.adapter_validation,
+                bad,
+            )
         bad = copy.deepcopy(self.adapter_parity)
         bad["adapter_applied"] = True
         with self.assertRaisesRegex(ValueError, "adapter export parity"):
-            build_contract(self.manifest, self.inventory, self.inventory_raw, self.sidecar, self.sidecar_validation,
-                           self.input_contract, self.preflight, self.adapter_validation, bad)
+            build_contract(
+                self.manifest,
+                self.inventory,
+                self.inventory_raw,
+                self.sidecar,
+                self.sidecar_validation,
+                self.input_contract,
+                self.preflight,
+                self.adapter_validation,
+                bad,
+            )
 
 
 if __name__ == "__main__":
