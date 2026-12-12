@@ -22,3 +22,5 @@ htmlcov/
 # Test/scan artifacts
 .coverage
 bandit-report.json
+bandit-report*.json
+.coverage
