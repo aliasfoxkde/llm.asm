@@ -12,7 +12,6 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 
 def compute_sha256(file_path: Path) -> str:
@@ -48,10 +47,10 @@ def emit_manifest(
     reliability: dict,
     status: str,
     validation: dict,
-    output_path: Path
+    output_path: Path,
 ) -> None:
     """Emit schema-compliant benchmark manifest."""
-    
+
     try:
         manifest = {
             "schema_version": "llm.asm.public-run/v1",
@@ -68,14 +67,14 @@ def emit_manifest(
             "quality": quality,
             "reliability": reliability,
             "status": status,
-            "validation": validation
+            "validation": validation,
         }
-        
+
         # Write manifest
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with open(output_path, "w") as f:
             json.dump(manifest, f, indent=2)
-        
+
         print(f"✅ Manifest emitted: {output_path}")
     except PermissionError:
         print(f"❌ Permission denied writing to: {output_path}", file=sys.stderr)
@@ -90,12 +89,12 @@ def main():
     if len(sys.argv) != 2:
         print("Usage: emit_benchmark_manifest.py <input_json>", file=sys.stderr)
         sys.exit(1)
-    
+
     input_path = Path(sys.argv[1])
     if not input_path.exists():
         print(f"❌ Input file not found: {input_path}", file=sys.stderr)
         sys.exit(2)
-    
+
     # Load input
     try:
         with open(input_path) as f:
@@ -106,17 +105,25 @@ def main():
     except Exception as e:
         print(f"❌ Error reading input file: {e}", file=sys.stderr)
         sys.exit(2)
-    
+
     # Validate required fields
-    required_fields = ["protocol", "suite", "runtime", "model", "deployment", "hardware", "workload"]
+    required_fields = [
+        "protocol",
+        "suite",
+        "runtime",
+        "model",
+        "deployment",
+        "hardware",
+        "workload",
+    ]
     for field in required_fields:
         if field not in data:
             print(f"❌ Missing required field in input: {field}", file=sys.stderr)
             sys.exit(2)
-    
+
     # Generate run_id if not provided
     run_id = data.get("run_id", str(uuid.uuid4()))
-    
+
     # Emit manifest
     output_path = Path(data.get("output_path", "manifest.json"))
     emit_manifest(
@@ -133,7 +140,7 @@ def main():
         reliability=data.get("reliability", {}),
         status=data.get("status", "completed"),
         validation=data.get("validation", {}),
-        output_path=output_path
+        output_path=output_path,
     )
 
 
