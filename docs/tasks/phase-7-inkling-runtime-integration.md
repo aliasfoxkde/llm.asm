@@ -6,7 +6,7 @@
 
 ## Entry gate
 
-- [ ] **P7.0 — Confirm post-Phase-1 handoff readiness.** Refresh the live implementation branch; verify the owner-authorized Phase 1 scope is closed or checkpointed, no active P1 task is abandoned, model/source hashes and reference commands are available, and GPU safety/occupancy gates remain respected. Record exact branch/commit and the first active task. **Acceptance:** a dated readiness note links the exact checklist and artifacts; no implementation starts before this passes.
+- [x] **P7.0 — Confirm post-Phase-1 handoff readiness.** Refresh the live implementation branch; verify the owner-authorized Phase 1 scope is closed or checkpointed, no active P1 task is abandoned, model/source hashes and reference commands are available, and GPU safety/occupancy gates remain respected. Record exact branch/commit and the first active task. **Acceptance:** a dated readiness note links the exact checklist and artifacts; no implementation starts before this passes. **Done 2026-12-13:** [readiness note](../history/2026-12-13-p7-0-inkling-runtime-readiness.md) confirms P1 closed (474 items, 0 open), P8 complete (24/24), branch `stable` at `3da7cd3f`, Inkling IQ3_S artifact verified (SHA-256 `8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb`, 11,425,259,648 bytes, `inkling2_loop` architecture, 704 tensors), CPU-only phase (no GPU gates). First active task: P7.1.
 
 ## Runtime foundation
 
