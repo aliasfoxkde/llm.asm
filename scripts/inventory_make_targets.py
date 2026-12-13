@@ -130,6 +130,42 @@ def parse_makefile(text: str) -> dict[str, dict]:
     return targets
 
 
+INCLUDE_RE = re.compile(r"^\s*-?include\s+(.+)$")
+
+
+def parse_makefile_with_includes(path: Path, base: Path | None = None) -> dict[str, dict]:
+    """Parse a Makefile and every ``include`` fragment it pulls in (P8.7).
+
+    ``base`` is the directory include tokens resolve against; defaults to the
+    repository root.
+    """
+    root = base if base is not None else REPO_ROOT
+    targets = parse_makefile(path.read_text(encoding="utf-8"))
+    seen: set[Path] = {path.resolve()}
+    queue = [path]
+    while queue:
+        current = queue.pop(0)
+        for raw in current.read_text(encoding="utf-8").splitlines():
+            m = INCLUDE_RE.match(raw)
+            if not m:
+                continue
+            for token in m.group(1).split():
+                frag = (root / token).resolve()
+                if frag in seen or not frag.is_file():
+                    continue
+                seen.add(frag)
+                for name, info in parse_makefile(frag.read_text(encoding="utf-8")).items():
+                    if name in targets:
+                        targets[name]["prereqs"] = (
+                            targets[name]["prereqs"] + " " + info["prereqs"]
+                        ).strip()
+                        targets[name]["recipe"].extend(info["recipe"])
+                    else:
+                        targets[name] = info
+                queue.append(frag)
+    return targets
+
+
 def classify(name: str, prereqs: str, recipe: list[str]) -> str:
     blob = name + " " + prereqs + " " + " ".join(recipe)
     # Hardware-only wins: GPU/CUDA/PTX/Volta in the name or a real device signal
@@ -248,8 +284,7 @@ def estimate_runtime(cls: str, recipe: list[str]) -> str:
 
 
 def build_inventory() -> dict:
-    text = MAKEFILE.read_text(encoding="utf-8")
-    targets = parse_makefile(text)
+    targets = parse_makefile_with_includes(MAKEFILE)
     rows = []
     for name in sorted(targets):
         if name == ".PHONY":

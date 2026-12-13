@@ -8,6 +8,7 @@ from inventory_make_targets import (
     device_gating,
     is_device_affecting,
     parse_makefile,
+    parse_makefile_with_includes,
 )
 
 
@@ -32,6 +33,32 @@ class ParseMakefileTests(unittest.TestCase):
         self.assertEqual(targets["foo"]["recipe"], ["first", "second"])
 
 
+class ParseMakefileWithIncludesTests(unittest.TestCase):
+    def test_include_fragment_targets_are_merged(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "make").mkdir()
+            (root / "make" / "frag.mk").write_text("frag-target:\n\trun-frag\n")
+            (root / "Makefile").write_text("include make/frag.mk\n\nmain-target:\n\trun-main\n")
+            targets = parse_makefile_with_includes(root / "Makefile", base=root)
+            self.assertIn("frag-target", targets)
+            self.assertEqual(targets["frag-target"]["recipe"], ["run-frag"])
+            self.assertIn("main-target", targets)
+
+    def test_missing_fragment_is_ignored(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Makefile").write_text("include make/absent.mk\n\nmain-target:\n\trun\n")
+            targets = parse_makefile_with_includes(root / "Makefile", base=root)
+            self.assertIn("main-target", targets)
+
+
 class ClassifyTests(unittest.TestCase):
     def test_hardware_only_by_name(self) -> None:
         self.assertEqual(classify("gpu-test", "", ["run"]), "hardware-only")
@@ -41,9 +68,7 @@ class ClassifyTests(unittest.TestCase):
         # A bare CUDA_VISIBLE_DEVICES= forces CPU-only; not device-affecting.
         recipe = ["CUDA_VISIBLE_DEVICES= taskset -c 0 bin model trace"]
         self.assertFalse(is_device_affecting("capture-inkling-layer0-attention", recipe))
-        self.assertEqual(
-            classify("capture-inkling-layer0-attention", "", recipe), "model-backed"
-        )
+        self.assertEqual(classify("capture-inkling-layer0-attention", "", recipe), "model-backed")
 
     def test_nonempty_cuda_visible_devices_is_device(self) -> None:
         recipe = ["flock -xn lock env CUDA_VISIBLE_DEVICES=GPU-abc python3 t.py"]
@@ -64,13 +89,9 @@ class ClassifyTests(unittest.TestCase):
 
     def test_test_target_subclassification(self) -> None:
         # Model-backed: references a model artifact.
-        self.assertEqual(
-            classify("test-inkling-norm", "", ["bin model.gguf"]), "model-backed"
-        )
+        self.assertEqual(classify("test-inkling-norm", "", ["bin model.gguf"]), "model-backed")
         # Integration: wires the full runtime.
-        self.assertEqual(
-            classify("test-inference-safe", "", ["run binary"]), "integration"
-        )
+        self.assertEqual(classify("test-inference-safe", "", ["run binary"]), "integration")
         # Unit-oracle: plain numeric test.
         self.assertEqual(classify("test-math", "", ["python3 t.py"]), "unit-oracle")
 
