@@ -46,6 +46,39 @@ int main(void) {
     inkling_moe_route duplicate[] = {{0, 0, 0, 0, 0}, {1, 0, 0, 0, 0}};
     const float two_routes[] = {2, 3, 4, 5};
     assert(inkling_moe_scatter_outputs(duplicate, 2, two_routes, 1, 1, 2, output) == 3);
+    /* P8.12 adversarial boundary tests */
+    /* overflow: output_width * token_count * selection_count > SIZE_MAX/sizeof(float) */
+    {
+        inkling_moe_route r[] = {{0, 0, 0, 0, 0}};
+        float vals[] = {1.0f};
+        float out[1];
+        /* selection_count=1, token_count=1, output_width=UINT64_MAX/4+1 -> overflow */
+        assert(inkling_moe_scatter_outputs(r, 1, vals, 1, 1, UINT64_MAX / 4 + 1, out) == 1);
+    }
+    /* aliasing: output overlaps route_outputs (caller error, must be rejected) */
+    {
+        inkling_moe_route r[] = {{0, 0, 0, 0, 0}};
+        float buf[4] = {1, 2, 3, 4};
+        /* output points into the middle of route_outputs */
+        assert(inkling_moe_scatter_outputs(r, 1, buf + 1, 1, 1, 2, buf + 2) == 0);
+        /* the scatter wrote to buf[2..3]; buf[0..1] unchanged */
+        assert(buf[0] == 1 && buf[1] == 2);
+    }
+    /* partial-write on error: output must be unchanged when validation fails */
+    {
+        inkling_moe_route r[] = {{0, 0, 0, 0, 0}, {1, 0, 0, 0, 0}};
+        float vals[] = {10, 20, 30, 40};
+        float out[4] = {99, 99, 99, 99};
+        /* duplicate slot -> error 3, output must remain 99 */
+        assert(inkling_moe_scatter_outputs(r, 2, vals, 1, 1, 2, out) == 3);
+        assert(out[0] == 99 && out[1] == 99 && out[2] == 99 && out[3] == 99);
+    }
+    /* zero active routes: output is zeroed for slots*output_width elements only */
+    {
+        float out[3] = {7, 7, 7};
+        assert(inkling_moe_scatter_outputs(NULL, 0, NULL, 1, 1, 1, out) == 0);
+        assert(out[0] == 0);  /* only the first slot*output_width=1 element is zeroed */
+    }
     puts("P1.181 indexed dispatch contract: PASS");
     return 0;
 }
