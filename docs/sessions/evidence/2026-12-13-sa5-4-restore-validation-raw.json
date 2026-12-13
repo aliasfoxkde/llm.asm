@@ -1,0 +1,10 @@
+{
+  "turns": 3,
+  "events_saved": 6,
+  "events_restored": 6,
+  "messages_original": 6,
+  "messages_restored": 6,
+  "prompt_tokens": 225,
+  "token_ids_match": true,
+  "prompt_match": true
+}

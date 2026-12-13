@@ -36,7 +36,7 @@ import time
 import uuid
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+from typing import Any, Dict
 
 from tokenizers import Tokenizer
 
@@ -239,8 +239,8 @@ class Engine:
         line = stdout.readline()
         if not line.startswith("READY"):
             raise EngineError(f"engine {self.idx} failed to start: {line!r}")
-        _, self.max_seq, self.vocab = line.split()
-        self.max_seq, self.vocab = int(self.max_seq), int(self.vocab)
+        parts = line.split()
+        self.max_seq, self.vocab = int(parts[1]), int(parts[2])
         self.cached = []
 
     def alive(self):
@@ -707,11 +707,11 @@ class App:
                     if acc >= top_p * tot:
                         break
                 r = rng.random() * sum(wi for _, wi in keep)
-                for x, wi in keep:
+                for _x, wi in keep:
                     r -= wi
                     if r <= 0:
                         break
-                tid, _, j = x
+                tid, _, j = _x
             st["json"] = j
             return tid
 
@@ -757,7 +757,7 @@ class App:
                     if ev[2] is not None:
                         lp, alts = ev[2]
                         ent = self.lp_entry(ev[1], lp)
-                        ent["top_logprobs"] = [self.lp_entry(t, l) for t, l in alts]
+                        ent["top_logprobs"] = [self.lp_entry(t, alt) for t, alt in alts]
                         lps.append(ent)
                     if stream_cb:
                         text = self.tok.decode(out_ids, skip_special_tokens=True)
@@ -1507,7 +1507,7 @@ def make_handler(app):
                 self.sse_event({"type": typ, "sequence_number": seq[0], **kw})
                 seq[0] += 1
 
-            cur: dict[str, Any] = {"kind": None, "item": None, "text": ""}
+            cur: Dict[str, Any] = {"kind": None, "item": None, "text": ""}
 
             def close_current(status="completed"):
                 kind, item, i = cur["kind"], cur["item"], len(resp["output"]) - 1
