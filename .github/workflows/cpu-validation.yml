@@ -1,0 +1,54 @@
+name: CPU validation
+
+# P8.4: deterministic, hardware-free CPU regression on pull requests and
+# relevant implementation branches. Runs `make cpu-regression` from a fresh
+# checkout on a hosted runner with no GPU, no model download, no SSH and no
+# privileged host changes. Hardware-only targets are never invoked here; the
+# inventory --check step fails if a device-affecting target leaks into the
+# hardware-free lane.
+
+on:
+  pull_request:
+  push:
+    branches: [main, harness, stable/**]
+  workflow_dispatch:
+
+concurrency:
+  group: cpu-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-regression:
+    name: deterministic CPU regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nasm binutils file
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python dependencies
+        run: pip install numpy
+
+      - name: make cpu-regression
+        run: |
+          mkdir -p build/ci-logs
+          make cpu-regression 2>&1 | tee build/ci-logs/cpu-regression.log
+
+      - name: Upload regression log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpu-regression-log
+          path: build/ci-logs/cpu-regression.log
+          if-no-files-found: warn
