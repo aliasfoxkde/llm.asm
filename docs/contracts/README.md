@@ -5,3 +5,4 @@ This folder contains versioned interface and capability contracts between llm.as
 ## Current contracts
 
 - [WebOS provider v1](webos-provider-v1.md)
+- [.asmbin artifact integrity v1](asmbin-artifact-integrity-v1.md)
