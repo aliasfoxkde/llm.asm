@@ -17,7 +17,9 @@
   "targets": [
     {
       "target": "all",
+      "purpose": "All",
       "class": "meta",
+      "expected_runtime": "seconds",
       "prereqs": "inference $(TEST) os train",
       "device_affecting": false,
       "gating": null,
@@ -27,7 +29,9 @@
     },
     {
       "target": "analyze-inkling-bf16-weight-loads",
+      "purpose": "Analyze inkling bf16 weight loads",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -41,7 +45,9 @@
     },
     {
       "target": "audit-inkling-control-connector",
+      "purpose": "Audit inkling control connector",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -55,7 +61,9 @@
     },
     {
       "target": "audit-inkling-controller-message",
+      "purpose": "Audit inkling controller message",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -69,7 +77,9 @@
     },
     {
       "target": "audit-inkling-ffn-block-state-sources",
+      "purpose": "Audit inkling ffn block state sources",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -83,7 +93,9 @@
     },
     {
       "target": "audit-inkling-ffn-layer0-state-source",
+      "purpose": "Audit inkling ffn layer0 state source",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -97,7 +109,9 @@
     },
     {
       "target": "audit-inkling-ffn-layer1-state-source",
+      "purpose": "Audit inkling ffn layer1 state source",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -111,7 +125,9 @@
     },
     {
       "target": "audit-inkling-ffn-layer2-state-source",
+      "purpose": "Audit inkling ffn layer2 state source",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -125,7 +141,9 @@
     },
     {
       "target": "audit-inkling-ffn-layer3-state-source",
+      "purpose": "Audit inkling ffn layer3 state source",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -139,7 +157,9 @@
     },
     {
       "target": "audit-inkling-ffn-layer4-state-source",
+      "purpose": "Audit inkling ffn layer4 state source",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -153,7 +173,9 @@
     },
     {
       "target": "audit-inkling-ffn-layer5-state-source",
+      "purpose": "Audit inkling ffn layer5 state source",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -167,7 +189,9 @@
     },
     {
       "target": "audit-inkling-ffn-mix-sources",
+      "purpose": "Audit inkling ffn mix sources",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -181,7 +205,9 @@
     },
     {
       "target": "audit-inkling-ffn-raw-state-sources",
+      "purpose": "Audit inkling ffn raw state sources",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -195,7 +221,9 @@
     },
     {
       "target": "audit-inkling-layer0-attention-join",
+      "purpose": "Audit inkling layer0 attention join",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -207,7 +235,9 @@
     },
     {
       "target": "audit-inkling-layer0-k-projection",
+      "purpose": "Audit inkling layer0 k projection",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -221,7 +251,9 @@
     },
     {
       "target": "audit-inkling-layer0-operator-sources",
+      "purpose": "Audit inkling layer0 operator sources",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -235,7 +267,9 @@
     },
     {
       "target": "audit-inkling-layer0-relative-projection",
+      "purpose": "Audit inkling layer0 relative projection",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -249,7 +283,9 @@
     },
     {
       "target": "audit-inkling-layer0-v-projection",
+      "purpose": "Audit inkling layer0 v projection",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -263,7 +299,9 @@
     },
     {
       "target": "audit-inkling-loop-message-sources",
+      "purpose": "Audit inkling loop message sources",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -277,7 +315,9 @@
     },
     {
       "target": "audit-inkling-remaining-router-inputs",
+      "purpose": "Audit inkling remaining router inputs",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -291,7 +331,9 @@
     },
     {
       "target": "audit-inkling-router-score-sources",
+      "purpose": "Audit inkling router score sources",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -305,7 +347,9 @@
     },
     {
       "target": "audit-inkling-router-weight-normalization",
+      "purpose": "Audit inkling router weight normalization",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -319,7 +363,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-cache-dispatch",
+      "purpose": "Benchmark inkling bf16 cache dispatch",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_CACHE_DISPATCH_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -333,7 +379,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-generic-dispatch",
+      "purpose": "Benchmark inkling bf16 generic dispatch",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -345,7 +393,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-generic-dispatch-nasm",
+      "purpose": "Benchmark inkling bf16 generic dispatch nasm",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -357,7 +407,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection",
+      "purpose": "Benchmark inkling bf16 projection",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -371,7 +423,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-avx2",
+      "purpose": "Benchmark inkling bf16 projection avx2",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -383,7 +437,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-avx2-nasm",
+      "purpose": "Benchmark inkling bf16 projection avx2 nasm",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -395,7 +451,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-avx2-staged",
+      "purpose": "Benchmark inkling bf16 projection avx2 staged",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -407,7 +465,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-batch-sizes",
+      "purpose": "Benchmark inkling bf16 projection batch sizes",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_BATCH_SIZES_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -421,7 +481,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-batch4",
+      "purpose": "Benchmark inkling bf16 projection batch4",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_BATCH4_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -435,7 +497,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-batch8",
+      "purpose": "Benchmark inkling bf16 projection batch8",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_BATCH8_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -449,7 +513,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-cache",
+      "purpose": "Benchmark inkling bf16 projection cache",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_CACHE_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -463,7 +529,9 @@
     },
     {
       "target": "benchmark-inkling-bf16-projection-sse2",
+      "purpose": "Benchmark inkling bf16 projection sse2",
       "class": "performance",
+      "expected_runtime": "hours (sweep)",
       "prereqs": "$(INKLING_BF16_SSE2_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -477,7 +545,9 @@
     },
     {
       "target": "benchmark-inkling-layer4-iq4-xs",
+      "purpose": "Benchmark inkling layer4 iq4 xs",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(BUILD)/bench_iq4_xs_matmul",
       "device_affecting": true,
       "gating": "nvidia-smi preflight, remote host (SSH)",
@@ -497,7 +567,9 @@
     },
     {
       "target": "build-inkling-layer0-attention-capture",
+      "purpose": "Build inkling layer0 attention capture",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_ATTENTION_CAPTURE_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -507,7 +579,9 @@
     },
     {
       "target": "build-inkling-layer0-attn-gate-capture",
+      "purpose": "Build inkling layer0 attn gate capture",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_GATE_CAPTURE_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -517,7 +591,9 @@
     },
     {
       "target": "build-inkling-layer0-ffn-mix",
+      "purpose": "Build inkling layer0 ffn mix",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_FFN_MIX_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -527,7 +603,9 @@
     },
     {
       "target": "build-inkling-layer0-ffn-post-conv",
+      "purpose": "Build inkling layer0 ffn post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_FFN_POST_CONV_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -537,7 +615,9 @@
     },
     {
       "target": "build-inkling-layer0-flash-attn-capture",
+      "purpose": "Build inkling layer0 flash attn capture",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_FLASH_CAPTURE_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -547,7 +627,9 @@
     },
     {
       "target": "build-inkling-layer0-moe-ffn",
+      "purpose": "Build inkling layer0 moe ffn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_MOE_FFN_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -557,7 +639,9 @@
     },
     {
       "target": "build-inkling-layer0-moe-router",
+      "purpose": "Build inkling layer0 moe router",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_MOE_ROUTER_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -567,7 +651,9 @@
     },
     {
       "target": "build-inkling-layer0-output-projection",
+      "purpose": "Build inkling layer0 output projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_OUTPUT_PROJECTION_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -577,7 +663,9 @@
     },
     {
       "target": "build-inkling-layer0-post-conv",
+      "purpose": "Build inkling layer0 post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_POST_CONV_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -587,7 +675,9 @@
     },
     {
       "target": "build-inkling-layer1-attention-bridge",
+      "purpose": "Build inkling layer1 attention bridge",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_BRIDGE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -600,7 +690,9 @@
     },
     {
       "target": "build-inkling-layer1-attn-gate",
+      "purpose": "Build inkling layer1 attn gate",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_GATE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -613,7 +705,9 @@
     },
     {
       "target": "build-inkling-layer1-ffn-input-join",
+      "purpose": "Build inkling layer1 ffn input join",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_FFN_JOIN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -626,7 +720,9 @@
     },
     {
       "target": "build-inkling-layer1-ffn-mix",
+      "purpose": "Build inkling layer1 ffn mix",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_FFN_MIX_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -639,7 +735,9 @@
     },
     {
       "target": "build-inkling-layer1-ffn-post-conv",
+      "purpose": "Build inkling layer1 ffn post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_FFN_POST_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -652,7 +750,9 @@
     },
     {
       "target": "build-inkling-layer1-flash-attn",
+      "purpose": "Build inkling layer1 flash attn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_FLASH_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -665,7 +765,9 @@
     },
     {
       "target": "build-inkling-layer1-kv-conv",
+      "purpose": "Build inkling layer1 kv conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_KV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -678,7 +780,9 @@
     },
     {
       "target": "build-inkling-layer1-moe-ffn",
+      "purpose": "Build inkling layer1 moe ffn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_MOE_FFN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -691,7 +795,9 @@
     },
     {
       "target": "build-inkling-layer1-moe-router",
+      "purpose": "Build inkling layer1 moe router",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_MOE_ROUTER_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -704,7 +810,9 @@
     },
     {
       "target": "build-inkling-layer1-output-projection",
+      "purpose": "Build inkling layer1 output projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_WO_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -717,7 +825,9 @@
     },
     {
       "target": "build-inkling-layer1-post-conv",
+      "purpose": "Build inkling layer1 post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_POST_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -730,7 +840,9 @@
     },
     {
       "target": "build-inkling-layer1-relative-logits",
+      "purpose": "Build inkling layer1 relative logits",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER1_REL_LOGITS_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -743,7 +855,9 @@
     },
     {
       "target": "build-inkling-layer2-attention-bridge",
+      "purpose": "Build inkling layer2 attention bridge",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_BRIDGE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -756,7 +870,9 @@
     },
     {
       "target": "build-inkling-layer2-attn-gate",
+      "purpose": "Build inkling layer2 attn gate",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_GATE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -769,7 +885,9 @@
     },
     {
       "target": "build-inkling-layer2-ffn-input-join",
+      "purpose": "Build inkling layer2 ffn input join",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_FFN_JOIN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -782,7 +900,9 @@
     },
     {
       "target": "build-inkling-layer2-ffn-mix",
+      "purpose": "Build inkling layer2 ffn mix",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_FFN_MIX_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -795,7 +915,9 @@
     },
     {
       "target": "build-inkling-layer2-ffn-post-conv",
+      "purpose": "Build inkling layer2 ffn post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_FFN_POST_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -808,7 +930,9 @@
     },
     {
       "target": "build-inkling-layer2-flash-attn",
+      "purpose": "Build inkling layer2 flash attn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_FLASH_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -821,7 +945,9 @@
     },
     {
       "target": "build-inkling-layer2-kv-conv",
+      "purpose": "Build inkling layer2 kv conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_KV_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -834,7 +960,9 @@
     },
     {
       "target": "build-inkling-layer2-moe-ffn",
+      "purpose": "Build inkling layer2 moe ffn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_MOE_FFN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -847,7 +975,9 @@
     },
     {
       "target": "build-inkling-layer2-moe-router",
+      "purpose": "Build inkling layer2 moe router",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_MOE_ROUTER_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -860,7 +990,9 @@
     },
     {
       "target": "build-inkling-layer2-output-projection",
+      "purpose": "Build inkling layer2 output projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_WO_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -873,7 +1005,9 @@
     },
     {
       "target": "build-inkling-layer2-post-conv",
+      "purpose": "Build inkling layer2 post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_POST_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -886,7 +1020,9 @@
     },
     {
       "target": "build-inkling-layer2-q5-runtime-runner",
+      "purpose": "Build inkling layer2 q5 runtime runner",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_WO_RUNNER)",
       "device_affecting": false,
       "gating": null,
@@ -899,7 +1035,9 @@
     },
     {
       "target": "build-inkling-layer2-qkv-projection",
+      "purpose": "Build inkling layer2 qkv projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_QKV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -912,7 +1050,9 @@
     },
     {
       "target": "build-inkling-layer2-relative-logits",
+      "purpose": "Build inkling layer2 relative logits",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER2_RELATIVE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -925,7 +1065,9 @@
     },
     {
       "target": "build-inkling-layer3-attention-bridge",
+      "purpose": "Build inkling layer3 attention bridge",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_BRIDGE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -938,7 +1080,9 @@
     },
     {
       "target": "build-inkling-layer3-attn-gate",
+      "purpose": "Build inkling layer3 attn gate",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_GATE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -951,7 +1095,9 @@
     },
     {
       "target": "build-inkling-layer3-ffn-input-join",
+      "purpose": "Build inkling layer3 ffn input join",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_FFN_JOIN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -964,7 +1110,9 @@
     },
     {
       "target": "build-inkling-layer3-ffn-mix",
+      "purpose": "Build inkling layer3 ffn mix",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_FFN_MIX_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -977,7 +1125,9 @@
     },
     {
       "target": "build-inkling-layer3-ffn-post-conv",
+      "purpose": "Build inkling layer3 ffn post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_FFN_POST_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -990,7 +1140,9 @@
     },
     {
       "target": "build-inkling-layer3-flash-attn",
+      "purpose": "Build inkling layer3 flash attn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_FLASH_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1003,7 +1155,9 @@
     },
     {
       "target": "build-inkling-layer3-kv-conv",
+      "purpose": "Build inkling layer3 kv conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_KV_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1016,7 +1170,9 @@
     },
     {
       "target": "build-inkling-layer3-moe-ffn",
+      "purpose": "Build inkling layer3 moe ffn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_MOE_FFN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1029,7 +1185,9 @@
     },
     {
       "target": "build-inkling-layer3-moe-router",
+      "purpose": "Build inkling layer3 moe router",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_MOE_ROUTER_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1042,7 +1200,9 @@
     },
     {
       "target": "build-inkling-layer3-output-projection",
+      "purpose": "Build inkling layer3 output projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_WO_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1055,7 +1215,9 @@
     },
     {
       "target": "build-inkling-layer3-post-conv",
+      "purpose": "Build inkling layer3 post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_POST_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1068,7 +1230,9 @@
     },
     {
       "target": "build-inkling-layer3-qkv-projection",
+      "purpose": "Build inkling layer3 qkv projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_QKV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1081,7 +1245,9 @@
     },
     {
       "target": "build-inkling-layer3-relative-logits",
+      "purpose": "Build inkling layer3 relative logits",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER3_RELATIVE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1094,7 +1260,9 @@
     },
     {
       "target": "build-inkling-layer4-attention-bridge",
+      "purpose": "Build inkling layer4 attention bridge",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_BRIDGE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1107,7 +1275,9 @@
     },
     {
       "target": "build-inkling-layer4-attn-gate",
+      "purpose": "Build inkling layer4 attn gate",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_GATE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1120,7 +1290,9 @@
     },
     {
       "target": "build-inkling-layer4-ffn-input-join",
+      "purpose": "Build inkling layer4 ffn input join",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_FFN_JOIN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1133,7 +1305,9 @@
     },
     {
       "target": "build-inkling-layer4-ffn-mix",
+      "purpose": "Build inkling layer4 ffn mix",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_FFN_MIX_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1146,7 +1320,9 @@
     },
     {
       "target": "build-inkling-layer4-flash-attn",
+      "purpose": "Build inkling layer4 flash attn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_FLASH_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1159,7 +1335,9 @@
     },
     {
       "target": "build-inkling-layer4-kv-conv",
+      "purpose": "Build inkling layer4 kv conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_KV_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1172,7 +1350,9 @@
     },
     {
       "target": "build-inkling-layer4-moe-ffn",
+      "purpose": "Build inkling layer4 moe ffn",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_MOE_FFN_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1185,7 +1365,9 @@
     },
     {
       "target": "build-inkling-layer4-moe-router",
+      "purpose": "Build inkling layer4 moe router",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_MOE_ROUTER_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1198,7 +1380,9 @@
     },
     {
       "target": "build-inkling-layer4-output-projection",
+      "purpose": "Build inkling layer4 output projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_WO_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1211,7 +1395,9 @@
     },
     {
       "target": "build-inkling-layer4-post-conv",
+      "purpose": "Build inkling layer4 post conv",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_POST_CONV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1224,7 +1410,9 @@
     },
     {
       "target": "build-inkling-layer4-qkv-projection",
+      "purpose": "Build inkling layer4 qkv projection",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_QKV_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1237,7 +1425,9 @@
     },
     {
       "target": "build-inkling-layer4-relative-logits",
+      "purpose": "Build inkling layer4 relative logits",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_LAYER4_RELATIVE_SRC)",
       "device_affecting": false,
       "gating": null,
@@ -1250,7 +1440,9 @@
     },
     {
       "target": "capture-inkling-ffn-layer0-operands",
+      "purpose": "Capture inkling ffn layer0 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1268,7 +1460,9 @@
     },
     {
       "target": "capture-inkling-ffn-layer1-operands",
+      "purpose": "Capture inkling ffn layer1 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1286,7 +1480,9 @@
     },
     {
       "target": "capture-inkling-ffn-layer2-operands",
+      "purpose": "Capture inkling ffn layer2 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1304,7 +1500,9 @@
     },
     {
       "target": "capture-inkling-ffn-layer3-operands",
+      "purpose": "Capture inkling ffn layer3 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1322,7 +1520,9 @@
     },
     {
       "target": "capture-inkling-ffn-layer4-operands",
+      "purpose": "Capture inkling ffn layer4 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1340,7 +1540,9 @@
     },
     {
       "target": "capture-inkling-ffn-layer5-operands",
+      "purpose": "Capture inkling ffn layer5 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1358,7 +1560,9 @@
     },
     {
       "target": "capture-inkling-ffn-mix-raw",
+      "purpose": "Capture inkling ffn mix raw",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1376,7 +1580,9 @@
     },
     {
       "target": "capture-inkling-layer0-attention",
+      "purpose": "Capture inkling layer0 attention",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_ATTENTION_CAPTURE_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1388,7 +1594,9 @@
     },
     {
       "target": "capture-inkling-layer0-attn-gate",
+      "purpose": "Capture inkling layer0 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_GATE_CAPTURE_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1400,7 +1608,9 @@
     },
     {
       "target": "capture-inkling-layer0-ffn-mix",
+      "purpose": "Capture inkling layer0 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_FFN_MIX_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1412,7 +1622,9 @@
     },
     {
       "target": "capture-inkling-layer0-ffn-post-conv",
+      "purpose": "Capture inkling layer0 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_FFN_POST_CONV_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1424,7 +1636,9 @@
     },
     {
       "target": "capture-inkling-layer0-flash-attn",
+      "purpose": "Capture inkling layer0 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_FLASH_CAPTURE_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1436,7 +1650,9 @@
     },
     {
       "target": "capture-inkling-layer0-k-projection",
+      "purpose": "Capture inkling layer0 k projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1455,7 +1671,9 @@
     },
     {
       "target": "capture-inkling-layer0-moe-ffn",
+      "purpose": "Capture inkling layer0 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_MOE_FFN_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1467,7 +1685,9 @@
     },
     {
       "target": "capture-inkling-layer0-moe-router",
+      "purpose": "Capture inkling layer0 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_MOE_ROUTER_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1479,7 +1699,9 @@
     },
     {
       "target": "capture-inkling-layer0-output-projection",
+      "purpose": "Capture inkling layer0 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_OUTPUT_PROJECTION_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1491,7 +1713,9 @@
     },
     {
       "target": "capture-inkling-layer0-post-conv",
+      "purpose": "Capture inkling layer0 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_POST_CONV_BIN)",
       "device_affecting": false,
       "gating": null,
@@ -1503,7 +1727,9 @@
     },
     {
       "target": "capture-inkling-layer0-q-projection",
+      "purpose": "Capture inkling layer0 q projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1522,7 +1748,9 @@
     },
     {
       "target": "capture-inkling-layer0-v-projection",
+      "purpose": "Capture inkling layer0 v projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -1541,7 +1769,9 @@
     },
     {
       "target": "capture-inkling-layer1-attention-bridge",
+      "purpose": "Capture inkling layer1 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -1554,7 +1784,9 @@
     },
     {
       "target": "capture-inkling-layer1-attn-gate",
+      "purpose": "Capture inkling layer1 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -1567,7 +1799,9 @@
     },
     {
       "target": "capture-inkling-layer1-ffn-input-join",
+      "purpose": "Capture inkling layer1 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -1580,7 +1814,9 @@
     },
     {
       "target": "capture-inkling-layer1-ffn-mix",
+      "purpose": "Capture inkling layer1 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -1593,7 +1829,9 @@
     },
     {
       "target": "capture-inkling-layer1-ffn-post-conv",
+      "purpose": "Capture inkling layer1 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-ffn-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -1606,7 +1844,9 @@
     },
     {
       "target": "capture-inkling-layer1-flash-attn",
+      "purpose": "Capture inkling layer1 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -1619,7 +1859,9 @@
     },
     {
       "target": "capture-inkling-layer1-kv-conv",
+      "purpose": "Capture inkling layer1 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -1632,7 +1874,9 @@
     },
     {
       "target": "capture-inkling-layer1-moe-ffn",
+      "purpose": "Capture inkling layer1 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -1645,7 +1889,9 @@
     },
     {
       "target": "capture-inkling-layer1-moe-router",
+      "purpose": "Capture inkling layer1 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -1658,7 +1904,9 @@
     },
     {
       "target": "capture-inkling-layer1-output-projection",
+      "purpose": "Capture inkling layer1 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-output-projection",
       "device_affecting": false,
       "gating": null,
@@ -1671,7 +1919,9 @@
     },
     {
       "target": "capture-inkling-layer1-post-conv",
+      "purpose": "Capture inkling layer1 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -1684,7 +1934,9 @@
     },
     {
       "target": "capture-inkling-layer1-relative-logits",
+      "purpose": "Capture inkling layer1 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer1-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -1697,7 +1949,9 @@
     },
     {
       "target": "capture-inkling-layer2-attention-bridge",
+      "purpose": "Capture inkling layer2 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -1710,7 +1964,9 @@
     },
     {
       "target": "capture-inkling-layer2-attn-gate",
+      "purpose": "Capture inkling layer2 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -1723,7 +1979,9 @@
     },
     {
       "target": "capture-inkling-layer2-ffn-input-join",
+      "purpose": "Capture inkling layer2 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -1736,7 +1994,9 @@
     },
     {
       "target": "capture-inkling-layer2-ffn-mix",
+      "purpose": "Capture inkling layer2 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -1749,7 +2009,9 @@
     },
     {
       "target": "capture-inkling-layer2-ffn-post-conv",
+      "purpose": "Capture inkling layer2 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-ffn-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -1762,7 +2024,9 @@
     },
     {
       "target": "capture-inkling-layer2-flash-attn",
+      "purpose": "Capture inkling layer2 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -1775,7 +2039,9 @@
     },
     {
       "target": "capture-inkling-layer2-kv-conv",
+      "purpose": "Capture inkling layer2 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -1788,7 +2054,9 @@
     },
     {
       "target": "capture-inkling-layer2-moe-ffn",
+      "purpose": "Capture inkling layer2 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -1801,7 +2069,9 @@
     },
     {
       "target": "capture-inkling-layer2-moe-router",
+      "purpose": "Capture inkling layer2 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -1814,7 +2084,9 @@
     },
     {
       "target": "capture-inkling-layer2-output-projection",
+      "purpose": "Capture inkling layer2 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-output-projection",
       "device_affecting": false,
       "gating": null,
@@ -1827,7 +2099,9 @@
     },
     {
       "target": "capture-inkling-layer2-post-conv",
+      "purpose": "Capture inkling layer2 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -1840,7 +2114,9 @@
     },
     {
       "target": "capture-inkling-layer2-qkv-projection",
+      "purpose": "Capture inkling layer2 qkv projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-qkv-projection",
       "device_affecting": false,
       "gating": null,
@@ -1855,7 +2131,9 @@
     },
     {
       "target": "capture-inkling-layer2-relative-logits",
+      "purpose": "Capture inkling layer2 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer2-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -1868,7 +2146,9 @@
     },
     {
       "target": "capture-inkling-layer3-attention-bridge",
+      "purpose": "Capture inkling layer3 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -1881,7 +2161,9 @@
     },
     {
       "target": "capture-inkling-layer3-attn-gate",
+      "purpose": "Capture inkling layer3 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -1894,7 +2176,9 @@
     },
     {
       "target": "capture-inkling-layer3-ffn-input-join",
+      "purpose": "Capture inkling layer3 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -1907,7 +2191,9 @@
     },
     {
       "target": "capture-inkling-layer3-ffn-mix",
+      "purpose": "Capture inkling layer3 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -1920,7 +2206,9 @@
     },
     {
       "target": "capture-inkling-layer3-ffn-post-conv",
+      "purpose": "Capture inkling layer3 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-ffn-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -1933,7 +2221,9 @@
     },
     {
       "target": "capture-inkling-layer3-flash-attn",
+      "purpose": "Capture inkling layer3 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -1946,7 +2236,9 @@
     },
     {
       "target": "capture-inkling-layer3-kv-conv",
+      "purpose": "Capture inkling layer3 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -1959,7 +2251,9 @@
     },
     {
       "target": "capture-inkling-layer3-moe-ffn",
+      "purpose": "Capture inkling layer3 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -1972,7 +2266,9 @@
     },
     {
       "target": "capture-inkling-layer3-moe-router",
+      "purpose": "Capture inkling layer3 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -1985,7 +2281,9 @@
     },
     {
       "target": "capture-inkling-layer3-output-projection",
+      "purpose": "Capture inkling layer3 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-output-projection $(INKLING_LAYER3_WO_RUNNER)",
       "device_affecting": false,
       "gating": null,
@@ -1998,7 +2296,9 @@
     },
     {
       "target": "capture-inkling-layer3-post-conv",
+      "purpose": "Capture inkling layer3 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -2011,7 +2311,9 @@
     },
     {
       "target": "capture-inkling-layer3-qkv-projection",
+      "purpose": "Capture inkling layer3 qkv projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-qkv-projection",
       "device_affecting": false,
       "gating": null,
@@ -2026,7 +2328,9 @@
     },
     {
       "target": "capture-inkling-layer3-relative-logits",
+      "purpose": "Capture inkling layer3 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer3-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -2039,7 +2343,9 @@
     },
     {
       "target": "capture-inkling-layer4-attention-bridge",
+      "purpose": "Capture inkling layer4 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -2052,7 +2358,9 @@
     },
     {
       "target": "capture-inkling-layer4-attn-gate",
+      "purpose": "Capture inkling layer4 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -2067,7 +2375,9 @@
     },
     {
       "target": "capture-inkling-layer4-ffn-input-join",
+      "purpose": "Capture inkling layer4 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -2080,7 +2390,9 @@
     },
     {
       "target": "capture-inkling-layer4-ffn-mix",
+      "purpose": "Capture inkling layer4 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -2093,7 +2405,9 @@
     },
     {
       "target": "capture-inkling-layer4-flash-attn",
+      "purpose": "Capture inkling layer4 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -2106,7 +2420,9 @@
     },
     {
       "target": "capture-inkling-layer4-kv-conv",
+      "purpose": "Capture inkling layer4 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -2119,7 +2435,9 @@
     },
     {
       "target": "capture-inkling-layer4-moe-ffn",
+      "purpose": "Capture inkling layer4 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -2132,7 +2450,9 @@
     },
     {
       "target": "capture-inkling-layer4-moe-router",
+      "purpose": "Capture inkling layer4 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-moe-router $(INKLING_LAYER4_MOE_ROUTER_RUNNER)",
       "device_affecting": false,
       "gating": null,
@@ -2145,7 +2465,9 @@
     },
     {
       "target": "capture-inkling-layer4-output-projection",
+      "purpose": "Capture inkling layer4 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-output-projection $(INKLING_LAYER4_WO_RUNNER)",
       "device_affecting": false,
       "gating": null,
@@ -2158,7 +2480,9 @@
     },
     {
       "target": "capture-inkling-layer4-post-conv",
+      "purpose": "Capture inkling layer4 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -2171,7 +2495,9 @@
     },
     {
       "target": "capture-inkling-layer4-qkv-projection",
+      "purpose": "Capture inkling layer4 qkv projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-qkv-projection",
       "device_affecting": false,
       "gating": null,
@@ -2186,7 +2512,9 @@
     },
     {
       "target": "capture-inkling-layer4-relative-logits",
+      "purpose": "Capture inkling layer4 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "build-inkling-layer4-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -2201,7 +2529,9 @@
     },
     {
       "target": "capture-inkling-loop-message-raw",
+      "purpose": "Capture inkling loop message raw",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2219,7 +2549,9 @@
     },
     {
       "target": "check",
+      "purpose": "Check",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -2229,7 +2561,9 @@
     },
     {
       "target": "check-all",
+      "purpose": "Check all",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "check os-check train-check",
       "device_affecting": false,
       "gating": null,
@@ -2239,7 +2573,9 @@
     },
     {
       "target": "check-cuda-driver-lib",
+      "purpose": "Check cuda driver lib",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2249,7 +2585,9 @@
     },
     {
       "target": "clean",
+      "purpose": "Clean",
       "class": "meta",
+      "expected_runtime": "seconds",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2261,7 +2599,9 @@
     },
     {
       "target": "cpu-regression",
+      "purpose": "Cpu regression",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2274,7 +2614,9 @@
     },
     {
       "target": "docs-check",
+      "purpose": "Docs check",
       "class": "docs",
+      "expected_runtime": "seconds",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2286,7 +2628,9 @@
     },
     {
       "target": "extract-inkling-layer0-relative-payloads",
+      "purpose": "Extract inkling layer0 relative payloads",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2301,7 +2645,9 @@
     },
     {
       "target": "gpu",
+      "purpose": "GPU",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2311,7 +2657,9 @@
     },
     {
       "target": "gpu-async-staging-test",
+      "purpose": "GPU async staging test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2324,7 +2672,9 @@
     },
     {
       "target": "gpu-host-mapped-read-test",
+      "purpose": "GPU host mapped read test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2337,7 +2687,9 @@
     },
     {
       "target": "gpu-kv16",
+      "purpose": "GPU kv16",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2347,7 +2699,9 @@
     },
     {
       "target": "gpu-kv8",
+      "purpose": "GPU kv8",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2357,7 +2711,9 @@
     },
     {
       "target": "gpu-mapped-read-benchmark",
+      "purpose": "GPU mapped read benchmark",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2370,7 +2726,9 @@
     },
     {
       "target": "gpu-pdl",
+      "purpose": "GPU pdl",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2384,7 +2742,9 @@
     },
     {
       "target": "gpu-pinned-staging-test",
+      "purpose": "GPU pinned staging test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2397,7 +2757,9 @@
     },
     {
       "target": "gpu-qwen4-ple-trace-benchmark",
+      "purpose": "GPU qwen4 ple trace benchmark",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(QWEN4_PLE_TRACE_CUDA_TEST)",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2410,7 +2772,9 @@
     },
     {
       "target": "gpu-test",
+      "purpose": "GPU test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2424,7 +2788,9 @@
     },
     {
       "target": "gpu-volta",
+      "purpose": "GPU volta",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_VOLTA_TARGET) check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2434,7 +2800,9 @@
     },
     {
       "target": "gpu-volta-kv16",
+      "purpose": "GPU volta kv16",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_VOLTA_KV16_TARGET) check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2444,7 +2812,9 @@
     },
     {
       "target": "gpu-volta-kv8",
+      "purpose": "GPU volta kv8",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_VOLTA_KV8_TARGET) check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -2454,7 +2824,9 @@
     },
     {
       "target": "gpu-volta-matmul-test",
+      "purpose": "GPU volta matmul test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(BUILD)/gpu-volta/matmul_t2q.ptx check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2468,7 +2840,9 @@
     },
     {
       "target": "gpu-volta-matvec-test",
+      "purpose": "GPU volta matvec test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(BUILD)/gpu-volta/matvec_t2q.ptx check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2482,7 +2856,9 @@
     },
     {
       "target": "gpu-volta-module-test",
+      "purpose": "GPU volta module test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(BUILD)/gpu-volta/kernels_volta.ptx check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2496,7 +2872,9 @@
     },
     {
       "target": "gpu-volta-q8-matvec-test",
+      "purpose": "GPU volta q8 matvec test",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(BUILD)/gpu-volta/matvec_q8.ptx check-cuda-driver-lib",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2510,7 +2888,9 @@
     },
     {
       "target": "gpu-volta-smoke",
+      "purpose": "GPU volta smoke",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(BUILD)/gpu-volta-smoke",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2523,7 +2903,9 @@
     },
     {
       "target": "inference",
+      "purpose": "Inference",
       "class": "meta",
+      "expected_runtime": "seconds",
       "prereqs": "$(TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -2533,7 +2915,9 @@
     },
     {
       "target": "inference-safe",
+      "purpose": "Inference safe",
       "class": "meta",
+      "expected_runtime": "seconds",
       "prereqs": "$(SAFE_TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -2543,7 +2927,9 @@
     },
     {
       "target": "make-target-inventory",
+      "purpose": "Make target inventory",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2555,7 +2941,9 @@
     },
     {
       "target": "os",
+      "purpose": "Os",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(OS_ELF)",
       "device_affecting": false,
       "gating": null,
@@ -2565,7 +2953,9 @@
     },
     {
       "target": "os-check",
+      "purpose": "Os check",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(OS_ELF)",
       "device_affecting": false,
       "gating": null,
@@ -2575,7 +2965,9 @@
     },
     {
       "target": "os-iso",
+      "purpose": "Os iso",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(OS_ELF)",
       "device_affecting": false,
       "gating": null,
@@ -2585,7 +2977,9 @@
     },
     {
       "target": "os-run",
+      "purpose": "Os run",
       "class": "source-build",
+      "expected_runtime": "tens of minutes (emulation)",
       "prereqs": "$(OS_ELF)",
       "device_affecting": false,
       "gating": null,
@@ -2595,7 +2989,9 @@
     },
     {
       "target": "p1-439-bench-runner",
+      "purpose": "P1 439 bench runner",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -2607,7 +3003,9 @@
     },
     {
       "target": "test-audit-inkling-remaining-router-inputs",
+      "purpose": "Test audit inkling remaining router inputs",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2619,7 +3017,9 @@
     },
     {
       "target": "test-automatic-runtime",
+      "purpose": "Test automatic runtime",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2631,7 +3031,9 @@
     },
     {
       "target": "test-bounded-search",
+      "purpose": "Test bounded search",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2643,7 +3045,9 @@
     },
     {
       "target": "test-cpu-features",
+      "purpose": "Test cpu features",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(CPU_FEATURES_TEST) $(TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -2655,7 +3059,9 @@
     },
     {
       "target": "test-cpu-gate",
+      "purpose": "Test cpu gate",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(CPU_GATE_TEST) $(CPU_REJECT_TEST) $(TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -2667,7 +3073,9 @@
     },
     {
       "target": "test-cpu-topology",
+      "purpose": "Test cpu topology",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -2679,7 +3087,9 @@
     },
     {
       "target": "test-expert-device-promotion",
+      "purpose": "Test expert device promotion",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(EXPERT_DEVICE_PROMOTION_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2691,7 +3101,9 @@
     },
     {
       "target": "test-expert-host-promotion-cuda",
+      "purpose": "Test expert host promotion cuda",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(EXPERT_HOST_PROMOTION_CUDA_TEST)",
       "device_affecting": true,
       "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
@@ -2704,7 +3116,9 @@
     },
     {
       "target": "test-expert-host-staging",
+      "purpose": "Test expert host staging",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(EXPERT_HOST_STAGING_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2716,7 +3130,9 @@
     },
     {
       "target": "test-expert-residency",
+      "purpose": "Test expert residency",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(EXPERT_RESIDENCY_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2728,7 +3144,9 @@
     },
     {
       "target": "test-first-run-calibration",
+      "purpose": "Test first run calibration",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2740,7 +3158,9 @@
     },
     {
       "target": "test-hot-row-cache",
+      "purpose": "Test hot row cache",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(HOT_ROW_CACHE_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2752,7 +3172,9 @@
     },
     {
       "target": "test-inference-q4",
+      "purpose": "Test inference q4",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(TARGET) $(SAFE_TARGET) $(Q4_DEQUANT_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2764,7 +3186,9 @@
     },
     {
       "target": "test-inference-safe",
+      "purpose": "Test inference safe",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "$(SAFE_TARGET) $(SAFE_CPU_GATE_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2776,7 +3200,9 @@
     },
     {
       "target": "test-inkling-bf16-gather",
+      "purpose": "Test inkling bf16 gather",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2788,7 +3214,9 @@
     },
     {
       "target": "test-inkling-bf16-generic-dispatch",
+      "purpose": "Test inkling bf16 generic dispatch",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_AVX2_TEST) $(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2800,7 +3228,9 @@
     },
     {
       "target": "test-inkling-bf16-generic-dispatch-nasm",
+      "purpose": "Test inkling bf16 generic dispatch nasm",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_AVX2_TEST) $(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2812,7 +3242,9 @@
     },
     {
       "target": "test-inkling-bf16-mapped-model",
+      "purpose": "Test inkling bf16 mapped model",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2826,7 +3258,9 @@
     },
     {
       "target": "test-inkling-bf16-mapped-projection",
+      "purpose": "Test inkling bf16 mapped projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2838,7 +3272,9 @@
     },
     {
       "target": "test-inkling-bf16-mapped-rcur",
+      "purpose": "Test inkling bf16 mapped rcur",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST) $(INKLING_RCUR_CLIP_LIBRARY)",
       "device_affecting": false,
       "gating": null,
@@ -2850,7 +3286,9 @@
     },
     {
       "target": "test-inkling-bf16-mapped-rcur-model",
+      "purpose": "Test inkling bf16 mapped rcur model",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST) $(INKLING_RCUR_CLIP_LIBRARY)",
       "device_affecting": false,
       "gating": null,
@@ -2864,7 +3302,9 @@
     },
     {
       "target": "test-inkling-bf16-mapping",
+      "purpose": "Test inkling bf16 mapping",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_MAPPING_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -2874,7 +3314,9 @@
     },
     {
       "target": "test-inkling-computed-router-ffn",
+      "purpose": "Test inkling computed router ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2889,7 +3331,9 @@
     },
     {
       "target": "test-inkling-control",
+      "purpose": "Test inkling control",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2903,7 +3347,9 @@
     },
     {
       "target": "test-inkling-controller-ffn-mix-raw",
+      "purpose": "Test inkling controller ffn mix raw",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2918,7 +3364,9 @@
     },
     {
       "target": "test-inkling-controller-ffn-mix-raw-computed-topk",
+      "purpose": "Test inkling controller ffn mix raw computed topk",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2933,7 +3381,9 @@
     },
     {
       "target": "test-inkling-controller-ffn-router-logits",
+      "purpose": "Test inkling controller ffn router logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2948,7 +3398,9 @@
     },
     {
       "target": "test-inkling-controller-gates",
+      "purpose": "Test inkling controller gates",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2962,7 +3414,9 @@
     },
     {
       "target": "test-inkling-controller-loop-message",
+      "purpose": "Test inkling controller loop message",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2977,7 +3431,9 @@
     },
     {
       "target": "test-inkling-controller-loop-message-raw",
+      "purpose": "Test inkling controller loop message raw",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -2992,7 +3448,9 @@
     },
     {
       "target": "test-inkling-controller-output",
+      "purpose": "Test inkling controller output",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3006,7 +3464,9 @@
     },
     {
       "target": "test-inkling-conv",
+      "purpose": "Test inkling conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_CONV_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3018,7 +3478,9 @@
     },
     {
       "target": "test-inkling-conv-trace",
+      "purpose": "Test inkling conv trace",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3030,7 +3492,9 @@
     },
     {
       "target": "test-inkling-current-residual-mix",
+      "purpose": "Test inkling current residual mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3045,7 +3509,9 @@
     },
     {
       "target": "test-inkling-dynamic-conv-trace",
+      "purpose": "Test inkling dynamic conv trace",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3057,7 +3523,9 @@
     },
     {
       "target": "test-inkling-f32-matvec",
+      "purpose": "Test inkling f32 matvec",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3071,7 +3539,9 @@
     },
     {
       "target": "test-inkling-ffn-layer0-operands",
+      "purpose": "Test inkling ffn layer0 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3085,7 +3555,9 @@
     },
     {
       "target": "test-inkling-ffn-layer1-operands",
+      "purpose": "Test inkling ffn layer1 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3099,7 +3571,9 @@
     },
     {
       "target": "test-inkling-ffn-layer2-operands",
+      "purpose": "Test inkling ffn layer2 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3113,7 +3587,9 @@
     },
     {
       "target": "test-inkling-ffn-layer3-operands",
+      "purpose": "Test inkling ffn layer3 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3127,7 +3603,9 @@
     },
     {
       "target": "test-inkling-ffn-layer4-operands",
+      "purpose": "Test inkling ffn layer4 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3141,7 +3619,9 @@
     },
     {
       "target": "test-inkling-ffn-layer5-operands",
+      "purpose": "Test inkling ffn layer5 operands",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3155,7 +3635,9 @@
     },
     {
       "target": "test-inkling-ffn-mix-raw",
+      "purpose": "Test inkling ffn mix raw",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3169,7 +3651,9 @@
     },
     {
       "target": "test-inkling-initial-token-state-mix",
+      "purpose": "Test inkling initial token state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3179,7 +3663,9 @@
     },
     {
       "target": "test-inkling-iq2-xxs-kernel",
+      "purpose": "Test inkling iq2 xxs kernel",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_IQ2_XXS_LIB)",
       "device_affecting": false,
       "gating": null,
@@ -3191,7 +3677,9 @@
     },
     {
       "target": "test-inkling-layer0-attention-capture",
+      "purpose": "Test inkling layer0 attention capture",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-attention",
       "device_affecting": false,
       "gating": null,
@@ -3203,7 +3691,9 @@
     },
     {
       "target": "test-inkling-layer0-attn-gate",
+      "purpose": "Test inkling layer0 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -3215,7 +3705,9 @@
     },
     {
       "target": "test-inkling-layer0-batch-positions",
+      "purpose": "Test inkling layer0 batch positions",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3229,7 +3721,9 @@
     },
     {
       "target": "test-inkling-layer0-ffn-input-join",
+      "purpose": "Test inkling layer0 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3243,7 +3737,9 @@
     },
     {
       "target": "test-inkling-layer0-ffn-mix",
+      "purpose": "Test inkling layer0 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -3255,7 +3751,9 @@
     },
     {
       "target": "test-inkling-layer0-ffn-post-conv",
+      "purpose": "Test inkling layer0 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-ffn-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -3267,7 +3765,9 @@
     },
     {
       "target": "test-inkling-layer0-flash-attn",
+      "purpose": "Test inkling layer0 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -3279,7 +3779,9 @@
     },
     {
       "target": "test-inkling-layer0-k-projection",
+      "purpose": "Test inkling layer0 k projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(Q5K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3291,7 +3793,9 @@
     },
     {
       "target": "test-inkling-layer0-moe-ffn",
+      "purpose": "Test inkling layer0 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -3303,7 +3807,9 @@
     },
     {
       "target": "test-inkling-layer0-moe-router",
+      "purpose": "Test inkling layer0 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -3315,7 +3821,9 @@
     },
     {
       "target": "test-inkling-layer0-output-projection",
+      "purpose": "Test inkling layer0 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-output-projection",
       "device_affecting": false,
       "gating": null,
@@ -3327,7 +3835,9 @@
     },
     {
       "target": "test-inkling-layer0-post-conv",
+      "purpose": "Test inkling layer0 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer0-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -3339,7 +3849,9 @@
     },
     {
       "target": "test-inkling-layer0-q-projection",
+      "purpose": "Test inkling layer0 q projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(Q4K_RUNTIME_TEST) $(Q5K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3353,7 +3865,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection",
+      "purpose": "Test inkling layer0 relative projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3365,7 +3879,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-assembly",
+      "purpose": "Test inkling layer0 relative projection assembly",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3377,7 +3893,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-avx2",
+      "purpose": "Test inkling layer0 relative projection avx2",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3389,7 +3907,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-avx2-nasm",
+      "purpose": "Test inkling layer0 relative projection avx2 nasm",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3402,7 +3922,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-avx2-staged",
+      "purpose": "Test inkling layer0 relative projection avx2 staged",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_AVX2_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3414,7 +3936,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-batch-variable",
+      "purpose": "Test inkling layer0 relative projection batch variable",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3426,7 +3950,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-batch-variable-8",
+      "purpose": "Test inkling layer0 relative projection batch variable 8",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3438,7 +3964,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-batch4",
+      "purpose": "Test inkling layer0 relative projection batch4",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3450,7 +3978,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-batch8",
+      "purpose": "Test inkling layer0 relative projection batch8",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3462,7 +3992,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-capture",
+      "purpose": "Test inkling layer0 relative projection capture",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3474,7 +4006,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-dispatch",
+      "purpose": "Test inkling layer0 relative projection dispatch",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3486,7 +4020,9 @@
     },
     {
       "target": "test-inkling-layer0-relative-projection-sse2",
+      "purpose": "Test inkling layer0 relative projection sse2",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_BF16_ASM_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3498,7 +4034,9 @@
     },
     {
       "target": "test-inkling-layer0-state-mix",
+      "purpose": "Test inkling layer0 state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3508,7 +4046,9 @@
     },
     {
       "target": "test-inkling-layer0-v-projection",
+      "purpose": "Test inkling layer0 v projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(Q5K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -3520,7 +4060,9 @@
     },
     {
       "target": "test-inkling-layer1-attention-bridge",
+      "purpose": "Test inkling layer1 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -3533,7 +4075,9 @@
     },
     {
       "target": "test-inkling-layer1-attn-gate",
+      "purpose": "Test inkling layer1 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -3546,7 +4090,9 @@
     },
     {
       "target": "test-inkling-layer1-ffn-input-join",
+      "purpose": "Test inkling layer1 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -3559,7 +4105,9 @@
     },
     {
       "target": "test-inkling-layer1-ffn-mix",
+      "purpose": "Test inkling layer1 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -3572,7 +4120,9 @@
     },
     {
       "target": "test-inkling-layer1-ffn-post-conv",
+      "purpose": "Test inkling layer1 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-ffn-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -3585,7 +4135,9 @@
     },
     {
       "target": "test-inkling-layer1-flash-attn",
+      "purpose": "Test inkling layer1 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -3598,7 +4150,9 @@
     },
     {
       "target": "test-inkling-layer1-kv-conv",
+      "purpose": "Test inkling layer1 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -3611,7 +4165,9 @@
     },
     {
       "target": "test-inkling-layer1-kv-norm",
+      "purpose": "Test inkling layer1 kv norm",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3623,7 +4179,9 @@
     },
     {
       "target": "test-inkling-layer1-moe-ffn",
+      "purpose": "Test inkling layer1 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -3636,7 +4194,9 @@
     },
     {
       "target": "test-inkling-layer1-moe-router",
+      "purpose": "Test inkling layer1 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -3649,7 +4209,9 @@
     },
     {
       "target": "test-inkling-layer1-output-projection",
+      "purpose": "Test inkling layer1 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-output-projection",
       "device_affecting": false,
       "gating": null,
@@ -3662,7 +4224,9 @@
     },
     {
       "target": "test-inkling-layer1-post-conv",
+      "purpose": "Test inkling layer1 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -3675,7 +4239,9 @@
     },
     {
       "target": "test-inkling-layer1-relative-logits",
+      "purpose": "Test inkling layer1 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer1-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -3688,7 +4254,9 @@
     },
     {
       "target": "test-inkling-layer1-state-mix",
+      "purpose": "Test inkling layer1 state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3698,7 +4266,9 @@
     },
     {
       "target": "test-inkling-layer2-attention-bridge",
+      "purpose": "Test inkling layer2 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -3713,7 +4283,9 @@
     },
     {
       "target": "test-inkling-layer2-attn-gate",
+      "purpose": "Test inkling layer2 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -3729,7 +4301,9 @@
     },
     {
       "target": "test-inkling-layer2-ffn-input-join",
+      "purpose": "Test inkling layer2 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -3745,7 +4319,9 @@
     },
     {
       "target": "test-inkling-layer2-ffn-mix",
+      "purpose": "Test inkling layer2 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -3761,7 +4337,9 @@
     },
     {
       "target": "test-inkling-layer2-ffn-post-conv",
+      "purpose": "Test inkling layer2 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-ffn-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -3776,7 +4354,9 @@
     },
     {
       "target": "test-inkling-layer2-flash-attn",
+      "purpose": "Test inkling layer2 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -3791,7 +4371,9 @@
     },
     {
       "target": "test-inkling-layer2-kv-conv",
+      "purpose": "Test inkling layer2 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -3807,7 +4389,9 @@
     },
     {
       "target": "test-inkling-layer2-kv-norm",
+      "purpose": "Test inkling layer2 kv norm",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3822,7 +4406,9 @@
     },
     {
       "target": "test-inkling-layer2-moe-ffn",
+      "purpose": "Test inkling layer2 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -3837,7 +4423,9 @@
     },
     {
       "target": "test-inkling-layer2-moe-router",
+      "purpose": "Test inkling layer2 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -3852,7 +4440,9 @@
     },
     {
       "target": "test-inkling-layer2-output-projection",
+      "purpose": "Test inkling layer2 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-output-projection \\",
       "device_affecting": false,
       "gating": null,
@@ -3868,7 +4458,9 @@
     },
     {
       "target": "test-inkling-layer2-post-conv",
+      "purpose": "Test inkling layer2 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -3884,7 +4476,9 @@
     },
     {
       "target": "test-inkling-layer2-qkv-projection",
+      "purpose": "Test inkling layer2 qkv projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-qkv-projection $(BUILD)/test_inkling_layer2_qkv_projection test-q5-matvec test-q6-runtime",
       "device_affecting": false,
       "gating": null,
@@ -3900,7 +4494,9 @@
     },
     {
       "target": "test-inkling-layer2-relative-logits",
+      "purpose": "Test inkling layer2 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer2-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -3915,7 +4511,9 @@
     },
     {
       "target": "test-inkling-layer2-state-mix",
+      "purpose": "Test inkling layer2 state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -3925,7 +4523,9 @@
     },
     {
       "target": "test-inkling-layer3-attention-bridge",
+      "purpose": "Test inkling layer3 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -3940,7 +4540,9 @@
     },
     {
       "target": "test-inkling-layer3-attn-gate",
+      "purpose": "Test inkling layer3 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-attn-gate",
       "device_affecting": false,
       "gating": null,
@@ -3956,7 +4558,9 @@
     },
     {
       "target": "test-inkling-layer3-ffn-input-join",
+      "purpose": "Test inkling layer3 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -3972,7 +4576,9 @@
     },
     {
       "target": "test-inkling-layer3-ffn-mix",
+      "purpose": "Test inkling layer3 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -3988,7 +4594,9 @@
     },
     {
       "target": "test-inkling-layer3-ffn-post-conv",
+      "purpose": "Test inkling layer3 ffn post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-ffn-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -4004,7 +4612,9 @@
     },
     {
       "target": "test-inkling-layer3-flash-attn",
+      "purpose": "Test inkling layer3 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -4020,7 +4630,9 @@
     },
     {
       "target": "test-inkling-layer3-kv-conv",
+      "purpose": "Test inkling layer3 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -4036,7 +4648,9 @@
     },
     {
       "target": "test-inkling-layer3-kv-norm",
+      "purpose": "Test inkling layer3 kv norm",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4051,7 +4665,9 @@
     },
     {
       "target": "test-inkling-layer3-moe-ffn",
+      "purpose": "Test inkling layer3 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -4067,7 +4683,9 @@
     },
     {
       "target": "test-inkling-layer3-moe-router",
+      "purpose": "Test inkling layer3 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -4083,7 +4701,9 @@
     },
     {
       "target": "test-inkling-layer3-output-projection",
+      "purpose": "Test inkling layer3 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-output-projection",
       "device_affecting": false,
       "gating": null,
@@ -4099,7 +4719,9 @@
     },
     {
       "target": "test-inkling-layer3-post-conv",
+      "purpose": "Test inkling layer3 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -4115,7 +4737,9 @@
     },
     {
       "target": "test-inkling-layer3-qkv-projection",
+      "purpose": "Test inkling layer3 qkv projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-qkv-projection $(BUILD)/test_inkling_layer3_qkv_projection test-q4-k-q8-k test-q4-k-runtime",
       "device_affecting": false,
       "gating": null,
@@ -4131,7 +4755,9 @@
     },
     {
       "target": "test-inkling-layer3-relative-logits",
+      "purpose": "Test inkling layer3 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer3-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -4147,7 +4773,9 @@
     },
     {
       "target": "test-inkling-layer3-state-mix",
+      "purpose": "Test inkling layer3 state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4157,7 +4785,9 @@
     },
     {
       "target": "test-inkling-layer4-attention-bridge",
+      "purpose": "Test inkling layer4 attention bridge",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-attention-bridge",
       "device_affecting": false,
       "gating": null,
@@ -4173,7 +4803,9 @@
     },
     {
       "target": "test-inkling-layer4-attn-gate",
+      "purpose": "Test inkling layer4 attn gate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-attn-gate $(BUILD)/test_inkling_layer4_qkv_projection",
       "device_affecting": false,
       "gating": null,
@@ -4189,7 +4821,9 @@
     },
     {
       "target": "test-inkling-layer4-bf16-projections",
+      "purpose": "Test inkling layer4 bf16 projections",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "test-inkling-layer4-relative-logits $(BUILD)/p1-425-bf16-runtime.stamp",
       "device_affecting": false,
       "gating": null,
@@ -4205,7 +4839,9 @@
     },
     {
       "target": "test-inkling-layer4-ffn-input-join",
+      "purpose": "Test inkling layer4 ffn input join",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-ffn-input-join",
       "device_affecting": false,
       "gating": null,
@@ -4221,7 +4857,9 @@
     },
     {
       "target": "test-inkling-layer4-ffn-mix",
+      "purpose": "Test inkling layer4 ffn mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-ffn-mix",
       "device_affecting": false,
       "gating": null,
@@ -4237,7 +4875,9 @@
     },
     {
       "target": "test-inkling-layer4-flash-attn",
+      "purpose": "Test inkling layer4 flash attn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-flash-attn",
       "device_affecting": false,
       "gating": null,
@@ -4253,7 +4893,9 @@
     },
     {
       "target": "test-inkling-layer4-iq2-xxs-gate-up",
+      "purpose": "Test inkling layer4 iq2 xxs gate up",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-moe-ffn $(INKLING_IQ2_XXS_LIB)",
       "device_affecting": false,
       "gating": null,
@@ -4271,7 +4913,9 @@
     },
     {
       "target": "test-inkling-layer4-iq4-nl-down",
+      "purpose": "Test inkling layer4 iq4 nl down",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-moe-ffn $(IQ4NL_DISPATCH_LIB)",
       "device_affecting": false,
       "gating": null,
@@ -4288,7 +4932,9 @@
     },
     {
       "target": "test-inkling-layer4-kv-conv",
+      "purpose": "Test inkling layer4 kv conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-kv-conv",
       "device_affecting": false,
       "gating": null,
@@ -4304,7 +4950,9 @@
     },
     {
       "target": "test-inkling-layer4-kv-norm",
+      "purpose": "Test inkling layer4 kv norm",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4319,7 +4967,9 @@
     },
     {
       "target": "test-inkling-layer4-moe-ffn",
+      "purpose": "Test inkling layer4 moe ffn",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-moe-ffn",
       "device_affecting": false,
       "gating": null,
@@ -4335,7 +4985,9 @@
     },
     {
       "target": "test-inkling-layer4-moe-ffn-benchmark",
+      "purpose": "Test inkling layer4 moe ffn benchmark",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "test-inkling-layer4-moe-ffn-project \\",
       "device_affecting": false,
       "gating": null,
@@ -4350,7 +5002,9 @@
     },
     {
       "target": "test-inkling-layer4-moe-ffn-project",
+      "purpose": "Test inkling layer4 moe ffn project",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-moe-ffn \\",
       "device_affecting": false,
       "gating": null,
@@ -4366,7 +5020,9 @@
     },
     {
       "target": "test-inkling-layer4-moe-router",
+      "purpose": "Test inkling layer4 moe router",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-moe-router",
       "device_affecting": false,
       "gating": null,
@@ -4382,7 +5038,9 @@
     },
     {
       "target": "test-inkling-layer4-output-projection",
+      "purpose": "Test inkling layer4 output projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-output-projection",
       "device_affecting": false,
       "gating": null,
@@ -4398,7 +5056,9 @@
     },
     {
       "target": "test-inkling-layer4-post-conv",
+      "purpose": "Test inkling layer4 post conv",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-post-conv",
       "device_affecting": false,
       "gating": null,
@@ -4414,7 +5074,9 @@
     },
     {
       "target": "test-inkling-layer4-qkv-projection",
+      "purpose": "Test inkling layer4 qkv projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-qkv-projection $(BUILD)/test_inkling_layer4_qkv_projection test-iq4-xs-runtime test-q5-kernel test-q6-kernel test-q5-matvec test-q6-runtime",
       "device_affecting": false,
       "gating": null,
@@ -4430,7 +5092,9 @@
     },
     {
       "target": "test-inkling-layer4-relative-logits",
+      "purpose": "Test inkling layer4 relative logits",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "capture-inkling-layer4-relative-logits",
       "device_affecting": false,
       "gating": null,
@@ -4446,7 +5110,9 @@
     },
     {
       "target": "test-inkling-layer4-state-mix",
+      "purpose": "Test inkling layer4 state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4456,7 +5122,9 @@
     },
     {
       "target": "test-inkling-layer5-state-mix",
+      "purpose": "Test inkling layer5 state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4466,7 +5134,9 @@
     },
     {
       "target": "test-inkling-loop-message",
+      "purpose": "Test inkling loop message",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4480,7 +5150,9 @@
     },
     {
       "target": "test-inkling-loop-message-raw",
+      "purpose": "Test inkling loop message raw",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4494,7 +5166,9 @@
     },
     {
       "target": "test-inkling-moe-dispatch",
+      "purpose": "Test inkling moe dispatch",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(MOE_DISPATCH_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4506,7 +5180,9 @@
     },
     {
       "target": "test-inkling-norm",
+      "purpose": "Test inkling norm",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4520,7 +5196,9 @@
     },
     {
       "target": "test-inkling-rcur-clip",
+      "purpose": "Test inkling rcur clip",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_RCUR_CLIP_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4530,7 +5208,9 @@
     },
     {
       "target": "test-inkling-residual-add",
+      "purpose": "Test inkling residual add",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4544,7 +5224,9 @@
     },
     {
       "target": "test-inkling-residual-add-kernel",
+      "purpose": "Test inkling residual add kernel",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4556,7 +5238,9 @@
     },
     {
       "target": "test-inkling-router-bias",
+      "purpose": "Test inkling router bias",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4571,7 +5255,9 @@
     },
     {
       "target": "test-inkling-router-bias-kernel",
+      "purpose": "Test inkling router bias kernel",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4583,7 +5269,9 @@
     },
     {
       "target": "test-inkling-router-gather",
+      "purpose": "Test inkling router gather",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4598,7 +5286,9 @@
     },
     {
       "target": "test-inkling-router-gather-kernel",
+      "purpose": "Test inkling router gather kernel",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4610,7 +5300,9 @@
     },
     {
       "target": "test-inkling-router-normalize",
+      "purpose": "Test inkling router normalize",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4625,7 +5317,9 @@
     },
     {
       "target": "test-inkling-router-normalize-aggregate",
+      "purpose": "Test inkling router normalize aggregate",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4640,7 +5334,9 @@
     },
     {
       "target": "test-inkling-router-normalize-kernel",
+      "purpose": "Test inkling router normalize kernel",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4652,7 +5348,9 @@
     },
     {
       "target": "test-inkling-router-probabilities",
+      "purpose": "Test inkling router probabilities",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4667,7 +5365,9 @@
     },
     {
       "target": "test-inkling-sigmoid",
+      "purpose": "Test inkling sigmoid",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4679,7 +5379,9 @@
     },
     {
       "target": "test-inkling-state",
+      "purpose": "Test inkling state",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_STATE_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4691,7 +5393,9 @@
     },
     {
       "target": "test-inkling-state-mix",
+      "purpose": "Test inkling state mix",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4705,7 +5409,9 @@
     },
     {
       "target": "test-inkling-topk",
+      "purpose": "Test inkling topk",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4719,7 +5425,9 @@
     },
     {
       "target": "test-iq4-nl-dispatch",
+      "purpose": "Test iq4 nl dispatch",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(IQ4NL_DISPATCH_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4731,7 +5439,9 @@
     },
     {
       "target": "test-iq4-nl-model-projection",
+      "purpose": "Test iq4 nl model projection",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(IQ4NL_DISPATCH_LIB)",
       "device_affecting": false,
       "gating": null,
@@ -4743,7 +5453,9 @@
     },
     {
       "target": "test-iq4-nl-runtime",
+      "purpose": "Test iq4 nl runtime",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "$(IQ4NL_RUNTIME_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4755,7 +5467,9 @@
     },
     {
       "target": "test-iq4-xs-runtime",
+      "purpose": "Test iq4 xs runtime",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "$(BUILD)/test_iq4_xs_runtime",
       "device_affecting": false,
       "gating": null,
@@ -4767,7 +5481,9 @@
     },
     {
       "target": "test-math",
+      "purpose": "Test math",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4779,7 +5495,9 @@
     },
     {
       "target": "test-memory-region",
+      "purpose": "Test memory region",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(MEMORY_REGION_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4791,7 +5509,9 @@
     },
     {
       "target": "test-mmlu-pro-cpu-pilot",
+      "purpose": "Test mmlu pro cpu pilot",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4803,7 +5523,9 @@
     },
     {
       "target": "test-p1-440-scaling-runner",
+      "purpose": "Test p1 440 scaling runner",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -4815,7 +5537,9 @@
     },
     {
       "target": "test-p1-441-worker-pool",
+      "purpose": "Test p1 441 worker pool",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -4827,7 +5551,9 @@
     },
     {
       "target": "test-p1-442-benchmark-lifecycle",
+      "purpose": "Test p1 442 benchmark lifecycle",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
       "device_affecting": false,
       "gating": null,
@@ -4839,7 +5565,9 @@
     },
     {
       "target": "test-p2-13i-t5500-refresh",
+      "purpose": "Test p2 13i t5500 refresh",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4854,7 +5582,9 @@
     },
     {
       "target": "test-p2-13j-volta-kv-evidence",
+      "purpose": "Test p2 13j volta kv evidence",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "test-volta-kv-build",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -4866,7 +5596,9 @@
     },
     {
       "target": "test-p2-13k-long-context",
+      "purpose": "Test p2 13k long context",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4878,7 +5610,9 @@
     },
     {
       "target": "test-p4-5c-qwen4-cpu-thread-sweep",
+      "purpose": "Test p4 5c qwen4 cpu thread sweep",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4892,7 +5626,9 @@
     },
     {
       "target": "test-p4-5d-qwen4-cpu-representative",
+      "purpose": "Test p4 5d qwen4 cpu representative",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4906,7 +5642,9 @@
     },
     {
       "target": "test-p5-7b-workload-evidence",
+      "purpose": "Test p5 7b workload evidence",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4918,7 +5656,9 @@
     },
     {
       "target": "test-pareto-profiles",
+      "purpose": "Test pareto profiles",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -4930,7 +5670,9 @@
     },
     {
       "target": "test-pinned-staging-pool",
+      "purpose": "Test pinned staging pool",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(PINNED_STAGING_POOL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4942,7 +5684,9 @@
     },
     {
       "target": "test-q4-dequant",
+      "purpose": "Test q4 dequant",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(Q4_DEQUANT_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4954,7 +5698,9 @@
     },
     {
       "target": "test-q4-k-q8-k",
+      "purpose": "Test q4 k q8 k",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(Q4K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4966,7 +5712,9 @@
     },
     {
       "target": "test-q4-k-runtime",
+      "purpose": "Test q4 k runtime",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "$(Q4K_RUNTIME_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4978,7 +5726,9 @@
     },
     {
       "target": "test-q4-kernel",
+      "purpose": "Test q4 kernel",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(Q4_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -4990,7 +5740,9 @@
     },
     {
       "target": "test-q5-kernel",
+      "purpose": "Test q5 kernel",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(Q5K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5002,7 +5754,9 @@
     },
     {
       "target": "test-q5-matvec",
+      "purpose": "Test q5 matvec",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(Q5K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5014,7 +5768,9 @@
     },
     {
       "target": "test-q6-kernel",
+      "purpose": "Test q6 kernel",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(Q6K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5026,7 +5782,9 @@
     },
     {
       "target": "test-q6-runtime",
+      "purpose": "Test q6 runtime",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "$(Q6K_RUNTIME_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5038,7 +5796,9 @@
     },
     {
       "target": "test-q8-k-quantizer",
+      "purpose": "Test q8 k quantizer",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(Q5K_KERNEL_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5050,7 +5810,9 @@
     },
     {
       "target": "test-qwen4-ple",
+      "purpose": "Test qwen4 ple",
       "class": "model-backed",
+      "expected_runtime": "minutes",
       "prereqs": "$(QWEN4_PLE_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5062,7 +5824,9 @@
     },
     {
       "target": "test-readonly-file-region",
+      "purpose": "Test readonly file region",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(READONLY_FILE_REGION_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5074,7 +5838,9 @@
     },
     {
       "target": "test-runtime-config",
+      "purpose": "Test runtime config",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -5086,7 +5852,9 @@
     },
     {
       "target": "test-runtime-profile-safety",
+      "purpose": "Test runtime profile safety",
       "class": "integration",
+      "expected_runtime": "minutes\u2013tens of minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -5098,7 +5866,9 @@
     },
     {
       "target": "test-safe-dispatch",
+      "purpose": "Test safe dispatch",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(SAFE_CPU_GATE_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5108,7 +5878,9 @@
     },
     {
       "target": "test-safe-math",
+      "purpose": "Test safe math",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(SAFE_MATH_TEST) $(SAFE_SAMPLER_COMPARE)",
       "device_affecting": false,
       "gating": null,
@@ -5120,7 +5892,9 @@
     },
     {
       "target": "test-safe-q4-kernel",
+      "purpose": "Test safe q4 kernel",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(SAFE_Q4_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5132,7 +5906,9 @@
     },
     {
       "target": "test-safe-q8",
+      "purpose": "Test safe q8",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(SAFE_Q8_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5144,7 +5920,9 @@
     },
     {
       "target": "test-safe-tp-q4",
+      "purpose": "Test safe tp q4",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(SAFE_TP_Q4_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5156,7 +5934,9 @@
     },
     {
       "target": "test-safe-tp-q8",
+      "purpose": "Test safe tp q8",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(SAFE_TP_Q8_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5166,7 +5946,9 @@
     },
     {
       "target": "test-tensor-metadata",
+      "purpose": "Test tensor metadata",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(TENSOR_METADATA_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5176,7 +5958,9 @@
     },
     {
       "target": "test-tp-q4",
+      "purpose": "Test tp q4",
       "class": "unit-oracle",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(TP_Q4_TEST)",
       "device_affecting": false,
       "gating": null,
@@ -5188,7 +5972,9 @@
     },
     {
       "target": "test-volta-kv-build",
+      "purpose": "Test volta kv build",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "$(GPU_VOLTA_KV8_GPU_OBJ) $(GPU_VOLTA_KV16_GPU_OBJ)",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -5200,7 +5986,9 @@
     },
     {
       "target": "test-volta-ptx-extraction",
+      "purpose": "Test volta ptx extraction",
       "class": "hardware-only",
+      "expected_runtime": "minutes\u2013hours (host-dependent)",
       "prereqs": "",
       "device_affecting": true,
       "gating": "device-affecting (gating not detected in recipe)",
@@ -5212,7 +6000,9 @@
     },
     {
       "target": "train",
+      "purpose": "Train",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(TRAIN_TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -5222,7 +6012,9 @@
     },
     {
       "target": "train-check",
+      "purpose": "Train check",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "$(TRAIN_TARGET)",
       "device_affecting": false,
       "gating": null,
@@ -5232,7 +6024,9 @@
     },
     {
       "target": "validation-manifest",
+      "purpose": "Validation manifest",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -5244,7 +6038,9 @@
     },
     {
       "target": "validation-manifest-demo",
+      "purpose": "Validation manifest demo",
       "class": "source-build",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,
@@ -5259,7 +6055,9 @@
     },
     {
       "target": "verify-inkling-token-embedding",
+      "purpose": "Verify inkling token embedding",
       "class": "quality",
+      "expected_runtime": "seconds\u2013minutes",
       "prereqs": "",
       "device_affecting": false,
       "gating": null,

@@ -117,7 +117,7 @@ def parse_makefile(text: str) -> dict[str, dict]:
         m = RULE_RE.match(raw)
         if m:
             name = m.group(1)
-            prereqs = raw[m.end():].strip()
+            prereqs = raw[m.end() :].strip()
             # A target may be defined multiple times; merge recipes.
             if name in targets:
                 targets[name]["prereqs"] = (targets[name]["prereqs"] + " " + prereqs).strip()
@@ -128,6 +128,8 @@ def parse_makefile(text: str) -> dict[str, dict]:
         else:
             current = None
     return targets
+
+
 def classify(name: str, prereqs: str, recipe: list[str]) -> str:
     blob = name + " " + prereqs + " " + " ".join(recipe)
     # Hardware-only wins: GPU/CUDA/PTX/Volta in the name or a real device signal
@@ -198,6 +200,53 @@ def side_effects(recipe: list[str]) -> list[str]:
     return found
 
 
+# P8.9: deterministic purpose derived from the target name (no second registry).
+PURPOSE_PREFIX = {
+    "test": "Test",
+    "benchmark": "Benchmark",
+    "capture": "Capture",
+    "gpu": "GPU",
+    "docs": "Docs",
+    "check": "Check",
+    "audit": "Audit",
+    "build": "Build",
+    "verify": "Verify",
+}
+
+
+def derive_purpose(name: str) -> str:
+    """Human-readable purpose from the target name; deterministic, no registry."""
+    parts = name.split("-")
+    head = PURPOSE_PREFIX.get(parts[0], parts[0].capitalize())
+    rest = " ".join(parts[1:]) if len(parts) > 1 else ""
+    return f"{head} {rest}".strip() if rest else head
+
+
+# P8.9: coarse expected-runtime buckets, estimated from class + recipe signals.
+RUNTIME_BY_CLASS = {
+    "meta": "seconds",
+    "source-build": "seconds–minutes",
+    "unit-oracle": "seconds–minutes",
+    "docs": "seconds",
+    "quality": "seconds–minutes",
+    "model-backed": "minutes",
+    "integration": "minutes–tens of minutes",
+    "hardware-only": "minutes–hours (host-dependent)",
+    "performance": "hours (sweep)",
+}
+
+
+def estimate_runtime(cls: str, recipe: list[str]) -> str:
+    """Coarse expected-runtime bucket; an estimate, not a measurement."""
+    blob = " ".join(recipe)
+    base = RUNTIME_BY_CLASS.get(cls, "unknown")
+    if re.search(r"\bqemu\b", blob):
+        return "tens of minutes (emulation)"
+    if re.search(r"\b(curl|wget|hf_hub|download)\b", blob, re.IGNORECASE):
+        return base + " + download"
+    return base
+
+
 def build_inventory() -> dict:
     text = MAKEFILE.read_text(encoding="utf-8")
     targets = parse_makefile(text)
@@ -210,7 +259,9 @@ def build_inventory() -> dict:
         rows.append(
             {
                 "target": name,
+                "purpose": derive_purpose(name),
                 "class": cls,
+                "expected_runtime": estimate_runtime(cls, info["recipe"]),
                 "prereqs": info["prereqs"],
                 "device_affecting": cls == "hardware-only",
                 "gating": device_gating(name, info["recipe"]),
@@ -265,16 +316,22 @@ def render_markdown(inv: dict) -> str:
             lines.append(f"| `{row['target']}` | {row['gating'] or '—'} |")
     lines += [
         "",
-        "## Full target map",
+        "## Full target catalog",
         "",
-        "| Target | Class | Device | Host requirements | Side effects |",
-        "|---|---|---|---|---|",
+        "Purpose and expected runtime are derived from the target name and class",
+        "(deterministic estimates, not measurements). Regenerate, never hand-edit.",
+        "",
+        "| Target | Purpose | Class | Expected runtime | Device | Host requirements | Side effects |",
+        "|---|---|---|---|---|---|---|",
     ]
     for row in inv["targets"]:
         dev = "yes" if row["device_affecting"] else ""
         host = ", ".join(row["host_requirements"]) or "—"
         side = ", ".join(row["side_effects"]) or "—"
-        lines.append(f"| `{row['target']}` | {row['class']} | {dev} | {host} | {side} |")
+        lines.append(
+            f"| `{row['target']}` | {row['purpose']} | {row['class']} "
+            f"| {row['expected_runtime']} | {dev} | {host} | {side} |"
+        )
     lines.append("")
     return "\n".join(lines)
 

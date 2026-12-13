@@ -60,11 +60,12 @@ targets in each tier, filter the inventory JSON by class and device flag:
 - **T3:** `device_affecting=true` (any class).
 - **T4:** class `performance`.
 
-Counts at the time of writing (397 public rule targets):
+Counts at the time of writing (399 public rule targets; regenerate from
+`docs/tools/make-target-inventory.json` after Makefile changes):
 
 | Tier | Class basis | Count |
 |---|---|---:|
-| T0 | unit-oracle 32 + docs 1 + meta 4 + quality 23 + source-build 71 | 131 |
+| T0 | unit-oracle 32 + docs 1 + meta 4 + quality 23 + source-build 73 | 133 |
 | T1 | model-backed (CPU) | 221 |
 | T2 | integration (CPU) | 9 |
 | T3 | hardware-only | 24 |

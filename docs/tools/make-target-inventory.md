@@ -52,406 +52,409 @@ They must not run in the default hardware-free PR lane (P8.3/P8.4).
 | `test-volta-kv-build` | device-affecting (gating not detected in recipe) |
 | `test-volta-ptx-extraction` | device-affecting (gating not detected in recipe) |
 
-## Full target map
+## Full target catalog
 
-| Target | Class | Device | Host requirements | Side effects |
-|---|---|---|---|---|
-| `all` | meta |  | — | — |
-| `analyze-inkling-bf16-weight-loads` | source-build |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-control-connector` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-controller-message` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-block-state-sources` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-layer0-state-source` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-layer1-state-source` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-layer2-state-source` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-layer3-state-source` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-layer4-state-source` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-layer5-state-source` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-mix-sources` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-ffn-raw-state-sources` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-layer0-attention-join` | quality |  | Python 3 | — |
-| `audit-inkling-layer0-k-projection` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-layer0-operator-sources` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-layer0-relative-projection` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-layer0-v-projection` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-loop-message-sources` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-remaining-router-inputs` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-router-score-sources` | quality |  | Python 3 | writes evidence artifacts |
-| `audit-inkling-router-weight-normalization` | quality |  | Python 3 | writes evidence artifacts |
-| `benchmark-inkling-bf16-cache-dispatch` | performance |  | Python 3 | writes build artifacts |
-| `benchmark-inkling-bf16-generic-dispatch` | performance |  | Python 3 | — |
-| `benchmark-inkling-bf16-generic-dispatch-nasm` | performance |  | Python 3 | — |
-| `benchmark-inkling-bf16-projection` | performance |  | Python 3 | writes build artifacts |
-| `benchmark-inkling-bf16-projection-avx2` | performance |  | Python 3 | — |
-| `benchmark-inkling-bf16-projection-avx2-nasm` | performance |  | Python 3 | — |
-| `benchmark-inkling-bf16-projection-avx2-staged` | performance |  | Python 3 | — |
-| `benchmark-inkling-bf16-projection-batch-sizes` | performance |  | Python 3 | writes build artifacts |
-| `benchmark-inkling-bf16-projection-batch4` | performance |  | Python 3 | writes build artifacts |
-| `benchmark-inkling-bf16-projection-batch8` | performance |  | Python 3 | writes build artifacts |
-| `benchmark-inkling-bf16-projection-cache` | performance |  | Python 3 | writes build artifacts |
-| `benchmark-inkling-bf16-projection-sse2` | performance |  | Python 3 | writes build artifacts |
-| `benchmark-inkling-layer4-iq4-xs` | hardware-only | yes | C compiler, Python 3, SSH to a remote host, NVIDIA driver / GPU, CUDA device selection | writes evidence artifacts, writes build artifacts, redirects output to files |
-| `build-inkling-layer0-attention-capture` | source-build |  | — | — |
-| `build-inkling-layer0-attn-gate-capture` | source-build |  | — | — |
-| `build-inkling-layer0-ffn-mix` | source-build |  | — | — |
-| `build-inkling-layer0-ffn-post-conv` | source-build |  | — | — |
-| `build-inkling-layer0-flash-attn-capture` | source-build |  | — | — |
-| `build-inkling-layer0-moe-ffn` | source-build |  | — | — |
-| `build-inkling-layer0-moe-router` | source-build |  | — | — |
-| `build-inkling-layer0-output-projection` | source-build |  | — | — |
-| `build-inkling-layer0-post-conv` | source-build |  | — | — |
-| `build-inkling-layer1-attention-bridge` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-attn-gate` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-ffn-input-join` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-ffn-mix` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-ffn-post-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-flash-attn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-kv-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-moe-ffn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-moe-router` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-output-projection` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-post-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer1-relative-logits` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-attention-bridge` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-attn-gate` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-ffn-input-join` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-ffn-mix` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-ffn-post-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-flash-attn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-kv-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-moe-ffn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-moe-router` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-output-projection` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-post-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-q5-runtime-runner` | source-build |  | C compiler, SSH to a remote host | — |
-| `build-inkling-layer2-qkv-projection` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer2-relative-logits` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-attention-bridge` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-attn-gate` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-ffn-input-join` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-ffn-mix` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-ffn-post-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-flash-attn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-kv-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-moe-ffn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-moe-router` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-output-projection` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-post-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-qkv-projection` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer3-relative-logits` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-attention-bridge` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-attn-gate` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-ffn-input-join` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-ffn-mix` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-flash-attn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-kv-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-moe-ffn` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-moe-router` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-output-projection` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-post-conv` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-qkv-projection` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `build-inkling-layer4-relative-logits` | source-build |  | C++ compiler (g++), SSH to a remote host | — |
-| `capture-inkling-ffn-layer0-operands` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `capture-inkling-ffn-layer1-operands` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `capture-inkling-ffn-layer2-operands` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `capture-inkling-ffn-layer3-operands` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `capture-inkling-ffn-layer4-operands` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `capture-inkling-ffn-layer5-operands` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `capture-inkling-ffn-mix-raw` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `capture-inkling-layer0-attention` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-attn-gate` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-ffn-mix` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-ffn-post-conv` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-flash-attn` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-k-projection` | model-backed |  | C++ compiler (g++), Python 3, CUDA device selection | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files |
-| `capture-inkling-layer0-moe-ffn` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-moe-router` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-output-projection` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-post-conv` | model-backed |  | CUDA device selection | — |
-| `capture-inkling-layer0-q-projection` | model-backed |  | C++ compiler (g++), Python 3, CUDA device selection | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files |
-| `capture-inkling-layer0-v-projection` | model-backed |  | C++ compiler (g++), Python 3, CUDA device selection | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files |
-| `capture-inkling-layer1-attention-bridge` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-attn-gate` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-ffn-input-join` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-ffn-mix` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-ffn-post-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-flash-attn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-kv-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-moe-ffn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-moe-router` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-output-projection` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-post-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer1-relative-logits` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-attention-bridge` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-attn-gate` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-ffn-input-join` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-ffn-mix` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-ffn-post-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-flash-attn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-kv-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-moe-ffn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-moe-router` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-output-projection` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-post-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer2-qkv-projection` | model-backed |  | SSH to a remote host, CUDA device selection | deletes files |
-| `capture-inkling-layer2-relative-logits` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-attention-bridge` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-attn-gate` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-ffn-input-join` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-ffn-mix` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-ffn-post-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-flash-attn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-kv-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-moe-ffn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-moe-router` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-output-projection` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-post-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer3-qkv-projection` | model-backed |  | SSH to a remote host, CUDA device selection | deletes files |
-| `capture-inkling-layer3-relative-logits` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-attention-bridge` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-attn-gate` | model-backed |  | SSH to a remote host, CUDA device selection | deletes files |
-| `capture-inkling-layer4-ffn-input-join` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-ffn-mix` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-flash-attn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-kv-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-moe-ffn` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-moe-router` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-output-projection` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-post-conv` | model-backed |  | SSH to a remote host, CUDA device selection | — |
-| `capture-inkling-layer4-qkv-projection` | model-backed |  | SSH to a remote host, CUDA device selection | deletes files |
-| `capture-inkling-layer4-relative-logits` | model-backed |  | SSH to a remote host, CUDA device selection | deletes files |
-| `capture-inkling-loop-message-raw` | model-backed |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
-| `check` | quality |  | — | — |
-| `check-all` | quality |  | — | — |
-| `check-cuda-driver-lib` | hardware-only | yes | — | — |
-| `clean` | meta |  | — | deletes files |
-| `cpu-regression` | source-build |  | Python 3, recursive make | — |
-| `docs-check` | docs |  | Python 3 | — |
-| `extract-inkling-layer0-relative-payloads` | source-build |  | Python 3, linker | writes evidence artifacts |
-| `gpu` | hardware-only | yes | — | — |
-| `gpu-async-staging-test` | hardware-only | yes | CUDA device selection, file lock (flock) | — |
-| `gpu-host-mapped-read-test` | hardware-only | yes | CUDA device selection, file lock (flock) | — |
-| `gpu-kv16` | hardware-only | yes | — | — |
-| `gpu-kv8` | hardware-only | yes | — | — |
-| `gpu-mapped-read-benchmark` | hardware-only | yes | CUDA device selection, file lock (flock) | — |
-| `gpu-pdl` | hardware-only | yes | Python 3 | redirects output to files |
-| `gpu-pinned-staging-test` | hardware-only | yes | CUDA device selection, file lock (flock) | — |
-| `gpu-qwen4-ple-trace-benchmark` | hardware-only | yes | CUDA device selection, file lock (flock) | — |
-| `gpu-test` | hardware-only | yes | Python 3, CUDA device selection, file lock (flock) | — |
-| `gpu-volta` | hardware-only | yes | — | — |
-| `gpu-volta-kv16` | hardware-only | yes | — | — |
-| `gpu-volta-kv8` | hardware-only | yes | — | — |
-| `gpu-volta-matmul-test` | hardware-only | yes | Python 3, CUDA device selection, file lock (flock) | — |
-| `gpu-volta-matvec-test` | hardware-only | yes | Python 3, CUDA device selection, file lock (flock) | — |
-| `gpu-volta-module-test` | hardware-only | yes | Python 3, CUDA device selection, file lock (flock) | — |
-| `gpu-volta-q8-matvec-test` | hardware-only | yes | Python 3, CUDA device selection, file lock (flock) | — |
-| `gpu-volta-smoke` | hardware-only | yes | CUDA device selection, file lock (flock) | — |
-| `inference` | meta |  | — | — |
-| `inference-safe` | meta |  | — | — |
-| `make-target-inventory` | source-build |  | Python 3 | — |
-| `os` | source-build |  | — | — |
-| `os-check` | source-build |  | — | — |
-| `os-iso` | source-build |  | — | — |
-| `os-run` | source-build |  | — | — |
-| `p1-439-bench-runner` | source-build |  | Python 3 | — |
-| `test-audit-inkling-remaining-router-inputs` | model-backed |  | Python 3 | — |
-| `test-automatic-runtime` | integration |  | Python 3 | — |
-| `test-bounded-search` | unit-oracle |  | Python 3 | — |
-| `test-cpu-features` | unit-oracle |  | Python 3 | — |
-| `test-cpu-gate` | unit-oracle |  | Python 3 | — |
-| `test-cpu-topology` | unit-oracle |  | Python 3 | — |
-| `test-expert-device-promotion` | unit-oracle |  | Python 3 | — |
-| `test-expert-host-promotion-cuda` | hardware-only | yes | CUDA device selection, file lock (flock) | — |
-| `test-expert-host-staging` | unit-oracle |  | Python 3 | — |
-| `test-expert-residency` | unit-oracle |  | Python 3 | — |
-| `test-first-run-calibration` | integration |  | Python 3 | — |
-| `test-hot-row-cache` | unit-oracle |  | Python 3 | — |
-| `test-inference-q4` | model-backed |  | Python 3 | — |
-| `test-inference-safe` | integration |  | Python 3 | — |
-| `test-inkling-bf16-gather` | model-backed |  | Python 3 | — |
-| `test-inkling-bf16-generic-dispatch` | model-backed |  | Python 3 | — |
-| `test-inkling-bf16-generic-dispatch-nasm` | model-backed |  | Python 3 | — |
-| `test-inkling-bf16-mapped-model` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-bf16-mapped-projection` | model-backed |  | Python 3 | — |
-| `test-inkling-bf16-mapped-rcur` | model-backed |  | Python 3 | — |
-| `test-inkling-bf16-mapped-rcur-model` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-bf16-mapping` | model-backed |  | — | — |
-| `test-inkling-computed-router-ffn` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-control` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-controller-ffn-mix-raw` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-controller-ffn-mix-raw-computed-topk` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-controller-ffn-router-logits` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-controller-gates` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-controller-loop-message` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-controller-loop-message-raw` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-controller-output` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-conv` | model-backed |  | Python 3 | — |
-| `test-inkling-conv-trace` | model-backed |  | Python 3 | — |
-| `test-inkling-current-residual-mix` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-dynamic-conv-trace` | model-backed |  | Python 3 | — |
-| `test-inkling-f32-matvec` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-ffn-layer0-operands` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-ffn-layer1-operands` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-ffn-layer2-operands` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-ffn-layer3-operands` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-ffn-layer4-operands` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-ffn-layer5-operands` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-ffn-mix-raw` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-initial-token-state-mix` | model-backed |  | — | — |
-| `test-inkling-iq2-xxs-kernel` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-attention-capture` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-attn-gate` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-batch-positions` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-layer0-ffn-input-join` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-layer0-ffn-mix` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-ffn-post-conv` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-flash-attn` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-k-projection` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-moe-ffn` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-moe-router` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-output-projection` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-post-conv` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-q-projection` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-layer0-relative-projection` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-assembly` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-avx2` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-avx2-nasm` | model-backed |  | NASM assembler, Python 3 | — |
-| `test-inkling-layer0-relative-projection-avx2-staged` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-batch-variable` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-batch-variable-8` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-batch4` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-batch8` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-capture` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-dispatch` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-relative-projection-sse2` | model-backed |  | Python 3 | — |
-| `test-inkling-layer0-state-mix` | model-backed |  | — | — |
-| `test-inkling-layer0-v-projection` | model-backed |  | Python 3 | — |
-| `test-inkling-layer1-attention-bridge` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-attn-gate` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-ffn-input-join` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-ffn-mix` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-ffn-post-conv` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-flash-attn` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-kv-conv` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-kv-norm` | model-backed |  | Python 3 | — |
-| `test-inkling-layer1-moe-ffn` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-moe-router` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-output-projection` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-post-conv` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-relative-logits` | model-backed |  | Python 3, SSH to a remote host | — |
-| `test-inkling-layer1-state-mix` | model-backed |  | — | — |
-| `test-inkling-layer2-attention-bridge` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts |
-| `test-inkling-layer2-attn-gate` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-ffn-input-join` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-ffn-mix` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-ffn-post-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts |
-| `test-inkling-layer2-flash-attn` | model-backed |  | Python 3, SSH to a remote host | writes build artifacts |
-| `test-inkling-layer2-kv-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-kv-norm` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-moe-ffn` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts |
-| `test-inkling-layer2-moe-router` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts |
-| `test-inkling-layer2-output-projection` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-post-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-qkv-projection` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer2-relative-logits` | model-backed |  | Python 3, SSH to a remote host | writes build artifacts |
-| `test-inkling-layer2-state-mix` | model-backed |  | — | — |
-| `test-inkling-layer3-attention-bridge` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts |
-| `test-inkling-layer3-attn-gate` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-ffn-input-join` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-ffn-mix` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-ffn-post-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-flash-attn` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-kv-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-kv-norm` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-moe-ffn` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-moe-router` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-output-projection` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-post-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-qkv-projection` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-relative-logits` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer3-state-mix` | model-backed |  | — | — |
-| `test-inkling-layer4-attention-bridge` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-attn-gate` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-bf16-projections` | model-backed |  | Python 3, SSH to a remote host, CUDA device selection | writes build artifacts |
-| `test-inkling-layer4-ffn-input-join` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-ffn-mix` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-flash-attn` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-iq2-xxs-gate-up` | model-backed |  | Python 3, SSH to a remote host, CUDA device selection | writes evidence artifacts, writes build artifacts, compares against archived fixtures |
-| `test-inkling-layer4-iq4-nl-down` | model-backed |  | Python 3, SSH to a remote host, CUDA device selection | writes build artifacts, compares against archived fixtures |
-| `test-inkling-layer4-kv-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-kv-norm` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-moe-ffn` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-moe-ffn-benchmark` | model-backed |  | Python 3, SSH to a remote host | writes build artifacts |
-| `test-inkling-layer4-moe-ffn-project` | model-backed |  | Python 3, SSH to a remote host, CUDA device selection | writes build artifacts |
-| `test-inkling-layer4-moe-router` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-output-projection` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-post-conv` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-qkv-projection` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-relative-logits` | model-backed |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
-| `test-inkling-layer4-state-mix` | model-backed |  | — | — |
-| `test-inkling-layer5-state-mix` | model-backed |  | — | — |
-| `test-inkling-loop-message` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-loop-message-raw` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-moe-dispatch` | model-backed |  | Python 3 | — |
-| `test-inkling-norm` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-rcur-clip` | model-backed |  | — | — |
-| `test-inkling-residual-add` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-residual-add-kernel` | model-backed |  | Python 3 | — |
-| `test-inkling-router-bias` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-router-bias-kernel` | model-backed |  | Python 3 | — |
-| `test-inkling-router-gather` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-router-gather-kernel` | model-backed |  | Python 3 | — |
-| `test-inkling-router-normalize` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-router-normalize-aggregate` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-router-normalize-kernel` | model-backed |  | Python 3 | — |
-| `test-inkling-router-probabilities` | model-backed |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-inkling-sigmoid` | model-backed |  | Python 3 | — |
-| `test-inkling-state` | model-backed |  | Python 3 | — |
-| `test-inkling-state-mix` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-inkling-topk` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-iq4-nl-dispatch` | unit-oracle |  | Python 3 | — |
-| `test-iq4-nl-model-projection` | model-backed |  | Python 3 | — |
-| `test-iq4-nl-runtime` | integration |  | Python 3 | — |
-| `test-iq4-xs-runtime` | integration |  | Python 3 | — |
-| `test-math` | unit-oracle |  | Python 3 | — |
-| `test-memory-region` | unit-oracle |  | Python 3 | — |
-| `test-mmlu-pro-cpu-pilot` | model-backed |  | Python 3 | — |
-| `test-p1-440-scaling-runner` | model-backed |  | Python 3 | — |
-| `test-p1-441-worker-pool` | model-backed |  | Python 3 | — |
-| `test-p1-442-benchmark-lifecycle` | model-backed |  | Python 3 | — |
-| `test-p2-13i-t5500-refresh` | unit-oracle |  | Python 3 | writes evidence artifacts, writes build artifacts |
-| `test-p2-13j-volta-kv-evidence` | hardware-only | yes | Python 3 | — |
-| `test-p2-13k-long-context` | unit-oracle |  | Python 3 | — |
-| `test-p4-5c-qwen4-cpu-thread-sweep` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-p4-5d-qwen4-cpu-representative` | model-backed |  | Python 3 | writes evidence artifacts |
-| `test-p5-7b-workload-evidence` | unit-oracle |  | Python 3 | — |
-| `test-pareto-profiles` | unit-oracle |  | Python 3 | — |
-| `test-pinned-staging-pool` | unit-oracle |  | Python 3 | — |
-| `test-q4-dequant` | unit-oracle |  | Python 3 | — |
-| `test-q4-k-q8-k` | unit-oracle |  | Python 3 | — |
-| `test-q4-k-runtime` | integration |  | Python 3 | — |
-| `test-q4-kernel` | unit-oracle |  | Python 3 | — |
-| `test-q5-kernel` | unit-oracle |  | Python 3 | — |
-| `test-q5-matvec` | unit-oracle |  | Python 3 | — |
-| `test-q6-kernel` | unit-oracle |  | Python 3 | — |
-| `test-q6-runtime` | integration |  | Python 3 | — |
-| `test-q8-k-quantizer` | unit-oracle |  | Python 3 | — |
-| `test-qwen4-ple` | model-backed |  | Python 3 | — |
-| `test-readonly-file-region` | unit-oracle |  | Python 3 | — |
-| `test-runtime-config` | integration |  | Python 3 | — |
-| `test-runtime-profile-safety` | integration |  | Python 3 | — |
-| `test-safe-dispatch` | unit-oracle |  | — | — |
-| `test-safe-math` | unit-oracle |  | Python 3 | — |
-| `test-safe-q4-kernel` | unit-oracle |  | Python 3 | — |
-| `test-safe-q8` | unit-oracle |  | Python 3 | — |
-| `test-safe-tp-q4` | unit-oracle |  | Python 3 | — |
-| `test-safe-tp-q8` | unit-oracle |  | — | — |
-| `test-tensor-metadata` | unit-oracle |  | — | — |
-| `test-tp-q4` | unit-oracle |  | Python 3 | — |
-| `test-volta-kv-build` | hardware-only | yes | Python 3 | — |
-| `test-volta-ptx-extraction` | hardware-only | yes | Python 3 | — |
-| `train` | source-build |  | — | — |
-| `train-check` | source-build |  | — | — |
-| `validation-manifest` | source-build |  | Python 3 | — |
-| `validation-manifest-demo` | source-build |  | Python 3, recursive make | writes build artifacts |
-| `verify-inkling-token-embedding` | quality |  | Python 3 | writes evidence artifacts |
+Purpose and expected runtime are derived from the target name and class
+(deterministic estimates, not measurements). Regenerate, never hand-edit.
+
+| Target | Purpose | Class | Expected runtime | Device | Host requirements | Side effects |
+|---|---|---|---|---|---|---|
+| `all` | All | meta | seconds |  | — | — |
+| `analyze-inkling-bf16-weight-loads` | Analyze inkling bf16 weight loads | source-build | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-control-connector` | Audit inkling control connector | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-controller-message` | Audit inkling controller message | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-block-state-sources` | Audit inkling ffn block state sources | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-layer0-state-source` | Audit inkling ffn layer0 state source | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-layer1-state-source` | Audit inkling ffn layer1 state source | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-layer2-state-source` | Audit inkling ffn layer2 state source | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-layer3-state-source` | Audit inkling ffn layer3 state source | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-layer4-state-source` | Audit inkling ffn layer4 state source | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-layer5-state-source` | Audit inkling ffn layer5 state source | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-mix-sources` | Audit inkling ffn mix sources | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-ffn-raw-state-sources` | Audit inkling ffn raw state sources | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-layer0-attention-join` | Audit inkling layer0 attention join | quality | seconds–minutes |  | Python 3 | — |
+| `audit-inkling-layer0-k-projection` | Audit inkling layer0 k projection | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-layer0-operator-sources` | Audit inkling layer0 operator sources | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-layer0-relative-projection` | Audit inkling layer0 relative projection | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-layer0-v-projection` | Audit inkling layer0 v projection | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-loop-message-sources` | Audit inkling loop message sources | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-remaining-router-inputs` | Audit inkling remaining router inputs | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-router-score-sources` | Audit inkling router score sources | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `audit-inkling-router-weight-normalization` | Audit inkling router weight normalization | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
+| `benchmark-inkling-bf16-cache-dispatch` | Benchmark inkling bf16 cache dispatch | performance | hours (sweep) |  | Python 3 | writes build artifacts |
+| `benchmark-inkling-bf16-generic-dispatch` | Benchmark inkling bf16 generic dispatch | performance | hours (sweep) |  | Python 3 | — |
+| `benchmark-inkling-bf16-generic-dispatch-nasm` | Benchmark inkling bf16 generic dispatch nasm | performance | hours (sweep) |  | Python 3 | — |
+| `benchmark-inkling-bf16-projection` | Benchmark inkling bf16 projection | performance | hours (sweep) |  | Python 3 | writes build artifacts |
+| `benchmark-inkling-bf16-projection-avx2` | Benchmark inkling bf16 projection avx2 | performance | hours (sweep) |  | Python 3 | — |
+| `benchmark-inkling-bf16-projection-avx2-nasm` | Benchmark inkling bf16 projection avx2 nasm | performance | hours (sweep) |  | Python 3 | — |
+| `benchmark-inkling-bf16-projection-avx2-staged` | Benchmark inkling bf16 projection avx2 staged | performance | hours (sweep) |  | Python 3 | — |
+| `benchmark-inkling-bf16-projection-batch-sizes` | Benchmark inkling bf16 projection batch sizes | performance | hours (sweep) |  | Python 3 | writes build artifacts |
+| `benchmark-inkling-bf16-projection-batch4` | Benchmark inkling bf16 projection batch4 | performance | hours (sweep) |  | Python 3 | writes build artifacts |
+| `benchmark-inkling-bf16-projection-batch8` | Benchmark inkling bf16 projection batch8 | performance | hours (sweep) |  | Python 3 | writes build artifacts |
+| `benchmark-inkling-bf16-projection-cache` | Benchmark inkling bf16 projection cache | performance | hours (sweep) |  | Python 3 | writes build artifacts |
+| `benchmark-inkling-bf16-projection-sse2` | Benchmark inkling bf16 projection sse2 | performance | hours (sweep) |  | Python 3 | writes build artifacts |
+| `benchmark-inkling-layer4-iq4-xs` | Benchmark inkling layer4 iq4 xs | hardware-only | minutes–hours (host-dependent) | yes | C compiler, Python 3, SSH to a remote host, NVIDIA driver / GPU, CUDA device selection | writes evidence artifacts, writes build artifacts, redirects output to files |
+| `build-inkling-layer0-attention-capture` | Build inkling layer0 attention capture | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-attn-gate-capture` | Build inkling layer0 attn gate capture | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-ffn-mix` | Build inkling layer0 ffn mix | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-ffn-post-conv` | Build inkling layer0 ffn post conv | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-flash-attn-capture` | Build inkling layer0 flash attn capture | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-moe-ffn` | Build inkling layer0 moe ffn | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-moe-router` | Build inkling layer0 moe router | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-output-projection` | Build inkling layer0 output projection | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer0-post-conv` | Build inkling layer0 post conv | source-build | seconds–minutes |  | — | — |
+| `build-inkling-layer1-attention-bridge` | Build inkling layer1 attention bridge | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-attn-gate` | Build inkling layer1 attn gate | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-ffn-input-join` | Build inkling layer1 ffn input join | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-ffn-mix` | Build inkling layer1 ffn mix | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-ffn-post-conv` | Build inkling layer1 ffn post conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-flash-attn` | Build inkling layer1 flash attn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-kv-conv` | Build inkling layer1 kv conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-moe-ffn` | Build inkling layer1 moe ffn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-moe-router` | Build inkling layer1 moe router | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-output-projection` | Build inkling layer1 output projection | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-post-conv` | Build inkling layer1 post conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer1-relative-logits` | Build inkling layer1 relative logits | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-attention-bridge` | Build inkling layer2 attention bridge | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-attn-gate` | Build inkling layer2 attn gate | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-ffn-input-join` | Build inkling layer2 ffn input join | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-ffn-mix` | Build inkling layer2 ffn mix | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-ffn-post-conv` | Build inkling layer2 ffn post conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-flash-attn` | Build inkling layer2 flash attn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-kv-conv` | Build inkling layer2 kv conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-moe-ffn` | Build inkling layer2 moe ffn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-moe-router` | Build inkling layer2 moe router | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-output-projection` | Build inkling layer2 output projection | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-post-conv` | Build inkling layer2 post conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-q5-runtime-runner` | Build inkling layer2 q5 runtime runner | source-build | seconds–minutes |  | C compiler, SSH to a remote host | — |
+| `build-inkling-layer2-qkv-projection` | Build inkling layer2 qkv projection | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer2-relative-logits` | Build inkling layer2 relative logits | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-attention-bridge` | Build inkling layer3 attention bridge | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-attn-gate` | Build inkling layer3 attn gate | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-ffn-input-join` | Build inkling layer3 ffn input join | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-ffn-mix` | Build inkling layer3 ffn mix | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-ffn-post-conv` | Build inkling layer3 ffn post conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-flash-attn` | Build inkling layer3 flash attn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-kv-conv` | Build inkling layer3 kv conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-moe-ffn` | Build inkling layer3 moe ffn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-moe-router` | Build inkling layer3 moe router | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-output-projection` | Build inkling layer3 output projection | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-post-conv` | Build inkling layer3 post conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-qkv-projection` | Build inkling layer3 qkv projection | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer3-relative-logits` | Build inkling layer3 relative logits | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-attention-bridge` | Build inkling layer4 attention bridge | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-attn-gate` | Build inkling layer4 attn gate | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-ffn-input-join` | Build inkling layer4 ffn input join | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-ffn-mix` | Build inkling layer4 ffn mix | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-flash-attn` | Build inkling layer4 flash attn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-kv-conv` | Build inkling layer4 kv conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-moe-ffn` | Build inkling layer4 moe ffn | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-moe-router` | Build inkling layer4 moe router | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-output-projection` | Build inkling layer4 output projection | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-post-conv` | Build inkling layer4 post conv | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-qkv-projection` | Build inkling layer4 qkv projection | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `build-inkling-layer4-relative-logits` | Build inkling layer4 relative logits | source-build | seconds–minutes |  | C++ compiler (g++), SSH to a remote host | — |
+| `capture-inkling-ffn-layer0-operands` | Capture inkling ffn layer0 operands | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `capture-inkling-ffn-layer1-operands` | Capture inkling ffn layer1 operands | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `capture-inkling-ffn-layer2-operands` | Capture inkling ffn layer2 operands | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `capture-inkling-ffn-layer3-operands` | Capture inkling ffn layer3 operands | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `capture-inkling-ffn-layer4-operands` | Capture inkling ffn layer4 operands | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `capture-inkling-ffn-layer5-operands` | Capture inkling ffn layer5 operands | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `capture-inkling-ffn-mix-raw` | Capture inkling ffn mix raw | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `capture-inkling-layer0-attention` | Capture inkling layer0 attention | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-attn-gate` | Capture inkling layer0 attn gate | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-ffn-mix` | Capture inkling layer0 ffn mix | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-ffn-post-conv` | Capture inkling layer0 ffn post conv | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-flash-attn` | Capture inkling layer0 flash attn | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-k-projection` | Capture inkling layer0 k projection | model-backed | minutes |  | C++ compiler (g++), Python 3, CUDA device selection | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files |
+| `capture-inkling-layer0-moe-ffn` | Capture inkling layer0 moe ffn | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-moe-router` | Capture inkling layer0 moe router | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-output-projection` | Capture inkling layer0 output projection | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-post-conv` | Capture inkling layer0 post conv | model-backed | minutes |  | CUDA device selection | — |
+| `capture-inkling-layer0-q-projection` | Capture inkling layer0 q projection | model-backed | minutes |  | C++ compiler (g++), Python 3, CUDA device selection | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files |
+| `capture-inkling-layer0-v-projection` | Capture inkling layer0 v projection | model-backed | minutes |  | C++ compiler (g++), Python 3, CUDA device selection | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files |
+| `capture-inkling-layer1-attention-bridge` | Capture inkling layer1 attention bridge | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-attn-gate` | Capture inkling layer1 attn gate | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-ffn-input-join` | Capture inkling layer1 ffn input join | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-ffn-mix` | Capture inkling layer1 ffn mix | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-ffn-post-conv` | Capture inkling layer1 ffn post conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-flash-attn` | Capture inkling layer1 flash attn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-kv-conv` | Capture inkling layer1 kv conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-moe-ffn` | Capture inkling layer1 moe ffn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-moe-router` | Capture inkling layer1 moe router | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-output-projection` | Capture inkling layer1 output projection | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-post-conv` | Capture inkling layer1 post conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer1-relative-logits` | Capture inkling layer1 relative logits | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-attention-bridge` | Capture inkling layer2 attention bridge | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-attn-gate` | Capture inkling layer2 attn gate | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-ffn-input-join` | Capture inkling layer2 ffn input join | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-ffn-mix` | Capture inkling layer2 ffn mix | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-ffn-post-conv` | Capture inkling layer2 ffn post conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-flash-attn` | Capture inkling layer2 flash attn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-kv-conv` | Capture inkling layer2 kv conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-moe-ffn` | Capture inkling layer2 moe ffn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-moe-router` | Capture inkling layer2 moe router | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-output-projection` | Capture inkling layer2 output projection | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-post-conv` | Capture inkling layer2 post conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer2-qkv-projection` | Capture inkling layer2 qkv projection | model-backed | minutes |  | SSH to a remote host, CUDA device selection | deletes files |
+| `capture-inkling-layer2-relative-logits` | Capture inkling layer2 relative logits | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-attention-bridge` | Capture inkling layer3 attention bridge | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-attn-gate` | Capture inkling layer3 attn gate | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-ffn-input-join` | Capture inkling layer3 ffn input join | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-ffn-mix` | Capture inkling layer3 ffn mix | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-ffn-post-conv` | Capture inkling layer3 ffn post conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-flash-attn` | Capture inkling layer3 flash attn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-kv-conv` | Capture inkling layer3 kv conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-moe-ffn` | Capture inkling layer3 moe ffn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-moe-router` | Capture inkling layer3 moe router | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-output-projection` | Capture inkling layer3 output projection | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-post-conv` | Capture inkling layer3 post conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer3-qkv-projection` | Capture inkling layer3 qkv projection | model-backed | minutes |  | SSH to a remote host, CUDA device selection | deletes files |
+| `capture-inkling-layer3-relative-logits` | Capture inkling layer3 relative logits | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-attention-bridge` | Capture inkling layer4 attention bridge | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-attn-gate` | Capture inkling layer4 attn gate | model-backed | minutes |  | SSH to a remote host, CUDA device selection | deletes files |
+| `capture-inkling-layer4-ffn-input-join` | Capture inkling layer4 ffn input join | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-ffn-mix` | Capture inkling layer4 ffn mix | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-flash-attn` | Capture inkling layer4 flash attn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-kv-conv` | Capture inkling layer4 kv conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-moe-ffn` | Capture inkling layer4 moe ffn | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-moe-router` | Capture inkling layer4 moe router | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-output-projection` | Capture inkling layer4 output projection | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-post-conv` | Capture inkling layer4 post conv | model-backed | minutes |  | SSH to a remote host, CUDA device selection | — |
+| `capture-inkling-layer4-qkv-projection` | Capture inkling layer4 qkv projection | model-backed | minutes |  | SSH to a remote host, CUDA device selection | deletes files |
+| `capture-inkling-layer4-relative-logits` | Capture inkling layer4 relative logits | model-backed | minutes |  | SSH to a remote host, CUDA device selection | deletes files |
+| `capture-inkling-loop-message-raw` | Capture inkling loop message raw | model-backed | minutes |  | C++ compiler (g++) | writes evidence artifacts, writes build artifacts, compresses artifacts, redirects output to files, compares against archived fixtures |
+| `check` | Check | quality | seconds–minutes |  | — | — |
+| `check-all` | Check all | quality | seconds–minutes |  | — | — |
+| `check-cuda-driver-lib` | Check cuda driver lib | hardware-only | minutes–hours (host-dependent) | yes | — | — |
+| `clean` | Clean | meta | seconds |  | — | deletes files |
+| `cpu-regression` | Cpu regression | source-build | seconds–minutes |  | Python 3, recursive make | — |
+| `docs-check` | Docs check | docs | seconds |  | Python 3 | — |
+| `extract-inkling-layer0-relative-payloads` | Extract inkling layer0 relative payloads | source-build | seconds–minutes |  | Python 3, linker | writes evidence artifacts |
+| `gpu` | GPU | hardware-only | minutes–hours (host-dependent) | yes | — | — |
+| `gpu-async-staging-test` | GPU async staging test | hardware-only | minutes–hours (host-dependent) | yes | CUDA device selection, file lock (flock) | — |
+| `gpu-host-mapped-read-test` | GPU host mapped read test | hardware-only | minutes–hours (host-dependent) | yes | CUDA device selection, file lock (flock) | — |
+| `gpu-kv16` | GPU kv16 | hardware-only | minutes–hours (host-dependent) | yes | — | — |
+| `gpu-kv8` | GPU kv8 | hardware-only | minutes–hours (host-dependent) | yes | — | — |
+| `gpu-mapped-read-benchmark` | GPU mapped read benchmark | hardware-only | minutes–hours (host-dependent) | yes | CUDA device selection, file lock (flock) | — |
+| `gpu-pdl` | GPU pdl | hardware-only | minutes–hours (host-dependent) | yes | Python 3 | redirects output to files |
+| `gpu-pinned-staging-test` | GPU pinned staging test | hardware-only | minutes–hours (host-dependent) | yes | CUDA device selection, file lock (flock) | — |
+| `gpu-qwen4-ple-trace-benchmark` | GPU qwen4 ple trace benchmark | hardware-only | minutes–hours (host-dependent) | yes | CUDA device selection, file lock (flock) | — |
+| `gpu-test` | GPU test | hardware-only | minutes–hours (host-dependent) | yes | Python 3, CUDA device selection, file lock (flock) | — |
+| `gpu-volta` | GPU volta | hardware-only | minutes–hours (host-dependent) | yes | — | — |
+| `gpu-volta-kv16` | GPU volta kv16 | hardware-only | minutes–hours (host-dependent) | yes | — | — |
+| `gpu-volta-kv8` | GPU volta kv8 | hardware-only | minutes–hours (host-dependent) | yes | — | — |
+| `gpu-volta-matmul-test` | GPU volta matmul test | hardware-only | minutes–hours (host-dependent) | yes | Python 3, CUDA device selection, file lock (flock) | — |
+| `gpu-volta-matvec-test` | GPU volta matvec test | hardware-only | minutes–hours (host-dependent) | yes | Python 3, CUDA device selection, file lock (flock) | — |
+| `gpu-volta-module-test` | GPU volta module test | hardware-only | minutes–hours (host-dependent) | yes | Python 3, CUDA device selection, file lock (flock) | — |
+| `gpu-volta-q8-matvec-test` | GPU volta q8 matvec test | hardware-only | minutes–hours (host-dependent) | yes | Python 3, CUDA device selection, file lock (flock) | — |
+| `gpu-volta-smoke` | GPU volta smoke | hardware-only | minutes–hours (host-dependent) | yes | CUDA device selection, file lock (flock) | — |
+| `inference` | Inference | meta | seconds |  | — | — |
+| `inference-safe` | Inference safe | meta | seconds |  | — | — |
+| `make-target-inventory` | Make target inventory | source-build | seconds–minutes |  | Python 3 | — |
+| `os` | Os | source-build | seconds–minutes |  | — | — |
+| `os-check` | Os check | source-build | seconds–minutes |  | — | — |
+| `os-iso` | Os iso | source-build | seconds–minutes |  | — | — |
+| `os-run` | Os run | source-build | tens of minutes (emulation) |  | — | — |
+| `p1-439-bench-runner` | P1 439 bench runner | source-build | seconds–minutes |  | Python 3 | — |
+| `test-audit-inkling-remaining-router-inputs` | Test audit inkling remaining router inputs | model-backed | minutes |  | Python 3 | — |
+| `test-automatic-runtime` | Test automatic runtime | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-bounded-search` | Test bounded search | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-cpu-features` | Test cpu features | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-cpu-gate` | Test cpu gate | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-cpu-topology` | Test cpu topology | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-expert-device-promotion` | Test expert device promotion | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-expert-host-promotion-cuda` | Test expert host promotion cuda | hardware-only | minutes–hours (host-dependent) | yes | CUDA device selection, file lock (flock) | — |
+| `test-expert-host-staging` | Test expert host staging | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-expert-residency` | Test expert residency | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-first-run-calibration` | Test first run calibration | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-hot-row-cache` | Test hot row cache | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-inference-q4` | Test inference q4 | model-backed | minutes |  | Python 3 | — |
+| `test-inference-safe` | Test inference safe | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-inkling-bf16-gather` | Test inkling bf16 gather | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-bf16-generic-dispatch` | Test inkling bf16 generic dispatch | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-bf16-generic-dispatch-nasm` | Test inkling bf16 generic dispatch nasm | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-bf16-mapped-model` | Test inkling bf16 mapped model | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-bf16-mapped-projection` | Test inkling bf16 mapped projection | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-bf16-mapped-rcur` | Test inkling bf16 mapped rcur | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-bf16-mapped-rcur-model` | Test inkling bf16 mapped rcur model | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-bf16-mapping` | Test inkling bf16 mapping | model-backed | minutes |  | — | — |
+| `test-inkling-computed-router-ffn` | Test inkling computed router ffn | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-control` | Test inkling control | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-controller-ffn-mix-raw` | Test inkling controller ffn mix raw | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-controller-ffn-mix-raw-computed-topk` | Test inkling controller ffn mix raw computed topk | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-controller-ffn-router-logits` | Test inkling controller ffn router logits | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-controller-gates` | Test inkling controller gates | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-controller-loop-message` | Test inkling controller loop message | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-controller-loop-message-raw` | Test inkling controller loop message raw | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-controller-output` | Test inkling controller output | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-conv` | Test inkling conv | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-conv-trace` | Test inkling conv trace | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-current-residual-mix` | Test inkling current residual mix | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-dynamic-conv-trace` | Test inkling dynamic conv trace | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-f32-matvec` | Test inkling f32 matvec | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-ffn-layer0-operands` | Test inkling ffn layer0 operands | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-ffn-layer1-operands` | Test inkling ffn layer1 operands | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-ffn-layer2-operands` | Test inkling ffn layer2 operands | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-ffn-layer3-operands` | Test inkling ffn layer3 operands | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-ffn-layer4-operands` | Test inkling ffn layer4 operands | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-ffn-layer5-operands` | Test inkling ffn layer5 operands | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-ffn-mix-raw` | Test inkling ffn mix raw | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-initial-token-state-mix` | Test inkling initial token state mix | model-backed | minutes |  | — | — |
+| `test-inkling-iq2-xxs-kernel` | Test inkling iq2 xxs kernel | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-attention-capture` | Test inkling layer0 attention capture | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-attn-gate` | Test inkling layer0 attn gate | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-batch-positions` | Test inkling layer0 batch positions | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-layer0-ffn-input-join` | Test inkling layer0 ffn input join | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-layer0-ffn-mix` | Test inkling layer0 ffn mix | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-ffn-post-conv` | Test inkling layer0 ffn post conv | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-flash-attn` | Test inkling layer0 flash attn | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-k-projection` | Test inkling layer0 k projection | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-moe-ffn` | Test inkling layer0 moe ffn | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-moe-router` | Test inkling layer0 moe router | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-output-projection` | Test inkling layer0 output projection | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-post-conv` | Test inkling layer0 post conv | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-q-projection` | Test inkling layer0 q projection | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-layer0-relative-projection` | Test inkling layer0 relative projection | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-assembly` | Test inkling layer0 relative projection assembly | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-avx2` | Test inkling layer0 relative projection avx2 | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-avx2-nasm` | Test inkling layer0 relative projection avx2 nasm | model-backed | minutes |  | NASM assembler, Python 3 | — |
+| `test-inkling-layer0-relative-projection-avx2-staged` | Test inkling layer0 relative projection avx2 staged | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-batch-variable` | Test inkling layer0 relative projection batch variable | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-batch-variable-8` | Test inkling layer0 relative projection batch variable 8 | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-batch4` | Test inkling layer0 relative projection batch4 | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-batch8` | Test inkling layer0 relative projection batch8 | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-capture` | Test inkling layer0 relative projection capture | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-dispatch` | Test inkling layer0 relative projection dispatch | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-relative-projection-sse2` | Test inkling layer0 relative projection sse2 | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer0-state-mix` | Test inkling layer0 state mix | model-backed | minutes |  | — | — |
+| `test-inkling-layer0-v-projection` | Test inkling layer0 v projection | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer1-attention-bridge` | Test inkling layer1 attention bridge | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-attn-gate` | Test inkling layer1 attn gate | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-ffn-input-join` | Test inkling layer1 ffn input join | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-ffn-mix` | Test inkling layer1 ffn mix | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-ffn-post-conv` | Test inkling layer1 ffn post conv | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-flash-attn` | Test inkling layer1 flash attn | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-kv-conv` | Test inkling layer1 kv conv | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-kv-norm` | Test inkling layer1 kv norm | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-layer1-moe-ffn` | Test inkling layer1 moe ffn | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-moe-router` | Test inkling layer1 moe router | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-output-projection` | Test inkling layer1 output projection | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-post-conv` | Test inkling layer1 post conv | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-relative-logits` | Test inkling layer1 relative logits | model-backed | minutes |  | Python 3, SSH to a remote host | — |
+| `test-inkling-layer1-state-mix` | Test inkling layer1 state mix | model-backed | minutes |  | — | — |
+| `test-inkling-layer2-attention-bridge` | Test inkling layer2 attention bridge | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts |
+| `test-inkling-layer2-attn-gate` | Test inkling layer2 attn gate | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-ffn-input-join` | Test inkling layer2 ffn input join | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-ffn-mix` | Test inkling layer2 ffn mix | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-ffn-post-conv` | Test inkling layer2 ffn post conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts |
+| `test-inkling-layer2-flash-attn` | Test inkling layer2 flash attn | model-backed | minutes |  | Python 3, SSH to a remote host | writes build artifacts |
+| `test-inkling-layer2-kv-conv` | Test inkling layer2 kv conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-kv-norm` | Test inkling layer2 kv norm | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-moe-ffn` | Test inkling layer2 moe ffn | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts |
+| `test-inkling-layer2-moe-router` | Test inkling layer2 moe router | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts |
+| `test-inkling-layer2-output-projection` | Test inkling layer2 output projection | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-post-conv` | Test inkling layer2 post conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-qkv-projection` | Test inkling layer2 qkv projection | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer2-relative-logits` | Test inkling layer2 relative logits | model-backed | minutes |  | Python 3, SSH to a remote host | writes build artifacts |
+| `test-inkling-layer2-state-mix` | Test inkling layer2 state mix | model-backed | minutes |  | — | — |
+| `test-inkling-layer3-attention-bridge` | Test inkling layer3 attention bridge | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts |
+| `test-inkling-layer3-attn-gate` | Test inkling layer3 attn gate | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-ffn-input-join` | Test inkling layer3 ffn input join | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-ffn-mix` | Test inkling layer3 ffn mix | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-ffn-post-conv` | Test inkling layer3 ffn post conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-flash-attn` | Test inkling layer3 flash attn | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-kv-conv` | Test inkling layer3 kv conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-kv-norm` | Test inkling layer3 kv norm | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-moe-ffn` | Test inkling layer3 moe ffn | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-moe-router` | Test inkling layer3 moe router | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-output-projection` | Test inkling layer3 output projection | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-post-conv` | Test inkling layer3 post conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-qkv-projection` | Test inkling layer3 qkv projection | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-relative-logits` | Test inkling layer3 relative logits | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer3-state-mix` | Test inkling layer3 state mix | model-backed | minutes |  | — | — |
+| `test-inkling-layer4-attention-bridge` | Test inkling layer4 attention bridge | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-attn-gate` | Test inkling layer4 attn gate | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-bf16-projections` | Test inkling layer4 bf16 projections | model-backed | minutes |  | Python 3, SSH to a remote host, CUDA device selection | writes build artifacts |
+| `test-inkling-layer4-ffn-input-join` | Test inkling layer4 ffn input join | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-ffn-mix` | Test inkling layer4 ffn mix | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-flash-attn` | Test inkling layer4 flash attn | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-iq2-xxs-gate-up` | Test inkling layer4 iq2 xxs gate up | model-backed | minutes |  | Python 3, SSH to a remote host, CUDA device selection | writes evidence artifacts, writes build artifacts, compares against archived fixtures |
+| `test-inkling-layer4-iq4-nl-down` | Test inkling layer4 iq4 nl down | model-backed | minutes |  | Python 3, SSH to a remote host, CUDA device selection | writes build artifacts, compares against archived fixtures |
+| `test-inkling-layer4-kv-conv` | Test inkling layer4 kv conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-kv-norm` | Test inkling layer4 kv norm | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-moe-ffn` | Test inkling layer4 moe ffn | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-moe-ffn-benchmark` | Test inkling layer4 moe ffn benchmark | model-backed | minutes |  | Python 3, SSH to a remote host | writes build artifacts |
+| `test-inkling-layer4-moe-ffn-project` | Test inkling layer4 moe ffn project | model-backed | minutes |  | Python 3, SSH to a remote host, CUDA device selection | writes build artifacts |
+| `test-inkling-layer4-moe-router` | Test inkling layer4 moe router | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-output-projection` | Test inkling layer4 output projection | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-post-conv` | Test inkling layer4 post conv | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-qkv-projection` | Test inkling layer4 qkv projection | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-relative-logits` | Test inkling layer4 relative logits | model-backed | minutes |  | Python 3, SSH to a remote host | writes evidence artifacts, writes build artifacts |
+| `test-inkling-layer4-state-mix` | Test inkling layer4 state mix | model-backed | minutes |  | — | — |
+| `test-inkling-layer5-state-mix` | Test inkling layer5 state mix | model-backed | minutes |  | — | — |
+| `test-inkling-loop-message` | Test inkling loop message | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-loop-message-raw` | Test inkling loop message raw | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-moe-dispatch` | Test inkling moe dispatch | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-norm` | Test inkling norm | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-rcur-clip` | Test inkling rcur clip | model-backed | minutes |  | — | — |
+| `test-inkling-residual-add` | Test inkling residual add | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-residual-add-kernel` | Test inkling residual add kernel | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-router-bias` | Test inkling router bias | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-router-bias-kernel` | Test inkling router bias kernel | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-router-gather` | Test inkling router gather | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-router-gather-kernel` | Test inkling router gather kernel | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-router-normalize` | Test inkling router normalize | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-router-normalize-aggregate` | Test inkling router normalize aggregate | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-router-normalize-kernel` | Test inkling router normalize kernel | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-router-probabilities` | Test inkling router probabilities | model-backed | minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-inkling-sigmoid` | Test inkling sigmoid | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-state` | Test inkling state | model-backed | minutes |  | Python 3 | — |
+| `test-inkling-state-mix` | Test inkling state mix | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-inkling-topk` | Test inkling topk | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-iq4-nl-dispatch` | Test iq4 nl dispatch | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-iq4-nl-model-projection` | Test iq4 nl model projection | model-backed | minutes |  | Python 3 | — |
+| `test-iq4-nl-runtime` | Test iq4 nl runtime | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-iq4-xs-runtime` | Test iq4 xs runtime | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-math` | Test math | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-memory-region` | Test memory region | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-mmlu-pro-cpu-pilot` | Test mmlu pro cpu pilot | model-backed | minutes |  | Python 3 | — |
+| `test-p1-440-scaling-runner` | Test p1 440 scaling runner | model-backed | minutes |  | Python 3 | — |
+| `test-p1-441-worker-pool` | Test p1 441 worker pool | model-backed | minutes |  | Python 3 | — |
+| `test-p1-442-benchmark-lifecycle` | Test p1 442 benchmark lifecycle | model-backed | minutes |  | Python 3 | — |
+| `test-p2-13i-t5500-refresh` | Test p2 13i t5500 refresh | unit-oracle | seconds–minutes |  | Python 3 | writes evidence artifacts, writes build artifacts |
+| `test-p2-13j-volta-kv-evidence` | Test p2 13j volta kv evidence | hardware-only | minutes–hours (host-dependent) | yes | Python 3 | — |
+| `test-p2-13k-long-context` | Test p2 13k long context | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-p4-5c-qwen4-cpu-thread-sweep` | Test p4 5c qwen4 cpu thread sweep | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-p4-5d-qwen4-cpu-representative` | Test p4 5d qwen4 cpu representative | model-backed | minutes |  | Python 3 | writes evidence artifacts |
+| `test-p5-7b-workload-evidence` | Test p5 7b workload evidence | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-pareto-profiles` | Test pareto profiles | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-pinned-staging-pool` | Test pinned staging pool | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-q4-dequant` | Test q4 dequant | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-q4-k-q8-k` | Test q4 k q8 k | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-q4-k-runtime` | Test q4 k runtime | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-q4-kernel` | Test q4 kernel | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-q5-kernel` | Test q5 kernel | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-q5-matvec` | Test q5 matvec | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-q6-kernel` | Test q6 kernel | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-q6-runtime` | Test q6 runtime | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-q8-k-quantizer` | Test q8 k quantizer | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-qwen4-ple` | Test qwen4 ple | model-backed | minutes |  | Python 3 | — |
+| `test-readonly-file-region` | Test readonly file region | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-runtime-config` | Test runtime config | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-runtime-profile-safety` | Test runtime profile safety | integration | minutes–tens of minutes |  | Python 3 | — |
+| `test-safe-dispatch` | Test safe dispatch | unit-oracle | seconds–minutes |  | — | — |
+| `test-safe-math` | Test safe math | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-safe-q4-kernel` | Test safe q4 kernel | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-safe-q8` | Test safe q8 | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-safe-tp-q4` | Test safe tp q4 | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-safe-tp-q8` | Test safe tp q8 | unit-oracle | seconds–minutes |  | — | — |
+| `test-tensor-metadata` | Test tensor metadata | unit-oracle | seconds–minutes |  | — | — |
+| `test-tp-q4` | Test tp q4 | unit-oracle | seconds–minutes |  | Python 3 | — |
+| `test-volta-kv-build` | Test volta kv build | hardware-only | minutes–hours (host-dependent) | yes | Python 3 | — |
+| `test-volta-ptx-extraction` | Test volta ptx extraction | hardware-only | minutes–hours (host-dependent) | yes | Python 3 | — |
+| `train` | Train | source-build | seconds–minutes |  | — | — |
+| `train-check` | Train check | source-build | seconds–minutes |  | — | — |
+| `validation-manifest` | Validation manifest | source-build | seconds–minutes |  | Python 3 | — |
+| `validation-manifest-demo` | Validation manifest demo | source-build | seconds–minutes |  | Python 3, recursive make | writes build artifacts |
+| `verify-inkling-token-embedding` | Verify inkling token embedding | quality | seconds–minutes |  | Python 3 | writes evidence artifacts |
