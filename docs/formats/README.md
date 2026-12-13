@@ -18,3 +18,4 @@ Versioned format and sidecar contracts live here. Proposals are explicitly label
 - [Multi-metric Pareto profiles v1](pareto-profile-comparison-v1.md) — explicit quality/throughput/latency/memory/transfer/reliability frontier and weighted comparison; checked by `scripts/test_pareto_profiles.py`.
 - [First-run calibration and measured profile v1](calibrated-profile-v1.md) — bounded, capability-gated Qwen3 probes and a manual, fingerprint-bound output profile; regression tests are in `scripts/test_first_run_calibration.py`.
 - [Inkling metadata sidecar v1](inkling-sidecar-v1.md) — non-executable source metadata map; separate from `.asmbin`.
+- [Validation run v1](validation-run-v1.schema.json) — schema-valid manifest for deterministic validation runs (command, commit, model/source hashes, host, toolchain, limits, artifacts, status); common runner in `scripts/run_validation.py`, checked by `scripts/test_run_validation.py`.

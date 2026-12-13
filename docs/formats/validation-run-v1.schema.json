@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/llm-asm/validation-run-v1.schema.json",
+  "title": "llm.asm validation run v1",
+  "description": "Schema-valid manifest for a deterministic validation run (operator, model-backed or regression). Reuses the evidence conventions: command, commit, model/source hashes, host, compiler/toolchain, limits, raw artifact paths and result status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "created_at",
+    "command",
+    "commit",
+    "host",
+    "toolchain",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "llm.asm.validation-run/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16,64}$",
+      "description": "Hex run identifier (e.g. sha256 of command+commit+timestamp, truncated)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 timestamp."
+    },
+    "command": {
+      "type": "string",
+      "description": "The exact command line that produced this run (e.g. 'make cpu-regression')."
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{7,40}$",
+      "description": "Git commit SHA the run was executed against."
+    },
+    "branch": {
+      "type": "string",
+      "description": "Git branch name, when available."
+    },
+    "dirty": {
+      "type": "boolean",
+      "description": "True if the working tree had uncommitted changes at run time."
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "arch"],
+      "properties": {
+        "os": {
+          "type": "string",
+          "description": "Operating system (e.g. 'linux', 'darwin', 'windows')."
+        },
+        "arch": {
+          "type": "string",
+          "description": "Machine architecture (e.g. 'x86_64', 'aarch64')."
+        },
+        "cpu": {
+          "type": "string",
+          "description": "CPU model name, when available."
+        },
+        "hostname": {
+          "type": "string",
+          "description": "Host name, when available and not sensitive."
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Compiler/assembler/tool versions used. Keys are tool names, values are version strings.",
+      "properties": {
+        "nasm": { "type": "string" },
+        "gcc": { "type": "string" },
+        "ld": { "type": "string" },
+        "python3": { "type": "string" },
+        "other": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Model/source fixture identity, when the run uses a model artifact.",
+      "properties": {
+        "name": { "type": "string" },
+        "revision": { "type": "string" },
+        "sha256": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "description": "Map of artifact path/name to SHA-256."
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Run limits and bounds (e.g. max tokens, timeout, thread count).",
+      "properties": {
+        "timeout_seconds": { "type": "number" },
+        "max_tokens": { "type": "integer" },
+        "threads": { "type": "integer" },
+        "other": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Raw artifact paths produced by the run (logs, outputs)."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["passed", "failed", "error"],
+      "description": "Overall result status."
+    },
+    "exit_code": {
+      "type": "integer",
+      "description": "Process exit code of the command, when applicable."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-form notes (limitations, skipped tiers, etc.)."
+    }
+  }
+}

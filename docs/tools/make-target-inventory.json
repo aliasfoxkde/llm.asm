@@ -1,7 +1,7 @@
 {
   "schema": "make-target-inventory-v1",
   "source": "Makefile",
-  "total_targets": 397,
+  "total_targets": 399,
   "class_counts": {
     "docs": 1,
     "hardware-only": 24,
@@ -10,7 +10,7 @@
     "model-backed": 221,
     "performance": 12,
     "quality": 23,
-    "source-build": 71,
+    "source-build": 73,
     "unit-oracle": 32
   },
   "device_affecting_count": 24,
@@ -5229,6 +5229,33 @@
       "host_requirements": [],
       "side_effects": [],
       "recipe_lines": 5
+    },
+    {
+      "target": "validation-manifest",
+      "class": "source-build",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "validation-manifest-demo",
+      "class": "source-build",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "recursive make"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 6
     },
     {
       "target": "verify-inkling-token-embedding",

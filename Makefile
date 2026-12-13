@@ -3706,6 +3706,21 @@ make-target-inventory:
 	python3 scripts/test_inventory_make_targets.py
 	python3 scripts/inventory_make_targets.py --check
 
+.PHONY: validation-manifest
+validation-manifest:
+	python3 scripts/test_run_validation.py
+
+# P8.6: demonstrate the common runner emitting a schema-valid manifest for a
+# representative hardware-free test (cpu-regression). Writes build/validation/.
+.PHONY: validation-manifest-demo
+validation-manifest-demo:
+	mkdir -p build/validation
+	python3 scripts/run_validation.py \
+		--command "make cpu-regression" \
+		--artifact build/ci-logs/cpu-regression.log \
+		--limit threads=6 \
+		--out build/validation/cpu-regression-manifest.json
+
 .PHONY: test-mmlu-pro-cpu-pilot
 test-mmlu-pro-cpu-pilot:
 	python3 scripts/test_mmlu_pro_cpu_pilot.py -v
