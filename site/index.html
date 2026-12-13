@@ -1,55 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>llm.asm - High-performance local inference</title>
-    <style>
-        body { font-family: system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; line-height: 1.6; }
-        .hero { text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; margin-bottom: 40px; }
-        .hero h1 { font-size: 3em; margin: 0 0 20px 0; }
-        .hero p { font-size: 1.3em; margin: 0; }
-        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px; }
-        .feature { padding: 20px; background: #f5f5f5; border-radius: 5px; }
-        .feature h3 { margin-top: 0; }
-        .cta { text-align: center; padding: 40px; background: #e9ecef; border-radius: 5px; }
-        .cta a { display: inline-block; padding: 15px 30px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; font-size: 1.1em; margin: 10px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>llm.asm — local inference</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #1a1a1a; }
+header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+nav a { margin-right: 16px; }
+.hero { padding: 40px 20px; background: #f0f2f8; border-radius: 10px; margin-bottom: 30px; }
+.hero h1 { margin: 0 0 10px 0; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 30px; }
+.feature { padding: 16px; background: #f7f7f7; border-radius: 5px; border-left: 4px solid #667eea; }
+.feature h3 { margin-top: 0; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #ddd; vertical-align: top; }
+th { background: #333; color: white; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; }
+.badge-supported { background: #28a745; color: white; }
+.badge-experimental { background: #ffc107; color: black; }
+.badge-planned { background: #17a2b8; color: white; }
+.badge-blocked { background: #dc3545; color: white; }
+.note { background: #fff8e6; border-left: 4px solid #ffc107; padding: 12px 16px; margin: 20px 0; }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; color: #666; font-size: 0.9em; }
+code, pre { background: #f5f5f5; border-radius: 4px; }
+pre { padding: 12px; overflow-x: auto; }
+</style>
 </head>
 <body>
-    <div class="hero">
-        <h1>llm.asm</h1>
-        <p>High-performance local inference engine with transparent benchmark ecosystem</p>
-    </div>
+<header>
+<h1>llm.asm</h1>
+<p>High-performance local inference engine — assembly-first, evidence-backed</p>
 
-    <div class="features">
-        <div class="feature">
-            <h3>⚡ High Performance</h3>
-            <p>Optimized CPU and GPU inference with SIMD, CUDA PTX, and WebGPU backends.</p>
-        </div>
-        <div class="feature">
-            <h3>📊 Transparent Benchmarks</h3>
-            <p>Public benchmark dataset with reproducible results and raw data.</p>
-        </div>
-        <div class="feature">
-            <h3>🔒 Privacy-First</h3>
-            <p>Local inference by default. No telemetry, no data collection.</p>
-        </div>
-        <div class="feature">
-            <h3>🌐 Cross-Platform</h3>
-            <p>Native, container, VM, and browser deployment modes.</p>
-        </div>
-    </div>
+</header>
 
-    <div class="cta">
-        <h2>Get Started</h2>
-        <a href="benchmarks/">View Benchmarks</a>
-        <a href="docs/">Documentation</a>
-        <a href="downloads/">Downloads</a>
-    </div>
+<div class="hero">
+<h2>Local inference you can verify</h2>
+<p>llm.asm runs language models directly on your hardware — CPU assembly kernels,
+validated GPU paths, and a public benchmark ecosystem where every number links to
+raw data.</p>
+</div>
 
-    <footer style="text-align: center; padding: 40px 0; color: #666;">
-        <p>llm.asm is open source. See <a href="https://github.com/aliasfoxkde/llm.asm">GitHub</a> for details.</p>
-    </footer>
+<div class="features">
+<div class="feature"><h3>⚡ Assembly-first CPU kernels</h3>
+<p>Hand-written x86-64 kernels with runtime ISA dispatch and bitwise parity against
+reference implementations.</p></div>
+<div class="feature"><h3>📊 Transparent benchmarks</h3>
+<p>Versioned public run format, offline validation, privacy-sanitized exports and a
+static explorer with cohort separation. <a href="../benchmarks/">Open the explorer</a>.</p></div>
+<div class="feature"><h3>🔒 Privacy-first</h3>
+<p>Local inference by default. No telemetry, no uploads, no localhost scanning.</p></div>
+<div class="feature"><h3>🧪 Honest support labels</h3>
+<p>Every capability is labeled Supported / Experimental / Planned / Blocked with
+linked evidence. Nothing is claimed without a measurement.</p></div>
+</div>
+
+<h2>What is supported today</h2>
+<table><thead><tr><th>Capability</th><th>Status</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Linux x86-64 CPU inference</td><td><span class="badge badge-supported">Supported, target-dependent</span></td><td>Exact ISA requirements must be checked against [hardware matrix](research/2026-12-03-heterogeneous-memory-residency.md#2-target-hardware-matrix)</td></tr>
+<tr><td>NVIDIA PTX GPU inference</td><td><span class="badge badge-supported">Supported on validated CC8+ targets; experimental Volta Qwen3 path; current RTX runtime unverified</span></td><td>Normal build requires CC8.0+; separate V100 build is validated only for Qwen3-0.6B Q8_0 at bounded contexts. P2.13i refreshed current-branch CPU/Volta parity on T5500: three UUID-pinned GPU1 runs matc</td></tr>
+<tr><td>Q8_0 model weights</td><td><span class="badge badge-supported">Supported for documented formats</span></td><td>Exporters and GPU guide</td></tr>
+<tr><td>Dedicated ternary / 2-bit path</td><td><span class="badge badge-supported">Supported for documented CC8+ models; Volta operators only</span></td><td>Isolated CC7 matvec/prefill parity passed; no Volta ternary model run</td></tr>
+<tr><td>FP32 / FP16 / INT8 KV variants</td><td><span class="badge badge-supported">Supported for documented CC8+ builds; experimental short-context Volta variants</span></td><td>Volta Qwen3 context-256 KV8/KV16 runs matched greedy tokens, but KV8 had material logit drift (max abs 1.70848, RMSE 0.40319); neither variant reduced latency. No long-context, broad quality, memory-s</td></tr>
+<tr><td>OpenAI-compatible server</td><td><span class="badge badge-supported">Supported for documented endpoints</span></td><td>GPU guide</td></tr>
+<tr><td>KV snapshots</td><td><span class="badge badge-supported">Supported for documented CPU/GPU configurations</span></td><td>GPU guide</td></tr>
+<tr><td>CPU ISA inventory (`--cpu-info`)</td><td><span class="badge badge-supported">Supported on Fedora i5-13600K</span></td><td>Reports CPUID and OS-enabled AVX state; P1.3 now rejects unsupported inference before optimized parsing/loading</td></tr>
+</tbody></table>
+
+<div class="note"><strong>Scope note:</strong> this site describes the current
+repository state only. Experimental and planned items are listed with their
+limits; no browser parity, universal hardware or composite ranking is claimed.</div>
+
+<h2>Quick start</h2>
+<pre>git clone https://github.com/aliasfoxkde/llm.asm
+cd llm.asm
+make cpu-regression   # deterministic CPU checks</pre>
+
+<footer>
+<p>llm.asm is open source (see <a href="https://github.com/aliasfoxkde/llm.asm">GitHub</a>).
+Claims on this site are limited to what is measured and linked in the repository;
+see the <a href="../about/">About</a> page for the evidence policy.</p>
+</footer>
 </body>
 </html>
