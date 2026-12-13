@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 from pathlib import Path
 
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import parse as parse_raw_main
 from verify_inkling_ffn_input_audit import parse as parse_ffn_input
 from verify_inkling_ffn_residual import parse as parse_residual
@@ -19,14 +19,6 @@ RAW_MAIN_SHA256 = "764f959b72e0fb784019a5c5d9b9ebaf2bd376aba7001158c35d8c3cd42e0
 RESIDUAL_SHA256 = "6d0a02a4f7545f61ede92dbf8dc3ea968d5453ff776ca1c2a14aa8eec2ebfbd9"
 FFN_INPUT_SHA256 = "cdac48c5099d5fca49bab5f3a8fd56d11756177e3bab2ceb7b8b884a25f3ee44"
 INVENTORY_SHA256 = "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39"
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def audit(upstream: Path, evidence: Path) -> dict:

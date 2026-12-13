@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 from pathlib import Path
 
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import parse
 
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
@@ -37,14 +37,6 @@ LAYER0_TENSORS = {
     "blk.0.ffn_post_conv.weight": ([4, 2304], "F32"),
     "blk.0.ffn_res_query.weight": ([2304], "F32"),
 }
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def audit(upstream: Path, evidence: Path) -> dict:

@@ -7,9 +7,9 @@ import argparse
 import hashlib
 import json
 import math
-import struct
 from pathlib import Path
 
+from bench_helpers import f32
 from verify_inkling_layer2_kv_conv import (
     MODEL_SHA256,
     MODEL_SOURCE_SHA256,
@@ -38,10 +38,6 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
-
-
-def f32(value: float) -> float:
-    return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
 def main() -> int:

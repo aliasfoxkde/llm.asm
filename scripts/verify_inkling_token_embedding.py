@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
 import json
 import mmap
 import subprocess
@@ -13,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import parse as parse_raw
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
@@ -24,14 +24,6 @@ WIDTH = 2304
 VOCABULARY = 201024
 EPSILON = np.float32(9.999999974752427e-7)
 SLOTS = ("29", "41")
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def pointer(values: np.ndarray):

@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
 import json
 import subprocess
 import tempfile
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import parse as parse_sidecar
 from verify_inkling_ffn_multivisit_mix import MODEL_SHA256, REVISION
 from verify_inkling_ffn_multivisit_mix import parse as parse_control
@@ -23,14 +23,6 @@ ROWS = 8
 STATES = 3
 WIDTH = 2304
 EPSILON = 1e-6
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def ptr(values: np.ndarray):

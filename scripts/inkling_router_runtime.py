@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import ctypes
-import hashlib
 import json
 import subprocess
 import tempfile
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from verify_inkling_ffn_router_bias_capture import parse as parse_bias
 from verify_inkling_ffn_router_capture import (
     EXPERTS,
@@ -38,14 +38,6 @@ NORMALIZATION_TRACE_SHA256 = "14be48b8bc44984c1b3e40900c4e53f12dde8cf14798c04033
 WEIGHT_SCALE_EVIDENCE_SHA256 = "a73379189d382b703feb0b4f89fe6a889953705519e24bfd9298bba9e6d0f125"
 TOP_K = 8
 ROUTER_EPSILON = 1e-20
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def validate_router_logits(

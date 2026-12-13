@@ -1,22 +1,15 @@
 #!/usr/bin/env python3
 """Verify the committed P1.440 worker-scaling captures and summaries."""
 
-import hashlib
 import json
 import statistics
 from pathlib import Path
 
+from bench_helpers import sha256
+
 ROOT = Path("docs/history/evidence/2026-12-09-p1-440-scaling")
 EXPECTED_WORKERS = (1, 2, 3, 4, 6, 12)
 EXPECTED_PAIRS = 7
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def main() -> int:

@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
 import json
 import subprocess
 import tempfile
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import parse
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
@@ -24,14 +24,6 @@ EXPECTED_ROLES = {
     "attention_output": ("attn_out-3", "SCALE"),
     "ffn_output": ("ffn_out-3", "SCALE"),
 }
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def load_operator(root: Path, temporary: Path):

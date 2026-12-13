@@ -1,24 +1,17 @@
 #!/usr/bin/env python3
 """Verify both preserved P1.441 spawn/persistent-pool matrices."""
 
-import hashlib
 import json
 import statistics
 from pathlib import Path
+
+from bench_helpers import sha256
 
 ROOT = Path("docs/history/evidence/2026-12-09-p1-441-worker-pool")
 WORKERS = (1, 2, 3, 4, 6, 12)
 MODES = ("spawn", "pool")
 PAIRS = 7
 EXPECTED_BUNDLE = "0ef5767117f15df940989353a1af3304f9e07df84c182d87cf258777c44da114"
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def read_sample(

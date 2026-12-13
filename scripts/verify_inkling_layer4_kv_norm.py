@@ -4,13 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import math
-import struct
-import gzip
 from pathlib import Path
 
+from bench_helpers import f32
 from verify_inkling_layer4_kv_conv import (
     MODEL_SHA256,
     MODEL_SOURCE_SHA256,
@@ -48,10 +48,6 @@ def capture_content_sha256(path: Path) -> str:
         for block in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
-
-
-def f32(value: float) -> float:
-    return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
 def main() -> int:

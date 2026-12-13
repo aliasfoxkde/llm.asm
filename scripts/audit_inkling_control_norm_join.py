@@ -4,24 +4,16 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
+from bench_helpers import sha256
 from verify_inkling_ffn_multivisit_mix import MODEL_SHA256, REVISION
 from verify_inkling_ffn_multivisit_mix import parse as parse_mix
 from verify_inkling_ffn_norm_capture import parse as parse_norm
 
 SLOTS = ("29", "41")
 ELEMENTS = 2304 * 8
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def audit(

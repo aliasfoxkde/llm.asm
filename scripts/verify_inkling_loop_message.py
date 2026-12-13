@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
 import json
 import subprocess
 import tempfile
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import (
     load_catalog_payload,
 )
@@ -31,14 +31,6 @@ SLOTS = ("29", "41")
 STATE_WIDTH = 2304
 STATE_COUNT = 2
 TOKEN_COUNT = 8
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def ptr(values: np.ndarray):

@@ -2,25 +2,18 @@
 """Verify the preserved P2.13i T5500 CPU/Volta refresh evidence."""
 
 import csv
-import hashlib
 import json
 import math
 import re
 import struct
 from pathlib import Path
 
+from bench_helpers import sha256
+
 ROOT = Path("docs/history/evidence/2026-12-09-p2-13i-t5500-current-source-refresh")
 MODEL_SHA256 = "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
 GPU_UUID = "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
 EXPECTED_TOKENS = "70293,14324,7269,6172,65192,44378,553,3070"
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def generated_tokens(path: Path) -> str:

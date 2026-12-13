@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
 import json
 import subprocess
 import tempfile
@@ -13,6 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from verify_inkling_ffn_moe_aggregate_capture import (
     EMBEDDING,
     EXPERTS,
@@ -31,14 +31,6 @@ from verify_inkling_iq3_situ_iq4_down_composition import validate as validate_do
 P237_SHA256 = "b5b81b53fea7b65ad2fe7ac3e0e707874b210bb92b39ca2a1adbbafeae6067cb"
 P231_SHA256 = "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0"
 AGGREGATE_ATOL = 0.005
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def build_aggregate_library(directory: Path) -> ctypes.CDLL:

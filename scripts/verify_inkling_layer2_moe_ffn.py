@@ -8,8 +8,9 @@ import gzip
 import hashlib
 import json
 import math
-import struct
 from pathlib import Path
+
+from bench_helpers import f32
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
@@ -114,10 +115,6 @@ def parse_stage(name: str, fields: dict[str, str]) -> list[float] | list[int]:
     if len(values) != math.prod(shape):
         raise ValueError(f"{name} element count differs from shape")
     return values
-
-
-def f32(value: float) -> float:
-    return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
 def sigmoid(value: float) -> float:

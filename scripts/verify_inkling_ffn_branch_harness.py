@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from inkling_topk_runtime import InklingTopK
 from verify_inkling_down_aggregate_convolution import validate as validate_chain
 from verify_inkling_ffn_gate_up_input_capture import (
@@ -24,14 +24,6 @@ from verify_inkling_ffn_norm_weight_capture import parse as parse_norm
 from verify_inkling_ffn_router_topk_capture import parse as parse_topk
 
 P244_SHA256 = "3782a746e1859e10a48256199c18b310dd9eb85ed746cb4172d9409368227c71"
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def validate(

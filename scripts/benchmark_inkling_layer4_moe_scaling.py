@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import os
 import statistics
@@ -13,6 +12,8 @@ import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+from bench_helpers import sha256
 
 
 def parse_native(stdout: str, stderr: str) -> dict:
@@ -79,14 +80,6 @@ def gpu_state() -> dict:
     except (FileNotFoundError, subprocess.CalledProcessError) as error:
         return {"available": False, "reason": str(error)}
     return {"available": True, "raw": result.stdout.strip().splitlines()}
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def execute(

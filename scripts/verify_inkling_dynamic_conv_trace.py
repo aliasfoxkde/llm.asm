@@ -12,6 +12,7 @@ import math
 import struct
 from pathlib import Path
 
+from bench_helpers import f32
 from inkling_graph_plan import build_visit_plan
 from inkling_loop_reference import InklingLoopConfig
 from inkling_state_layout import build_conv_state_slices, build_state_layout
@@ -181,10 +182,6 @@ def validate_binding(record: dict[str, str], catalog=None, variant: str = "K"):
     ):
         raise ValueError("dynamic convolution dimensions/offset differ from recurrent state layout")
     return catalog, static, dynamic, visit, layout, state_slice
-
-
-def f32(value: float) -> float:
-    return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
 def source_equation(

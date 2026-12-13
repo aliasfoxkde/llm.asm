@@ -4,25 +4,17 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 from pathlib import Path
 
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import parse
 
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 LAYER1_CAPTURE_SHA256 = "fce6a2daad09858ececc7e011290b25494db233d5fbefce4d8db5b45944ba1eb"
 INVENTORY_SHA256 = "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39"
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def audit(upstream: Path, evidence: Path) -> dict:

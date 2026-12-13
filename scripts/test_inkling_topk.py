@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import hashlib
 import json
 import os
 import subprocess
@@ -13,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from bench_helpers import sha256
 from verify_inkling_ffn_router_topk_capture import MODEL_SHA256, SOURCE_REVISION, parse
 
 TRACE_SHA256 = "550941e39181f1ce839f3a21b68580217b7531749c83d1a51406ed0c5298b2c0"
@@ -20,14 +20,6 @@ SLOTS = ("11", "29", "41")
 EXPERTS = 128
 TOKENS = 8
 TOP_K = 8
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def build_library(root: Path, output: Path) -> None:

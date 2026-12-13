@@ -1,20 +1,13 @@
 #!/usr/bin/env python3
 """Verify preserved sanitizer evidence for the layer-4 benchmark lifecycle."""
 
-import hashlib
 from pathlib import Path
+
+from bench_helpers import sha256
 
 ROOT = Path("docs/history/evidence/2026-12-09-p1-442-benchmark-lifecycle")
 EXPECTED_WORKERS = (2, 3, 6, 12)
 EXPECTED_REPEATS = 9
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def main() -> None:

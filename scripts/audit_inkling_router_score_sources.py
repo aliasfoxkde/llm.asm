@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 from pathlib import Path
 
 from audit_inkling_controller_message import load_catalog
+from bench_helpers import sha256
 from verify_inkling_control_projection_capture import load_catalog_payloads
 from verify_inkling_ffn_router_capture import (
     EXPERTS,
@@ -22,14 +22,6 @@ from verify_inkling_ffn_router_capture import (
 
 TRACE_SHA256 = "1239dea637233dbe3cbad00d369e46a490d7cdece9affbdeed45a2407926430b"
 SLOTS = ("11", "29", "41")
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def audit(root: Path, model: Path, trace: Path) -> dict:

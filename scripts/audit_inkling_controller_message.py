@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 from pathlib import Path
 
+from bench_helpers import sha256
 from inkling_tensor_views import InklingTensorCatalog
 from verify_inkling_ffn_multivisit_mix import (
     MODEL_SHA256,
@@ -19,14 +19,6 @@ from verify_inkling_ffn_multivisit_mix import (
 )
 
 EXPECTED_TRACE_SHA256 = "790953c29a9f68d559b549919f3e74517f0d24ddf96f89ccbb6e6c88776b7635"
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def load_catalog(root: Path) -> InklingTensorCatalog:
