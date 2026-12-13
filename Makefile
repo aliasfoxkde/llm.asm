@@ -3700,6 +3700,12 @@ docs-check:
 	python3 scripts/check_docs.py
 	python3 scripts/test_check_docs.py
 
+.PHONY: make-target-inventory
+make-target-inventory:
+	python3 scripts/inventory_make_targets.py
+	python3 scripts/test_inventory_make_targets.py
+	python3 scripts/inventory_make_targets.py --check
+
 .PHONY: test-mmlu-pro-cpu-pilot
 test-mmlu-pro-cpu-pilot:
 	python3 scripts/test_mmlu_pro_cpu_pilot.py -v

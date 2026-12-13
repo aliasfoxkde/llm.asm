@@ -22,3 +22,5 @@ This folder documents tool capabilities needed by the project and the evidence r
 - If a required tool is unavailable, mark the task blocked with the missing capability and a safe alternative; do not fabricate measurements.
 
 See [inventory.md](inventory.md) for the baseline tool catalogue and [AI-WORKFLOW.md](../instructions/AI-WORKFLOW.md) for recording requirements.
+
+See [make-target-inventory.md](make-target-inventory.md) for the generated Make-target catalogue (class, device impact, gating, host requirements, side effects), produced by `scripts/inventory_make_targets.py` and verified by `make make-target-inventory`.

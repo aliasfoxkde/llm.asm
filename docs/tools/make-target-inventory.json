@@ -1,0 +1,5235 @@
+{
+  "schema": "make-target-inventory-v1",
+  "source": "Makefile",
+  "total_targets": 396,
+  "class_counts": {
+    "docs": 1,
+    "hardware-only": 24,
+    "integration": 9,
+    "meta": 4,
+    "model-backed": 221,
+    "performance": 12,
+    "quality": 23,
+    "source-build": 70,
+    "unit-oracle": 32
+  },
+  "device_affecting_count": 24,
+  "targets": [
+    {
+      "target": "all",
+      "class": "meta",
+      "prereqs": "inference $(TEST) os train",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "analyze-inkling-bf16-weight-loads",
+      "class": "source-build",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-control-connector",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-controller-message",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-block-state-sources",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-layer0-state-source",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-layer1-state-source",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-layer2-state-source",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-layer3-state-source",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-layer4-state-source",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-layer5-state-source",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-mix-sources",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-ffn-raw-state-sources",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-layer0-attention-join",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-layer0-k-projection",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-layer0-operator-sources",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-layer0-relative-projection",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-layer0-v-projection",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-loop-message-sources",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-remaining-router-inputs",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "audit-inkling-router-score-sources",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "audit-inkling-router-weight-normalization",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-bf16-cache-dispatch",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_CACHE_DISPATCH_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-bf16-generic-dispatch",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "benchmark-inkling-bf16-generic-dispatch-nasm",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-avx2",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-avx2-nasm",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-avx2-staged",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-batch-sizes",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_BATCH_SIZES_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-batch4",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_BATCH4_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-batch8",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_BATCH8_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-cache",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_CACHE_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-bf16-projection-sse2",
+      "class": "performance",
+      "prereqs": "$(INKLING_BF16_SSE2_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "benchmark-inkling-layer4-iq4-xs",
+      "class": "hardware-only",
+      "prereqs": "$(BUILD)/bench_iq4_xs_matmul",
+      "device_affecting": true,
+      "gating": "nvidia-smi preflight, remote host (SSH)",
+      "host_requirements": [
+        "C compiler",
+        "Python 3",
+        "SSH to a remote host",
+        "NVIDIA driver / GPU",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "redirects output to files"
+      ],
+      "recipe_lines": 25
+    },
+    {
+      "target": "build-inkling-layer0-attention-capture",
+      "class": "source-build",
+      "prereqs": "$(INKLING_ATTENTION_CAPTURE_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-attn-gate-capture",
+      "class": "source-build",
+      "prereqs": "$(INKLING_GATE_CAPTURE_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-ffn-mix",
+      "class": "source-build",
+      "prereqs": "$(INKLING_FFN_MIX_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-ffn-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_FFN_POST_CONV_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-flash-attn-capture",
+      "class": "source-build",
+      "prereqs": "$(INKLING_FLASH_CAPTURE_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-moe-ffn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_MOE_FFN_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-moe-router",
+      "class": "source-build",
+      "prereqs": "$(INKLING_MOE_ROUTER_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-output-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_OUTPUT_PROJECTION_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer0-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_POST_CONV_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "build-inkling-layer1-attention-bridge",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_BRIDGE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-attn-gate",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_GATE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-ffn-input-join",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_FFN_JOIN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-ffn-mix",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_FFN_MIX_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-ffn-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_FFN_POST_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-flash-attn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_FLASH_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-kv-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_KV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-moe-ffn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_MOE_FFN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-moe-router",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_MOE_ROUTER_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-output-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_WO_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_POST_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer1-relative-logits",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER1_REL_LOGITS_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-attention-bridge",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_BRIDGE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-attn-gate",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_GATE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-ffn-input-join",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_FFN_JOIN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-ffn-mix",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_FFN_MIX_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-ffn-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_FFN_POST_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-flash-attn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_FLASH_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-kv-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_KV_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-moe-ffn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_MOE_FFN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-moe-router",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_MOE_ROUTER_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-output-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_WO_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_POST_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-q5-runtime-runner",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_WO_RUNNER)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C compiler",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 13
+    },
+    {
+      "target": "build-inkling-layer2-qkv-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_QKV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer2-relative-logits",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER2_RELATIVE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-attention-bridge",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_BRIDGE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-attn-gate",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_GATE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-ffn-input-join",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_FFN_JOIN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-ffn-mix",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_FFN_MIX_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-ffn-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_FFN_POST_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-flash-attn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_FLASH_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-kv-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_KV_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-moe-ffn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_MOE_FFN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-moe-router",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_MOE_ROUTER_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-output-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_WO_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_POST_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-qkv-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_QKV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer3-relative-logits",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER3_RELATIVE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-attention-bridge",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_BRIDGE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-attn-gate",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_GATE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-ffn-input-join",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_FFN_JOIN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-ffn-mix",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_FFN_MIX_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-flash-attn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_FLASH_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-kv-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_KV_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-moe-ffn",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_MOE_FFN_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-moe-router",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_MOE_ROUTER_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-output-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_WO_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-post-conv",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_POST_CONV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-qkv-projection",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_QKV_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "build-inkling-layer4-relative-logits",
+      "class": "source-build",
+      "prereqs": "$(INKLING_LAYER4_RELATIVE_SRC)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "capture-inkling-ffn-layer0-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 19
+    },
+    {
+      "target": "capture-inkling-ffn-layer1-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 17
+    },
+    {
+      "target": "capture-inkling-ffn-layer2-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 15
+    },
+    {
+      "target": "capture-inkling-ffn-layer3-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 13
+    },
+    {
+      "target": "capture-inkling-ffn-layer4-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 11
+    },
+    {
+      "target": "capture-inkling-ffn-layer5-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "capture-inkling-ffn-mix-raw",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 8
+    },
+    {
+      "target": "capture-inkling-layer0-attention",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_ATTENTION_CAPTURE_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-attn-gate",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_GATE_CAPTURE_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_FFN_MIX_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_FFN_POST_CONV_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-flash-attn",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_FLASH_CAPTURE_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-k-projection",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "Python 3",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files"
+      ],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer0-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_MOE_FFN_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-moe-router",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_MOE_ROUTER_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-output-projection",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_OUTPUT_PROJECTION_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "capture-inkling-layer0-post-conv",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_POST_CONV_BIN)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "capture-inkling-layer0-q-projection",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "Python 3",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files"
+      ],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer0-v-projection",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)",
+        "Python 3",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files"
+      ],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "capture-inkling-layer1-attn-gate",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-ffn-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-flash-attn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-kv-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-moe-router",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-output-projection",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-output-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "capture-inkling-layer1-post-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer1-relative-logits",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer1-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-attn-gate",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-ffn-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-flash-attn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-kv-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-moe-router",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-output-projection",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-output-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "capture-inkling-layer2-post-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer2-qkv-projection",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-qkv-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "deletes files"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "capture-inkling-layer2-relative-logits",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer2-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-attn-gate",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-ffn-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-flash-attn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-kv-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-moe-router",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-output-projection",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-output-projection $(INKLING_LAYER3_WO_RUNNER)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "capture-inkling-layer3-post-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer3-qkv-projection",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-qkv-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "deletes files"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "capture-inkling-layer3-relative-logits",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer3-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer4-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer4-attn-gate",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "deletes files"
+      ],
+      "recipe_lines": 6
+    },
+    {
+      "target": "capture-inkling-layer4-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer4-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer4-flash-attn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer4-kv-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer4-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 10
+    },
+    {
+      "target": "capture-inkling-layer4-moe-router",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-moe-router $(INKLING_LAYER4_MOE_ROUTER_RUNNER)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "capture-inkling-layer4-output-projection",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-output-projection $(INKLING_LAYER4_WO_RUNNER)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "capture-inkling-layer4-post-conv",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "capture-inkling-layer4-qkv-projection",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-qkv-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "deletes files"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "capture-inkling-layer4-relative-logits",
+      "class": "model-backed",
+      "prereqs": "build-inkling-layer4-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "deletes files"
+      ],
+      "recipe_lines": 6
+    },
+    {
+      "target": "capture-inkling-loop-message-raw",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "C++ compiler (g++)"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compresses artifacts",
+        "redirects output to files",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "check",
+      "class": "quality",
+      "prereqs": "$(TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 4
+    },
+    {
+      "target": "check-all",
+      "class": "quality",
+      "prereqs": "check os-check train-check",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "check-cuda-driver-lib",
+      "class": "hardware-only",
+      "prereqs": "",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 4
+    },
+    {
+      "target": "clean",
+      "class": "meta",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [
+        "deletes files"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "docs-check",
+      "class": "docs",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "extract-inkling-layer0-relative-payloads",
+      "class": "source-build",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "linker"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "gpu",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "gpu-async-staging-test",
+      "class": "hardware-only",
+      "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-host-mapped-read-test",
+      "class": "hardware-only",
+      "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-kv16",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 4
+    },
+    {
+      "target": "gpu-kv8",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 4
+    },
+    {
+      "target": "gpu-mapped-read-benchmark",
+      "class": "hardware-only",
+      "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-pdl",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_TARGET) check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "redirects output to files"
+      ],
+      "recipe_lines": 6
+    },
+    {
+      "target": "gpu-pinned-staging-test",
+      "class": "hardware-only",
+      "prereqs": "$(PINNED_STAGING_CUDA_TEST)",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-qwen4-ple-trace-benchmark",
+      "class": "hardware-only",
+      "prereqs": "$(QWEN4_PLE_TRACE_CUDA_TEST)",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-test",
+      "class": "hardware-only",
+      "prereqs": "check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "Python 3",
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-volta",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_VOLTA_TARGET) check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "gpu-volta-kv16",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_VOLTA_KV16_TARGET) check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "gpu-volta-kv8",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_VOLTA_KV8_TARGET) check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "gpu-volta-matmul-test",
+      "class": "hardware-only",
+      "prereqs": "$(BUILD)/gpu-volta/matmul_t2q.ptx check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "Python 3",
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-volta-matvec-test",
+      "class": "hardware-only",
+      "prereqs": "$(BUILD)/gpu-volta/matvec_t2q.ptx check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "Python 3",
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-volta-module-test",
+      "class": "hardware-only",
+      "prereqs": "$(BUILD)/gpu-volta/kernels_volta.ptx check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "Python 3",
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-volta-q8-matvec-test",
+      "class": "hardware-only",
+      "prereqs": "$(BUILD)/gpu-volta/matvec_q8.ptx check-cuda-driver-lib",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "Python 3",
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "gpu-volta-smoke",
+      "class": "hardware-only",
+      "prereqs": "$(BUILD)/gpu-volta-smoke",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "inference",
+      "class": "meta",
+      "prereqs": "$(TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "inference-safe",
+      "class": "meta",
+      "prereqs": "$(SAFE_TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "make-target-inventory",
+      "class": "source-build",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "os",
+      "class": "source-build",
+      "prereqs": "$(OS_ELF)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "os-check",
+      "class": "source-build",
+      "prereqs": "$(OS_ELF)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "os-iso",
+      "class": "source-build",
+      "prereqs": "$(OS_ELF)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "os-run",
+      "class": "source-build",
+      "prereqs": "$(OS_ELF)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "p1-439-bench-runner",
+      "class": "source-build",
+      "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-audit-inkling-remaining-router-inputs",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-automatic-runtime",
+      "class": "integration",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-bounded-search",
+      "class": "unit-oracle",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "test-cpu-features",
+      "class": "unit-oracle",
+      "prereqs": "$(CPU_FEATURES_TEST) $(TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-cpu-gate",
+      "class": "unit-oracle",
+      "prereqs": "$(CPU_GATE_TEST) $(CPU_REJECT_TEST) $(TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-cpu-topology",
+      "class": "unit-oracle",
+      "prereqs": "$(TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-expert-device-promotion",
+      "class": "unit-oracle",
+      "prereqs": "$(EXPERT_DEVICE_PROMOTION_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-expert-host-promotion-cuda",
+      "class": "hardware-only",
+      "prereqs": "$(EXPERT_HOST_PROMOTION_CUDA_TEST)",
+      "device_affecting": true,
+      "gating": "GPU lock (flock), CUDA_VISIBLE_DEVICES pinning",
+      "host_requirements": [
+        "CUDA device selection",
+        "file lock (flock)"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-expert-host-staging",
+      "class": "unit-oracle",
+      "prereqs": "$(EXPERT_HOST_STAGING_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-expert-residency",
+      "class": "unit-oracle",
+      "prereqs": "$(EXPERT_RESIDENCY_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-first-run-calibration",
+      "class": "integration",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-hot-row-cache",
+      "class": "unit-oracle",
+      "prereqs": "$(HOT_ROW_CACHE_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inference-q4",
+      "class": "model-backed",
+      "prereqs": "$(TARGET) $(SAFE_TARGET) $(Q4_DEQUANT_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "test-inference-safe",
+      "class": "integration",
+      "prereqs": "$(SAFE_TARGET) $(SAFE_CPU_GATE_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-bf16-gather",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-bf16-generic-dispatch",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST) $(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-bf16-generic-dispatch-nasm",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST) $(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-bf16-mapped-model",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-bf16-mapped-projection",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-bf16-mapped-rcur",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST) $(INKLING_RCUR_CLIP_LIBRARY)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-bf16-mapped-rcur-model",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_MAPPING_LIBRARY) $(INKLING_BF16_AVX2_TEST) $(INKLING_RCUR_CLIP_LIBRARY)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-bf16-mapping",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_MAPPING_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-computed-router-ffn",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-control",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-controller-ffn-mix-raw",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-controller-ffn-mix-raw-computed-topk",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-controller-ffn-router-logits",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-controller-gates",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-controller-loop-message",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-controller-loop-message-raw",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-controller-output",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-conv",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_CONV_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-conv-trace",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-current-residual-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-dynamic-conv-trace",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-f32-matvec",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-ffn-layer0-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-ffn-layer1-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-ffn-layer2-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-ffn-layer3-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-ffn-layer4-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-ffn-layer5-operands",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-ffn-mix-raw",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-initial-token-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-iq2-xxs-kernel",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_IQ2_XXS_LIB)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-layer0-attention-capture",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-attention",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "test-inkling-layer0-attn-gate",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer0-batch-positions",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer0-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer0-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer0-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-ffn-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer0-flash-attn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "test-inkling-layer0-k-projection",
+      "class": "model-backed",
+      "prereqs": "$(Q5K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-layer0-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "test-inkling-layer0-moe-router",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "test-inkling-layer0-output-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-output-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer0-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer0-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer0-q-projection",
+      "class": "model-backed",
+      "prereqs": "$(Q4K_RUNTIME_TEST) $(Q5K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-assembly",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-avx2",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-avx2-nasm",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "NASM assembler",
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-avx2-staged",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_AVX2_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-batch-variable",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-batch-variable-8",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-batch4",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-batch8",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-capture",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-dispatch",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-layer0-relative-projection-sse2",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_BF16_ASM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-inkling-layer0-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer0-v-projection",
+      "class": "model-backed",
+      "prereqs": "$(Q5K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-layer1-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "test-inkling-layer1-attn-gate",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "test-inkling-layer1-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "test-inkling-layer1-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer1-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-ffn-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer1-flash-attn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer1-kv-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer1-kv-norm",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer1-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer1-moe-router",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer1-output-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-output-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer1-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 8
+    },
+    {
+      "target": "test-inkling-layer1-relative-logits",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer1-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer1-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer2-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer2-attn-gate",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer2-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer2-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer2-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-ffn-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 11
+    },
+    {
+      "target": "test-inkling-layer2-flash-attn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer2-kv-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 8
+    },
+    {
+      "target": "test-inkling-layer2-kv-norm",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer2-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer2-moe-router",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer2-output-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-output-projection \\",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 16
+    },
+    {
+      "target": "test-inkling-layer2-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer2-qkv-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-qkv-projection $(BUILD)/test_inkling_layer2_qkv_projection test-q5-matvec test-q6-runtime",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer2-relative-logits",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer2-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer2-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer3-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer3-attn-gate",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-attn-gate",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer3-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer3-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer3-ffn-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-ffn-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 11
+    },
+    {
+      "target": "test-inkling-layer3-flash-attn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer3-kv-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer3-kv-norm",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer3-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer3-moe-router",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer3-output-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-output-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 14
+    },
+    {
+      "target": "test-inkling-layer3-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer3-qkv-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-qkv-projection $(BUILD)/test_inkling_layer3_qkv_projection test-q4-k-q8-k test-q4-k-runtime",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer3-relative-logits",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer3-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer3-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer4-attention-bridge",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-attention-bridge",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 12
+    },
+    {
+      "target": "test-inkling-layer4-attn-gate",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-attn-gate $(BUILD)/test_inkling_layer4_qkv_projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 11
+    },
+    {
+      "target": "test-inkling-layer4-bf16-projections",
+      "class": "model-backed",
+      "prereqs": "test-inkling-layer4-relative-logits $(BUILD)/p1-425-bf16-runtime.stamp",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 14
+    },
+    {
+      "target": "test-inkling-layer4-ffn-input-join",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-ffn-input-join",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer4-ffn-mix",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-ffn-mix",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer4-flash-attn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-flash-attn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 11
+    },
+    {
+      "target": "test-inkling-layer4-iq2-xxs-gate-up",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-moe-ffn $(INKLING_IQ2_XXS_LIB)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 34
+    },
+    {
+      "target": "test-inkling-layer4-iq4-nl-down",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-moe-ffn $(IQ4NL_DISPATCH_LIB)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes build artifacts",
+        "compares against archived fixtures"
+      ],
+      "recipe_lines": 23
+    },
+    {
+      "target": "test-inkling-layer4-kv-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-kv-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 9
+    },
+    {
+      "target": "test-inkling-layer4-kv-norm",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 7
+    },
+    {
+      "target": "test-inkling-layer4-moe-ffn",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-moe-ffn",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer4-moe-ffn-benchmark",
+      "class": "model-backed",
+      "prereqs": "test-inkling-layer4-moe-ffn-project \\",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 37
+    },
+    {
+      "target": "test-inkling-layer4-moe-ffn-project",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-moe-ffn \\",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host",
+        "CUDA device selection"
+      ],
+      "side_effects": [
+        "writes build artifacts"
+      ],
+      "recipe_lines": 34
+    },
+    {
+      "target": "test-inkling-layer4-moe-router",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-moe-router",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 15
+    },
+    {
+      "target": "test-inkling-layer4-output-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-output-projection",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 14
+    },
+    {
+      "target": "test-inkling-layer4-post-conv",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-post-conv",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer4-qkv-projection",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-qkv-projection $(BUILD)/test_inkling_layer4_qkv_projection test-iq4-xs-runtime test-q5-kernel test-q6-kernel test-q5-matvec test-q6-runtime",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 10
+    },
+    {
+      "target": "test-inkling-layer4-relative-logits",
+      "class": "model-backed",
+      "prereqs": "capture-inkling-layer4-relative-logits",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "SSH to a remote host"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 11
+    },
+    {
+      "target": "test-inkling-layer4-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-layer5-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-loop-message",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-loop-message-raw",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-moe-dispatch",
+      "class": "model-backed",
+      "prereqs": "$(MOE_DISPATCH_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-norm",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-rcur-clip",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_RCUR_CLIP_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-residual-add",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-residual-add-kernel",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-router-bias",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-router-bias-kernel",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-router-gather",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-router-gather-kernel",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-router-normalize",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-router-normalize-aggregate",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-router-normalize-kernel",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-router-probabilities",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-sigmoid",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-state",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_STATE_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-inkling-state-mix",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-inkling-topk",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-iq4-nl-dispatch",
+      "class": "unit-oracle",
+      "prereqs": "$(IQ4NL_DISPATCH_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-iq4-nl-model-projection",
+      "class": "model-backed",
+      "prereqs": "$(IQ4NL_DISPATCH_LIB)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-iq4-nl-runtime",
+      "class": "integration",
+      "prereqs": "$(IQ4NL_RUNTIME_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "test-iq4-xs-runtime",
+      "class": "integration",
+      "prereqs": "$(BUILD)/test_iq4_xs_runtime",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 4
+    },
+    {
+      "target": "test-math",
+      "class": "unit-oracle",
+      "prereqs": "$(TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-memory-region",
+      "class": "unit-oracle",
+      "prereqs": "$(MEMORY_REGION_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-mmlu-pro-cpu-pilot",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-p1-440-scaling-runner",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "test-p1-441-worker-pool",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "test-p1-442-benchmark-lifecycle",
+      "class": "model-backed",
+      "prereqs": "$(INKLING_MOE_PROJECT_BENCH)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "test-p2-13i-t5500-refresh",
+      "class": "unit-oracle",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts",
+        "writes build artifacts"
+      ],
+      "recipe_lines": 4
+    },
+    {
+      "target": "test-p2-13j-volta-kv-evidence",
+      "class": "hardware-only",
+      "prereqs": "test-volta-kv-build",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-p2-13k-long-context",
+      "class": "unit-oracle",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-p4-5c-qwen4-cpu-thread-sweep",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-p4-5d-qwen4-cpu-representative",
+      "class": "model-backed",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-p5-7b-workload-evidence",
+      "class": "unit-oracle",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-pareto-profiles",
+      "class": "unit-oracle",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-pinned-staging-pool",
+      "class": "unit-oracle",
+      "prereqs": "$(PINNED_STAGING_POOL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-q4-dequant",
+      "class": "unit-oracle",
+      "prereqs": "$(Q4_DEQUANT_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-q4-k-q8-k",
+      "class": "unit-oracle",
+      "prereqs": "$(Q4K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-q4-k-runtime",
+      "class": "integration",
+      "prereqs": "$(Q4K_RUNTIME_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-q4-kernel",
+      "class": "unit-oracle",
+      "prereqs": "$(Q4_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-q5-kernel",
+      "class": "unit-oracle",
+      "prereqs": "$(Q5K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-q5-matvec",
+      "class": "unit-oracle",
+      "prereqs": "$(Q5K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-q6-kernel",
+      "class": "unit-oracle",
+      "prereqs": "$(Q6K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-q6-runtime",
+      "class": "integration",
+      "prereqs": "$(Q6K_RUNTIME_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-q8-k-quantizer",
+      "class": "unit-oracle",
+      "prereqs": "$(Q5K_KERNEL_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-qwen4-ple",
+      "class": "model-backed",
+      "prereqs": "$(QWEN4_PLE_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-readonly-file-region",
+      "class": "unit-oracle",
+      "prereqs": "$(READONLY_FILE_REGION_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-runtime-config",
+      "class": "integration",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 6
+    },
+    {
+      "target": "test-runtime-profile-safety",
+      "class": "integration",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-safe-dispatch",
+      "class": "unit-oracle",
+      "prereqs": "$(SAFE_CPU_GATE_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-safe-math",
+      "class": "unit-oracle",
+      "prereqs": "$(SAFE_MATH_TEST) $(SAFE_SAMPLER_COMPARE)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 4
+    },
+    {
+      "target": "test-safe-q4-kernel",
+      "class": "unit-oracle",
+      "prereqs": "$(SAFE_Q4_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-safe-q8",
+      "class": "unit-oracle",
+      "prereqs": "$(SAFE_Q8_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-safe-tp-q4",
+      "class": "unit-oracle",
+      "prereqs": "$(SAFE_TP_Q4_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-safe-tp-q8",
+      "class": "unit-oracle",
+      "prereqs": "$(SAFE_TP_Q8_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-tensor-metadata",
+      "class": "unit-oracle",
+      "prereqs": "$(TENSOR_METADATA_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 1
+    },
+    {
+      "target": "test-tp-q4",
+      "class": "unit-oracle",
+      "prereqs": "$(TP_Q4_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "test-volta-kv-build",
+      "class": "hardware-only",
+      "prereqs": "$(GPU_VOLTA_KV8_GPU_OBJ) $(GPU_VOLTA_KV16_GPU_OBJ)",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 3
+    },
+    {
+      "target": "test-volta-ptx-extraction",
+      "class": "hardware-only",
+      "prereqs": "",
+      "device_affecting": true,
+      "gating": "device-affecting (gating not detected in recipe)",
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
+    },
+    {
+      "target": "train",
+      "class": "source-build",
+      "prereqs": "$(TRAIN_TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 0
+    },
+    {
+      "target": "train-check",
+      "class": "source-build",
+      "prereqs": "$(TRAIN_TARGET)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [],
+      "side_effects": [],
+      "recipe_lines": 5
+    },
+    {
+      "target": "verify-inkling-token-embedding",
+      "class": "quality",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [
+        "writes evidence artifacts"
+      ],
+      "recipe_lines": 2
+    }
+  ]
+}
