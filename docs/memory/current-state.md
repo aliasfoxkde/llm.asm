@@ -4,7 +4,7 @@ Updated 2026-12-12 after the benchmark CI test-gap fix merged into `stable` (mer
 
 ## Repository
 
-- Repository: `aliasfoxkde/llm.asm`; active branch: `stable` (consolidation branch, 1125 commits ahead of `main`; `main` is a strict ancestor). Prior planning branches (`planning/inkling-cpu-quant-hybrid-autotune`, `planning/benchmark-platform-webapp-crossplatform-2026-12`) are merged into `stable`.
+- Repository: `aliasfoxkde/llm.asm`; active branch: `stable` (consolidation branch, 1134 commits ahead of `main`; `main` is a strict ancestor). Prior planning branches (`planning/inkling-cpu-quant-hybrid-autotune`, `planning/benchmark-platform-webapp-crossplatform-2026-12`) are merged into `stable`.
 - Latest substantive task commit: `ac3804c` — P2.13i current-source Qwen3 CPU/Volta refresh; P2.13j KV8/KV16 comparison is being recorded now. P1.442 lifecycle cleanup commit `c748666` and follow-up record `2c770ee` are pushed. P1.441 six-worker pool improved fixed-slice time 6.12% and process-wall time 3.69% over spawn/join; benchmark-only. P1.442 removed 98.8 MB of successful-exit retained allocations; ASan/UBSan pass, while T5500 TSAN startup is unsupported.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
