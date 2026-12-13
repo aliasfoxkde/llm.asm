@@ -1,7 +1,7 @@
 {
   "schema": "make-target-inventory-v1",
   "source": "Makefile",
-  "total_targets": 396,
+  "total_targets": 397,
   "class_counts": {
     "docs": 1,
     "hardware-only": 24,
@@ -10,7 +10,7 @@
     "model-backed": 221,
     "performance": 12,
     "quality": 23,
-    "source-build": 70,
+    "source-build": 71,
     "unit-oracle": 32
   },
   "device_affecting_count": 24,
@@ -2258,6 +2258,19 @@
         "deletes files"
       ],
       "recipe_lines": 1
+    },
+    {
+      "target": "cpu-regression",
+      "class": "source-build",
+      "prereqs": "",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3",
+        "recursive make"
+      ],
+      "side_effects": [],
+      "recipe_lines": 16
     },
     {
       "target": "docs-check",

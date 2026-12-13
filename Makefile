@@ -3854,6 +3854,31 @@ test-bounded-search:
 	python3 scripts/test_bounded_search_artifacts.py
 	python3 scripts/test_bounded_search_invalidation.py
 
+# P8.3: one deterministic, hardware-free CPU regression target.
+# Runs without model downloads, GPU context, SSH or privileged host changes.
+# Emits nonzero status on any failure (make stops at the first failing recipe).
+# Composes: safe-dispatch gate, quantization kernels/oracles, operator/math
+# oracles, CPU feature/gate checks, tensor metadata, bounded-search bounds,
+# and documentation checks. Hardware-only targets are deliberately excluded.
+.PHONY: cpu-regression
+cpu-regression:
+	@echo "== cpu-regression: deterministic hardware-free CPU checks =="
+	python3 scripts/inventory_make_targets.py --check
+	make test-safe-dispatch
+	make test-cpu-features
+	make test-cpu-gate
+	make test-math
+	make test-safe-math
+	make test-safe-q4-kernel
+	make test-safe-tp-q4
+	make test-safe-q8
+	make test-safe-tp-q8
+	make test-q4-dequant
+	make test-tensor-metadata
+	make test-bounded-search
+	make docs-check
+	@echo "== cpu-regression: all checks passed =="
+
 .PHONY: test-runtime-profile-safety
 test-runtime-profile-safety:
 	python3 scripts/test_runtime_profile_safety.py
