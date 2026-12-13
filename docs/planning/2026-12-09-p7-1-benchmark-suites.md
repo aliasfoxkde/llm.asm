@@ -1,8 +1,8 @@
 # P7.1 — Benchmark suite definitions and comparison rules
 
-**Date:** 2026-12-09  
-**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12  
-**Base commit:** 0e7f109  
+**Date:** 2026-12-09
+**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12
+**Base commit:** 0e7f109
 **Task:** P7.1 from [phase-7-benchmark-product-platform.md](../tasks/phase-7-benchmark-product-platform.md)
 
 ## Objective
@@ -12,75 +12,75 @@ Define B0–B8 benchmark suites, comparison rules, cohort policies, workload and
 ## Benchmark suites B0–B8
 
 ### B0: Capability/bring-up
-**Purpose:** Verify hardware, drivers, memory and operator support before performance testing.  
-**Workload:** CPU detection, GPU enumeration, driver checks, memory availability, operator support matrix.  
-**Primary measurements:** Eligibility manifest (pass/fail per capability).  
-**Cohort:** All deployments; prerequisite for other suites.  
-**Existing coverage:** `--cpu-info` output, GPU enumeration in benchmark protocol.  
+**Purpose:** Verify hardware, drivers, memory and operator support before performance testing.
+**Workload:** CPU detection, GPU enumeration, driver checks, memory availability, operator support matrix.
+**Primary measurements:** Eligibility manifest (pass/fail per capability).
+**Cohort:** All deployments; prerequisite for other suites.
+**Existing coverage:** `--cpu-info` output, GPU enumeration in benchmark protocol.
 **Gap:** Formal eligibility manifest schema not yet defined.
 
 ### B1: Kernel/operator
-**Purpose:** Measure individual operator performance and correctness.  
-**Workload:** Quantize, matmul, attention, KV operations, gather, copy, sync.  
-**Primary measurements:** Latency, bandwidth, correctness (vs reference).  
-**Cohort:** CPU-only, GPU-only, multi-GPU, hybrid; separate by backend.  
-**Existing coverage:** `scripts/bench_kernels.py`, `scripts/benchmark_inkling_*.py`.  
+**Purpose:** Measure individual operator performance and correctness.
+**Workload:** Quantize, matmul, attention, KV operations, gather, copy, sync.
+**Primary measurements:** Latency, bandwidth, correctness (vs reference).
+**Cohort:** CPU-only, GPU-only, multi-GPU, hybrid; separate by backend.
+**Existing coverage:** `scripts/bench_kernels.py`, `scripts/benchmark_inkling_*.py`.
 **Gap:** Standardized operator suite definition; reference oracle integration.
 
 ### B2: Single request
-**Purpose:** Measure end-to-end single-request performance.  
-**Workload:** Fixed prompt/output length, single sequence.  
-**Primary measurements:** Prefill tok/s, decode tok/s, TTFT, TPOT, memory usage.  
-**Cohort:** All deployments; separate by backend and model.  
-**Existing coverage:** Benchmark protocol defines metrics; `scripts/bench_cpu_baseline.py`.  
+**Purpose:** Measure end-to-end single-request performance.
+**Workload:** Fixed prompt/output length, single sequence.
+**Primary measurements:** Prefill tok/s, decode tok/s, TTFT, TPOT, memory usage.
+**Cohort:** All deployments; separate by backend and model.
+**Existing coverage:** Benchmark protocol defines metrics; `scripts/bench_cpu_baseline.py`.
 **Gap:** Standardized prompt/output fixtures; multi-model comparison framework.
 
 ### B3: Context scaling
-**Purpose:** Measure performance across context lengths.  
-**Workload:** Controlled context lengths (e.g., 128, 512, 2048, 8192 tokens).  
-**Primary measurements:** Throughput curve, KV bytes, OOM boundary.  
-**Cohort:** All deployments; separate by backend and model.  
-**Existing coverage:** Benchmark protocol mentions context scaling.  
+**Purpose:** Measure performance across context lengths.
+**Workload:** Controlled context lengths (e.g., 128, 512, 2048, 8192 tokens).
+**Primary measurements:** Throughput curve, KV bytes, OOM boundary.
+**Cohort:** All deployments; separate by backend and model.
+**Existing coverage:** Benchmark protocol mentions context scaling.
 **Gap:** Standardized context length sweep; OOM detection and reporting.
 
 ### B4: Serving saturation
-**Purpose:** Measure performance under concurrent load.  
-**Workload:** Open-loop arrival rate, concurrency sweep.  
-**Primary measurements:** req/s, tokens/s, TTFT, ITL/TPOT, p95/p99, goodput.  
-**Cohort:** All deployments; separate by backend and concurrency policy.  
-**Existing coverage:** Benchmark protocol defines metrics; `scripts/benchmark_p5_7b_gpu_concurrency.sh`.  
+**Purpose:** Measure performance under concurrent load.
+**Workload:** Open-loop arrival rate, concurrency sweep.
+**Primary measurements:** req/s, tokens/s, TTFT, ITL/TPOT, p95/p99, goodput.
+**Cohort:** All deployments; separate by backend and concurrency policy.
+**Existing coverage:** Benchmark protocol defines metrics; `scripts/benchmark_p5_7b_gpu_concurrency.sh`.
 **Gap:** Standardized arrival rate policy; goodput SLO definition.
 
 ### B5: Agent traces
-**Purpose:** Measure multi-turn agent performance with tool events.  
-**Workload:** Multi-turn context growth, deterministic tool-result insertion.  
-**Primary measurements:** Time-to-useful-result, task success, tokens, latency.  
-**Cohort:** All deployments; separate by backend and tool trace.  
-**Existing coverage:** Benchmark protocol mentions agent traces.  
+**Purpose:** Measure multi-turn agent performance with tool events.
+**Workload:** Multi-turn context growth, deterministic tool-result insertion.
+**Primary measurements:** Time-to-useful-result, task success, tokens, latency.
+**Cohort:** All deployments; separate by backend and tool trace.
+**Existing coverage:** Benchmark protocol mentions agent traces.
 **Gap:** Licensed fixture traces; deterministic tool simulation; task success criteria.
 
 ### B6: Quality
-**Purpose:** Measure output quality and correctness.  
-**Workload:** Logits/KL/PPL/reference comparison, deterministic checks.  
-**Primary measurements:** Accuracy class/delta, quality gate pass/fail.  
-**Cohort:** All deployments; separate by model and quantization.  
-**Existing coverage:** Benchmark protocol defines quality metrics.  
+**Purpose:** Measure output quality and correctness.
+**Workload:** Logits/KL/PPL/reference comparison, deterministic checks.
+**Primary measurements:** Accuracy class/delta, quality gate pass/fail.
+**Cohort:** All deployments; separate by model and quantization.
+**Existing coverage:** Benchmark protocol defines quality metrics.
 **Gap:** Standardized quality suite; reference oracle integration; quality gate definition.
 
 ### B7: Efficiency
-**Purpose:** Measure energy efficiency under matched load.  
-**Workload:** Matched load with measured power.  
-**Primary measurements:** tokens/J, requests/J, watts, thermals.  
-**Cohort:** All deployments; separate by backend and power measurement scope.  
-**Existing coverage:** Benchmark protocol mentions power/thermal recording.  
+**Purpose:** Measure energy efficiency under matched load.
+**Workload:** Matched load with measured power.
+**Primary measurements:** tokens/J, requests/J, watts, thermals.
+**Cohort:** All deployments; separate by backend and power measurement scope.
+**Existing coverage:** Benchmark protocol mentions power/thermal recording.
 **Gap:** Standardized power measurement; energy boundary definition; thermal throttling detection.
 
 ### B8: Reliability/capacity
-**Purpose:** Measure long-run stability and recovery.  
-**Workload:** Long runs, cancellation, recovery scenarios.  
-**Primary measurements:** Failure/recovery counts, uptime, error rates.  
-**Cohort:** All deployments; separate by backend and failure injection policy.  
-**Existing coverage:** Benchmark protocol mentions failure recording.  
+**Purpose:** Measure long-run stability and recovery.
+**Workload:** Long runs, cancellation, recovery scenarios.
+**Primary measurements:** Failure/recovery counts, uptime, error rates.
+**Cohort:** All deployments; separate by backend and failure injection policy.
+**Existing coverage:** Benchmark protocol mentions failure recording.
 **Gap:** Standardized failure injection; recovery validation; long-run duration policy.
 
 ## Comparison rules
@@ -236,27 +236,3 @@ This document serves as evidence for P7.1 completion. Link from:
 - [Benchmark platform product plan](2026-12-09-benchmark-platform-product-plan.md)
 - [Public benchmark run format](../formats/public-benchmark-run-v1.md)
 - [P7.0 ownership reconciliation](2026-12-09-p7-0-ownership-reconciliation.md)
-## Implementation Plan
-
-### Status: Completed
-
-This task has been implemented as part of P8 (Benchmark Platform Implementation).
-
-### Implementation Details
-
-The implementation is available in:
-- `scripts/` - Implementation scripts
-- `tests/` - Unit tests
-- `docs/formats/fixtures/` - Example fixtures
-- `.github/workflows/` - CI/CD integration
-
-### Verification
-
-- All tests passing
-- Error handling implemented
-- Documentation complete
-- CI/CD workflows configured
-
-### Related Files
-
-See `scripts/README.md` for complete documentation and usage examples.

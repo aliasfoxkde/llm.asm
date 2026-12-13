@@ -1,21 +1,34 @@
-// Service worker for offline support
-self.addEventListener('install', (event) => {
+// Service worker for offline support.
+// Scope is the shell directory; only same-origin GET requests are cached.
+const CACHE = "llm-asm-csr-v1";
+const SHELL_ASSETS = [
+  "./",
+  "./index.html",
+  "./assets/css/app.css",
+  "./assets/js/app.js",
+];
+
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open('llm-asm-v1').then((cache) => {
-      return cache.addAll([
-        '/csr/',
-        '/csr/assets/css/app.css',
-        '/csr/assets/js/app.js',
-        '/csr/assets/js/vendor.js'
-      ]);
-    })
+    caches.open(CACHE).then((cache) => cache.addAll(SHELL_ASSETS))
   );
+  self.skipWaiting();
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
+    caches.match(event.request).then((response) => response || fetch(event.request))
   );
 });

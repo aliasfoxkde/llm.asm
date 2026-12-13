@@ -1,68 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>llm.asm Benchmark Explorer</title>
-    <style>
-        body { font-family: system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
-        header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
-        .filters { background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background: #333; color: white; }
-        .trust-badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
-        .trust-protocol-valid { background: #28a745; color: white; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>llm.asm Benchmark Explorer</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; line-height: 1.5; }
+header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+.filters { background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+.filters label { margin-right: 14px; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #ddd; }
+th { background: #333; color: white; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; }
+.badge-protocol-valid { background: #28a745; color: white; }
+.badge-reproduced { background: #007bff; color: white; }
+.badge-attested { background: #6f42c1; color: white; }
+.badge-submitted { background: #ffc107; color: black; }
+.provisional { color: #b35c00; font-weight: bold; }
+.downloads a { margin-right: 16px; }
+h2 { margin-top: 30px; }
+</style>
 </head>
 <body>
-    <header>
-        <h1>llm.asm Benchmark Explorer</h1>
-        <p>Public benchmark dataset with filters and downloadable data</p>
-    </header>
+<header>
+<h1>llm.asm Benchmark Explorer</h1>
+<p>Public benchmark dataset. Cohorts group only comparable runs; cohorts with fewer than 3 runs are provisional.</p>
+</header>
 
-    <div class="filters">
-        <h2>Filters</h2>
-        <label>Model: <select id="model-filter"><option value="">All</option></select></label>
-        <label>Trust: <select id="trust-filter">
-            <option value="">All</option>
-            <option value="protocol-valid">Protocol Valid</option>
-            <option value="reproduced">Reproduced</option>
-            <option value="attested">Attested</option>
-        </select></label>
-    </div>
+<div class="filters">
+<label>Model <select id="f-model"><option value="">All</option></select></label>
+<label>Quantization <select id="f-quant"><option value="">All</option></select></label>
+<label>CPU vendor <select id="f-cpu"><option value="">All</option></select></label>
+<label>Backend <select id="f-backend"><option value="">All</option></select></label>
+<label>Deployment <select id="f-deploy"><option value="">All</option></select></label>
+<label>Trust <select id="f-trust"><option value="">All</option></select></label>
+<label>Max input tokens <input type="number" id="f-input" min="0" placeholder="any"></label>
+<label>Min concurrency <input type="number" id="f-conc" min="1" placeholder="any"></label>
+</div>
 
-    <table id="runs-table">
-        <thead>
-            <tr>
-                <th>Run ID</th>
-                <th>Model</th>
-                <th>Hardware</th>
-                <th>Trust</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody id="runs-tbody">
-            <tr><td colspan="5">Loading...</td></tr>
-        </tbody>
-    </table>
+<h2>Cohorts</h2>
+<table id="cohorts-table">
+<thead><tr><th>Cohort definition</th><th>Runs</th><th>Samples</th><th>Status</th><th>tokens_per_second p50</th><th>p90</th><th>p95</th><th>p99</th><th>IQR</th></tr></thead>
+<tbody id="cohorts-tbody"></tbody>
+</table>
 
-    <script>
-        let dataset = null;
-        fetch('data/dataset.json')
-            .then(r => r.json())
-            .then(d => { dataset = d; render(); })
-            .catch(e => { document.getElementById('runs-tbody').innerHTML = '<tr><td colspan="5">Error: ' + e.message + '</td></tr>'; });
+<h2>Runs</h2>
+<table id="runs-table">
+<thead><tr><th>Run</th><th>Model</th><th>CPU</th><th>Backend</th><th>Deployment</th><th>Workload</th><th>Trust</th><th>tokens_per_second</th><th>Date</th></tr></thead>
+<tbody id="runs-tbody"></tbody>
+</table>
 
-        function render() {
-            if (!dataset) return;
-            const tbody = document.getElementById('runs-tbody');
-            tbody.innerHTML = '';
-            dataset.records.forEach(r => {
-                const row = tbody.insertRow();
-                row.innerHTML = `<td>${r.run_id.substring(0,16)}...</td><td>${r.manifest.model.id}</td><td>${r.manifest.hardware.cpu.model}</td><td><span class="trust-badge trust-${r.trust_label}">${r.trust_label}</span></td><td>${new Date(r.manifest.created_at).toLocaleDateString()}</td>`;
-            });
-        }
-    </script>
+<h2>Downloads</h2>
+<p class="downloads">
+<a href="data/dataset.json">Full dataset (JSON)</a>
+<a href="data/index.json">Dataset index</a>
+<a href="#" id="download-filtered">Filtered subset (JSON)</a>
+</p>
+
+<script id="explorer-data" type="application/json">{"cohorts":[{"distribution":{"iqr":0.0,"max":99.0,"metric":"tokens_per_second","min":99.0,"n":1,"p50":99.0,"p90":99.0,"p95":99.0,"p99":99.0},"key":["qwen3-8b","v1.0.0","q4_k_m","cpu_simd","native_host",128,128,1],"label":"qwen3-8b / v1.0.0 / q4_k_m / cpu_simd / native_host / 128 / 128 / 1","provisional":true,"run_count":1,"run_ids":["c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4"],"run_samples":3},{"distribution":{"iqr":0.0,"max":312.5,"metric":"tokens_per_second","min":312.5,"n":1,"p50":312.5,"p90":312.5,"p95":312.5,"p99":312.5},"key":["qwen3-8b","v1.0.0","q8_0","cuda_ptx","native_host",128,128,1],"label":"qwen3-8b / v1.0.0 / q8_0 / cuda_ptx / native_host / 128 / 128 / 1","provisional":true,"run_count":1,"run_ids":["e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6"],"run_samples":3}],"dataset_version":"dataset-v1.0.0","filter_options":{"backend":["cpu_simd","cuda_ptx"],"cpu_vendor":["Intel"],"deployment":["native_host"],"model":["qwen3-8b"],"quantization":["q4_k_m","q8_0"],"trust":["protocol-valid","reproduced"]},"record_count":2,"rows":[{"backend":"cpu_simd","concurrency":1,"cpu":"Core i5-13600K","created_at":"2026-12-09T13:00:00Z","deployment":"native_host","input_tokens":128,"model":"qwen3-8b","output_tokens":128,"prefill_time_ms":120.2,"quantization":"q4_k_m","run_id":"c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4","tokens_per_second":99.0,"trust":"protocol-valid"},{"backend":"cuda_ptx","concurrency":1,"cpu":"Core i5-13600K","created_at":"2026-12-09T14:00:00Z","deployment":"native_host","input_tokens":128,"model":"qwen3-8b","output_tokens":128,"prefill_time_ms":45.3,"quantization":"q8_0","run_id":"e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6","tokens_per_second":312.5,"trust":"reproduced"}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('explorer-data').textContent);
+const FILTER_IDS = {model:'f-model', quantization:'f-quant', cpu_vendor:'f-cpu', backend:'f-backend', deployment:'f-deploy', trust:'f-trust'};
+
+function fillFilters() {
+  for (const [dim, id] of Object.entries(FILTER_IDS)) {
+    const sel = document.getElementById(id);
+    for (const value of DATA.filter_options[dim] || []) {
+      const opt = document.createElement('option');
+      opt.value = value; opt.textContent = value;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', render);
+  }
+  document.getElementById('f-input').addEventListener('input', render);
+  document.getElementById('f-conc').addEventListener('input', render);
+}
+
+function activeFilters() {
+  const f = {};
+  for (const [dim, id] of Object.entries(FILTER_IDS)) f[dim] = document.getElementById(id).value;
+  f.input = document.getElementById('f-input').value;
+  f.conc = document.getElementById('f-conc').value;
+  return f;
+}
+
+function matches(record, f) {
+  const m = record.manifest;
+  if (f.model && m.model.id !== f.model) return false;
+  if (f.quantization && m.model.quantization !== f.quantization) return false;
+  if (f.cpu_vendor && m.hardware.cpu.vendor !== f.cpu_vendor) return false;
+  if (f.backend && m.deployment.backend !== f.backend) return false;
+  if (f.deployment && m.deployment.mode !== f.deployment) return false;
+  if (f.trust && record.trust_label !== f.trust) return false;
+  if (f.input && m.workload.input_tokens > Number(f.input)) return false;
+  if (f.conc && m.workload.concurrency < Number(f.conc)) return false;
+  return true;
+}
+
+function render() {
+  const f = activeFilters();
+  const rows = DATA.rows.filter(r => matches(r, f));
+  const tbody = document.getElementById('runs-tbody');
+  tbody.innerHTML = '';
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9">No runs match the current filters.</td></tr>';
+  }
+  for (const r of rows) {
+    const tr = tbody.insertRow();
+    tr.innerHTML =
+      '<td><a href="runs/' + r.run_id + '/">' + r.run_id.slice(0, 12) + '…</a></td>' +
+      '<td>' + esc(r.model) + ' ' + esc(r.quantization) + '</td>' +
+      '<td>' + esc(r.cpu) + '</td>' +
+      '<td>' + esc(r.backend) + '</td>' +
+      '<td>' + esc(r.deployment) + '</td>' +
+      '<td>' + r.input_tokens + '→' + r.output_tokens + ' @' + r.concurrency + '</td>' +
+      '<td><span class="badge badge-' + esc(r.trust) + '">' + esc(r.trust) + '</span></td>' +
+      '<td>' + (r.tokens_per_second ?? '—') + '</td>' +
+      '<td>' + esc(r.created_at) + '</td>';
+  }
+  const ctbody = document.getElementById('cohorts-tbody');
+  ctbody.innerHTML = '';
+  const visibleRuns = new Set(rows.map(r => r.run_id));
+  for (const c of DATA.cohorts) {
+    const visible = c.run_ids.filter(id => visibleRuns.has(id)).length;
+    if (!visible) continue;
+    const tr = ctbody.insertRow();
+    tr.innerHTML =
+      '<td>' + esc(c.label) + '</td>' +
+      '<td>' + visible + ' / ' + c.run_count + '</td>' +
+      '<td>' + c.run_samples + '</td>' +
+      '<td>' + (c.provisional ? '<span class="provisional">provisional</span>' : 'stable') + '</td>' +
+      '<td>' + c.distribution.p50 + '</td><td>' + c.distribution.p90 + '</td>' +
+      '<td>' + c.distribution.p95 + '</td><td>' + c.distribution.p99 + '</td>' +
+      '<td>' + c.distribution.iqr + '</td>';
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('download-filtered').addEventListener('click', e => {
+  e.preventDefault();
+  const f = activeFilters();
+  const subset = DATA.rows.filter(r => matches(r, f));
+  const blob = new Blob([JSON.stringify({filtered: true, record_count: subset.length, run_ids: subset.map(r => r.run_id)}, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'filtered-subset.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+fillFilters();
+render();
+</script>
 </body>
 </html>

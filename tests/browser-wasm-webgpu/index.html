@@ -4,13 +4,133 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>llm.asm WASM/WebGPU Test Harness</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; line-height: 1.6; }
+        table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+        th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+        .scope { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 6px; }
+        button { padding: 8px 16px; margin: 4px; }
+    </style>
 </head>
 <body>
     <h1>llm.asm WASM/WebGPU Test Harness</h1>
-    <div id="results"></div>
+    <p class="scope">
+        Scope: this harness measures browser feasibility only. It does not run llm.asm inference.
+        Results are recorded for the P7.16 feasibility study (model size, memory, throughput,
+        browser support) and exported as JSON for offline review.
+    </p>
+
+    <h2>Environment</h2>
+    <table id="env">
+        <tr><th>Check</th><th>Result</th></tr>
+    </table>
+
+    <h2>Measurements</h2>
+    <table id="results">
+        <tr><th>Area</th><th>Metric</th><th>Value</th></tr>
+    </table>
+
+    <p>
+        <button id="run">Run feasibility checks</button>
+        <button id="export">Export browser-feasibility-results.json</button>
+    </p>
+
     <script>
-        // Test harness for WASM/WebGPU feasibility
-        console.log('WASM/WebGPU test harness loaded');
+        "use strict";
+        // Minimal valid WASM module: magic \0asm + version 1.
+        // Bytes: 0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00
+        const MINIMAL_WASM = new Uint8Array([
+            0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+        ]);
+
+        const results = [];
+
+        function record(area, metric, value) {
+            results.push({ area, metric, value: String(value), timestamp: new Date().toISOString() });
+            const table = document.getElementById("results");
+            const row = document.createElement("tr");
+            for (const cell of [area, metric, String(value)]) {
+                const td = document.createElement("td");
+                td.textContent = cell;
+                row.appendChild(td);
+            }
+            table.appendChild(row);
+        }
+
+        function checkEnvironment() {
+            const env = document.getElementById("env");
+            const checks = {
+                "WebAssembly": typeof WebAssembly === "object",
+                "WebGPU": typeof navigator !== "undefined" && "gpu" in navigator,
+                "User agent": navigator.userAgent,
+            };
+            for (const [name, value] of Object.entries(checks)) {
+                const row = document.createElement("tr");
+                const tdName = document.createElement("td");
+                tdName.textContent = name;
+                const tdValue = document.createElement("td");
+                tdValue.textContent = String(value);
+                row.appendChild(tdName);
+                row.appendChild(tdValue);
+                env.appendChild(row);
+            }
+        }
+
+        function runChecks() {
+            // WebAssembly: minimal module instantiation.
+            try {
+                new WebAssembly.Module(MINIMAL_WASM);
+                record("WebAssembly", "minimal module instantiates", true);
+            } catch (err) {
+                record("WebAssembly", "minimal module instantiates", false);
+            }
+
+            // WebGPU: adapter presence (no inference claimed).
+            if (navigator.gpu) {
+                navigator.gpu.requestAdapter().then((adapter) => {
+                    record("WebGPU", "adapter available", Boolean(adapter));
+                }).catch(() => {
+                    record("WebGPU", "adapter available", false);
+                });
+            } else {
+                record("WebGPU", "adapter available", false);
+            }
+
+            // Memory: rough heap snapshot where available.
+            if (performance && performance.memory) {
+                record("memory", "usedJSHeapSize", performance.memory.usedJSHeapSize);
+            } else {
+                record("memory", "heap snapshot", "unavailable");
+            }
+
+            // Throughput: trivial WASM-free loop timing as a browser baseline.
+            const t0 = performance.now();
+            let acc = 0;
+            for (let i = 0; i < 1e6; i++) acc += i % 7;
+            const elapsed = performance.now() - t0;
+            record("throughput", "baseline loop ms", elapsed.toFixed(2));
+            record("throughput", "baseline loop checksum", acc);
+        }
+
+        function exportResults() {
+            const payload = JSON.stringify({
+                harness: "llm.asm browser-wasm-webgpu",
+                scope: "feasibility only; does not run llm.asm inference",
+                userAgent: navigator.userAgent,
+                results,
+            }, null, 2);
+            const blob = new Blob([payload], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "browser-feasibility-results.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById("run").addEventListener("click", runChecks);
+        document.getElementById("export").addEventListener("click", exportResults);
+        checkEnvironment();
     </script>
 </body>
 </html>

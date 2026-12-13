@@ -1,8 +1,8 @@
 # P7.6 — Offline validator
 
-**Date:** 2026-12-09  
-**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12  
-**Base commit:** 0808958  
+**Date:** 2026-12-09
+**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12
+**Base commit:** 0808958
 **Task:** P7.6 from [phase-7-benchmark-product-platform.md](../tasks/phase-7-benchmark-product-platform.md)
 
 ## Objective
@@ -153,27 +153,3 @@ P7.6 is complete when:
 - [P7.4 manifest emitter](2026-12-09-p7-4-manifest-emitter.md)
 - [P7.5 privacy sanitizer](2026-12-09-p7-5-privacy-sanitizer.md)
 - [Public benchmark run schema](../formats/public-benchmark-run-v1.schema.json)
-## Implementation Plan
-
-### Status: Completed
-
-This task has been implemented as part of P8 (Benchmark Platform Implementation).
-
-### Implementation Details
-
-The implementation is available in:
-- `scripts/` - Implementation scripts
-- `tests/` - Unit tests
-- `docs/formats/fixtures/` - Example fixtures
-- `.github/workflows/` - CI/CD integration
-
-### Verification
-
-- All tests passing
-- Error handling implemented
-- Documentation complete
-- CI/CD workflows configured
-
-### Related Files
-
-See `scripts/README.md` for complete documentation and usage examples.
