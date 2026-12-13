@@ -56,4 +56,5 @@ P0.18 accepted the inventory with remaining hardware/runtime gaps explicitly blo
 
 ## Future product platform
 
-- [P7 — Benchmark platform, public website and cross-platform application](tasks/phase-7-benchmark-product-platform.md) — planning-only work; P7.0 reconciles scope and ownership first. This track does not displace P0–P5 or claim new runtime, browser or OS support.
+- [P7 — Benchmark platform, public website and cross-platform application](tasks/phase-7-benchmark-product-platform.md) — planning complete; local-artifact layer implemented (manifest emitter, privacy sanitizer, offline validator, dataset generator, deployment baseline, workflow runner — 68 tests pass); explorer/marketing/CSR/pairing/WebOS/launch layers remain todo. This track does not displace P0–P5 or claim new runtime, browser or OS support.
+- [P8 — Engineering quality, regression automation and maintainability](tasks/phase-8-engineering-quality-ci.md) — the authoritative next phase. P8.1 (status reconciliation) complete; P8.2–P8.6 (target inventory, deterministic CPU regression, CI coverage, test tiers, validation manifest) are hardware-free and in progress.

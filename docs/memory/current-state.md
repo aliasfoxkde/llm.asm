@@ -1,13 +1,14 @@
 # Current project state
 
-Updated 2026-12-09 after P2.13k T5500 context-1024 parity, P2.13j Volta KV8/KV16 validation, P2.13i CPU/Volta refresh, P1.442 benchmark lifecycle validation, the ISTA Qwen4 GPU1 functional refresh, P4.5c/d Qwen4 CPU sweeps, and the 07:16 UTC passive P0.7 availability refresh. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-12 after the benchmark CI test-gap fix merged into `stable` (merge `c9b8cbe`) and the P8.1 status reconciliation. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
-- Repository: `aliasfoxkde/llm.asm`; active branch: `planning/inkling-cpu-quant-hybrid-autotune`.
+- Repository: `aliasfoxkde/llm.asm`; active branch: `stable` (consolidation branch, 1125 commits ahead of `main`; `main` is a strict ancestor). Prior planning branches (`planning/inkling-cpu-quant-hybrid-autotune`, `planning/benchmark-platform-webapp-crossplatform-2026-12`) are merged into `stable`.
 - Latest substantive task commit: `ac3804c` — P2.13i current-source Qwen3 CPU/Volta refresh; P2.13j KV8/KV16 comparison is being recorded now. P1.442 lifecycle cleanup commit `c748666` and follow-up record `2c770ee` are pushed. P1.441 six-worker pool improved fixed-slice time 6.12% and process-wall time 3.69% over spawn/join; benchmark-only. P1.442 removed 98.8 MB of successful-exit retained allocations; ASan/UBSan pass, while T5500 TSAN startup is unsupported.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
+- **P8.1 status reconciliation (2026-12-12):** the benchmark CI test-gap fix (`fix/benchmark-ci-test-gap-2026-12`, commit `a17ccdd`) was merged into `stable` as `c9b8cbe`; the fix branch was deleted. The phase-7 benchmark-platform checklist was reconciled from a blanket "todo" to its true state: planning complete (P7.0–P7.3, P7.7, P7.8, P7.11), local-artifact layer implemented (P7.4–P7.6, P7.9, P7.12 — 68 tests pass), product layers (P7.10, P7.13–P7.18) still todo. The authoritative next phase is [P8 — engineering quality, regression automation and maintainability](../tasks/phase-8-engineering-quality-ci.md); P8.1–P8.6 are hardware-free and start now.
 
 ## Active priorities and gates
 
