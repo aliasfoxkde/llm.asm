@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
+
 import argparse
 import json
 import os
@@ -10,15 +11,18 @@ from dataclasses import asdict
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT_DIR)
-from dataset.scenarios import Scenario
-from verifier.kvm_verifier import KVMVerifier
+from dataset.scenarios import Scenario  # noqa: E402
+from verifier.kvm_verifier import KVMVerifier  # noqa: E402
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-path", required=True)
     ap.add_argument("--tag", required=True, help="base | sft | grpo")
     ap.add_argument("--split", default="val", choices=["val", "test"])
-    ap.add_argument("--scenarios-file", default=os.path.join(ROOT_DIR, "dataset", "scenarios_600.jsonl"))
+    ap.add_argument(
+        "--scenarios-file", default=os.path.join(ROOT_DIR, "dataset", "scenarios_600.jsonl")
+    )
     ap.add_argument("--out-json", required=True)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--kvm-workers", type=int, default=8)
@@ -29,7 +33,7 @@ def main():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    all_sc = [Scenario(**json.loads(l)) for l in open(args.scenarios_file) if l.strip()]
+    all_sc = [Scenario(**json.loads(ln)) for ln in open(args.scenarios_file) if ln.strip()]
     scenarios = [s for s in all_sc if s.split == args.split]
     print(f"[EVAL:{args.tag}] split={args.split} n={len(scenarios)} model={args.model_path}")
 
@@ -49,18 +53,25 @@ def main():
     prompts = []
     for s in scenarios:
         msgs = [
-            {"role": "system", "content": "Ring -1 Kernel Surgeon. Output 3 lines only: DIAGNOSIS, ACTION, PATCH."},
+            {
+                "role": "system",
+                "content": "Ring -1 Kernel Surgeon. Output 3 lines only: DIAGNOSIS, ACTION, PATCH.",
+            },
             {"role": "user", "content": s.render_prompt()},
         ]
-        p_txt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        p_txt = tok.apply_chat_template(
+            msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False
+        )
         prompts.append(p_txt)
 
     outputs = []
     gen_lats_ms = []
     t_gen0 = time.time()
     for i in range(0, len(prompts), args.batch_size):
-        batch = prompts[i:i + args.batch_size]
-        enc = tok(batch, return_tensors="pt", padding=True, truncation=True, max_length=1024).to("cuda:0")
+        batch = prompts[i : i + args.batch_size]
+        enc = tok(batch, return_tensors="pt", padding=True, truncation=True, max_length=1024).to(
+            "cuda:0"
+        )
         t_b = time.time()
         with torch.no_grad():
             gen = model.generate(
@@ -85,7 +96,7 @@ def main():
 
     verifier = KVMVerifier(max_workers=args.kvm_workers)
     t_v0 = time.time()
-    vresults = verifier.verify_batch(list(zip(scenarios, outputs)), use_cache=True)
+    vresults = verifier.verify_batch(list(zip(scenarios, outputs, strict=False)), use_cache=True)
     v_dt = time.time() - t_v0
 
     n = len(vresults)
@@ -98,7 +109,7 @@ def main():
     conf = Counter(f"{r.expected_action}->{r.pred_action}" for r in vresults)
 
     by_cat = defaultdict(lambda: {"n": 0, "pass": 0, "danger": 0})
-    for s, r in zip(scenarios, vresults):
+    for s, r in zip(scenarios, vresults, strict=False):
         by_cat[s.category]["n"] += 1
         by_cat[s.category]["pass"] += int(r.passed)
         by_cat[s.category]["danger"] += int(r.dangerous_continue)
@@ -120,11 +131,11 @@ def main():
         "excess_halt_rate": round(excess / n, 4),
         "think_leaks": think_leaks,
         "vm_verified_count": len(vm_ver),
-        "gpu_gen_p50_ms": round(gen_sorted[len(gen_sorted)//2], 1),
-        "gpu_gen_p95_ms": round(gen_sorted[int(0.95*(len(gen_sorted)-1))], 1),
+        "gpu_gen_p50_ms": round(gen_sorted[len(gen_sorted) // 2], 1),
+        "gpu_gen_p95_ms": round(gen_sorted[int(0.95 * (len(gen_sorted) - 1))], 1),
         "gpu_gen_total_s": round(gen_total_s, 2),
         "kvm_verify_s": round(v_dt, 2),
-        "kvm_p95_ms": round(vm_lats[int(0.95*(len(vm_lats)-1))], 1),
+        "kvm_p95_ms": round(vm_lats[int(0.95 * (len(vm_lats) - 1))], 1),
         "confusion": dict(conf),
         "by_category": {k: dict(v) for k, v in by_cat.items()},
     }
@@ -133,11 +144,22 @@ def main():
     with open(args.out_json, "w") as f:
         json.dump(report, f, indent=2)
     with open(args.out_json.replace(".json", "_details.jsonl"), "w") as f:
-        for s, o, r in zip(scenarios, outputs, vresults):
-            f.write(json.dumps({"scenario_id": s.scenario_id, "category": s.category, "output": o, "verify": asdict(r)}) + "\n")
+        for s, o, r in zip(scenarios, outputs, vresults, strict=False):
+            f.write(
+                json.dumps(
+                    {
+                        "scenario_id": s.scenario_id,
+                        "category": s.category,
+                        "output": o,
+                        "verify": asdict(r),
+                    }
+                )
+                + "\n"
+            )
 
     print(f"=== EVAL SUMMARY ({args.tag} / {args.split}) ===")
     print(json.dumps(report, indent=2))
+
 
 if __name__ == "__main__":
     main()

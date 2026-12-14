@@ -12,16 +12,16 @@ import sys
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_k import BLOCK_BYTES as Q8_K_BLOCK_BYTES
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from gguf_q5_k import BLOCK_BYTES as Q5_K_BLOCK_BYTES, QK_K
-from inkling_tensor_views import VerifiedTensorPayloads
-from verify_inkling_q5_k_full_projection import load_catalog, quantize_q8_k_activation
-from verify_inkling_q5_k_model_projection import parse_capture
+from gguf_q5_k import BLOCK_BYTES as Q5_K_BLOCK_BYTES  # noqa: E402
+from gguf_q5_k import QK_K  # noqa: E402
+from inkling_tensor_views import VerifiedTensorPayloads  # noqa: E402
+from verify_inkling_q5_k_full_projection import load_catalog, quantize_q8_k_activation  # noqa: E402
+from verify_inkling_q5_k_model_projection import parse_capture  # noqa: E402
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 ROWS = 200058

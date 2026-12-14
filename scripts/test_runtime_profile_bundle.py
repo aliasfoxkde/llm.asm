@@ -12,21 +12,30 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from runtime_profile_bundle import (
+
+from runtime_profile_bundle import (  # noqa: E402
     ProfileBundleError,
     export_profile_bundle,
     import_profile_bundle,
     main,
     verify_bundle,
 )
-from test_runtime_config_cli import RuntimeConfigCliTests
+from test_runtime_config_cli import RuntimeConfigCliTests  # noqa: E402
 
 
 class RuntimeProfileBundleTests(unittest.TestCase):
+    base: Any
+    cpu: Any
+    gpu: Any
+    inputs: Any
+    raw_calibration: Any
+    root: Path
+    temp: Any
     @classmethod
     def setUpClass(cls) -> None:
         RuntimeConfigCliTests.setUpClass()

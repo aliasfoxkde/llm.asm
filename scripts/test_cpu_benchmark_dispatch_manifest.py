@@ -10,7 +10,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
-
+from pathlib import Path
+from typing import Any
 
 SCRIPTS = pathlib.Path(__file__).parent
 FEATURES = "SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1"
@@ -19,21 +20,24 @@ REPORT = (
     + FEATURES
     + "\nselected_kernel_family=AVX2_Q8\n"
 )
-FAKE_BINARY = (
-    """#!/usr/bin/env python3
+FAKE_BINARY = f"""#!/usr/bin/env python3
 import sys
 if "--cpu-info" in sys.argv:
-    print(%r, end="")
+    print({REPORT!r}, end="")
 else:
     print("prefill: 1 tok in 1.0 ms (1000.0 tok/s)", file=sys.stderr)
     print("decode: 1 tok in 1.0 ms (1000.0 tok/s", file=sys.stderr)
     print("GEN_TOKENS:123", file=sys.stderr)
 """
-    % REPORT
-)
 
 
 class CpuBenchmarkDispatchManifestTest(unittest.TestCase):
+    binary: Any
+    cpu: Any
+    model_a: Any
+    model_b: Any
+    root: Path
+    temp: Any
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.temp.name)

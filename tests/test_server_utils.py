@@ -8,7 +8,7 @@ import pytest
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from server import JsonPrefix, content_text, parse_tool_calls  # noqa: E402
+from server import JsonPrefix, content_text, parse_tool_calls
 
 
 def _feed_all(v, s):

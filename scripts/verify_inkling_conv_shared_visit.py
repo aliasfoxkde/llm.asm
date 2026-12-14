@@ -20,15 +20,27 @@ from verify_inkling_conv_trace import (
     ConvVisit,
     RState,
     f32,
+)
+from verify_inkling_conv_trace import (
     parse_trace as parse_static,
+)
+from verify_inkling_conv_trace import (
     validate_binding as bind_static,
+)
+from verify_inkling_conv_trace import (
     values as static_values,
 )
 from verify_inkling_dynamic_conv_trace import (
-    parse_trace as parse_dynamic,
-    source_equation,
-    validate_binding as bind_dynamic,
     floats as dynamic_values,
+)
+from verify_inkling_dynamic_conv_trace import (
+    parse_trace as parse_dynamic,
+)
+from verify_inkling_dynamic_conv_trace import (
+    source_equation,
+)
+from verify_inkling_dynamic_conv_trace import (
+    validate_binding as bind_dynamic,
 )
 from verify_inkling_q5_k_full_projection import load_catalog
 
@@ -281,10 +293,14 @@ def verify_pass(
                 tolerance = 2e-5
             else:
                 scale = f32(1.0 / math.sqrt(history_len + 2))
-                expected = [f32(f32(cur + conv) * scale) for cur, conv in zip(current, upstream)]
+                expected = [
+                    f32(f32(cur + conv) * scale)
+                    for cur, conv in zip(current, upstream, strict=False)
+                ]
                 tolerance = 1e-5
             errors = [
-                abs(float(actual) - reference) for actual, reference in zip(output_buf, expected)
+                abs(float(actual) - reference)
+                for actual, reference in zip(output_buf, expected, strict=False)
             ]
             maximum_error = max(errors, default=0.0)
             if maximum_error > tolerance:

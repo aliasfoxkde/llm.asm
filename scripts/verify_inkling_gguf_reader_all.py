@@ -13,7 +13,6 @@ from gguf_q2_to_asmbin import GGML_Q2_0, GGUF
 from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 from verify_inkling_gguf_inventory import validate_inventory
 
-
 HASH_FIELDS = (
     "reader_decoded_f32_sha256",
     "reader_f32_sha256",

@@ -8,9 +8,9 @@ import pytest
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from session.ledger import EventLedger  # noqa: E402
-from session.state import SessionState_  # noqa: E402
-from session.types import (  # noqa: E402
+from session.ledger import EventLedger
+from session.state import SessionState_
+from session.types import (
     Event,
     EventKind,
     Revision,

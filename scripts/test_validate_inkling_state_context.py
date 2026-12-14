@@ -6,7 +6,6 @@ from __future__ import annotations
 import unittest
 
 from validate_inkling_state_context import (
-    TestResult,
     run_regression_suite,
     test_allocation_failures,
     test_context_limits,

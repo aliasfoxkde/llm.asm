@@ -43,13 +43,11 @@ def entries(path: Path) -> list[dict[str, object]]:
 def host_names(text: str) -> list[str]:
     dispatch = text.split("fn_names:", 1)[1].split("section .bss", 1)[0]
     symbols = re.findall(r"\bs_(\w+)\b", dispatch)
-    strings = {
-        symbol: value for symbol, value in re.findall(r'^s_(\w+):\s+db\s+"([^"]+)"', text, re.M)
-    }
+    strings = dict(re.findall(r'^s_(\w+):\s+db\s+"([^"]+)"', text, re.M))
     try:
         names = [strings[symbol] for symbol in symbols]
     except KeyError as exc:
-        raise SystemExit(f"host dispatch references an undefined PTX name symbol: {exc}")
+        raise SystemExit(f"host dispatch references an undefined PTX name symbol: {exc}") from exc
     if len(names) != len(set(names)):
         raise SystemExit("duplicate PTX name in host dispatch table")
     return names

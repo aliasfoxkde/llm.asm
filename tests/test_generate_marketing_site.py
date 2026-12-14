@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from generate_marketing_site import _parse_features, generate_marketing_site  # noqa: E402
+from generate_marketing_site import _parse_features, generate_marketing_site
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 

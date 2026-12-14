@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from generate_benchmark_explorer import (  # noqa: E402
+from generate_benchmark_explorer import (
     DISTRIBUTION_METRIC,
     _percentile,
     build_cohorts,

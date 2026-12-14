@@ -13,7 +13,6 @@ from cpu_dispatch_report import (
     parse_cpu_dispatch_report,
 )
 
-
 FEATURES = "SSE4.2=1 AVX=1 AVX2=1 FMA=1 F16C=1 OSXSAVE=1 AVX_STATE=1 AVX2_USABLE=1"
 OPTIMIZED = (
     "vendor=GenuineIntel\nfamily=6\nmodel=183\nfeatures: "

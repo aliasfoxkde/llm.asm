@@ -3,13 +3,12 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
-import argparse
 from pathlib import Path
 
 from inkling_loop_reference import InklingLoopConfig
-
 
 UNSUPPORTED_FEATURES = (
     "inkling2_loop_attention_and_relative_bias",

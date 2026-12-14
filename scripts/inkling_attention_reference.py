@@ -26,13 +26,14 @@ def one_head_attention_trace(
     if any(len(row) != rel_dim for row in relative_bias_by_key):
         raise ValueError("relative-bias dimensions do not match the relative query")
 
-    raw_qk = [sum(q * k for q, k in zip(query, key)) for key in keys]
+    raw_qk = [sum(q * k for q, k in zip(query, key, strict=False)) for key in keys]
     scaled_qk = [score / math.sqrt(dim) for score in raw_qk]
     relative_scores = [
-        sum(q * b for q, b in zip(relative_query, bias)) for bias in relative_bias_by_key
+        sum(q * b for q, b in zip(relative_query, bias, strict=False))
+        for bias in relative_bias_by_key
     ]
     relative_with_sink = [score - sink_logit for score in relative_scores]
-    logits = [score + bias for score, bias in zip(scaled_qk, relative_with_sink)]
+    logits = [score + bias for score, bias in zip(scaled_qk, relative_with_sink, strict=False)]
     # Inkling subtracts the learned sink projection from each key bias, then
     # adds one zero-valued sink to the softmax denominator.
     peak = max([0.0, *logits])
@@ -42,7 +43,7 @@ def one_head_attention_trace(
     key_weights = [weight / denominator for weight in key_exp]
     sink_weight = sink_exp / denominator
     output = [
-        sum(weight * value[index] for weight, value in zip(key_weights, values))
+        sum(weight * value[index] for weight, value in zip(key_weights, values, strict=False))
         for index in range(dim)
     ]
     return {

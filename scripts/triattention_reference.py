@@ -6,8 +6,9 @@ It intentionally favors clarity and explicit shape validation over performance.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
+
 import numpy as np
 
 DEFAULT_FUTURE_OFFSETS = tuple(2**i for i in range(17))

@@ -7,15 +7,17 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from check_inkling_full_inventory import validate_full_inventory
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 
 
 class InklingFullInventoryTest(unittest.TestCase):
+    golden: Any
+    manifest: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.golden = json.loads(

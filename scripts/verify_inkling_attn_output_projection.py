@@ -11,8 +11,8 @@ import math
 from pathlib import Path
 
 import numpy as np
-from gguf_q2_to_asmbin import GGML_Q8_0, GGUF
 from ggml_q8_0 import dequantize_q8_0, quantize_q8_0
+from gguf_q2_to_asmbin import GGML_Q8_0, GGUF
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"

@@ -16,11 +16,12 @@ Invariants:
 import random
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, List, Optional
+from typing import Any
 
 
 class AlgorithmFamily(Enum):
     """Explicit algorithm family identifiers."""
+
     DFLASH2 = "dflash2"
     DSPARK = "dspark"
     EAGLE3 = "eagle3"
@@ -29,6 +30,7 @@ class AlgorithmFamily(Enum):
 
 class AcceptanceMethod(Enum):
     """Acceptance/rejection methods."""
+
     GREEDY = "greedy"
     PROBABILISTIC = "probabilistic"
     REJECTION_SAMPLING = "rejection_sampling"
@@ -37,6 +39,7 @@ class AcceptanceMethod(Enum):
 @dataclass
 class DraftToken:
     """A single draft token with metadata."""
+
     token_id: int
     probability: float
     algorithm_family: AlgorithmFamily
@@ -45,14 +48,20 @@ class DraftToken:
 @dataclass
 class AcceptanceResult:
     """Result of draft verification."""
+
     accepted: bool
-    resampled_token: Optional[int] = None
+    resampled_token: int | None = None
 
 
 class SpeculativeDecodingManager:
     """Manages speculative decoding with explicit algorithm families."""
 
-    def __init__(self, algorithm_family: AlgorithmFamily, acceptance_method: AcceptanceMethod, random_seed: Optional[int] = None):
+    def __init__(
+        self,
+        algorithm_family: AlgorithmFamily,
+        acceptance_method: AcceptanceMethod,
+        random_seed: int | None = None,
+    ):
         """Initialize speculative decoding manager.
 
         Args:
@@ -63,13 +72,15 @@ class SpeculativeDecodingManager:
         self.algorithm_family = algorithm_family
         self.acceptance_method = acceptance_method
         self.random_seed = random_seed
-        self.draft_buffer: List[DraftToken] = []
-        self.acceptance_state: List[bool] = []
+        self.draft_buffer: list[DraftToken] = []
+        self.acceptance_state: list[bool] = []
 
         if random_seed is not None:
             random.seed(random_seed)
 
-    def generate_draft(self, target_hidden_states: List[float], draft_model_weights: List[float]) -> List[DraftToken]:
+    def generate_draft(
+        self, target_hidden_states: list[float], draft_model_weights: list[float]
+    ) -> list[DraftToken]:
         """Generate draft tokens using draft model.
 
         Args:
@@ -86,16 +97,16 @@ class SpeculativeDecodingManager:
             token_id = random.randint(0, 1000)
             probability = random.random()
             draft_token = DraftToken(
-                token_id=token_id,
-                probability=probability,
-                algorithm_family=self.algorithm_family
+                token_id=token_id, probability=probability, algorithm_family=self.algorithm_family
             )
             draft_tokens.append(draft_token)
 
         self.draft_buffer = draft_tokens
         return draft_tokens
 
-    def verify_draft(self, draft_tokens: List[DraftToken], target_logits: List[float]) -> List[AcceptanceResult]:
+    def verify_draft(
+        self, draft_tokens: list[DraftToken], target_logits: list[float]
+    ) -> list[AcceptanceResult]:
         """Verify draft tokens against target model logits.
 
         Args:
@@ -123,7 +134,9 @@ class SpeculativeDecodingManager:
 
         return results
 
-    def _verify_greedy(self, draft_token: DraftToken, target_logits: List[float]) -> AcceptanceResult:
+    def _verify_greedy(
+        self, draft_token: DraftToken, target_logits: list[float]
+    ) -> AcceptanceResult:
         """Verify draft token using greedy acceptance.
 
         Accept if draft_token == target_argmax.
@@ -133,7 +146,9 @@ class SpeculativeDecodingManager:
 
         return AcceptanceResult(accepted=accepted)
 
-    def _verify_probabilistic(self, draft_token: DraftToken, target_logits: List[float]) -> AcceptanceResult:
+    def _verify_probabilistic(
+        self, draft_token: DraftToken, target_logits: list[float]
+    ) -> AcceptanceResult:
         """Verify draft token using probabilistic acceptance.
 
         Accept with probability P(draft) / P(target).
@@ -150,7 +165,9 @@ class SpeculativeDecodingManager:
 
         return AcceptanceResult(accepted=accepted)
 
-    def _verify_rejection_sampling(self, draft_token: DraftToken, target_logits: List[float]) -> AcceptanceResult:
+    def _verify_rejection_sampling(
+        self, draft_token: DraftToken, target_logits: list[float]
+    ) -> AcceptanceResult:
         """Verify draft token using rejection sampling.
 
         Resample from target if rejected.
@@ -167,7 +184,7 @@ class SpeculativeDecodingManager:
             resampled_token = target_argmax
             return AcceptanceResult(accepted=False, resampled_token=resampled_token)
 
-    def rollback(self, rejected_drafts: List[int]) -> None:
+    def rollback(self, rejected_drafts: list[int]) -> None:
         """Rollback rejected drafts to target state.
 
         Args:
@@ -179,7 +196,7 @@ class SpeculativeDecodingManager:
             if idx < len(self.acceptance_state):
                 self.acceptance_state[idx] = False
 
-    def get_final_tokens(self, target_logits: List[float]) -> List[int]:
+    def get_final_tokens(self, target_logits: list[float]) -> list[int]:
         """Get final tokens (accepted drafts + resampled).
 
         Args:
@@ -190,7 +207,9 @@ class SpeculativeDecodingManager:
         """
         final_tokens = []
 
-        for _i, (draft_token, accepted) in enumerate(zip(self.draft_buffer, self.acceptance_state)):
+        for _i, (draft_token, accepted) in enumerate(
+            zip(self.draft_buffer, self.acceptance_state, strict=False)
+        ):
             if accepted:
                 final_tokens.append(draft_token.token_id)
             else:
@@ -200,7 +219,7 @@ class SpeculativeDecodingManager:
 
         return final_tokens
 
-    def is_eligible(self, target_hidden_states: List[float]) -> bool:
+    def is_eligible(self, target_hidden_states: list[float]) -> bool:
         """Check if speculative decoding is eligible for this input.
 
         Args:
@@ -213,7 +232,7 @@ class SpeculativeDecodingManager:
         # Real implementation would check shape/type/device constraints
         return len(target_hidden_states) > 0
 
-    def get_algorithm_metadata(self) -> Dict[str, any]:
+    def get_algorithm_metadata(self) -> dict[str, Any]:
         """Get algorithm family metadata.
 
         Returns:

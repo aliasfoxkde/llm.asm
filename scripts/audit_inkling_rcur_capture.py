@@ -13,9 +13,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from inkling_tensor_views import VerifiedTensorPayloads
-from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog
-from verify_inkling_q_clip_trace import parse_named_trace
+from inkling_tensor_views import VerifiedTensorPayloads  # noqa: E402
+from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog  # noqa: E402
+from verify_inkling_q_clip_trace import parse_named_trace  # noqa: E402
 
 R_WEIGHT = "blk.11.attn_rel.weight"
 R_CLIP = "blk.11.attn_rel_clip.weight"
@@ -100,7 +100,7 @@ def main() -> int:
             row["input_ne"],
             row["output_ne"],
         ) != ("28", "30", "0", "0", "2304,384,1,1", "2304,8,1,1", "384,8,1,1"):
-            raise ValueError("R projection matmul metadata differs from expected BF16×F32 contract")
+            raise ValueError("R projection matmul metadata differs from expected BF16xF32 contract")
 
     trace_results = []
     for index, (path, expected_name) in enumerate(
@@ -172,7 +172,7 @@ def main() -> int:
         "callback_tau_is_identity_for_positions_0_to_7": True,
         "raw_projection_values_captured": False,
         "independent_bf16_matmul_reference_exists": False,
-        "next_required_work": "capture each raw BF16 MUL_MAT output/input; implement bounded BF16×F32 reference; compare clip and tau source equation",
+        "next_required_work": "capture each raw BF16 MUL_MAT output/input; implement bounded BF16xF32 reference; compare clip and tau source equation",
         "full_attention_or_runtime_claim": False,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

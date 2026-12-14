@@ -11,7 +11,6 @@ import hashlib
 import json
 from pathlib import Path
 
-
 SCHEMA = "llm.asm.inkling-model-input-contract"
 SCHEMA_VERSION = 1
 

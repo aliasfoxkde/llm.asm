@@ -19,6 +19,7 @@ class RuntimeWorkspaceTest(unittest.TestCase):
         workspace = RuntimeWorkspace.create(spec)
         self.assertTrue(workspace._allocated)
         workspace.close()
+
     def test_invalid_spec_rejects(self) -> None:
         spec = WorkspaceSpec(
             max_sequence_length=0,

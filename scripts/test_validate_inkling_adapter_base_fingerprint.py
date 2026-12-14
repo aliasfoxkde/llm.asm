@@ -2,15 +2,17 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from validate_inkling_adapter_base_fingerprint import validate_fingerprint
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 
 
 class AdapterBaseFingerprintTests(unittest.TestCase):
+    config: Any
+    evidence: Any
     @classmethod
     def setUpClass(cls):
         cls.evidence = json.loads(

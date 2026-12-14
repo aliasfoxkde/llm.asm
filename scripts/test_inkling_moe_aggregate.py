@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -14,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AggregateTests(unittest.TestCase):
+    aggregate: Any
+    argtypes: list[Any]
+    lib: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="inkling-moe-aggregate-")

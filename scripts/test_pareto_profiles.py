@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from pareto_profiles import (
+from pareto_profiles import (  # noqa: E402
     METRIC_DIRECTIONS,
     ParetoProfileError,
     compare_profiles,
@@ -108,7 +108,7 @@ class ParetoProfileTests(unittest.TestCase):
         )
 
     def test_explicit_weights_produce_explainable_selection(self) -> None:
-        weights = {name: 0.0 for name in METRIC_DIRECTIONS}
+        weights = dict.fromkeys(METRIC_DIRECTIONS, 0.0)
         weights["aggregate_tokens_per_second"] = 0.7
         weights["quality_score"] = 0.3
         result = compare_profiles(candidate_set(), weights)

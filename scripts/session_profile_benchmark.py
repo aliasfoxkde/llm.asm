@@ -8,6 +8,7 @@ throughput and memory.
 Usage:
     python3 scripts/session_profile_benchmark.py [--turns N] [--out PATH]
 """
+
 from __future__ import annotations
 
 import argparse

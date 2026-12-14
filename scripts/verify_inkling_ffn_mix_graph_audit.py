@@ -89,7 +89,7 @@ def validate(model: Path, trace: Path) -> dict:
 
     results = []
     for visit_number, (visit, graph_index, query_name) in enumerate(
-        zip(visits, GRAPH_INDEXES, QUERY_TENSORS)
+        zip(visits, GRAPH_INDEXES, QUERY_TENSORS, strict=False)
     ):
         if visit["visit"] != visit_number:
             raise ValueError("visit order mismatch")

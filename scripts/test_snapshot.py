@@ -97,15 +97,15 @@ class Engine:
                 toks.append(int(f[1]))
                 lines.append(line)
             elif f[0] == "E":
-                return dict(
-                    cached=cached,
-                    toks=toks,
-                    lines=lines,
-                    reason=f[1],
-                    n_gen=int(f[2]),
-                    prefill_us=int(f[3]),
-                    decode_us=int(f[4]),
-                )
+                return {
+                    "cached": cached,
+                    "toks": toks,
+                    "lines": lines,
+                    "reason": f[1],
+                    "n_gen": int(f[2]),
+                    "prefill_us": int(f[3]),
+                    "decode_us": int(f[4]),
+                }
             elif f[0] == "X":
                 raise RuntimeError("rejected: " + line)
 
@@ -297,28 +297,28 @@ def bench(binary, model, tmp, ctx, n):
     try:
         loads = []
         for _ in range(3):
-            l = b.cmd(f"LOAD {snap}")
-            loads.append(int(l[3]))
-        r = b.gen(ids + [1000], max_tokens=1)
+            ln = b.cmd(f"LOAD {snap}")
+            loads.append(int(ln[3]))
+        r = b.gen([*ids, 1000], max_tokens=1)
     finally:
         b.close()
     os.remove(snap)
-    return dict(
-        n=int(s[1]),
-        bytes=int(s[2]),
-        save_us=int(s[3]),
-        load_us=min(loads),
-        loads=loads,
-        prefill_us=min(pf, pf2),
-        cached=r["cached"],
-    )
+    return {
+        "n": int(s[1]),
+        "bytes": int(s[2]),
+        "save_us": int(s[3]),
+        "load_us": min(loads),
+        "loads": loads,
+        "prefill_us": min(pf, pf2),
+        "cached": r["cached"],
+    }
 
 
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--bins", default=",".join(("asm-llm", "asm-llm-ref") + GPU_BINS))
+    ap.add_argument("--bins", default=",".join(("asm-llm", "asm-llm-ref", *GPU_BINS)))
     ap.add_argument("--cpu-model", default=os.path.join(ROOT, "models", "smollm2-135m-q8_0.asmbin"))
     ap.add_argument("--gpu-model", default=os.path.join(ROOT, "models", "tb17-q8_0-yarn.asmbin"))
     ap.add_argument("--ctx", type=int, default=4096)
@@ -368,7 +368,7 @@ def main():
                         resaved = os.path.join(tmp, "resaved.askv")
                         e.cmd(f"SAVE {resaved}")  # LOAD + SAVE through another layout: same bytes
                         same = read(resaved) == read(snaps[o])
-                        r = e.gen(prompt(a.n1, 1) + [1000], max_tokens=2)
+                        r = e.gen([*prompt(a.n1, 1), 1000], max_tokens=2)
                     finally:
                         e.close()
                     chk(

@@ -64,10 +64,14 @@ class ValidationRunRunnerTests(unittest.TestCase):
 
     def test_runner_includes_model_and_limits(self) -> None:
         manifest = self._run(
-            "--model-name", "qwen3-0.6b",
-            "--model-revision", "main",
-            "--model-sha256", "models/qwen3.asmbin=" + "a" * 64,
-            "--limit", "max_tokens=8",
+            "--model-name",
+            "qwen3-0.6b",
+            "--model-revision",
+            "main",
+            "--model-sha256",
+            "models/qwen3.asmbin=" + "a" * 64,
+            "--limit",
+            "max_tokens=8",
         )
         validate(manifest)
         self.assertEqual(manifest["model"]["name"], "qwen3-0.6b")

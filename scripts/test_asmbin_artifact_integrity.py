@@ -110,9 +110,7 @@ class ArtifactIntegrityTests(unittest.TestCase):
             before = sha256(Path(path))
             mutate_first_weight_byte(path)
             after = sha256(Path(path))
-            self.assertNotEqual(
-                before, after, "SHA-256 must change when weight bytes are mutated"
-            )
+            self.assertNotEqual(before, after, "SHA-256 must change when weight bytes are mutated")
 
     def test_runtime_accepts_structurally_valid_content_mutated_file(self):
         """Documented limitation: the runtime validates structure, not content."""

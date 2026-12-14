@@ -48,7 +48,9 @@ Tensor ranges are validated against the catalog's tensor descriptors before acce
 **Range checks:**
 ```python
 if offset < 0 or offset + length > view.byte_size:
-    raise ValueError(f"range [{offset}, {offset+length}) outside tensor {name} bounds [0, {view.byte_size})")
+    raise ValueError(
+        f"range [{offset}, {offset + length}) outside tensor {name} bounds [0, {view.byte_size})"
+    )
 ```
 
 ### Unmap Order

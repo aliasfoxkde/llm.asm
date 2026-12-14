@@ -9,7 +9,6 @@ import math
 import struct
 from pathlib import Path
 
-
 SCALARS = {
     0: "<B",
     1: "<b",

@@ -21,6 +21,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from typing import Any
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BIN = os.environ.get("LLMASM_BIN", os.path.join(ROOT, "build", "asm-llm"))
@@ -103,6 +104,7 @@ class Server:
 
 
 class TestSessionServer(unittest.TestCase):
+    srv: Any
     @classmethod
     def setUpClass(cls):
         cls.srv = Server(session=True)
@@ -259,6 +261,7 @@ class TestSessionServer(unittest.TestCase):
 
 
 class TestLegacyMode(unittest.TestCase):
+    srv: Any
     """Without --session the session API is absent; legacy routes are untouched."""
 
     @classmethod
@@ -270,7 +273,7 @@ class TestLegacyMode(unittest.TestCase):
         cls.srv.close()
 
     def test_session_api_absent(self):
-        st, r = self.srv.request("POST", "/v1/sessions", {})
+        st, _r = self.srv.request("POST", "/v1/sessions", {})
         self.assertEqual(st, 404)
         st, _ = self.srv.request("GET", "/v1/sessions/sess_x")
         self.assertEqual(st, 404)

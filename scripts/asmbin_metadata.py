@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Versioned tensor descriptor table for the next .asmbin container revision."""
 
-from dataclasses import dataclass
 import struct
+from dataclasses import dataclass
+from itertools import pairwise
 
 MAGIC = b"ATMD"
 VERSION = 1
@@ -114,7 +115,7 @@ def encode_table(descriptors):
             )
         )
     ranges = sorted((d.offset, d.offset + d.length) for d in descriptors)
-    if any(start < previous_end for (_, previous_end), (start, _) in zip(ranges, ranges[1:])):
+    if any(start < previous_end for (_, previous_end), (start, _) in pairwise(ranges)):
         raise ValueError("tensor data ranges overlap")
     return HEADER.pack(MAGIC, VERSION, HEADER_BYTES, ENTRY_BYTES, len(descriptors)) + body
 
@@ -145,10 +146,8 @@ def decode_table(blob, file_size):
             raise ValueError("invalid tensor rank")
         dims = (d0,) if rank == 1 else (d0, d1)
         desc = TensorDescriptor(tensor_id, layer, dtype, layout, dims, offset, length)
-        if (
-            desc.tensor_id not in KNOWN_IDS
-            or desc.layer != GLOBAL_LAYER
-            and not 0 <= desc.layer < GLOBAL_LAYER
+        if desc.tensor_id not in KNOWN_IDS or (
+            desc.layer != GLOBAL_LAYER and not 0 <= desc.layer < GLOBAL_LAYER
         ):
             raise ValueError("unknown tensor descriptor identity")
         if offset > file_size or length > file_size - offset:
@@ -160,6 +159,6 @@ def decode_table(blob, file_size):
     if len(set(keys)) != len(keys):
         raise ValueError("duplicate tensor descriptor")
     ranges = sorted((d.offset, d.offset + d.length) for d in result)
-    if any(start < previous_end for (_, previous_end), (start, _) in zip(ranges, ranges[1:])):
+    if any(start < previous_end for (_, previous_end), (start, _) in pairwise(ranges)):
         raise ValueError("tensor data ranges overlap")
     return tuple(result)

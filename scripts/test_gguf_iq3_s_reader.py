@@ -8,7 +8,6 @@ import struct
 import unittest
 
 import numpy as np
-
 from gguf_iq3_s import BLOCK_BYTES, IQ3S_GRID
 from gguf_q2_to_asmbin import GGML_IQ3_S, GGUF
 

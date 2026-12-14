@@ -55,7 +55,7 @@ def dequantize_q4_0(packed):
     for offset in range(0, len(packed), BLOCK_BYTES):
         scale = struct.unpack_from("<e", packed, offset)[0]
         block = packed[offset + 2 : offset + BLOCK_BYTES]
-        for index, byte in enumerate(block):
+        for _index, byte in enumerate(block):
             low = (byte & 0x0F) - 8
             high = (byte >> 4) - 8
             values.append(_f32(low * scale))

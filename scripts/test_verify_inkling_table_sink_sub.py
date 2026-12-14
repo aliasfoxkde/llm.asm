@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from verify_inkling_table_sink_sub import broadcast_subtract
+from verify_inkling_table_sink_sub import broadcast_subtract  # noqa: E402
 
 
 class TableSinkSubTests(unittest.TestCase):

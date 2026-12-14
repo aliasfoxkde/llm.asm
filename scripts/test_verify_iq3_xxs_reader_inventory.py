@@ -2,11 +2,13 @@
 """Tests actual-range validation through the generic IQ3_XXS reader."""
 
 from __future__ import annotations
+
 import io
 import unittest
 from unittest.mock import patch
+
+from verify_actual_iq3_xxs_inventory import ARTIFACT_FILE, ARTIFACT_SHA256, ARTIFACT_SIZE, EXPECTED
 from verify_iq3_xxs_reader_inventory import verify_inventory
-from verify_actual_iq3_xxs_inventory import ARTIFACT_FILE, ARTIFACT_SIZE, ARTIFACT_SHA256, EXPECTED
 
 
 class Response(io.BytesIO):
@@ -19,7 +21,6 @@ class Response(io.BytesIO):
 class IQ3XXSReaderInventoryTests(unittest.TestCase):
     def test_range_and_oracle_hash_parity(self):
         names = sorted(EXPECTED)
-        records = []
         bodies = {}
         base = 100
         prior_records = []
@@ -42,7 +43,7 @@ class IQ3XXSReaderInventoryTests(unittest.TestCase):
             tensors.append(t)
             bodies[f"bytes={start}-{start + 97}"] = raw
             # Build expected decoded hash from the reader itself, which serves as a deterministic fixture oracle.
-            from gguf_q2_to_asmbin import GGUF, GGML_IQ3_XXS
+            from gguf_q2_to_asmbin import GGML_IQ3_XXS, GGUF
 
             reader = GGUF.__new__(GGUF)
             reader.f = io.BytesIO(raw)
@@ -91,8 +92,9 @@ class IQ3XXSReaderInventoryTests(unittest.TestCase):
         def bad(req, timeout):
             return Response(bodies[req.headers["Range"]], 206, "bytes 0-97/10608205952")
 
-        with patch("verify_iq3_xxs_reader_inventory.EXPECTED", set(names)), self.assertRaisesRegex(
-            ValueError, "unexpected Content-Range"
+        with (
+            patch("verify_iq3_xxs_reader_inventory.EXPECTED", set(names)),
+            self.assertRaisesRegex(ValueError, "unexpected Content-Range"),
         ):
             verify_inventory(inv, prior, opener=bad, progress=lambda _: None, chunk_blocks=1)
 

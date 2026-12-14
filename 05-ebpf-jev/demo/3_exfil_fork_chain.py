@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Check that a child inherits protected-open state across exec."""
+
 import errno
 import os
 import socket

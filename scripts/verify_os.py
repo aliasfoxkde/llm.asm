@@ -327,12 +327,12 @@ def test_multiturn_phase1(model: str, threads: int = 16):
         str(threads),
     ]
     script_in = (
-        "My name is Alex and my favorite number is 42. Reply with just OK.\n"
-        "What is my name and what is my favorite number?\n"
-        "/clear\n"
-        "What is my name?\n"
-        "/quit\n"
-    ).encode("utf-8")
+        b"My name is Alex and my favorite number is 42. Reply with just OK.\n"
+        b"What is my name and what is my favorite number?\n"
+        b"/clear\n"
+        b"What is my name?\n"
+        b"/quit\n"
+    )
     res = subprocess.run(
         cmd,
         input=script_in,
@@ -443,7 +443,7 @@ def capture_vga_screenshot(model: str, out_dir: Path, smp: int = 16):
                         if not chunk:
                             break
                         data += chunk
-                    except socket.timeout:
+                    except TimeoutError:
                         break
                 return data
 

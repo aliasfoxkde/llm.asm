@@ -7,7 +7,6 @@ import io
 import unittest
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_Q5_K, GGUF
 from gguf_q5_k import BLOCK_BYTES
 

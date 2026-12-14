@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-import os, select, socket, subprocess, sys, time
+import os
+import select
+import socket
+import subprocess
+import sys
+import time
 
 PROJ = os.environ.get("PROJ", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ISO = os.path.join(PROJ, "build/ring1-surgeon.iso")
@@ -7,6 +12,7 @@ OVMF_CODE = "/usr/share/OVMF/OVMF_CODE.fd"
 OVMF_VARS = os.path.join(PROJ, "build/OVMF_VARS.fd")
 if not os.path.exists(OVMF_VARS):
     import shutil
+
     shutil.copy("/usr/share/OVMF/OVMF_VARS.fd", OVMF_VARS)
 
 run_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(PROJ, "build")
@@ -18,24 +24,39 @@ if os.path.exists(mon_sock):
 
 cmd = [
     "qemu-system-x86_64",
-    "-machine", "q35,accel=kvm",
-    "-cpu", "EPYC,+svm",
-    "-smp", "1",
-    "-m", "2G",
-    "-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
-    "-drive", f"if=pflash,format=raw,file={OVMF_VARS}",
-    "-cdrom", ISO,
-    "-boot", "d",
-    "-device", "VGA,vgamem_mb=32,xres=1280,yres=720",
-    "-vnc", "127.0.0.1:19",
-    "-serial", "stdio",
-    "-monitor", f"unix:{mon_sock},server,nowait",
+    "-machine",
+    "q35,accel=kvm",
+    "-cpu",
+    "EPYC,+svm",
+    "-smp",
+    "1",
+    "-m",
+    "2G",
+    "-drive",
+    f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
+    "-drive",
+    f"if=pflash,format=raw,file={OVMF_VARS}",
+    "-cdrom",
+    ISO,
+    "-boot",
+    "d",
+    "-device",
+    "VGA,vgamem_mb=32,xres=1280,yres=720",
+    "-vnc",
+    "127.0.0.1:19",
+    "-serial",
+    "stdio",
+    "-monitor",
+    f"unix:{mon_sock},server,nowait",
 ]
 
 print("[VERIFY] Launching QEMU Nested AMD SVM...")
-proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
+proc = subprocess.Popen(
+    cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0
+)
 log_f = open(ser_log, "wb")
 buf = bytearray()
+
 
 def read_until(needle, timeout=35.0):
     deadline = time.time() + timeout
@@ -54,21 +75,28 @@ def read_until(needle, timeout=35.0):
                 return True
     return False
 
+
 def send_cmd(s):
     proc.stdin.write((s + "\n").encode())
     proc.stdin.flush()
+
 
 def screendump(ppm_path):
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     s.connect(mon_sock)
     s.settimeout(2.0)
-    try: s.recv(4096)
-    except Exception: pass
+    try:
+        s.recv(4096)
+    except Exception:
+        pass
     s.sendall(f"screendump {ppm_path}\n".encode())
     time.sleep(0.5)
-    try: s.recv(4096)
-    except Exception: pass
+    try:
+        s.recv(4096)
+    except Exception:
+        pass
     s.close()
+
 
 try:
     ok_boot = read_until("LINUX GUEST RUNNING UNDER RING -1 KERNEL SURGEON", timeout=45.0)
@@ -109,22 +137,43 @@ try:
     # Drain remaining output
     while select.select([proc.stdout], [], [], 0.2)[0]:
         chunk = os.read(proc.stdout.fileno(), 4096)
-        if not chunk: break
-        buf.extend(chunk); log_f.write(chunk)
+        if not chunk:
+            break
+        buf.extend(chunk)
+        log_f.write(chunk)
     screendump(os.path.join(run_dir, "04_final_hud.ppm"))
     print(f"[VERIFY] Final guest alive check: {ok_alive}")
     print("=== KEY SERIAL EXCERPT ===")
     text = buf.decode(errors="replace")
     for line in text.splitlines():
-        if any(k in line for k in ["RING -1", "[MB2]", "[SVM]", "[NPT]", "[LINUX]", "[VMMCALL]", "surgeon_crash", "efifb", "ALIVE_UPTIME", "FATAL", "PANIC", "Oops", "BUG:"]):
+        if any(
+            k in line
+            for k in [
+                "RING -1",
+                "[MB2]",
+                "[SVM]",
+                "[NPT]",
+                "[LINUX]",
+                "[VMMCALL]",
+                "surgeon_crash",
+                "efifb",
+                "ALIVE_UPTIME",
+                "FATAL",
+                "PANIC",
+                "Oops",
+                "BUG:",
+            ]
+        ):
             print(line)
     if not (ok_boot and ok_pf_hv and ok_pf_alive and ok_ud_hv and ok_ud_alive and ok_alive):
         sys.exit(2)
     print("[VERIFY] ALL STAGE 1 CHECKS PASSED!")
 finally:
     proc.terminate()
-    try: proc.wait(timeout=5)
-    except Exception: proc.kill()
+    try:
+        proc.wait(timeout=5)
+    except Exception:
+        proc.kill()
     log_f.close()
     if os.path.exists(mon_sock):
         os.unlink(mon_sock)

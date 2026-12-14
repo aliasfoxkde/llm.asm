@@ -3,15 +3,15 @@
 
 from __future__ import annotations
 
-import json
 import copy
+import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_graph_plan import build_visit_plan
 from inkling_loop_reference import InklingLoopConfig
 from inkling_tensor_views import InklingTensorCatalog
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
@@ -22,6 +22,9 @@ def load(name: str) -> dict:
 
 
 class InklingGraphPlanTests(unittest.TestCase):
+    catalog: Any
+    config: Any
+    inventory: dict[str, Any]
     def setUp(self) -> None:
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.catalog = InklingTensorCatalog.from_evidence(

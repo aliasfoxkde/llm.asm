@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from sanitize_benchmark_export import (  # noqa: E402
+from sanitize_benchmark_export import (
     get_nested_value,
     preview_export,
     sanitize_manifest,

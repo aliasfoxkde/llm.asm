@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_0 import quantize_q8_0
 from inkling_tensor_views import VerifiedTensorPayloads
 from test_q5_k_q8_k_matvec import MODEL_SHA256
@@ -258,7 +257,24 @@ def verify(
             expected = np.zeros_like(upstream)
             callback_error: list[str] = []
 
-            def read_rows(_ctx, expert_id, first_row, row_count, destination, capacity):
+            def read_rows(
+                _ctx,
+                expert_id,
+                first_row,
+                row_count,
+                destination,
+                capacity,
+                callback_error=callback_error,
+                name=name,
+                row_bytes=row_bytes,
+                expert_bytes=expert_bytes,
+                active_slots=active_slots,
+                ids=ids,
+                q8_bytes=q8_bytes,
+                packed_by_slot=packed_by_slot,
+                row_blocks=row_blocks,
+                expected=expected,
+            ):
                 nonlocal total_range_bytes, max_range_bytes, range_reads
                 try:
                     expected_bytes = row_count * row_bytes

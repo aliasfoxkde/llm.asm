@@ -4,6 +4,7 @@
 import math
 import subprocess
 import sys
+
 import numpy as np
 from repack_gguf_q8_0 import repack_q8_0_split_rows
 
@@ -183,7 +184,7 @@ def main():
                 else float(g) * math.exp(float(g)) / (1.0 + math.exp(float(g)))
             )
             * float(u)
-            for g, u in zip(in_gate, in_up)
+            for g, u in zip(in_gate, in_up, strict=False)
         ],
         dtype=np.float64,
     )

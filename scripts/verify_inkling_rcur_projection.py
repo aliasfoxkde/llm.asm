@@ -15,9 +15,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from inkling_tensor_views import VerifiedTensorPayloads
-from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog
-from verify_inkling_q_clip_trace import parse_named_trace
+from inkling_tensor_views import VerifiedTensorPayloads  # noqa: E402
+from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog  # noqa: E402
+from verify_inkling_q_clip_trace import parse_named_trace  # noqa: E402
 
 WEIGHT_NAME = "blk.11.attn_rel.weight"
 CLIP_NAME = "blk.11.attn_rel_clip.weight"
@@ -197,7 +197,7 @@ def main() -> int:
         projection_error = np.abs(computed - upstream_last)
         if np.any(projection_error > PROJECTION_TOLERANCE):
             raise AssertionError(
-                f"BF16×F32 projection mismatch at visit {index}: {projection_error.max()}"
+                f"BF16xF32 projection mismatch at visit {index}: {projection_error.max()}"
             )
 
         expected_clip = clip_rows(computed.reshape(24, 16), scales, CLIP_THRESHOLD)
@@ -208,7 +208,7 @@ def main() -> int:
             raise AssertionError(f"captured Rcur tau differs from source formula at visit {index}")
         tau_error = np.abs(output - before_tau * tau.reshape(1, 1, 8))
         if float(tau_error.max()) != 0:
-            raise AssertionError(f"captured Rcur output differs from clip×tau at visit {index}")
+            raise AssertionError(f"captured Rcur output differs from clipxtau at visit {index}")
         clip_error = np.abs(expected_clip - before_tau[:, :, 7])
         if np.any(clip_error > CLIP_TOLERANCE):
             raise AssertionError(f"Rcur clipping mismatch at visit {index}: {clip_error.max()}")

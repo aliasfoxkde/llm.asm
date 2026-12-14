@@ -16,11 +16,11 @@ from tokenizers import Tokenizer
 class GenerationBlockExtension(Extension):
     """Recognize Transformers' nonstandard generation marker for syntax checking."""
 
-    tags = {"generation"}
+    tags: frozenset[str] = frozenset({"generation"})
 
     def parse(self, parser):
         lineno = next(parser.stream).lineno
-        body = parser.parse_statements(["name:endgeneration"], drop_needle=True)
+        parser.parse_statements(["name:endgeneration"], drop_needle=True)
         return nodes.Output([], lineno=lineno)
 
 

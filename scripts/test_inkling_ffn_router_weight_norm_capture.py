@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import unittest
+from typing import Any
 
 import numpy as np
 from verify_inkling_ffn_router_weight_norm_capture import (
@@ -13,6 +14,10 @@ from verify_inkling_ffn_router_weight_norm_capture import (
 
 
 class RouterWeightNormCaptureTest(unittest.TestCase):
+    denominators: Any
+    normalized: Any
+    sums: Any
+    weights: Any
     def setUp(self) -> None:
         self.weights = np.arange(1, 65, dtype=np.float32).reshape(8, 8) / 128
         sums = np.sum(self.weights, axis=1, dtype=np.float32)

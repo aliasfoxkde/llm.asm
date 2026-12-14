@@ -131,7 +131,7 @@ class TestCancellation(unittest.TestCase):
         try:
             op = coord.submit_user_message("test", Revision(0), "key1")
             # Cancel before it's processed
-            result = coord.cancel_operation(op.operation_id)
+            coord.cancel_operation(op.operation_id)
             # May or may not succeed depending on timing
             # Just verify the method doesn't crash
         finally:

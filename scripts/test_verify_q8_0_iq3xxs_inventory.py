@@ -2,16 +2,18 @@
 """Tests streamed Q8_0 source-oracle parity and exact range validation."""
 
 from __future__ import annotations
+
 import io
 import unittest
+
 from verify_q8_0_iq3xxs_inventory import (
-    verify_inventory,
-    verify_stream,
-    compile_oracle,
     FILE,
     REV,
-    SIZE,
     SHA,
+    SIZE,
+    compile_oracle,
+    verify_inventory,
+    verify_stream,
 )
 
 

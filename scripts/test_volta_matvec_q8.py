@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Check the canonical Q8_0 × FP32 decode matvec on a Volta GPU."""
+"""Check the canonical Q8_0 x FP32 decode matvec on a Volta GPU."""
 
 import ctypes as C
 import sys
 
 import numpy as np
-
 from test_volta_matvec_t2q import (
     CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR,
     CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR,
@@ -74,7 +73,7 @@ def main() -> int:
         row = int(np.argmax(np.abs(got - reference)))
         print(f"FAIL row={row} got={got[row]:.9g} expected={reference[row]:.9g}")
         return 1
-    print("PASS: canonical Q8_0 × FP32 matvec matched independent F64 oracle")
+    print("PASS: canonical Q8_0 x FP32 matvec matched independent F64 oracle")
     return 0
 
 

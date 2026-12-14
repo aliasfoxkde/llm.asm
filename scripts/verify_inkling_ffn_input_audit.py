@@ -2,6 +2,7 @@
 """Verify the post-attention residual and FFN-input callback audit."""
 
 from __future__ import annotations
+
 import argparse
 import gzip
 import hashlib

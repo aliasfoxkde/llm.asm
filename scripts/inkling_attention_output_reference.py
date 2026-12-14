@@ -32,7 +32,10 @@ def attention_output_residual_trace(
         output = post_conv["output"]
     else:
         blocks_after = []
-        output = [residual + value for residual, value in zip(residual_stream, post_conv["output"])]
+        output = [
+            residual + value
+            for residual, value in zip(residual_stream, post_conv["output"], strict=False)
+        ]
     return {
         "sigmoid_gate": gated["sigmoid_gate"],
         "gated_attention": gated["output"],

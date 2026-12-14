@@ -9,7 +9,8 @@ import json
 from pathlib import Path
 
 from tokenizers import Tokenizer
-from transformers import PreTrainedTokenizerFast, __version__ as TRANSFORMERS_VERSION
+from transformers import PreTrainedTokenizerFast
+from transformers import __version__ as TRANSFORMERS_VERSION
 
 
 def render_template(

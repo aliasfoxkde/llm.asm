@@ -86,15 +86,15 @@ def check_contract(provider: Any) -> list[str]:
     def check(name: str, fn) -> None:
         try:
             fn()
-        except Exception as exc:  # noqa: BLE001 - contract suite reports all
+        except Exception as exc:
             failures.append(f"{name}: {exc}")
 
     def capabilities_contract() -> None:
         caps = provider.capabilities()
         assert caps["api_version"] == API_VERSION, "api_version mismatch"
-        assert (
-            isinstance(caps["models"], list) and caps["models"]
-        ), "models must be a non-empty list"
+        assert isinstance(caps["models"], list) and caps["models"], (
+            "models must be a non-empty list"
+        )
         for model in caps["models"]:
             assert "id" in model and "name" in model, "model needs id and name"
         assert isinstance(caps["backends"], list), "backends must be a list"
@@ -110,12 +110,12 @@ def check_contract(provider: Any) -> list[str]:
             }
         )
         assert resp["api_version"] == API_VERSION, "response must echo api_version"
-        assert (
-            isinstance(resp["output"], str) and resp["output"]
-        ), "output must be a non-empty string"
-        assert (
-            isinstance(resp["tokens"], int) and resp["tokens"] >= 0
-        ), "tokens must be a non-negative int"
+        assert isinstance(resp["output"], str) and resp["output"], (
+            "output must be a non-empty string"
+        )
+        assert isinstance(resp["tokens"], int) and resp["tokens"] >= 0, (
+            "tokens must be a non-negative int"
+        )
         assert isinstance(resp["latency_ms"], (int, float)), "latency_ms must be numeric"
         assert resp["finish_reason"] in ("stop", "length"), "finish_reason must be stop or length"
 
@@ -125,9 +125,9 @@ def check_contract(provider: Any) -> list[str]:
             provider.inference({"api_version": API_VERSION, "model": "mock-model-1"})
             raise AssertionError("missing prompt must raise 400")
         except ContractError as exc:
-            assert (
-                exc.status == 400 and exc.code == "bad_request"
-            ), f"expected 400 bad_request, got {exc.status} {exc.code}"
+            assert exc.status == 400 and exc.code == "bad_request", (
+                f"expected 400 bad_request, got {exc.status} {exc.code}"
+            )
         # Unknown model -> 404.
         try:
             provider.inference(
@@ -139,9 +139,9 @@ def check_contract(provider: Any) -> list[str]:
             )
             raise AssertionError("unknown model must raise 404")
         except ContractError as exc:
-            assert (
-                exc.status == 404 and exc.code == "not_found"
-            ), f"expected 404 not_found, got {exc.status} {exc.code}"
+            assert exc.status == 404 and exc.code == "not_found", (
+                f"expected 404 not_found, got {exc.status} {exc.code}"
+            )
 
     def health_contract() -> None:
         health = provider.health()

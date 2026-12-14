@@ -3,15 +3,15 @@
 
 from __future__ import annotations
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
-
 from unittest.mock import Mock, patch
 
 from inkling_runtime_model import InklingRuntimeModel, RequiredTensorRole
 from inkling_tensor_views import InklingTensorCatalog
+
+
 def fixture_catalog() -> InklingTensorCatalog:
     """Build a minimal catalog fixture for testing."""
     # Create a catalog with the correct tensor count (704) to pass validation
@@ -39,17 +39,19 @@ def fixture_catalog() -> InklingTensorCatalog:
     # Create 704 tensors to match the expected count
     tensors = []
     for i in range(704):
-        tensors.append({
-            "name": f"tensor_{i}",
-            "shape": [8],
-            "dimensions": 1,
-            "type_id": 0,
-            "type_name": "F32",
-            "offset": 1024 + i * 32,
-            "data_offset_relative": i * 32,
-            "byte_size": 32,
-            "alignment": 32,
-        })
+        tensors.append(
+            {
+                "name": f"tensor_{i}",
+                "shape": [8],
+                "dimensions": 1,
+                "type_id": 0,
+                "type_name": "F32",
+                "offset": 1024 + i * 32,
+                "data_offset_relative": i * 32,
+                "byte_size": 32,
+                "alignment": 32,
+            }
+        )
     inventory = {
         "file": "test.gguf",
         "file_size": 24576,
@@ -61,18 +63,20 @@ def fixture_catalog() -> InklingTensorCatalog:
     }
     sidecar_tensors = []
     for i in range(704):
-        sidecar_tensors.append({
-            "source_name": f"tensor_{i}",
-            "shape": [8],
-            "rank": 1,
-            "ggml_type_id": 0,
-            "ggml_type_name": "F32",
-            "source_offset": 1024 + i * 32,
-            "data_offset_relative": i * 32,
-            "byte_size": 32,
-            "alignment": 32,
-            "runtime_supported": False,
-        })
+        sidecar_tensors.append(
+            {
+                "source_name": f"tensor_{i}",
+                "shape": [8],
+                "rank": 1,
+                "ggml_type_id": 0,
+                "ggml_type_name": "F32",
+                "source_offset": 1024 + i * 32,
+                "data_offset_relative": i * 32,
+                "byte_size": 32,
+                "alignment": 32,
+                "runtime_supported": False,
+            }
+        )
     sidecar = {
         "format": "llm.asm.inkling-sidecar",
         "version": 1,
@@ -113,18 +117,20 @@ def fixture_catalog() -> InklingTensorCatalog:
     }
     role_mappings = []
     for i in range(704):
-        role_mappings.append({
-            "name": f"tensor_{i}",
-            "source_role": f"role_{i}",
-            "shape": [8],
-            "dimensions": 1,
-            "type_id": 0,
-            "type_name": "F32",
-            "offset": 1024 + i * 32,
-            "data_offset_relative": i * 32,
-            "byte_size": 32,
-            "runtime_supported": False,
-        })
+        role_mappings.append(
+            {
+                "name": f"tensor_{i}",
+                "source_role": f"role_{i}",
+                "shape": [8],
+                "dimensions": 1,
+                "type_id": 0,
+                "type_name": "F32",
+                "offset": 1024 + i * 32,
+                "data_offset_relative": i * 32,
+                "byte_size": 32,
+                "runtime_supported": False,
+            }
+        )
     role_map = {
         "schema": "llm.asm.inkling-tensor-role-map",
         "architecture": "inkling2_loop",

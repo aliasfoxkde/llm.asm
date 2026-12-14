@@ -18,13 +18,13 @@ def situ_trace(
         raise ValueError("gate and up values must be finite")
     bounded_gate = [beta * math.tanh(value / beta) for value in gate]
     sigmoid_gate = [1.0 / (1.0 + math.exp(-value)) for value in gate]
-    gate_activation = [a * b for a, b in zip(bounded_gate, sigmoid_gate)]
+    gate_activation = [a * b for a, b in zip(bounded_gate, sigmoid_gate, strict=False)]
     bounded_up = (
         [linear_beta * math.tanh(value / linear_beta) for value in up]
         if linear_beta > 0
         else list(up)
     )
-    output = [a * b for a, b in zip(gate_activation, bounded_up)]
+    output = [a * b for a, b in zip(gate_activation, bounded_up, strict=False)]
     return {
         "bounded_gate": bounded_gate,
         "sigmoid_gate": sigmoid_gate,

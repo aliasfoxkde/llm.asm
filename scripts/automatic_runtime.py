@@ -8,8 +8,9 @@ import contextlib
 import io
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import first_run_calibration
 import runtime_config_cli

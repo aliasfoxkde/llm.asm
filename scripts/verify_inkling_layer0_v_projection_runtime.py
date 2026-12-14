@@ -13,11 +13,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from ggml_q8_k import quantize_q8_k
-from test_inkling_all_q5_projections import parse_trace
-from test_q5_k_q8_k_matvec import invoke, quantize_with_assembly
-from verify_inkling_control_projection_capture import parse
-from verify_inkling_layer0_q_projection_capture import MODEL_SHA256, read_values
+from ggml_q8_k import quantize_q8_k  # noqa: E402
+from test_inkling_all_q5_projections import parse_trace  # noqa: E402
+from test_q5_k_q8_k_matvec import invoke, quantize_with_assembly  # noqa: E402
+from verify_inkling_control_projection_capture import parse  # noqa: E402
+from verify_inkling_layer0_q_projection_capture import MODEL_SHA256, read_values  # noqa: E402
 
 ROWS = 1024
 WIDTH = 2304

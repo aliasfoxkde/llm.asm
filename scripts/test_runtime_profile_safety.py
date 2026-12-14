@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from runtime_profile_safety import (
+from runtime_profile_safety import (  # noqa: E402
     SafetyPolicyError,
     begin_session,
     end_session,

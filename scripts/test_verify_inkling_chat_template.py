@@ -18,9 +18,9 @@ def fixture():
     tokenizer.add_special_tokens(["<|user|>", "<|end|>", "<|assistant|>"])
     tokenizer_bytes = tokenizer.to_str().encode()
     template_bytes = (
-        "{% for message in messages %}{{ '<|user|> ' + message['content'] + ' <|end|>' }}{% endfor %}"
-        "{% if add_generation_prompt %}{{ ' <|assistant|>' }}{% endif %}"
-    ).encode()
+        b"{% for message in messages %}{{ '<|user|> ' + message['content'] + ' <|end|>' }}{% endfor %}"
+        b"{% if add_generation_prompt %}{{ ' <|assistant|>' }}{% endif %}"
+    )
     manifest = {
         "base_model": {
             "revision": "a" * 40,

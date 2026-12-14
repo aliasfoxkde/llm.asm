@@ -35,9 +35,7 @@ SCHEMA_VERSION = "llm.asm.validation-run/v1"
 
 def _git(*args: str) -> str | None:
     try:
-        out = subprocess.run(
-            ["git", *args], capture_output=True, text=True, check=True, cwd=ROOT
-        )
+        out = subprocess.run(["git", *args], capture_output=True, text=True, check=True, cwd=ROOT)
         return out.stdout.strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         return None
@@ -48,9 +46,7 @@ def _tool_version(name: str) -> str | None:
     if not path:
         return None
     try:
-        out = subprocess.run(
-            [path, "--version"], capture_output=True, text=True, timeout=10
-        )
+        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=10)
         first = (out.stdout or out.stderr).splitlines()
         return first[0].strip() if first else None
     except (subprocess.SubprocessError, OSError):
@@ -124,9 +120,7 @@ def build_manifest(args: argparse.Namespace, exit_code: int) -> dict:
     branch = _git("rev-parse", "--abbrev-ref", "HEAD")
     dirty = bool(_git("status", "--porcelain"))
     created = datetime.now(timezone.utc).isoformat()
-    run_id = hashlib.sha256(
-        f"{args.command}\n{commit}\n{created}".encode()
-    ).hexdigest()[:32]
+    run_id = hashlib.sha256(f"{args.command}\n{commit}\n{created}".encode()).hexdigest()[:32]
 
     manifest: dict = {
         "schema_version": SCHEMA_VERSION,
@@ -162,10 +156,10 @@ def validate_manifest(manifest: dict) -> list[str]:
     except ImportError:
         return []  # optional dependency; skip validation when unavailable
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    validator = jsonschema.Draft202012Validator(
-        schema, format_checker=jsonschema.FormatChecker()
-    )
-    return [f"{'/'.join(str(p) for p in e.path)}: {e.message}" for e in validator.iter_errors(manifest)]
+    validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+    return [
+        f"{'/'.join(str(p) for p in e.path)}: {e.message}" for e in validator.iter_errors(manifest)
+    ]
 
 
 def main() -> int:

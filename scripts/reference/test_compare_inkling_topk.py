@@ -4,7 +4,6 @@ from pathlib import Path
 
 from compare_inkling_topk import compare_candidate, parse_reference
 
-
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/history/evidence"
 

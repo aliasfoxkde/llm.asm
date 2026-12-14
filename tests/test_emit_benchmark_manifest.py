@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from emit_benchmark_manifest import compute_sha256, emit_manifest  # noqa: E402
+from emit_benchmark_manifest import compute_sha256, emit_manifest
 
 
 def test_compute_sha256():

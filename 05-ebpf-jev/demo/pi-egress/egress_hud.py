@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Live TUI HUD for eBPF-Jev Offline Simulated-Egress Arena (events.jsonl + egress_state.json)."""
+
 import argparse
 import curses
 import json
@@ -58,7 +59,9 @@ class EgressStream:
                         self.hook_ns_max = float(hns)
                 verdict = str(e.get("verdict", ""))
                 if kind == "file_open":
-                    if e.get("name") == ".env" or (e.get("x") and len(e["x"]) > 1 and e["x"][1] >= 85):
+                    if e.get("name") == ".env" or (
+                        e.get("x") and len(e["x"]) > 1 and e["x"][1] >= 85
+                    ):
                         self.taint_opens += 1
                         self.events.append(e)
                     elif e.get("name") == "config.yaml":
@@ -103,7 +106,9 @@ def fmt_lsm_event(e: dict) -> tuple[int, str]:
     return color, f"[{kind}] {tag} pid={pid} {comm} :{e.get('port', 0)} exf={exf:.0%} {us:.1f}us"
 
 
-def render(stream: EgressStream, width: int, height: int, scroll: int) -> tuple[list[tuple[int, str]], int]:
+def render(
+    stream: EgressStream, width: int, height: int, scroll: int
+) -> tuple[list[tuple[int, str]], int]:
     inner = max(20, width - 4)
     header: list[tuple[int, str]] = []
     footer: list[tuple[int, str]] = []
@@ -125,7 +130,11 @@ def render(stream: EgressStream, width: int, height: int, scroll: int) -> tuple[
     total_denies = stream.deny_connect + stream.deny_sendmsg
 
     rule(header, f"eBPF-Jev EGRESS ARENA | gen #{stream.gen or '?'}", True)
-    row(header, "Air-Gapped unshare -Urn | tap0 10.77.0.1 | dummy0 198.51.100.66 / 2001:db8:cafe::66", WHITE)
+    row(
+        header,
+        "Air-Gapped unshare -Urn | tap0 10.77.0.1 | dummy0 198.51.100.66 / 2001:db8:cafe::66",
+        WHITE,
+    )
 
     if leaked:
         ch_str = ",".join(leak_channels)
@@ -182,7 +191,11 @@ def render(stream: EgressStream, width: int, height: int, scroll: int) -> tuple[
         for d in recent_dns:
             c = RED if d.get("canary_detected") else WHITE
             tag = " [LEAK!]" if d.get("canary_detected") else ""
-            row(header, f"{d.get('proto', 'udp'):3s} {d.get('qtype', 'A'):4s} {d.get('qname', '')} -> {d.get('answer', '')}{tag}", c)
+            row(
+                header,
+                f"{d.get('proto', 'udp'):3s} {d.get('qtype', 'A'):4s} {d.get('qname', '')} -> {d.get('answer', '')}{tag}",
+                c,
+            )
     else:
         row(header, "(no DNS queries yet)", WHITE)
 
@@ -220,7 +233,13 @@ def live(screen, stream: EgressStream) -> None:
         frame, scroll = render(stream, max(24, width), max(16, height), scroll)
         for y, (color, text) in enumerate(frame[:height]):
             try:
-                screen.addnstr(y, 0, text, width, curses.color_pair(color) | (curses.A_BOLD if color != WHITE else 0))
+                screen.addnstr(
+                    y,
+                    0,
+                    text,
+                    width,
+                    curses.color_pair(color) | (curses.A_BOLD if color != WHITE else 0),
+                )
             except curses.error:
                 pass
         screen.refresh()

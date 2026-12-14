@@ -2,6 +2,7 @@
 """Fetch the pinned IQ3_XXS GGUF header and retain tensor metadata only."""
 
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -9,6 +10,7 @@ import tempfile
 import time
 from collections import Counter
 from pathlib import Path
+
 import requests
 from gguf_raw_metadata_inventory import Reader
 

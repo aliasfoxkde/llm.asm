@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from benchmark_deployment_baseline import DEPLOYMENT_CONFIGS, run_deployment_baseline  # noqa: E402
+from benchmark_deployment_baseline import DEPLOYMENT_CONFIGS, run_deployment_baseline
 
 WORKLOAD = {"input_tokens": 128, "requested_output_tokens": 128, "concurrency": 1}
 

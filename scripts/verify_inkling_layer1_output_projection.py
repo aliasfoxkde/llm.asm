@@ -210,7 +210,7 @@ def main() -> int:
     maximum_error = float(np.max(errors))
     if maximum_error > args.atol:
         raise AssertionError(
-            f"Q6_K×Q8_K dense F64 projection error {maximum_error} exceeds {args.atol}"
+            f"Q6_KxQ8_K dense F64 projection error {maximum_error} exceeds {args.atol}"
         )
 
     payload_hash = hashlib.sha256(raw).hexdigest()
@@ -248,7 +248,7 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"PASS P1.383; Q6_K×Q8_K max error {maximum_error:.7g}")
+    print(f"PASS P1.383; Q6_KxQ8_K max error {maximum_error:.7g}")
     return 0
 
 

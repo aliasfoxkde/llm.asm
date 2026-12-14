@@ -9,9 +9,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
-
 from gguf_iq3_s import BLOCK_BYTES
 from verify_iq3_s_iq3xxs_inventory import verify_inventory, verify_stream
 
@@ -27,6 +27,10 @@ class Response(io.BytesIO):
 
 
 class IQ3SInventoryTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls):
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-s-inventory-tests-")
@@ -102,7 +106,6 @@ class IQ3SInventoryTests(unittest.TestCase):
                 }
             )
             start += BLOCK_BYTES
-        size = start + 100
         inventory = {
             "file": "Inkling-2-Mini-GSQ-RCO-IQ3_XXS.gguf",
             "file_size": 10608205952,

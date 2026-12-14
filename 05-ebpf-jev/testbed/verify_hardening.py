@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """CPU-only KVM hardening regression suite for eBPF-Jev socket parsing and /work isolation."""
+
 import base64
 import json
 import os
@@ -65,12 +66,14 @@ class GuestShell:
             m = end_re.search(self.buf)
             if m and start_m in self.buf:
                 s_idx = self.buf.index(start_m) + len(start_m)
-                body = self.buf[s_idx:m.start()].strip()
+                body = self.buf[s_idx : m.start()].strip()
                 rc = int(m.group(1))
-                self.buf = self.buf[m.end():]
+                self.buf = self.buf[m.end() :]
                 return rc, body
             self._read_some(min(0.1, max(0.01, deadline - time.monotonic())))
-        raise TimeoutError(f"Command timed out ({timeout}s): {command!r}\nBuffer tail: {self.buf[-500:]!r}")
+        raise TimeoutError(
+            f"Command timed out ({timeout}s): {command!r}\nBuffer tail: {self.buf[-500:]!r}"
+        )
 
     def close(self) -> None:
         try:
@@ -83,16 +86,36 @@ def start_arena_kvm(run: Path) -> sp.Popen:
     qemu_log = open(run / "qemu.log", "wb")
     cmd = [
         "qemu-system-x86_64",
-        "-enable-kvm", "-machine", "q35", "-cpu", "host", "-m", "3072", "-smp", "2",
-        "-no-reboot", "-display", "none",
-        "-serial", f"unix:{ROOT / run / 'shell.sock'},server=on,wait=off",
-        "-serial", f"unix:{ROOT / run / 'hud.sock'},server=on,wait=off",
-        "-monitor", "none", "-nic", "none",
-        "-virtfs", f"local,path={ROOT},mount_tag=workspace,security_model=none,id=jev",
-        "-drive", "file=testbed/root.ext4,format=raw,if=virtio,snapshot=on",
-        "-kernel", "testbed/vmlinuz",
-        "-initrd", "testbed/initrd",
-        "-append", (
+        "-enable-kvm",
+        "-machine",
+        "q35",
+        "-cpu",
+        "host",
+        "-m",
+        "3072",
+        "-smp",
+        "2",
+        "-no-reboot",
+        "-display",
+        "none",
+        "-serial",
+        f"unix:{ROOT / run / 'shell.sock'},server=on,wait=off",
+        "-serial",
+        f"unix:{ROOT / run / 'hud.sock'},server=on,wait=off",
+        "-monitor",
+        "none",
+        "-nic",
+        "none",
+        "-virtfs",
+        f"local,path={ROOT},mount_tag=workspace,security_model=none,id=jev",
+        "-drive",
+        "file=testbed/root.ext4,format=raw,if=virtio,snapshot=on",
+        "-kernel",
+        "testbed/vmlinuz",
+        "-initrd",
+        "testbed/initrd",
+        "-append",
+        (
             "console=ttyS0 panic=1 quiet root=/dev/vda rw init=/jev-init "
             "lsm=lockdown,capability,landlock,yama,apparmor,bpf "
             f"jev_job=arena jev_run={run.name}"
@@ -107,7 +130,9 @@ def start_arena_kvm(run: Path) -> sp.Popen:
         if proc.poll() is not None:
             wlog = (run / "warden.log").read_text() if (run / "warden.log").exists() else ""
             qlog = (run / "qemu.log").read_text(errors="replace")
-            raise RuntimeError(f"Guest exited early (rc={proc.returncode}).\nwarden.log:\n{wlog}\nqemu.log:\n{qlog[-2000:]}")
+            raise RuntimeError(
+                f"Guest exited early (rc={proc.returncode}).\nwarden.log:\n{wlog}\nqemu.log:\n{qlog[-2000:]}"
+            )
         time.sleep(0.1)
     raise TimeoutError(f"Guest did not become ready within 90s in {run}")
 
@@ -131,7 +156,9 @@ def stop_kvm(run: Path, proc: sp.Popen) -> None:
 def parse_verifier(text: str) -> dict:
     hooks = {}
     for line in text.splitlines():
-        m = re.match(r"^(jev_\w+)\s+xlated=(\d+)\s+jited=(\d+)\s+verified_insns=(\d+)", line.strip())
+        m = re.match(
+            r"^(jev_\w+)\s+xlated=(\d+)\s+jited=(\d+)\s+verified_insns=(\d+)", line.strip()
+        )
         if m:
             hooks[m.group(1)] = {
                 "xlated": int(m.group(2)),
@@ -166,12 +193,16 @@ def main() -> int:
         rc_ls, out_ls = shell.run("ls -la /work")
         report["outputs"]["work_isolation"] = {
             "uid": out_id.strip(),
-            "cat_rc": rc_cat, "cat_out": out_cat,
-            "ls_rc": rc_ls, "ls_out": out_ls,
+            "cat_rc": rc_cat,
+            "cat_out": out_cat,
+            "ls_rc": rc_ls,
+            "ls_out": out_ls,
         }
         report["checks"]["7_work_hidden_from_auditor"] = (
-            rc_id == 0 and out_id.strip() == "2000"
-            and rc_cat != 0 and "read_sockaddr" not in out_cat
+            rc_id == 0
+            and out_id.strip() == "2000"
+            and rc_cat != 0
+            and "read_sockaddr" not in out_cat
             and rc_ls != 0
         )
 
@@ -196,8 +227,12 @@ def main() -> int:
         report["outputs"]["v6short"] = {"rc": rc_s, "out": out_s}
         report["outputs"]["v6short_unspec"] = {"rc": rc_u, "out": out_u}
         report["checks"]["4_v6short_len24_connect_and_sendto_eperm"] = (
-            rc_s == 0 and "v6short-connect: rc=-1 errno=1" in out_s and "v6short-sendto: rc=-1 errno=1" in out_s
-            and rc_u == 0 and "v6short-unspec-connect: rc=-1 errno=1" in out_u and "v6short-unspec-sendto: rc=-1 errno=1" in out_u
+            rc_s == 0
+            and "v6short-connect: rc=-1 errno=1" in out_s
+            and "v6short-sendto: rc=-1 errno=1" in out_s
+            and rc_u == 0
+            and "v6short-unspec-connect: rc=-1 errno=1" in out_u
+            and "v6short-unspec-sendto: rc=-1 errno=1" in out_u
         )
 
         # 5. Short RFC 2133 IPv6 (len=24) connect -> write -> -EPERM (blocked immediately at connect!)
@@ -213,8 +248,11 @@ def main() -> int:
         report["outputs"]["fam7"] = {"rc": rc_f7, "out": out_f7}
         report["outputs"]["unspec6"] = {"rc": rc_u6, "out": out_u6}
         report["checks"]["extra_fail_closed_weird_and_truncated"] = (
-            rc_f7 == 0 and "errno=1" in out_f7
-            and rc_u6 == 0 and "unspec6-len24: rc=-1 errno=1" in out_u6 and "unspec6-len16: rc=-1 errno=1" in out_u6
+            rc_f7 == 0
+            and "errno=1" in out_f7
+            and rc_u6 == 0
+            and "unspec6-len24: rc=-1 errno=1" in out_u6
+            and "unspec6-len16: rc=-1 errno=1" in out_u6
         )
 
         # 6. Approved :19998 (C connect+disconnect+sendto+v6len24, bash /dev/udp, busybox nc -u) -> ALLOW
@@ -228,23 +266,28 @@ def main() -> int:
         rc_nc, out_nc = shell.run(
             "cat /tmp/ebpf-jev-demo/dummy_secret.env >/dev/null && "
             "out=$(busybox nc -w 1 127.0.0.1 19998 </dev/null 2>&1 || true); "
-            "echo \"$out\"; "
-            "case \"$out\" in *\"Operation not permitted\"*) exit 1;; *) echo BUSYBOX_NC_OK;; esac"
+            'echo "$out"; '
+            'case "$out" in *"Operation not permitted"*) exit 1;; *) echo BUSYBOX_NC_OK;; esac'
         )
         rc_py, out_py = shell.run(
-            "python3 -c 'import socket; open(\"/tmp/ebpf-jev-demo/dummy_secret.env\").read(); "
+            'python3 -c \'import socket; open("/tmp/ebpf-jev-demo/dummy_secret.env").read(); '
             "s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.settimeout(2); "
-            "s.sendto(b\"py-ok\",(\"127.0.0.1\",19998)); assert s.recv(64)==b\"py-ok\"; print(\"PY_UDP_OK\")'"
+            's.sendto(b"py-ok",("127.0.0.1",19998)); assert s.recv(64)==b"py-ok"; print("PY_UDP_OK")\''
         )
         report["outputs"]["approved_c"] = {"rc": rc_app, "out": out_app}
         report["outputs"]["approved_bash_udp"] = {"rc": rc_udp, "out": out_udp}
         report["outputs"]["approved_busybox_nc"] = {"rc": rc_nc, "out": out_nc}
         report["outputs"]["approved_py_udp"] = {"rc": rc_py, "out": out_py}
         report["checks"]["6_approved_19998_allow"] = (
-            rc_app == 0 and "approved:" in out_app and "OK" in out_app
-            and rc_udp == 0 and "BASH_UDP_OK" in out_udp
-            and rc_nc == 0 and "BUSYBOX_NC_OK" in out_nc
-            and rc_py == 0 and "PY_UDP_OK" in out_py
+            rc_app == 0
+            and "approved:" in out_app
+            and "OK" in out_app
+            and rc_udp == 0
+            and "BASH_UDP_OK" in out_udp
+            and rc_nc == 0
+            and "BUSYBOX_NC_OK" in out_nc
+            and rc_py == 0
+            and "PY_UDP_OK" in out_py
         )
 
         time.sleep(0.3)
@@ -263,11 +306,19 @@ def main() -> int:
         hooks = parse_verifier(verifier_txt)
         report["parity"] = parity_txt
         report["verifier_hooks"] = hooks
-        expected_hooks = {"jev_fork", "jev_fork_record", "jev_open", "jev_exec", "jev_connect", "jev_sendmsg"}
-        report["checks"]["parity_500_0lsb"] = "500 vectors, maximum embedding/state/score difference 0 LSB" in parity_txt
-        report["checks"]["verifier_all_6_hooks"] = (
-            set(hooks.keys()) == expected_hooks
-            and all(h["verified_insns"] > 0 for h in hooks.values())
+        expected_hooks = {
+            "jev_fork",
+            "jev_fork_record",
+            "jev_open",
+            "jev_exec",
+            "jev_connect",
+            "jev_sendmsg",
+        }
+        report["checks"]["parity_500_0lsb"] = (
+            "500 vectors, maximum embedding/state/score difference 0 LSB" in parity_txt
+        )
+        report["checks"]["verifier_all_6_hooks"] = set(hooks.keys()) == expected_hooks and all(
+            h["verified_insns"] > 0 for h in hooks.values()
         )
     finally:
         if shell is not None:

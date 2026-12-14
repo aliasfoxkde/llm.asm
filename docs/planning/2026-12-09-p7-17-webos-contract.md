@@ -68,17 +68,13 @@ class MockProvider:
 
     def inference(self, request: dict) -> dict:
         """Mock inference endpoint."""
-        return {
-            "output": "This is a mock response.",
-            "tokens": 10,
-            "latency": 0.1
-        }
+        return {"output": "This is a mock response.", "tokens": 10, "latency": 0.1}
 
     def models(self) -> list:
         """Mock models endpoint."""
         return [
             {"id": "mock-model-1", "name": "Mock Model 1"},
-            {"id": "mock-model-2", "name": "Mock Model 2"}
+            {"id": "mock-model-2", "name": "Mock Model 2"},
         ]
 
     def health(self) -> dict:
@@ -99,18 +95,11 @@ class RealProvider:
         """Real inference endpoint."""
         # Run actual inference
         output = self.model.generate(request["prompt"])
-        return {
-            "output": output,
-            "tokens": len(output.split()),
-            "latency": measure_latency()
-        }
+        return {"output": output, "tokens": len(output.split()), "latency": measure_latency()}
 
     def models(self) -> list:
         """Real models endpoint."""
-        return [
-            {"id": "qwen3-8b", "name": "Qwen3 8B"},
-            {"id": "qwen3-4b", "name": "Qwen3 4B"}
-        ]
+        return [{"id": "qwen3-8b", "name": "Qwen3 8B"}, {"id": "qwen3-4b", "name": "Qwen3 4B"}]
 
     def health(self) -> dict:
         """Real health endpoint."""

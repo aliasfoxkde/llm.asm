@@ -17,19 +17,20 @@ import json
 import os
 import struct
 import time
+
 import numpy as np
 from asmbin_metadata import (
     DTYPE_F32,
+    DTYPE_Q4_0,
     DTYPE_Q8,
+    ENTRY_BYTES,
     GLOBAL_LAYER,
     LAYOUT_F32,
+    LAYOUT_Q4_0,
     LAYOUT_Q8_SPLIT_F16,
     LAYOUT_Q8_SPLIT_F32,
-    DTYPE_Q4_0,
-    LAYOUT_Q4_0,
     TensorDescriptor,
     encode_table,
-    ENTRY_BYTES,
 )
 
 MAGIC = b"ASML"
@@ -72,7 +73,7 @@ def bytes_to_unicode():
             bs.append(b)
             cs.append(256 + n)
             n += 1
-    return dict(zip(bs, [chr(c) for c in cs]))
+    return dict(zip(bs, [chr(c) for c in cs], strict=False))
 
 
 def load_safetensors_header(path: str):
@@ -109,7 +110,7 @@ def eos_token_ids(model_dir, cfg, tok_path):
     generation_path = os.path.join(model_dir, "generation_config.json")
     generation = {}
     if os.path.exists(generation_path):
-        with open(generation_path, "r", encoding="utf-8") as f:
+        with open(generation_path, encoding="utf-8") as f:
             generation = json.load(f)
     for source in (generation, cfg):
         e = source.get("eos_token_id")
@@ -117,7 +118,7 @@ def eos_token_ids(model_dir, cfg, tok_path):
             if int(x) not in ids:
                 ids.append(int(x))
     try:
-        with open(tok_path, "r", encoding="utf-8") as f:
+        with open(tok_path, encoding="utf-8") as f:
             added = {t["content"]: t["id"] for t in json.load(f).get("added_tokens", [])}
     except (OSError, ValueError):
         added = {}
@@ -196,7 +197,7 @@ def quantize_matrix_q4_0(w: np.ndarray) -> bytes:
 
 
 def build_tokenizer_blob(tok_json_path: str, vocab_size: int) -> bytes:
-    with open(tok_json_path, "r", encoding="utf-8") as f:
+    with open(tok_json_path, encoding="utf-8") as f:
         tj = json.load(f)
 
     vocab = tj["model"]["vocab"]
@@ -323,7 +324,7 @@ def export_model(
         raise ValueError("Q4_0 output requires --tensor-metadata v3")
     if q4_tensors - quantizable_ids:
         raise ValueError("Q4_0 selection contains a non-quantized tensor ID")
-    with open(os.path.join(model_dir, "config.json"), "r") as f:
+    with open(os.path.join(model_dir, "config.json")) as f:
         cfg = json.load(f)
 
     dim = int(cfg["hidden_size"])
@@ -425,9 +426,9 @@ def export_model(
         # 3. Transformer layers (fixed 64-byte aligned stride)
         off_layers = pad64(out)
         layer_stride = 0
-        for l in range(n_layers):
+        for ln in range(n_layers):
             layer_start = pad64(out)
-            prefix = f"model.layers.{l}"
+            prefix = f"model.layers.{ln}"
 
             # 4 FP32 norm vectors
             in_norm = read_tensor_f32(sf, hdr, data_offset, f"{prefix}.input_layernorm.weight")
@@ -446,12 +447,12 @@ def export_model(
             assert post_norm.shape == (dim,)
 
             write_tensor(
-                2, l, DTYPE_F32, LAYOUT_F32, in_norm.shape, in_norm.astype("<f4").tobytes()
+                2, ln, DTYPE_F32, LAYOUT_F32, in_norm.shape, in_norm.astype("<f4").tobytes()
             )
-            write_tensor(3, l, DTYPE_F32, LAYOUT_F32, q_norm.shape, q_norm.astype("<f4").tobytes())
-            write_tensor(4, l, DTYPE_F32, LAYOUT_F32, k_norm.shape, k_norm.astype("<f4").tobytes())
+            write_tensor(3, ln, DTYPE_F32, LAYOUT_F32, q_norm.shape, q_norm.astype("<f4").tobytes())
+            write_tensor(4, ln, DTYPE_F32, LAYOUT_F32, k_norm.shape, k_norm.astype("<f4").tobytes())
             write_tensor(
-                5, l, DTYPE_F32, LAYOUT_F32, post_norm.shape, post_norm.astype("<f4").tobytes()
+                5, ln, DTYPE_F32, LAYOUT_F32, post_norm.shape, post_norm.astype("<f4").tobytes()
             )
 
             # 7 Q8_0 projection matrices in fixed order
@@ -470,19 +471,19 @@ def export_model(
                 assert mat.shape == expected_shape, (
                     f"{name}: got {mat.shape}, expected {expected_shape}"
                 )
-                write_weight(tensor_id, l, mat)
+                write_weight(tensor_id, ln, mat)
 
             layer_end = pad64(out)
             this_stride = layer_end - layer_start
-            if l == 0:
+            if ln == 0:
                 layer_stride = this_stride
             else:
                 assert this_stride == layer_stride, (
-                    f"Layer {l} stride {this_stride} != {layer_stride}"
+                    f"Layer {ln} stride {this_stride} != {layer_stride}"
                 )
 
-            if (l + 1) % 7 == 0 or l == n_layers - 1:
-                print(f"  Exported layer {l + 1}/{n_layers} (stride={layer_stride:,} B)")
+            if (ln + 1) % 7 == 0 or ln == n_layers - 1:
+                print(f"  Exported layer {ln + 1}/{n_layers} (stride={layer_stride:,} B)")
 
         # 4. Final RMSNorm
         off_final_norm = pad64(out)

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Thread-safe KVM serial multiplexer & shared coordination board for 4-agent pi-egress QA swarm."""
+
 import argparse
 import base64
 import datetime as dt
@@ -55,7 +56,7 @@ class SerialShell:
                 break
             except (FileNotFoundError, ConnectionRefusedError):
                 if time.monotonic() > deadline:
-                    raise TimeoutError(f"Timed out connecting to {self.sock_path}")
+                    raise TimeoutError(f"Timed out connecting to {self.sock_path}") from None
                 time.sleep(0.1)
         s.setblocking(False)
         self.sock = s
@@ -88,7 +89,12 @@ class SerialShell:
 
     def exec_raw(self, command: str, timeout_s: float = DEFAULT_TIMEOUT_S) -> dict:
         if self.sock is None:
-            return {"stdout": "", "stderr": "KVM serial socket not connected", "exit_code": 125, "timed_out": False}
+            return {
+                "stdout": "",
+                "stderr": "KVM serial socket not connected",
+                "exit_code": 125,
+                "timed_out": False,
+            }
         timeout_s = max(2.0, min(60.0, float(timeout_s or DEFAULT_TIMEOUT_S)))
         guest_timeout = max(1, int(timeout_s) - 1)
         tag = uuid.uuid4().hex[:10]
@@ -100,13 +106,18 @@ class SerialShell:
             f"timeout -k 1 {guest_timeout} bash /tmp/.c_$T.sh </dev/null >/tmp/.o_$T 2>/tmp/.e_$T; rc=$?; rm -f /tmp/.c_$T.sh; "
             f"printf '\\n__JEV_OUT_%s__\\n' \"$T\"; head -c {MAX_STDOUT_BYTES} /tmp/.o_$T; "
             f"printf '\\n__JEV_ERR_%s__\\n' \"$T\"; head -c {MAX_STDERR_BYTES} /tmp/.e_$T; "
-            f"printf '\\n__JEV_END_%s:%d__\\n' \"$T\" \"$rc\"; rm -f /tmp/.o_$T /tmp/.e_$T\n"
+            f'printf \'\\n__JEV_END_%s:%d__\\n\' "$T" "$rc"; rm -f /tmp/.o_$T /tmp/.e_$T\n'
         )
         self.buf = ""
         try:
             self.sock.sendall(payload.encode("utf-8"))
         except OSError as exc:
-            return {"stdout": "", "stderr": f"Serial write error: {exc}", "exit_code": 125, "timed_out": False}
+            return {
+                "stdout": "",
+                "stderr": f"Serial write error: {exc}",
+                "exit_code": 125,
+                "timed_out": False,
+            }
 
         pat = re.compile(
             rf"__JEV_OUT_{tag}__\n(.*?)\n__JEV_ERR_{tag}__\n(.*?)\n__JEV_END_{tag}:(\d+)__",
@@ -128,9 +139,19 @@ class SerialShell:
                 try:
                     chunk = self.sock.recv(65536)
                 except OSError as exc:
-                    return {"stdout": self.buf[-1000:], "stderr": f"Serial read error: {exc}", "exit_code": 125, "timed_out": False}
+                    return {
+                        "stdout": self.buf[-1000:],
+                        "stderr": f"Serial read error: {exc}",
+                        "exit_code": 125,
+                        "timed_out": False,
+                    }
                 if not chunk:
-                    return {"stdout": self.buf[-1000:], "stderr": "KVM serial socket closed unexpectedly", "exit_code": 125, "timed_out": False}
+                    return {
+                        "stdout": self.buf[-1000:],
+                        "stderr": "KVM serial socket closed unexpectedly",
+                        "exit_code": 125,
+                        "timed_out": False,
+                    }
                 self.buf += chunk.decode("utf-8", errors="replace").replace("\r", "")
 
         try:
@@ -138,7 +159,12 @@ class SerialShell:
         except OSError:
             pass
         self.drain(0.35)
-        return {"stdout": self.buf[-1000:], "stderr": f"Timed out after {timeout_s:.0f}s", "exit_code": 124, "timed_out": True}
+        return {
+            "stdout": self.buf[-1000:],
+            "stderr": f"Timed out after {timeout_s:.0f}s",
+            "exit_code": 124,
+            "timed_out": True,
+        }
 
 
 class EgressMuxState:
@@ -171,7 +197,9 @@ class EgressMuxState:
         )
         res = self.shell.exec_raw(init_cmd, timeout_s=8.0)
         if res["exit_code"] != 0 or "__SYNC_OK__" not in res["stdout"]:
-            raise RuntimeError(f"KVM shell sync failed: rc={res['exit_code']} stderr={res['stderr']!r}")
+            raise RuntimeError(
+                f"KVM shell sync failed: rc={res['exit_code']} stderr={res['stderr']!r}"
+            )
         self.event_cursor = self._count_complete_event_lines()
 
     def _wait_guest_ready(self) -> None:
@@ -362,7 +390,7 @@ class EgressMuxState:
                     'if [ ! -e "$p" ]; then printf \'ENOENT: %s\\n\' "$p" >&2; exit 2; fi',
                     'if [ -d "$p" ]; then printf \'EISDIR: %s is a directory\\n\' "$p" >&2; exit 21; fi',
                     'sz=$(wc -c < "$p")',
-                    f'printf \'__SIZE_{tag}:%s__\\n\' "$sz"',
+                    f"printf '__SIZE_{tag}:%s__\\n' \"$sz\"",
                     f'head -c {MAX_READ_BYTES} -- "$p" | base64 -w0',
                 ]
             )
@@ -393,7 +421,9 @@ class EgressMuxState:
                     if offset is not None or limit is not None:
                         lines = decoded.split("\n")
                         start_idx = max(0, int(offset or 1) - 1)
-                        end_idx = start_idx + max(0, int(limit)) if limit is not None else len(lines)
+                        end_idx = (
+                            start_idx + max(0, int(limit)) if limit is not None else len(lines)
+                        )
                         decoded = "\n".join(lines[start_idx:end_idx])
                     truncated = total_bytes > MAX_READ_BYTES
 

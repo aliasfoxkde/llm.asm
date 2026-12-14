@@ -96,18 +96,14 @@ config = Config(
     temperature=0.7,
     top_p=0.9,
     top_k=40,
-    max_tokens=512
+    max_tokens=512,
 )
 
 # Load model
 model = Model(config)
 
 # Generate text
-response = model.generate(
-    prompt="Hello, how are you?",
-    max_tokens=100,
-    temperature=0.7
-)
+response = model.generate(prompt="Hello, how are you?", max_tokens=100, temperature=0.7)
 
 print(response.text)
 ```
@@ -129,7 +125,7 @@ class Config:
         batch_size: int = 1,
         use_gpu: bool = False,
         gpu_devices: List[int] = None,
-        kv_cache_type: str = "fp16"
+        kv_cache_type: str = "fp16",
     ):
         """Initialize configuration."""
         pass
@@ -142,7 +138,7 @@ class Model:
     def __init__(self, config: Config):
         """Initialize model with configuration."""
         pass
-    
+
     def generate(
         self,
         prompt: str,
@@ -150,24 +146,19 @@ class Model:
         temperature: float = 0.7,
         top_p: float = 0.9,
         top_k: int = 40,
-        stream: bool = False
+        stream: bool = False,
     ) -> Response:
         """Generate text from prompt."""
         pass
-    
-    def generate_batch(
-        self,
-        prompts: List[str],
-        max_tokens: int = 512,
-        **kwargs
-    ) -> List[Response]:
+
+    def generate_batch(self, prompts: List[str], max_tokens: int = 512, **kwargs) -> List[Response]:
         """Generate text for multiple prompts."""
         pass
-    
+
     def tokenize(self, text: str) -> List[int]:
         """Tokenize text."""
         pass
-    
+
     def detokenize(self, tokens: List[int]) -> str:
         """Detokenize tokens."""
         pass
@@ -443,10 +434,7 @@ LLMASM_LOG_FILE           # Log file path
 ```python
 from llm_asm import Model, Config
 
-config = Config(
-    model_path="models/qwen3-0.6b.asmbin",
-    tokenizer_path="models/tokenizer.json"
-)
+config = Config(model_path="models/qwen3-0.6b.asmbin", tokenizer_path="models/tokenizer.json")
 
 model = Model(config)
 response = model.generate("Hello, how are you?")

@@ -321,7 +321,7 @@ def verify(
             if len(output_reference) != len(actual):
                 raise ValueError("output reference length differs from convolution output")
             output_reference_max_error = max(
-                (abs(a - b) for a, b in zip(actual, output_reference)), default=0.0
+                (abs(a - b) for a, b in zip(actual, output_reference, strict=False)), default=0.0
             )
             if output_reference_max_error > output_reference_tolerance:
                 raise ValueError(
@@ -330,7 +330,10 @@ def verify(
                 )
         scale = f32(1.0 / math.sqrt((history_len + 1) + 1))
         if current_override is None:
-            expected = [f32(f32(cur + conv) * scale) for cur, conv in zip(current, upstream_conv)]
+            expected = [
+                f32(f32(cur + conv) * scale)
+                for cur, conv in zip(current, upstream_conv, strict=False)
+            ]
             comparison_reference = "pinned upstream convolution and residual"
         else:
             from inkling_conv_reference import causal_conv1d_trace
@@ -347,7 +350,7 @@ def verify(
                 for token, value in enumerate(reference["output"]):
                     expected[token * channels + channel] = value
             comparison_reference = "independent scalar causal-convolution reference"
-        errors = [abs(a - e) for a, e in zip(actual, expected)]
+        errors = [abs(a - e) for a, e in zip(actual, expected, strict=False)]
         maximum_error = max(errors, default=0.0)
         tolerance = comparison_tolerance
         if maximum_error > tolerance:

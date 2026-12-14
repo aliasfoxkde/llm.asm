@@ -152,8 +152,8 @@ class TestCoordinatorToolBatchIntegration(unittest.TestCase):
     """Tests for coordinator tool batch integration paths."""
 
     def _make_coordinator(self):
-        from session.coordinator import SessionCoordinator
         from session.adapter import FakeEngineAdapter
+        from session.coordinator import SessionCoordinator
         from session.types import SessionIdentity
 
         identity = SessionIdentity(

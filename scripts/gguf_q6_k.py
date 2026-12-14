@@ -31,12 +31,12 @@ def decode_q6_k(raw: bytes, shape: Sequence[int]) -> np.ndarray:
     scales = blocks[:, 192:208].copy().view(np.int8).reshape(nblocks, 16)
     d = blocks[:, 208:210].copy().view("<f2").reshape(nblocks).astype(np.float32)
     values = np.empty((nblocks, QK_K), dtype=np.float32)
-    l = np.arange(32)
+    ln = np.arange(32)
     for half in range(2):
         ql = low[:, half * 64 : (half + 1) * 64]
         qh = high[:, half * 32 : (half + 1) * 32]
         sc = scales[:, half * 8 : (half + 1) * 8]
-        iscale = l // 16
+        iscale = ln // 16
         q1 = ((ql[:, :32] & 0x0F) | ((qh & 0x03) << 4)).astype(np.int16) - 32
         q2 = ((ql[:, 32:] & 0x0F) | (((qh >> 2) & 0x03) << 4)).astype(np.int16) - 32
         q3 = ((ql[:, :32] >> 4) | (((qh >> 4) & 0x03) << 4)).astype(np.int16) - 32

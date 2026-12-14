@@ -55,13 +55,13 @@ def main(argv):
 
     # Count gate verdicts only; the summary line contains the same words and
     # would otherwise be double-counted.
-    failed_gates = [l for l in out.splitlines() if "FAIL" in l and "overall" not in l]
-    passed_gates = [l for l in out.splitlines() if "PASS" in l and "overall" not in l]
+    failed_gates = [ln for ln in out.splitlines() if "FAIL" in ln and "overall" not in ln]
+    passed_gates = [ln for ln in out.splitlines() if "PASS" in ln and "overall" not in ln]
     print(f"rc            : {p.returncode}")
     print(f"gates PASS    : {len(passed_gates)}")
     print(f"gates FAIL    : {len(failed_gates)}")
-    for l in failed_gates[:8]:
-        print("   ", l.strip())
+    for ln in failed_gates[:8]:
+        print("   ", ln.strip())
 
     ok = (p.returncode == 1) and len(failed_gates) > 0
     print(

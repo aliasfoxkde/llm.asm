@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
-import json
 import csv
 import hashlib
+import json
 import re
 import statistics
 import unittest
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence/2026-12-08-p5-7b-qwen3-concise"
@@ -20,6 +21,7 @@ NATURAL_CONTEXT = ROOT / "docs/history/evidence/2026-12-08-p5-7b-natural-context
 
 
 class WorkloadEvidenceTests(unittest.TestCase):
+    manifest: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.manifest = json.loads((EVIDENCE / "manifest.json").read_text())

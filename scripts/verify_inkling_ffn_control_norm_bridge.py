@@ -114,7 +114,7 @@ def validate(model: Path, graph_path: Path, control_path: Path) -> dict:
         raise ValueError("expected control captures at slots 29 and 41")
 
     results = []
-    for visit, slot in zip(graphs, GRAPH_SLOTS):
+    for visit, slot in zip(graphs, GRAPH_SLOTS, strict=False):
         if visit.get("norm_node") != f"norm-{slot}" or visit.get("norm_input_shape") != SHAPE:
             raise ValueError(f"FFN norm input mapping differs at slot {slot}")
         nodes = visit["nodes"]

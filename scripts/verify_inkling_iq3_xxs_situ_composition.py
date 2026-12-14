@@ -73,8 +73,8 @@ def build_operators(directory: Path) -> tuple[ctypes.CDLL, ctypes.CDLL]:
     projection_path = directory / "libiq3_xxs.so"
     situ_path = directory / "libsitu.so"
     subprocess.run(
-        flags
-        + [
+        [
+            *flags,
             str(root / "shared/inkling_iq3_xxs_q8_k_runtime.c"),
             "-o",
             str(projection_path),
@@ -82,8 +82,8 @@ def build_operators(directory: Path) -> tuple[ctypes.CDLL, ctypes.CDLL]:
         check=True,
     )
     subprocess.run(
-        flags
-        + [
+        [
+            *flags,
             str(root / "shared/inkling_situ.c"),
             "-lm",
             "-o",

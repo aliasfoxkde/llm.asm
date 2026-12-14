@@ -33,7 +33,7 @@ def sigmoid_route_trace(
 
     probabilities = [1.0 / (1.0 + math.exp(-value)) for value in logits]
     selection_scores = [
-        probability + bias for probability, bias in zip(probabilities, selection_bias)
+        probability + bias for probability, bias in zip(probabilities, selection_bias, strict=False)
     ]
     if len(set(selection_scores)) != len(selection_scores):
         raise ValueError("equal selection scores have no pinned upstream tie order")
@@ -72,7 +72,7 @@ def aggregate_expert_outputs(
     return [
         sum(
             weight * expert_outputs[expert][channel]
-            for expert, weight in zip(selected_experts, scaled_weights)
+            for expert, weight in zip(selected_experts, scaled_weights, strict=False)
         )
         for channel in range(width)
     ]

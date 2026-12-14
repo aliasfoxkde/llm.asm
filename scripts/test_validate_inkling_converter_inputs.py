@@ -10,7 +10,6 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from validate_inkling_converter_inputs import build_preflight
 
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 

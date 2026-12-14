@@ -6,7 +6,6 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
-
 from repack_gguf_q8_0 import repack_q8_0_split_rows
 
 

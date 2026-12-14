@@ -71,10 +71,7 @@ Create new script: `scripts/validate_benchmark_manifest.py`
 ### Validator interface
 ```python
 def validate_manifest(
-    manifest: dict,
-    schema_path: Path,
-    presets_path: Path,
-    strict: bool = True
+    manifest: dict, schema_path: Path, presets_path: Path, strict: bool = True
 ) -> list[str]:
     """Validate manifest and return list of errors."""
 ```

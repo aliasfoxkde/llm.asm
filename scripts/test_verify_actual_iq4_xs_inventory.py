@@ -2,22 +2,25 @@
 """Tests bounded IQ4_XS streaming and strict range checks."""
 
 from __future__ import annotations
+
 import ctypes
 import io
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from typing import Any
+from unittest.mock import patch
+
 import numpy as np
 from gguf_iq4_xs import BLOCK_BYTES
 from verify_actual_iq4_xs_inventory import (
+    ARTIFACT_FILE,
+    ARTIFACT_SHA256,
+    ARTIFACT_SIZE,
+    EXPECTED,
     verify_inventory,
     verify_stream,
-    ARTIFACT_FILE,
-    ARTIFACT_SIZE,
-    ARTIFACT_SHA256,
-    EXPECTED,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +35,9 @@ class Resp(io.BytesIO):
 
 
 class IQ4XSInventoryTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    tmp: Any
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()

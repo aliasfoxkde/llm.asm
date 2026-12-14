@@ -10,7 +10,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_Q8_0, GGUF
 from repack_gguf_q8_0 import repack_q8_0_split_rows
 from tensor_conversion_manifest import build_q8_0_conversion_manifest

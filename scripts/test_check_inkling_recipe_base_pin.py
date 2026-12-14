@@ -1,15 +1,18 @@
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from check_inkling_recipe_base_pin import check_recipe
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 
 
 class AdapterRecipeBasePinTests(unittest.TestCase):
+    config: Any
+    recipe: Any
+    train: Any
     @classmethod
     def setUpClass(cls):
         cls.recipe = (EVIDENCE / "2026-12-05-p1-137-recipe.yaml").read_bytes()

@@ -11,7 +11,6 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_k import quantize_q8_k
 from inkling_tensor_views import VerifiedTensorPayloads
 from test_q5_k_q8_k_matvec import MODEL_SHA256, load_catalog, quantize_with_assembly

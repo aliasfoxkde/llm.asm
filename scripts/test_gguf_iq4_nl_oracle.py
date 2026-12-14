@@ -8,9 +8,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
-
 from gguf_iq4_nl import BLOCK_BYTES, KVALUES_IQ4NL, decode_iq4_nl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +18,10 @@ SOURCE = ROOT / "scripts/reference/iq4_nl_upstream_oracle.c"
 
 
 class IQ4NLDecoderTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq4-nl-oracle-")

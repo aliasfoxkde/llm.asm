@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from bounded_cpu_calibration import main
-from runtime_config_cli import canonical_digest
+from bounded_cpu_calibration import main  # noqa: E402
+from runtime_config_cli import canonical_digest  # noqa: E402
 
 
 class BoundedCpuCalibrationTests(unittest.TestCase):

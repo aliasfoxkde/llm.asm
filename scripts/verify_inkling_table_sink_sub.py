@@ -14,9 +14,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from audit_inkling_relative_sink_capture import parse_projection_trace
-from inkling_tensor_views import VerifiedTensorPayloads
-from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog
+from audit_inkling_relative_sink_capture import parse_projection_trace  # noqa: E402
+from inkling_tensor_views import VerifiedTensorPayloads  # noqa: E402
+from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog  # noqa: E402
 
 TABLE_NAMES = ("node_2010", "node_4598", "node_7703")
 TABLE_OUTPUT_NAMES = ("node_2017", "node_4605", "node_7710")
@@ -93,8 +93,8 @@ def main() -> int:
         zip(args.sub_traces, args.table_traces, args.sink_traces, strict=True)
     ):
         fields, values = parse_sub_trace(sub_path)
-        table_fields, table_values = parse_projection_trace(table_path)
-        sink_fields, sink_values = parse_projection_trace(sink_path)
+        _table_fields, table_values = parse_projection_trace(table_path)
+        _sink_fields, sink_values = parse_projection_trace(sink_path)
         expected_slot = (11, 29, 41)[index]
         if (
             fields["prompt"],

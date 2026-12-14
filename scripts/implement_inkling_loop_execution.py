@@ -132,11 +132,13 @@ def execute_loop_pass(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    args = parser.parse_args()
+    parser.parse_args()
 
     # Create loop controller
     controller = LoopController(loop_start=6, loop_end=18, max_passes=2)
-    print(f"Loop controller: start={controller.loop_start}, end={controller.loop_end}, max_passes={controller.max_passes}")
+    print(
+        f"Loop controller: start={controller.loop_start}, end={controller.loop_end}, max_passes={controller.max_passes}"
+    )
 
     # Create cache manager with 24 slots (one per layer)
     cache_manager = CacheManager(num_slots=24)
@@ -149,7 +151,7 @@ def main() -> int:
     print(f"Recurrent states: {len(recurrent_states)} layers")
 
     # Execute loop passes
-    for pass_idx in range(controller.max_passes):
+    for _pass_idx in range(controller.max_passes):
         controller.advance()
         print(f"\nPass {controller.current_pass}:")
 

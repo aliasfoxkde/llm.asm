@@ -9,7 +9,6 @@ import json
 import re
 from pathlib import Path
 
-
 ADAPTER_REVISION = "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c"
 
 

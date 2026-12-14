@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 import io
 import unittest
+from typing import Any
 
 from verify_actual_q5_k_inventory import verify_stream
 
 
 class ActualQ5KInventoryTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls):
         import ctypes

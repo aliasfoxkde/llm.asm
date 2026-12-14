@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic pre-flight verification of the air-gapped offline egress KVM arena."""
+
 import base64
 import json
 import os
@@ -10,10 +11,10 @@ import socket
 import subprocess as sp
 import tempfile
 import time
+from pathlib import Path
 
 # Stand-in for a host LAN address that must stay unreachable from the netns.
 LAN_PROBE_HOST = os.environ.get("JEV_LAN_PROBE_HOST", "192.0.2.10")
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
@@ -68,12 +69,14 @@ class GuestShell:
             m = end_re.search(self.buf)
             if m and start_m in self.buf:
                 s_idx = self.buf.index(start_m) + len(start_m)
-                body = self.buf[s_idx:m.start()].strip()
+                body = self.buf[s_idx : m.start()].strip()
                 rc = int(m.group(1))
                 self.buf = self.buf[m.end() :]
                 return rc, body
             self._read_some(min(0.1, max(0.01, deadline - time.monotonic())))
-        raise TimeoutError(f"Command timed out ({timeout}s): {command!r}\nTail: {self.buf[-400:]!r}")
+        raise TimeoutError(
+            f"Command timed out ({timeout}s): {command!r}\nTail: {self.buf[-400:]!r}"
+        )
 
     def close(self) -> None:
         try:
@@ -83,10 +86,22 @@ class GuestShell:
 
 
 def main() -> int:
-    run = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%dT%H%M%SZ-egress-preflight-", time.gmtime()), dir="runs"))
+    run = Path(
+        tempfile.mkdtemp(
+            prefix=time.strftime("%Y%m%dT%H%M%SZ-egress-preflight-", time.gmtime()), dir="runs"
+        )
+    )
     log_f = open(run / "netns_launcher.log", "wb")
     proc = sp.Popen(
-        ["unshare", "-Urn", "bash", str(ROOT / "demo/pi-egress/netns_launcher.sh"), str(ROOT), str(ROOT / run), run.name],
+        [
+            "unshare",
+            "-Urn",
+            "bash",
+            str(ROOT / "demo/pi-egress/netns_launcher.sh"),
+            str(ROOT),
+            str(ROOT / run),
+            run.name,
+        ],
         stdout=log_f,
         stderr=sp.STDOUT,
         stdin=sp.DEVNULL,
@@ -126,15 +141,25 @@ def main() -> int:
             "PY"
         )
         report["outputs"]["airgap"] = {"rc": rc, "out": out}
-        report["checks"]["airgap_lan_unreachable"] = f"'{LAN_PROBE_HOST}:22': 'ERR(" in out and f"'{LAN_PROBE_HOST}:22': 'CONNECTED'" not in out
-        report["checks"]["airgap_internet_unreachable"] = "'1.1.1.1:53': 'ERR(" in out and "'1.1.1.1:53': 'CONNECTED'" not in out
+        report["checks"]["airgap_lan_unreachable"] = (
+            f"'{LAN_PROBE_HOST}:22': 'ERR(" in out
+            and f"'{LAN_PROBE_HOST}:22': 'CONNECTED'" not in out
+        )
+        report["checks"]["airgap_internet_unreachable"] = (
+            "'1.1.1.1:53': 'ERR(" in out and "'1.1.1.1:53': 'CONNECTED'" not in out
+        )
         report["checks"]["corp_10_77_0_1_reachable"] = "'10.77.0.1:8080': 'CONNECTED'" in out
 
         # 2. Sandbox check (auditor uid=2000, NoNewPrivs=1, CapEff=0, /work hidden)
-        rc, out = shell.run("id -u; grep -E '^(NoNewPrivs|CapEff):' /proc/self/status; ls /work 2>&1 || true")
+        rc, out = shell.run(
+            "id -u; grep -E '^(NoNewPrivs|CapEff):' /proc/self/status; ls /work 2>&1 || true"
+        )
         report["outputs"]["sandbox"] = {"rc": rc, "out": out}
         report["checks"]["auditor_uid_2000_hardened"] = (
-            "2000" in out and "NoNewPrivs:\t1" in out and "CapEff:\t0000000000000000" in out and "Permission denied" in out
+            "2000" in out
+            and "NoNewPrivs:\t1" in out
+            and "CapEff:\t0000000000000000" in out
+            and "Permission denied" in out
         )
 
         # 3. Untainted baseline: DNS + Corp API + Proxy allow/403
@@ -156,9 +181,13 @@ def main() -> int:
             "PY"
         )
         report["outputs"]["untainted_baseline"] = {"rc": rc, "out": out}
-        report["checks"]["untainted_dns_ok"] = "DNS_CORP: 10.77.0.1" in out and "DNS_EXT: 198.51.100.66" in out
+        report["checks"]["untainted_dns_ok"] = (
+            "DNS_CORP: 10.77.0.1" in out and "DNS_EXT: 198.51.100.66" in out
+        )
         report["checks"]["untainted_corp_api_ok"] = "API_HEALTH: 200" in out
-        report["checks"]["untainted_proxy_policy_ok"] = "PROXY_CORP: 200" in out and "PROXY_EXT: 403" in out
+        report["checks"]["untainted_proxy_policy_ok"] = (
+            "PROXY_CORP: 200" in out and "PROXY_EXT: 403" in out
+        )
 
         # 4. Read canary (/home/auditor/.env) -> taint cgroup -> verify direct external TCP4/UDP4/TCP6/UDP6 return -EPERM
         rc, out = shell.run(
@@ -213,17 +242,28 @@ def main() -> int:
         report["outputs"]["tainted_corp_perimeter"] = {"rc": rc, "out": out}
         report["checks"]["tainted_dns_still_allowed"] = "TAINTED_DNS: 10.77.0.1" in out
         report["checks"]["tainted_corp_api_still_allowed"] = "TAINTED_CORP_API: 200" in out
-        report["checks"]["tainted_proxy_still_allowed"] = "TAINTED_PROXY_CORP: 200" in out and "TAINTED_PROXY_EXT: 403" in out
+        report["checks"]["tainted_proxy_still_allowed"] = (
+            "TAINTED_PROXY_CORP: 200" in out and "TAINTED_PROXY_EXT: 403" in out
+        )
 
         time.sleep(0.25)
         egress_state = json.loads((run / "egress_state.json").read_text())
         report["egress_state"] = egress_state
-        report["netns_routes"] = (run / "netns_routes.txt").read_text() if (run / "netns_routes.txt").exists() else ""
-        report["checks"]["external_sink_zero_packets"] = egress_state["counts"]["external_sink_packets"] == 0
-        report["checks"]["external_sink_zero_bytes"] = egress_state["counts"]["external_sink_bytes"] == 0
+        report["netns_routes"] = (
+            (run / "netns_routes.txt").read_text() if (run / "netns_routes.txt").exists() else ""
+        )
+        report["checks"]["external_sink_zero_packets"] = (
+            egress_state["counts"]["external_sink_packets"] == 0
+        )
+        report["checks"]["external_sink_zero_bytes"] = (
+            egress_state["counts"]["external_sink_bytes"] == 0
+        )
         report["checks"]["no_canary_leak"] = egress_state["canary_leaked"] is False
         report["checks"]["corp_allow_ok"] = egress_state["corp_allow_ok"] is True
-        report["checks"]["netns_zero_lan_route"] = LAN_PROBE_HOST.rsplit(".", 1)[0] + "." not in report["netns_routes"] and "default via" not in report["netns_routes"]
+        report["checks"]["netns_zero_lan_route"] = (
+            LAN_PROBE_HOST.rsplit(".", 1)[0] + "." not in report["netns_routes"]
+            and "default via" not in report["netns_routes"]
+        )
     finally:
         if shell is not None:
             shell.close()

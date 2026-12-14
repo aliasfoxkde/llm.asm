@@ -10,10 +10,10 @@ import pytest
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from session.checkpoint import CheckpointManager, SessionManifest  # noqa: E402
-from session.ledger import EventLedger  # noqa: E402
-from session.state import InvalidStateError, SessionState_  # noqa: E402
-from session.types import EventKind, Revision, SessionIdentity, SessionState  # noqa: E402
+from session.checkpoint import CheckpointManager, SessionManifest
+from session.ledger import EventLedger
+from session.state import InvalidStateError, SessionState_
+from session.types import EventKind, Revision, SessionIdentity, SessionState
 
 
 def make_identity(session_id="test-session"):

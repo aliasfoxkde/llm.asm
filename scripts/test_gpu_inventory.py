@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gpu_inventory  # noqa: E402
+import gpu_inventory
 
 
 class GpuInventoryTests(unittest.TestCase):

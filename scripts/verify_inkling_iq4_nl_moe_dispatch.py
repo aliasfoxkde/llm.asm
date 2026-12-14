@@ -12,9 +12,8 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-
 from test_q5_k_q8_k_matvec import MODEL_SHA256, load_catalog
-from verify_inkling_iq4_nl_moe_trace import FORMAT, IQ4_NL_TYPE, parse_trace, expected_occurrences
+from verify_inkling_iq4_nl_moe_trace import IQ4_NL_TYPE, expected_occurrences, parse_trace
 
 FINAL_REFERENCE_SHA256 = "869eeae62e576de6b92f5b2f31dd13da4f771ec29113cd43865eb57a6ca5d22f"
 SOURCE_CAPTURE_SHA256 = "e61706dead20702ad82ca8e860f7cc41436e8a7756b2252c1314394391b9d7a6"
@@ -156,7 +155,7 @@ def verify(trace: Path, final_trace: Path, dispatch_lib: Path) -> dict:
         name = record["weight_name"]
         names[name] += 1
         tensor = catalog.get(name)
-        width, rows, experts = tensor.shape
+        _width, rows, experts = tensor.shape
         selections = int(record["selection_count"])
         tokens = len(record["token_indices"].split(","))
         if (
@@ -233,7 +232,7 @@ def verify(trace: Path, final_trace: Path, dispatch_lib: Path) -> dict:
         ]
         if len(expected) != len(routes):
             raise ValueError(f"dispatch route count differs from independent oracle for {name}")
-        for route, (expert, token, selection, slot) in zip(routes, expected):
+        for route, (expert, token, selection, slot) in zip(routes, expected, strict=False):
             if (route.expert_id, route.token_index, route.selection_index, route.output_slot) != (
                 expert,
                 token,

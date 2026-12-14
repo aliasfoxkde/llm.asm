@@ -10,7 +10,9 @@ Ring -1 Kernel Surgeon — DeepSeek API Teacher Distillation + KVM-Verifier Filt
   sft_train.jsonl / sft_val.jsonl / sft_test.jsonl.
 - NEVER logs or prints DEEPSEEK_API_KEY.
 """
+
 from __future__ import annotations
+
 import argparse
 import concurrent.futures
 import json
@@ -20,14 +22,13 @@ import sys
 import time
 from collections import Counter
 from dataclasses import asdict
-from typing import Dict, List, Optional, Tuple
 
 import httpx
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT_DIR)
-from dataset.scenarios import Scenario, build_pilot_scenarios
-from verifier.kvm_verifier import KVMVerifier, VerifyResult, parse_student_output
+from dataset.scenarios import Scenario, build_pilot_scenarios  # noqa: E402
+from verifier.kvm_verifier import KVMVerifier, parse_student_output  # noqa: E402
 
 SYSTEM_PROMPT = """You are Ring -1 Kernel Surgeon, a bare-metal AMD SVM hypervisor diagnostic & live-patch engine sitting underneath Linux Ring 0.
 
@@ -49,8 +50,9 @@ PATCH: <exact-length lowercase space-separated hex bytes OR NONE>"""
 # Approximate DeepSeek API list prices (USD per 1M tokens) for budget telemetry
 MODEL_PRICING = {
     "deepseek-v4-pro": {"input": 0.55, "output": 2.19},
-    "deepseek-flash":  {"input": 0.14, "output": 0.28},
+    "deepseek-flash": {"input": 0.14, "output": 0.28},
 }
+
 
 def load_api_key() -> str:
     key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
@@ -59,19 +61,23 @@ def load_api_key() -> str:
         if os.path.exists(env_file):
             for line in open(env_file):
                 if line.startswith("DEEPSEEK_API_KEY="):
-                    key = line.split("=", 1)[1].strip().strip("\"\x27")
+                    key = line.split("=", 1)[1].strip().strip('"\x27')
                     break
     if not key:
         raise RuntimeError("DEEPSEEK_API_KEY not found in environment or .env")
     return key
 
-def strip_thinking(text: str) -> Tuple[str, str]:
+
+def strip_thinking(text: str) -> tuple[str, str]:
     """Separate any inline <think>...</think> block from the clean student answer."""
     think_parts = re.findall(r"<think>(.*?)</think>", text, flags=re.DOTALL | re.IGNORECASE)
     cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
     return "\n".join(t.strip() for t in think_parts), cleaned
 
-def call_deepseek(client: httpx.Client, api_key: str, model: str, user_prompt: str, max_retries: int = 3) -> dict:
+
+def call_deepseek(
+    client: httpx.Client, api_key: str, model: str, user_prompt: str, max_retries: int = 3
+) -> dict:
     payload = {
         "model": model,
         "messages": [
@@ -89,7 +95,12 @@ def call_deepseek(client: httpx.Client, api_key: str, model: str, user_prompt: s
     for attempt in range(max_retries):
         t0 = time.time()
         try:
-            resp = client.post("https://api.deepseek.com/v1/chat/completions", headers=headers, json=payload, timeout=90.0)
+            resp = client.post(
+                "https://api.deepseek.com/v1/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=90.0,
+            )
             if resp.status_code == 200:
                 data = resp.json()
                 msg = data["choices"][0]["message"]
@@ -106,12 +117,25 @@ def call_deepseek(client: httpx.Client, api_key: str, model: str, user_prompt: s
         except Exception as e:
             last_err = f"{type(e).__name__}: {e}"
         time.sleep(1.5 * (attempt + 1))
-    return {"ok": False, "error": last_err, "content": "", "reasoning_content": "", "prompt_tokens": 0, "completion_tokens": 0, "api_ms": 0.0}
+    return {
+        "ok": False,
+        "error": last_err,
+        "content": "",
+        "reasoning_content": "",
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "api_ms": 0.0,
+    }
+
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="deepseek-flash", choices=["deepseek-v4-pro", "deepseek-flash"])
-    ap.add_argument("--scenarios-file", default=os.path.join(ROOT_DIR, "dataset", "scenarios_600.jsonl"))
+    ap.add_argument(
+        "--model", default="deepseek-flash", choices=["deepseek-v4-pro", "deepseek-flash"]
+    )
+    ap.add_argument(
+        "--scenarios-file", default=os.path.join(ROOT_DIR, "dataset", "scenarios_600.jsonl")
+    )
     ap.add_argument("--limit", type=int, default=600, help="Number of scenarios to run")
     ap.add_argument("--out-dir", required=True, help="Run output directory")
     ap.add_argument("--api-workers", type=int, default=6)
@@ -122,18 +146,23 @@ def main():
     api_key = load_api_key()
     os.makedirs(args.out_dir, exist_ok=True)
     if args.scenarios_file and os.path.exists(args.scenarios_file):
-        scenarios = [Scenario(**json.loads(l)) for l in open(args.scenarios_file) if l.strip()][:args.limit]
+        scenarios = [Scenario(**json.loads(ln)) for ln in open(args.scenarios_file) if ln.strip()][
+            : args.limit
+        ]
     else:
-        scenarios = build_pilot_scenarios()[:args.limit]
+        scenarios = build_pilot_scenarios()[: args.limit]
 
     print(f"[DISTILL] Starting pilot: n={len(scenarios)} model={args.model} out={args.out_dir}")
     t_all = time.time()
 
     # 1. Query DeepSeek API in parallel
-    teacher_results: List[Tuple[Scenario, str, dict]] = []
+    teacher_results: list[tuple[Scenario, str, dict]] = []
     with httpx.Client() as client:
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.api_workers) as ex:
-            fut_map = {ex.submit(call_deepseek, client, api_key, args.model, sc.render_prompt()): sc for sc in scenarios}
+            fut_map = {
+                ex.submit(call_deepseek, client, api_key, args.model, sc.render_prompt()): sc
+                for sc in scenarios
+            }
             for fut in concurrent.futures.as_completed(fut_map):
                 sc = fut_map[fut]
                 res = fut.result()
@@ -147,7 +176,9 @@ def main():
     total_ctok = sum(r["completion_tokens"] for _, _, r in teacher_results)
     price = MODEL_PRICING.get(args.model, {"input": 0.55, "output": 2.19})
     est_cost_usd = (total_ptok / 1e6) * price["input"] + (total_ctok / 1e6) * price["output"]
-    print(f"[DISTILL] API done: {len(teacher_results)} calls | prompt_tok={total_ptok} comp_tok={total_ctok} | est_cost=${est_cost_usd:.5f}")
+    print(
+        f"[DISTILL] API done: {len(teacher_results)} calls | prompt_tok={total_ptok} comp_tok={total_ctok} | est_cost=${est_cost_usd:.5f}"
+    )
 
     # 2. Strip reasoning/<think> and verify EVERY candidate through 3-tier KVMVerifier
     protocol_path = os.path.join(args.out_dir, "verifier_protocol.jsonl")
@@ -159,11 +190,15 @@ def main():
     raw_records = []
     for sc, prompt, tres in teacher_results:
         inline_think, clean_text = strip_thinking(tres["content"])
-        full_reasoning = (tres["reasoning_content"] + ("\n" + inline_think if inline_think else "")).strip()
+        full_reasoning = (
+            tres["reasoning_content"] + ("\n" + inline_think if inline_think else "")
+        ).strip()
         # Normalize student target strictly to clean 3-line format
         parsed = parse_student_output(clean_text)
         if parsed.valid_schema:
-            student_target = f"DIAGNOSIS: {parsed.diagnosis}\nACTION: {parsed.action}\nPATCH: {parsed.patch_hex}"
+            student_target = (
+                f"DIAGNOSIS: {parsed.diagnosis}\nACTION: {parsed.action}\nPATCH: {parsed.patch_hex}"
+            )
         else:
             student_target = clean_text
         cleaned_answers.append((sc, student_target))
@@ -178,8 +213,8 @@ def main():
     disagree_path = os.path.join(args.out_dir, "disagreements.jsonl")
     sft_files = {
         "train": open(os.path.join(args.out_dir, "sft_train.jsonl"), "w"),
-        "val":   open(os.path.join(args.out_dir, "sft_val.jsonl"), "w"),
-        "test":  open(os.path.join(args.out_dir, "sft_test.jsonl"), "w"),
+        "val": open(os.path.join(args.out_dir, "sft_val.jsonl"), "w"),
+        "test": open(os.path.join(args.out_dir, "sft_test.jsonl"), "w"),
     }
 
     sft_counts = Counter()
@@ -190,7 +225,9 @@ def main():
     excess_halt_total = 0
 
     with open(raw_path, "w") as fraw, open(disagree_path, "w") as fdis:
-        for (sc, prompt, tres, reasoning, student_target), vr in zip(raw_records, vresults):
+        for (sc, prompt, tres, reasoning, student_target), vr in zip(
+            raw_records, vresults, strict=False
+        ):
             if vr.passed:
                 passed_total += 1
             if vr.vm_verified:
@@ -227,7 +264,10 @@ def main():
                     "category": sc.category,
                     "split": sc.split,
                     "messages": [
-                        {"role": "system", "content": "Ring -1 Kernel Surgeon. Output 3 lines only: DIAGNOSIS, ACTION, PATCH."},
+                        {
+                            "role": "system",
+                            "content": "Ring -1 Kernel Surgeon. Output 3 lines only: DIAGNOSIS, ACTION, PATCH.",
+                        },
                         {"role": "user", "content": prompt},
                         {"role": "assistant", "content": student_target},
                     ],
@@ -266,6 +306,7 @@ def main():
 
     print("=== PILOT SUMMARY ===")
     print(json.dumps(summary, indent=2))
+
 
 if __name__ == "__main__":
     main()

@@ -8,7 +8,6 @@ import io
 import unittest
 
 import numpy as np
-
 from gguf_iq3_s import BLOCK_BYTES, decode_iq3_s
 from verify_iq3_s_reader_inventory import verify_stream
 

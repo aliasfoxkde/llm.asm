@@ -2,9 +2,9 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from validate_inkling_model_contract import build_contract
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
@@ -15,6 +15,15 @@ def load(name):
 
 
 class ContractTests(unittest.TestCase):
+    adapter_parity: dict[str, Any]
+    adapter_validation: dict[str, Any]
+    input_contract: dict[str, Any]
+    inventory: dict[str, Any]
+    inventory_raw: Any
+    manifest: dict[str, Any]
+    preflight: dict[str, Any]
+    sidecar: dict[str, Any]
+    sidecar_validation: dict[str, Any]
     def setUp(self):
         self.manifest = load("2026-12-04-inkling-model-manifest.json")
         self.inventory = load("2026-12-05-p1-122-inkling-tensor-role-map.json")

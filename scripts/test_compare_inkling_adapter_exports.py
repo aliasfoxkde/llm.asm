@@ -3,7 +3,6 @@ import unittest
 
 from compare_inkling_adapter_exports import compare_exports, sha256
 
-
 MODULES = {"q_proj": "wq_du", "k_proj": "wk_dv", "v_proj": "wv_dv", "o_proj": "wo_ud"}
 
 

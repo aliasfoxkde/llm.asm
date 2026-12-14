@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from run_mmlu_pro_cpu_pilot import (
@@ -61,6 +62,8 @@ class AnswerParserTests(unittest.TestCase):
 
 
 class ResumeManifestTests(unittest.TestCase):
+    expected_pins: dict[str, Any]
+    manifest: dict[str, Any]
     def setUp(self) -> None:
         self.expected_pins = {
             "format": "p0-19b-cpu-mmlu-pro-run-v1",

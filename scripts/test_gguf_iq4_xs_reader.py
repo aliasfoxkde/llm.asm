@@ -2,8 +2,10 @@
 """Tests IQ4_XS tensor decoding through the generic GGUF reader."""
 
 from __future__ import annotations
+
 import io
 import unittest
+
 import numpy as np
 from gguf_iq4_xs import BLOCK_BYTES, decode_iq4_xs
 from gguf_q2_to_asmbin import GGML_IQ4_XS, GGUF

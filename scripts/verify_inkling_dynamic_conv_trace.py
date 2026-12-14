@@ -355,7 +355,10 @@ def verify(trace_path: Path, model: Path, library_path: Path, variant: str = "K"
         expected = source_equation(
             current, history, upstream_conv, taps, channels, history_len, heads, tokens
         )
-        errors = [abs(float(actual) - reference) for actual, reference in zip(output_buf, expected)]
+        errors = [
+            abs(float(actual) - reference)
+            for actual, reference in zip(output_buf, expected, strict=False)
+        ]
         maximum_error = max(errors, default=0.0)
         tolerance = 2e-5
         if maximum_error > tolerance:

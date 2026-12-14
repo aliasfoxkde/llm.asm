@@ -2,6 +2,7 @@
 import hashlib
 import io
 import unittest
+
 from gguf_iq4_nl import BLOCK_BYTES, decode_iq4_nl
 from verify_iq4_nl_iq3xxs_reader_inventory import verify_stream
 

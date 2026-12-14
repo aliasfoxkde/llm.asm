@@ -7,13 +7,12 @@ import argparse
 import ctypes
 import hashlib
 import json
-import sys
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q5_k import BLOCK_BYTES, QK_K, decode_q5_k
 from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 from verify_inkling_q5_k_model_projection import parse_capture
@@ -29,7 +28,9 @@ PYTHON_C_TOLERANCE = 5e-3
 
 
 def load_catalog() -> InklingTensorCatalog:
-    read = lambda name: json.loads((EVIDENCE / name).read_text())
+    def read(name):
+        return json.loads((EVIDENCE / name).read_text())
+
     return InklingTensorCatalog.from_evidence(
         read("2026-12-04-inkling-model-manifest.json"),
         read("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"),

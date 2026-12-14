@@ -101,17 +101,13 @@ from llm_asm import Model, Config
 config = Config(
     model_path="models/qwen3-0.6b.asmbin",
     tokenizer_path="models/tokenizer.json",
-    context_length=2048
+    context_length=2048,
 )
 
 model = Model(config)
 
 # Generate text
-response = model.generate(
-    prompt="Hello, how are you?",
-    max_tokens=100,
-    temperature=0.7
-)
+response = model.generate(prompt="Hello, how are you?", max_tokens=100, temperature=0.7)
 
 print(response.text)
 ```

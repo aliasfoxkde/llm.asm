@@ -8,11 +8,18 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 
 class ResidualAddTests(unittest.TestCase):
+    argtypes: list[Any]
+    function: Any
+    library: Any
+    pointer: Any
+    restype: Any
+    temporary: Any
     @classmethod
     def setUpClass(cls) -> None:
         root = Path(__file__).resolve().parents[1]

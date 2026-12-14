@@ -23,9 +23,9 @@ import tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import export_weights as ew  # noqa: E402
-from fuzz_asmbin import write_safetensors  # noqa: E402
-from verify_ref import AsmBinModel  # noqa: E402
+import export_weights as ew
+from fuzz_asmbin import write_safetensors
+from verify_ref import AsmBinModel
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIM, HIDDEN, LAYERS, HEADS, KV, HD = 512, 1024, 2, 4, 2, 128
@@ -47,8 +47,8 @@ def make(td, name, tokenizer, vocab, tied, qk, ternary, ternary_head=True, yarn=
     }
     if not tied:
         t["lm_head.weight"] = mat((vocab, DIM), 1.0, ternary and ternary_head)
-    for l in range(LAYERS):
-        p = f"model.layers.{l}"
+    for ln in range(LAYERS):
+        p = f"model.layers.{ln}"
         t[f"{p}.input_layernorm.weight"] = 1 + 0.1 * rng.standard_normal(DIM)
         t[f"{p}.post_attention_layernorm.weight"] = 1 + 0.1 * rng.standard_normal(DIM)
         if qk:
@@ -147,13 +147,13 @@ def main():
     # exact-arithmetic paths (f32 activations) vs int8-activation paths
     tol = {"asm-llm-ref": 0.99999, "asm-llm": 0.999, "asm-llm-gpu": 0.999}
     variants = [
-        ("tied_qk", dict(tied=True, qk=True, ternary=False)),
-        ("untied_qk", dict(tied=False, qk=True, ternary=False)),
-        ("tied_noqk", dict(tied=True, qk=False, ternary=False)),
-        ("untied_noqk", dict(tied=False, qk=False, ternary=False)),
-        ("ternary_untied_noqk", dict(tied=False, qk=False, ternary=True)),
-        ("ternary_q8head", dict(tied=False, qk=True, ternary=True, ternary_head=False)),
-        ("yarn_tied_qk", dict(tied=True, qk=True, ternary=False, yarn=True)),
+        ("tied_qk", {"tied": True, "qk": True, "ternary": False}),
+        ("untied_qk", {"tied": False, "qk": True, "ternary": False}),
+        ("tied_noqk", {"tied": True, "qk": False, "ternary": False}),
+        ("untied_noqk", {"tied": False, "qk": False, "ternary": False}),
+        ("ternary_untied_noqk", {"tied": False, "qk": False, "ternary": True}),
+        ("ternary_q8head", {"tied": False, "qk": True, "ternary": True, "ternary_head": False}),
+        ("yarn_tied_qk", {"tied": True, "qk": True, "ternary": False, "yarn": True}),
     ]
     ids = [
         9707,

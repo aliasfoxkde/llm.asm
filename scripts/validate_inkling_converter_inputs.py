@@ -11,7 +11,6 @@ import hashlib
 import json
 from pathlib import Path
 
-
 REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
 SUPPORTED_READER_TYPES = {0, 8, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 30, 42}
 UNSUPPORTED_RUNTIME_FAMILIES = {

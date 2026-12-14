@@ -2,6 +2,7 @@
 """Stream pinned IQ2_S tensor ranges through Python and compiled C decoders."""
 
 from __future__ import annotations
+
 import argparse
 import ctypes
 import hashlib
@@ -11,6 +12,7 @@ import subprocess
 import tempfile
 import urllib.request
 from pathlib import Path
+
 import numpy as np
 from gguf_iq2_s import BLOCK_BYTES, decode_iq2_s
 

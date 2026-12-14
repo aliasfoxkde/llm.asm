@@ -7,7 +7,7 @@ import argparse
 import json
 import statistics
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,7 @@ def benchmark_prompt_processing(prompt_tokens: list[int], repetitions: int = 5) 
     """Benchmark prompt processing speed."""
     samples = []
 
-    for i in range(repetitions):
+    for _ in range(repetitions):
         start = time.perf_counter()
         # Simulate prompt processing
         _ = sum(prompt_tokens)
@@ -83,7 +83,7 @@ def benchmark_prefill(sequence_length: int, repetitions: int = 5) -> BenchmarkRe
     """Benchmark prefill speed."""
     samples = []
 
-    for i in range(repetitions):
+    for _ in range(repetitions):
         start = time.perf_counter()
         # Simulate prefill
         _ = list(range(sequence_length))
@@ -116,10 +116,10 @@ def benchmark_decode(num_tokens: int, repetitions: int = 5) -> BenchmarkResult:
     """Benchmark decode speed."""
     samples = []
 
-    for i in range(repetitions):
+    for _ in range(repetitions):
         start = time.perf_counter()
         # Simulate decode
-        _ = [i for i in range(num_tokens)]
+        _ = list(range(num_tokens))
         end = time.perf_counter()
 
         tokens_per_sec = num_tokens / (end - start) if end > start else 0
@@ -178,7 +178,7 @@ def benchmark_latency(repetitions: int = 5) -> BenchmarkResult:
     """Benchmark latency."""
     samples = []
 
-    for i in range(repetitions):
+    for _ in range(repetitions):
         start = time.perf_counter()
         # Simulate latency measurement
         _ = sum(range(1000))
@@ -240,7 +240,7 @@ def main() -> int:
 
     print(f"CPU target: {baseline.cpu_target}")
     print(f"Repetitions: {baseline.repetitions}")
-    print(f"\nResults:")
+    print("\nResults:")
 
     for result in baseline.results:
         print(f"\n{result.metric} ({result.unit}):")

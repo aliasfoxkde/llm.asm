@@ -80,11 +80,7 @@ from typing import *
 
 ```python
 # Good
-def generate_text(
-    prompt: str,
-    max_tokens: int = 512,
-    temperature: float = 0.7
-) -> str:
+def generate_text(prompt: str, max_tokens: int = 512, temperature: float = 0.7) -> str:
     """Generate text from prompt.
 
     Args:
@@ -96,6 +92,7 @@ def generate_text(
         Generated text
     """
     pass
+
 
 # Bad
 def generate_text(prompt, max_tokens=512, temperature=0.7):
@@ -128,6 +125,7 @@ class Model:
         """
         pass
 
+
 # Bad
 class Model:
     def __init__(self, config):
@@ -157,6 +155,7 @@ def function_name(param1: str, param2: int) -> bool:
         ValueError: When value is invalid
     """
     pass
+
 
 # Bad
 def function_name(param1, param2):

@@ -23,7 +23,7 @@ import numpy as np
 from tokenizers import Tokenizer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from verify_ref import AsmBinModel  # noqa: E402
+from verify_ref import AsmBinModel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INPUTS = ("qkv", "o", "gu", "down")
@@ -74,11 +74,11 @@ class Sim:
         half, gqa = hd // 2, nh // nkv
         mask = np.triu(np.full((N, N), -np.inf, np.float32), 1)
 
-        def mm(name, l, inp, mats):
+        def mm(name, ln, inp, mats):
             if collect:
-                collect(name, l, inp)
+                collect(name, ln, inp)
             if quant:
-                inp = quant(name, l, inp)
+                inp = quant(name, ln, inp)
             return [inp @ deq(*w).T for w in mats]
 
         def rms(v, w):
@@ -91,10 +91,10 @@ class Sim:
             c, s = cos[:, None], sin[:, None]
             return np.concatenate([a * c - b * s, b * c + a * s], axis=-1)
 
-        for l in range(m.n_layers):
-            L = m.layers[l]
+        for ln in range(m.n_layers):
+            L = m.layers[ln]
             h = rms(x, L["in_norm"])
-            q, k, v = mm("qkv", l, h, (L["q_proj"], L["k_proj"], L["v_proj"]))
+            q, k, v = mm("qkv", ln, h, (L["q_proj"], L["k_proj"], L["v_proj"]))
             q, k, v = q.reshape(N, nh, hd), k.reshape(N, nkv, hd), v.reshape(N, nkv, hd)
             if m.qk_norm:
                 q, k = rms(q, L["q_norm"]), rms(k, L["k_norm"])
@@ -104,11 +104,11 @@ class Sim:
                 s = q[:, hh] @ k[:, hh // gqa].T / np.float32(math.sqrt(hd)) + mask
                 s = np.exp(s - s.max(axis=1, keepdims=True))
                 att[:, hh] = (s / s.sum(axis=1, keepdims=True)) @ v[:, hh // gqa]
-            x = x + mm("o", l, att.reshape(N, -1), (L["o_proj"],))[0]
+            x = x + mm("o", ln, att.reshape(N, -1), (L["o_proj"],))[0]
             h = rms(x, L["post_norm"])
-            g_, u_ = mm("gu", l, h, (L["gate_proj"], L["up_proj"]))
+            g_, u_ = mm("gu", ln, h, (L["gate_proj"], L["up_proj"]))
             act = (g_ / (1 + np.exp(-g_)) * u_).astype(np.float32)
-            x = x + mm("down", l, act, (L["down_proj"],))[0]
+            x = x + mm("down", ln, act, (L["down_proj"],))[0]
         x = rms(x[-last:], m.final_norm)
         return x @ deq(m.head_q, m.head_s).T
 
@@ -123,10 +123,10 @@ def calibrate(sim, prompts, emax, stat):
     """e[name][layer] = per-32-block shifts that equalize the blocks of each 128-group"""
     acc = {}
 
-    def col(name, l, x):
+    def col(name, ln, x):
         n, K = x.shape
         a = np.abs(x).reshape(n, K // 32, 32).max(axis=2)  # [tok][block]
-        acc.setdefault((name, l), []).append(a)
+        acc.setdefault((name, ln), []).append(a)
 
     for ids in prompts:
         sim.forward(ids, collect=col, last=1)
@@ -186,14 +186,16 @@ def main():
                 )
             return
     quants = {
-        "q32": lambda name, l, x: fake_quant(x, 32),
-        "q128": lambda name, l, x: fake_quant(x, 128),
-        "q128b": lambda name, l, x: fake_quant(x, 128, e[(name, l)]),
+        "q32": lambda name, ln, x: fake_quant(x, 32),
+        "q128": lambda name, ln, x: fake_quant(x, 128),
+        "q128b": lambda name, ln, x: fake_quant(x, 128, e[(name, ln)]),
     }
     for nm in list(quants):
         for inp in INPUTS:  # e.g. q128b_down: only that input
             quants[f"{nm}_{inp}"] = (
-                lambda nm_, inp_: lambda name, l, x: quants[nm_](name, l, x) if name == inp_ else x
+                lambda nm_, inp_: (
+                    lambda name, ln, x: quants[nm_](name, ln, x) if name == inp_ else x
+                )
             )(nm, inp)
     kl = {s: [] for s in schemes}
     for i, p in enumerate(test):

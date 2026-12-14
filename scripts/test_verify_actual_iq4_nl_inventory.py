@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 import io
 import unittest
+from typing import Any
 
 from verify_actual_iq4_nl_inventory import verify_stream
 
 
 class ActualIQ4NLInventoryTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls):
         import ctypes

@@ -7,6 +7,7 @@ suffix payload estimates. Records raw CPU timings and byte counts.
 Usage:
     python3 scripts/session_ipc_overhead.py [--turns N] [--out PATH]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -293,7 +294,7 @@ def aggregate(result: dict[str, Any]) -> dict[str, Any]:
     records = result["records"]
     base_total = [r["baseline"]["total_s"] for r in records]
     opt_total = [r["optimized"]["total_s"] for r in records]
-    speedups = [b / o for b, o in zip(base_total, opt_total) if o > 0]
+    speedups = [b / o for b, o in zip(base_total, opt_total, strict=False) if o > 0]
 
     return {
         "oracle": {

@@ -52,13 +52,13 @@ class GGUFFloatReadTest(unittest.TestCase):
 
     def test_q8_0_block_scale_and_signed_values(self) -> None:
         codes = list(range(-16, 16))
-        raw = bytes.fromhex("003c") + bytes((value & 0xFF for value in codes))
+        raw = bytes.fromhex("003c") + bytes(value & 0xFF for value in codes)
         values = read_values(raw, GGML_Q8_0, (32,))
         self.assertEqual(values.tolist(), [float(value) for value in codes])
 
     def test_q8_0_multiple_blocks_preserve_row_order(self) -> None:
-        first = bytes.fromhex("0038") + bytes((1 for _ in range(32)))  # scale 0.5
-        second = bytes.fromhex("0040") + bytes((0xFF for _ in range(32)))  # scale 2, code -1
+        first = bytes.fromhex("0038") + bytes(1 for _ in range(32))  # scale 0.5
+        second = bytes.fromhex("0040") + bytes(0xFF for _ in range(32))  # scale 2, code -1
         values = read_values(first + second, GGML_Q8_0, (2, 32))
         self.assertEqual(values[0].tolist(), [0.5] * 32)
         self.assertEqual(values[1].tolist(), [-2.0] * 32)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused tests for BF16×F32 reference and relative clipping."""
+"""Focused tests for BF16xF32 reference and relative clipping."""
 
 from __future__ import annotations
 
@@ -11,7 +11,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from verify_inkling_rcur_projection import bf16_f32_projection, clip_rows, round_f32_to_bf16
+from verify_inkling_rcur_projection import (  # noqa: E402
+    bf16_f32_projection,
+    clip_rows,
+    round_f32_to_bf16,
+)
 
 
 class RcurProjectionTests(unittest.TestCase):

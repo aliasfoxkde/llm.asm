@@ -7,7 +7,6 @@ import io
 import unittest
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_Q4_K, GGUF
 
 

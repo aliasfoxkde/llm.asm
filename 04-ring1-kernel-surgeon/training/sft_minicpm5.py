@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 from __future__ import annotations
+
 import argparse
 import json
 import os
 import time
+
 import yaml
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 
 def load_jsonl(path: str):
     with open(path) as f:
         return [json.loads(line) for line in f if line.strip()]
 
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=os.path.join(ROOT_DIR, "training", "configs", "sft_minicpm5_2b.yaml"))
+    ap.add_argument(
+        "--config", default=os.path.join(ROOT_DIR, "training", "configs", "sft_minicpm5_2b.yaml")
+    )
     ap.add_argument("--train-file", default=None)
     ap.add_argument("--val-file", default=None)
     ap.add_argument("--dry-run", action="store_true")
@@ -27,24 +33,34 @@ def main():
     val_file = args.val_file or cfg["val_file"]
 
     import torch
+
     train_rows = load_jsonl(train_file) if os.path.exists(train_file) else []
     val_rows = load_jsonl(val_file) if os.path.exists(val_file) else []
     model_path = cfg["model_name_or_path"]
-    model_ready = os.path.isdir(model_path) and os.path.exists(os.path.join(model_path, "config.json"))
-    think_leaks = sum(1 for r in train_rows + val_rows if "<think>" in r["messages"][-1]["content"].lower())
+    model_ready = os.path.isdir(model_path) and os.path.exists(
+        os.path.join(model_path, "config.json")
+    )
+    think_leaks = sum(
+        1 for r in train_rows + val_rows if "<think>" in r["messages"][-1]["content"].lower()
+    )
 
-    print(json.dumps({
-        "mode": "dry_run" if args.dry_run else "train",
-        "cuda_visible_devices": os.environ["CUDA_VISIBLE_DEVICES"],
-        "torch_cuda_devices": torch.cuda.device_count(),
-        "model_path": model_path,
-        "model_ready": model_ready,
-        "train_samples": len(train_rows),
-        "val_samples": len(val_rows),
-        "think_leaks": think_leaks,
-        "output_dir": cfg["output_dir"],
-        "tensorboard_dir": cfg["tensorboard_dir"],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "mode": "dry_run" if args.dry_run else "train",
+                "cuda_visible_devices": os.environ["CUDA_VISIBLE_DEVICES"],
+                "torch_cuda_devices": torch.cuda.device_count(),
+                "model_path": model_path,
+                "model_ready": model_ready,
+                "train_samples": len(train_rows),
+                "val_samples": len(val_rows),
+                "think_leaks": think_leaks,
+                "output_dir": cfg["output_dir"],
+                "tensorboard_dir": cfg["tensorboard_dir"],
+            },
+            indent=2,
+        )
+    )
     assert think_leaks == 0, f"Found {think_leaks} <think> leaks in SFT assistant targets!"
 
     if args.dry_run:
@@ -65,7 +81,11 @@ def main():
     # Note: MiniCPM5 chat_template automatically inserts empty <think>\n\n</think>\n\n before non-thinking content
     # matching generation with add_generation_prompt=True, enable_thinking=False!
     def fmt_row(row):
-        return {"text": tok.apply_chat_template(row["messages"], tokenize=False, add_generation_prompt=False)}
+        return {
+            "text": tok.apply_chat_template(
+                row["messages"], tokenize=False, add_generation_prompt=False
+            )
+        }
 
     ds_train = Dataset.from_list([fmt_row(r) for r in train_rows])
     ds_val = Dataset.from_list([fmt_row(r) for r in val_rows])
@@ -140,6 +160,7 @@ def main():
     with open(os.path.join(cfg["output_dir"], "sft_summary.json"), "w") as f:
         json.dump(meta, f, indent=2)
     print("[SFT] DONE:", json.dumps(meta))
+
 
 if __name__ == "__main__":
     main()

@@ -13,7 +13,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from export_weights import quantize_matrix_q8_0_row_split  # noqa: E402
+from export_weights import quantize_matrix_q8_0_row_split
 
 cu = C.CDLL("libcuda.so.1")
 
@@ -492,7 +492,6 @@ def main():
         return qi.reshape(-1, 32)[:, perm].reshape(-1)
 
     def check_q(name, dq, ds, n, ref_vals, exact=True):
-        global_ok = True
         qg = deinterleave(g.down(dq, n, np.int8))
         sg = g.down(ds, n // 32)
         qr, sr = cpu_quant(ref_vals)
@@ -661,7 +660,7 @@ def main():
         )
         for n_tok in (1, 8, 13, 70, 130):
             xq_all, xs_all = [], []
-            for i in range(n_tok):
+            for _ in range(n_tok):
                 q, sc = cpu_quant(rng.standard_normal(K).astype(np.float32))
                 xq_all.append(interleave(q))
                 xs_all.append(sc)
@@ -685,7 +684,7 @@ def main():
                     n_tok,
                     ldo,
                 )
-                for i in range(n_tok):
+                for _ in range(n_tok):
                     g.mv_launch(
                         M,
                         P(dT),
@@ -840,7 +839,9 @@ def main():
                 )
             )
         tag = f"@{p0}{'h' if kv16 else ''}"
-        for nm, a_, b_ in zip(("qkv", "kc", "vc", "attn_q", "attn_s"), res[0], res[1]):
+        for nm, a_, b_ in zip(
+            ("qkv", "kc", "vc", "attn_q", "attn_s"), res[0], res[1], strict=False
+        ):
             ok &= same(f"b_{nm}{tag}", a_, b_)
 
     # flash-attention prefill vs float64 causal reference
@@ -1145,7 +1146,7 @@ def main():
         )
         for n_tok in (1, 13, 130, 257):
             xq_all, xs_all, q_lin = [], [], []
-            for i in range(n_tok):
+            for _ in range(n_tok):
                 q, sc = cpu_quant((rng.standard_normal(K) * 2).astype(np.float32))
                 xq_all.append(interleave(q))
                 xs_all.append(sc)
@@ -1202,7 +1203,7 @@ def main():
             P(dflag),
         )
         xq_all, xs_all = [], []
-        for i in range(n_tok):
+        for _ in range(n_tok):
             q, sc = cpu_quant((rng.standard_normal(K) * 2).astype(np.float32))
             xq_all.append(interleave(q))
             xs_all.append(sc)

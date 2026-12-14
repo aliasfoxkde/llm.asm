@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-import unittest
 import json
+import unittest
 from pathlib import Path
 
 from inkling_loop_reference import InklingLoopConfig, pinned_inkling_mini_config

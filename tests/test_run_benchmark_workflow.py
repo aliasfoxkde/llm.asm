@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from run_benchmark_workflow import main, run_workflow  # noqa: E402
+from run_benchmark_workflow import main, run_workflow
 
 FIXTURE = (
     Path(__file__).parent.parent / "docs" / "formats" / "fixtures" / "manifest-protocol-valid.json"

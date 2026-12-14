@@ -15,9 +15,9 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from bounded_gpu_calibration import main
-from runtime_config_cli import canonical_digest
-from runtime_config_live import LiveCheckError
+from bounded_gpu_calibration import main  # noqa: E402
+from runtime_config_cli import canonical_digest  # noqa: E402
+from runtime_config_live import LiveCheckError  # noqa: E402
 
 GPU_UUID = "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
 EVIDENCE = ROOT / "docs/history/evidence"

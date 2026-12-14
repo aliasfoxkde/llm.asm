@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate runtime-dispatched BF16 batches across token counts 1–17."""
+"""Validate runtime-dispatched BF16 batches across token counts 1-17."""
 
 from __future__ import annotations
 

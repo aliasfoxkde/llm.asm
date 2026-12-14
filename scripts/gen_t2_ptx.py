@@ -11,6 +11,8 @@ GPU ternary row layout (built on the device from Q8_0 rows by q8_to_t2):
   python3 scripts/gen_t2_ptx.py > shared/kernels_t2.ptx.inc
 """
 
+import os
+
 out = []
 emit = out.append
 
@@ -354,7 +356,7 @@ def quant_store(v, idx, pxq, pxs, tag):
     a(f"    abs.f32         %qf1, {v};")
     for sh in (16, 8, 4, 2, 1):
         a(f"    shfl.sync.bfly.b32 %qf2, %qf1, {sh}, 31, -1;")
-        a(f"    max.f32         %qf1, %qf1, %qf2;")
+        a("    max.f32         %qf1, %qf1, %qf2;")
     a(f"""    mul.f32         %qf3, %qf1, 0f3C010204;     // scale = amax * (1/127)
     mov.f32         %qf4, 0f00000000;
     setp.gt.f32     %qp, %qf1, 0f00000000;
@@ -637,7 +639,7 @@ def attn_part_g(kv16=False):
 // attn_part_g(q, kcache_l, vcache_l, part, state, max_seq, gqa, scale, nch)
 // grid = (nkv*nch, ntok), block 128 (head_dim == 128), gqa <= 4. Block b = kvh*nch + c
 // handles timesteps [64c, min(64c+64, pos+1)) for query heads kvh*gqa .. +gqa-1
-// and writes their partials to part[(h*nch + c)] (132 floats: o[128], m, l).
+// and writes their partials to part[(h*nch + c)] (132 floats: o[128], m, ln).
 // ----------------------------------------------------------------------------
 .visible .entry NAME_PLACEHOLDER(
     .param .u64 pQ, .param .u64 pKC, .param .u64 pVC, .param .u64 pPart,
@@ -649,7 +651,7 @@ def attn_part_g(kv16=False):
     .reg .b64   %rd<40>;
     .reg .f32   %f<96>;
     .shared .align 16 .f32 ssc[256];            // [head][64] scores -> probabilities
-    .shared .align 16 .f32 sml[8];              // m[4], l[4]
+    .shared .align 16 .f32 sml[8];              // m[4], ln[4]
     .reg .b16   %kh<4>;
 
     ld.param.u64    %rd1, [pState];
@@ -811,7 +813,7 @@ AG_V:
     mul.wide.u32    %rd24, %r26, {ROW};
     add.u64         %rd24, %rd23, %rd24;""")
         if kv16:
-            a(f"    ld.global.b16   %kh0, [%rd24];")
+            a("    ld.global.b16   %kh0, [%rd24];")
             a(f"    cvt.f32.f16     %f{64 + u}, %kh0;")
         else:
             a(f"    ld.global.f32   %f{64 + u}, [%rd24];")
@@ -858,8 +860,6 @@ AG_V_END:
         .replace("ESZ_PLACEHOLDER", "2" if kv16 else "4")
     )
 
-
-import os
 
 PDL = os.environ.get("PDL") == "1"  # emit for the griddepcontrol (make gpu-pdl) build
 
@@ -1928,7 +1928,7 @@ def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
     add.u64         %rd20, %rd3, %rd20;         // token scales src (+ stage*16)
 """)
     if fac:  # sXs[kb][perm(tok)]: a lane's 8 tokens 32wn+8j+2t+e at 32wn+8t+2j+e (2 ld.shared.v4)
-        a(f"""    and.b32         %r26, %r21, 0xE0;
+        a("""    and.b32         %r26, %r21, 0xE0;
     shr.u32         %r24, %r21, 1;
     and.b32         %r24, %r24, 3;
     shl.b32         %r24, %r24, 3;
@@ -1941,7 +1941,7 @@ def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
     mul.wide.u32    %rd21, %r26, 4;""")
     else:
         a(f"""    mul.wide.u32    %rd21, %r21, {4 * NS};""")
-    a(f"""    add.u64         %rd21, %rd7, %rd21;         // sXs[tok] (fac: sXs[kb][perm(tok)])""")
+    a("""    add.u64         %rd21, %rd7, %rd21;         // sXs[tok] (fac: sXs[kb][perm(tok)])""")
     for u in range(UB):
         a(f"""    add.u32         %r27, %r1, {u * NT};
     shr.u32         %r28, %r27, 3;
@@ -1957,8 +1957,8 @@ def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
     add.u32         %r32, %r32, %r31;
     cvt.u64.u32     %rd9, %r32;
     add.u64         %rd{30 + u}, %rd5, %rd9;      // sB dst {u}""")
-    a(f"""    // ldmatrix lane addresses. A (x4 = a0..a3 of a 16x32 tile): row (l&7)+((l>>3)&1)*8,
-    // byte (l>>4)*16. B (x4 = b0,b1 of n-tiles j, j+1): token (l&7)+(l>>4)*8, byte ((l>>3)&1)*16
+    a(f"""    // ldmatrix lane addresses. A (x4 = a0..a3 of a 16x32 tile): row (ln&7)+((ln>>3)&1)*8,
+    // byte (ln>>4)*16. B (x4 = b0,b1 of n-tiles j, j+1): token (ln&7)+(ln>>4)*8, byte ((ln>>3)&1)*16
     and.b32         %r33, %r3, 7;
     shr.u32         %r34, %r3, 3;
     and.b32         %r34, %r34, 1;
@@ -2163,7 +2163,7 @@ def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
     mov.u32         %r43, %r44;
     @%p3 bra        {name}_K;""")
     if glu:
-        a(f"""    ld.param.u64    %rd9, [pOut];
+        a("""    ld.param.u64    %rd9, [pOut];
     ld.param.u64    %rd10, [pOutS];
     mov.u64         %rd11, sAm;""")
         # h = silu(gate) * up (silu_q formula), into the gate accumulators
@@ -2187,7 +2187,7 @@ def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
     max.f32         %f2, %f2, %f3;
     shfl.sync.bfly.b32 %f3, %f2, 16, 31, -1;
     max.f32         %acc{16 + j * 4 + c}, %f2, %f3;     // (the up values are consumed)""")
-        a(f"""    shl.b32         %r20, %r7, 5;
+        a("""    shl.b32         %r20, %r7, 5;
     shl.b32         %r21, %r5, 1;
     add.u32         %r20, %r20, %r21;           // token-in-tile base 32wn + 2t
     setp.eq.u32     %p0, %r4, 0;""")
@@ -2200,7 +2200,7 @@ def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
     @%p0 st.shared.f32 [%rd12], %acc{16 + j * 4 + c};""")
         a("    bar.sync        0;")
         a(
-            f"""    xor.b32         %r23, %r6, 1;               // the other warp of the channel block"""
+            """    xor.b32         %r23, %r6, 1;               // the other warp of the channel block"""
         )
         for j in range(4):
             for c in range(2):
@@ -2252,7 +2252,7 @@ def matmul_t2q_mma3(name, WM=4, WN=2, abl="", g32=False, fac=False, glu=False):
     st.global.s8    [%rd15], %r27;""")
                 a(f"{lbl}:")
     else:
-        a(f"""    ld.param.u64    %rd9, [pOut];
+        a("""    ld.param.u64    %rd9, [pOut];
     ld.param.u32    %r18, [pAcc];
     ld.param.u32    %r19, [pLdo];""")
         if "noepi" in abl:
@@ -2545,7 +2545,7 @@ def attn_prefill(name, kv8=False):
             a(
                 f"    shfl.sync.bfly.b32 %f13, %f18, {sh}, 31, -1;\n    add.f32         %f18, %f18, %f13;"
             )
-        a(f"    fma.rn.f32      %f{10 + i}, %f{10 + i}, %f{16 + i}, %f18;   // l = l*alpha + sum")
+        a(f"    fma.rn.f32      %f{10 + i}, %f{10 + i}, %f{16 + i}, %f18;   // ln = ln*alpha + sum")
     a("    bar.sync        0;                          // S done with sKV, P visible")
     load_kv("%rd10", "%rd25")
     a("    bar.sync        0;")
@@ -2759,7 +2759,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     grid = (ceil(N / (64/gqa)), nkv), block 128. Same interface as attn_prefill; gqa | 64.
     kv8: int8 cache rows + one f32 scale per row (like attn_prefill8). The int8 values go to
     f16 exactly (prmt into 0x64xx, minus 1152); the K scale multiplies S per key column, the
-    V scale multiplies P per key before the PV mma (the row sums l use the unscaled P).
+    V scale multiplies P per key before the PV mma (the row sums ln use the unscaled P).
     quant: instead of f32 rows, write them quantized like quant_q (interleaved int8 + one
     scale per 32, bit-identical): pOut is xq, the last parameter xs."""
     SR = 272  # smem row stride (bytes): 128 f16 + 16 B pad -> conflict-free ldmatrix
@@ -2864,7 +2864,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     mul.wide.u32    %rd10, %r21, 8;
     add.u64         %rd10, %rd4, %rd10;
     ld.global.u32   %r{26 + i}, [%rd10+4];        // pos of row {i}""")
-    a(f"""    shl.b32         %r19, %r2, 4;
+    a("""    shl.b32         %r19, %r2, 4;
     div.u32         %r20, %r19, %r7;
     add.u32         %r20, %r20, %r9;
     min.u32         %r20, %r20, %r11;
@@ -2903,7 +2903,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     add.u64         %rd12, %rd5, %rd12;
     st.shared.v2.b32 [%rd12], {{%r36, %r37}};""")
     a(f"""    bar.sync        0;
-    // A ldmatrix lane address: row 16w + (l&7) + ((l>>3)&1)*8, col ((l>>4)*8) halves
+    // A ldmatrix lane address: row 16w + (ln&7) + ((ln>>3)&1)*8, col ((ln>>4)*8) halves
     and.b32         %r40, %r3, 7;
     shr.u32         %r41, %r3, 3;
     and.b32         %r41, %r41, 1;
@@ -2921,7 +2921,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
         a(
             f"    ldmatrix.sync.aligned.m8n8.x4.shared.b16 {{%qa{4 * kk}, %qa{4 * kk + 1}, %qa{4 * kk + 2}, %qa{4 * kk + 3}}}, [%rd13+{kk * 32}];"
         )
-    a(f"""    // K (non-trans) lane address: key (l&7) + (l>>4)*8, col ((l>>3)&1)*8 halves
+    a(f"""    // K (non-trans) lane address: key (ln&7) + (ln>>4)*8, col ((ln>>3)&1)*8 halves
     shl.b32         %r45, %r42, 3;
     add.u32         %r45, %r45, %r40;
     mul.lo.u32      %r45, %r45, {SR};
@@ -2929,7 +2929,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     add.u32         %r45, %r45, %r46;
     cvt.u64.u32     %rd14, %r45;
     add.u64         %rd14, %rd5, %rd14;
-    // V (trans) lane address: key (l&7) + ((l>>3)&1)*8, col (l>>4)*8 halves
+    // V (trans) lane address: key (ln&7) + ((ln>>3)&1)*8, col (ln>>4)*8 halves
     shl.b32         %r45, %r41, 3;
     add.u32         %r45, %r45, %r40;
     mul.lo.u32      %r45, %r45, {SR};
@@ -2939,8 +2939,8 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     add.u64         %rd15, %rd6, %rd15;
     mov.f32         %f8, 0fFF800000;            // m (row g)
     mov.f32         %f9, 0fFF800000;            // m (row g+8)
-    mov.f32         %f10, 0f00000000;           // l partial (row g)
-    mov.f32         %f11, 0f00000000;           // l partial (row g+8)""")
+    mov.f32         %f10, 0f00000000;           // ln partial (row g)
+    mov.f32         %f11, 0f00000000;           // ln partial (row g+8)""")
     for k in range(64):
         a(f"    mov.f32         %o{k}, 0f00000000;")
     a(f"""    mov.u32         %r47, 0;                    // key tile
@@ -2952,7 +2952,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     # K/V tile load: 64 keys x 32 float4 each; zero rows beyond pos_max
     if kv8:
         # 64 keys x 8 chunks of 16 int8 per K and V; scales of the tile's keys
-        a(f"""    and.b32         %r29, %r1, 63;
+        a("""    and.b32         %r29, %r1, 63;
     add.u32         %r32, %r48, %r29;
     setp.gt.u32     %p1, %r32, %r17;
     min.u32         %r32, %r32, %r17;
@@ -3069,7 +3069,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     a(f"{name}_NOMASK:")
     # online softmax per row (rows g: e 0,1; g+8: e 2,3)
     for r in range(2):
-        m, l = f"%f{8 + r}", f"%f{10 + r}"
+        m, ln = f"%f{8 + r}", f"%f{10 + r}"
         vals = [f"%s{4 * n + 2 * r + e}" for n in range(8) for e in range(2)]
         a(f"    max.f32         %f1, {vals[0]}, {vals[1]};")
         for v in vals[2:]:
@@ -3082,14 +3082,14 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     sub.f32         %f3, {m}, %f1;
     ex2.approx.ftz.f32 %f3, %f3;                // alpha
     mov.f32         {m}, %f1;
-    mul.f32         {l}, {l}, %f3;""")
+    mul.f32         {ln}, {ln}, %f3;""")
         for n in range(16):
             for e in range(2):
                 a(f"    mul.f32         %o{4 * n + 2 * r + e}, %o{4 * n + 2 * r + e}, %f3;")
         for v in vals:
             a(f"""    sub.f32         {v}, {v}, %f1;
     ex2.approx.ftz.f32 {v}, {v};
-    add.f32         {l}, {l}, {v};""")
+    add.f32         {ln}, {ln}, {v};""")
     if kv8:
         for n in range(8):
             a(f"""    shl.b32         %r50, %r5, 1;
@@ -3126,12 +3126,12 @@ def attn_prefill_tc(name, kv8=False, quant=False):
     ld.param.u64    %rd23, [pOut];
     shl.b32         %r52, %r12, 7;              // q_dim""")
     for r in range(2):
-        l = f"%f{10 + r}"
-        a(f"""    shfl.sync.bfly.b32 %f2, {l}, 1, 31, -1;
-    add.f32         {l}, {l}, %f2;
-    shfl.sync.bfly.b32 %f2, {l}, 2, 31, -1;
-    add.f32         {l}, {l}, %f2;
-    rcp.rn.f32      %f{12 + r}, {l};""")
+        ln = f"%f{10 + r}"
+        a(f"""    shfl.sync.bfly.b32 %f2, {ln}, 1, 31, -1;
+    add.f32         {ln}, {ln}, %f2;
+    shfl.sync.bfly.b32 %f2, {ln}, 2, 31, -1;
+    add.f32         {ln}, {ln}, %f2;
+    rcp.rn.f32      %f{12 + r}, {ln};""")
     if quant:
         a("    ld.param.u64    %rd25, [pXs];")
         for r in range(2):
@@ -3207,7 +3207,7 @@ def attn_dec8(name):
     """Decode attention over an int8 KV cache. One block = (kv head, chunk of 256 steps), 8 warps.
     The gqa query heads are quantized to int8 once per block, so q.k is 4 dp4a per 16 bytes of K
     (8 lanes per key, 4 keys per warp per step); V rows are read coalesced (one 128 B row per
-    warp per key). Partials (o[128], m, l per head and chunk) use the attn_part_g layout, with
+    warp per key). Partials (o[128], m, ln per head and chunk) use the attn_part_g layout, with
     256-step chunks (combine with shift 8)."""
     t = []
     a = t.append
@@ -3472,7 +3472,7 @@ NAME_PVE:
         )
     a(r"""    bar.sync        0;
 
-    // ---- sum the 8 warps' partial outputs and write the partials (o, m, l)
+    // ---- sum the 8 warps' partial outputs and write the partials (o, m, ln)
     ld.param.u64    %rd13, [pPart];
     add.u64         %rd13, %rd13, %rd33;""")
     for ps in range(2):
@@ -3513,8 +3513,6 @@ NAME_W{ps}:""")
         "    .reg .f32   %f<80>;", "    .reg .f32   %f<80>;\n    .reg .f32   %a_<16>;"
     )
 
-
-import os
 
 for _v in filter(None, os.environ.get("MV_VARIANTS", "").split(";")):  # benchmarking: "R,noalloc"
     _R, _N = (int(x) for x in _v.split(","))

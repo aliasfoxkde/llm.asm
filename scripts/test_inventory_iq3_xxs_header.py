@@ -2,9 +2,11 @@
 """Tests exact pinned header response validation."""
 
 from __future__ import annotations
+
 import hashlib
 import unittest
-from inventory_iq3_xxs_header import validate_header_response, SIZE
+
+from inventory_iq3_xxs_header import SIZE, validate_header_response
 
 
 class IQ3XXSHeaderTests(unittest.TestCase):

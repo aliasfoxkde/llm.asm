@@ -133,18 +133,18 @@ class MiniGPT(nn.Module):
     def named_flat_params(self):
         """Exact parameter order matching model.asm flat buffer layout."""
         items = [("tok_emb", self.tok_emb.weight)]
-        for l, blk in enumerate(self.layers):
+        for ln, blk in enumerate(self.layers):
             items.extend(
                 [
-                    (f"L{l}.ln1", blk.ln1.weight),
-                    (f"L{l}.wq", blk.wq.weight),
-                    (f"L{l}.wk", blk.wk.weight),
-                    (f"L{l}.wv", blk.wv.weight),
-                    (f"L{l}.wo", blk.wo.weight),
-                    (f"L{l}.ln2", blk.ln2.weight),
-                    (f"L{l}.wgate", blk.wgate.weight),
-                    (f"L{l}.wup", blk.wup.weight),
-                    (f"L{l}.wdown", blk.wdown.weight),
+                    (f"L{ln}.ln1", blk.ln1.weight),
+                    (f"L{ln}.wq", blk.wq.weight),
+                    (f"L{ln}.wk", blk.wk.weight),
+                    (f"L{ln}.wv", blk.wv.weight),
+                    (f"L{ln}.wo", blk.wo.weight),
+                    (f"L{ln}.ln2", blk.ln2.weight),
+                    (f"L{ln}.wgate", blk.wgate.weight),
+                    (f"L{ln}.wup", blk.wup.weight),
+                    (f"L{ln}.wdown", blk.wdown.weight),
                 ]
             )
         items.append(("final_ln", self.final_ln.weight))
@@ -166,7 +166,7 @@ class MiniGPT(nn.Module):
         )
 
     def forward(self, idx: torch.Tensor, targets: torch.Tensor):
-        B, T = idx.shape
+        _B, T = idx.shape
         x = self.tok_emb(idx)
         cos = self.cos[:, :T]
         sin = self.sin[:, :T]
@@ -268,23 +268,23 @@ def load_debug_dir(d: Path):
         rope_theta,
         warmup_steps,
     ) = struct.unpack("<IIIIIIIIQfffffI", meta_raw)
-    meta = dict(
-        vocab=vocab,
-        dim=dim,
-        n_layers=n_layers,
-        n_heads=n_heads,
-        hidden_dim=hidden_dim,
-        seq_len=seq_len,
-        batch_size=batch_size,
-        steps=steps,
-        n_params=n_params,
-        lr=lr,
-        wd=wd,
-        grad_clip=grad_clip,
-        rms_eps=rms_eps,
-        rope_theta=rope_theta,
-        warmup_steps=warmup_steps,
-    )
+    meta = {
+        "vocab": vocab,
+        "dim": dim,
+        "n_layers": n_layers,
+        "n_heads": n_heads,
+        "hidden_dim": hidden_dim,
+        "seq_len": seq_len,
+        "batch_size": batch_size,
+        "steps": steps,
+        "n_params": n_params,
+        "lr": lr,
+        "wd": wd,
+        "grad_clip": grad_clip,
+        "rms_eps": rms_eps,
+        "rope_theta": rope_theta,
+        "warmup_steps": warmup_steps,
+    }
     init_w = np.fromfile(d / "init_weights.bin", dtype="<f4")
     bx = np.fromfile(d / "batch_x.bin", dtype="<u4").reshape(batch_size, seq_len)
     by = np.fromfile(d / "batch_y.bin", dtype="<u4").reshape(batch_size, seq_len)
@@ -435,7 +435,7 @@ def main():
             ok_grads = ok_grads and passed
             st = "PASS" if passed else "FAIL"
             print(
-                f"    {name:<14} {str(tuple(pt_g.shape)):<12} "
+                f"    {name:<14} {tuple(pt_g.shape)!s:<12} "
                 f"{max_d:13.3e} {mean_d:14.3e} {cos:14.10f}  {st}"
             )
         print("    " + "-" * 72)

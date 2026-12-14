@@ -6,7 +6,6 @@ import hashlib
 
 from asmbin_metadata import DTYPE_Q8, LAYOUT_Q8_SPLIT_F16, TensorDescriptor, expected_length
 
-
 SCHEMA = "llm.asm.tensor-conversion"
 SCHEMA_VERSION = 1
 

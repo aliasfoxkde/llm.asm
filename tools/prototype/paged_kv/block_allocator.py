@@ -14,23 +14,24 @@ Invariants:
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 
 
 @dataclass
 class Block:
     """A fixed-size block holding K/V for a sequence segment."""
+
     block_id: int
     ref_count: int = 0
-    data: Optional[object] = None  # K/V data (opaque)
+    data: object | None = None  # K/V data (opaque)
 
 
 @dataclass
 class RequestRecord:
     """Per-request state for block allocation."""
+
     request_id: str
-    block_table: Dict[int, int] = field(default_factory=dict)  # logical -> physical
-    allocated_blocks: List[int] = field(default_factory=list)
+    block_table: dict[int, int] = field(default_factory=dict)  # logical -> physical
+    allocated_blocks: list[int] = field(default_factory=list)
 
 
 class BlockAllocator:
@@ -49,13 +50,11 @@ class BlockAllocator:
             raise ValueError(f"num_blocks must be non-negative, got {num_blocks}")
 
         self.num_blocks = num_blocks
-        self.block_pool: Dict[int, Block] = {
-            i: Block(block_id=i) for i in range(num_blocks)
-        }
-        self.free_list: List[int] = list(range(num_blocks))
-        self.requests: Dict[str, RequestRecord] = {}
+        self.block_pool: dict[int, Block] = {i: Block(block_id=i) for i in range(num_blocks)}
+        self.free_list: list[int] = list(range(num_blocks))
+        self.requests: dict[str, RequestRecord] = {}
 
-    def allocate_block(self) -> Optional[int]:
+    def allocate_block(self) -> int | None:
         """Allocate a block from the free list.
 
         Returns:
@@ -88,7 +87,7 @@ class BlockAllocator:
 
         return False
 
-    def share_prefix(self, prefix_blocks: List[int], request_id: str) -> bool:
+    def share_prefix(self, prefix_blocks: list[int], request_id: str) -> bool:
         """Share prefix blocks with a new request.
 
         Increments reference count for each block in prefix_blocks.
@@ -112,7 +111,7 @@ class BlockAllocator:
 
         return True
 
-    def evict_prefix(self, prefix_blocks: List[int]) -> bool:
+    def evict_prefix(self, prefix_blocks: list[int]) -> bool:
         """Evict prefix blocks by decrementing reference counts.
 
         Returns:
@@ -125,7 +124,7 @@ class BlockAllocator:
 
         return True
 
-    def create_request(self, request_id: str, sequence_length: int) -> Optional[RequestRecord]:
+    def create_request(self, request_id: str, sequence_length: int) -> RequestRecord | None:
         """Create a new request and allocate blocks for the sequence.
 
         Args:
@@ -172,7 +171,7 @@ class BlockAllocator:
         del self.requests[request_id]
         return True
 
-    def get_block_table(self, request_id: str) -> Optional[Dict[int, int]]:
+    def get_block_table(self, request_id: str) -> dict[int, int] | None:
         """Get the block table for a request.
 
         Returns:
@@ -183,7 +182,7 @@ class BlockAllocator:
 
         return self.requests[request_id].block_table
 
-    def get_ref_count(self, block_id: int) -> Optional[int]:
+    def get_ref_count(self, block_id: int) -> int | None:
         """Get the reference count for a block.
 
         Returns:

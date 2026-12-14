@@ -36,7 +36,7 @@ import time
 import uuid
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict
+from typing import Any
 
 from tokenizers import Tokenizer
 
@@ -331,7 +331,7 @@ class Pool:
 
             def lcp(e):
                 n = 0
-                for a, b in zip(e.cached, ids):
+                for a, b in zip(e.cached, ids, strict=False):
                     if a != b:
                         break
                     n += 1
@@ -701,7 +701,7 @@ class App:
                 m = ok[0][1]
                 w = [math.exp((lg - m) / temperature) for _, lg, _ in ok]
                 tot, acc, keep = sum(w), 0.0, []
-                for x, wi in zip(ok, w):
+                for x, wi in zip(ok, w, strict=False):
                     keep.append((x, wi))
                     acc += wi
                     if acc >= top_p * tot:
@@ -771,7 +771,7 @@ class App:
                             stream_cb(text[len(sent) : safe])
                             sent = text[:safe]
                 else:
-                    _, reason, n_gen, pf_us, dec_us = ev
+                    _, reason, _n_gen, pf_us, dec_us = ev
                     finish = {"eos": "stop", "stop": "stop", "length": "length", "ctx": "length"}[
                         reason
                     ]
@@ -832,10 +832,11 @@ class App:
                 )
             if msgs[0].get("role") in ("system", "developer"):
                 msgs = [
-                    {**msgs[0], "content": content_text(msgs[0].get("content")) + "\n\n" + hint}
-                ] + msgs[1:]
+                    {**msgs[0], "content": content_text(msgs[0].get("content")) + "\n\n" + hint},
+                    *msgs[1:],
+                ]
             else:
-                msgs = [{"role": "system", "content": hint}] + msgs
+                msgs = [{"role": "system", "content": hint}, *msgs]
         if force:
             thinking = False
             p = {**p, "_json": True}
@@ -1477,7 +1478,7 @@ def make_handler(app):
                     if g["calls"]:
                         turn["tool_calls"] = g["calls"]
                     with app.responses_lock:
-                        app.responses[resp["id"]] = (resp, conv + [turn])
+                        app.responses[resp["id"]] = (resp, [*conv, turn])
                         while len(app.responses) > max(app.responses_max, 0):
                             app.responses.popitem(last=False)
 
@@ -1507,7 +1508,7 @@ def make_handler(app):
                 self.sse_event({"type": typ, "sequence_number": seq[0], **kw})
                 seq[0] += 1
 
-            cur: Dict[str, Any] = {"kind": None, "item": None, "text": ""}
+            cur: dict[str, Any] = {"kind": None, "item": None, "text": ""}
 
             def close_current(status="completed"):
                 kind, item, i = cur["kind"], cur["item"], len(resp["output"]) - 1

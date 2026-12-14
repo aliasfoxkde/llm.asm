@@ -2,6 +2,7 @@
 """Synthetic and compiled-C parity tests for standalone IQ2_S decoding."""
 
 from __future__ import annotations
+
 import ctypes
 import hashlib
 import struct
@@ -9,6 +10,8 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
+
 import numpy as np
 from gguf_iq2_s import BLOCK_BYTES, IQ2S_GRID, decode_iq2_s
 
@@ -18,6 +21,9 @@ GRID_SHA256 = "e1aa1473412b0552c2174c30ef22ab4073f6a181b85a17056e8249bd2932fd88"
 
 
 class IQ2SDecoderTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    tmp: Any
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(prefix="iq2-s-oracle-")

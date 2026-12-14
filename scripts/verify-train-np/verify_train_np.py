@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """verify_train_np.py -- numpy-only (no PyTorch) verification of asm-gpt-train.
 
 WHY THIS EXISTS / HOW IT DIFFERS FROM scripts/verify_train_ref.py
@@ -240,7 +239,7 @@ def rmsnorm_fwd(x, w, eps):
 
 
 def rmsnorm_bwd(dy, cache):
-    x, inv, w, eps = cache
+    x, inv, w, _eps = cache
     D = x.shape[-1]
     d_hat = dy * w
     # y_i = x_i * inv * w_i ;  inv = (mean(x^2)+eps)^-0.5
@@ -287,9 +286,8 @@ def rope_bwd(dy, cos, sin):
 # Forward
 # --------------------------------------------------------------------------
 def forward(params, ids, cfg, cos_t, sin_t):
-    V, D, H = cfg["vocab"], cfg["dim"], cfg["heads"]
+    D, H = cfg["dim"], cfg["heads"]
     B, T = ids.shape
-    FF = cfg["hidden"]
     hd = D // H
     scale = 1.0 / math.sqrt(hd)
     eps = cfg["rms_eps"]
@@ -626,20 +624,20 @@ def main(argv=None):
             return 2
         work = dump.parent
     else:
-        cfg_args = dict(
-            layers=args.layers,
-            dim=args.dim,
-            heads=args.heads,
-            hidden=args.hidden,
-            batch=args.batch,
-            seq=args.seq,
-            steps=args.steps,
-            lr=args.lr,
-            wd=args.wd,
-            grad_clip=args.grad_clip,
-            warmup=args.warmup,
-            seed=args.seed,
-        )
+        cfg_args = {
+            "layers": args.layers,
+            "dim": args.dim,
+            "heads": args.heads,
+            "hidden": args.hidden,
+            "batch": args.batch,
+            "seq": args.seq,
+            "steps": args.steps,
+            "lr": args.lr,
+            "wd": args.wd,
+            "grad_clip": args.grad_clip,
+            "warmup": args.warmup,
+            "seed": args.seed,
+        }
         binary = Path(args.bin)
         if not binary.is_absolute():
             binary = REPO_ROOT / binary
@@ -666,7 +664,7 @@ def main(argv=None):
         print(f"binary     : {binary}")
         print(f"data       : {data}")
         print(
-            f"cfg        : "
+            "cfg        : "
             + " ".join(f"{k}={v}" for k, v in cfg_args.items())
             + f" -t {args.threads}"
         )
@@ -763,22 +761,22 @@ def _verify(dump: Path, work: Path, args):
     n_ref = grad_norm(g0_flat.astype(F64))
 
     print(
-        "  loss(step0)   np=%.8f  asm=%.8f  |d|=%.3e"
-        % (loss0, ref_losses[0], abs(loss0 - float(ref_losses[0])))
+        f"  loss(step0)   np={loss0:.8f}  asm={float(ref_losses[0]):.8f}"
+        f"  |d|={abs(loss0 - float(ref_losses[0])):.3e}"
     )
     print(
-        "  grad ||.||2   np=%.8f  asm=%.8f  rel=%.3e"
-        % (n_np, n_ref, abs(n_np - n_ref) / (n_ref + 1e-300))
+        f"  grad ||.||2   np={n_np:.8f}  asm={n_ref:.8f}"
+        f"  rel={abs(n_np - n_ref) / (n_ref + 1e-300):.3e}"
     )
     print(
-        "  flat          max_abs=%.3e  rel_rms=%.3e  rel_l2=%.3e  cos=%.10f"
-        % (l1_flat["max_abs"], l1_flat["rel_rms"], l1_flat["rel_l2"], l1_flat["cosine"])
+        f"  flat          max_abs={l1_flat['max_abs']:.3e}  rel_rms={l1_flat['rel_rms']:.3e}"
+        f"  rel_l2={l1_flat['rel_l2']:.3e}  cos={l1_flat['cosine']:.10f}"
     )
-    print("  %-14s %11s %11s %11s %13s" % ("tensor", "max_abs", "rel_rms", "maxrelbig", "cosine"))
+    print(f"  {'tensor':-<14} {'max_abs':>11} {'rel_rms':>11} {'maxrelbig':>11} {'cosine':>13}")
     for t in l1_tensors:
         print(
-            "  %-14s %11.3e %11.3e %11.3e %13.10f"
-            % (t["tensor"], t["max_abs"], t["rel_rms"], t["max_rel_big"], t["cosine"])
+            f"  {t['tensor']:-<14} {t['max_abs']:>11.3e} {t['rel_rms']:>11.3e}"
+            f" {t['max_rel_big']:>11.3e} {t['cosine']:>13.10f}"
         )
 
     report["L1_step0_grads"] = {
@@ -793,7 +791,7 @@ def _verify(dump: Path, work: Path, args):
     # ======================================================================
     # L2 -- replay all steps; compare loss and lr trajectories
     # ======================================================================
-    print("\n=== L2  %d-step replay: loss / lr trajectory ===" % steps)
+    print(f"\n=== L2  {steps}-step replay: loss / lr trajectory ===")
     flat_p = w0_flat.astype(F64).copy()
     m = np.zeros_like(flat_p)
     v = np.zeros_like(flat_p)
@@ -829,17 +827,17 @@ def _verify(dump: Path, work: Path, args):
     l2_loss = cmp_stats(losses_np, ref_losses)
     l2_lr = cmp_stats(lrs_np, ref_lrs)
 
-    print("  %5s %14s %14s %10s" % ("step", "loss_np", "loss_asm", "|d|"))
+    print(f"  {'step':>5} {'loss_np':>14} {'loss_asm':>14} {'|d|':>10}")
     for i in range(steps):
         print(
-            "  %5d %14.8f %14.8f %10.2e"
-            % (i, losses_np[i], float(ref_losses[i]), abs(losses_np[i] - float(ref_losses[i])))
+            f"  {i:>5} {losses_np[i]:>14.8f} {float(ref_losses[i]):>14.8f}"
+            f" {abs(losses_np[i] - float(ref_losses[i])):>10.2e}"
         )
     print(
-        "  loss: max_abs=%.3e  max_rel=%.3e  cos=%.10f"
-        % (l2_loss["max_abs"], l2_loss["max_rel"], l2_loss["cosine"])
+        f"  loss: max_abs={l2_loss['max_abs']:.3e}  max_rel={l2_loss['max_rel']:.3e}"
+        f"  cos={l2_loss['cosine']:.10f}"
     )
-    print("  lr  : max_abs=%.3e  max_rel=%.3e" % (l2_lr["max_abs"], l2_lr["max_rel"]))
+    print(f"  lr  : max_abs={l2_lr['max_abs']:.3e}  max_rel={l2_lr['max_rel']:.3e}")
 
     report["L2_trajectory"] = {
         "loss_np": losses_np,
@@ -853,19 +851,19 @@ def _verify(dump: Path, work: Path, args):
     # ======================================================================
     # L3 -- final weights after `steps` AdamW updates
     # ======================================================================
-    print("\n=== L3  final weights after %d steps ===" % steps)
+    print(f"\n=== L3  final weights after {steps} steps ===")
     l3_flat = cmp_stats(flat_p, wf_flat)
     l3_tensors = per_tensor_stats(slice_params(flat_p, cfg), slice_params(wf_flat, cfg), cfg)
 
     print(
-        "  flat          max_abs=%.3e  rel_rms=%.3e  rel_l2=%.3e  cos=%.10f"
-        % (l3_flat["max_abs"], l3_flat["rel_rms"], l3_flat["rel_l2"], l3_flat["cosine"])
+        f"  flat          max_abs={l3_flat['max_abs']:.3e}  rel_rms={l3_flat['rel_rms']:.3e}"
+        f"  rel_l2={l3_flat['rel_l2']:.3e}  cos={l3_flat['cosine']:.10f}"
     )
-    print("  %-14s %11s %11s %11s %13s" % ("tensor", "max_abs", "rel_rms", "maxrelbig", "cosine"))
+    print(f"  {'tensor':-<14} {'max_abs':>11} {'rel_rms':>11} {'maxrelbig':>11} {'cosine':>13}")
     for t in l3_tensors:
         print(
-            "  %-14s %11.3e %11.3e %11.3e %13.10f"
-            % (t["tensor"], t["max_abs"], t["rel_rms"], t["max_rel_big"], t["cosine"])
+            f"  {t['tensor']:-<14} {t['max_abs']:>11.3e} {t['rel_rms']:>11.3e}"
+            f" {t['max_rel_big']:>11.3e} {t['cosine']:>13.10f}"
         )
 
     report["L3_final_weights"] = {
@@ -899,8 +897,8 @@ def _verify(dump: Path, work: Path, args):
 
     print("\n=== Verdict ===")
     for k, passed in gates.items():
-        print("  %-32s %s" % (k, "PASS" if passed else "FAIL"))
-    print("  overall: %s" % ("PASS" if ok else "FAIL"))
+        print(f"  {k:-<32} {'PASS' if passed else 'FAIL'}")
+    print(f"  overall: {'PASS' if ok else 'FAIL'}")
 
     report["gates"] = gates
     report["overall"] = "PASS" if ok else "FAIL"
@@ -919,7 +917,7 @@ def _verify(dump: Path, work: Path, args):
             out = work / out
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        print("\nreport json: %s (%d bytes)" % (out, out.stat().st_size))
+        print(f"\nreport json: {out} ({out.stat().st_size} bytes)")
 
     return 0 if ok else 1
 

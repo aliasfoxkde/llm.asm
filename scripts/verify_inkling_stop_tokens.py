@@ -10,10 +10,8 @@ import tempfile
 from pathlib import Path
 
 import requests
-
 from gguf_raw_metadata_inventory import Reader
 from verify_inkling_tokenizer_fixture import _fetch_asset
-
 
 REVISION = "f0da1097633dd7c2f5733e4077cff861be122245"
 FILE = "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf"
@@ -57,7 +55,7 @@ UPSTREAM_EOG_TOKENS = {
     "<eos>",
     "<turn|>",
     "<|tool_response>",
-    "<｜end▁of▁sentence｜>",
+    "<|end▁of▁sentence|>",
     "[e~[",
     "<|ifm|im_end|>",
 }

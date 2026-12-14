@@ -6,7 +6,6 @@ import sys
 
 from test_volta_matvec_t2q import GPU, chk, cu
 
-
 HOST_EXPORTS = (
     "embed",
     "rmsnorm",

@@ -8,17 +8,20 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_Q8_0, GGUF
-
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "scripts/reference/q8_0_upstream_oracle.c"
 
 
 class Q8OracleParityTest(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="q8-oracle-")

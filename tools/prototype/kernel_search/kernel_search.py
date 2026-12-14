@@ -13,15 +13,17 @@ Invariants:
 3. No unbounded search space
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Any
 
 
 @dataclass
 class CandidateSchedule:
     """A candidate kernel schedule."""
+
     schedule_id: int
-    tile_size: Tuple[int, int]
+    tile_size: tuple[int, int]
     split_factor: int
     warp_count: int
     register_count: int
@@ -31,6 +33,7 @@ class CandidateSchedule:
 @dataclass
 class CostEstimate:
     """Cost estimate for a candidate schedule."""
+
     schedule_id: int
     register_cost: float
     shared_memory_cost: float
@@ -40,6 +43,7 @@ class CostEstimate:
 @dataclass
 class ValidationResult:
     """Result of validation against oracle."""
+
     schedule_id: int
     passed: bool
     max_error: float
@@ -57,11 +61,11 @@ class KernelSearchManager:
         """
         self.max_candidates = max_candidates
         self.beam_width = beam_width
-        self.candidate_schedules: List[CandidateSchedule] = []
-        self.cost_estimates: List[CostEstimate] = []
-        self.validation_results: List[ValidationResult] = []
+        self.candidate_schedules: list[CandidateSchedule] = []
+        self.cost_estimates: list[CostEstimate] = []
+        self.validation_results: list[ValidationResult] = []
 
-    def generate_candidates(self, operator_spec: Dict[str, any]) -> List[CandidateSchedule]:
+    def generate_candidates(self, operator_spec: dict[str, Any]) -> list[CandidateSchedule]:
         """Generate candidate schedules.
 
         Args:
@@ -70,7 +74,7 @@ class KernelSearchManager:
         Returns:
             List of candidate schedules.
         """
-        candidates = []
+        candidates: list[CandidateSchedule] = []
         schedule_id = 0
 
         # Generate candidates with different tile sizes, split factors, and warp counts
@@ -82,7 +86,9 @@ class KernelSearchManager:
 
                     # Estimate register and shared memory costs
                     register_count = tile_size[0] * tile_size[1] // warp_count
-                    shared_memory_size = tile_size[0] * tile_size[1] * 4  # Assume 4 bytes per element
+                    shared_memory_size = (
+                        tile_size[0] * tile_size[1] * 4
+                    )  # Assume 4 bytes per element
 
                     candidate = CandidateSchedule(
                         schedule_id=schedule_id,
@@ -98,7 +104,9 @@ class KernelSearchManager:
         self.candidate_schedules = candidates
         return candidates
 
-    def estimate_costs(self, candidates: List[CandidateSchedule], hardware_resource_model: Dict[str, int]) -> List[CostEstimate]:
+    def estimate_costs(
+        self, candidates: list[CandidateSchedule], hardware_resource_model: dict[str, int]
+    ) -> list[CostEstimate]:
         """Estimate costs for candidate schedules.
 
         Args:
@@ -112,8 +120,12 @@ class KernelSearchManager:
 
         for candidate in candidates:
             # Estimate costs based on hardware resource model
-            register_cost = candidate.register_count / hardware_resource_model.get("max_registers", 65536)
-            shared_memory_cost = candidate.shared_memory_size / hardware_resource_model.get("max_shared_memory", 49152)
+            register_cost = candidate.register_count / hardware_resource_model.get(
+                "max_registers", 65536
+            )
+            shared_memory_cost = candidate.shared_memory_size / hardware_resource_model.get(
+                "max_shared_memory", 49152
+            )
             total_cost = register_cost + shared_memory_cost
 
             estimate = CostEstimate(
@@ -127,7 +139,9 @@ class KernelSearchManager:
         self.cost_estimates = estimates
         return estimates
 
-    def validate(self, candidates: List[CandidateSchedule], oracle: callable) -> List[ValidationResult]:
+    def validate(
+        self, candidates: list[CandidateSchedule], oracle: Callable
+    ) -> list[ValidationResult]:
         """Validate candidate schedules against oracle.
 
         Args:
@@ -159,7 +173,12 @@ class KernelSearchManager:
         self.validation_results = results
         return results
 
-    def beam_search(self, candidates: List[CandidateSchedule], cost_estimates: List[CostEstimate], validation_results: List[ValidationResult]) -> Optional[CandidateSchedule]:
+    def beam_search(
+        self,
+        candidates: list[CandidateSchedule],
+        cost_estimates: list[CostEstimate],
+        validation_results: list[ValidationResult],
+    ) -> CandidateSchedule | None:
         """Perform BEAM search to find best schedule.
 
         Args:
@@ -171,8 +190,8 @@ class KernelSearchManager:
             Best schedule, or None if no candidates pass validation.
         """
         # Filter candidates that passed validation
-        valid_candidates = []
-        for candidate, result in zip(candidates, validation_results):
+        valid_candidates: list[CandidateSchedule] = []
+        for candidate, result in zip(candidates, validation_results, strict=False):
             if result.passed:
                 valid_candidates.append(candidate)
 
@@ -182,13 +201,17 @@ class KernelSearchManager:
         # Sort by cost estimate
         valid_candidates_with_costs = []
         for candidate in valid_candidates:
-            cost_estimate = next(estimate for estimate in cost_estimates if estimate.schedule_id == candidate.schedule_id)
+            cost_estimate = next(
+                estimate
+                for estimate in cost_estimates
+                if estimate.schedule_id == candidate.schedule_id
+            )
             valid_candidates_with_costs.append((candidate, cost_estimate))
 
         valid_candidates_with_costs.sort(key=lambda x: x[1].total_cost)
 
         # Return top beam_width candidates
-        top_candidates = valid_candidates_with_costs[:self.beam_width]
+        top_candidates = valid_candidates_with_costs[: self.beam_width]
 
         if not top_candidates:
             return None
@@ -196,7 +219,12 @@ class KernelSearchManager:
         # Return best candidate (lowest cost)
         return top_candidates[0][0]
 
-    def select_best(self, candidates: List[CandidateSchedule], cost_estimates: List[CostEstimate], validation_results: List[ValidationResult]) -> Optional[CandidateSchedule]:
+    def select_best(
+        self,
+        candidates: list[CandidateSchedule],
+        cost_estimates: list[CostEstimate],
+        validation_results: list[ValidationResult],
+    ) -> CandidateSchedule | None:
         """Select best schedule using BEAM search.
 
         Args:
@@ -209,7 +237,7 @@ class KernelSearchManager:
         """
         return self.beam_search(candidates, cost_estimates, validation_results)
 
-    def get_search_metadata(self) -> Dict[str, any]:
+    def get_search_metadata(self) -> dict[str, Any]:
         """Get search metadata.
 
         Returns:

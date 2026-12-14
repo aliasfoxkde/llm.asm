@@ -12,7 +12,6 @@ import subprocess
 from pathlib import Path
 from statistics import median
 
-
 MODEL_FIELDS = (
     "architectures",
     "model_type",

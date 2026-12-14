@@ -5,7 +5,6 @@ from pathlib import Path
 
 from validate_inkling_adapter_inventory import validate_adapter
 
-
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 

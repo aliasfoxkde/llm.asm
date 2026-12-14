@@ -2,6 +2,7 @@
 """Validate actual IQ3_S F32 tensor reads against direct little-endian identity."""
 
 from __future__ import annotations
+
 import argparse
 import hashlib
 import io
@@ -11,6 +12,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
 import numpy as np
 import requests
 from gguf_q2_to_asmbin import GGML_F32, GGUF

@@ -21,18 +21,29 @@ import tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import export_weights as ew  # noqa: E402
-from gguf_iq4_nl import BLOCK_BYTES as IQ4_NL_BLOCK_BYTES, decode_iq4_nl  # noqa: E402
-from gguf_q4_k import BLOCK_BYTES as Q4_K_BLOCK_BYTES, decode_q4_k  # noqa: E402
-from gguf_q5_k import BLOCK_BYTES as Q5_K_BLOCK_BYTES, decode_q5_k  # noqa: E402
-from gguf_q6_k import BLOCK_BYTES as Q6_K_BLOCK_BYTES, decode_q6_k  # noqa: E402
-from gguf_iq3_s import BLOCK_BYTES as IQ3_S_BLOCK_BYTES, decode_iq3_s  # noqa: E402
-from gguf_iq3_xxs import BLOCK_BYTES as IQ3_XXS_BLOCK_BYTES, decode_iq3_xxs  # noqa: E402
-from gguf_iq2_xxs import BLOCK_BYTES as IQ2_XXS_BLOCK_BYTES, decode_iq2_xxs  # noqa: E402
-from gguf_iq2_xs import BLOCK_BYTES as IQ2_XS_BLOCK_BYTES, decode_iq2_xs  # noqa: E402
-from gguf_iq1_s import BLOCK_BYTES as IQ1_S_BLOCK_BYTES, decode_iq1_s  # noqa: E402
-from gguf_iq2_s import BLOCK_BYTES as IQ2_S_BLOCK_BYTES, decode_iq2_s  # noqa: E402
-from gguf_iq4_xs import BLOCK_BYTES as IQ4_XS_BLOCK_BYTES, decode_iq4_xs  # noqa: E402
+import export_weights as ew
+from gguf_iq1_s import BLOCK_BYTES as IQ1_S_BLOCK_BYTES
+from gguf_iq1_s import decode_iq1_s
+from gguf_iq2_s import BLOCK_BYTES as IQ2_S_BLOCK_BYTES
+from gguf_iq2_s import decode_iq2_s
+from gguf_iq2_xs import BLOCK_BYTES as IQ2_XS_BLOCK_BYTES
+from gguf_iq2_xs import decode_iq2_xs
+from gguf_iq2_xxs import BLOCK_BYTES as IQ2_XXS_BLOCK_BYTES
+from gguf_iq2_xxs import decode_iq2_xxs
+from gguf_iq3_s import BLOCK_BYTES as IQ3_S_BLOCK_BYTES
+from gguf_iq3_s import decode_iq3_s
+from gguf_iq3_xxs import BLOCK_BYTES as IQ3_XXS_BLOCK_BYTES
+from gguf_iq3_xxs import decode_iq3_xxs
+from gguf_iq4_nl import BLOCK_BYTES as IQ4_NL_BLOCK_BYTES
+from gguf_iq4_nl import decode_iq4_nl
+from gguf_iq4_xs import BLOCK_BYTES as IQ4_XS_BLOCK_BYTES
+from gguf_iq4_xs import decode_iq4_xs
+from gguf_q4_k import BLOCK_BYTES as Q4_K_BLOCK_BYTES
+from gguf_q4_k import decode_q4_k
+from gguf_q5_k import BLOCK_BYTES as Q5_K_BLOCK_BYTES
+from gguf_q5_k import decode_q5_k
+from gguf_q6_k import BLOCK_BYTES as Q6_K_BLOCK_BYTES
+from gguf_q6_k import decode_q6_k
 
 GGML_F32, GGML_F16, GGML_BF16 = 0, 1, 30
 GGML_Q8_0 = 8
@@ -93,9 +104,12 @@ class GGUF:
         self.tensors = {}
         for i, (name, dims, ttype, off) in enumerate(by_off):
             end = by_off[i + 1][3] if i + 1 < len(by_off) else file_size - data_start
-            self.tensors[name] = dict(
-                shape=tuple(reversed(dims)), type=ttype, start=data_start + off, nbytes=end - off
-            )
+            self.tensors[name] = {
+                "shape": tuple(reversed(dims)),
+                "type": ttype,
+                "start": data_start + off,
+                "nbytes": end - off,
+            }
 
     def _str(self):
         (n,) = struct.unpack("<Q", self.f.read(8))

@@ -12,7 +12,6 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q5_k import BLOCK_BYTES, QK_K, decode_q5_k
 from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 
@@ -33,7 +32,7 @@ def projection_python(decoded: np.ndarray, activation: np.ndarray) -> np.float32
     if decoded.ndim != 1 or activation.ndim != 1 or decoded.size != activation.size:
         raise ValueError("decoded row and activation must be matching one-dimensional vectors")
     acc = np.float32(0.0)
-    for weight, value in zip(decoded, activation):
+    for weight, value in zip(decoded, activation, strict=False):
         acc = np.float32(acc + np.float32(weight * value))
     return acc
 

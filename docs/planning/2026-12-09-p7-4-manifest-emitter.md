@@ -57,7 +57,7 @@ def emit_manifest(
     reliability: dict,
     status: str,
     validation: dict,
-    output_path: Path
+    output_path: Path,
 ) -> None:
     """Emit schema-compliant benchmark manifest."""
 ```

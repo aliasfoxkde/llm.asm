@@ -9,7 +9,6 @@ import json
 import re
 from pathlib import Path
 
-
 ADAPTER_REVISION = "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c"
 BASE_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
 VLLM_MODULES = {"wk_dv", "wo_ud", "wq_du", "wv_dv"}
@@ -81,7 +80,7 @@ def validate_adapter(
         if key in parsed:
             raise ValueError(f"duplicate adapter factor: {key}")
         parsed[key] = item
-    if len(parsed) != 24 * 4 * 2 or set(layer for layer, _, _ in parsed) != set(range(24)):
+    if len(parsed) != 24 * 4 * 2 or {layer for layer, _, _ in parsed} != set(range(24)):
         raise ValueError("adapter factors do not cover all 24 layers and four vLLM module families")
     rank = config["r"]
     for layer in range(24):

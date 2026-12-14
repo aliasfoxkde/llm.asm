@@ -10,9 +10,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_clip_gate_reference import clip_vector_trace, qkv_gate_trace
-
 
 FIXTURE = Path(__file__).parent / "reference/inkling_clip_gate_scalar_oracles.json"
 C_ORACLE = Path(__file__).parent / "reference/inkling_clip_gate_scalar_oracle.c"
@@ -41,6 +41,7 @@ def run_trace(inputs: dict) -> dict[str, float]:
 
 
 class InklingClipGateReferenceTest(unittest.TestCase):
+    fixture: Any
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

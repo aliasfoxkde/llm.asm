@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from generate_benchmark_dataset import generate_dataset  # noqa: E402
+from generate_benchmark_dataset import generate_dataset
 
 
 def _make_manifest(run_id: str, trust_label: str, created_at: str = "2026-12-09T12:00:00Z") -> dict:

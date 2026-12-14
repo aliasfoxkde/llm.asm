@@ -125,7 +125,7 @@ def test_malformed_artifacts(state: dict[str, Any]) -> TestResult:
             # Should fail clearly
             return TestResult("malformed_artifacts", True)
         return TestResult("malformed_artifacts", False, "Expected failure for malformed artifact")
-    except Exception as e:
+    except Exception:
         return TestResult("malformed_artifacts", True)  # Exception is expected
 
 
@@ -194,7 +194,7 @@ def run_regression_suite() -> RegressionSuite:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    args = parser.parse_args()
+    parser.parse_args()
 
     suite = run_regression_suite()
 

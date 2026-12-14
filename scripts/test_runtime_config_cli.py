@@ -13,11 +13,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from runtime_config_cli import (
+from runtime_config_cli import (  # noqa: E402
     canonical_digest,
     combine_calibrations,
     custom_profile,
@@ -35,6 +36,14 @@ def load(path: str) -> dict:
 
 
 class RuntimeConfigCliTests(unittest.TestCase):
+    calibration: Any
+    cpu_config: dict[str, Any]
+    current_t5500: Any
+    fedora: dict[str, Any]
+    qwen3: dict[str, Any]
+    qwen4: dict[str, Any]
+    t5500: dict[str, Any]
+    volta_config: dict[str, Any]
     @classmethod
     def setUpClass(cls) -> None:
         cls.cpu_config = load("2026-12-08-p5-1-runtime-config-cpu.json")
@@ -303,8 +312,9 @@ class RuntimeConfigCliTests(unittest.TestCase):
                 {"speed": -0.1, "intelligence_quality": 0.5, "concurrency": 0.3, "latency": 0.3},
                 {"speed": True, "intelligence_quality": 0.0, "concurrency": 0.0, "latency": 0.0},
             ):
-                with self.subTest(weights=weights), self.assertRaisesRegex(
-                    ValueError, "custom_weights_invalid"
+                with (
+                    self.subTest(weights=weights),
+                    self.assertRaisesRegex(ValueError, "custom_weights_invalid"),
                 ):
                     custom_profile(**inputs, weights=weights)
 
@@ -620,9 +630,10 @@ class RuntimeConfigCliTests(unittest.TestCase):
             config_path.write_text(json.dumps(config))
             model_path.write_text(json.dumps(model))
             output = io.StringIO()
-            with mock.patch.dict(
-                os.environ, {"CUDA_VISIBLE_DEVICES": ""}
-            ), contextlib.redirect_stdout(output):
+            with (
+                mock.patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ""}),
+                contextlib.redirect_stdout(output),
+            ):
                 code = main(
                     [
                         "validate",

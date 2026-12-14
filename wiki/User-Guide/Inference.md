@@ -76,21 +76,17 @@ import requests
 import json
 
 response = requests.post(
-    'http://localhost:8080/v1/chat/completions',
-    json={
-        'model': 'qwen3',
-        'messages': [{'role': 'user', 'content': 'Hello!'}],
-        'stream': True
-    },
-    stream=True
+    "http://localhost:8080/v1/chat/completions",
+    json={"model": "qwen3", "messages": [{"role": "user", "content": "Hello!"}], "stream": True},
+    stream=True,
 )
 
 for line in response.iter_lines():
     if line:
-        data = json.loads(line.decode('utf-8').replace('data: ', ''))
-        if 'choices' in data:
-            token = data['choices'][0]['delta'].get('content', '')
-            print(token, end='', flush=True)
+        data = json.loads(line.decode("utf-8").replace("data: ", ""))
+        if "choices" in data:
+            token = data["choices"][0]["delta"].get("content", "")
+            print(token, end="", flush=True)
 ```
 
 ## Performance Optimization

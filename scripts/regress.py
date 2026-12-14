@@ -124,7 +124,7 @@ def main():
                     else:
                         want = gm[key]
                         n = next(
-                            (i for i, (x, y) in enumerate(zip(toks, want)) if x != y),
+                            (i for i, (x, y) in enumerate(zip(toks, want, strict=False)) if x != y),
                             min(len(toks), len(want)),
                         )
                         ok = toks == want

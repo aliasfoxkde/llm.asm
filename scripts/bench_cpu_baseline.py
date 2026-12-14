@@ -254,7 +254,7 @@ def main():
         warmups.append(run_one("warmup", a.policy[0][1], threads[0], i + 1, warmup=True))
     runs = [run_one(name, cpus, n, rep) for name, cpus, n, rep in schedule]
     summary = {}
-    for name, cpus, n in profiles:
+    for name, _cpus, n in profiles:
         vals = sorted(x["decode_tok_s"] for x in runs if x["policy"] == name and x["threads"] == n)
         middle = len(vals) // 2
         median = vals[middle] if len(vals) % 2 else (vals[middle - 1] + vals[middle]) / 2
@@ -302,7 +302,7 @@ def main():
                 "CPU-only run; no GPU execution or model adapter evaluation.",
             ],
         },
-        "policies": {name: cpus for name, cpus in a.policy},
+        "policies": dict(a.policy),
         "threads": threads,
         "summary": summary,
         "warmups": warmups,

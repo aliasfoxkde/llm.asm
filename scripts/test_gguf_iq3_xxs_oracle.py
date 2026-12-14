@@ -2,6 +2,7 @@
 """Synthetic and compiled-C parity tests for the standalone IQ3_XXS decoder."""
 
 from __future__ import annotations
+
 import ctypes
 import hashlib
 import struct
@@ -9,6 +10,8 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
+
 import numpy as np
 from gguf_iq3_xxs import BLOCK_BYTES, IQ3XXS_GRID, KSIGNS_IQ2XS, decode_iq3_xxs
 
@@ -19,6 +22,9 @@ SIGNS_SHA256 = "a76742a603f8beca5212ecce0f1f02f11a4887fd2f7c8b15aca0ea3eb3380c31
 
 
 class IQ3XXSDecoderTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    tmp: Any
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(prefix="iq3-xxs-oracle-")

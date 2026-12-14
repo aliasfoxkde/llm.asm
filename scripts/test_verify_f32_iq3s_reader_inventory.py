@@ -2,8 +2,10 @@
 """Tests F32 identity checks and malformed bounded streams."""
 
 from __future__ import annotations
+
 import io
 import unittest
+
 from verify_f32_iq3s_reader_inventory import verify_stream
 
 

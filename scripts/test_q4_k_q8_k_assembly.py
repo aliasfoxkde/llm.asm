@@ -9,7 +9,6 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
 from gguf_q4_k import BLOCK_BYTES, decode_q4_k
 

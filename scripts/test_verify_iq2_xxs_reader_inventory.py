@@ -2,13 +2,15 @@
 """Tests exact ranges and P1.71 parity checks through the generic IQ2_XXS reader."""
 
 from __future__ import annotations
+
 import hashlib
 import io
 import unittest
 from unittest.mock import patch
+
+from gguf_q2_to_asmbin import GGML_IQ2_XXS, GGUF
+from verify_actual_iq2_xxs_inventory import ARTIFACT_FILE, ARTIFACT_SHA256, ARTIFACT_SIZE, EXPECTED
 from verify_iq2_xxs_reader_inventory import verify_inventory
-from verify_actual_iq2_xxs_inventory import ARTIFACT_FILE, ARTIFACT_SIZE, ARTIFACT_SHA256, EXPECTED
-from gguf_q2_to_asmbin import GGUF, GGML_IQ2_XXS
 
 
 class Response(io.BytesIO):

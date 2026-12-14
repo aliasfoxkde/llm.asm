@@ -10,9 +10,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_attention_reference import one_head_attention_trace
-
 
 FIXTURE = Path(__file__).parent / "reference/inkling_attention_scalar_oracles.json"
 C_ORACLE = Path(__file__).parent / "reference/inkling_attention_scalar_oracle.c"
@@ -24,13 +24,14 @@ def assert_trace_matches(test: unittest.TestCase, actual: dict, expected: dict) 
         actual_value = actual[name]
         if isinstance(expected_value, list):
             test.assertEqual(len(actual_value), len(expected_value), name)
-            for actual_item, expected_item in zip(actual_value, expected_value):
+            for actual_item, expected_item in zip(actual_value, expected_value, strict=False):
                 test.assertAlmostEqual(actual_item, expected_item, delta=1e-12, msg=name)
         else:
             test.assertAlmostEqual(actual_value, expected_value, delta=1e-12, msg=name)
 
 
 class InklingAttentionReferenceTest(unittest.TestCase):
+    fixture: Any
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

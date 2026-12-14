@@ -1,7 +1,6 @@
 import unittest
 
 import numpy as np
-
 from verify_inkling_q5_k_full_projection import quantize_q8_k_activation
 
 

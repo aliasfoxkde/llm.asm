@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from verify_inkling_q_clip_trace import clip_projection, parse_named_trace
+from verify_inkling_q_clip_trace import clip_projection, parse_named_trace  # noqa: E402
 
 
 class QClipTraceTests(unittest.TestCase):

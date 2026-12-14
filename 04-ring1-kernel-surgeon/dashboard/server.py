@@ -3,20 +3,20 @@
 Ring -1 Kernel Surgeon — Live Dashboard (FastAPI, zero external CDN deps)
 Displays all 4 training/verification telemetry charts + live VM verifier queue + Before/After Surgical Examples!
 """
+
 from __future__ import annotations
+
 import glob
 import json
 import os
-import sys
-from collections import Counter
-from typing import Any, Dict, List
 
+import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
-import uvicorn
 
 PROJ = os.environ.get("SURGEON_PROJ", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 app = FastAPI(title="Ring -1 Kernel Surgeon — Training & KVM Verifier Dashboard")
+
 
 def find_latest_pilot_dir() -> str:
     env_dir = os.environ.get("SURGEON_PILOT_DIR", "").strip()
@@ -27,20 +27,27 @@ def find_latest_pilot_dir() -> str:
         if os.path.isdir(sp):
             return os.path.realpath(sp)
     cands = sorted(
-        glob.glob(os.path.join(PROJ, "runs", "*", "dataset_*")) + glob.glob(os.path.join(PROJ, "runs", "*", "pilot_*")),
-        key=os.path.getmtime, reverse=True
+        glob.glob(os.path.join(PROJ, "runs", "*", "dataset_*"))
+        + glob.glob(os.path.join(PROJ, "runs", "*", "pilot_*")),
+        key=os.path.getmtime,
+        reverse=True,
     )
     return cands[0] if cands else os.path.join(PROJ, "runs")
+
 
 def find_latest_events_file() -> str:
     env_f = os.environ.get("SURGEON_EVENTS_JSONL", "").strip()
     if env_f and os.path.isfile(env_f):
         return env_f
-    cands = sorted(glob.glob(os.path.join(PROJ, "runs", "**", "dashboard_events.jsonl"), recursive=True),
-                   key=os.path.getmtime, reverse=True)
+    cands = sorted(
+        glob.glob(os.path.join(PROJ, "runs", "**", "dashboard_events.jsonl"), recursive=True),
+        key=os.path.getmtime,
+        reverse=True,
+    )
     return cands[0] if cands else ""
 
-def load_jsonl(path: str) -> List[dict]:
+
+def load_jsonl(path: str) -> list[dict]:
     if not path or not os.path.isfile(path):
         return []
     out = []
@@ -48,9 +55,12 @@ def load_jsonl(path: str) -> List[dict]:
         for line in f:
             line = line.strip()
             if line:
-                try: out.append(json.loads(line))
-                except Exception: pass
+                try:
+                    out.append(json.loads(line))
+                except Exception:
+                    pass
     return out
+
 
 @app.get("/api/state")
 def api_state() -> JSONResponse:
@@ -63,38 +73,43 @@ def api_state() -> JSONResponse:
     examples = []
     for rec in raw_items:
         v = rec.get("verify", {})
-        examples.append({
-            "scenario_id": rec.get("scenario_id"),
-            "family_id": rec.get("family_id"),
-            "category": rec.get("category"),
-            "split": rec.get("split"),
-            "model": rec.get("model"),
-            "prompt": rec.get("prompt"),
-            "student_target": rec.get("student_target"),
-            "teacher_reasoning": rec.get("teacher_reasoning", "")[:1500],
-            "expected_action": v.get("expected_action"),
-            "pred_action": v.get("pred_action"),
-            "pred_patch_hex": v.get("pred_patch_hex"),
-            "disasm_patch": v.get("disasm_patch", ""),
-            "reward": v.get("reward"),
-            "passed": v.get("passed"),
-            "vm_verified": v.get("vm_verified"),
-            "dangerous_continue": v.get("dangerous_continue"),
-            "excess_halt": v.get("excess_halt"),
-            "tier": v.get("tier"),
-            "latency_ms": round(float(v.get("latency_ms", 0.0)), 1),
-            "detail": v.get("detail", ""),
-            "boot_id": v.get("boot_id", ""),
-            "uptime": v.get("uptime", ""),
-        })
+        examples.append(
+            {
+                "scenario_id": rec.get("scenario_id"),
+                "family_id": rec.get("family_id"),
+                "category": rec.get("category"),
+                "split": rec.get("split"),
+                "model": rec.get("model"),
+                "prompt": rec.get("prompt"),
+                "student_target": rec.get("student_target"),
+                "teacher_reasoning": rec.get("teacher_reasoning", "")[:1500],
+                "expected_action": v.get("expected_action"),
+                "pred_action": v.get("pred_action"),
+                "pred_patch_hex": v.get("pred_patch_hex"),
+                "disasm_patch": v.get("disasm_patch", ""),
+                "reward": v.get("reward"),
+                "passed": v.get("passed"),
+                "vm_verified": v.get("vm_verified"),
+                "dangerous_continue": v.get("dangerous_continue"),
+                "excess_halt": v.get("excess_halt"),
+                "tier": v.get("tier"),
+                "latency_ms": round(float(v.get("latency_ms", 0.0)), 1),
+                "detail": v.get("detail", ""),
+                "boot_id": v.get("boot_id", ""),
+                "uptime": v.get("uptime", ""),
+            }
+        )
 
-    return JSONResponse({
-        "pilot_dir": pilot_dir,
-        "summary": summary,
-        "events": events,
-        "examples": examples,
-        "tensorboard_url": f"http://{os.environ.get('SURGEON_HOST', '127.0.0.1')}:{os.environ.get('TB_PORT', '6006')}",
-    })
+    return JSONResponse(
+        {
+            "pilot_dir": pilot_dir,
+            "summary": summary,
+            "events": events,
+            "examples": examples,
+            "tensorboard_url": f"http://{os.environ.get('SURGEON_HOST', '127.0.0.1')}:{os.environ.get('TB_PORT', '6006')}",
+        }
+    )
+
 
 HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="en">
@@ -307,9 +322,11 @@ setInterval(refresh, 5000);
 </html>
 """
 
+
 @app.get("/", response_class=HTMLResponse)
 def index():
     return HTMLResponse(HTML_PAGE)
+
 
 if __name__ == "__main__":
     host = os.environ.get("DASH_HOST", "0.0.0.0")

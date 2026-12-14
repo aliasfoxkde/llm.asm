@@ -234,7 +234,7 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"PASS P1.428; {type_name}×Q8_K project and independent reference match")
+    print(f"PASS P1.428; {type_name}xQ8_K project and independent reference match")
     return 0
 
 

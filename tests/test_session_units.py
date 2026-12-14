@@ -8,9 +8,9 @@ import pytest
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from session.coordinator import SessionCoordinator  # noqa: E402
-from session.state import SessionState_  # noqa: E402
-from session.types import Event, EventKind, Revision, SessionIdentity, SessionState  # noqa: E402
+from session.coordinator import SessionCoordinator
+from session.state import SessionState_
+from session.types import Event, EventKind, Revision, SessionIdentity, SessionState
 
 
 class TestSessionCoordinator:

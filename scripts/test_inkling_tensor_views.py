@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_tensor_views import (
     InklingTensorCatalog,
@@ -21,6 +22,10 @@ def load(name):
 
 
 class InklingTensorViewTests(unittest.TestCase):
+    inventory: dict[str, Any]
+    manifest: dict[str, Any]
+    role_map: dict[str, Any]
+    sidecar: dict[str, Any]
     def setUp(self):
         self.manifest = load("2026-12-04-inkling-model-manifest.json")
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")

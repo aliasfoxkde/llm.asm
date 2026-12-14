@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from audit_inkling_relative_sink_capture import parse_projection_trace
+from audit_inkling_relative_sink_capture import parse_projection_trace  # noqa: E402
 
 
 class RelativeSinkCaptureAuditTests(unittest.TestCase):

@@ -78,12 +78,16 @@ class ExecutionPlan:
         for visit in self.loop_visits:
             for op_name in visit.operators:
                 if op_name not in self.operators:
-                    raise ValueError(f"loop visit {visit.visit_id} references unknown operator: {op_name}")
+                    raise ValueError(
+                        f"loop visit {visit.visit_id} references unknown operator: {op_name}"
+                    )
 
         # Check that all state transitions reference valid operators
         for transition in self.state_transitions:
             if transition.operator not in self.operators:
-                raise ValueError(f"state transition references unknown operator: {transition.operator}")
+                raise ValueError(
+                    f"state transition references unknown operator: {transition.operator}"
+                )
 
     def get_operator(self, name: str) -> OperatorNode:
         """Get an operator by name."""

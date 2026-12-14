@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
+from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads  # noqa: E402
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 
@@ -28,7 +28,10 @@ def main() -> int:
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     args = parser.parse_args()
-    read = lambda name: json.loads((args.evidence_dir / name).read_text())
+
+    def read(name):
+        return json.loads((args.evidence_dir / name).read_text())
+
     catalog = InklingTensorCatalog.from_evidence(
         read("2026-12-04-inkling-model-manifest.json"),
         read("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"),

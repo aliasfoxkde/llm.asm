@@ -2,8 +2,10 @@
 """Tests bounded BF16 direct-expansion reader parity and malformed streams."""
 
 from __future__ import annotations
+
 import io
 import unittest
+
 from verify_bf16_iq3s_reader_inventory import verify_stream
 
 

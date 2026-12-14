@@ -173,7 +173,7 @@ def main():
 
     summaries = {}
     for name, _ in a.candidate:
-        for policy, cpuset, count in profiles:
+        for policy, _cpuset, count in profiles:
             values = sorted(
                 row["decode_tok_s"]
                 for row in runs
@@ -216,7 +216,7 @@ def main():
         "prompt_ids_sha256": hashlib.sha256(",".join(map(str, prompt_ids)).encode()).hexdigest(),
         "generation_tokens": a.generation_tokens,
         "threads": threads,
-        "policies": {name: cpuset for name, cpuset in policies},
+        "policies": dict(policies),
         "repetitions_per_profile": a.repetitions,
         "warmups_per_candidate": a.warmups,
         "schedule_seed": a.seed,

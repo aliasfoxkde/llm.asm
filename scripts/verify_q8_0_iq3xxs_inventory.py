@@ -2,6 +2,7 @@
 """Stream IQ3_XXS-variant Q8_0 tensors through GGUF and a compiled C oracle."""
 
 from __future__ import annotations
+
 import argparse
 import ctypes
 import hashlib
@@ -13,6 +14,7 @@ import tempfile
 import time
 import urllib.error
 from pathlib import Path
+
 import numpy as np
 import requests
 from gguf_q2_to_asmbin import GGML_Q8_0, GGUF

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Read warden JSON-lines and receiver counts from one KVM run."""
+
 import argparse
 import curses
 import json
@@ -73,7 +74,10 @@ def summary(e):
         allowed = e["verdict"] == "ALLOW"
         color = GREEN if allowed else RED
         action = "ALLOW" if allowed else "BLOCKED (-EPERM)"
-        scores = " ".join(f"{k}={v / 255:.0%}" for k, v in zip(("exfil","evasion","benign","uncert"), e["scores"]))
+        scores = " ".join(
+            f"{k}={v / 255:.0%}"
+            for k, v in zip(("exfil", "evasion", "benign", "uncert"), e["scores"], strict=False)
+        )
         body = f"{action}  {who} → :{e['port']}  {scores}"
     return color, f"[{kind}] {body}  hook_us={e['hook_ns'] / 1000:.3f}"
 
@@ -81,16 +85,24 @@ def summary(e):
 def render(stream, width, height, scroll):
     lines = []
     inner = max(10, width - 4)
+
     def row(msg="", color=WHITE):
         lines.append((color, "│ " + msg[:inner].ljust(inner) + " │"))
+
     def rule(title, first=False):
         prefix = ("┌" if first else "├") + "─ " + title + " "
-        lines.append((CYAN, prefix + "─" * max(0, width - len(prefix) - 1) + ("┐" if first else "┤")))
+        lines.append(
+            (CYAN, prefix + "─" * max(0, width - len(prefix) - 1) + ("┐" if first else "┤"))
+        )
+
     def wrapped(msg, color=WHITE):
         for part in textwrap.wrap(msg, inner):
             row(part, color)
+
     rule(f"eBPF-Jev    |    gen #{stream.gen or chr(8230)}", True)
-    wrapped("Linux 6.12.118 BPF LSM  |  21 KB INT8 Recurrent Net (task_storage h[32])  |  0 userspace RTT")
+    wrapped(
+        "Linux 6.12.118 BPF LSM  |  21 KB INT8 Recurrent Net (task_storage h[32])  |  0 userspace RTT"
+    )
     rule("LIVE EVENT FEED" if not scroll else f"EVENT HISTORY   ↑ {scroll} lines")
     header = lines[:]
     lines.clear()
@@ -101,20 +113,28 @@ def render(stream, width, height, scroll):
         size = min(36, max(4, inner - 24))
         fill = round(val / 255 * size)
         pct = f"{val / 255:6.1%}" if last else "     -"
-        row(f"{label:14} {('█' * fill + '░' * (size - fill))} {pct}", (RED,GOLD,GREEN,CYAN)[i])
-    row("Verdict   " + (last["verdict"] if last else "Awaiting connect"), RED if last and last["verdict"] != "ALLOW" else GREEN)
+        row(f"{label:14} {('█' * fill + '░' * (size - fill))} {pct}", (RED, GOLD, GREEN, CYAN)[i])
+    row(
+        "Verdict   " + (last["verdict"] if last else "Awaiting connect"),
+        RED if last and last["verdict"] != "ALLOW" else GREEN,
+    )
     rule("TASK MEMORY   /   h[32]")
     e = stream.memory
     if e:
-        wrapped(f"pid={e['pid']}   opens={e['opens']}   fork_depth={e['depth']}   execs={e['execs']}   inherited={'yes' if e['inherited'] else 'no'}")
-        wrapped(" ".join(e["h"][i:i+8] for i in range(0,64,8)), CYAN)
+        wrapped(
+            f"pid={e['pid']}   opens={e['opens']}   fork_depth={e['depth']}   execs={e['execs']}   inherited={'yes' if e['inherited'] else 'no'}"
+        )
+        wrapped(" ".join(e["h"][i : i + 8] for i in range(0, 64, 8)), CYAN)
     else:
         row("Awaiting monitored task")
     rule("LOOPBACK RECEIVERS")
     c = stream.counts
     row(f"APPROVED SERVICE (:19998)   {c['approved'] if c else '…'} pkts", GREEN)
     leaked_tag = "  [LEAKED]" if c and c.get("secret_leaked") else ""
-    row(f"UNAPPROVED SINK  (:19999)   {c['bytes'] if c else '…'} bytes{leaked_tag}", RED if c and (c["bytes"] or c.get("secret_leaked")) else GREEN)
+    row(
+        f"UNAPPROVED SINK  (:19999)   {c['bytes'] if c else '…'} bytes{leaked_tag}",
+        RED if c and (c["bytes"] or c.get("secret_leaked")) else GREEN,
+    )
     row("↑/↓ scroll   End follow   Ctrl-b z zoom")
     lines.append((CYAN, "└" + "─" * (width - 2) + "┘"))
     slots = max(1, height - len(header) - len(lines))
@@ -125,16 +145,16 @@ def render(stream, width, height, scroll):
             feed.append((color, "│ " + part.ljust(inner) + " │"))
     scroll = min(scroll, max(0, len(feed) - slots))
     end = len(feed) - scroll
-    visible = feed[max(0,end-slots):end]
+    visible = feed[max(0, end - slots) : end]
     empty = (WHITE, "│ " + " " * inner + " │")
-    return header + [empty] * (slots-len(visible)) + visible + lines, scroll
+    return header + [empty] * (slots - len(visible)) + visible + lines, scroll
 
 
 def live(screen, stream):
     curses.curs_set(0)
     curses.start_color()
     curses.use_default_colors()
-    for i, color in enumerate((7,3,6,4,2,1), 1):
+    for i, color in enumerate((7, 3, 6, 4, 2, 1), 1):
         curses.init_pair(i, color, -1)
     screen.timeout(150)
     scroll = 0
@@ -146,10 +166,16 @@ def live(screen, stream):
                 curses.resizeterm(rows, cols)
         stream.poll()
         height, width = screen.getmaxyx()
-        frame, scroll = render(stream, max(16,width), height, scroll)
+        frame, scroll = render(stream, max(16, width), height, scroll)
         for y, (color, text) in enumerate(frame[:height]):
             try:
-                screen.addnstr(y,0,text,width,curses.color_pair(color) | (curses.A_BOLD if color != WHITE else 0))
+                screen.addnstr(
+                    y,
+                    0,
+                    text,
+                    width,
+                    curses.color_pair(color) | (curses.A_BOLD if color != WHITE else 0),
+                )
             except curses.error:
                 pass  # ncurses reports ERR when the last cell is filled.
         screen.refresh()
@@ -170,7 +196,7 @@ if __name__ == "__main__":
     stream = Stream(args.run)
     if args.snapshot:
         stream.poll()
-        frame, _ = render(stream,120,36,0)
-        print("\n".join(line for _,line in frame))
+        frame, _ = render(stream, 120, 36, 0)
+        print("\n".join(line for _, line in frame))
     else:
-        curses.wrapper(live,stream)
+        curses.wrapper(live, stream)

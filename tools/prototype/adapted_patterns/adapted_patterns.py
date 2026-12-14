@@ -15,12 +15,12 @@ Each pattern is implemented as a standalone module with tests.
 """
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional
 
 
 @dataclass
 class PatternMetadata:
     """Metadata for an adapted pattern."""
+
     pattern_id: str
     source_project: str
     description: str
@@ -32,7 +32,7 @@ class AdaptedPatternManager:
 
     def __init__(self):
         """Initialize adapted pattern manager."""
-        self.patterns: Dict[str, PatternMetadata] = {}
+        self.patterns: dict[str, PatternMetadata] = {}
         self._register_patterns()
 
     def _register_patterns(self):
@@ -91,7 +91,7 @@ class AdaptedPatternManager:
         for pattern in patterns:
             self.patterns[pattern.pattern_id] = pattern
 
-    def get_pattern(self, pattern_id: str) -> Optional[PatternMetadata]:
+    def get_pattern(self, pattern_id: str) -> PatternMetadata | None:
         """Get pattern metadata by ID.
 
         Args:
@@ -102,7 +102,7 @@ class AdaptedPatternManager:
         """
         return self.patterns.get(pattern_id)
 
-    def list_patterns(self) -> List[PatternMetadata]:
+    def list_patterns(self) -> list[PatternMetadata]:
         """List all registered patterns.
 
         Returns:
@@ -110,7 +110,7 @@ class AdaptedPatternManager:
         """
         return list(self.patterns.values())
 
-    def get_patterns_by_source(self, source_project: str) -> List[PatternMetadata]:
+    def get_patterns_by_source(self, source_project: str) -> list[PatternMetadata]:
         """Get patterns by source project.
 
         Args:

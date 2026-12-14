@@ -7,6 +7,7 @@ under deterministic settings.
 Usage:
     python3 scripts/session_restore_validation.py [--turns N] [--out PATH]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -133,16 +134,16 @@ def validate_restore(args: argparse.Namespace) -> dict[str, Any]:
         ckpt_mgr.save("test-restore", manifest, ledger.all_events())
 
         # Phase 2: Restore from checkpoint
-        restored_manifest, restored_events = ckpt_mgr.load(
+        _restored_manifest, restored_events = ckpt_mgr.load(
             "test-restore", expected_identity=identity
         )
 
         # Verify events match
         assert len(restored_events) == len(ledger.all_events()), "Event count mismatch"
-        for orig, restored in zip(ledger.all_events(), restored_events):
-            assert (
-                orig.event_id == restored.event_id
-            ), f"Event ID mismatch: {orig.event_id} != {restored.event_id}"
+        for orig, restored in zip(ledger.all_events(), restored_events, strict=False):
+            assert orig.event_id == restored.event_id, (
+                f"Event ID mismatch: {orig.event_id} != {restored.event_id}"
+            )
             assert orig.content == restored.content, "Event content mismatch"
 
         # Phase 3: Reconstruct messages and generate continuation
@@ -155,7 +156,7 @@ def validate_restore(args: argparse.Namespace) -> dict[str, Any]:
 
         # Verify message reconstruction matches
         assert len(restored_messages) == len(original_messages), "Message count mismatch"
-        for omsg, rmsg in zip(original_messages, restored_messages):
+        for omsg, rmsg in zip(original_messages, restored_messages, strict=False):
             assert omsg["role"] == rmsg["role"], f"Role mismatch: {omsg['role']} != {rmsg['role']}"
             assert omsg["content"] == rmsg["content"], "Content mismatch"
 

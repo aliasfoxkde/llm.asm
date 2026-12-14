@@ -39,7 +39,6 @@ def main():
     token_ids = tokenizer.encode(text, add_special_tokens=False).ids
     chunk_count = min(args.chunks, len(token_ids) // args.ctx)
     first = args.ctx // 2
-    scored_per_chunk = args.ctx - 1 - first
     if chunk_count < 1:
         raise SystemExit("text is shorter than one context window")
 

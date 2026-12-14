@@ -2,6 +2,7 @@
 """Verify model-backed callback mapping for the Inkling FFN cross-layer mix."""
 
 from __future__ import annotations
+
 import argparse
 import gzip
 import hashlib

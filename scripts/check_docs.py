@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-
 ROOT = Path(__file__).resolve().parents[1]
 LINK_RE = re.compile(r"!?\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+[^)]*)?\)")
 TASK_ID_RE = re.compile(r"\*\*([A-Z]+(?:\d+)?\.\d+(?:[a-z]\d*)?)\s+—")

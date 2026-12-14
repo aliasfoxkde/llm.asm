@@ -9,7 +9,6 @@ import struct
 from pathlib import Path
 
 import numpy as np
-
 from verify_inkling_layer4_qkv_projections import read_trace
 
 EXPECTED_WEIGHT_SHA256 = "69a4f1c18709b406ef168f510714fa439d9c4c6b43fabbd2f101d9fed6742e08"

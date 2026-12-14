@@ -8,11 +8,19 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 
 class RouterNormalizeTests(unittest.TestCase):
+    argtypes: list[Any]
+    function: Any
+    library: Any
+    pointer: Any
+    restype: Any
+    root: Any
+    temporary: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.root = Path(__file__).resolve().parents[1]

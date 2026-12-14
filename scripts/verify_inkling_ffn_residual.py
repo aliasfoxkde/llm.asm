@@ -2,12 +2,14 @@
 """Check model-backed Inkling ffn_inp residual additions against F64 references."""
 
 from __future__ import annotations
+
 import argparse
 import gzip
 import hashlib
 import json
 import math
 from pathlib import Path
+
 import numpy as np
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"

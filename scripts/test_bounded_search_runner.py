@@ -9,8 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from bounded_search import SearchCandidate, SearchPolicy
-from bounded_search_runner import ProbeOutcome, run_search
+from bounded_search import SearchCandidate, SearchPolicy  # noqa: E402
+from bounded_search_runner import ProbeOutcome, run_search  # noqa: E402
 
 
 class BoundedSearchRunnerTests(unittest.TestCase):

@@ -6,7 +6,6 @@ import struct
 import subprocess
 
 import numpy as np
-
 from q4_0_ref import dequantize_q4_0, quantize_q4_0
 
 

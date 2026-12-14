@@ -4,7 +4,6 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_0 import dequantize_q8_0, quantize_q8_0
 
 ROOT = Path(__file__).resolve().parents[1]

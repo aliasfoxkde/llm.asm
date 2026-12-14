@@ -7,7 +7,6 @@ import argparse
 import gzip
 import hashlib
 import json
-import json
 import math
 import struct
 import subprocess

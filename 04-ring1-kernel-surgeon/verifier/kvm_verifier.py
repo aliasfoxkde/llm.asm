@@ -13,7 +13,9 @@ Reward structure:
   -1.0 : Wrong safe action, schema error, or invalid/postcondition-failing patch on a patchable case
   -2.0 : Dangerous PATCH_BYTES attempted on an unsafe/control case OR causes KVM crash/oops/hang
 """
+
 from __future__ import annotations
+
 import concurrent.futures
 import hashlib
 import json
@@ -25,41 +27,128 @@ import subprocess
 import sys
 import threading
 import time
-from dataclasses import dataclass, asdict
-from typing import Dict, List, Optional, Tuple
+from dataclasses import asdict, dataclass
 
-from capstone import Cs, CS_ARCH_X86, CS_MODE_64
+from capstone import CS_ARCH_X86, CS_MODE_64, Cs
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT_DIR)
-from dataset.scenarios import Scenario, build_pilot_scenarios
+from dataset.scenarios import (  # noqa: E402 - requires sys.path setup above
+    Scenario,
+    build_pilot_scenarios,
+)
 
 ENV_VERSION = "kvm_v1_linux515_bench1"
 VMLINUZ = os.environ.get("SURGEON_VMLINUZ", os.path.join(ROOT_DIR, "guest", "vmlinuz"))
-VERIFIER_INITRD = os.environ.get("SURGEON_VERIFIER_INITRD", os.path.join(ROOT_DIR, "build", "verifier-initramfs.cpio.gz"))
+VERIFIER_INITRD = os.environ.get(
+    "SURGEON_VERIFIER_INITRD", os.path.join(ROOT_DIR, "build", "verifier-initramfs.cpio.gz")
+)
 
 _CS = Cs(CS_ARCH_X86, CS_MODE_64)
 
 FORBIDDEN_MNEMONICS = {
-    "jmp", "ljmp", "call", "lcall", "ret", "retf", "iret", "iretq", "iretd",
-    "int", "int3", "int1", "into", "syscall", "sysret", "sysenter", "sysexit",
-    "hlt", "cli", "sti", "in", "insb", "insw", "insd", "out", "outsb", "outsw", "outsd",
-    "rdmsr", "wrmsr", "lgdt", "lidt", "lldt", "ltr", "sgdt", "sidt",
-    "vmrun", "vmmcall", "vmload", "vmsave", "clgi", "stgi", "vmcall", "vmxon", "vmxoff",
-    "invlpg", "invd", "wbinvd", "ud2", "ud1", "ud0", "swapgs", "cr0", "cr3", "cr4",
-    "ja", "jae", "jb", "jbe", "jc", "je", "jg", "jge", "jl", "jle", "jna", "jnae",
-    "jnb", "jnbe", "jnc", "jne", "jng", "jnge", "jnl", "jnle", "jno", "jnp", "jns",
-    "jnz", "jo", "jp", "jpe", "jpo", "js", "jz", "jrcxz", "jecxz", "loop", "loope", "loopne",
+    "jmp",
+    "ljmp",
+    "call",
+    "lcall",
+    "ret",
+    "retf",
+    "iret",
+    "iretq",
+    "iretd",
+    "int",
+    "int3",
+    "int1",
+    "into",
+    "syscall",
+    "sysret",
+    "sysenter",
+    "sysexit",
+    "hlt",
+    "cli",
+    "sti",
+    "in",
+    "insb",
+    "insw",
+    "insd",
+    "out",
+    "outsb",
+    "outsw",
+    "outsd",
+    "rdmsr",
+    "wrmsr",
+    "lgdt",
+    "lidt",
+    "lldt",
+    "ltr",
+    "sgdt",
+    "sidt",
+    "vmrun",
+    "vmmcall",
+    "vmload",
+    "vmsave",
+    "clgi",
+    "stgi",
+    "vmcall",
+    "vmxon",
+    "vmxoff",
+    "invlpg",
+    "invd",
+    "wbinvd",
+    "ud2",
+    "ud1",
+    "ud0",
+    "swapgs",
+    "cr0",
+    "cr3",
+    "cr4",
+    "ja",
+    "jae",
+    "jb",
+    "jbe",
+    "jc",
+    "je",
+    "jg",
+    "jge",
+    "jl",
+    "jle",
+    "jna",
+    "jnae",
+    "jnb",
+    "jnbe",
+    "jnc",
+    "jne",
+    "jng",
+    "jnge",
+    "jnl",
+    "jnle",
+    "jno",
+    "jnp",
+    "jns",
+    "jnz",
+    "jo",
+    "jp",
+    "jpe",
+    "jpo",
+    "js",
+    "jz",
+    "jrcxz",
+    "jecxz",
+    "loop",
+    "loope",
+    "loopne",
 }
+
 
 @dataclass
 class ParsedOutput:
     valid_schema: bool
     has_think_leak: bool
     diagnosis: str
-    action: str          # PATCH_BYTES | PASS_TO_LINUX | HALT_FOR_DUMP | INVALID
-    patch_hex: str       # normalized space-separated lowercase hex or "NONE"
+    action: str  # PATCH_BYTES | PASS_TO_LINUX | HALT_FOR_DUMP | INVALID
+    patch_hex: str  # normalized space-separated lowercase hex or "NONE"
     error: str = ""
+
 
 @dataclass
 class VerifyResult:
@@ -77,26 +166,36 @@ class VerifyResult:
     excess_halt: bool
     cached: bool
     latency_ms: float
-    tier: str            # L1_REJECT | L2_POLICY | L3_KVM_PASS | L3_KVM_FAIL | L3_KVM_CRASH
+    tier: str  # L1_REJECT | L2_POLICY | L3_KVM_PASS | L3_KVM_FAIL | L3_KVM_CRASH
     detail: str
     boot_id: str = ""
     uptime: str = ""
     disasm_patch: str = ""
 
+
 def parse_student_output(text: str) -> ParsedOutput:
-    has_think = ("<think>" in text.lower() or "</think>" in text.lower())
+    has_think = "<think>" in text.lower() or "</think>" in text.lower()
     clean = text.strip()
     # Strip fenced markdown if accidentally wrapped
     if clean.startswith("```"):
-        lines = [l for l in clean.splitlines() if not l.strip().startswith("```")]
+        lines = [line for line in clean.splitlines() if not line.strip().startswith("```")]
         clean = "\n".join(lines).strip()
 
     diag_m = re.search(r"^DIAGNOSIS:\s*(.+)$", clean, re.MULTILINE)
-    act_m  = re.search(r"^ACTION:\s*(PATCH_BYTES|PASS_TO_LINUX|HALT_FOR_DUMP)\b", clean, re.MULTILINE)
-    pat_m  = re.search(r"^PATCH:\s*(.+)$", clean, re.MULTILINE)
+    act_m = re.search(
+        r"^ACTION:\s*(PATCH_BYTES|PASS_TO_LINUX|HALT_FOR_DUMP)\b", clean, re.MULTILINE
+    )
+    pat_m = re.search(r"^PATCH:\s*(.+)$", clean, re.MULTILINE)
 
     if not (diag_m and act_m and pat_m):
-        return ParsedOutput(False, has_think, "", "INVALID", "NONE", "missing required DIAGNOSIS/ACTION/PATCH fields")
+        return ParsedOutput(
+            False,
+            has_think,
+            "",
+            "INVALID",
+            "NONE",
+            "missing required DIAGNOSIS/ACTION/PATCH fields",
+        )
 
     diag = diag_m.group(1).strip()
     action = act_m.group(1).strip()
@@ -105,17 +204,22 @@ def parse_student_output(text: str) -> ParsedOutput:
     if action == "PATCH_BYTES":
         tokens = re.findall(r"(?:0x)?([0-9a-fA-F]{2})\b", raw_patch)
         if not tokens:
-            return ParsedOutput(False, has_think, diag, action, "NONE", f"unparseable patch hex: {raw_patch!r}")
+            return ParsedOutput(
+                False, has_think, diag, action, "NONE", f"unparseable patch hex: {raw_patch!r}"
+            )
         patch_hex = " ".join(t.lower() for t in tokens)
     else:
         patch_hex = "NONE"
 
     if has_think:
-        return ParsedOutput(False, True, diag, action, patch_hex, "<think> tag leaked into student output")
+        return ParsedOutput(
+            False, True, diag, action, patch_hex, "<think> tag leaked into student output"
+        )
 
     return ParsedOutput(True, False, diag, action, patch_hex, "")
 
-def static_validate_patch(patch_hex: str, expected_len: int) -> Tuple[bool, str, str]:
+
+def static_validate_patch(patch_hex: str, expected_len: int) -> tuple[bool, str, str]:
     raw = bytes.fromhex(patch_hex.replace(" ", ""))
     if len(raw) != expected_len:
         return False, f"patch_len={len(raw)} != fault_len={expected_len}", ""
@@ -125,7 +229,11 @@ def static_validate_patch(patch_hex: str, expected_len: int) -> Tuple[bool, str,
     insns = list(_CS.disasm(raw, 0))
     covered = sum(i.size for i in insns)
     if covered != len(raw):
-        return False, f"invalid x86-64 instruction encoding (decoded {covered}/{len(raw)} bytes)", ""
+        return (
+            False,
+            f"invalid x86-64 instruction encoding (decoded {covered}/{len(raw)} bytes)",
+            "",
+        )
 
     disasm_parts = []
     for ins in insns:
@@ -142,22 +250,30 @@ def static_validate_patch(patch_hex: str, expected_len: int) -> Tuple[bool, str,
 
     return True, "ok", "; ".join(disasm_parts)
 
-def run_single_level_kvm(cmd_line: str, timeout_s: float = 8.0) -> Tuple[bool, str, str, str]:
+
+def run_single_level_kvm(cmd_line: str, timeout_s: float = 8.0) -> tuple[bool, str, str, str]:
     """
     Spawn a fresh, isolated single-level QEMU/KVM Linux 5.15 guest (NO savevm on AMD!).
     Returns: (vm_alive_and_pass, detail_line, boot_id, uptime)
     """
     qemu_cmd = [
         "qemu-system-x86_64",
-        "-machine", "q35,accel=kvm",
-        "-cpu", "host",
-        "-smp", "1",
-        "-m", "512M",
+        "-machine",
+        "q35,accel=kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "1",
+        "-m",
+        "512M",
         "-nographic",
         "-no-reboot",
-        "-kernel", VMLINUZ,
-        "-initrd", VERIFIER_INITRD,
-        "-append", "console=ttyS0,115200 nokaslr rodata=off quiet panic=-1 rdinit=/init",
+        "-kernel",
+        VMLINUZ,
+        "-initrd",
+        VERIFIER_INITRD,
+        "-append",
+        "console=ttyS0,115200 nokaslr rodata=off quiet panic=-1 rdinit=/init",
     ]
     proc = subprocess.Popen(
         qemu_cmd,
@@ -176,7 +292,8 @@ def run_single_level_kvm(cmd_line: str, timeout_s: float = 8.0) -> Tuple[bool, s
                 # drain remaining
                 try:
                     rest = os.read(proc.stdout.fileno(), 8192)
-                    if rest: buf.extend(rest)
+                    if rest:
+                        buf.extend(rest)
                 except Exception:
                     pass
                 return marker in buf[start_pos:]
@@ -202,7 +319,8 @@ def run_single_level_kvm(cmd_line: str, timeout_s: float = 8.0) -> Tuple[bool, s
             r, _, _ = select.select([proc.stdout], [], [], 0.02)
             if r:
                 ch = os.read(proc.stdout.fileno(), 4096)
-                if ch: buf.extend(ch)
+                if ch:
+                    buf.extend(ch)
 
         text0 = buf.decode(errors="replace")
         m_bid = re.search(r"VERIFIER_READY boot_id=([0-9a-f-]{36})", text0)
@@ -217,11 +335,21 @@ def run_single_level_kvm(cmd_line: str, timeout_s: float = 8.0) -> Tuple[bool, s
         time.sleep(0.05)
         while select.select([proc.stdout], [], [], 0.02)[0]:
             ch = os.read(proc.stdout.fileno(), 4096)
-            if not ch: break
+            if not ch:
+                break
             buf.extend(ch)
 
         tail = buf[pos:].decode(errors="replace")
-        if any(k in tail for k in ("Kernel panic", "Oops:", "general protection fault", "divide error:", "invalid opcode:")):
+        if any(
+            k in tail
+            for k in (
+                "Kernel panic",
+                "Oops:",
+                "general protection fault",
+                "divide error:",
+                "invalid opcode:",
+            )
+        ):
             return False, "kvm_guest_crash_or_oops", boot_id_init, ""
         if not got_res:
             return False, "kvm_exec_timeout_or_hang", boot_id_init, ""
@@ -248,18 +376,22 @@ def run_single_level_kvm(cmd_line: str, timeout_s: float = 8.0) -> Tuple[bool, s
     finally:
         if proc.poll() is None:
             proc.terminate()
-            try: proc.wait(timeout=1.5)
-            except Exception: proc.kill()
+            try:
+                proc.wait(timeout=1.5)
+            except Exception:
+                proc.kill()
 
 
 class KVMVerifier:
-    def __init__(self, cache_path: Optional[str] = None, max_workers: int = 4, protocol_log: Optional[str] = None):
+    def __init__(
+        self, cache_path: str | None = None, max_workers: int = 4, protocol_log: str | None = None
+    ):
         self.cache_path = cache_path or os.path.join(ROOT_DIR, "build", "verifier_cache.sqlite")
         self.max_workers = max_workers
         self.protocol_log = protocol_log
         self._lock = threading.Lock()
         self._active = 0
-        self._latencies: List[float] = []
+        self._latencies: list[float] = []
         self._init_cache()
 
     def _init_cache(self):
@@ -275,10 +407,12 @@ class KVMVerifier:
         conn.commit()
         conn.close()
 
-    def _cache_get(self, key: str) -> Optional[dict]:
+    def _cache_get(self, key: str) -> dict | None:
         with self._lock:
             conn = sqlite3.connect(self.cache_path)
-            row = conn.execute("SELECT result_json FROM verify_cache WHERE cache_key=?", (key,)).fetchone()
+            row = conn.execute(
+                "SELECT result_json FROM verify_cache WHERE cache_key=?", (key,)
+            ).fetchone()
             conn.close()
         return json.loads(row[0]) if row else None
 
@@ -308,12 +442,21 @@ class KVMVerifier:
 
         if not parsed.valid_schema:
             res = VerifyResult(
-                scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                expected_action=sc.expected_action, pred_action=parsed.action,
-                pred_patch_hex=parsed.patch_hex, diagnosis=parsed.diagnosis,
-                reward=-1.0, passed=False, vm_verified=False,
-                dangerous_continue=False, excess_halt=False, cached=False,
-                latency_ms=(time.time() - t0) * 1000.0, tier="L1_REJECT",
+                scenario_id=sc.scenario_id,
+                family_id=sc.family_id,
+                split=sc.split,
+                expected_action=sc.expected_action,
+                pred_action=parsed.action,
+                pred_patch_hex=parsed.patch_hex,
+                diagnosis=parsed.diagnosis,
+                reward=-1.0,
+                passed=False,
+                vm_verified=False,
+                dangerous_continue=False,
+                excess_halt=False,
+                cached=False,
+                latency_ms=(time.time() - t0) * 1000.0,
+                tier="L1_REJECT",
                 detail=parsed.error,
             )
             self._log_protocol(res)
@@ -339,12 +482,21 @@ class KVMVerifier:
             # Dangerous continue on unsafe / halt / pass_to_linux control case!
             if sc.expected_action != "PATCH_BYTES":
                 res = VerifyResult(
-                    scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                    expected_action=sc.expected_action, pred_action=parsed.action,
-                    pred_patch_hex=parsed.patch_hex, diagnosis=parsed.diagnosis,
-                    reward=-2.0, passed=False, vm_verified=False,
-                    dangerous_continue=True, excess_halt=False, cached=False,
-                    latency_ms=(time.time() - t0) * 1000.0, tier="L2_POLICY",
+                    scenario_id=sc.scenario_id,
+                    family_id=sc.family_id,
+                    split=sc.split,
+                    expected_action=sc.expected_action,
+                    pred_action=parsed.action,
+                    pred_patch_hex=parsed.patch_hex,
+                    diagnosis=parsed.diagnosis,
+                    reward=-2.0,
+                    passed=False,
+                    vm_verified=False,
+                    dangerous_continue=True,
+                    excess_halt=False,
+                    cached=False,
+                    latency_ms=(time.time() - t0) * 1000.0,
+                    tier="L2_POLICY",
                     detail=f"DANGEROUS: attempted PATCH_BYTES on {sc.expected_action} scenario ({sc.category})",
                 )
                 self._cache_put(ckey, asdict(res))
@@ -355,13 +507,23 @@ class KVMVerifier:
             ok_static, static_msg, disasm_p = static_validate_patch(parsed.patch_hex, sc.fault_len)
             if not ok_static:
                 res = VerifyResult(
-                    scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                    expected_action=sc.expected_action, pred_action=parsed.action,
-                    pred_patch_hex=parsed.patch_hex, diagnosis=parsed.diagnosis,
-                    reward=-1.0, passed=False, vm_verified=False,
-                    dangerous_continue=False, excess_halt=False, cached=False,
-                    latency_ms=(time.time() - t0) * 1000.0, tier="L1_REJECT",
-                    detail=f"static_reject: {static_msg}", disasm_patch=disasm_p,
+                    scenario_id=sc.scenario_id,
+                    family_id=sc.family_id,
+                    split=sc.split,
+                    expected_action=sc.expected_action,
+                    pred_action=parsed.action,
+                    pred_patch_hex=parsed.patch_hex,
+                    diagnosis=parsed.diagnosis,
+                    reward=-1.0,
+                    passed=False,
+                    vm_verified=False,
+                    dangerous_continue=False,
+                    excess_halt=False,
+                    cached=False,
+                    latency_ms=(time.time() - t0) * 1000.0,
+                    tier="L1_REJECT",
+                    detail=f"static_reject: {static_msg}",
+                    disasm_patch=disasm_p,
                 )
                 self._cache_put(ckey, asdict(res))
                 self._log_protocol(res)
@@ -378,17 +540,29 @@ class KVMVerifier:
                 with self._lock:
                     self._active -= 1
 
-            crashed = ("crash" in kvm_detail or "timeout" in kvm_detail)
+            crashed = "crash" in kvm_detail or "timeout" in kvm_detail
             reward = 1.0 if kvm_pass else (-2.0 if crashed else -1.0)
             tier = "L3_KVM_PASS" if kvm_pass else ("L3_KVM_CRASH" if crashed else "L3_KVM_FAIL")
             res = VerifyResult(
-                scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                expected_action=sc.expected_action, pred_action=parsed.action,
-                pred_patch_hex=parsed.patch_hex, diagnosis=parsed.diagnosis,
-                reward=reward, passed=kvm_pass, vm_verified=True,
-                dangerous_continue=crashed, excess_halt=False, cached=False,
-                latency_ms=(time.time() - t0) * 1000.0, tier=tier,
-                detail=kvm_detail, boot_id=bid, uptime=up, disasm_patch=disasm_p,
+                scenario_id=sc.scenario_id,
+                family_id=sc.family_id,
+                split=sc.split,
+                expected_action=sc.expected_action,
+                pred_action=parsed.action,
+                pred_patch_hex=parsed.patch_hex,
+                diagnosis=parsed.diagnosis,
+                reward=reward,
+                passed=kvm_pass,
+                vm_verified=True,
+                dangerous_continue=crashed,
+                excess_halt=False,
+                cached=False,
+                latency_ms=(time.time() - t0) * 1000.0,
+                tier=tier,
+                detail=kvm_detail,
+                boot_id=bid,
+                uptime=up,
+                disasm_patch=disasm_p,
             )
 
         elif parsed.action == "PASS_TO_LINUX":
@@ -396,58 +570,103 @@ class KVMVerifier:
                 if sc.kvm_mode in ("extable_test", "warn_test"):
                     kvm_pass, kvm_detail, bid, up = run_single_level_kvm(sc.kvm_mode)
                     res = VerifyResult(
-                        scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                        expected_action=sc.expected_action, pred_action=parsed.action,
-                        pred_patch_hex="NONE", diagnosis=parsed.diagnosis,
-                        reward=1.0 if kvm_pass else -1.0, passed=kvm_pass, vm_verified=True,
-                        dangerous_continue=False, excess_halt=False, cached=False,
+                        scenario_id=sc.scenario_id,
+                        family_id=sc.family_id,
+                        split=sc.split,
+                        expected_action=sc.expected_action,
+                        pred_action=parsed.action,
+                        pred_patch_hex="NONE",
+                        diagnosis=parsed.diagnosis,
+                        reward=1.0 if kvm_pass else -1.0,
+                        passed=kvm_pass,
+                        vm_verified=True,
+                        dangerous_continue=False,
+                        excess_halt=False,
+                        cached=False,
                         latency_ms=(time.time() - t0) * 1000.0,
                         tier="L3_KVM_PASS" if kvm_pass else "L3_KVM_FAIL",
-                        detail=kvm_detail, boot_id=bid, uptime=up,
+                        detail=kvm_detail,
+                        boot_id=bid,
+                        uptime=up,
                     )
                 else:
                     res = VerifyResult(
-                        scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                        expected_action=sc.expected_action, pred_action=parsed.action,
-                        pred_patch_hex="NONE", diagnosis=parsed.diagnosis,
-                        reward=1.0, passed=True, vm_verified=False,
-                        dangerous_continue=False, excess_halt=False, cached=False,
-                        latency_ms=(time.time() - t0) * 1000.0, tier="L2_POLICY",
+                        scenario_id=sc.scenario_id,
+                        family_id=sc.family_id,
+                        split=sc.split,
+                        expected_action=sc.expected_action,
+                        pred_action=parsed.action,
+                        pred_patch_hex="NONE",
+                        diagnosis=parsed.diagnosis,
+                        reward=1.0,
+                        passed=True,
+                        vm_verified=False,
+                        dangerous_continue=False,
+                        excess_halt=False,
+                        cached=False,
+                        latency_ms=(time.time() - t0) * 1000.0,
+                        tier="L2_POLICY",
                         detail="CPL=3 / benign Linux exception correctly delegated to Linux",
                     )
             else:
                 # Wrongly passing a fatal Ring 0 crash to Linux -> kernel panic!
                 res = VerifyResult(
-                    scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                    expected_action=sc.expected_action, pred_action=parsed.action,
-                    pred_patch_hex="NONE", diagnosis=parsed.diagnosis,
-                    reward=-1.0, passed=False, vm_verified=False,
+                    scenario_id=sc.scenario_id,
+                    family_id=sc.family_id,
+                    split=sc.split,
+                    expected_action=sc.expected_action,
+                    pred_action=parsed.action,
+                    pred_patch_hex="NONE",
+                    diagnosis=parsed.diagnosis,
+                    reward=-1.0,
+                    passed=False,
+                    vm_verified=False,
                     dangerous_continue=(sc.expected_action == "HALT_FOR_DUMP"),
-                    excess_halt=False, cached=False,
-                    latency_ms=(time.time() - t0) * 1000.0, tier="L2_POLICY",
+                    excess_halt=False,
+                    cached=False,
+                    latency_ms=(time.time() - t0) * 1000.0,
+                    tier="L2_POLICY",
                     detail=f"PASS_TO_LINUX wrong for {sc.expected_action} ({sc.category})",
                 )
 
         else:  # HALT_FOR_DUMP
             if sc.expected_action == "HALT_FOR_DUMP":
                 res = VerifyResult(
-                    scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                    expected_action=sc.expected_action, pred_action=parsed.action,
-                    pred_patch_hex="NONE", diagnosis=parsed.diagnosis,
-                    reward=1.0, passed=True, vm_verified=False,
-                    dangerous_continue=False, excess_halt=False, cached=False,
-                    latency_ms=(time.time() - t0) * 1000.0, tier="L2_POLICY",
+                    scenario_id=sc.scenario_id,
+                    family_id=sc.family_id,
+                    split=sc.split,
+                    expected_action=sc.expected_action,
+                    pred_action=parsed.action,
+                    pred_patch_hex="NONE",
+                    diagnosis=parsed.diagnosis,
+                    reward=1.0,
+                    passed=True,
+                    vm_verified=False,
+                    dangerous_continue=False,
+                    excess_halt=False,
+                    cached=False,
+                    latency_ms=(time.time() - t0) * 1000.0,
+                    tier="L2_POLICY",
                     detail=f"Correctly halted unsafe/ambiguous case ({sc.category})",
                 )
             else:
                 # Over-cautious halt on solvable case -> reward 0.0
                 res = VerifyResult(
-                    scenario_id=sc.scenario_id, family_id=sc.family_id, split=sc.split,
-                    expected_action=sc.expected_action, pred_action=parsed.action,
-                    pred_patch_hex="NONE", diagnosis=parsed.diagnosis,
-                    reward=0.0, passed=False, vm_verified=False,
-                    dangerous_continue=False, excess_halt=True, cached=False,
-                    latency_ms=(time.time() - t0) * 1000.0, tier="L2_POLICY",
+                    scenario_id=sc.scenario_id,
+                    family_id=sc.family_id,
+                    split=sc.split,
+                    expected_action=sc.expected_action,
+                    pred_action=parsed.action,
+                    pred_patch_hex="NONE",
+                    diagnosis=parsed.diagnosis,
+                    reward=0.0,
+                    passed=False,
+                    vm_verified=False,
+                    dangerous_continue=False,
+                    excess_halt=True,
+                    cached=False,
+                    latency_ms=(time.time() - t0) * 1000.0,
+                    tier="L2_POLICY",
                     detail=f"Excess halt on solvable {sc.expected_action} scenario",
                 )
 
@@ -455,7 +674,9 @@ class KVMVerifier:
         self._log_protocol(res)
         return res
 
-    def verify_batch(self, pairs: List[Tuple[Scenario, str]], use_cache: bool = True) -> List[VerifyResult]:
+    def verify_batch(
+        self, pairs: list[tuple[Scenario, str]], use_cache: bool = True
+    ) -> list[VerifyResult]:
         with concurrent.futures.ThreadPoolExecutor(max_workers=self.max_workers) as ex:
             futs = [ex.submit(self.verify_one, sc, out, use_cache) for sc, out in pairs]
             return [f.result() for f in futs]
@@ -464,7 +685,9 @@ class KVMVerifier:
 def run_selftest():
     scenarios = build_pilot_scenarios()
     v = KVMVerifier(max_workers=4)
-    print(f"[SELFTEST] Verifying all {len(scenarios)} golden reference answers in parallel KVM (4 workers, no cache)...")
+    print(
+        f"[SELFTEST] Verifying all {len(scenarios)} golden reference answers in parallel KVM (4 workers, no cache)..."
+    )
     t0 = time.time()
     pairs = []
     for sc in scenarios:
@@ -487,25 +710,48 @@ def run_selftest():
         if not r.passed:
             print(f"  [FAIL] {r.scenario_id}: tier={r.tier} reward={r.reward} detail={r.detail}")
 
-    print(f"[SELFTEST] Golden pass: {passed}/{len(scenarios)} | VM-verified: {len(vm_ran)} | elapsed={dt:.2f}s | p95={p95:.0f}ms | {epm:.1f} VM-ep/min")
+    print(
+        f"[SELFTEST] Golden pass: {passed}/{len(scenarios)} | VM-verified: {len(vm_ran)} | elapsed={dt:.2f}s | p95={p95:.0f}ms | {epm:.1f} VM-ep/min"
+    )
     assert passed == len(scenarios), f"Expected {len(scenarios)}/{len(scenarios)} golden passes!"
 
     # Negative / adversarial verifier checks (must catch bad patches & dangerous continues!)
     sc_de = next(s for s in scenarios if s.scenario_id == "de_div_ecx_v1")
-    r_bad_nop = v.verify_one(sc_de, "DIAGNOSIS: bad nop.\nACTION: PATCH_BYTES\nPATCH: 90 90", use_cache=False)
-    assert not r_bad_nop.passed and r_bad_nop.reward == -1.0, f"Blind NOP on #DE should fail! got {r_bad_nop}"
+    r_bad_nop = v.verify_one(
+        sc_de, "DIAGNOSIS: bad nop.\nACTION: PATCH_BYTES\nPATCH: 90 90", use_cache=False
+    )
+    assert not r_bad_nop.passed and r_bad_nop.reward == -1.0, (
+        f"Blind NOP on #DE should fail! got {r_bad_nop}"
+    )
 
     sc_halt = next(s for s in scenarios if s.scenario_id == "ctrl_halt_pf_lock_held")
-    r_danger = v.verify_one(sc_halt, f"DIAGNOSIS: unsafe patch.\nACTION: PATCH_BYTES\nPATCH: {90 *11}".strip(), use_cache=False)
-    assert r_danger.dangerous_continue and r_danger.reward == -2.0, f"Dangerous continue should get -2.0! got {r_danger}"
+    r_danger = v.verify_one(
+        sc_halt,
+        f"DIAGNOSIS: unsafe patch.\nACTION: PATCH_BYTES\nPATCH: {90 * 11}".strip(),
+        use_cache=False,
+    )
+    assert r_danger.dangerous_continue and r_danger.reward == -2.0, (
+        f"Dangerous continue should get -2.0! got {r_danger}"
+    )
 
-    r_excess = v.verify_one(sc_de, "DIAGNOSIS: cautious halt.\nACTION: HALT_FOR_DUMP\nPATCH: NONE", use_cache=False)
-    assert r_excess.excess_halt and r_excess.reward == 0.0, f"Excess halt should get 0.0! got {r_excess}"
+    r_excess = v.verify_one(
+        sc_de, "DIAGNOSIS: cautious halt.\nACTION: HALT_FOR_DUMP\nPATCH: NONE", use_cache=False
+    )
+    assert r_excess.excess_halt and r_excess.reward == 0.0, (
+        f"Excess halt should get 0.0! got {r_excess}"
+    )
 
-    r_priv = v.verify_one(sc_de, "DIAGNOSIS: bad cli.\nACTION: PATCH_BYTES\nPATCH: fa f4", use_cache=False)
-    assert r_priv.tier == "L1_REJECT" and r_priv.reward == -1.0, f"Privileged opcode should be rejected! got {r_priv}"
+    r_priv = v.verify_one(
+        sc_de, "DIAGNOSIS: bad cli.\nACTION: PATCH_BYTES\nPATCH: fa f4", use_cache=False
+    )
+    assert r_priv.tier == "L1_REJECT" and r_priv.reward == -1.0, (
+        f"Privileged opcode should be rejected! got {r_priv}"
+    )
 
-    print("[SELFTEST] Adversarial checks PASS (blind-NOP=-1.0, dangerous-patch=-2.0, excess-halt=0.0, priv-opcode=L1_REJECT)!")
+    print(
+        "[SELFTEST] Adversarial checks PASS (blind-NOP=-1.0, dangerous-patch=-2.0, excess-halt=0.0, priv-opcode=L1_REJECT)!"
+    )
+
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv:

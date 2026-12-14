@@ -50,7 +50,7 @@ def main():
             s = int(rng.integers(0, len(ids) - L))
             csv = ",".join(map(str, ids[s : s + L]))
             out = {}
-            for b in [a.ref] + bins:
+            for b in [a.ref, *bins]:
                 f = os.path.join(td, b + ".bin")
                 subprocess.run(
                     [

@@ -10,11 +10,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from bounded_search_artifacts import (
+from bounded_search_artifacts import (  # noqa: E402
     SearchArtifactError,
     main,
     persist_search_result,
@@ -24,6 +25,13 @@ from bounded_search_artifacts import (
 
 
 class BoundedSearchArtifactTests(unittest.TestCase):
+    logs: dict[str, Any]
+    result: dict[str, Any]
+    result_path: Any
+    root: Path
+    run_dir: Any
+    store: Any
+    temp: Any
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

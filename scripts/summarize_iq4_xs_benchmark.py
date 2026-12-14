@@ -15,7 +15,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     rows = {"scalar": [], "sse41": []}
-    for line_number, line in enumerate(args.raw.read_text(encoding="utf-8").splitlines(), 1):
+    for _line_number, line in enumerate(args.raw.read_text(encoding="utf-8").splitlines(), 1):
         if line.startswith("rep\t") or not line:
             continue
         rep, order, variant, duration, output_rows, checksum = line.split("\t")

@@ -11,9 +11,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-
 from repack_gguf_q8_0 import repack_q8_0_split_rows
-
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "scripts/reference/q8_matmul_row_harness.c"

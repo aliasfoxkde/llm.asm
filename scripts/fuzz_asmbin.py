@@ -24,7 +24,7 @@ import tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import export_weights as ew  # noqa: E402
+import export_weights as ew
 
 # header fields: (name, offset, struct format)
 FIELDS = [
@@ -69,8 +69,8 @@ def make_model(td, tokenizer, vocab):
         "model.embed_tokens.weight": rng.standard_normal((vocab, dim)) * 0.1,
         "model.norm.weight": np.ones(dim),
     }
-    for l in range(nl):
-        p = f"model.layers.{l}"
+    for ln in range(nl):
+        p = f"model.layers.{ln}"
         t[f"{p}.input_layernorm.weight"] = np.ones(dim)
         t[f"{p}.post_attention_layernorm.weight"] = np.ones(dim)
         t[f"{p}.self_attn.q_norm.weight"] = np.ones(hd)

@@ -13,7 +13,6 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
-
 from gguf_iq4_nl import BLOCK_BYTES, decode_iq4_nl
 
 ROOT = Path(__file__).resolve().parents[1]

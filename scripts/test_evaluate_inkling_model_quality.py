@@ -4,13 +4,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from evaluate_inkling_model_quality import (
-    EvaluationReport,
     QualityMetric,
     compute_logit_similarity,
     compute_perplexity,

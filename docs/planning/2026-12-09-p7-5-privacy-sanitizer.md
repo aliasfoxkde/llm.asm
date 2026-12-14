@@ -49,7 +49,7 @@ def sanitize_manifest(
     redact_response: bool = True,
     redact_paths: bool = True,
     redact_network: bool = True,
-    redact_user: bool = True
+    redact_user: bool = True,
 ) -> dict:
     """Sanitize manifest for export."""
 ```

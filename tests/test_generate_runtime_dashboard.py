@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from generate_runtime_dashboard import (  # noqa: E402
+from generate_runtime_dashboard import (
     collect_dashboard_data,
     generate_runtime_dashboard,
     parse_calibration,

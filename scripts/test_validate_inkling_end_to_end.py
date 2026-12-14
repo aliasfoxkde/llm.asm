@@ -6,8 +6,6 @@ from __future__ import annotations
 import unittest
 
 from validate_inkling_end_to_end import (
-    BoundaryValidation,
-    ValidationManifest,
     create_validation_manifest,
     validate_final_logits,
     validate_generated_tokens,

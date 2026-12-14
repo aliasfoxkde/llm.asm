@@ -5,7 +5,6 @@ from pathlib import Path
 
 from verify_inkling_logits_fixture import validate_fixture
 
-
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/history/evidence"
 

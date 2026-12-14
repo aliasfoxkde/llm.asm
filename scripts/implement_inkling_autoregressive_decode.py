@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
-from typing import Any
 
 
 @dataclass
@@ -117,7 +116,7 @@ def autoregressive_decode(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    args = parser.parse_args()
+    parser.parse_args()
 
     # Test greedy decoding
     config = SamplingConfig(method="greedy", max_tokens=5, stop_tokens=[999])

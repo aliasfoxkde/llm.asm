@@ -4,23 +4,22 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
 import math
 import os
-import resource
 import re
+import resource
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from runtime_config_cli import read_json, validate_config
 from runtime_config_live import LiveCheckError, check_live_gpu, configured_power_limit_watts
-
 
 RATE_RE = re.compile(r"\[(?:asm-llm)\] (prefill|decode)\s*:\s*.*\(([0-9.]+) tok/s")
 TOKEN_RE = re.compile(r"^GEN_TOKENS:(.*)$", re.MULTILINE)

@@ -250,7 +250,7 @@ class TestServerEngineAdapter:
         # Submit a user message
         from session.types import Revision
 
-        op = coordinator.submit_user_message(
+        coordinator.submit_user_message(
             text="Hello",
             expected_revision=Revision(0),
             idempotency_key="test_op_1",

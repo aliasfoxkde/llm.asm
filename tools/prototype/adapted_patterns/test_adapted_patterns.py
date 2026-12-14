@@ -25,6 +25,7 @@ class TestAdaptedPatterns(unittest.TestCase):
         """Test getting pattern by ID."""
         pattern = self.manager.get_pattern("paged_kv_ownership")
         self.assertIsNotNone(pattern)
+        assert pattern is not None
         self.assertEqual(pattern.pattern_id, "paged_kv_ownership")
         self.assertEqual(pattern.source_project, "vLLM")
         self.assertEqual(pattern.implementation_status, "prototype")
@@ -38,10 +39,10 @@ class TestAdaptedPatterns(unittest.TestCase):
         """Test listing all patterns."""
         patterns = self.manager.list_patterns()
         self.assertEqual(len(patterns), 8)
-        self.assertTrue(all(hasattr(p, 'pattern_id') for p in patterns))
-        self.assertTrue(all(hasattr(p, 'source_project') for p in patterns))
-        self.assertTrue(all(hasattr(p, 'description') for p in patterns))
-        self.assertTrue(all(hasattr(p, 'implementation_status') for p in patterns))
+        self.assertTrue(all(hasattr(p, "pattern_id") for p in patterns))
+        self.assertTrue(all(hasattr(p, "source_project") for p in patterns))
+        self.assertTrue(all(hasattr(p, "description") for p in patterns))
+        self.assertTrue(all(hasattr(p, "implementation_status") for p in patterns))
 
     def test_get_patterns_by_source(self):
         """Test getting patterns by source project."""
@@ -58,6 +59,7 @@ class TestAdaptedPatterns(unittest.TestCase):
         """Test pattern metadata."""
         pattern = self.manager.get_pattern("continuous_batching")
         self.assertIsNotNone(pattern)
+        assert pattern is not None
         self.assertEqual(pattern.pattern_id, "continuous_batching")
         self.assertEqual(pattern.source_project, "vLLM")
         self.assertIn("batch", pattern.description.lower())

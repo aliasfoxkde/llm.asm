@@ -10,9 +10,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
-
 from gguf_iq3_s import BLOCK_BYTES, IQ3S_GRID, decode_iq3_s
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,10 @@ GRID_SHA256 = "bd1af4945a1717c65610b0284e4628b9a1ba3b306fae3a06f6e5f597356e349f"
 
 
 class IQ3SDecoderTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-s-oracle-")

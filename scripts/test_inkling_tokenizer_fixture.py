@@ -8,7 +8,6 @@ import hashlib
 import unittest
 
 from tokenizers import Tokenizer, models, pre_tokenizers
-
 from verify_inkling_tokenizer_fixture import validate_assets
 
 

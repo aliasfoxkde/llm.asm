@@ -2,9 +2,15 @@
 """Stream pinned IQ1_S ranges through GGUF.read_f32 and compare P1.79 hashes."""
 
 from __future__ import annotations
-import argparse, hashlib, io, json, math, urllib.request
+
+import argparse
+import hashlib
+import io
+import json
+import math
+import urllib.request
 from pathlib import Path
-import numpy as np
+
 from gguf_q2_to_asmbin import GGML_IQ1_S, GGUF
 
 ROOT = Path(__file__).resolve().parents[1]

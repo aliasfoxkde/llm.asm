@@ -12,11 +12,10 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_k import quantize_q8_k
 from inkling_tensor_views import VerifiedTensorPayloads
-from test_q5_k_q8_k_matvec import MODEL_SHA256, load_catalog, quantize_with_assembly
 from test_inkling_q5_projection_trace import TOLERANCE
+from test_q5_k_q8_k_matvec import MODEL_SHA256, load_catalog, quantize_with_assembly
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT = "What is 1 + 1?"

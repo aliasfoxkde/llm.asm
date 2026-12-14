@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -41,6 +42,13 @@ class IndexedTensor(ctypes.Structure):
 
 
 class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
+    argtypes: list[Any]
+    indexed: Any
+    lib: Any
+    project: Any
+    restype: Any
+    row_dot: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-xxs-q8-k-")

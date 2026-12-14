@@ -13,7 +13,11 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from runtime_config_live import LiveCheckError, check_live_gpu, configured_power_limit_watts  # noqa: E402
+from runtime_config_live import (  # noqa: E402
+    LiveCheckError,
+    check_live_gpu,
+    configured_power_limit_watts,
+)
 
 HARDWARE = json.loads(
     (ROOT / "docs/history/evidence/2026-12-08-p4-1-hardware-fingerprint-t5500.json").read_text()

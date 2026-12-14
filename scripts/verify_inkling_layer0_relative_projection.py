@@ -13,10 +13,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from verify_inkling_control_projection_capture import parse as parse_q_capture
-from verify_inkling_layer0_q_projection_capture import read_values as read_q_values
-from verify_inkling_layer0_relative_projection_capture import parse as parse_capture
-from verify_inkling_rcur_projection import bf16_f32_projection, clip_rows
+from verify_inkling_control_projection_capture import parse as parse_q_capture  # noqa: E402
+from verify_inkling_layer0_q_projection_capture import read_values as read_q_values  # noqa: E402
+from verify_inkling_layer0_relative_projection_capture import parse as parse_capture  # noqa: E402
+from verify_inkling_rcur_projection import bf16_f32_projection, clip_rows  # noqa: E402
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 CAPTURE_SHA256 = "421456993055106ce4f9f0053be466152d87119c13911e9c87509fae18600713"
@@ -106,7 +106,7 @@ def main() -> int:
     )
     projection_error = np.abs(computed_projection - observed_projection)
     if np.any(projection_error > PROJECTION_TOLERANCE):
-        raise AssertionError(f"BF16×F32 projection mismatch: {float(projection_error.max())}")
+        raise AssertionError(f"BF16xF32 projection mismatch: {float(projection_error.max())}")
 
     computed_rcur = np.stack(
         [clip_rows(token.reshape(24, 16), scales, np.float32(8.0)) for token in computed_projection]

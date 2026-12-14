@@ -10,9 +10,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_attention_residual_slice import STAGE_ORDER, attention_residual_slice
-
 
 FIXTURE = Path(__file__).parent / "reference/inkling_attention_residual_slice_oracles.json"
 C_ORACLE = Path(__file__).parent / "reference/inkling_attention_residual_slice_oracle.c"
@@ -58,6 +58,7 @@ def flatten(trace: dict, prefix: str) -> dict[str, float]:
 
 
 class InklingAttentionResidualSliceTest(unittest.TestCase):
+    fixture: Any
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

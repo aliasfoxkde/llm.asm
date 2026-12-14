@@ -260,7 +260,7 @@ def main() -> None:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps({slot: value for slot, value in results.items()}))
+    print(json.dumps(results))
 
 
 if __name__ == "__main__":

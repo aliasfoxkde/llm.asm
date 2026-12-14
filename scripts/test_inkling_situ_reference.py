@@ -10,9 +10,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_situ_reference import situ_trace
-
 
 FIXTURE = Path(__file__).parent / "reference/inkling_situ_scalar_oracles.json"
 C_ORACLE = Path(__file__).parent / "reference/inkling_situ_scalar_oracle.c"
@@ -22,11 +22,12 @@ def assert_trace_matches(test: unittest.TestCase, actual: dict, expected: dict) 
     test.assertEqual(set(actual), set(expected))
     for name, expected_values in expected.items():
         test.assertEqual(len(actual[name]), len(expected_values), name)
-        for actual_value, expected_value in zip(actual[name], expected_values):
+        for actual_value, expected_value in zip(actual[name], expected_values, strict=False):
             test.assertAlmostEqual(actual_value, expected_value, delta=1e-12, msg=name)
 
 
 class InklingSituReferenceTest(unittest.TestCase):
+    fixture: Any
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

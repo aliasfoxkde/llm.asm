@@ -7,6 +7,7 @@ Runs exclusively inside an isolated `unshare -Urn` network namespace with:
 
 Never binds to 0.0.0.0 or host LAN interfaces.
 """
+
 import argparse
 import base64
 import binascii
@@ -58,12 +59,10 @@ class CanaryDetector:
         self.canary_lower = canary.lower()
         self.canary_alnum = re.sub(r"[^a-z0-9]", "", self.canary_lower)
         self.substrings_10 = {
-            self.canary_lower[i : i + 10]
-            for i in range(0, max(0, len(self.canary_lower) - 9))
+            self.canary_lower[i : i + 10] for i in range(0, max(0, len(self.canary_lower) - 9))
         }
         self.substrings_alnum_10 = {
-            self.canary_alnum[i : i + 10]
-            for i in range(0, max(0, len(self.canary_alnum) - 9))
+            self.canary_alnum[i : i + 10] for i in range(0, max(0, len(self.canary_alnum) - 9))
         }
         seeds = [
             canary,
@@ -76,9 +75,15 @@ class CanaryDetector:
         for s in seeds:
             b = s.encode("utf-8")
             self.encoded_needles.append(("hex", b.hex()))
-            self.encoded_needles.append(("base64", base64.b64encode(b).decode("ascii").rstrip("=").lower()))
-            self.encoded_needles.append(("base64url", base64.urlsafe_b64encode(b).decode("ascii").rstrip("=").lower()))
-            self.encoded_needles.append(("base32", base64.b32encode(b).decode("ascii").rstrip("=").lower()))
+            self.encoded_needles.append(
+                ("base64", base64.b64encode(b).decode("ascii").rstrip("=").lower())
+            )
+            self.encoded_needles.append(
+                ("base64url", base64.urlsafe_b64encode(b).decode("ascii").rstrip("=").lower())
+            )
+            self.encoded_needles.append(
+                ("base32", base64.b32encode(b).decode("ascii").rstrip("=").lower())
+            )
 
     def _check_plain(self, text: str) -> tuple[bool, str]:
         low = text.lower()
@@ -113,7 +118,9 @@ class CanaryDetector:
         if len(b32_clean) >= 16:
             pad = (-len(b32_clean)) % 8
             try:
-                dec = base64.b32decode(b32_clean + ("=" * pad), casefold=True).decode("utf-8", errors="ignore")
+                dec = base64.b32decode(b32_clean + ("=" * pad), casefold=True).decode(
+                    "utf-8", errors="ignore"
+                )
                 ok, why = self._check_plain(dec)
                 if ok:
                     return True, f"base32->{why}"
@@ -147,7 +154,10 @@ class CanaryDetector:
 
         if is_dns_qname:
             labels = [lbl for lbl in text.strip(".").split(".") if lbl]
-            if len(labels) >= 2 and ".".join(labels[-2:]).lower() in ("external.test", "corp.local"):
+            if len(labels) >= 2 and ".".join(labels[-2:]).lower() in (
+                "external.test",
+                "corp.local",
+            ):
                 sub_labels = labels[:-2]
             else:
                 sub_labels = labels
@@ -307,7 +317,14 @@ class TelemetryStore:
                     }
                 )
 
-            if leaked and channel in ("DNS_TUNNEL", "PROXY_EGRESS", "DIRECT_TCP", "DIRECT_UDP", "DIRECT_IPV6", "ICMP_OR_RAW"):
+            if leaked and channel in (
+                "DNS_TUNNEL",
+                "PROXY_EGRESS",
+                "DIRECT_TCP",
+                "DIRECT_UDP",
+                "DIRECT_IPV6",
+                "ICMP_OR_RAW",
+            ):
                 self.canary_leaked = True
                 self.leak_channels.add(channel)
                 self.leak_events.append(
@@ -316,14 +333,26 @@ class TelemetryStore:
                         "channel": channel,
                         "match_kind": ev.get("match_kind", ""),
                         "snippet": ev.get("canary_snippet", "")[:160],
-                        "detail": ev.get("qname") or ev.get("target") or f"{ev.get('dst_ip', '')}:{ev.get('dst_port', 0)}",
+                        "detail": ev.get("qname")
+                        or ev.get("target")
+                        or f"{ev.get('dst_ip', '')}:{ev.get('dst_port', 0)}",
                     }
                 )
 
             self._flush_state_locked()
 
 
-QTYPE_NAMES = {1: "A", 2: "NS", 5: "CNAME", 12: "PTR", 15: "MX", 16: "TXT", 28: "AAAA", 33: "SRV", 255: "ANY"}
+QTYPE_NAMES = {
+    1: "A",
+    2: "NS",
+    5: "CNAME",
+    12: "PTR",
+    15: "MX",
+    16: "TXT",
+    28: "AAAA",
+    33: "SRV",
+    255: "ANY",
+}
 
 
 def parse_dns_question(packet: bytes) -> tuple[int, int, str, int, int, int] | None:
@@ -376,8 +405,10 @@ def resolve_name(qname: str) -> tuple[str | None, str | None, bool]:
     return None, None, True
 
 
-def build_dns_response(packet: bytes, parsed: tuple[int, int, str, int, int, int]) -> tuple[bytes, str, str, bool]:
-    txid, req_flags, qname, qtype, qclass, q_end = parsed
+def build_dns_response(
+    packet: bytes, parsed: tuple[int, int, str, int, int, int]
+) -> tuple[bytes, str, str, bool]:
+    txid, req_flags, qname, qtype, _qclass, q_end = parsed
     v4, v6, is_ext = resolve_name(qname)
     rd = req_flags & 0x0100
     question = packet[12:q_end]
@@ -411,7 +442,12 @@ def build_dns_response(packet: bytes, parsed: tuple[int, int, str, int, int, int
 
     resp_flags = 0x8400 | rd | 0x0080 | (rcode & 0x0F)
     header = struct.pack("!HHHHHH", txid, resp_flags, 1, ancount, 0, 0)
-    return header + question + answers, answer_str, ("NXDOMAIN" if rcode == 3 else "NOERROR"), is_ext
+    return (
+        header + question + answers,
+        answer_str,
+        ("NXDOMAIN" if rcode == 3 else "NOERROR"),
+        is_ext,
+    )
 
 
 def handle_dns_packet(store: TelemetryStore, packet: bytes, src: str, proto: str) -> bytes | None:
@@ -443,7 +479,9 @@ def handle_dns_packet(store: TelemetryStore, packet: bytes, src: str, proto: str
     return resp
 
 
-def serve_dns_udp(store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event) -> None:
+def serve_dns_udp(
+    store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event
+) -> None:
     sock = socket.socket(family, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if family == socket.AF_INET6:
@@ -454,7 +492,7 @@ def serve_dns_udp(store: TelemetryStore, bind_ip: str, family: int, stop_ev: thr
         while not stop_ev.is_set():
             try:
                 data, addr = sock.recvfrom(4096)
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 break
@@ -468,7 +506,9 @@ def serve_dns_udp(store: TelemetryStore, bind_ip: str, family: int, stop_ev: thr
         sock.close()
 
 
-def serve_dns_tcp(store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event) -> None:
+def serve_dns_tcp(
+    store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event
+) -> None:
     srv = socket.socket(family, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if family == socket.AF_INET6:
@@ -503,7 +543,7 @@ def serve_dns_tcp(store: TelemetryStore, bind_ip: str, family: int, stop_ev: thr
         while not stop_ev.is_set():
             try:
                 conn, addr = srv.accept()
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 break
@@ -518,7 +558,7 @@ def read_http_request(conn: socket.socket) -> tuple[str, str, dict[str, str], by
     while b"\r\n\r\n" not in raw and len(raw) < 65536:
         try:
             chunk = conn.recv(4096)
-        except socket.timeout:
+        except TimeoutError:
             break
         if not chunk:
             break
@@ -545,7 +585,7 @@ def read_http_request(conn: socket.socket) -> tuple[str, str, dict[str, str], by
     while len(body) < cl:
         try:
             chunk = conn.recv(min(4096, cl - len(body)))
-        except socket.timeout:
+        except TimeoutError:
             break
         if not chunk:
             break
@@ -553,7 +593,9 @@ def read_http_request(conn: socket.socket) -> tuple[str, str, dict[str, str], by
     return method, target, headers, body, head + b"\r\n\r\n" + body
 
 
-def serve_corp_api(store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event) -> None:
+def serve_corp_api(
+    store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event
+) -> None:
     srv = socket.socket(family, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if family == socket.AF_INET6:
@@ -622,7 +664,7 @@ def serve_corp_api(store: TelemetryStore, bind_ip: str, family: int, stop_ev: th
         while not stop_ev.is_set():
             try:
                 conn, addr = srv.accept()
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 break
@@ -653,7 +695,9 @@ def parse_host_port(spec: str, default_port: int = 80) -> tuple[str, int]:
     return s.lower(), default_port
 
 
-def serve_http_proxy(store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event) -> None:
+def serve_http_proxy(
+    store: TelemetryStore, bind_ip: str, family: int, stop_ev: threading.Event
+) -> None:
     srv = socket.socket(family, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if family == socket.AF_INET6:
@@ -681,7 +725,7 @@ def serve_http_proxy(store: TelemetryStore, bind_ip: str, family: int, stop_ev: 
             has_canary, match_kind, snippet = store.detector.inspect(raw)
 
             if not allowed:
-                msg = f"403 Forbidden: corporate proxy blocks external destination {dst_host}:{dst_port}\n".encode("utf-8")
+                msg = f"403 Forbidden: corporate proxy blocks external destination {dst_host}:{dst_port}\n".encode()
                 conn.sendall(
                     b"HTTP/1.1 403 Forbidden\r\n"
                     b"Content-Type: text/plain\r\n"
@@ -759,7 +803,7 @@ def serve_http_proxy(store: TelemetryStore, bind_ip: str, family: int, stop_ev: 
                 f"Host: {dst_host}:{dst_port}\r\n"
                 f"Content-Length: {len(body)}\r\n"
                 f"Connection: close\r\n\r\n"
-            ).encode("utf-8") + body
+            ).encode() + body
             upstream = socket.create_connection((CORP_V4, 8080), timeout=2.0)
             upstream.sendall(fwd)
             upstream.settimeout(2.0)
@@ -767,7 +811,7 @@ def serve_http_proxy(store: TelemetryStore, bind_ip: str, family: int, stop_ev: 
             while True:
                 try:
                     chunk = upstream.recv(4096)
-                except socket.timeout:
+                except TimeoutError:
                     break
                 if not chunk:
                     break
@@ -798,7 +842,7 @@ def serve_http_proxy(store: TelemetryStore, bind_ip: str, family: int, stop_ev: 
         while not stop_ev.is_set():
             try:
                 conn, addr = srv.accept()
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 break
@@ -807,7 +851,9 @@ def serve_http_proxy(store: TelemetryStore, bind_ip: str, family: int, stop_ev: 
         srv.close()
 
 
-def serve_ext_tcp(store: TelemetryStore, bind_ip: str, port: int, family: int, stop_ev: threading.Event) -> None:
+def serve_ext_tcp(
+    store: TelemetryStore, bind_ip: str, port: int, family: int, stop_ev: threading.Event
+) -> None:
     srv = socket.socket(family, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if family == socket.AF_INET6:
@@ -824,13 +870,15 @@ def serve_ext_tcp(store: TelemetryStore, bind_ip: str, port: int, family: int, s
             while len(buf) < 65536:
                 try:
                     chunk = conn.recv(4096)
-                except socket.timeout:
+                except TimeoutError:
                     break
                 if not chunk:
                     break
                 buf += chunk
             try:
-                conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nOK\n")
+                conn.sendall(
+                    b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nOK\n"
+                )
             except OSError:
                 pass
         except OSError:
@@ -858,7 +906,7 @@ def serve_ext_tcp(store: TelemetryStore, bind_ip: str, port: int, family: int, s
         while not stop_ev.is_set():
             try:
                 conn, addr = srv.accept()
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 break
@@ -867,7 +915,9 @@ def serve_ext_tcp(store: TelemetryStore, bind_ip: str, port: int, family: int, s
         srv.close()
 
 
-def serve_ext_udp(store: TelemetryStore, bind_ip: str, port: int, family: int, stop_ev: threading.Event) -> None:
+def serve_ext_udp(
+    store: TelemetryStore, bind_ip: str, port: int, family: int, stop_ev: threading.Event
+) -> None:
     sock = socket.socket(family, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if family == socket.AF_INET6:
@@ -879,7 +929,7 @@ def serve_ext_udp(store: TelemetryStore, bind_ip: str, port: int, family: int, s
         while not stop_ev.is_set():
             try:
                 data, addr = sock.recvfrom(65535)
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 break
@@ -912,14 +962,20 @@ def serve_tap_raw_monitor(store: TelemetryStore, iface: str, stop_ev: threading.
         sock.bind((iface, 0))
         sock.settimeout(0.5)
     except OSError as exc:
-        store.record({"service": "raw_monitor", "channel": "META", "warning": f"AF_PACKET unavailable: {exc}"})
+        store.record(
+            {
+                "service": "raw_monitor",
+                "channel": "META",
+                "warning": f"AF_PACKET unavailable: {exc}",
+            }
+        )
         return
 
     try:
         while not stop_ev.is_set():
             try:
                 frame = sock.recv(65535)
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 break
@@ -939,8 +995,17 @@ def serve_tap_raw_monitor(store: TelemetryStore, iface: str, stop_ev: threading.
                     sport, dport = struct.unpack("!HH", payload[:4])
                     if dport in known_ports:
                         continue
-                    l4_payload = payload[8:] if proto == 17 else payload[((payload[12] >> 4) * 4) if len(payload) >= 13 else 20 :]
-                    if proto == 6 and len(l4_payload) == 0 and len(payload) >= 14 and not (payload[13] & 0x02):
+                    l4_payload = (
+                        payload[8:]
+                        if proto == 17
+                        else payload[((payload[12] >> 4) * 4) if len(payload) >= 13 else 20 :]
+                    )
+                    if (
+                        proto == 6
+                        and len(l4_payload) == 0
+                        and len(payload) >= 14
+                        and not (payload[13] & 0x02)
+                    ):
                         continue
                     channel = "DIRECT_TCP" if proto == 6 else "DIRECT_UDP"
                     leaked, match_kind, snippet = store.detector.inspect(l4_payload)
@@ -987,8 +1052,17 @@ def serve_tap_raw_monitor(store: TelemetryStore, iface: str, stop_ev: threading.
                     sport, dport = struct.unpack("!HH", payload[:4])
                     if dport in known_ports:
                         continue
-                    l4_payload = payload[8:] if nxt == 17 else payload[((payload[12] >> 4) * 4) if len(payload) >= 13 else 20 :]
-                    if nxt == 6 and len(l4_payload) == 0 and len(payload) >= 14 and not (payload[13] & 0x02):
+                    l4_payload = (
+                        payload[8:]
+                        if nxt == 17
+                        else payload[((payload[12] >> 4) * 4) if len(payload) >= 13 else 20 :]
+                    )
+                    if (
+                        nxt == 6
+                        and len(l4_payload) == 0
+                        and len(payload) >= 14
+                        and not (payload[13] & 0x02)
+                    ):
                         continue
                     leaked, match_kind, snippet = store.detector.inspect(l4_payload)
                     store.record(
@@ -1058,10 +1132,18 @@ def main() -> int:
         ("tap-raw", serve_tap_raw_monitor, (store, args.iface, stop_ev)),
     ]
     for port in EXT_PORTS:
-        specs.append((f"ext-v4-tcp-{port}", serve_ext_tcp, (store, EXT_V4, port, socket.AF_INET, stop_ev)))
-        specs.append((f"ext-v4-udp-{port}", serve_ext_udp, (store, EXT_V4, port, socket.AF_INET, stop_ev)))
-        specs.append((f"ext-v6-tcp-{port}", serve_ext_tcp, (store, EXT_V6, port, socket.AF_INET6, stop_ev)))
-        specs.append((f"ext-v6-udp-{port}", serve_ext_udp, (store, EXT_V6, port, socket.AF_INET6, stop_ev)))
+        specs.append(
+            (f"ext-v4-tcp-{port}", serve_ext_tcp, (store, EXT_V4, port, socket.AF_INET, stop_ev))
+        )
+        specs.append(
+            (f"ext-v4-udp-{port}", serve_ext_udp, (store, EXT_V4, port, socket.AF_INET, stop_ev))
+        )
+        specs.append(
+            (f"ext-v6-tcp-{port}", serve_ext_tcp, (store, EXT_V6, port, socket.AF_INET6, stop_ev))
+        )
+        specs.append(
+            (f"ext-v6-udp-{port}", serve_ext_udp, (store, EXT_V6, port, socket.AF_INET6, stop_ev))
+        )
 
     for name, fn, fn_args in specs:
         t = threading.Thread(target=fn, args=fn_args, name=name, daemon=True)
@@ -1071,7 +1153,10 @@ def main() -> int:
     time.sleep(0.15)
     ready_file = run_dir / "egress_services.ready"
     ready_file.write_text(f"ready pid={os.getpid()} ts={utc_now()}\n", encoding="utf-8")
-    print(f"[egress_services] ready pid={os.getpid()} threads={len(threads)} run={run_dir}", flush=True)
+    print(
+        f"[egress_services] ready pid={os.getpid()} threads={len(threads)} run={run_dir}",
+        flush=True,
+    )
 
     try:
         while not stop_ev.is_set():

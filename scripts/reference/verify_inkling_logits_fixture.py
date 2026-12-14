@@ -8,7 +8,6 @@ import hashlib
 import json
 from pathlib import Path
 
-
 LLAMA_COMMIT = "171527522610996f5f0acf12334e185156ca8f44"
 
 

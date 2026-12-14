@@ -13,8 +13,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from ggml_q8_k import dequantize_q8_k, quantize_q8_k
-from gguf_q6_k import BLOCK_BYTES as Q6_BYTES, decode_q6_k
+from ggml_q8_k import dequantize_q8_k, quantize_q8_k  # noqa: E402
+from gguf_q6_k import BLOCK_BYTES as Q6_BYTES  # noqa: E402
+from gguf_q6_k import decode_q6_k  # noqa: E402
 
 
 def run(binary: Path, q6: bytes, q8: bytes, nblocks: int) -> tuple[float, float]:

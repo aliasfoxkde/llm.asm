@@ -496,7 +496,7 @@ def run_arm(
             response_path = arm_dir / "responses.jsonl"
             mode = "a" if previous_records else "w"
             with response_path.open(mode, encoding="utf-8", buffering=1) as responses:
-                for index, item in enumerate(items, start=1):
+                for item in items:
                     if item["id"] in previous_ids:
                         continue
                     prompt = prompt_for(item)

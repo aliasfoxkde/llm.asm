@@ -2,7 +2,6 @@ import struct
 import unittest
 
 import numpy as np
-
 from ggml_q8_k import BLOCK_BYTES, dequantize_q8_k, quantize_q8_k
 from verify_inkling_q5_k_full_projection import quantize_q8_k_activation
 

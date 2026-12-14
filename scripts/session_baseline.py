@@ -7,6 +7,7 @@ prefill/decode and memory. Writes raw manifest and repeatable command.
 Usage:
     python3 scripts/session_baseline.py [--turns N] [--out PATH]
 """
+
 from __future__ import annotations
 
 import argparse

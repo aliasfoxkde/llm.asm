@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from pathlib import Path
 
 from execution_plan import ExecutionPlan, LoopVisit, OperatorNode, StateTransition
 
@@ -168,7 +167,7 @@ def build_layer_plan(config: LayerConfig) -> ExecutionPlan:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    args = parser.parse_args()
+    parser.parse_args()
 
     configs = build_layer_configs()
     print(f"Physical layers: {len(configs)}")
@@ -179,13 +178,19 @@ def main() -> int:
     for config in configs:
         plan = build_layer_plan(config)
         plans.append(plan)
-        print(f"Layer {config.physical_layer}: {len(plan.list_operators())} operators, in_loop={config.in_loop}")
+        print(
+            f"Layer {config.physical_layer}: {len(plan.list_operators())} operators, in_loop={config.in_loop}"
+        )
 
     # Validate that all layers have the same structure
     operator_counts = [len(plan.list_operators()) for plan in plans]
-    assert all(count == operator_counts[0] for count in operator_counts), "Layer operator counts differ"
+    assert all(count == operator_counts[0] for count in operator_counts), (
+        "Layer operator counts differ"
+    )
 
-    print(f"PASS multi-layer executor extension: {len(plans)} layers, {operator_counts[0]} operators each")
+    print(
+        f"PASS multi-layer executor extension: {len(plans)} layers, {operator_counts[0]} operators each"
+    )
     return 0
 
 

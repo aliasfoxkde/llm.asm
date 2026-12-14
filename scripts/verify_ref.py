@@ -14,17 +14,18 @@ import struct
 import subprocess
 import tempfile
 import time
+
 import numpy as np
 from asmbin_metadata import (
-    decode_table,
-    GLOBAL_LAYER,
     DTYPE_F32,
     DTYPE_Q4_0,
     DTYPE_Q8,
+    GLOBAL_LAYER,
     LAYOUT_F32,
     LAYOUT_Q4_0,
     LAYOUT_Q8_SPLIT_F16,
     LAYOUT_Q8_SPLIT_F32,
+    decode_table,
 )
 
 FIB_MULT = 0x9E3779B97F4A7C15
@@ -176,7 +177,9 @@ class AsmBinModel:
             expected.append((14, GLOBAL_LAYER, (self.vocab_size, self.dim)))
         if len(self.tensor_descriptors) != len(expected):
             raise ValueError("v3 tensor descriptor inventory is incomplete")
-        for descriptor, (tensor_id, layer, dims) in zip(self.tensor_descriptors, expected):
+        for descriptor, (tensor_id, layer, dims) in zip(
+            self.tensor_descriptors, expected, strict=False
+        ):
             if (descriptor.tensor_id, descriptor.layer, descriptor.dims) != (
                 tensor_id,
                 layer,
@@ -289,23 +292,23 @@ class AsmBinModel:
             for item in self.tensor_descriptors
         ]
         self.layers = []
-        for l in range(self.n_layers):
-            pos = self.off_layers + l * self.layer_stride
-            in_norm = self._view_norm(2, l, pos, self.dim)
+        for ln in range(self.n_layers):
+            pos = self.off_layers + ln * self.layer_stride
+            in_norm = self._view_norm(2, ln, pos, self.dim)
             pos += self.dim * 4
-            q_norm = self._view_norm(3, l, pos, self.head_dim)
+            q_norm = self._view_norm(3, ln, pos, self.head_dim)
             pos += self.head_dim * 4
-            k_norm = self._view_norm(4, l, pos, self.head_dim)
+            k_norm = self._view_norm(4, ln, pos, self.head_dim)
             pos += self.head_dim * 4
-            post_norm = self._view_norm(5, l, pos, self.dim)
+            post_norm = self._view_norm(5, ln, pos, self.dim)
             pos += self.dim * 4
 
-            def next_mat(tensor_id, rows, cols):
+            def next_mat(tensor_id, rows, cols, ln=ln):
                 nonlocal pos
                 pos = align64(pos)
-                descriptor = self.tensor_descriptor_map.get((tensor_id, l))
+                descriptor = self.tensor_descriptor_map.get((tensor_id, ln))
                 mat_offset = descriptor.offset if descriptor else pos
-                mat = self._view_weight(tensor_id, l, mat_offset, rows, cols)
+                mat = self._view_weight(tensor_id, ln, mat_offset, rows, cols)
                 if descriptor:
                     pos = descriptor.offset + descriptor.length
                 else:
@@ -361,7 +364,7 @@ class AsmBinModel:
 
     def format_chat_prompt(self, user_prompt: str, think: bool = False) -> list[int]:
         # <|im_start|>user\n + BPE(user_prompt) + <|im_end|>\n<|im_start|>assistant\n [+ <think>\n\n</think>\n\n]
-        ids = [151644, 872, 198] + self.encode_bpe(user_prompt) + [151645, 198, 151644, 77091, 198]
+        ids = [151644, 872, 198, *self.encode_bpe(user_prompt), 151645, 198, 151644, 77091, 198]
         if not think:
             ids += [151667, 271, 151668, 271]
         return ids
@@ -389,7 +392,7 @@ class AsmBinModel:
     def matvec_q4_0_f32(weight, x: np.ndarray) -> np.ndarray:
         packed = weight["packed"]
         scales = weight["scales"]
-        rows, blocks, _ = packed.shape
+        _rows, blocks, _ = packed.shape
         xb = x.reshape(blocks, 32).astype(np.float32, copy=False)
         low = ((packed & 0x0F).astype(np.int8) - 8).astype(np.float32)
         high = ((packed >> 4).astype(np.int8) - 8).astype(np.float32)
@@ -455,8 +458,8 @@ class AsmBinModel:
         scale = np.float32(1.0 / math.sqrt(self.head_dim))
         gqa_group = self.n_heads // self.n_kv_heads
 
-        for l in range(self.n_layers):
-            L = self.layers[l]
+        for ln in range(self.n_layers):
+            L = self.layers[ln]
             h = self.rmsnorm(x, L["in_norm"], self.rms_norm_eps)
             q = self.matvec_weight(L["q_proj"], h).reshape(self.n_heads, self.head_dim)
             k = self.matvec_weight(L["k_proj"], h).reshape(self.n_kv_heads, self.head_dim)
@@ -473,18 +476,18 @@ class AsmBinModel:
             k1, k2 = k[:, :half], k[:, half:]
             k = np.concatenate([k1 * cos_v - k2 * sin_v, k2 * cos_v + k1 * sin_v], axis=-1)
 
-            k_cache[l, pos] = k
-            v_cache[l, pos] = v
+            k_cache[ln, pos] = k
+            v_cache[ln, pos] = v
 
             # GQA attention
             att_out = np.zeros((self.n_heads, self.head_dim), dtype=np.float32)
             for head in range(self.n_heads):
                 kv_h = head // gqa_group
-                scores = (k_cache[l, : pos + 1, kv_h] @ q[head]) * scale
+                scores = (k_cache[ln, : pos + 1, kv_h] @ q[head]) * scale
                 scores = scores - np.max(scores)
                 probs = np.exp(scores).astype(np.float32)
                 probs = probs / np.sum(probs, dtype=np.float32)
-                att_out[head] = probs @ v_cache[l, : pos + 1, kv_h]
+                att_out[head] = probs @ v_cache[ln, : pos + 1, kv_h]
 
             x = x + self.matvec_weight(L["o_proj"], att_out.reshape(-1))
 
@@ -632,7 +635,7 @@ def main():
 
         max_d, mean_d, cos = metrics(ref_logits, pt_logits)
         prefix_match = 0
-        for a, b in zip(ref_gen, pt_gen_clean):
+        for a, b in zip(ref_gen, pt_gen_clean, strict=False):
             if a == b:
                 prefix_match += 1
             else:
@@ -682,7 +685,7 @@ def main():
             top10_asm = np.argsort(asm_logits)[-10:][::-1].tolist()
             top10_ref = np.argsort(ref_logits)[-10:][::-1].tolist()
             exact_gen = asm_gen_ids == ref_gen
-            match_cnt = sum(1 for a, b in zip(asm_gen_ids or [], ref_gen) if a == b)
+            match_cnt = sum(1 for a, b in zip(asm_gen_ids or [], ref_gen, strict=False) if a == b)
             print(f"\n[Pure x86-64 asm-llm vs Python .asmbin {precision_label} ref]")
             print(f"  prompt_tok_match : {asm_prompt_ids == prompt_ids}")
             print(f"  max_abs_diff     : {max_d:.7f}")
@@ -695,13 +698,15 @@ def main():
             if pt_logits is not None and pt_gen_clean is not None:
                 p_max_d, p_mean_d, p_cos = metrics(asm_logits, pt_logits)
                 p_prefix = 0
-                for a, b in zip(asm_gen_ids or [], pt_gen_clean):
+                for a, b in zip(asm_gen_ids or [], pt_gen_clean, strict=False):
                     if a == b:
                         p_prefix += 1
                     else:
                         break
-                p_match = sum(1 for a, b in zip(asm_gen_ids or [], pt_gen_clean) if a == b)
-                print(f"\n[Pure x86-64 asm-llm vs PyTorch FP32]")
+                p_match = sum(
+                    1 for a, b in zip(asm_gen_ids or [], pt_gen_clean, strict=False) if a == b
+                )
+                print("\n[Pure x86-64 asm-llm vs PyTorch FP32]")
                 print(f"  max_abs_diff     : {p_max_d:.6f}")
                 print(f"  mean_abs_diff    : {p_mean_d:.6f}")
                 print(f"  cosine_similarity: {p_cos:.7f}")

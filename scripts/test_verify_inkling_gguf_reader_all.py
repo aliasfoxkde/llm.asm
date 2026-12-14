@@ -1,15 +1,17 @@
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from verify_inkling_gguf_reader_all import collect_expected_hashes, compare_hashes
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 
 
 class FullReaderSweepTests(unittest.TestCase):
+    expected: Any
+    inventory: Any
     @classmethod
     def setUpClass(cls):
         cls.inventory = json.loads(

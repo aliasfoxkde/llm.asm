@@ -717,13 +717,16 @@ def optimal_profile(
             constraint_rejections.append({**candidate, "rejection_reasons": reasons})
         else:
             constrained.append(candidate)
-    stable_order = lambda item: (
-        item["backend"] != "cpu",
-        item["backend"],
-        item["device_uuid"] or "",
-        item["threads"],
-        item["candidate_index"],
-    )
+
+    def stable_order(item):
+        return (
+            item["backend"] != "cpu",
+            item["backend"],
+            item["device_uuid"] or "",
+            item["threads"],
+            item["candidate_index"],
+        )
+
     distinct_measurements = []
     seen_measurements = set()
     for candidate in sorted(constrained, key=stable_order):

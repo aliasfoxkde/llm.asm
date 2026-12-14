@@ -65,7 +65,8 @@ class AutomaticRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             output = root / "run"
-            arguments = self._inputs(root, output) + [
+            arguments = [
+                *self._inputs(root, output),
                 "--context-tokens",
                 "512",
                 "--max-new-tokens",

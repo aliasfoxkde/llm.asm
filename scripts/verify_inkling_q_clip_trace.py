@@ -15,9 +15,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from inkling_tensor_views import VerifiedTensorPayloads
-from test_inkling_all_q5_projections import parse_trace as parse_projection_trace
-from verify_inkling_q5_k_full_projection import load_catalog
+from inkling_tensor_views import VerifiedTensorPayloads  # noqa: E402
+from test_inkling_all_q5_projections import parse_trace as parse_projection_trace  # noqa: E402
+from verify_inkling_q5_k_full_projection import load_catalog  # noqa: E402
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 PROMPT = "What is 1 + 1?"

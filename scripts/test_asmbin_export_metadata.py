@@ -5,14 +5,14 @@ import contextlib
 import io
 import json
 import os
-import subprocess
 import struct
+import subprocess
 import tempfile
 import unittest
-
-import numpy as np
+from itertools import pairwise
 
 import export_weights as ew
+import numpy as np
 from asmbin_metadata import (
     DTYPE_F32,
     DTYPE_Q4_0,
@@ -334,9 +334,7 @@ class ExportMetadataTests(unittest.TestCase):
                 )
             )
             ordered = sorted(mixed_table, key=lambda item: item.offset)
-            self.assertTrue(
-                all(a.offset + a.length <= b.offset for a, b in zip(ordered, ordered[1:]))
-            )
+            self.assertTrue(all(a.offset + a.length <= b.offset for a, b in pairwise(ordered)))
             self.assertTrue(all(item.offset + item.length <= mixed_offset for item in mixed_table))
             if q4_test_binary:
                 q4_model = AsmBinModel(v3_q4_path)

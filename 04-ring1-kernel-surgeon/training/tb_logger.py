@@ -7,12 +7,15 @@ Implements all 4 monitoring panels:
   3. panel3_policy     : token_entropy, action_patch/pass/halt_frac, truncated_frac
   4. panel4_verifier   : queue_depth, p95_ms, vm_pass_frac, episodes_per_min
 """
+
 from __future__ import annotations
+
 import json
 import os
 import time
-from typing import Dict, Optional
+
 from torch.utils.tensorboard import SummaryWriter
+
 
 class SurgeonMetricsLogger:
     def __init__(self, tb_dir: str, events_jsonl: str, run_id: str):
@@ -23,7 +26,7 @@ class SurgeonMetricsLogger:
         self.run_id = run_id
         self.writer = SummaryWriter(log_dir=tb_dir)
 
-    def log_step(self, step: int, metrics: Dict[str, float], phase: str = "train"):
+    def log_step(self, step: int, metrics: dict[str, float], phase: str = "train"):
         ts = time.time()
         for k, v in metrics.items():
             self.writer.add_scalar(k, float(v), step, walltime=ts)

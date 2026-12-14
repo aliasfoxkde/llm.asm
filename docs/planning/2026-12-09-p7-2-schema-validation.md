@@ -107,8 +107,10 @@ Use a JSON Schema validator (e.g., `jsonschema` Python package) to validate fixt
 import json
 import jsonschema
 
-schema = json.load(open('docs/formats/public-benchmark-run-v1.schema.json'))
-fixture = json.load(open('docs/formats/fixtures/public-benchmark-run-v1/positive/native-tuned-b2.json'))
+schema = json.load(open("docs/formats/public-benchmark-run-v1.schema.json"))
+fixture = json.load(
+    open("docs/formats/fixtures/public-benchmark-run-v1/positive/native-tuned-b2.json")
+)
 
 try:
     jsonschema.validate(fixture, schema)

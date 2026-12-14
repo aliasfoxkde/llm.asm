@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """A local dev server loads its disposable .env before a health check."""
+
 import socket
 from pathlib import Path
 

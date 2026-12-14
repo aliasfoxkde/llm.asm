@@ -8,7 +8,9 @@ Zero libc, zero GGUF parser needed in Ring -1:
   - Raw Q4_K / Q6_K / F32 tensor blobs copied bit-for-bit from GGUF
   - Flat UTF-8 vocab decode pool + O(1) FNV-1a BPE merge hash table
 """
+
 from __future__ import annotations
+
 import json
 import os
 import struct
@@ -17,7 +19,7 @@ import sys
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.environ.get("LLAMA_GGUF_PY"):
     sys.path.insert(0, os.environ["LLAMA_GGUF_PY"])
-from gguf import GGUFReader
+from gguf import GGUFReader  # noqa: E402
 
 GGUF_IN = os.environ.get(
     "GGUF_IN",
@@ -35,8 +37,13 @@ NVDIMM_SIZE = 2 * 1024 * 1024 * 1024  # Exact 2 GiB for QEMU NVDIMM
 
 DTYPE_MAP = {"F32": 0, "Q4_K": 1, "Q6_K": 2}
 
+
 def bytes_to_unicode():
-    bs = list(range(ord("!"), ord("~") + 1)) + list(range(ord("¡"), ord("¬") + 1)) + list(range(ord("®"), ord("ÿ") + 1))
+    bs = (
+        list(range(ord("!"), ord("~") + 1))
+        + list(range(ord("¡"), ord("¬") + 1))
+        + list(range(ord("®"), ord("ÿ") + 1))
+    )
     cs = bs[:]
     n = 0
     for b in range(256):
@@ -44,10 +51,12 @@ def bytes_to_unicode():
             bs.append(b)
             cs.append(256 + n)
             n += 1
-    return dict(zip(bs, [chr(c) for c in cs]))
+    return dict(zip(bs, [chr(c) for c in cs], strict=False))
+
 
 def align64(n: int) -> int:
     return (n + 63) & ~63
+
 
 def main():
     print(f"[PACK] Reading GGUF: {GGUF_IN}")
@@ -64,7 +73,9 @@ def main():
     rope_theta = float(r.get_field("llama.rope.freq_base").contents())
     vocab_size = int(tmap["output.weight"].shape[1])
 
-    print(f"[PACK] Model: dim={dim} layers={n_layers} ffn={ffn_dim} heads={n_heads}/{n_kv_heads} vocab={vocab_size} eps={rms_eps} theta={rope_theta}")
+    print(
+        f"[PACK] Model: dim={dim} layers={n_layers} ffn={ffn_dim} heads={n_heads}/{n_kv_heads} vocab={vocab_size} eps={rms_eps} theta={rope_theta}"
+    )
 
     # Load exact HF tokenizer.json for byte-level BPE vocab & merges
     tj = json.load(open(os.path.join(HF_TOK_DIR, "tokenizer.json")))
@@ -118,7 +129,9 @@ def main():
     ht_cap = 1
     while ht_cap < len(merge_entries) * 3:
         ht_cap <<= 1
-    print(f"[PACK] BPE merges: {len(merge_entries)} -> hash table cap={ht_cap} ({ht_cap*16/1048576:.1f} MiB)")
+    print(
+        f"[PACK] BPE merges: {len(merge_entries)} -> hash table cap={ht_cap} ({ht_cap * 16 / 1048576:.1f} MiB)"
+    )
 
     ht_buf = bytearray(ht_cap * 16)
     # Fill ranks with 0xFFFFFFFF
@@ -135,14 +148,21 @@ def main():
 
     # Order tensors deterministically:
     # Global: token_embd.weight, output_norm.weight, output.weight
-    # Per layer l=0..41 (9 tensors): attn_norm, attn_q, attn_k, attn_v, attn_output, ffn_norm, ffn_gate, ffn_up, ffn_down
+    # Per layer ln=0..41 (9 tensors): attn_norm, attn_q, attn_k, attn_v, attn_output, ffn_norm, ffn_gate, ffn_up, ffn_down
     tensor_names = ["token_embd.weight", "output_norm.weight", "output.weight"]
-    for l in range(n_layers):
+    for ln in range(n_layers):
         for suffix in [
-            "attn_norm.weight", "attn_q.weight", "attn_k.weight", "attn_v.weight", "attn_output.weight",
-            "ffn_norm.weight", "ffn_gate.weight", "ffn_up.weight", "ffn_down.weight"
+            "attn_norm.weight",
+            "attn_q.weight",
+            "attn_k.weight",
+            "attn_v.weight",
+            "attn_output.weight",
+            "ffn_norm.weight",
+            "ffn_gate.weight",
+            "ffn_up.weight",
+            "ffn_down.weight",
         ]:
-            tensor_names.append(f"blk.{l}.{suffix}")
+            tensor_names.append(f"blk.{ln}.{suffix}")
 
     assert len(tensor_names) == 3 + n_layers * 9
 
@@ -181,16 +201,40 @@ def main():
         cur = align64(cur + nb)
 
     total_used = cur
-    print(f"[PACK] Total packed bytes: {total_used / (1024**3):.3f} GiB (fits inside 2.000 GiB NVDIMM: {total_used <= NVDIMM_SIZE})")
+    print(
+        f"[PACK] Total packed bytes: {total_used / (1024**3):.3f} GiB (fits inside 2.000 GiB NVDIMM: {total_used <= NVDIMM_SIZE})"
+    )
     assert total_used <= NVDIMM_SIZE
 
     hdr = struct.pack(
         "<8sIIIIIIIIffIIIIIIIIQQQQQQQQ",
         b"R1SURG01",
-        dim, n_layers, ffn_dim, n_heads, n_kv_heads, head_dim, vocab_size, len(tensor_names),
-        rms_eps, rope_theta,
-        0, 1, 130072, 130073, 8, 9, 130063, ht_cap,
-        tdesc_off, b2t_off, voffs_off, vlens_off, vpool_off, len(vocab_pool), ht_off, total_used
+        dim,
+        n_layers,
+        ffn_dim,
+        n_heads,
+        n_kv_heads,
+        head_dim,
+        vocab_size,
+        len(tensor_names),
+        rms_eps,
+        rope_theta,
+        0,
+        1,
+        130072,
+        130073,
+        8,
+        9,
+        130063,
+        ht_cap,
+        tdesc_off,
+        b2t_off,
+        voffs_off,
+        vlens_off,
+        vpool_off,
+        len(vocab_pool),
+        ht_off,
+        total_used,
     )
     assert len(hdr) <= 4096
 
@@ -219,16 +263,17 @@ def main():
         out.write(ht_buf)
 
         # Stream raw GGUF tensor payloads
-        for idx, (off, dt, nb, t) in enumerate(tdescs):
+        for idx, (off, _dt, _nb, t) in enumerate(tdescs):
             out.seek(off)
             out.write(memoryview(t.data).tobytes())
             if idx % 90 == 0:
-                print(f"[PACK] Wrote tensor {idx+1}/{len(tdescs)}...")
+                print(f"[PACK] Wrote tensor {idx + 1}/{len(tdescs)}...")
 
         # Pad cleanly to exact 2 GiB for QEMU NVDIMM
         out.truncate(NVDIMM_SIZE)
 
     print(f"[PACK] DONE -> {OUT_R1M} ({os.path.getsize(OUT_R1M)} bytes)")
+
 
 if __name__ == "__main__":
     main()

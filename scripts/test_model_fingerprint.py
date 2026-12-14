@@ -9,7 +9,6 @@ import json
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 SCHEMA_PATH = ROOT / "docs/formats/model-fingerprint-v1.schema.json"

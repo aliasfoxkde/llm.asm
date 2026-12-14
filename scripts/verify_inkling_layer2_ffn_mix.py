@@ -12,7 +12,6 @@ from pathlib import Path
 
 from verify_inkling_layer2_output_projection import (
     parse_capture_stages,
-    sha256_file as sha256,
 )
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"

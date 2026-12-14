@@ -8,10 +8,13 @@ Offline deterministic output, artifact digests, raw timing, no inference changes
 
 import hashlib
 import json
+import re
 import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+RUN_ID_RE = re.compile(r"^[a-f0-9]{64}$")
 
 
 def compute_sha256(file_path: Path) -> str:
@@ -123,6 +126,9 @@ def main():
 
     # Generate run_id if not provided
     run_id = data.get("run_id", str(uuid.uuid4()))
+    if not RUN_ID_RE.match(run_id):
+        print("❌ Invalid run_id: must be 64-char lowercase hex", file=sys.stderr)
+        sys.exit(2)
 
     # Emit manifest
     output_path = Path(data.get("output_path", "manifest.json"))

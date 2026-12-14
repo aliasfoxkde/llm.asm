@@ -9,14 +9,14 @@ import io
 import json
 import sys
 import tempfile
-import unittest
 import time
+import unittest
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from first_run_calibration import (
+from first_run_calibration import (  # noqa: E402
     BudgetExceeded,
     CalibrationError,
     LiveCheckError,
@@ -24,7 +24,7 @@ from first_run_calibration import (
     parse_output,
     run_probe,
     summarize,
-)  # noqa: E402
+)
 from runtime_config_cli import canonical_digest  # noqa: E402
 
 EVIDENCE = ROOT / "docs/history/evidence"

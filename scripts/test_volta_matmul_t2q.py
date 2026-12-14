@@ -5,7 +5,6 @@ import ctypes as C
 import sys
 
 import numpy as np
-
 from test_volta_matvec_t2q import (
     CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR,
     CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR,

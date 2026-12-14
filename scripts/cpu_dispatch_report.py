@@ -6,7 +6,6 @@ from __future__ import annotations
 import pathlib
 import subprocess
 
-
 REQUIRED_FEATURES = {
     "SSE4.2",
     "AVX",

@@ -17,7 +17,6 @@ from pathlib import Path
 
 import numpy as np
 import requests
-
 from gguf_q6_k import BLOCK_BYTES, decode_q6_k
 
 ROOT = Path(__file__).resolve().parents[1]

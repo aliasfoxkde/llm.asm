@@ -243,7 +243,7 @@ the artifact it came from.
 <table>
 <thead><tr><th>Backend</th><th>Threads</th><th>Prefill</th><th>Decode</th><th>Wall</th><th>CPU %</th><th>Source / captured</th></tr></thead>
 <tbody>
-{''.join(rows_html)}
+{"".join(rows_html)}
 </tbody>
 </table>
 <p class="prov">Artifacts scanned: {len(data.artifacts)}. Sources: first-run calibration and

@@ -2,9 +2,11 @@
 """Tests IQ2_XS tensor decoding through the generic GGUF reader."""
 
 from __future__ import annotations
+
 import io
 import struct
 import unittest
+
 import numpy as np
 from gguf_iq2_xs import BLOCK_BYTES, decode_iq2_xs
 from gguf_q2_to_asmbin import GGML_IQ2_XS, GGUF

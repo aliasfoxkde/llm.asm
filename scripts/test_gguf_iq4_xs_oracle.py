@@ -2,12 +2,15 @@
 """Compare IQ4_XS decoder against a separately compiled C fixture oracle."""
 
 from __future__ import annotations
+
 import ctypes
 import hashlib
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
+
 import numpy as np
 from gguf_iq4_xs import BLOCK_BYTES, decode_iq4_xs
 
@@ -16,6 +19,9 @@ SOURCE = ROOT / "scripts/reference/iq4_xs_upstream_oracle.c"
 
 
 class IQ4XSOracleTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    tmp: Any
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()

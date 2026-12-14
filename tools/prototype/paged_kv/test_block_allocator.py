@@ -22,6 +22,8 @@ class TestBlockAllocator(unittest.TestCase):
         """Test basic block allocation."""
         block_id = self.allocator.allocate_block()
         self.assertIsNotNone(block_id)
+        assert block_id is not None
+        assert block_id is not None
         self.assertEqual(self.allocator.get_free_count(), 9)
         self.assertEqual(self.allocator.get_allocated_count(), 1)
         self.assertEqual(self.allocator.get_ref_count(block_id), 1)
@@ -42,6 +44,7 @@ class TestBlockAllocator(unittest.TestCase):
     def test_free_block(self):
         """Test basic block freeing."""
         block_id = self.allocator.allocate_block()
+        assert block_id is not None
         self.assertEqual(self.allocator.get_ref_count(block_id), 1)
 
         freed = self.allocator.free_block(block_id)
@@ -52,6 +55,7 @@ class TestBlockAllocator(unittest.TestCase):
     def test_free_block_with_multiple_refs(self):
         """Test freeing block with multiple references."""
         block_id = self.allocator.allocate_block()
+        assert block_id is not None
         self.allocator.block_pool[block_id].ref_count = 3
 
         # First free should not actually free
@@ -75,6 +79,7 @@ class TestBlockAllocator(unittest.TestCase):
         block_ids = []
         for _i in range(3):
             block_id = self.allocator.allocate_block()
+            assert block_id is not None
             block_ids.append(block_id)
 
         # Share prefix with new request
@@ -88,6 +93,7 @@ class TestBlockAllocator(unittest.TestCase):
         # Check block table
         block_table = self.allocator.get_block_table("request_1")
         self.assertIsNotNone(block_table)
+        assert block_table is not None
         self.assertEqual(len(block_table), 3)
 
     def test_evict_prefix(self):
@@ -96,6 +102,7 @@ class TestBlockAllocator(unittest.TestCase):
         block_ids = []
         for _i in range(3):
             block_id = self.allocator.allocate_block()
+            assert block_id is not None
             block_ids.append(block_id)
 
         self.allocator.share_prefix(block_ids, "request_1")
@@ -112,6 +119,7 @@ class TestBlockAllocator(unittest.TestCase):
         """Test request creation."""
         request = self.allocator.create_request("request_1", sequence_length=5)
         self.assertIsNotNone(request)
+        assert request is not None
         self.assertEqual(request.request_id, "request_1")
         self.assertEqual(len(request.block_table), 5)
         self.assertEqual(len(request.allocated_blocks), 5)
@@ -150,6 +158,7 @@ class TestBlockAllocator(unittest.TestCase):
         self.allocator.create_request("request_1", sequence_length=5)
         block_table = self.allocator.get_block_table("request_1")
         self.assertIsNotNone(block_table)
+        assert block_table is not None
         self.assertEqual(len(block_table), 5)
 
     def test_get_block_table_nonexistent(self):
@@ -160,6 +169,7 @@ class TestBlockAllocator(unittest.TestCase):
     def test_no_use_after_free(self):
         """Test invariant: no use-after-free."""
         block_id = self.allocator.allocate_block()
+        assert block_id is not None
         self.allocator.free_block(block_id)
 
         # Block should be in free list
@@ -171,16 +181,20 @@ class TestBlockAllocator(unittest.TestCase):
         new_block_id = self.allocator.allocate_block()
         self.assertIsNotNone(new_block_id)
         self.assertIn(new_block_id, range(self.allocator.num_blocks))
+
     def test_no_stale_block_table(self):
         """Test invariant: no stale block table."""
         request = self.allocator.create_request("request_1", sequence_length=5)
+        assert request is not None
 
         # Block table should be consistent with allocated blocks
         self.assertEqual(len(request.block_table), len(request.allocated_blocks))
 
         # All blocks in block table should be allocated
         for block_id in request.block_table.values():
-            self.assertGreater(self.allocator.get_ref_count(block_id), 0)
+            ref_count = self.allocator.get_ref_count(block_id)
+            assert ref_count is not None
+            self.assertGreater(ref_count, 0)
 
 
 if __name__ == "__main__":

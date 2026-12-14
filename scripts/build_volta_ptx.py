@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Build the audited CC7.0-safe PTX subset used by the Volta host backend."""
 
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 from extract_volta_kernel_ptx import extract_entry
-
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "shared/kernels.ptx"

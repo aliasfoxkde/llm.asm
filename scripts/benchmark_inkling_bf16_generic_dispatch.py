@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare runtime dispatch with explicit SSE2 for token counts 1–17."""
+"""Compare runtime dispatch with explicit SSE2 for token counts 1-17."""
 
 from __future__ import annotations
 

@@ -9,7 +9,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 INSTRUCTION_LINE = re.compile(r"^\s*[0-9a-f]+:\s+(.*?)\s*$", re.IGNORECASE)
 LEGACY_V_MNEMONICS = {"verr", "verw"}
 

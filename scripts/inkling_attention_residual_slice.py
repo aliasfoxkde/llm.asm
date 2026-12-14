@@ -9,7 +9,6 @@ from inkling_attention_reference import one_head_attention_trace
 from inkling_clip_gate_reference import clip_vector_trace, qkv_gate_trace
 from inkling_conv_reference import causal_conv1d_trace
 
-
 STAGE_ORDER = [
     "q_clip",
     "k_clip",
@@ -67,7 +66,10 @@ def attention_residual_slice(
     output = (
         post_conv["output"]
         if block_boundary
-        else [original + update for original, update in zip(residual, post_conv["output"])]
+        else [
+            original + update
+            for original, update in zip(residual, post_conv["output"], strict=False)
+        ]
     )
     blocks_after = [list(residual)] if block_boundary else []
     return {

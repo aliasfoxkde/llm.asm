@@ -12,12 +12,11 @@ import sys
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_k import BLOCK_BYTES, quantize_q8_k
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from verify_inkling_q5_k_model_projection import parse_capture
+from verify_inkling_q5_k_model_projection import parse_capture  # noqa: E402
 
 EVIDENCE = ROOT / "docs/history/evidence"
 ACTIVATION_SHA256 = "172bee0b41909a65c7acfb9184126d88617d5d9ea9616eeebfc9d2df5d037335"

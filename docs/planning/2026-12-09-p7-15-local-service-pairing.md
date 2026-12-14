@@ -57,25 +57,22 @@ Prototype explicit local-service pairing. Pairing code, mDNS/DNS-SD, TLS, token 
 import secrets
 import string
 
+
 def generate_pairing_code(length: int = 6) -> str:
     """Generate random pairing code."""
     alphabet = string.ascii_uppercase + string.digits
-    return ''.join(secrets.choice(alphabet) for _ in range(length))
+    return "".join(secrets.choice(alphabet) for _ in range(length))
 ```
 
 ### mDNS/DNS-SD advertisement
 ```python
 from zeroconf import Zeroconf, ServiceInfo
 
+
 def advertise_service(port: int, capabilities: dict):
     """Advertise service on local network."""
     zeroconf = Zeroconf()
-    info = ServiceInfo(
-        "_llm-asm._tcp.local.",
-        "llm-asm.local.",
-        port=port,
-        properties=capabilities
-    )
+    info = ServiceInfo("_llm-asm._tcp.local.", "llm-asm.local.", port=port, properties=capabilities)
     zeroconf.register_service(info)
 ```
 
@@ -85,25 +82,25 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+
 def generate_self_signed_cert():
     """Generate self-signed certificate."""
     private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    subject = issuer = x509.Name([
-        x509.NameAttribute(NameOID.COMMON_NAME, u"llm-asm.local"),
-    ])
-    cert = x509.CertificateBuilder().subject_name(
-        subject
-    ).issuer_name(
-        issuer
-    ).public_key(
-        private_key.public_key()
-    ).serial_number(
-        x509.random_serial_number()
-    ).not_valid_before(
-        datetime.datetime.utcnow()
-    ).not_valid_after(
-        datetime.datetime.utcnow() + datetime.timedelta(days=365)
-    ).sign(private_key, hashes.SHA256())
+    subject = issuer = x509.Name(
+        [
+            x509.NameAttribute(NameOID.COMMON_NAME, "llm-asm.local"),
+        ]
+    )
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(issuer)
+        .public_key(private_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(datetime.datetime.utcnow())
+        .not_valid_after(datetime.datetime.utcnow() + datetime.timedelta(days=365))
+        .sign(private_key, hashes.SHA256())
+    )
     return private_key, cert
 ```
 
@@ -112,12 +109,13 @@ def generate_self_signed_cert():
 import jwt
 import datetime
 
+
 def issue_token(service_id: str, private_key: str) -> str:
     """Issue bearer token."""
     payload = {
         "sub": service_id,
         "iat": datetime.datetime.utcnow(),
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24)
+        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
     }
     token = jwt.encode(payload, private_key, algorithm="RS256")
     return token
@@ -128,8 +126,7 @@ def issue_token(service_id: str, private_key: str) -> str:
 def discover_capabilities(service_url: str, token: str) -> dict:
     """Discover service capabilities."""
     response = requests.get(
-        f"{service_url}/capabilities",
-        headers={"Authorization": f"Bearer {token}"}
+        f"{service_url}/capabilities", headers={"Authorization": f"Bearer {token}"}
     )
     return response.json()
 ```

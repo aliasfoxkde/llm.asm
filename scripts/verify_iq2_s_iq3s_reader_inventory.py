@@ -2,6 +2,7 @@
 """Stream pinned IQ2_S ranges through GGUF.read_f32 and compare P1.97 hashes."""
 
 from __future__ import annotations
+
 import argparse
 import hashlib
 import io
@@ -9,6 +10,7 @@ import json
 import math
 import urllib.request
 from pathlib import Path
+
 from gguf_q2_to_asmbin import GGML_IQ2_S, GGUF
 
 ROOT = Path(__file__).resolve().parents[1]

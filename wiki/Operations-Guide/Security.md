@@ -122,6 +122,7 @@ spec:
 # Validate request size
 MAX_REQUEST_SIZE = 10 * 1024 * 1024  # 10MB
 
+
 def validate_request(request):
     if len(request) > MAX_REQUEST_SIZE:
         raise ValueError("Request too large")
@@ -134,8 +135,8 @@ def validate_request(request):
             "model": {"type": "string"},
             "messages": {"type": "array"},
             "temperature": {"type": "number", "minimum": 0, "maximum": 2},
-            "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096}
-        }
+            "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096},
+        },
     }
 
     jsonschema.validate(request, schema)
@@ -148,10 +149,9 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
 limiter = Limiter(
-    app,
-    key_func=get_remote_address,
-    default_limits=["100 per hour", "20 per minute"]
+    app, key_func=get_remote_address, default_limits=["100 per hour", "20 per minute"]
 )
+
 
 @app.route("/v1/chat/completions", methods=["POST"])
 @limiter.limit("10 per minute")

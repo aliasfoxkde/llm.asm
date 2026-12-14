@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from validate_benchmark_manifest import (  # noqa: E402
+from validate_benchmark_manifest import (
     validate_hashes,
     validate_manifest,
     validate_measurements,

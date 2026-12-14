@@ -2,9 +2,9 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from verify_inkling_gguf_inventory import validate_inventory
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
@@ -15,6 +15,10 @@ def load(name):
 
 
 class LocalGGUFInventoryTests(unittest.TestCase):
+    coverage: dict[str, Any]
+    inventory: dict[str, Any]
+    parsed: Any
+    source_validation: dict[str, Any]
     def setUp(self):
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.source_validation = load("2026-12-05-p1-145-actual-raw-payload-range.json")

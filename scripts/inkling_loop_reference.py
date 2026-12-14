@@ -15,7 +15,7 @@ class InklingLoopConfig:
     varying: bool = False
 
     @classmethod
-    def from_gguf_metadata(cls, metadata: dict[str, object]) -> "InklingLoopConfig":
+    def from_gguf_metadata(cls, metadata: dict[str, object]) -> InklingLoopConfig:
         """Build a fail-closed visit plan from validated source GGUF metadata."""
         keys = {
             "physical_layers": "inkling2_loop.block_count",

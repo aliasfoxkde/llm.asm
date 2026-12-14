@@ -7,9 +7,8 @@ import io
 import unittest
 
 import numpy as np
-
-from gguf_q2_to_asmbin import GGML_IQ4_NL, GGUF
 from gguf_iq4_nl import KVALUES_IQ4NL
+from gguf_q2_to_asmbin import GGML_IQ4_NL, GGUF
 
 
 def read_values(raw: bytes, shape: tuple[int, ...], declared_nbytes: int | None = None):

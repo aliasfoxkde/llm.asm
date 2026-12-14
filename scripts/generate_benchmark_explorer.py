@@ -24,8 +24,11 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import sys
 from pathlib import Path
+
+RUN_ID_RE = re.compile(r"^[a-zA-Z0-9._-]{1,128}$")
 
 PROVISIONAL_MIN_RUNS = 3
 DISTRIBUTION_METRIC = "tokens_per_second"
@@ -432,6 +435,11 @@ def generate_explorer(dataset_path: Path, output_dir: Path) -> dict:
     """Generate the static explorer site. Returns a summary dict."""
     dataset = json.loads(dataset_path.read_text())
     records = dataset.get("records", [])
+    for record in records:
+        run_id = record.get("run_id", "")
+        if not RUN_ID_RE.match(run_id):
+            print(f"❌ Invalid run_id in dataset: {run_id!r}", file=sys.stderr)
+            sys.exit(2)
 
     cohorts = build_cohorts(records)
     rows = [_run_row(record) for record in records]

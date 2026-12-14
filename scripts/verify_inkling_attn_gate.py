@@ -11,7 +11,6 @@ import math
 from pathlib import Path
 
 import numpy as np
-
 from verify_inkling_flash_attn import dense_reference, parse_capture
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Extract audited Q8/ternary operators into Volta-only PTX modules."""
 
-from pathlib import Path
 import argparse
 import re
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VOLTA_INCOMPATIBLE = re.compile(r"\b(?:mma\.sync|ldmatrix|griddepcontrol)\b")

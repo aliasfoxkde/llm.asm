@@ -13,7 +13,6 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_Q8_0, GGUF
 
 

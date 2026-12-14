@@ -10,9 +10,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_operator_slice import run_synthetic_operator_slice
-
 
 FIXTURE = Path(__file__).parent / "reference/inkling_operator_slice.json"
 C_ORACLE = Path(__file__).parent / "reference/inkling_operator_slice_oracle.c"
@@ -62,6 +62,7 @@ def flatten_trace(trace: dict) -> dict[str, float]:
 
 
 class InklingOperatorSliceTest(unittest.TestCase):
+    fixture: Any
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

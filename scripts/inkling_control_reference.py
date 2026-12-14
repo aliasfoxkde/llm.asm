@@ -30,7 +30,9 @@ def rms_normalize(vector: Vector, epsilon: float = 1e-6) -> list[float]:
 def _matvec(matrix: Matrix, vector: Vector, output_size: int, input_size: int) -> list[float]:
     if len(matrix) != output_size or any(len(row) != input_size for row in matrix):
         raise ValueError("matrix dimensions do not match input/output sizes")
-    return [sum(weight * value for weight, value in zip(row, vector)) for row in matrix]
+    return [
+        sum(weight * value for weight, value in zip(row, vector, strict=False)) for row in matrix
+    ]
 
 
 def depth_message_trace(states: Sequence[Vector], query: Vector) -> dict[str, list]:
@@ -41,13 +43,16 @@ def depth_message_trace(states: Sequence[Vector], query: Vector) -> dict[str, li
     if width == 0 or any(len(state) != width for state in states):
         raise ValueError("query and bank states must have the same nonzero width")
     normalized = [rms_normalize(state) for state in states]
-    scores = [sum(q * x for q, x in zip(query, state)) / math.sqrt(width) for state in normalized]
+    scores = [
+        sum(q * x for q, x in zip(query, state, strict=False)) / math.sqrt(width)
+        for state in normalized
+    ]
     peak = max(scores)
     weights = [math.exp(score - peak) for score in scores]
     total = sum(weights)
     weights = [weight / total for weight in weights]
     output = [
-        sum(weight * state[index] for weight, state in zip(weights, normalized))
+        sum(weight * state[index] for weight, state in zip(weights, normalized, strict=False))
         for index in range(width)
     ]
     return {"normalized_states": normalized, "scores": scores, "weights": weights, "output": output}
@@ -92,7 +97,7 @@ def controller_trace(
     output = [
         current * (1.0 - forget_value) + incoming * gain_value
         for current, incoming, forget_value, gain_value in zip(
-            cur, message, forget_values, gain_values
+            cur, message, forget_values, gain_values, strict=False
         )
     ]
     return {

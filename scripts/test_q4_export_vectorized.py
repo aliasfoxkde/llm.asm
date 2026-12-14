@@ -4,7 +4,6 @@
 import unittest
 
 import numpy as np
-
 from export_weights import quantize_matrix_q4_0
 from q4_0_ref import quantize_q4_0
 

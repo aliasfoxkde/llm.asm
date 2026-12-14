@@ -65,23 +65,23 @@ DEPLOYMENT_CONFIGS = {
     "native_tuned": {
         "build_flags": "-march=native -mavx2 -mfma",
         "backend": "cpu_simd",
-        "build_profile": "native_tuned"
+        "build_profile": "native_tuned",
     },
     "native_portable": {
         "build_flags": "-march=x86-64 -msse4.2",
         "backend": "cpu_simd",
-        "build_profile": "native_portable"
+        "build_profile": "native_portable",
     },
     "container": {
         "container_image": "llm-asm:latest",
         "backend": "cpu_simd",
-        "build_profile": "container"
+        "build_profile": "container",
     },
     "vm": {
         "vm_image": "ubuntu-24.04.qcow2",
         "backend": "cpu_simd",
-        "build_profile": "native_portable"
-    }
+        "build_profile": "native_portable",
+    },
 }
 ```
 

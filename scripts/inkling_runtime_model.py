@@ -3,12 +3,11 @@
 
 from __future__ import annotations
 
-import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
 
-from inkling_tensor_views import InklingTensorCatalog, TensorView, VerifiedTensorPayloads
+from inkling_tensor_views import InklingTensorCatalog, VerifiedTensorPayloads
 
 
 @dataclass(frozen=True)
@@ -63,9 +62,7 @@ class InklingRuntimeModel:
                 raise ValueError(f"unknown required tensor: {role.name}") from exc
 
             if view.role != role.role:
-                raise ValueError(
-                    f"tensor {role.name} has role {view.role}, expected {role.role}"
-                )
+                raise ValueError(f"tensor {role.name} has role {view.role}, expected {role.role}")
 
             if view.byte_size < role.min_bytes:
                 raise ValueError(

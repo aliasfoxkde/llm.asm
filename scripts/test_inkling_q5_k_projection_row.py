@@ -5,10 +5,8 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q5_k import decode_q5_k
 from verify_inkling_q5_k_projection_row import activation_vector, projection_python
-
 
 ROOT = Path(__file__).resolve().parents[1]
 ORACLE = ROOT / "scripts/reference/q5_k_projection_oracle.c"

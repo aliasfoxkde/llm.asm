@@ -6,8 +6,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from itertools import pairwise
 from pathlib import Path
-
 
 MODEL_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
 GGUF_REVISION = "f0da1097633dd7c2f5733e4077cff861be122245"
@@ -108,8 +108,8 @@ def validate_sidecar(
         "byte_size",
         "alignment",
     )
-    for source_item, record in zip(originals, records):
-        expected = dict(zip(keys, (source_item[key] for key in original_keys)))
+    for source_item, record in zip(originals, records, strict=False):
+        expected = dict(zip(keys, (source_item[key] for key in original_keys), strict=False))
         if (
             record.get("runtime_supported") is not False
             or {key: record.get(key) for key in keys} != expected
@@ -141,7 +141,7 @@ def validate_sidecar(
     ]:
         raise ValueError("unsupported runtime feature declaration differs from v1 contract")
     ranges.sort()
-    for prior, current in zip(ranges, ranges[1:]):
+    for prior, current in pairwise(ranges):
         if current[0] < prior[1]:
             raise ValueError(f"serialized tensor ranges overlap: {prior[2]} and {current[2]}")
     return {

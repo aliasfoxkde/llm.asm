@@ -40,6 +40,7 @@ class TestBlockAllocatorEdgeCases(unittest.TestCase):
         """Test multiple shares of same block."""
         allocator = BlockAllocator(num_blocks=10)
         block_id = allocator.allocate_block()
+        assert block_id is not None
 
         # Share same block multiple times
         allocator.share_prefix([block_id], "request_1")

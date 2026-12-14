@@ -53,9 +53,7 @@ def main(argv: list[str] | None = None) -> int:
         "output",
     ):
         parser.add_argument("--" + name, required=True, type=Path)
-    parser.add_argument(
-        "--backend", choices=("cuda-volta", "cuda-sm80"), default="cuda-volta"
-    )
+    parser.add_argument("--backend", choices=("cuda-volta", "cuda-sm80"), default="cuda-volta")
     parser.add_argument("--gpu-uuid", required=True)
     parser.add_argument("--prompt-ids", required=True)
     parser.add_argument("--context-tokens", type=int, default=256)
@@ -74,16 +72,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", args.gpu_uuid):
             raise CalibrationError("gpu_uuid_invalid")
-        if (
-            args.context_tokens < 1
-            or args.max_new_tokens < 1
-            or args.budget_seconds <= 0
-        ):
+        if args.context_tokens < 1 or args.max_new_tokens < 1 or args.budget_seconds <= 0:
             raise CalibrationError("context_output_and_budget_must_be_positive")
         if not re.fullmatch(r"[0-9]+(?:,[0-9]+)*", args.prompt_ids):
-            raise CalibrationError(
-                "prompt_ids_must_be_comma_separated_unsigned_integers"
-            )
+            raise CalibrationError("prompt_ids_must_be_comma_separated_unsigned_integers")
         required = (
             args.config,
             args.hardware,
@@ -105,14 +97,8 @@ def main(argv: list[str] | None = None) -> int:
         model = read_json(args.model_fingerprint)
         gates = read_json(args.physical_gates)
         model_hash = sha256_file(args.model_file)
-        logical_cpus = (
-            hardware.get("hardware", {}).get("cpu", {}).get("logical_processors")
-        )
-        if (
-            not isinstance(logical_cpus, int)
-            or isinstance(logical_cpus, bool)
-            or logical_cpus < 1
-        ):
+        logical_cpus = hardware.get("hardware", {}).get("cpu", {}).get("logical_processors")
+        if not isinstance(logical_cpus, int) or isinstance(logical_cpus, bool) or logical_cpus < 1:
             raise CalibrationError("hardware_logical_processor_count_required")
         records = read_json(args.candidates).get("candidates")
         if (
@@ -153,9 +139,7 @@ def main(argv: list[str] | None = None) -> int:
                 or not isinstance(estimate, (int, float))
                 or isinstance(estimate, bool)
             ):
-                raise CalibrationError(
-                    f"candidate_stage_or_estimate_invalid:{candidate_id}"
-                )
+                raise CalibrationError(f"candidate_stage_or_estimate_invalid:{candidate_id}")
             if row.get("backend", args.backend) != args.backend:
                 raise CalibrationError("candidate_backend_mismatch")
             config = candidate_config(
@@ -168,9 +152,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.context_tokens,
                 args.max_new_tokens,
             )
-            preflight = validate_config(
-                config, hardware, model, gates, model_hash, [args.gpu_uuid]
-            )
+            preflight = validate_config(config, hardware, model, gates, model_hash, [args.gpu_uuid])
             if preflight.get("status") == "eligible" and threads > logical_cpus:
                 preflight["status"] = "ineligible"
                 preflight.setdefault("rejection_reasons", []).append(
@@ -201,9 +183,7 @@ def main(argv: list[str] | None = None) -> int:
 
         def live_check(stage: str) -> None:
             try:
-                result = check_live_gpu(
-                    hardware, args.backend, args.gpu_uuid, expected_limit
-                )
+                result = check_live_gpu(hardware, args.backend, args.gpu_uuid, expected_limit)
             except LiveCheckError as exc:
                 raise CalibrationError(f"gpu_live_preflight_failed:{exc}") from exc
             live_checks.append({"stage": stage, **result})
@@ -213,14 +193,10 @@ def main(argv: list[str] | None = None) -> int:
         measurements: dict[str, list[dict[str, Any]]] = {
             item.candidate_id: [] for item in candidates
         }
-        failures: dict[str, list[dict[str, Any]]] = {
-            item.candidate_id: [] for item in candidates
-        }
+        failures: dict[str, list[dict[str, Any]]] = {item.candidate_id: [] for item in candidates}
         reference_tokens: tuple[int, ...] | None = None
 
-        def evaluate(
-            candidate: SearchCandidate, repeat_index: int, timeout: float
-        ) -> ProbeOutcome:
+        def evaluate(candidate: SearchCandidate, repeat_index: int, timeout: float) -> ProbeOutcome:
             nonlocal reference_tokens
             name = hashlib.sha256(candidate.candidate_id.encode()).hexdigest()[:12]
             log = args.output / f"probe-{name}-repeat-{repeat_index}.log"
@@ -278,18 +254,14 @@ def main(argv: list[str] | None = None) -> int:
         )
         live_check("after_search")
         if run.plan.best_candidate_id is None:
-            raise CalibrationError(
-                "no_valid_gpu_candidate_met_parity_and_throughput_gates"
-            )
+            raise CalibrationError("no_valid_gpu_candidate_met_parity_and_throughput_gates")
         elapsed = time.monotonic() - started
         result = {
             "schema": "llm.asm.bounded-gpu-search-v1",
             "status": "complete"
             if run.plan.stop_reason in {"complete", "plateau"}
             else "bounded_stop",
-            "captured_at_utc": datetime.now(timezone.utc)
-            .isoformat()
-            .replace("+00:00", "Z"),
+            "captured_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "source_commit": args.source_commit,
             "search_tool_sha256": sha256_file(Path(__file__)),
             "binary_sha256": sha256_file(args.gpu_binary),

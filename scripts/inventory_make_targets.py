@@ -261,13 +261,13 @@ def derive_purpose(name: str) -> str:
 # P8.9: coarse expected-runtime buckets, estimated from class + recipe signals.
 RUNTIME_BY_CLASS = {
     "meta": "seconds",
-    "source-build": "seconds–minutes",
-    "unit-oracle": "seconds–minutes",
+    "source-build": "seconds-minutes",
+    "unit-oracle": "seconds-minutes",
     "docs": "seconds",
-    "quality": "seconds–minutes",
+    "quality": "seconds-minutes",
     "model-backed": "minutes",
-    "integration": "minutes–tens of minutes",
-    "hardware-only": "minutes–hours (host-dependent)",
+    "integration": "minutes-tens of minutes",
+    "hardware-only": "minutes-hours (host-dependent)",
     "performance": "hours (sweep)",
 }
 

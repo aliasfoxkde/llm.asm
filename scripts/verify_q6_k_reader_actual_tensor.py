@@ -9,7 +9,6 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_Q6_K, GGUF
 
 ARTIFACT_URL = (

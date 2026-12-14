@@ -7,11 +7,11 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from capability_filter import check_candidate  # noqa: E402
-
 
 EVIDENCE = ROOT / "docs/history/evidence"
 
@@ -21,6 +21,10 @@ def load(relative: str) -> dict:
 
 
 class CapabilityFilterTests(unittest.TestCase):
+    fedora: dict[str, Any]
+    inkling: dict[str, Any]
+    qwen: dict[str, Any]
+    t5500: dict[str, Any]
     @classmethod
     def setUpClass(cls) -> None:
         cls.t5500 = load("2026-12-08-p4-1-hardware-fingerprint-t5500.json")

@@ -9,7 +9,6 @@ import json
 import re
 from pathlib import Path
 
-
 EXPECTED = {
     "recipe_yaml": "30f0960541bcff488c7d88222d2361af44f4e612fb2f88372cfde7571a6cc4e1",
     "train_script": "0fdbe28775203c69abf545bef5129c74e775568b13e6f9bd7ebc5a1b02a77d3b",

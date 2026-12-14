@@ -166,7 +166,7 @@ def main() -> int:
     max_error = float(errors.max())
     if max_error > args.atol:
         raise AssertionError(
-            f"Q6_K×Q8_K dense F64 projection error {max_error} exceeds {args.atol}"
+            f"Q6_KxQ8_K dense F64 projection error {max_error} exceeds {args.atol}"
         )
 
     result = {
@@ -200,7 +200,7 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    print(f"PASS P1.368; same-run input exact; Q6_K×Q8_K max error {max_error:.7g}")
+    print(f"PASS P1.368; same-run input exact; Q6_KxQ8_K max error {max_error:.7g}")
     return 0
 
 

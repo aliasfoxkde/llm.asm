@@ -181,7 +181,7 @@ def collect() -> dict[str, object]:
     pci_links = {}
     for row in rows:
         bdf = row["pci.bus_id"].strip().lower()
-        domain, bus, device = bdf.split(":")
+        _domain, bus, device = bdf.split(":")
         short_bdf = f"{bus}:{device}"
         pci_links[bdf] = {
             "lspci": parse_pci_link(run(["lspci", "-nn", "-vv", "-s", short_bdf])),

@@ -2,8 +2,10 @@
 """Decode source-pinned GGML IQ3_XXS blocks; not a converter/runtime."""
 
 from __future__ import annotations
+
 import math
 from collections.abc import Sequence
+
 import numpy as np
 
 QK_K = 256

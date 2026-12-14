@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ def compute_perplexity(logits: list[list[float]], targets: list[int]) -> float:
     total_loss = 0.0
     count = 0
 
-    for logit_row, target in zip(logits, targets):
+    for logit_row, target in zip(logits, targets, strict=False):
         # Softmax
         max_logit = max(logit_row)
         exp_logits = [math.exp(x - max_logit) for x in logit_row]
@@ -70,7 +70,7 @@ def compute_logit_similarity(baseline_logits: list[float], actual_logits: list[f
     if len(baseline_logits) != len(actual_logits):
         return 0.0
 
-    dot_product = sum(b * a for b, a in zip(baseline_logits, actual_logits))
+    dot_product = sum(b * a for b, a in zip(baseline_logits, actual_logits, strict=False))
     norm_b = math.sqrt(sum(b * b for b in baseline_logits))
     norm_a = math.sqrt(sum(a * a for a in actual_logits))
 
@@ -172,15 +172,17 @@ def main() -> int:
     print(f"Model revision: {report.model_revision}")
     print(f"Artifact SHA-256: {report.artifact_sha256}")
     print(f"Prompts evaluated: {report.prompts_evaluated}")
-    print(f"\nMetrics:")
+    print("\nMetrics:")
     for metric in report.metrics:
-        print(f"  {metric.name}: {metric.value:.4f} (baseline: {metric.baseline:.4f}, delta: {metric.delta:+.4f})")
+        print(
+            f"  {metric.name}: {metric.value:.4f} (baseline: {metric.baseline:.4f}, delta: {metric.delta:+.4f})"
+        )
 
     print(f"\nQuantization drift: {report.quantization_drift}")
     print(f"Graph errors: {report.graph_errors}")
     print(f"State errors: {report.state_errors}")
 
-    print(f"\nLimitations:")
+    print("\nLimitations:")
     for limit in report.limitations:
         print(f"  - {limit}")
 

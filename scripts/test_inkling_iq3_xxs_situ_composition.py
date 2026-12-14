@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -27,6 +28,12 @@ class IndexedTensor(ctypes.Structure):
 
 
 class CompositionTests(unittest.TestCase):
+    argtypes: list[Any]
+    indexed: Any
+    projection: Any
+    restype: Any
+    situ: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-situ-composition-")
@@ -50,8 +57,8 @@ class CompositionTests(unittest.TestCase):
         projection_path = library_dir / "libiq3.so"
         situ_path = library_dir / "libsitu.so"
         subprocess.run(
-            common
-            + [
+            [
+                *common,
                 str(ROOT / "shared/inkling_iq3_xxs_q8_k_runtime.c"),
                 "-o",
                 str(projection_path),
@@ -59,7 +66,7 @@ class CompositionTests(unittest.TestCase):
             check=True,
         )
         subprocess.run(
-            common + [str(ROOT / "shared/inkling_situ.c"), "-lm", "-o", str(situ_path)],
+            [*common, str(ROOT / "shared/inkling_situ.c"), "-lm", "-o", str(situ_path)],
             check=True,
         )
         cls.projection = ctypes.CDLL(str(projection_path))

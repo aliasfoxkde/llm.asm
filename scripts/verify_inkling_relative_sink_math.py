@@ -13,11 +13,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from audit_inkling_relative_sink_capture import parse_projection_trace
-from inkling_tensor_views import VerifiedTensorPayloads
-from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog
-from verify_inkling_q_clip_trace import parse_named_trace
-from verify_inkling_rcur_projection import bf16_f32_projection
+from audit_inkling_relative_sink_capture import parse_projection_trace  # noqa: E402
+from inkling_tensor_views import VerifiedTensorPayloads  # noqa: E402
+from verify_inkling_q5_k_full_projection import MODEL_SHA256, load_catalog  # noqa: E402
+from verify_inkling_q_clip_trace import parse_named_trace  # noqa: E402
+from verify_inkling_rcur_projection import bf16_f32_projection  # noqa: E402
 
 TABLE_WEIGHT_NAMES = ("node_2010", "node_4598", "node_7703")
 SINK_WEIGHT_NAME = "blk.11.attn_sink_proj.weight"

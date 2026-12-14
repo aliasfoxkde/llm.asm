@@ -82,14 +82,14 @@ class AutoregressiveDecodeTest(unittest.TestCase):
         config = SamplingConfig(method="greedy")
 
         # First decode
-        token1 = decode_one_token(state, config, position=0)
+        decode_one_token(state, config, position=0)
 
         # State should be updated by runtime, not from capture
         self.assertEqual(len(state.cache_positions), 1)
         self.assertEqual(state.cache_positions[0], 0)
 
         # Second decode
-        token2 = decode_one_token(state, config, position=1)
+        decode_one_token(state, config, position=1)
         self.assertEqual(len(state.cache_positions), 2)
         self.assertEqual(state.cache_positions[1], 1)
 

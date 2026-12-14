@@ -2,16 +2,19 @@
 """Tests bounded IQ3_XXS tensor streaming and HTTP range validation."""
 
 from __future__ import annotations
+
 import ctypes
 import io
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
+
 import numpy as np
-from gguf_iq3_xxs import BLOCK_BYTES
 import verify_actual_iq3_xxs_inventory as verify
+from gguf_iq3_xxs import BLOCK_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "scripts/reference/iq3_xxs_upstream_oracle.c"
@@ -25,6 +28,10 @@ class Response(io.BytesIO):
 
 
 class IQ3XXSInventoryTests(unittest.TestCase):
+    argtypes: list[Any]
+    oracle: Any
+    restype: Any
+    tmp: Any
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(prefix="iq3-xxs-inventory-tests-")

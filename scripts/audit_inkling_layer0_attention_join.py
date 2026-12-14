@@ -155,7 +155,9 @@ def audit() -> dict:
         if expression not in tracer:
             raise ValueError("existing P1.211 tracer selection contract changed")
 
-    manifest = lambda filename: json.loads((EVIDENCE / filename).read_text())
+    def manifest(filename):
+        return json.loads((EVIDENCE / filename).read_text())
+
     catalog = InklingTensorCatalog.from_evidence(
         manifest("2026-12-04-inkling-model-manifest.json"),
         manifest("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json"),

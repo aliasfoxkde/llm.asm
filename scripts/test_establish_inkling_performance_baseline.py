@@ -6,9 +6,6 @@ from __future__ import annotations
 import unittest
 
 from establish_inkling_performance_baseline import (
-    BenchmarkResult,
-    BenchmarkSample,
-    PerformanceBaseline,
     benchmark_decode,
     benchmark_latency,
     benchmark_memory_rss,

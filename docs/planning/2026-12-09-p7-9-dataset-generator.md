@@ -43,10 +43,7 @@ Create new script: `scripts/generate_benchmark_dataset.py`
 ### Generator interface
 ```python
 def generate_dataset(
-    input_dir: Path,
-    output_dir: Path,
-    min_trust_label: str = "protocol-valid",
-    version: str = None
+    input_dir: Path, output_dir: Path, min_trust_label: str = "protocol-valid", version: str = None
 ) -> dict:
     """Generate deterministic dataset from accepted records."""
 ```

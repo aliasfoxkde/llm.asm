@@ -10,7 +10,6 @@ from inkling_conv_reference import causal_conv1d_trace
 from inkling_moe_reference import aggregate_expert_outputs, sigmoid_route_trace
 from inkling_situ_reference import situ_trace
 
-
 STAGE_ORDER = [
     "residual_mix",
     "controller",
@@ -25,7 +24,9 @@ STAGE_ORDER = [
 def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list[float]:
     if not matrix or any(len(row) != len(vector) for row in matrix):
         raise ValueError("projection dimensions do not match")
-    return [sum(weight * value for weight, value in zip(row, vector)) for row in matrix]
+    return [
+        sum(weight * value for weight, value in zip(row, vector, strict=False)) for row in matrix
+    ]
 
 
 def run_synthetic_operator_slice(inputs: dict) -> dict:

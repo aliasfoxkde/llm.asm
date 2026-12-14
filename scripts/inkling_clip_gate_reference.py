@@ -19,7 +19,7 @@ def clip_vector_trace(
     ):
         raise ValueError("clip inputs must be finite")
     scaled = (
-        [value * factor for value, factor in zip(vector, scale)]
+        [value * factor for value, factor in zip(vector, scale, strict=False)]
         if scale is not None
         else list(vector)
     )
@@ -43,5 +43,5 @@ def qkv_gate_trace(
     sigmoid = [1.0 / (1.0 + math.exp(-value)) for value in gate_projection]
     return {
         "sigmoid_gate": sigmoid,
-        "output": [value * gate for value, gate in zip(attention_output, sigmoid)],
+        "output": [value * gate for value, gate in zip(attention_output, sigmoid, strict=False)],
     }

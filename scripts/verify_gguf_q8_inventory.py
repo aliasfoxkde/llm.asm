@@ -13,9 +13,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_Q8_0, GGUF
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ORACLE = ROOT / "scripts/reference/q8_0_upstream_oracle.c"

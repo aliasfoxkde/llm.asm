@@ -31,7 +31,9 @@ class ValidationManifest:
     all_passed: bool
 
 
-def validate_input_boundary(expected_tokens: list[int], actual_tokens: list[int]) -> BoundaryValidation:
+def validate_input_boundary(
+    expected_tokens: list[int], actual_tokens: list[int]
+) -> BoundaryValidation:
     """Validate input token boundary."""
     match = expected_tokens == actual_tokens
     return BoundaryValidation(
@@ -56,7 +58,9 @@ def validate_intermediate_layer(
             match=False,
         )
 
-    max_diff = max(abs(e - a) for e, a in zip(expected_layer_output, actual_layer_output))
+    max_diff = max(
+        abs(e - a) for e, a in zip(expected_layer_output, actual_layer_output, strict=False)
+    )
     match = max_diff <= tolerance
 
     return BoundaryValidation(
@@ -82,7 +86,7 @@ def validate_final_logits(
             match=False,
         )
 
-    max_diff = max(abs(e - a) for e, a in zip(expected_logits, actual_logits))
+    max_diff = max(abs(e - a) for e, a in zip(expected_logits, actual_logits, strict=False))
     match = max_diff <= tolerance
 
     return BoundaryValidation(

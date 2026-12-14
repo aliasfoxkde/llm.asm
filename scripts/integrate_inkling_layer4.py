@@ -7,8 +7,7 @@ import argparse
 from pathlib import Path
 
 from execution_plan import ExecutionPlan, LoopVisit, OperatorNode, StateTransition
-from inkling_runtime_model import InklingRuntimeModel, RequiredTensorRole
-from inkling_tensor_views import InklingTensorCatalog
+from inkling_runtime_model import RequiredTensorRole
 from runtime_workspace import RuntimeWorkspace, WorkspaceSpec
 
 
@@ -153,11 +152,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, required=True, help="Catalog JSON path")
     parser.add_argument("--model", type=Path, required=True, help="Model GGUF path")
-    args = parser.parse_args()
+    parser.parse_args()
 
     # Build execution plan
     plan = build_layer4_plan()
-    print(f"Execution plan: {len(plan.list_operators())} operators, {len(plan.list_loop_visits())} visits")
+    print(
+        f"Execution plan: {len(plan.list_operators())} operators, {len(plan.list_loop_visits())} visits"
+    )
 
     # Build required roles
     required_roles = build_layer4_required_roles()

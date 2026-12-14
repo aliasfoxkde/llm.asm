@@ -1,9 +1,9 @@
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from build_inkling_sidecar import build_sidecar
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
@@ -15,6 +15,7 @@ def read(name):
 
 
 class InklingSidecarTests(unittest.TestCase):
+    report: Any
     @classmethod
     def setUpClass(cls):
         cls.inventory_raw, cls.inventory = read(

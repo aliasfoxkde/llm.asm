@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -15,6 +16,11 @@ SOURCE = ROOT / "shared/inkling_situ.c"
 
 
 class SituTests(unittest.TestCase):
+    activate: Any
+    argtypes: list[Any]
+    lib: Any
+    restype: Any
+    tempdir: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="inkling-situ-")

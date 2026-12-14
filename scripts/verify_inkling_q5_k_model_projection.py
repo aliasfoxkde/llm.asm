@@ -11,7 +11,6 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-
 from verify_inkling_q5_k_projection_row import verify_row
 
 ROOT = Path(__file__).resolve().parents[1]

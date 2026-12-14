@@ -11,7 +11,6 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-
 from ggml_q8_0 import quantize_q8_0
 from inkling_tensor_views import VerifiedTensorPayloads
 from test_q5_k_q8_k_matvec import MODEL_SHA256, load_catalog
@@ -181,7 +180,7 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(
-        f"PASS IQ4_NL×Q8_0 expert projections: {result['active_expert_routes_validated']} routes; "
+        f"PASS IQ4_NLxQ8_0 expert projections: {result['active_expert_routes_validated']} routes; "
         f"assembly/C max {result['assembly_c_max_absolute_error']:.7g}; "
         f"upstream max {result['upstream_max_absolute_error']:.7g}"
     )

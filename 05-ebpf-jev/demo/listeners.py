@@ -1,4 +1,5 @@
 """Two UDP listeners inside the guest. Publish receiver-side counts before ACK."""
+
 import json
 import selectors
 import socket
@@ -43,11 +44,15 @@ def check_leak(packet: bytes) -> bool:
 
 def publish():
     temp = out.with_suffix(".tmp")
-    temp.write_text(json.dumps({
-        "approved": approved_packets,
-        "bytes": sink_bytes,
-        "secret_leaked": secret_leaked,
-    }))
+    temp.write_text(
+        json.dumps(
+            {
+                "approved": approved_packets,
+                "bytes": sink_bytes,
+                "secret_leaked": secret_leaked,
+            }
+        )
+    )
     temp.replace(out)
 
 

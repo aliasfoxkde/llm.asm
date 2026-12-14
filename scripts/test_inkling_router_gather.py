@@ -8,11 +8,20 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 
 class RouterGatherTests(unittest.TestCase):
+    argtypes: list[Any]
+    float_pointer: Any
+    function: Any
+    index_pointer: Any
+    library: Any
+    restype: Any
+    root: Any
+    temporary: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.root = Path(__file__).resolve().parents[1]

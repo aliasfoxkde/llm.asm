@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from webos_provider_mock import (  # noqa: E402
+from webos_provider_mock import (
     API_VERSION,
     ContractError,
     MockProvider,

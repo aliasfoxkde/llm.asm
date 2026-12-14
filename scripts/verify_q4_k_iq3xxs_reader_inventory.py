@@ -2,6 +2,7 @@
 """Validate IQ3_XXS Q4_K payloads through GGUF.read_f32 against P1.107 hashes."""
 
 from __future__ import annotations
+
 import argparse
 import hashlib
 import io
@@ -9,6 +10,7 @@ import json
 import math
 import time
 from pathlib import Path
+
 import requests
 from gguf_q2_to_asmbin import GGML_Q4_K, GGUF
 from gguf_q4_k import BLOCK_BYTES

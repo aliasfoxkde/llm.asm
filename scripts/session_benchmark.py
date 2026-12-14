@@ -143,7 +143,7 @@ _USER_TEXTS = [
     "Write a one-line Python lambda that doubles a number: ```python\ndouble = lambda x: x * 2\n```",
     "What is the time complexity of binary search?",
     "Read `docs/README.md` and list its top-level sections.",
-    "Summarize the difference between a list and a tuple. 列表和元组的区别？",
+    "Summarize the difference between a list and a tuple. 列表和元组的区别?",
     "Search for `TokenLedger` and show the class definition.",
     "How do I run the test suite?",
 ]
@@ -457,7 +457,7 @@ def aggregate(phase1: dict[str, Any]) -> dict[str, Any]:
     opt_c = [r["optimized"]["construct_s"] for r in records]
     base_tok = [r["baseline"]["prompt_tokens"] for r in records]
     opt_new = [r["optimized"]["new_tokens"] for r in records]
-    speedups = [b / o for b, o in zip(base_c, opt_c) if o > 0]
+    speedups = [b / o for b, o in zip(base_c, opt_c, strict=False) if o > 0]
     return {
         "oracle": {
             "turns": len(records),

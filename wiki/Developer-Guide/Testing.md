@@ -104,20 +104,24 @@ Tests can be marked with categories:
 ```python
 import pytest
 
+
 @pytest.mark.unit
 def test_unit_example():
     """Unit test."""
     pass
+
 
 @pytest.mark.integration
 def test_integration_example():
     """Integration test."""
     pass
 
+
 @pytest.mark.performance
 def test_performance_example():
     """Performance test."""
     pass
+
 
 @pytest.mark.gpu
 def test_gpu_example():
@@ -132,6 +136,7 @@ def test_gpu_example():
 ```python
 import pytest
 
+
 def test_example():
     """Test example."""
     result = function_under_test()
@@ -143,10 +148,12 @@ def test_example():
 ```python
 import pytest
 
+
 @pytest.fixture
 def model():
     """Fixture providing a test model."""
     return load_model("models/test-model.asmbin")
+
 
 def test_inference(model):
     """Test inference with fixture."""
@@ -158,6 +165,7 @@ def test_inference(model):
 
 ```python
 import pytest
+
 
 @pytest.mark.parametrize("temperature", [0.0, 0.5, 1.0, 1.5])
 def test_sampling(temperature):
@@ -171,11 +179,13 @@ def test_sampling(temperature):
 ```python
 import pytest
 
+
 @pytest.mark.gpu
 def test_gpu_inference():
     """Test GPU inference (skipped if no GPU)."""
     try:
         import torch
+
         if not torch.cuda.is_available():
             pytest.skip("CUDA not available")
     except ImportError:
@@ -348,6 +358,7 @@ def test_example():
 ```python
 import pdb
 
+
 def test_example():
     result = function_under_test()
     pdb.set_trace()  # Breakpoint
@@ -387,6 +398,7 @@ tests/
 
 ```python
 from unittest.mock import Mock, patch
+
 
 def test_with_mock():
     mock_model = Mock()

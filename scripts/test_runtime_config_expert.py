@@ -12,11 +12,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from runtime_config_cli import (
+from runtime_config_cli import (  # noqa: E402
     EXPERT_SUPPORTED_PATHS,
     EXPERT_UNSUPPORTED_CONTROLS,
     apply_expert_overrides,
@@ -28,6 +29,8 @@ EVIDENCE = ROOT / "docs/history/evidence"
 
 
 class ExpertConfigTests(unittest.TestCase):
+    config: Any
+    defaults: Any
     def setUp(self) -> None:
         self.config = json.loads((EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json").read_text())
         self.defaults = copy.deepcopy(self.config)
@@ -64,8 +67,9 @@ class ExpertConfigTests(unittest.TestCase):
             "runtime.expert_placement",
         )
         for path in unsupported_paths:
-            with self.subTest(path=path), self.assertRaisesRegex(
-                ValueError, "unsupported_expert_option"
+            with (
+                self.subTest(path=path),
+                self.assertRaisesRegex(ValueError, "unsupported_expert_option"),
             ):
                 apply_expert_overrides(self.config, self.defaults, [f"{path}=1"], [])
         self.assertTrue(EXPERT_SUPPORTED_PATHS.issuperset({"runtime.threads", "selection.backend"}))
@@ -123,9 +127,10 @@ class ExpertConfigTests(unittest.TestCase):
             ):
                 paths[name].write_text(json.dumps(value))
             output = io.StringIO()
-            with mock.patch.dict(
-                "os.environ", {"CUDA_VISIBLE_DEVICES": ""}
-            ), contextlib.redirect_stdout(output):
+            with (
+                mock.patch.dict("os.environ", {"CUDA_VISIBLE_DEVICES": ""}),
+                contextlib.redirect_stdout(output),
+            ):
                 code = main(
                     [
                         "expert",

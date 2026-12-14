@@ -20,6 +20,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from typing import Any
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BIN = os.environ.get("LLMASM_BIN", os.path.join(ROOT, "build", "asm-llm"))
@@ -90,7 +91,9 @@ class Server:
                 return
             except Exception:
                 if self.proc.poll() is not None:
-                    raise RuntimeError("server exited; see build/test_server_responses.log")
+                    raise RuntimeError(
+                        "server exited; see build/test_server_responses.log"
+                    ) from None
                 time.sleep(0.1)
         raise RuntimeError("server did not come up")
 
@@ -141,6 +144,7 @@ class Server:
 
 
 class ResponsesTest(unittest.TestCase):
+    srv: Any
     @classmethod
     def setUpClass(cls):
         cls.srv = Server()
@@ -217,7 +221,7 @@ class ResponsesTest(unittest.TestCase):
         )
         deltas = "".join(d["delta"] for _, d in events if d["type"] == "response.output_text.delta")
         self.assertEqual(deltas, ref["output_text"])
-        done = [d for _, d in events if d["type"] == "response.output_text.done"][0]
+        done = next(d for _, d in events if d["type"] == "response.output_text.done")
         self.assertEqual(done["text"], ref["output_text"])
         item_ids = {d["item_id"] for _, d in events if "item_id" in d}
         self.assertEqual(len(item_ids), 1)
@@ -433,7 +437,7 @@ class ResponsesTest(unittest.TestCase):
         self.assertEqual(r2b["usage"]["input_tokens"], r2["usage"]["input_tokens"])
         self.assertEqual(r2b["output_text"], r2["output_text"])
 
-        code, ctype, text = self.srv.request("GET", f"/v1/responses/{r2['id']}")
+        code, _ctype, text = self.srv.request("GET", f"/v1/responses/{r2['id']}")
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(text), r2)
         # store: false is not retrievable and cannot be continued
@@ -570,7 +574,7 @@ class ResponsesTest(unittest.TestCase):
         c, ref = self.srv.post("/v1/chat/completions", body)
         self.assertEqual(c, 200)
         text = ref["choices"][0]["message"]["content"]
-        code, _, raw = self.srv.request("POST", "/v1/chat/completions", {**body, "stream": True})
+        _code, _, raw = self.srv.request("POST", "/v1/chat/completions", {**body, "stream": True})
         chunks = [json.loads(line[6:]) for line in raw.split("\n") if line.startswith("data: {")]
         self.assertTrue(raw.rstrip().endswith("data: [DONE]"))
         self.assertEqual(
@@ -656,6 +660,7 @@ class StreamCoreTest(unittest.TestCase):
 class CancelTest(unittest.TestCase):
     """A client that disconnects in the middle of a stream (Esc in an agent UI, a timeout) must not
     leave its unread tokens in the engine: the next request on that engine has to get its own
+    srv: Any
     answer. One engine, so the second request is guaranteed to reuse it."""
 
     @classmethod

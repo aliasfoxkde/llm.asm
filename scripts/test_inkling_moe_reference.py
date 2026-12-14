@@ -10,9 +10,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from inkling_moe_reference import sigmoid_topk_trace
-
 
 FIXTURE = Path(__file__).parent / "reference/inkling_moe_scalar_oracles.json"
 C_ORACLE = Path(__file__).parent / "reference/inkling_moe_scalar_oracle.c"
@@ -23,7 +23,7 @@ def assert_trace_matches(test: unittest.TestCase, actual: dict, expected: dict) 
     for name, expected_value in expected.items():
         if isinstance(expected_value, list):
             test.assertEqual(len(actual[name]), len(expected_value), name)
-            for actual_item, expected_item in zip(actual[name], expected_value):
+            for actual_item, expected_item in zip(actual[name], expected_value, strict=False):
                 if isinstance(expected_item, int):
                     test.assertEqual(actual_item, expected_item, name)
                 else:
@@ -33,6 +33,7 @@ def assert_trace_matches(test: unittest.TestCase, actual: dict, expected: dict) 
 
 
 class InklingMoeReferenceTest(unittest.TestCase):
+    fixture: Any
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

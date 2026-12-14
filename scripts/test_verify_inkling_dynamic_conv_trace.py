@@ -83,7 +83,7 @@ class InklingDynamicConvTraceTests(unittest.TestCase):
         )
         divisor = math.sqrt(5.0)
         expected = [2.4 / divisor, 30.0 / divisor, 5.7 / divisor, 67.0 / divisor]
-        for actual, value in zip(result, expected):
+        for actual, value in zip(result, expected, strict=False):
             self.assertAlmostEqual(actual, value, delta=1e-6)
 
 

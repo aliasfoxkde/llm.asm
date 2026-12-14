@@ -6,8 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from typing import Sequence
-
+from collections.abc import Sequence
 
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 

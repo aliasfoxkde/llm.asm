@@ -7,6 +7,7 @@ Run: python3 scripts/test_session_checkpoint.py -v
 import sys
 import tempfile
 import unittest
+from typing import Any
 
 sys.path.insert(0, "scripts")
 
@@ -117,6 +118,8 @@ class TestSessionManifest(unittest.TestCase):
 
 
 class TestCheckpointManager(unittest.TestCase):
+    manager: Any
+    tmpdir: Any
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
         self.manager = CheckpointManager(self.tmpdir)
@@ -132,7 +135,7 @@ class TestCheckpointManager(unittest.TestCase):
             kv_boundary=100,
         )
 
-        path = self.manager.save("sess_test", manifest, events)
+        self.manager.save("sess_test", manifest, events)
         self.assertTrue(self.manager.exists("sess_test"))
 
         loaded_manifest, loaded_events = self.manager.load("sess_test")
@@ -205,7 +208,7 @@ class TestCheckpointManager(unittest.TestCase):
         import json
 
         path = f"{self.tmpdir}/sess_test.json"
-        with open(path, "r") as f:
+        with open(path) as f:
             data = json.load(f)
         data["manifest"]["checksum"] = "corrupted"
         with open(path, "w") as f:

@@ -231,7 +231,10 @@ class InklingTensorCatalog:
         ranges.sort()
         if any(cur[0] < prior[1] for prior, cur in pairwise(ranges)):
             raise ValueError("tensor payload ranges overlap")
-        canonical = lambda value: json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+        def canonical(value):
+            return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
         return cls(
             source,
             sidecar["architecture"],

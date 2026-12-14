@@ -10,7 +10,6 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inkling_model_input_contract import build_contract, validate_contract
 
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 

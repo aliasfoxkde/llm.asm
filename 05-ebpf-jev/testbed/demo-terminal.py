@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Relay the right tmux pane to the guest's second serial terminal."""
+
 import os
 import select
 import signal
@@ -13,13 +14,17 @@ from pathlib import Path
 
 run = Path(sys.argv[1])
 
+
 def dimensions(*_):
     width, height = os.get_terminal_size(1)
-    left = subprocess.check_output(["tmux", "display-message", "-p", "-t", "jev:0.0",
-                                    "#{pane_width} #{pane_height}"], text=True).strip()
+    left = subprocess.check_output(
+        ["tmux", "display-message", "-p", "-t", "jev:0.0", "#{pane_width} #{pane_height}"],
+        text=True,
+    ).strip()
     path = run / "geometry.tmp"
     path.write_text(f"{height} {width} {left}\n")
     path.replace(run / "geometry")
+
 
 with socket.socket(socket.AF_UNIX) as serial:
     for _ in range(150):
@@ -27,7 +32,7 @@ with socket.socket(socket.AF_UNIX) as serial:
             serial.connect(str(run / "hud.sock"))
             break
         except (FileNotFoundError, ConnectionRefusedError):
-            time.sleep(.05)
+            time.sleep(0.05)
     else:
         raise SystemExit("Guest HUD serial socket unavailable")
     dimensions()
@@ -43,7 +48,7 @@ with socket.socket(socket.AF_UNIX) as serial:
                     break
                 view = memoryview(data)
                 while view:
-                    view = view[os.write(1, view):]
+                    view = view[os.write(1, view) :]
             if 0 in ready:
                 data = os.read(0, 4096)
                 if not data:

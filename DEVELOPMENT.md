@@ -116,9 +116,11 @@ pytest tests/ --cov=scripts --cov-report=html
 # tests/test_example.py
 import pytest
 
+
 def test_example():
     """Test example."""
     assert True
+
 
 @pytest.mark.gpu
 def test_gpu_example():

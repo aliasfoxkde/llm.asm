@@ -12,7 +12,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_ptx import GPU, P, chk, cu  # noqa: E402
+from test_ptx import GPU, P, chk, cu
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -75,7 +75,7 @@ def main():
         os.path.join(ROOT, "shared", "kernels_t2.ptx.inc"),
     ]
     if a.ptx:
-        ptx = [a.ptx] if a.ptx.endswith(".ptx") else ptx[:1] + [a.ptx]
+        ptx = [a.ptx] if a.ptx.endswith(".ptx") else [*ptx[:1], a.ptx]
     g = GPU(ptx)
     tm = Timer()
     if a.attn:

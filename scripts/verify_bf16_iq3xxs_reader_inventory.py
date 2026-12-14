@@ -2,6 +2,7 @@
 """Validate actual IQ3_XXS BF16 tensor reads against direct BF16 bit expansion."""
 
 from __future__ import annotations
+
 import argparse
 import hashlib
 import io
@@ -9,6 +10,7 @@ import json
 import math
 import urllib.request
 from pathlib import Path
+
 import numpy as np
 from gguf_q2_to_asmbin import GGML_BF16, GGUF
 

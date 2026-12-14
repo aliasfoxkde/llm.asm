@@ -8,7 +8,6 @@ import hashlib
 import json
 from pathlib import Path
 
-
 MODEL_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
 GGUF_REVISION = "f0da1097633dd7c2f5733e4077cff861be122245"
 ADAPTER_REVISION = "4e7750385d9ca0354f6dcdfb0cd58e1ffb30e68c"

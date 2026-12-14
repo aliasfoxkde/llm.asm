@@ -11,18 +11,20 @@ import tempfile
 import unittest
 from pathlib import Path
 from subprocess import CompletedProcess
+from typing import Any
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import test_runtime_config_cli as runtime_config_tests
-from runtime_config_cli import (
+
+import test_runtime_config_cli as runtime_config_tests  # noqa: E402
+from runtime_config_cli import (  # noqa: E402
     combine_calibrations,
     file_sha256,
     recommend_profile,
 )
-from runtime_config_runner import (
+from runtime_config_runner import (  # noqa: E402
     ApplyError,
     _live_gpu_check,
     main,
@@ -31,6 +33,7 @@ from runtime_config_runner import (
 
 
 class RuntimeConfigRunnerTests(unittest.TestCase):
+    fixture_factory: Any
     @classmethod
     def setUpClass(cls) -> None:
         fixture_type = runtime_config_tests.RuntimeConfigCliTests

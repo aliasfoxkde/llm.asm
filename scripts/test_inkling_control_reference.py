@@ -20,7 +20,6 @@ from inkling_control_reference import (
     previous_pass_bank,
 )
 
-
 FIXTURE = Path(__file__).parent / "reference/inkling_operator_scalar_oracles.json"
 
 
@@ -33,13 +32,13 @@ def assert_trace_matches(test: unittest.TestCase, actual: dict, expected: dict) 
             and isinstance(expected_value[0], list)
         ):
             test.assertEqual(len(actual[name]), len(expected_value))
-            for actual_row, expected_row in zip(actual[name], expected_value):
+            for actual_row, expected_row in zip(actual[name], expected_value, strict=False):
                 test.assertEqual(len(actual_row), len(expected_row))
-                for actual_value, expected_scalar in zip(actual_row, expected_row):
+                for actual_value, expected_scalar in zip(actual_row, expected_row, strict=False):
                     test.assertAlmostEqual(actual_value, expected_scalar, delta=1e-12, msg=name)
         elif isinstance(expected_value, list):
             test.assertEqual(len(actual[name]), len(expected_value))
-            for actual_value, expected_scalar in zip(actual[name], expected_value):
+            for actual_value, expected_scalar in zip(actual[name], expected_value, strict=False):
                 test.assertAlmostEqual(actual_value, expected_scalar, delta=1e-12, msg=name)
         else:
             test.assertAlmostEqual(actual[name], expected_value, delta=1e-12, msg=name)

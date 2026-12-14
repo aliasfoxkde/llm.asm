@@ -5,7 +5,6 @@ from pathlib import Path
 
 from validate_inkling_vllm_adapter_names import validate_names
 
-
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
 

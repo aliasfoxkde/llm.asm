@@ -60,9 +60,9 @@ def error_report():
     source = [rng.gauss(0.0, 0.75) for _ in range(4096)]
     packed = quantize_q4_0(source)
     decoded = dequantize_q4_0(packed)
-    errors = [a - b for a, b in zip(source, decoded)]
+    errors = [a - b for a, b in zip(source, decoded, strict=False)]
     mse = sum(e * e for e in errors) / len(errors)
-    dot = sum(a * b for a, b in zip(source, decoded))
+    dot = sum(a * b for a, b in zip(source, decoded, strict=False))
     norm_a = math.sqrt(sum(a * a for a in source))
     norm_b = math.sqrt(sum(b * b for b in decoded))
     return {

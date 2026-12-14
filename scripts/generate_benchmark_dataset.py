@@ -6,17 +6,19 @@ Accepted records only, stable output, provenance links, duplicate handling.
 """
 
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+
+RUN_ID_RE = re.compile(r"^[a-zA-Z0-9._-]{1,128}$")
 
 
 def generate_dataset(
     input_dir: Path,
     output_dir: Path,
     min_trust_label: str = "protocol-valid",
-    version: Optional[str] = None,
+    version: str | None = None,
 ) -> dict:
     """Generate deterministic dataset from accepted records."""
 
@@ -44,6 +46,8 @@ def generate_dataset(
 
             # Check for duplicates
             run_id = manifest.get("run_id")
+            if not run_id or not RUN_ID_RE.match(run_id):
+                continue
             if run_id in seen_run_ids:
                 continue
 

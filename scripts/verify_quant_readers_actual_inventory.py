@@ -9,7 +9,6 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
-
 from gguf_q2_to_asmbin import GGML_IQ4_NL, GGML_Q4_K, GGML_Q5_K, GGUF
 
 ROOT = Path(__file__).resolve().parents[1]

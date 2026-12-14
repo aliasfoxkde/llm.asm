@@ -7,13 +7,14 @@ import copy
 import json
 import unittest
 from dataclasses import replace
+from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 from inkling_graph_plan import build_visit_plan
 from inkling_loop_reference import InklingLoopConfig
 from inkling_state_layout import build_conv_state_slices, build_state_layout, resolve_kv_cache_cells
 from inkling_tensor_views import InklingTensorCatalog
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/history/evidence"
@@ -24,6 +25,10 @@ def load(name: str) -> dict:
 
 
 class InklingStateLayoutTests(unittest.TestCase):
+    catalog: Any
+    inventory: dict[str, Any]
+    layout: Any
+    visits: Any
     def setUp(self) -> None:
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.catalog = InklingTensorCatalog.from_evidence(
@@ -84,11 +89,11 @@ class InklingStateLayoutTests(unittest.TestCase):
         by_layer = {}
         for item in slices:
             by_layer.setdefault(item.physical_layer, []).append(item)
-        for layer, items in by_layer.items():
+        for _layer, items in by_layer.items():
             ordered = sorted(items, key=lambda item: item.channel_offset)
             self.assertEqual(ordered[0].channel_offset, 0)
             self.assertEqual(ordered[-1].channel_end, 6656)
-            for left, right in zip(ordered, ordered[1:]):
+            for left, right in pairwise(ordered):
                 self.assertEqual(left.channel_end, right.channel_offset)
         layer5 = {item.operation: item for item in by_layer[5]}
         self.assertEqual(

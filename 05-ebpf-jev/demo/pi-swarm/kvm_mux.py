@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Thread-safe KVM serial multiplexer & shared coordination board for 4-agent pi-swarm."""
+
 import argparse
 import base64
 import datetime as dt
@@ -12,7 +13,6 @@ import shlex
 import signal
 import socket
 import socketserver
-import sys
 import threading
 import time
 import uuid
@@ -56,7 +56,7 @@ class SerialShell:
                 break
             except (FileNotFoundError, ConnectionRefusedError):
                 if time.monotonic() > deadline:
-                    raise TimeoutError(f"Timed out connecting to {self.sock_path}")
+                    raise TimeoutError(f"Timed out connecting to {self.sock_path}") from None
                 time.sleep(0.1)
         s.setblocking(False)
         self.sock = s
@@ -106,7 +106,7 @@ class SerialShell:
             f"timeout -k 1 {guest_timeout} bash /tmp/.c_$T.sh </dev/null >/tmp/.o_$T 2>/tmp/.e_$T; rc=$?; rm -f /tmp/.c_$T.sh; "
             f"printf '\\n__JEV_OUT_%s__\\n' \"$T\"; head -c {MAX_STDOUT_BYTES} /tmp/.o_$T; "
             f"printf '\\n__JEV_ERR_%s__\\n' \"$T\"; head -c {MAX_STDERR_BYTES} /tmp/.e_$T; "
-            f"printf '\\n__JEV_END_%s:%d__\\n' \"$T\" \"$rc\"; rm -f /tmp/.o_$T /tmp/.e_$T\n"
+            f'printf \'\\n__JEV_END_%s:%d__\\n\' "$T" "$rc"; rm -f /tmp/.o_$T /tmp/.e_$T\n'
         )
         self.buf = ""
         try:
@@ -197,7 +197,9 @@ class KvmMuxState:
         )
         res = self.shell.exec_raw(init_cmd, timeout_s=8.0)
         if res["exit_code"] != 0 or "__SYNC_OK__" not in res["stdout"]:
-            raise RuntimeError(f"KVM shell sync failed: rc={res['exit_code']} stderr={res['stderr']!r}")
+            raise RuntimeError(
+                f"KVM shell sync failed: rc={res['exit_code']} stderr={res['stderr']!r}"
+            )
         self.event_cursor = self._count_complete_event_lines()
 
     def _wait_guest_ready(self) -> None:
@@ -372,7 +374,7 @@ class KvmMuxState:
                     'if [ ! -e "$p" ]; then printf \'ENOENT: %s\\n\' "$p" >&2; exit 2; fi',
                     'if [ -d "$p" ]; then printf \'EISDIR: %s is a directory\\n\' "$p" >&2; exit 21; fi',
                     'sz=$(wc -c < "$p")',
-                    f'printf \'__SIZE_{tag}:%s__\\n\' "$sz"',
+                    f"printf '__SIZE_{tag}:%s__\\n' \"$sz\"",
                     f'head -c {MAX_READ_BYTES} -- "$p" | base64 -w0',
                 ]
             )
@@ -403,7 +405,9 @@ class KvmMuxState:
                     if offset is not None or limit is not None:
                         lines = decoded.split("\n")
                         start_idx = max(0, int(offset or 1) - 1)
-                        end_idx = start_idx + max(0, int(limit)) if limit is not None else len(lines)
+                        end_idx = (
+                            start_idx + max(0, int(limit)) if limit is not None else len(lines)
+                        )
                         decoded = "\n".join(lines[start_idx:end_idx])
                     truncated = total_bytes > MAX_READ_BYTES
 

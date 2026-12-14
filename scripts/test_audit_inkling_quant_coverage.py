@@ -2,7 +2,9 @@
 """Tests per-variant type counts and decoder coverage reconciliation."""
 
 from __future__ import annotations
+
 import unittest
+
 from audit_inkling_quant_coverage import audit
 
 

@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -70,6 +71,9 @@ def build_library(directory: Path) -> ctypes.CDLL:
 
 
 class Bf16GatherTests(unittest.TestCase):
+    gather: Any
+    library: Any
+    temp: Any
     @classmethod
     def setUpClass(cls) -> None:
         cls.temp = tempfile.TemporaryDirectory(prefix="inkling-bf16-gather-")
