@@ -276,10 +276,10 @@ This document identifies gaps, areas of improvement, and next steps for the llm.
 
 ## Resources
 
-- [Testing Guide](wiki/Developer-Guide/Testing.md)
-- [Code Style Guide](wiki/Developer-Guide/Code-Style.md)
-- [Security Guide](wiki/Operations-Guide/Security.md)
-- [Contributing Guide](wiki/Developer-Guide/Contributing.md)
+- [Testing Guide](../../../wiki/Developer-Guide/Testing.md)
+- [Code Style Guide](../../../wiki/Developer-Guide/Code-Style.md)
+- [Security Guide](../../../wiki/Operations-Guide/Security.md)
+- [Contributing Guide](../../../wiki/Developer-Guide/Contributing.md)
 
 ---
 
