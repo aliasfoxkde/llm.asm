@@ -17,8 +17,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -210,8 +211,8 @@ class TokenLedger:
 
 def build_prompt_segments(
     messages: list[dict[str, Any]],
-    tools: Optional[list[dict[str, Any]]] = None,
-    system_instruction: Optional[str] = None,
+    tools: list[dict[str, Any]] | None = None,
+    system_instruction: str | None = None,
 ) -> list[tuple[str, str]]:
     """Build prompt segments from messages and tools.
 

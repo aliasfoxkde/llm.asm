@@ -1,13 +1,14 @@
 """Tests for server.py utilities (JsonPrefix, content_text, parse_tool_calls)."""
 
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from server import JsonPrefix, content_text, parse_tool_calls
+from server import JsonPrefix, content_text, parse_tool_calls  # noqa: E402
 
 
 def _feed_all(v, s):
@@ -104,10 +105,7 @@ class TestParseToolCalls:
         assert parse_tool_calls("<tool_call>{not json}</tool_call>") == []
 
     def test_multiple_tool_calls(self):
-        text = (
-            '<tool_call>{"name": "test1"}</tool_call>'
-            '<tool_call>{"name": "test2"}</tool_call>'
-        )
+        text = '<tool_call>{"name": "test1"}</tool_call><tool_call>{"name": "test2"}</tool_call>'
         calls = parse_tool_calls(text)
         assert [c["function"]["name"] for c in calls] == ["test1", "test2"]
 

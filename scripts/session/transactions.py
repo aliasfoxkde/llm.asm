@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 from .types import (
     IdempotencyConflictError,
@@ -23,11 +23,11 @@ class IdempotencyRecord:
     payload_hash: str
     operation_id: str
     status: OperationStatus
-    payload: Optional[dict[str, Any]] = None
-    result: Optional[dict[str, Any]] = None
-    error: Optional[str] = None
+    payload: dict[str, Any] | None = None
+    result: dict[str, Any] | None = None
+    error: str | None = None
     created_at: float = field(default_factory=time.time)
-    completed_at: Optional[float] = None
+    completed_at: float | None = None
 
 
 class TransactionManager:
@@ -48,7 +48,7 @@ class TransactionManager:
         self,
         idempotency_key: str,
         payload: dict[str, Any],
-    ) -> Optional[IdempotencyRecord]:
+    ) -> IdempotencyRecord | None:
         """Check if this idempotency key has been seen before.
 
         Returns the existing record if found, None otherwise.
@@ -88,8 +88,8 @@ class TransactionManager:
         self,
         idempotency_key: str,
         status: OperationStatus,
-        result: Optional[dict[str, Any]] = None,
-        error: Optional[str] = None,
+        result: dict[str, Any] | None = None,
+        error: str | None = None,
     ) -> None:
         """Update the status of an operation."""
         with self._lock:
@@ -105,7 +105,7 @@ class TransactionManager:
                 ):
                     record.completed_at = time.time()
 
-    def get_record(self, idempotency_key: str) -> Optional[IdempotencyRecord]:
+    def get_record(self, idempotency_key: str) -> IdempotencyRecord | None:
         """Get the record for an idempotency key."""
         with self._lock:
             return self._records.get(idempotency_key)

@@ -14,7 +14,7 @@ import json
 import os
 import time
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 from .types import (
     Event,
@@ -25,7 +25,6 @@ from .types import (
     SessionState,
     ToolBatch,
 )
-
 
 MANIFEST_VERSION = "1.0"
 COMMIT_MARKER = b"SESSION_CHECKPOINT_COMMITTED\n"
@@ -66,8 +65,8 @@ class SessionManifest:
     event_count: int
     events_checksum: str
     kv_boundary: int
-    pending_tool_batch: Optional[dict[str, Any]]
-    token_ledger_state: Optional[dict[str, Any]]
+    pending_tool_batch: dict[str, Any] | None
+    token_ledger_state: dict[str, Any] | None
     timestamp: float
     checksum: str = ""
 
@@ -78,9 +77,9 @@ class SessionManifest:
         revision: Revision,
         events: list[Event],
         kv_boundary: int,
-        pending_tool_batch: Optional[ToolBatch] = None,
-        token_ledger_state: Optional[dict[str, Any]] = None,
-    ) -> "SessionManifest":
+        pending_tool_batch: ToolBatch | None = None,
+        token_ledger_state: dict[str, Any] | None = None,
+    ) -> SessionManifest:
         """Build manifest from session state."""
         events_data = [
             {
@@ -125,7 +124,7 @@ class SessionManifest:
         return self.__dict__.copy()
 
     @staticmethod
-    def from_dict(data: dict[str, Any]) -> "SessionManifest":
+    def from_dict(data: dict[str, Any]) -> SessionManifest:
         """Deserialize manifest from dict."""
         return SessionManifest(**data)
 
@@ -203,7 +202,7 @@ class CheckpointManager:
         os.rename(tmp_path, final_path)
 
         # Verify commit marker
-        with open(final_path, "r") as f:
+        with open(final_path) as f:
             loaded = json.load(f)
             if "manifest" not in loaded or "events" not in loaded:
                 raise InvalidStateError("Checkpoint missing required fields")
@@ -213,7 +212,7 @@ class CheckpointManager:
     def load(
         self,
         session_id: str,
-        expected_identity: Optional[SessionIdentity] = None,
+        expected_identity: SessionIdentity | None = None,
     ) -> tuple[SessionManifest, list[Event]]:
         """Load and verify session checkpoint.
 
@@ -225,7 +224,7 @@ class CheckpointManager:
         if not os.path.exists(checkpoint_path):
             raise InvalidStateError(f"No checkpoint found for session {session_id}")
 
-        with open(checkpoint_path, "r") as f:
+        with open(checkpoint_path) as f:
             data = json.load(f)
 
         if "manifest" not in data or "events" not in data:

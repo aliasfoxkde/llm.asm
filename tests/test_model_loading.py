@@ -1,8 +1,9 @@
 """Unit tests for model loading."""
 
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
@@ -15,6 +16,7 @@ class TestModelLoading:
         """Test that model loader can be imported."""
         try:
             from scripts.model_loader import ModelLoader
+
             assert ModelLoader is not None
         except ImportError:
             # Model loader might not exist yet
@@ -39,7 +41,7 @@ class TestModelFormats:
     def test_gguf_format_supported(self):
         """Test that GGUF format is supported."""
         # Check if GGUF support exists
-        gguf_files = list(Path(".").glob("**/*.gguf"))
+        list(Path(".").glob("**/*.gguf"))
         # This is just a placeholder test
         assert True
 

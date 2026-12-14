@@ -1,8 +1,9 @@
 """Unit tests for API endpoints."""
 
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
@@ -15,6 +16,7 @@ class TestAPIEndpoints:
         """Test that server can be imported."""
         try:
             import scripts.server
+
             assert scripts.server is not None
         except ImportError:
             # Server might not be importable in test environment

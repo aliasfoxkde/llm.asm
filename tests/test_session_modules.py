@@ -1,18 +1,19 @@
 """Behavior tests for session modules: state machine, event ledger, checkpoint round-trip."""
 
-import pytest
 import dataclasses
-from pathlib import Path
 import sys
 import tempfile
+from pathlib import Path
+
+import pytest
 
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from session.state import SessionState_, InvalidStateError
-from session.types import EventKind, SessionIdentity, SessionState, Revision
-from session.ledger import EventLedger
-from session.checkpoint import CheckpointManager, SessionManifest
+from session.checkpoint import CheckpointManager, SessionManifest  # noqa: E402
+from session.ledger import EventLedger  # noqa: E402
+from session.state import InvalidStateError, SessionState_  # noqa: E402
+from session.types import EventKind, Revision, SessionIdentity, SessionState  # noqa: E402
 
 
 def make_identity(session_id="test-session"):
@@ -87,8 +88,7 @@ class TestEventLedger:
     def test_get_range(self):
         ledger = EventLedger()
         events = [
-            ledger.append(EventKind.USER_MESSAGE, {"text": str(i)}, Revision(i))
-            for i in range(5)
+            ledger.append(EventKind.USER_MESSAGE, {"text": str(i)}, Revision(i)) for i in range(5)
         ]
         assert ledger.get_range(1, 3) == events[1:3]
 
@@ -112,8 +112,10 @@ class TestCheckpointManager:
         s.mark_ready()
         for i in range(3):
             s.append_event(ledger.append(EventKind.USER_MESSAGE, {"text": str(i)}, Revision(i)))
-        return identity, s, SessionManifest.from_session(
-            identity, s.state, s.revision, s.events, kv_boundary=0
+        return (
+            identity,
+            s,
+            SessionManifest.from_session(identity, s.state, s.revision, s.events, kv_boundary=0),
         )
 
     def test_save_load_round_trip(self):

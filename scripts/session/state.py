@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import threading
 import time
-from typing import Optional
 
 from .types import (
     Event,
@@ -70,7 +69,7 @@ class SessionState_:
         self._state = SessionState.CREATED
         self._revision = Revision(0)
         self._events: list[Event] = []
-        self._pending_tool_batch: Optional[ToolBatch] = None
+        self._pending_tool_batch: ToolBatch | None = None
         self._kv_boundary = 0
         self._created_at = time.time()
         self._updated_at = self._created_at
@@ -95,7 +94,7 @@ class SessionState_:
             return list(self._events)
 
     @property
-    def pending_tool_batch(self) -> Optional[ToolBatch]:
+    def pending_tool_batch(self) -> ToolBatch | None:
         with self._lock:
             return self._pending_tool_batch
 
@@ -158,7 +157,7 @@ class SessionState_:
             self._revision = self._revision.next()
             self._updated_at = time.time()
 
-    def set_pending_tool_batch(self, batch: Optional[ToolBatch]) -> None:
+    def set_pending_tool_batch(self, batch: ToolBatch | None) -> None:
         """Set or clear the pending tool batch."""
         with self._lock:
             self._pending_tool_batch = batch

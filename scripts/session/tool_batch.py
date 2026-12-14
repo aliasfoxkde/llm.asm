@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 from .types import (
     InvalidStateError,
@@ -31,7 +31,7 @@ class PendingToolCall:
     timestamp: float = field(default_factory=time.time)
 
     @staticmethod
-    def from_tool_call(tc: ToolCall, order: int) -> "PendingToolCall":
+    def from_tool_call(tc: ToolCall, order: int) -> PendingToolCall:
         return PendingToolCall(
             call_id=tc.call_id,
             name=tc.name,
@@ -129,11 +129,11 @@ class ToolBatchManager:
     """
 
     def __init__(self):
-        self._active_batch: Optional[ToolBatchTransaction] = None
+        self._active_batch: ToolBatchTransaction | None = None
         self._completed_batches: list[ToolBatchTransaction] = []
 
     @property
-    def active_batch(self) -> Optional[ToolBatchTransaction]:
+    def active_batch(self) -> ToolBatchTransaction | None:
         return self._active_batch
 
     @property
@@ -190,11 +190,11 @@ class ToolBatchManager:
         self._active_batch = None
         return results
 
-    def peek_batch(self) -> Optional[ToolBatchTransaction]:
+    def peek_batch(self) -> ToolBatchTransaction | None:
         """Return the active batch without consuming it."""
         return self._active_batch
 
-    def restore_batch(self, batch: Optional[ToolBatchTransaction]) -> None:
+    def restore_batch(self, batch: ToolBatchTransaction | None) -> None:
         """Restore a batch after a rejected commit."""
         self._active_batch = batch
 

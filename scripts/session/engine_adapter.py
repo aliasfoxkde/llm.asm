@@ -10,7 +10,8 @@ from __future__ import annotations
 import hashlib
 import os
 import threading
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from .adapter import SessionEngineAdapter
 from .types import CancelledError, GenerationError, GenerationResult, ToolCall
@@ -32,10 +33,8 @@ class ServerEngineAdapter(SessionEngineAdapter):
         model_path: str,
         tokenizer_path: str,
         context_capacity: int,
-        tokenizer: Optional[Any] = None,
-        extract_tool_calls: Optional[
-            Callable[[str], tuple[str, Optional[str], list[ToolCall]]]
-        ] = None,
+        tokenizer: Any | None = None,
+        extract_tool_calls: Callable[[str], tuple[str, str | None, list[ToolCall]]] | None = None,
     ):
         """Initialize adapter with existing Pool and model/tokenizer paths.
 
@@ -107,8 +106,8 @@ class ServerEngineAdapter(SessionEngineAdapter):
         temperature: float,
         top_p: float,
         seed: int,
-        stop: Optional[list[str]] = None,
-        cancel_event: Optional[Any] = None,
+        stop: list[str] | None = None,
+        cancel_event: Any | None = None,
     ) -> GenerationResult:
         """Generate a response using the existing Engine.
 
@@ -196,7 +195,7 @@ class ServerEngineAdapter(SessionEngineAdapter):
                     self._kv_boundary = max(self._kv_boundary, boundary)
 
                 content: str = text
-                reasoning: Optional[str] = None
+                reasoning: str | None = None
                 calls: list[ToolCall] = []
                 if self._extract_tool_calls is not None:
                     content, reasoning, calls = self._extract_tool_calls(text)

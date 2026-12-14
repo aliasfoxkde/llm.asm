@@ -195,16 +195,19 @@ class GenerateExplorerTest(unittest.TestCase):
             self.assertEqual((out1 / rel).read_bytes(), (out2 / rel).read_bytes())
 
     def test_html_escaping_of_run_id(self):
-        # A hostile run_id must not break out of HTML context.
+        # A hostile run_id is rejected at ingestion (path-traversal/XSS guard).
         evil = "<img src=x onerror=alert(1)>" + "c" * 40
         records = [make_record(evil)]
+        with self.assertRaises(SystemExit):
+            self._generate(records)
+
+    def test_safe_run_id_renders_escaped(self):
+        # A path-safe alphanumeric run_id renders without breaking HTML.
+        safe = "abcdef" + "0123456789" * 4
+        records = [make_record(safe)]
         out, _ = self._generate(records)
         content = (out / "index.html").read_text()
-        self.assertNotIn("<img src=x onerror=alert(1)>", content)
-        run_page = out / "runs" / evil / "index.html"
-        self.assertTrue(run_page.exists())
-        page_content = run_page.read_text()
-        self.assertNotIn("<img src=x onerror=alert(1)>", page_content)
+        self.assertIn(safe, content)
 
     def test_dataset_copied_verbatim(self):
         records = [make_record("a" * 64)]

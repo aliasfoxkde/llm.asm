@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from typing import Any, Optional
+from typing import Any
 
 from .types import Event, EventKind, Revision
 
@@ -26,7 +26,7 @@ class EventLedger:
         kind: EventKind,
         content: dict[str, Any],
         parent_revision: Revision,
-        metadata: Optional[dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
     ) -> Event:
         """Append a new event to the ledger."""
         sequence = len(self._events)
@@ -48,7 +48,7 @@ class EventLedger:
         self._by_id[event_id] = event
         return event
 
-    def get(self, event_id: str) -> Optional[Event]:
+    def get(self, event_id: str) -> Event | None:
         """Get an event by ID."""
         return self._by_id.get(event_id)
 
@@ -70,14 +70,14 @@ class EventLedger:
         """Get all events in order."""
         return list(self._events)
 
-    def last_event(self) -> Optional[Event]:
+    def last_event(self) -> Event | None:
         """Get the most recent event."""
         return self._events[-1] if self._events else None
 
     def __len__(self) -> int:
         return len(self._events)
 
-    def reconstruct_messages(self, up_to: Optional[Revision] = None) -> list[dict[str, Any]]:
+    def reconstruct_messages(self, up_to: Revision | None = None) -> list[dict[str, Any]]:
         """Reconstruct the message list for prompt rendering.
 
         Returns a list of messages in the format expected by the chat template:

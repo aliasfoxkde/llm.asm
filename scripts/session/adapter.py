@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from abc import ABC, abstractmethod
-from typing import Any, Optional
+from typing import Any
 
 from .types import (
     CancelledError,
@@ -43,8 +43,8 @@ class SessionEngineAdapter(ABC):
         temperature: float,
         top_p: float,
         seed: int,
-        stop: Optional[list[str]] = None,
-        cancel_event: Optional[Any] = None,
+        stop: list[str] | None = None,
+        cancel_event: Any | None = None,
     ) -> GenerationResult:
         """Generate a response. Raises GenerationError on failure, CancelledError on cancel."""
         pass
@@ -101,8 +101,8 @@ class FakeEngineAdapter(SessionEngineAdapter):
         self._load_count = 0
 
         # Configurable behavior
-        self._next_result: Optional[GenerationResult] = None
-        self._next_error: Optional[Exception] = None
+        self._next_result: GenerationResult | None = None
+        self._next_error: Exception | None = None
         self._generation_delay: float = 0.0
 
     def identity(self) -> dict[str, Any]:
@@ -129,8 +129,8 @@ class FakeEngineAdapter(SessionEngineAdapter):
         temperature: float,
         top_p: float,
         seed: int,
-        stop: Optional[list[str]] = None,
-        cancel_event: Optional[Any] = None,
+        stop: list[str] | None = None,
+        cancel_event: Any | None = None,
     ) -> GenerationResult:
         if not self._lease_held:
             raise GenerationError("Generation attempted without lease")

@@ -1,8 +1,9 @@
 """Unit tests for error handling."""
 
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
@@ -14,7 +15,8 @@ class TestErrorHandling:
     def test_session_errors_exist(self):
         """Test that session error types exist."""
         try:
-            from session.types import InvalidStateError, GenerationError
+            from session.types import GenerationError, InvalidStateError
+
             assert InvalidStateError is not None
             assert GenerationError is not None
         except ImportError:
@@ -24,6 +26,7 @@ class TestErrorHandling:
         """Test that error messages are informative."""
         try:
             from session.types import InvalidStateError
+
             error = InvalidStateError("test error")
             assert "test error" in str(error)
         except ImportError:

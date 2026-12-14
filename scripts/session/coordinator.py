@@ -6,7 +6,8 @@ import hashlib
 import threading
 import time
 from collections import deque
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from .adapter import SessionEngineAdapter
 from .ledger import EventLedger
@@ -40,10 +41,8 @@ class SessionCoordinator:
         identity: SessionIdentity,
         adapter: SessionEngineAdapter,
         queue_capacity: int = 100,
-        prompt_builder: Optional[
-            Callable[[list[dict[str, Any]], dict[str, Any]], list[int]]
-        ] = None,
-        generation_defaults: Optional[dict[str, Any]] = None,
+        prompt_builder: Callable[[list[dict[str, Any]], dict[str, Any]], list[int]] | None = None,
+        generation_defaults: dict[str, Any] | None = None,
     ):
         self._identity = identity
         self._adapter = adapter
@@ -57,9 +56,9 @@ class SessionCoordinator:
         self._queue: deque[Operation] = deque()
         self._lock = threading.RLock()
         self._cv = threading.Condition(self._lock)
-        self._active_operation: Optional[Operation] = None
+        self._active_operation: Operation | None = None
         self._cancel_events: dict[str, threading.Event] = {}
-        self._worker_thread: Optional[threading.Thread] = None
+        self._worker_thread: threading.Thread | None = None
         self._running = False
 
     @property
@@ -107,7 +106,7 @@ class SessionCoordinator:
         text: str,
         expected_revision: Revision,
         idempotency_key: str,
-        generation: Optional[dict[str, Any]] = None,
+        generation: dict[str, Any] | None = None,
     ) -> Operation:
         """Submit a user message for generation.
 
@@ -306,7 +305,7 @@ class SessionCoordinator:
 
             return op
 
-    def get_operation(self, operation_id: str) -> Optional[Operation]:
+    def get_operation(self, operation_id: str) -> Operation | None:
         """Get operation status by ID."""
         with self._lock:
             for op in self._queue:
@@ -374,8 +373,8 @@ class SessionCoordinator:
     )
 
     def wait_for_operation(
-        self, operation_id: str, timeout: Optional[float] = None
-    ) -> Optional[Operation]:
+        self, operation_id: str, timeout: float | None = None
+    ) -> Operation | None:
         """Block until the operation reaches a terminal status or `timeout` elapses.
 
         Returns the operation (possibly still non-terminal on timeout), or None if
@@ -544,7 +543,7 @@ class SessionCoordinator:
                 self._cancel_events.pop(op.operation_id, None)
                 self._cv.notify_all()
 
-    def _build_prompt_ids(self, payload: Optional[dict[str, Any]] = None) -> list[int]:
+    def _build_prompt_ids(self, payload: dict[str, Any] | None = None) -> list[int]:
         """Build prompt token IDs from the ledger.
 
         With an injected `prompt_builder` (production), the reconstructed messages

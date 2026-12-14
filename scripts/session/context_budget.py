@@ -40,7 +40,7 @@ class AgentProfile:
     reserved_output_tokens: int  # Tokens reserved for generation
 
     @staticmethod
-    def fast(context_capacity: int = 4096) -> "AgentProfile":
+    def fast(context_capacity: int = 4096) -> AgentProfile:
         """Fast profile: minimal context, no thinking, bounded output."""
         return AgentProfile(
             name=ProfileName.FAST,
@@ -54,7 +54,7 @@ class AgentProfile:
         )
 
     @staticmethod
-    def quality(context_capacity: int = 4096) -> "AgentProfile":
+    def quality(context_capacity: int = 4096) -> AgentProfile:
         """Quality profile: more context, reasoning enabled."""
         return AgentProfile(
             name=ProfileName.QUALITY,

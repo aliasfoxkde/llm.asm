@@ -8,7 +8,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 
 class SessionError(Exception):
@@ -102,7 +102,7 @@ class Revision:
 
     number: int
 
-    def next(self) -> "Revision":
+    def next(self) -> Revision:
         return Revision(self.number + 1)
 
     def __str__(self) -> str:
@@ -163,11 +163,11 @@ class Operation:
     payload: dict[str, Any]
     status: OperationStatus = OperationStatus.PENDING
     created_at: float = field(default_factory=time.time)
-    started_at: Optional[float] = None
-    completed_at: Optional[float] = None
-    result: Optional[dict[str, Any]] = None
-    error: Optional[str] = None
-    queue_position: Optional[int] = None
+    started_at: float | None = None
+    completed_at: float | None = None
+    result: dict[str, Any] | None = None
+    error: str | None = None
+    queue_position: int | None = None
 
     @staticmethod
     def new_id() -> str:
@@ -199,7 +199,7 @@ class ToolResult:
     call_id: str
     output: Any
     is_error: bool = False
-    error_message: Optional[str] = None
+    error_message: str | None = None
 
     @staticmethod
     def new_id() -> str:
@@ -240,10 +240,10 @@ class GenerationResult:
     n_tokens: int
     n_cached: int
     tool_calls: list[ToolCall] = field(default_factory=list)
-    reasoning: Optional[str] = None
-    logprobs: Optional[list[dict[str, Any]]] = None
-    prefill_ms: Optional[float] = None
-    decode_ms: Optional[float] = None
+    reasoning: str | None = None
+    logprobs: list[dict[str, Any]] | None = None
+    prefill_ms: float | None = None
+    decode_ms: float | None = None
 
 
 @dataclass
@@ -254,7 +254,7 @@ class SessionSnapshot:
     state: SessionState
     current_revision: Revision
     events: list[Event]
-    pending_tool_batch: Optional[ToolBatch]
+    pending_tool_batch: ToolBatch | None
     kv_boundary: int
     checksum: str
     timestamp: float

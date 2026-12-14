@@ -1,15 +1,16 @@
 """Unit tests for session coordinator."""
 
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from session.coordinator import SessionCoordinator
-from session.state import SessionState_
-from session.types import Event, EventKind, SessionState, SessionIdentity, Revision
+from session.coordinator import SessionCoordinator  # noqa: E402
+from session.state import SessionState_  # noqa: E402
+from session.types import Event, EventKind, Revision, SessionIdentity, SessionState  # noqa: E402
 
 
 class TestSessionCoordinator:
@@ -27,7 +28,7 @@ class TestSessionCoordinator:
         required_methods = [
             "__init__",
         ]
-        
+
         for method in required_methods:
             assert hasattr(SessionCoordinator, method), f"Coordinator missing {method}"
 
@@ -46,7 +47,7 @@ class TestSessionState:
             system_instruction_hash="ghi789",
             tool_registry_hash="jkl012",
             kv_format="fp16",
-            context_capacity=4096
+            context_capacity=4096,
         )
         state = SessionState_(identity)
         assert state is not None
@@ -55,6 +56,7 @@ class TestSessionState:
     def test_event_creation(self):
         """Test that events can be created."""
         import time
+
         revision = Revision(0)
         event = Event(
             event_id="evt-001",
@@ -63,7 +65,7 @@ class TestSessionState:
             parent_revision=revision,
             content={"text": "test"},
             content_hash="abc123def456",
-            timestamp=time.time()
+            timestamp=time.time(),
         )
         assert event is not None
         assert event.kind == EventKind.USER_MESSAGE
@@ -76,7 +78,7 @@ class TestSessionState:
             "TOOL_CALL",
             "TOOL_RESULT",
         ]
-        
+
         for kind in required_kinds:
             assert hasattr(EventKind, kind), f"EventKind missing {kind}"
 
@@ -91,7 +93,7 @@ class TestSessionState:
             "CLOSED",
             "FAILED",
         ]
-        
+
         for state in required_states:
             assert hasattr(SessionState, state), f"SessionState missing {state}"
 
@@ -102,16 +104,17 @@ class TestSessionLedger:
     def test_ledger_import(self):
         """Test that ledger can be imported."""
         from session.ledger import EventLedger
+
         assert EventLedger is not None
 
     def test_ledger_has_required_methods(self):
         """Test that ledger has required methods."""
         from session.ledger import EventLedger
-        
+
         required_methods = [
             "append",
         ]
-        
+
         for method in required_methods:
             assert hasattr(EventLedger, method), f"EventLedger missing {method}"
 
@@ -122,17 +125,18 @@ class TestSessionCheckpoint:
     def test_checkpoint_import(self):
         """Test that checkpoint can be imported."""
         from session.checkpoint import CheckpointManager
+
         assert CheckpointManager is not None
 
     def test_checkpoint_has_required_methods(self):
         """Test that checkpoint has required methods."""
         from session.checkpoint import CheckpointManager
-        
+
         required_methods = [
             "save",
             "load",
         ]
-        
+
         for method in required_methods:
             assert hasattr(CheckpointManager, method), f"CheckpointManager missing {method}"
 
