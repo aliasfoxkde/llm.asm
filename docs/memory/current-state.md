@@ -1,10 +1,10 @@
 # Current project state
 
-Updated 2026-12-13 after the P5.9 recorded-telemetry dashboard and P7.18 automated security-scan evidence landed on `stable` (commits `0ccaee7a`, `ead8a80b`). This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-14 after the gate refresh (Fedora P0.10/P4.5b and T5500 P0.7 remain blocked) and the P5.9 dashboard / P7.18 scan evidence landing on `stable` (commits `0ccaee7a`, `ead8a80b`, `3526252c`). This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
 
 ## Repository
 
-- Repository: `aliasfoxkde/llm.asm`; active branch: `stable` (consolidation branch, 1178 commits ahead of `main`; `main` is a strict ancestor). Prior planning branches (`planning/inkling-cpu-quant-hybrid-autotune`, `planning/benchmark-platform-webapp-crossplatform-2026-12`) are merged into `stable`.
+- Repository: `aliasfoxkde/llm.asm`; active branch: `stable` (consolidation branch, 1184 commits ahead of `main`; `main` is a strict ancestor). Prior planning branches (`planning/inkling-cpu-quant-hybrid-autotune`, `planning/benchmark-platform-webapp-crossplatform-2026-12`) are merged into `stable`.
 - Latest substantive commits: `ead8a80b` — P7.18 automated security/dependency scan evidence; `0ccaee7a` — P5.9 recorded-telemetry runtime dashboard. P8 (engineering quality/CI) is fully complete (P8.1–P8.13). Full `make cpu-regression` and `make docs-check` pass on `stable`.
 - P5.3d one-command Automatic Qwen3 workflow completed end to end on T5500 GPU1. Details and limits are in the [report and evidence](../history/2026-12-08-p5-3d-automatic-runtime.md).
 - Python is used for orchestration, validation and benchmark tooling. Production inference paths remain native C, assembly and PTX.
@@ -13,7 +13,7 @@ Updated 2026-12-13 after the P5.9 recorded-telemetry dashboard and P7.18 automat
 ## Active priorities and gates
 
 - P0 remains accepted with explicit blockers. The active atomic item is **P0.7**, T5500 V100 platform and power qualification. The exact carrier, PSU, cabling and auxiliary-power routing remain unknown; the historical 188 W `dmon` sample, 154.78 W DFlash2 sample and the 156.20 W P2.13k GPU1 sample remain unreconciled against the configured 150 W limit. Bounded single-GPU1 tests are user-authorized; sustained stress and dual-GPU tests remain gated. Do not change the cap or touch GPU0.
-- P0.10 RTX runtime remains blocked. At 2026-12-09 01:46 UTC the lock-held Fedora snapshot found the RTX at 100% with 15,046 MiB attributed to PID 3632761 (`basalt`); no project GPU workload ran. The service also used 171% CPU and host RAM had 2.36 GB available, so the Fedora P4.5 CPU sweep was deferred. See the [gate refresh](../history/2026-12-09-fedora-p0-10-p4-5-gate-refresh.md).
+- P0.10 RTX runtime remains blocked. At 2026-12-14 ~00:40 UTC the Fedora snapshot found the RTX at 61–100% with 15,126 MiB allocated to the user's `basalt` (PID 3090397, 646% CPU, load 22); no project GPU workload ran, so the Fedora P4.5 CPU sweep stays deferred. T5500 GPU1 is idle under the 150 W cap but P0.7 physical-integration evidence remains unresolved. See the [2026-12-14 gate refresh](../history/2026-12-14-gate-refresh.md) and the [2026-12-09 refresh](../history/2026-12-09-fedora-p0-10-p4-5-gate-refresh.md).
 - `llm.asm` still has no complete Inkling or Qwen4 inference runtime. P1 contains many validated CPU graph/operator slices, not full-model generation.
 - P3 model/runtime scheduling, exhaustive P4 tuning and most P5 UX remain open. P5.3 is now complete for the validated Qwen3 Automatic workflow; P5.4 adds an offline constrained profile selector; P5.5 captures Custom weights while declining to score unsupported dimensions; P5.6 exposes reversible allowlisted Expert edits; P5.10 documents these controls. None implies Inkling/Qwen4 runtime support or changes physical GPU gates.
 
