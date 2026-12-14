@@ -54,7 +54,7 @@ class TestBlockAllocatorEdgeCases(unittest.TestCase):
         allocator = BlockAllocator(num_blocks=5)
 
         # Allocate all blocks
-        for i in range(5):
+        for _ in range(5):
             allocator.allocate_block()
 
         self.assertEqual(allocator.get_free_count(), 0)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from typing import ClassVar
 
 from .types import (
     Event,
@@ -32,7 +33,7 @@ class SessionState_:
     - READY -> CLOSED after explicit close
     """
 
-    _ALLOWED_TRANSITIONS: dict[SessionState, set[SessionState]] = {
+    _ALLOWED_TRANSITIONS: ClassVar[dict[SessionState, set[SessionState]]] = {
         SessionState.CREATED: {SessionState.READY, SessionState.FAILED},
         SessionState.READY: {
             SessionState.QUEUED,
