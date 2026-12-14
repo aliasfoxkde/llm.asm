@@ -42,6 +42,19 @@ class TestKernelSearchEdgeCases(unittest.TestCase):
         estimates = manager.estimate_costs(candidates, {})
         self.assertEqual(len(estimates), len(candidates))
 
+    def test_zero_beam_width_returns_none(self):
+        """Test that zero beam_width returns None from beam_search."""
+        manager = KernelSearchManager(max_candidates=10, beam_width=0)
+        candidates = manager.generate_candidates({"dtype": "float32"})
+        estimates = manager.estimate_costs(candidates, {})
+
+        def oracle(candidate):
+            return 0.0
+
+        results = manager.validate(candidates, oracle)
+        best = manager.beam_search(candidates, estimates, results)
+        self.assertIsNone(best)
+
 
 if __name__ == "__main__":
     unittest.main()

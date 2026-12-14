@@ -38,3 +38,15 @@ strict_equality = true
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
+
+[tool.coverage.run]
+source = ["tools/prototype"]
+omit = [
+    "tools/prototype/run_all_tests.py",  # test runner script, not library code
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]

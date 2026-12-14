@@ -176,6 +176,61 @@ class TestSpeculativeDecoding(unittest.TestCase):
         self.assertEqual(draft.token_id, 42)
         self.assertEqual(draft.probability, 0.5)
 
+    def test_unknown_acceptance_method_raises(self):
+        """Test that unknown acceptance method raises ValueError."""
+        self.manager.acceptance_method = "unknown"  # type: ignore[assignment]
+        draft = DraftToken(token_id=42, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
+        with self.assertRaises(ValueError):
+            self.manager.verify_draft([draft], [0.1, 0.9])
+
+    def test_greedy_rejection_resamples(self):
+        """Test greedy rejection resamples from target."""
+        draft = DraftToken(token_id=1, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
+        # Target logits favor token 2, draft is token 1 -> rejection
+        result = self.manager.verify_draft([draft], [0.1, 0.2, 0.7])[0]
+        self.assertFalse(result.accepted)
+        self.assertIsNone(result.resampled_token)  # greedy doesn't resample
+
+    def test_rollback_boundary(self):
+        """Test rollback with index beyond state length."""
+        self.manager.rollback([0, 1, 2, 3, 4, 5])
+        # Should not raise even with out-of-bounds indices
+
+    def test_get_final_tokens(self):
+        """Test get_final_tokens method."""
+        draft1 = DraftToken(token_id=10, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
+        draft2 = DraftToken(token_id=20, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
+        self.manager.draft_buffer = [draft1, draft2]
+        self.manager.acceptance_state = [True, False]
+        # First accepted (10), second rejected -> resample from target (argmax of logits)
+        final = self.manager.get_final_tokens([0.1, 0.8, 0.1])
+        self.assertEqual(final, [10, 1])
+
+    def test_is_eligible(self):
+        """Test is_eligible method."""
+        self.assertTrue(self.manager.is_eligible([0.1, 0.2]))
+        self.assertFalse(self.manager.is_eligible([]))
+
+    def test_rejection_sampling_rejects(self):
+        """Test rejection sampling rejection path."""
+        manager = SpeculativeDecodingManager(
+            algorithm_family=AlgorithmFamily.DFLASH2,
+            acceptance_method=AcceptanceMethod.REJECTION_SAMPLING,
+            random_seed=42,
+        )
+        draft = DraftToken(token_id=1, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
+        # Target logits favor token 2, draft is token 1 -> rejection
+        result = manager.verify_draft([draft], [0.1, 0.2, 0.7])[0]
+        self.assertFalse(result.accepted)
+        self.assertEqual(result.resampled_token, 2)
+
+    def test_rollback_clears_state(self):
+        """Test rollback clears acceptance state for valid indices."""
+        draft = DraftToken(token_id=1, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
+        self.manager.verify_draft([draft], [0.9, 0.1])  # accepted
+        self.manager.rollback([0])
+        self.assertFalse(self.manager.acceptance_state[0])
+
 
 if __name__ == "__main__":
     unittest.main()

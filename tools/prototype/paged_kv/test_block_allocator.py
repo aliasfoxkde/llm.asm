@@ -196,6 +196,30 @@ class TestBlockAllocator(unittest.TestCase):
             assert ref_count is not None
             self.assertGreater(ref_count, 0)
 
+    def test_negative_num_blocks_raises(self):
+        """Test that negative num_blocks raises ValueError."""
+        with self.assertRaises(ValueError):
+            BlockAllocator(num_blocks=-1)
+
+    def test_free_already_free_block(self):
+        """Test freeing an already-free block returns False."""
+        block_id = self.allocator.allocate_block()
+        assert block_id is not None
+        self.allocator.free_block(block_id)
+        # Freeing again should return False
+        result = self.allocator.free_block(block_id)
+        self.assertFalse(result)
+
+    def test_evict_nonexistent_block(self):
+        """Test evicting a block not in pool returns False."""
+        result = self.allocator.evict_prefix([999])
+        self.assertFalse(result)
+
+    def test_get_ref_count_nonexistent_block(self):
+        """Test getting ref count for nonexistent block returns None."""
+        result = self.allocator.get_ref_count(999)
+        self.assertIsNone(result)
+
 
 if __name__ == "__main__":
     unittest.main()

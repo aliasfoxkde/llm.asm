@@ -6,6 +6,7 @@ omit =
     */dist-packages/*
     setup.py
     */migrations/*
+    tools/prototype/run_all_tests.py
 
 [report]
 exclude_lines =
