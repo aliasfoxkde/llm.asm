@@ -3,10 +3,16 @@
 
 import ctypes as C
 import sys
+import unittest
 
 import numpy as np
 
-cu = C.CDLL("libcuda.so.1")
+try:
+    cu: C.CDLL = C.CDLL("libcuda.so.1")
+except OSError:
+    raise unittest.SkipTest(
+        "libcuda.so.1 not available; Volta tests require a CUDA driver"
+    ) from None
 CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR = 75
 CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR = 76
 
