@@ -416,7 +416,7 @@ class AsmBinModel:
     def dequant_weight_row(weight, row: int) -> np.ndarray:
         if weight["dtype"] == DTYPE_Q8:
             q = weight["q"][row].reshape(-1, 32).astype(np.float32)
-            return (q * weight["scales"][row][:, None]).reshape(-1)
+            return np.asarray((q * weight["scales"][row][:, None]).reshape(-1))
         if weight["dtype"] == DTYPE_Q4_0:
             packed = weight["packed"][row]
             low = (packed & 0x0F).astype(np.int8) - 8
@@ -424,14 +424,14 @@ class AsmBinModel:
             decoded = np.empty((packed.shape[0], 32), dtype=np.float32)
             decoded[:, :16] = low
             decoded[:, 16:] = high
-            return (decoded * weight["scales"][row][:, None]).reshape(-1)
+            return np.asarray((decoded * weight["scales"][row][:, None]).reshape(-1))
         raise ValueError(f"unsupported weight dtype {weight['dtype']}")
 
     @staticmethod
     def rmsnorm(x: np.ndarray, w: np.ndarray, eps: float) -> np.ndarray:
         ss = np.mean(x * x, axis=-1, keepdims=True, dtype=np.float32)
         inv = np.float32(1.0) / np.sqrt(ss + np.float32(eps))
-        return (x * inv * w).astype(np.float32)
+        return np.asarray((x * inv * w).astype(np.float32))
 
     @staticmethod
     def silu_mul(gate: np.ndarray, up: np.ndarray) -> np.ndarray:
@@ -440,7 +440,7 @@ class AsmBinModel:
         e = np.exp(-ax).astype(np.float32)
         num = np.where(gate < 0, e, np.float32(1.0))
         silu = (gate * num) / (np.float32(1.0) + e)
-        return (silu * up).astype(np.float32)
+        return np.asarray((silu * up).astype(np.float32))
 
     def forward_token(
         self,
