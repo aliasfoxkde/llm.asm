@@ -149,7 +149,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ4_NL payload")
-            return decode_iq4_nl(raw_bytes, shape)
+            return np.asarray(decode_iq4_nl(raw_bytes, shape))
         if ttype == GGML_Q4_K:
             if n % 256:
                 raise ValueError(f"{name}: Q4_K element count must be divisible by 256")
@@ -159,7 +159,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated Q4_K payload")
-            return decode_q4_k(raw_bytes, shape)
+            return np.asarray(decode_q4_k(raw_bytes, shape))
         if ttype == GGML_Q5_K:
             if n % 256:
                 raise ValueError(f"{name}: Q5_K element count must be divisible by 256")
@@ -169,7 +169,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated Q5_K payload")
-            return decode_q5_k(raw_bytes, shape)
+            return np.asarray(decode_q5_k(raw_bytes, shape))
         if ttype == GGML_IQ3_S:
             if n % 256:
                 raise ValueError(f"{name}: IQ3_S element count must be divisible by 256")
@@ -179,7 +179,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ3_S payload")
-            return decode_iq3_s(raw_bytes, shape)
+            return np.asarray(decode_iq3_s(raw_bytes, shape))
         if ttype == GGML_IQ3_XXS:
             if n % 256:
                 raise ValueError(f"{name}: IQ3_XXS element count must be divisible by 256")
@@ -189,7 +189,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ3_XXS payload")
-            return decode_iq3_xxs(raw_bytes, shape)
+            return np.asarray(decode_iq3_xxs(raw_bytes, shape))
         if ttype == GGML_IQ2_XXS:
             if n % 256:
                 raise ValueError(f"{name}: IQ2_XXS element count must be divisible by 256")
@@ -199,7 +199,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ2_XXS payload")
-            return decode_iq2_xxs(raw_bytes, shape)
+            return np.asarray(decode_iq2_xxs(raw_bytes, shape))
         if ttype == GGML_IQ2_XS:
             if n % 256:
                 raise ValueError(f"{name}: IQ2_XS element count must be divisible by 256")
@@ -209,7 +209,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ2_XS payload")
-            return decode_iq2_xs(raw_bytes, shape)
+            return np.asarray(decode_iq2_xs(raw_bytes, shape))
         if ttype == GGML_IQ1_S:
             if n % 256:
                 raise ValueError(f"{name}: IQ1_S element count must be divisible by 256")
@@ -219,7 +219,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ1_S payload")
-            return decode_iq1_s(raw_bytes, shape)
+            return np.asarray(decode_iq1_s(raw_bytes, shape))
         if ttype == GGML_IQ2_S:
             if n % 256:
                 raise ValueError(f"{name}: IQ2_S element count must be divisible by 256")
@@ -229,7 +229,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ2_S payload")
-            return decode_iq2_s(raw_bytes, shape)
+            return np.asarray(decode_iq2_s(raw_bytes, shape))
         if ttype == GGML_IQ4_XS:
             if n % 256:
                 raise ValueError(f"{name}: IQ4_XS element count must be divisible by 256")
@@ -239,7 +239,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated IQ4_XS payload")
-            return decode_iq4_xs(raw_bytes, shape)
+            return np.asarray(decode_iq4_xs(raw_bytes, shape))
         if ttype == GGML_Q6_K:
             if n % 256:
                 raise ValueError(f"{name}: Q6_K element count must be divisible by 256")
@@ -249,7 +249,7 @@ class GGUF:
             raw_bytes = self.f.read(expected)
             if len(raw_bytes) != expected:
                 raise ValueError(f"{name}: truncated Q6_K payload")
-            return decode_q6_k(raw_bytes, shape)
+            return np.asarray(decode_q6_k(raw_bytes, shape))
         if ttype == GGML_Q8_0:
             if n % 32:
                 raise ValueError(f"{name}: Q8_0 element count must be divisible by 32")
