@@ -38,6 +38,7 @@ class CpuBenchmarkDispatchManifestTest(unittest.TestCase):
     model_b: Any
     root: Path
     temp: Any
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.temp.name)

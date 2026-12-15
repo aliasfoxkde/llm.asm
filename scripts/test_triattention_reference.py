@@ -24,6 +24,7 @@ except ImportError:
 
 class TriAttentionReferenceTests(unittest.TestCase):
     rng: Any
+
     def setUp(self):
         self.rng = np.random.default_rng(20261208)
 

@@ -26,6 +26,7 @@ class InklingTensorViewTests(unittest.TestCase):
     manifest: dict[str, Any]
     role_map: dict[str, Any]
     sidecar: dict[str, Any]
+
     def setUp(self):
         self.manifest = load("2026-12-04-inkling-model-manifest.json")
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")

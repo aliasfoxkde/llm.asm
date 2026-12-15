@@ -25,6 +25,7 @@ class InklingGraphPlanTests(unittest.TestCase):
     catalog: Any
     config: Any
     inventory: dict[str, Any]
+
     def setUp(self) -> None:
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.catalog = InklingTensorCatalog.from_evidence(

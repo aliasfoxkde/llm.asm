@@ -22,6 +22,7 @@ NATURAL_CONTEXT = ROOT / "docs/history/evidence/2026-12-08-p5-7b-natural-context
 
 class WorkloadEvidenceTests(unittest.TestCase):
     manifest: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.manifest = json.loads((EVIDENCE / "manifest.json").read_text())

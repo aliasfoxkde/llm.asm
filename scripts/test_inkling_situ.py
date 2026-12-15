@@ -21,6 +21,7 @@ class SituTests(unittest.TestCase):
     lib: Any
     restype: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="inkling-situ-")

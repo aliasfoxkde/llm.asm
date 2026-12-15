@@ -84,7 +84,7 @@ def configured_power_limit_watts(hardware_doc: dict[str, Any], device_uuid: str)
                 continue
             if gpu.get("uuid") == device_uuid:
                 value = gpu.get("configured_power_limit_w")
-                if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
+                if isinstance(value, int | float) and not isinstance(value, bool) and value > 0:
                     return float(value)
     raise LiveCheckError("gpu_configured_power_limit_missing_from_hardware_fingerprint")
 
@@ -101,6 +101,7 @@ def check_live_gpu(
         None,
     )
     _require(isinstance(expected, dict), "gpu_missing_from_hardware_fingerprint")
+    assert isinstance(expected, dict)  # narrow for mypy
     backend_record_name = {"cuda-volta": "cuda-volta-qwen3", "cuda-sm80": "cuda"}.get(backend)
     _require(backend_record_name is not None, "live_gpu_backend_unsupported")
     backend_record = next(
@@ -115,6 +116,7 @@ def check_live_gpu(
         isinstance(backend_record, dict) and backend_record.get("status") == "tested",
         "live_gpu_backend_not_validated",
     )
+    assert isinstance(backend_record, dict)  # narrow for mypy
     vram_bytes = int(expected.get("vram_bytes", 0))
     _require(vram_bytes > 0, "gpu_vram_missing_from_hardware_fingerprint")
 

@@ -59,7 +59,7 @@ def compile_operator(root: Path, output: Path):
     )
 
 
-def test_synthetic(operator) -> None:
+def check_synthetic(operator) -> None:
     matrix = np.array([[1, 2, 3], [-2, 4, 0.5]], dtype=np.float32)
     vector = np.array([2, -1, 4], dtype=np.float32)
     output = np.full(2, -77, dtype=np.float32)
@@ -105,7 +105,7 @@ def main() -> None:
             float_pointer,
         ]
         operator.restype = ctypes.c_int
-        test_synthetic(operator)
+        check_synthetic(operator)
 
         maximum_errors = {}
         for slot in ("29", "41"):

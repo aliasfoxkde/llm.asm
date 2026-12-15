@@ -2,6 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from validate_inkling_vllm_adapter_names import validate_names
 
@@ -15,6 +16,12 @@ def read(path):
 
 
 class VllmAdapterNameTests(unittest.TestCase):
+    root_config: Any
+    vllm_raw: Any
+    vllm_config: Any
+    inventory_raw: Any
+    inventory: Any
+
     @classmethod
     def setUpClass(cls):
         _, cls.root_config = read(EVIDENCE / "2026-12-05-p1-134-upstream-adapter-config.json")

@@ -36,6 +36,7 @@ class RuntimeProfileBundleTests(unittest.TestCase):
     raw_calibration: Any
     root: Path
     temp: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         RuntimeConfigCliTests.setUpClass()

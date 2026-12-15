@@ -43,7 +43,7 @@ SOURCE_FRAGMENTS = (
 
 
 def parse_values(stage: dict[str, object], name: str) -> list[float]:
-    vals = stage["values"].reshape(-1).astype(float).tolist()
+    vals = stage["values"].reshape(-1).astype(float).tolist()  # type: ignore[attr-defined]
     if not all(math.isfinite(item) for item in vals):
         raise ValueError(f"non-finite values in {name}")
     return vals

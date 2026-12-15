@@ -32,6 +32,7 @@ def assert_trace_matches(test: unittest.TestCase, actual: dict, expected: dict) 
 
 class InklingAttentionReferenceTest(unittest.TestCase):
     fixture: Any
+
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

@@ -57,6 +57,7 @@ def flatten(trace: dict, prefix: str) -> dict[str, float]:
 
 class InklingAttentionOutputReferenceTest(unittest.TestCase):
     fixture: Any
+
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

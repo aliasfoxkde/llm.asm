@@ -105,6 +105,7 @@ class Server:
 
 class TestSessionServer(unittest.TestCase):
     srv: Any
+
     @classmethod
     def setUpClass(cls):
         cls.srv = Server(session=True)

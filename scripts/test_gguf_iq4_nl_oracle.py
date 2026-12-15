@@ -22,6 +22,7 @@ class IQ4NLDecoderTests(unittest.TestCase):
     oracle: Any
     restype: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq4-nl-oracle-")

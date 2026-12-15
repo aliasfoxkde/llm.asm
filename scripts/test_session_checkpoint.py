@@ -120,6 +120,7 @@ class TestSessionManifest(unittest.TestCase):
 class TestCheckpointManager(unittest.TestCase):
     manager: Any
     tmpdir: Any
+
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
         self.manager = CheckpointManager(self.tmpdir)

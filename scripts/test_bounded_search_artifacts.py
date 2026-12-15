@@ -32,6 +32,7 @@ class BoundedSearchArtifactTests(unittest.TestCase):
     run_dir: Any
     store: Any
     temp: Any
+
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

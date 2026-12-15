@@ -7,7 +7,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Self
+from typing import Self  # type: ignore[attr-defined]
 
 import numpy as np
 

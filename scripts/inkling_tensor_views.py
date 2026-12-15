@@ -11,7 +11,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
-from typing import Self
+from typing import (
+    BinaryIO,
+    Self,  # type: ignore[attr-defined]
+)
 
 PINNED_MODEL_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
 PINNED_IQ3S_INVENTORY_SHA256 = "30a32f0c1dba89ec8def19c18de167cfaf08bc16a8a7e18b19460750b74ade39"
@@ -75,7 +78,6 @@ class InklingTensorCatalog:
             or sidecar.get("version") != 1
         ):
             raise ValueError("pinned Inkling model/inventory/sidecar identity is invalid")
-        inv_hash = role_map.get("source_inventory_sha256")
         if (
             role_map.get("schema") != "llm.asm.inkling-tensor-role-map"
             or role_map.get("architecture") != "inkling2_loop"
@@ -87,6 +89,7 @@ class InklingTensorCatalog:
             or len(role_map.get("mappings", [])) != 704
         ):
             raise ValueError("complete non-executable 704-record role map required")
+        inv_hash = role_map["source_inventory_sha256"]
         source = sidecar.get("source", {})
         expected_source = {
             "repository": candidate["repository"],
@@ -281,6 +284,7 @@ class VerifiedTensorPayloads:
         self.catalog = catalog
         self.path = Path(path)
         self._file = self.path.open("rb")
+        assert isinstance(self._file, BinaryIO)
         stat = os.fstat(self._file.fileno())
         if stat.st_size != catalog.source["file_size"]:
             self._file.close()

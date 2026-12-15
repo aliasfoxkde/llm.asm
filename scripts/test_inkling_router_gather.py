@@ -22,6 +22,7 @@ class RouterGatherTests(unittest.TestCase):
     restype: Any
     root: Any
     temporary: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.root = Path(__file__).resolve().parents[1]

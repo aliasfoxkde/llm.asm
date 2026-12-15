@@ -24,6 +24,7 @@ class ContractTests(unittest.TestCase):
     preflight: dict[str, Any]
     sidecar: dict[str, Any]
     sidecar_validation: dict[str, Any]
+
     def setUp(self):
         self.manifest = load("2026-12-04-inkling-model-manifest.json")
         self.inventory = load("2026-12-05-p1-122-inkling-tensor-role-map.json")

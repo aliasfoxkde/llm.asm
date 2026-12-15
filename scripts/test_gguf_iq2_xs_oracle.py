@@ -25,6 +25,7 @@ class IQ2XSDecoderTests(unittest.TestCase):
     argtypes: list[Any]
     oracle: Any
     tmp: Any
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(prefix="iq2-xs-oracle-")

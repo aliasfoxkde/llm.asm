@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Self
+from typing import Self  # type: ignore[attr-defined]
 
 
 @dataclass(frozen=True)

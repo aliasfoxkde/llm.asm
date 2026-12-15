@@ -16,6 +16,10 @@ def read(name):
 
 class InklingSidecarTests(unittest.TestCase):
     report: Any
+    inventory_raw: Any
+    inventory: Any
+    manifest: Any
+
     @classmethod
     def setUpClass(cls):
         cls.inventory_raw, cls.inventory = read(

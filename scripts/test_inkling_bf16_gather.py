@@ -74,6 +74,7 @@ class Bf16GatherTests(unittest.TestCase):
     gather: Any
     library: Any
     temp: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.temp = tempfile.TemporaryDirectory(prefix="inkling-bf16-gather-")

@@ -20,6 +20,7 @@ class MoeWeightedCaptureTest(unittest.TestCase):
     expected: Any
     expert_outputs: Any
     normalized_weights: Any
+
     def setUp(self) -> None:
         self.expert_outputs = np.linspace(-1, 1, 8 * TOP_K * EMBEDDING, dtype=np.float32)
         self.normalized_weights = np.linspace(0.01, 0.8, 8 * TOP_K, dtype=np.float32)

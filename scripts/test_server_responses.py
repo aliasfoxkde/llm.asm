@@ -145,6 +145,7 @@ class Server:
 
 class ResponsesTest(unittest.TestCase):
     srv: Any
+
     @classmethod
     def setUpClass(cls):
         cls.srv = Server()
@@ -660,8 +661,9 @@ class StreamCoreTest(unittest.TestCase):
 class CancelTest(unittest.TestCase):
     """A client that disconnects in the middle of a stream (Esc in an agent UI, a timeout) must not
     leave its unread tokens in the engine: the next request on that engine has to get its own
-    srv: Any
     answer. One engine, so the second request is guaranteed to reuse it."""
+
+    srv: Any
 
     @classmethod
     def setUpClass(cls):

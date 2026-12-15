@@ -22,6 +22,7 @@ class Q6KDecoderTests(unittest.TestCase):
     oracle: Any
     restype: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="q6-k-oracle-")

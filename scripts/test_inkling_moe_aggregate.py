@@ -20,6 +20,7 @@ class AggregateTests(unittest.TestCase):
     lib: Any
     restype: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="inkling-moe-aggregate-")

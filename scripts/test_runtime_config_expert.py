@@ -31,6 +31,7 @@ EVIDENCE = ROOT / "docs/history/evidence"
 class ExpertConfigTests(unittest.TestCase):
     config: Any
     defaults: Any
+
     def setUp(self) -> None:
         self.config = json.loads((EVIDENCE / "2026-12-08-p5-1-runtime-config-cpu.json").read_text())
         self.defaults = copy.deepcopy(self.config)

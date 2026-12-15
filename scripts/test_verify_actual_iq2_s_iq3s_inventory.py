@@ -38,6 +38,7 @@ class IQ2SIQ3SInventoryTests(unittest.TestCase):
     argtypes: list[Any]
     oracle: Any
     tmp: Any
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()

@@ -46,7 +46,7 @@ def parse_native(stdout: str, stderr: str) -> dict:
         raise ValueError("native runner summary is incomplete")
     if summary.get("worker_mode", "spawn") not in {"spawn", "pool"}:
         raise ValueError("native runner reported an unknown worker mode")
-    if max(summary["parity_max_abs"].values()) > 1e-3:
+    if max(summary["parity_max_abs"].values()) > 1e-3:  # type: ignore[attr-defined]
         raise ValueError("native runner failed the captured-output parity gate")
     return {
         "stages_ns": {key: float(value) for key, value in rows[0].items() if key.endswith("_ns")},

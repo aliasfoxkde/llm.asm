@@ -14,6 +14,7 @@ class RouterWeightsCaptureTest(unittest.TestCase):
     expected: Any
     probabilities: Any
     selected: Any
+
     def setUp(self) -> None:
         self.probabilities = np.arange(8 * 128, dtype=np.float32).reshape(8, 128) / 1024
         self.selected = np.tile(np.arange(8, dtype=np.int32), (8, 1))

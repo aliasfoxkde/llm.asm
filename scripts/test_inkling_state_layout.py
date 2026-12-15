@@ -29,6 +29,7 @@ class InklingStateLayoutTests(unittest.TestCase):
     inventory: dict[str, Any]
     layout: Any
     visits: Any
+
     def setUp(self) -> None:
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.catalog = InklingTensorCatalog.from_evidence(

@@ -44,6 +44,7 @@ class RuntimeConfigCliTests(unittest.TestCase):
     qwen4: dict[str, Any]
     t5500: dict[str, Any]
     volta_config: dict[str, Any]
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.cpu_config = load("2026-12-08-p5-1-runtime-config-cpu.json")

@@ -24,3 +24,4 @@ htmlcov/
 bandit-report.json
 bandit-report*.json
 .coverage
+coverage.json

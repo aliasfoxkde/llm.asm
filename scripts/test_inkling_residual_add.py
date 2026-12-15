@@ -20,6 +20,7 @@ class ResidualAddTests(unittest.TestCase):
     pointer: Any
     restype: Any
     temporary: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         root = Path(__file__).resolve().parents[1]

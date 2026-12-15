@@ -17,7 +17,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import UTC, datetime
+from datetime import UTC, datetime  # type: ignore[attr-defined]
 from pathlib import Path
 from typing import Any
 
@@ -89,7 +89,7 @@ def load_items(path: Path, expected_sha256: str) -> list[dict[str, Any]]:
     if actual_sha256 != expected_sha256:
         raise ValueError(f"dataset SHA-256 mismatch: {actual_sha256}")
     payload = json.loads(path.read_text(encoding="utf-8"))
-    items = payload["items"]
+    items: list[dict[str, Any]] = payload["items"]
     if len(items) != 100 or len({item["id"] for item in items}) != 100:
         raise ValueError("expected exactly 100 unique question IDs")
     for item in items:
@@ -168,7 +168,7 @@ def mcnemar_exact(wins: int, losses: int) -> float:
     if discordant == 0:
         return 1.0
     tail = sum(math.comb(discordant, k) for k in range(min(wins, losses) + 1))
-    return min(1.0, 2 * tail / (2**discordant))
+    return float(min(1.0, 2 * tail / (2**discordant)))
 
 
 def bootstrap_difference(
@@ -230,7 +230,7 @@ def http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 30
     headers = {} if body is None else {"Content-Type": "application/json"}
     request = urllib.request.Request(url, data=body, headers=headers)
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.load(response)
+        return dict(json.load(response))
 
 
 def request_completion(
@@ -329,7 +329,7 @@ def score_arm(
     ]
     completion_tokens = sum(record["usage"].get("completion_tokens", 0) for record in records)
     predicted_ms = sum(record["timings"].get("predicted_ms", 0) for record in records)
-    categories: dict[str, dict[str, int]] = {}
+    categories: dict[str, dict[str, Any]] = {}
     for record in records:
         counts = categories.setdefault(record["category"], {"correct": 0, "total": 0})
         counts["total"] += 1

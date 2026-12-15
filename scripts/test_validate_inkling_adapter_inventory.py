@@ -2,6 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from validate_inkling_adapter_inventory import validate_adapter
 
@@ -15,6 +16,13 @@ def read(path):
 
 
 class InklingAdapterMetadataTests(unittest.TestCase):
+    manifest_raw: Any
+    manifest: Any
+    config_raw: Any
+    config: Any
+    inventory_raw: Any
+    inventory: Any
+
     @classmethod
     def setUpClass(cls):
         cls.manifest_raw, cls.manifest = read(EVIDENCE / "2026-12-04-inkling-model-manifest.json")

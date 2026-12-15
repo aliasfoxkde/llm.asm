@@ -18,6 +18,7 @@ class RouterWeightNormCaptureTest(unittest.TestCase):
     normalized: Any
     sums: Any
     weights: Any
+
     def setUp(self) -> None:
         self.weights = np.arange(1, 65, dtype=np.float32).reshape(8, 8) / 128
         sums = np.sum(self.weights, axis=1, dtype=np.float32)

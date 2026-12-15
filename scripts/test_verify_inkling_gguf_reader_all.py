@@ -12,6 +12,7 @@ EVIDENCE = ROOT / "docs/history/evidence"
 class FullReaderSweepTests(unittest.TestCase):
     expected: Any
     inventory: Any
+
     @classmethod
     def setUpClass(cls):
         cls.inventory = json.loads(

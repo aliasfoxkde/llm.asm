@@ -13,6 +13,7 @@ class AdapterRecipeBasePinTests(unittest.TestCase):
     config: Any
     recipe: Any
     train: Any
+
     @classmethod
     def setUpClass(cls):
         cls.recipe = (EVIDENCE / "2026-12-05-p1-137-recipe.yaml").read_bytes()

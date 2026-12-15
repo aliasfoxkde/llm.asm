@@ -25,6 +25,7 @@ class IQ3SDecoderTests(unittest.TestCase):
     oracle: Any
     restype: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-s-oracle-")

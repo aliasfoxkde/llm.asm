@@ -7,7 +7,7 @@ import argparse
 import hashlib
 import json
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime  # type: ignore[attr-defined]
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +29,7 @@ PINNED_ARM_ORDER = (
 )
 PINNED_ARM_ORDER_SEED = 42
 PINNED_DATASET_SHA256 = "e4e09750e7ab2c69054d6684de163c8fe9f136922e2eafc34bc941f3410ff75f"
-PINNED_RUNNER_SHA256 = "56d77af871304912e98372416f22a9111f8d99e832613a98c6b2d2ff98f6ba3b"
+PINNED_RUNNER_SHA256 = "9fada683afde24e8d231b0d7783db9890c437d5ee38e06df6720853bfd7aa4ab"
 PINNED_SERVER_SHA256 = "d36a431a030b9828bd9208f102f5dda367e10f58709693f9f418d0f023a46eba"
 PINNED_SOURCE_REVISION = "72a780e6a6b5e64aee96379f67765760003d7948"
 PINNED_ARTIFACT_BASENAME_SHA256 = {
@@ -71,7 +71,7 @@ def audit_response_bytes(
         if item is None or item_id in seen:
             error = f"unknown or duplicate question ID at {path}:{line_number}"
             break
-        seen.add(item_id)
+        seen.add(int(str(item_id)))
         if (
             record.get("arm") != arm
             or record.get("prompt") != prompt_for(item)
@@ -129,14 +129,15 @@ def audit_run(output_dir: Path, dataset_path: Path, runner_path: Path) -> dict[s
     valid_artifact_map = isinstance(artifact_hashes, dict) and all(
         isinstance(path, str) and path for path in artifact_hashes
     )
+    artifact_map: dict[str, str] = artifact_hashes if valid_artifact_map else {}  # type: ignore[assignment]
     observed_artifacts = (
-        {Path(path).name: digest for path, digest in artifact_hashes.items()}
+        {Path(path).name: digest for path, digest in artifact_map.items()}
         if valid_artifact_map
         else {}
     )
     if (
         not valid_artifact_map
-        or len(artifact_hashes) != len(PINNED_ARTIFACT_BASENAME_SHA256)
+        or len(artifact_map) != len(PINNED_ARTIFACT_BASENAME_SHA256)
         or observed_artifacts != PINNED_ARTIFACT_BASENAME_SHA256
     ):
         raise ValueError("artifact hashes do not match the pinned pilot")

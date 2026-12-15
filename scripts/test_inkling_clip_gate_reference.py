@@ -42,6 +42,7 @@ def run_trace(inputs: dict) -> dict[str, float]:
 
 class InklingClipGateReferenceTest(unittest.TestCase):
     fixture: Any
+
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

@@ -13,6 +13,7 @@ class DownProjectionCoverageAuditTest(unittest.TestCase):
     activation: dict[str, Any]
     inventory: dict[str, Any]
     projection: dict[str, Any]
+
     def setUp(self) -> None:
         self.inventory = {
             "file": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",

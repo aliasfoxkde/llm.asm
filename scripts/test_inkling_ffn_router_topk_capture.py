@@ -13,6 +13,7 @@ from verify_inkling_ffn_router_topk_capture import validate_ids
 class RouterTopKCaptureTest(unittest.TestCase):
     scores: Any
     selected: Any
+
     def setUp(self) -> None:
         self.scores = np.tile(np.arange(128, dtype=np.float32), (8, 1))
         self.selected = np.tile(np.arange(127, 119, -1, dtype=np.int32), (8, 1))

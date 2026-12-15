@@ -31,6 +31,7 @@ class IQ3SInventoryTests(unittest.TestCase):
     oracle: Any
     restype: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls):
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-s-inventory-tests-")

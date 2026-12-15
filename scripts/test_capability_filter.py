@@ -25,6 +25,7 @@ class CapabilityFilterTests(unittest.TestCase):
     inkling: dict[str, Any]
     qwen: dict[str, Any]
     t5500: dict[str, Any]
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.t5500 = load("2026-12-08-p4-1-hardware-fingerprint-t5500.json")

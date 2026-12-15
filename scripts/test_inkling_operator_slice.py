@@ -63,6 +63,7 @@ def flatten_trace(trace: dict) -> dict[str, float]:
 
 class InklingOperatorSliceTest(unittest.TestCase):
     fixture: Any
+
     @classmethod
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text())

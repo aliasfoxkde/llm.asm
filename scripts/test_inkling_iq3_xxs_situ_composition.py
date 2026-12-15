@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class IndexedTensor(ctypes.Structure):
-    _fields_ = [
+    _fields_: ClassVar[list] = [
         ("ggml_type_id", ctypes.c_uint32),
         ("rank", ctypes.c_uint32),
         ("dimensions", ctypes.c_uint64 * 3),
@@ -34,6 +34,7 @@ class CompositionTests(unittest.TestCase):
     restype: Any
     situ: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-situ-composition-")

@@ -12,6 +12,7 @@ from verify_gguf_q8_inventory import verify_inventory
 class Q8InventoryVerifierTest(unittest.TestCase):
     inventory: dict[str, Any]
     payload: Any
+
     def setUp(self) -> None:
         self.inventory = {
             "architecture": "inkling2_loop",

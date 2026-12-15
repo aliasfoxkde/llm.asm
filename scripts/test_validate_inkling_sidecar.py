@@ -2,6 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from typing import Any
 
 from validate_inkling_sidecar import validate_sidecar
 
@@ -15,6 +16,12 @@ def read(path):
 
 
 class SerializedInklingSidecarTests(unittest.TestCase):
+    inventory_raw: Any
+    inventory: Any
+    manifest: Any
+    metadata: Any
+    sidecar: Any
+
     @classmethod
     def setUpClass(cls):
         cls.inventory_raw, cls.inventory = read(

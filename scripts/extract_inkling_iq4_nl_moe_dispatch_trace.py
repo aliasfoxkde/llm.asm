@@ -56,6 +56,7 @@ def extract(
             if key != "projection_hex":
                 continue
             record = current
+            assert record is not None  # narrow for mypy
             index = records
             records += 1
             if int(record.get("token_slots", -1)) != int(header["prompt_token_count"]):

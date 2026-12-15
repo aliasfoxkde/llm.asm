@@ -64,6 +64,7 @@ class AnswerParserTests(unittest.TestCase):
 class ResumeManifestTests(unittest.TestCase):
     expected_pins: dict[str, Any]
     manifest: dict[str, Any]
+
     def setUp(self) -> None:
         self.expected_pins = {
             "format": "p0-19b-cpu-mmlu-pro-run-v1",

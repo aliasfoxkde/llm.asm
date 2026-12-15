@@ -19,6 +19,7 @@ class LocalGGUFInventoryTests(unittest.TestCase):
     inventory: dict[str, Any]
     parsed: Any
     source_validation: dict[str, Any]
+
     def setUp(self):
         self.inventory = load("2026-12-04-t5500-inkling-iq3s-runtime-tensors.json")
         self.source_validation = load("2026-12-05-p1-145-actual-raw-payload-range.json")

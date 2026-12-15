@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -18,7 +18,7 @@ SOURCE = ROOT / "shared/inkling_iq3_xxs_q8_k_runtime.c"
 
 
 class TensorRange(ctypes.Structure):
-    _fields_ = [
+    _fields_: ClassVar[list] = [
         ("ggml_type_id", ctypes.c_uint32),
         ("rank", ctypes.c_uint32),
         ("dimensions", ctypes.c_uint64 * 2),
@@ -31,7 +31,7 @@ class TensorRange(ctypes.Structure):
 
 
 class IndexedTensor(ctypes.Structure):
-    _fields_ = [
+    _fields_: ClassVar[list] = [
         ("ggml_type_id", ctypes.c_uint32),
         ("rank", ctypes.c_uint32),
         ("dimensions", ctypes.c_uint64 * 3),
@@ -49,6 +49,7 @@ class IQ3XXSQ8KRuntimeTests(unittest.TestCase):
     restype: Any
     row_dot: Any
     tempdir: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.tempdir = tempfile.TemporaryDirectory(prefix="iq3-xxs-q8-k-")

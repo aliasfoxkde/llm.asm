@@ -18,6 +18,7 @@ EVIDENCE = ROOT / "docs/history/evidence"
 class InklingFullInventoryTest(unittest.TestCase):
     golden: Any
     manifest: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.golden = json.loads(

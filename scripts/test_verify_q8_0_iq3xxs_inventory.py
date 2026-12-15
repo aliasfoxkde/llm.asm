@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import io
 import unittest
+from typing import Any
 
 from verify_q8_0_iq3xxs_inventory import (
     FILE,
@@ -25,6 +26,9 @@ class Response(io.BytesIO):
 
 
 class Q8IQ3XXSInventoryTests(unittest.TestCase):
+    temp: Any
+    oracle: Any
+
     @classmethod
     def setUpClass(cls):
         cls.temp, cls.oracle = compile_oracle()

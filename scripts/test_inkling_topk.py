@@ -48,7 +48,7 @@ def build_library(root: Path, output: Path) -> None:
     subprocess.run(command, check=True)
 
 
-def test_synthetic(function) -> None:
+def check_synthetic(function) -> None:
     scores = np.array([[2.0, 3.0, 3.0, -1.0], [0.0, 5.0, 4.0, 2.0]], dtype=np.float32)
     output = np.full((2, 2), -99, dtype=np.int32)
     result = function(
@@ -103,7 +103,7 @@ def validate(root: Path, trace: Path) -> dict:
             index_pointer,
         ]
         function.restype = ctypes.c_int
-        test_synthetic(function)
+        check_synthetic(function)
 
         results = []
         for slot in SLOTS:

@@ -34,6 +34,7 @@ from runtime_config_runner import (  # noqa: E402
 
 class RuntimeConfigRunnerTests(unittest.TestCase):
     fixture_factory: Any
+
     @classmethod
     def setUpClass(cls) -> None:
         fixture_type = runtime_config_tests.RuntimeConfigCliTests
