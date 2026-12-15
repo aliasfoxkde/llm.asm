@@ -135,6 +135,25 @@ class TestJsonPrefix:
         assert _feed_all(v, "[" * JsonPrefix.MAX_DEPTH) is True
         assert v.feed("[") is False  # one level deeper than the cap is rejected
 
+    def test_unicode_escape_incomplete(self):
+        """JsonPrefix accepts incomplete unicode escape as valid prefix."""
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": "\\u00') is True  # incomplete \uXXXX
+        assert v.done is False
+
+    def test_control_character_in_string_rejected(self):
+        """JsonPrefix rejects control characters (ord < 0x20) in strings."""
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": "x') is True
+        assert v.feed("\x01") is False  # control char rejected
+
+    def test_array_value_or_end_state(self):
+        """JsonPrefix handles value_or_end state for arrays."""
+        v = JsonPrefix(top_object=False)
+        assert _feed_all(v, "[1, 2") is True  # prefix: value or end
+        assert v.feed("]") is True  # close array
+        assert v.done is True
+
 
 class TestContentText:
     def test_none_content(self):
