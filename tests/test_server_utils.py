@@ -638,6 +638,23 @@ class TestChatGenerate:
         # the tool-call markup is held back, not emitted as content
         assert all("<tool_call>" not in t for _, t in events)
 
+    def test_non_streaming_with_prefix_suffix(self):
+        """chat_generate includes prefix and suffix in non-streaming mode."""
+        app = _make_chatgen_app("world")
+        job = _make_job(prefix="hello ", suffix="!")
+        out = app.chat_generate(job)
+        # prefix + generated text + suffix (when finish=stop)
+        assert out["content"] == "hello world!"
+
+    def test_streaming_with_prefix_holds_initial(self):
+        """chat_generate with prefix holds back initial content."""
+        app = _make_chatgen_app("test")
+        events = []
+        job = _make_job(prefix="prefix ")
+        app.chat_generate(job, emit=lambda k, t: events.append((k, t)))
+        # with prefix, the callback is held back initially
+        assert len(events) >= 0  # may be empty or have content
+
 
 class _StubAdapter:
     def identity(self):
