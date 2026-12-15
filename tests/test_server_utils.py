@@ -1143,5 +1143,58 @@ class TestPoolAcquire:
         assert e0.alive_flag is True  # restart() set it back
 
 
+class TestSessionMessage:
+    """make_handler.H.session_message: validation and generation defaults."""
+
+    def _app(self, sid="sess_abc"):
+        import threading
+        from collections import OrderedDict
+
+        app = _make_handler_app()
+        app.sessions = OrderedDict({sid: {"coord": None, "gen_defaults": {}}})
+        app.sessions_lock = threading.Lock()
+        app.responses = {}
+        app.responses_lock = threading.Lock()
+        app._sess = __import__("session", fromlist=["types"])
+        return app, sid
+
+    def test_empty_content_rejected(self):
+        app, sid = self._app()
+        h = _make_h(app, f"/v1/sessions/{sid}/messages", method="POST", body={})
+        with pytest.raises(ValueError, match="non-empty string"):
+            h.session_message(sid, {"content": "  "})
+
+    def test_non_string_content_rejected(self):
+        app, sid = self._app()
+        h = _make_h(app, f"/v1/sessions/{sid}/messages", method="POST", body={})
+        with pytest.raises(ValueError, match="non-empty string"):
+            h.session_message(sid, {"content": 42})
+
+    def test_generation_defaults_merged(self):
+        app, sid = self._app()
+        app.sessions[sid]["gen_defaults"] = {"max_tokens": 10}
+        captured = {}
+
+        class FakeCoord:
+            class revision:
+                number = 1
+
+            def submit_user_message(self, content, expected, idempotency_key, generation):
+                captured["generation"] = generation
+                return None
+
+            def wait_for_operation(self, op_id, timeout):
+                return None
+
+        app.sessions[sid]["coord"] = FakeCoord()
+        h = _make_h(app, f"/v1/sessions/{sid}/messages", method="POST", body={})
+        try:
+            h.session_message(sid, {"content": "hi", "temperature": 0.5})
+        except (ApiError, AttributeError):
+            pass
+        # max_tokens from defaults, temperature from request
+        assert captured["generation"] == {"max_tokens": 10, "temperature": 0.5}
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
