@@ -17,7 +17,7 @@ from tokenizers import Tokenizer
 class GenerationBlockExtension(Extension):
     """Recognize Transformers' nonstandard generation marker for syntax checking."""
 
-    tags: ClassVar[set[str]] = {"generation"}
+    tags: ClassVar[set[str]] = {"generation"}  # type: ignore[misc]
 
     def parse(self, parser):
         lineno = next(parser.stream).lineno
