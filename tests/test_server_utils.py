@@ -1448,5 +1448,425 @@ class TestSessionOpResponse:
         assert tc["function"]["arguments"] == '{"a": 1}'
 
 
+class TestResponsesApi:
+    """Test the /v1/responses endpoint handler."""
+
+    def _app(self, **kwargs):
+        """Create a minimal App for testing."""
+        import argparse
+        from unittest.mock import MagicMock, patch
+
+        a = argparse.Namespace(
+            model="test.gguf",
+            tokenizer="test.json",
+            bin="test-bin",
+            host="127.0.0.1",
+            port=8080,
+            engines=1,
+            ctx=4096,
+            default_max_tokens=1024,
+            max_stored_responses=256,
+            model_name="test-model",
+            api_key=None,
+            chat_template="qwen3",
+            threads=4,
+            bin_cpu=False,
+            session=False,
+            session_timeout=300,
+            max_sessions=64,
+            **kwargs,
+        )
+        with patch("server.Tokenizer.from_file") as mock_tok, patch("server.Pool") as mock_pool:
+            mock_tok.return_value = MagicMock()
+            mock_pool.return_value = MagicMock()
+            mock_pool.return_value.engines = [MagicMock(max_seq=4096)]
+            app = App(a)
+        return app
+
+    def _handler(self, app):
+        """Create a handler instance with mocked I/O."""
+        from unittest.mock import MagicMock
+
+        h = make_handler(app).__new__(make_handler(app))
+        h.path = "/v1/responses"
+        h.headers = MagicMock()
+        h.wfile = MagicMock()
+        h.rfile = MagicMock()
+        h.send_response = MagicMock()
+        h.send_header = MagicMock()
+        h.end_headers = MagicMock()
+        return h
+
+    def test_responses_api_requires_input(self):
+        """responses_api raises ApiError when input is missing."""
+        app = self._app()
+        h = self._handler(app)
+        with pytest.raises(ApiError, match="input must contain at least one message"):
+            h.responses_api({})
+
+    def test_responses_api_rejects_background(self):
+        """responses_api rejects background=True."""
+        app = self._app()
+        h = self._handler(app)
+        with pytest.raises(ApiError, match="background responses are not supported"):
+            h.responses_api({"input": "test", "background": True})
+
+    def test_responses_api_rejects_invalid_previous_response_id(self):
+        """responses_api rejects invalid previous_response_id."""
+        app = self._app()
+        h = self._handler(app)
+        with pytest.raises(ApiError, match="Previous response with id"):
+            h.responses_api({"input": "test", "previous_response_id": "invalid"})
+
+    def test_responses_api_rejects_max_tokens_below_one(self):
+        """responses_api rejects max_output_tokens < 1."""
+        app = self._app()
+        h = self._handler(app)
+        with pytest.raises(ApiError, match="max_output_tokens must be >= 1"):
+            h.responses_api({"input": "test", "max_output_tokens": 0})
+
+    def test_responses_api_routes_to_session_when_session_id_present(self):
+        """responses_api routes to responses_session when session_id is present."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        h.responses_session = MagicMock()
+        h.responses_api({"session_id": "sess_123", "input": "test"})
+        h.responses_session.assert_called_once()
+
+    def test_responses_api_builds_response_object(self):
+        """responses_api builds a valid response object."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        app.prepare_chat = MagicMock(return_value={"ids": [1, 2, 3]})
+        app.chat_generate = MagicMock(
+            return_value={
+                "r": {"n_gen": 5, "n_cached": 0},
+                "finish": "stop",
+                "calls": [],
+                "reasoning": None,
+                "content": "test response",
+            }
+        )
+        h.send_json = MagicMock()
+        h.responses_api({"input": "test"})
+        h.send_json.assert_called_once()
+        call_args = h.send_json.call_args[0]
+        assert call_args[0] == 200
+        resp = call_args[1]
+        assert resp["object"] == "response"
+        assert resp["status"] == "completed"
+        assert resp["output_text"] == "test response"
+
+
+class TestResponsesSession:
+    """Test the session-mode /v1/responses endpoint."""
+
+    def _app(self, **kwargs):
+        """Create a minimal App for testing."""
+        import argparse
+        from unittest.mock import MagicMock, patch
+
+        a = argparse.Namespace(
+            model="test.gguf",
+            tokenizer="test.json",
+            bin="test-bin",
+            host="127.0.0.1",
+            port=8080,
+            engines=1,
+            ctx=4096,
+            default_max_tokens=1024,
+            max_stored_responses=256,
+            model_name="test-model",
+            api_key=None,
+            chat_template="qwen3",
+            threads=4,
+            bin_cpu=False,
+            session=True,
+            session_timeout=300,
+            max_sessions=64,
+            **kwargs,
+        )
+        with patch("server.Tokenizer.from_file") as mock_tok, patch("server.Pool") as mock_pool:
+            mock_tok.return_value = MagicMock()
+            mock_pool.return_value = MagicMock()
+            mock_pool.return_value.engines = [MagicMock(max_seq=4096)]
+            app = App(a)
+        # The session module is imported dynamically; set it manually for testing
+        app._sess = MagicMock()
+        app._sess.Revision = MagicMock()
+        return app
+
+    def _handler(self, app):
+        """Create a handler instance with mocked I/O."""
+        from unittest.mock import MagicMock
+
+        h = make_handler(app).__new__(make_handler(app))
+        h.path = "/v1/responses"
+        h.headers = MagicMock()
+        h.wfile = MagicMock()
+        h.rfile = MagicMock()
+        h.send_response = MagicMock()
+        h.send_header = MagicMock()
+        h.end_headers = MagicMock()
+        return h
+
+    def test_responses_session_rejects_previous_response_id(self):
+        """responses_session rejects previous_response_id."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        app.get_session_rec = MagicMock(return_value={"coord": MagicMock()})
+        with pytest.raises(ApiError, match="previous_response_id cannot be combined"):
+            h.responses_session("sess_123", {"previous_response_id": "resp_123"})
+
+    def test_responses_session_rejects_stream(self):
+        """responses_session rejects stream=True."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        app.get_session_rec = MagicMock(return_value={"coord": MagicMock()})
+        with pytest.raises(ApiError, match="streaming is not supported"):
+            h.responses_session("sess_123", {"stream": True})
+
+    def test_responses_session_requires_input(self):
+        """responses_session requires input."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        app.get_session_rec = MagicMock(return_value={"coord": MagicMock()})
+        with pytest.raises(ValueError, match="input is required"):
+            h.responses_session("sess_123", {})
+
+    def test_responses_session_requires_user_message(self):
+        """responses_session requires a user message in input."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        app.get_session_rec = MagicMock(return_value={"coord": MagicMock()})
+        with pytest.raises(ValueError, match="input must contain a user message"):
+            h.responses_session("sess_123", {"input": [{"role": "assistant", "content": "test"}]})
+
+    def test_responses_session_rejects_max_tokens_below_one(self):
+        """responses_session rejects max_output_tokens < 1."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        app.get_session_rec = MagicMock(return_value={"coord": MagicMock(), "gen_defaults": {}})
+        with pytest.raises(ApiError, match="max_output_tokens must be >= 1"):
+            h.responses_session("sess_123", {"input": "test", "max_output_tokens": 0})
+
+
+class TestEngineGenerate:
+    """Test the Engine.generate method."""
+
+    def _engine(self):
+        """Create a minimal Engine for testing."""
+        from unittest.mock import MagicMock
+
+        from server import Engine
+
+        e = Engine.__new__(Engine)
+        e.idx = 0
+        e.proc = MagicMock()
+        e.proc.stdin = MagicMock()
+        e.proc.stdout = MagicMock()
+        e.cached = []
+        e.max_seq = 4096
+        e.cmd = ["test-cmd"]
+        e.model_path = "test.gguf"
+        e.tokenizer_path = "test.json"
+        e.context_capacity = 4096
+        e.tokenizer = MagicMock()
+        e.extract_tool_calls = None
+        return e
+
+    def test_engine_generate_raises_on_empty_stdout(self):
+        """Engine.generate raises EngineError when engine exits."""
+        from unittest.mock import MagicMock
+
+        from server import EngineError
+
+        e = self._engine()
+        e.proc.stdout.readline.return_value = b""
+        e.restart = MagicMock()  # Prevent actual subprocess restart
+        with pytest.raises(EngineError, match="engine exited"):
+            list(e.generate([1, 2, 3], 10, 0.7, 0.8, 0, 1.0, 0, []))
+
+
+class TestAppInit:
+    """Test the App.__init__ method."""
+
+    def test_app_init_creates_pool(self):
+        """App.__init__ creates a Pool with the correct command."""
+        import argparse
+        from unittest.mock import MagicMock, patch
+
+        a = argparse.Namespace(
+            model="test.gguf",
+            tokenizer="test.json",
+            bin="test-bin",
+            host="127.0.0.1",
+            port=8080,
+            engines=2,
+            ctx=4096,
+            default_max_tokens=1024,
+            max_stored_responses=256,
+            model_name="test-model",
+            api_key=None,
+            chat_template="qwen3",
+            threads=4,
+            bin_cpu=False,
+            session=False,
+            session_timeout=300,
+            max_sessions=64,
+        )
+        with patch("server.Tokenizer.from_file") as mock_tok, patch("server.Pool") as mock_pool:
+            mock_tok.return_value = MagicMock()
+            mock_pool.return_value = MagicMock()
+            mock_pool.return_value.engines = [MagicMock(max_seq=4096)]
+            App(a)
+            mock_pool.assert_called_once()
+            call_args = mock_pool.call_args[0]
+            assert call_args[0] == 2  # engines
+
+    def test_app_init_sets_model_name(self):
+        """App.__init__ sets model_name from argument or file name."""
+        import argparse
+        from unittest.mock import MagicMock, patch
+
+        a = argparse.Namespace(
+            model="/path/to/test-model.gguf",
+            tokenizer="test.json",
+            bin="test-bin",
+            host="127.0.0.1",
+            port=8080,
+            engines=1,
+            ctx=4096,
+            default_max_tokens=1024,
+            max_stored_responses=256,
+            model_name=None,
+            api_key=None,
+            chat_template="qwen3",
+            threads=4,
+            bin_cpu=False,
+            session=False,
+            session_timeout=300,
+            max_sessions=64,
+        )
+        with patch("server.Tokenizer.from_file") as mock_tok, patch("server.Pool") as mock_pool:
+            mock_tok.return_value = MagicMock()
+            mock_pool.return_value = MagicMock()
+            mock_pool.return_value.engines = [MagicMock(max_seq=4096)]
+            app = App(a)
+            assert app.model_name == "test-model"
+
+    def test_app_init_session_mode_requires_single_engine(self):
+        """App.__init__ raises SystemExit when session mode has multiple engines."""
+        import argparse
+        from unittest.mock import MagicMock, patch
+
+        a = argparse.Namespace(
+            model="test.gguf",
+            tokenizer="test.json",
+            bin="test-bin",
+            host="127.0.0.1",
+            port=8080,
+            engines=2,
+            ctx=4096,
+            default_max_tokens=1024,
+            max_stored_responses=256,
+            model_name="test-model",
+            api_key=None,
+            chat_template="qwen3",
+            threads=4,
+            bin_cpu=False,
+            session=True,
+            session_timeout=300,
+            max_sessions=64,
+        )
+        with patch("server.Tokenizer.from_file") as mock_tok, patch("server.Pool") as mock_pool:
+            mock_tok.return_value = MagicMock()
+            mock_pool.return_value = MagicMock()
+            mock_pool.return_value.engines = [MagicMock(max_seq=4096)]
+            with pytest.raises(SystemExit, match="--session mode requires --engines 1"):
+                App(a)
+
+
+class TestMain:
+    """Test the main() CLI entry point."""
+
+    def test_main_parses_arguments(self):
+        """main() parses command-line arguments."""
+        from unittest.mock import MagicMock, patch
+
+        with patch(
+            "sys.argv",
+            [
+                "server.py",
+                "--model",
+                "test.gguf",
+                "--tokenizer",
+                "test.json",
+                "--port",
+                "9090",
+            ],
+        ):
+            with (
+                patch("server.ensure_asmbin") as mock_convert,
+                patch("server.App") as mock_app,
+                patch("server.ThreadingHTTPServer") as mock_server,
+            ):
+                mock_convert.return_value = "test.asmbin"
+                mock_app.return_value = MagicMock()
+                mock_server.return_value = MagicMock()
+                try:
+                    from server import main
+
+                    main()
+                except KeyboardInterrupt:
+                    pass
+                mock_app.assert_called_once()
+                mock_server.assert_called_once()
+
+    def test_main_converts_gguf_to_asmbin(self):
+        """main() converts .gguf to .asmbin when needed."""
+        from unittest.mock import MagicMock, patch
+
+        with patch(
+            "sys.argv",
+            [
+                "server.py",
+                "--model",
+                "test.gguf",
+                "--tokenizer",
+                "test.json",
+            ],
+        ):
+            with (
+                patch("server.ensure_asmbin") as mock_convert,
+                patch("server.App") as mock_app,
+                patch("server.ThreadingHTTPServer") as mock_server,
+            ):
+                mock_convert.return_value = "test.asmbin"
+                mock_app.return_value = MagicMock()
+                mock_server.return_value = MagicMock()
+                try:
+                    from server import main
+
+                    main()
+                except KeyboardInterrupt:
+                    pass
+                mock_convert.assert_called_once()
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
