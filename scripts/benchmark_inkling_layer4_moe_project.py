@@ -12,7 +12,7 @@ import statistics
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from bench_helpers import sha256
 
@@ -110,7 +110,7 @@ def parse_log(path: Path) -> dict:
     }
     if not required.issubset(output):
         raise ValueError("native benchmark log lacks required summary fields")
-    if max(output["parity_max_abs"].values()) > 1e-3:
+    if max(cast("dict[str, float]", output["parity_max_abs"]).values()) > 1e-3:
         raise ValueError("native benchmark parity gate failed")
     return output
 

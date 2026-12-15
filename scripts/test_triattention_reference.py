@@ -1,25 +1,20 @@
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-try:
-    from .triattention_reference import (
-        aggregate_gqa_scores,
-        compact_kv_reference,
-        score_query_heads,
-        select_keep_indices,
-    )
-except ImportError:
-    # Also support direct execution: python scripts/test_triattention_reference.py
-    from triattention_reference import (
-        aggregate_gqa_scores,
-        compact_kv_reference,
-        score_query_heads,
-        select_keep_indices,
-    )
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from triattention_reference import (  # noqa: E402
+    aggregate_gqa_scores,
+    compact_kv_reference,
+    score_query_heads,
+    select_keep_indices,
+)
 
 
 class TriAttentionReferenceTests(unittest.TestCase):

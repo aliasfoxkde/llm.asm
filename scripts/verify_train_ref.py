@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import torch
@@ -132,8 +133,9 @@ class MiniGPT(nn.Module):
 
     def named_flat_params(self):
         """Exact parameter order matching model.asm flat buffer layout."""
-        items = [("tok_emb", self.tok_emb.weight)]
+        items: list[tuple[str, torch.Tensor]] = [("tok_emb", self.tok_emb.weight)]
         for ln, blk in enumerate(self.layers):
+            blk = cast(TransformerBlock, blk)
             items.extend(
                 [
                     (f"L{ln}.ln1", blk.ln1.weight),
@@ -168,8 +170,8 @@ class MiniGPT(nn.Module):
     def forward(self, idx: torch.Tensor, targets: torch.Tensor):
         _B, T = idx.shape
         x = self.tok_emb(idx)
-        cos = self.cos[:, :T]
-        sin = self.sin[:, :T]
+        cos = cast(torch.Tensor, self.cos)[:, :T]
+        sin = cast(torch.Tensor, self.sin)[:, :T]
         for blk in self.layers:
             x = blk(x, cos, sin)
         x = self.final_ln(x)

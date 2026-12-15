@@ -64,10 +64,12 @@ def synthetic_tests(binary: Path) -> dict:
         max_bytes = max(max_bytes, len(asm))
         codes = np.frombuffer(asm, dtype=np.int8, offset=4, count=256)
         max_codes = max(max_codes, int(np.max(np.abs(codes))))
-    tie_codes, _ = run(binary, ties)
-    tie_codes = np.frombuffer(tie_codes, dtype=np.int8, offset=4, count=256)
+    tie_packed, _ = run(binary, ties)
+    tie_codes = np.frombuffer(tie_packed, dtype=np.int8, offset=4, count=256)
     if tuple(int(x) for x in tie_codes[1:5]) != (0, 2, 2, 0):
-        raise AssertionError(f"nearest-even halfway codes differ: {tie_codes[1:5]}")
+        raise AssertionError(
+            f"nearest-even halfway codes differ: {tuple(int(x) for x in tie_codes[1:5])}"
+        )
 
     invalid = subprocess.run([str(binary), "--invalid-quantize"], capture_output=True, timeout=5)
     if invalid.returncode:

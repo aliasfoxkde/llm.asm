@@ -66,7 +66,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
     opener = gzip.open if path.suffix == ".gz" else open
     metadata: dict[str, str] = {}
     stages: dict[str, dict[str, object]] = {}
-    current: dict[str, str] | None = None
+    current: dict[str, object] | None = None
     with opener(path, "rt") as stream:
         if next(stream, "").rstrip("\n") != "format\tinkling-layer0-post-conv-v1":
             raise ValueError("unsupported layer-0 post-convolution capture")
@@ -76,7 +76,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
                 raise ValueError(f"malformed capture line {line_number}")
             if key == "stage":
                 if current is not None:
-                    stages[current["stage"]] = current  # type: ignore[assignment]
+                    stages[cast("str", current["stage"])] = current
                 current = {"stage": value}
             elif key in METADATA_KEYS or current is None:
                 if key in metadata:
@@ -87,16 +87,16 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
                     raise ValueError(f"duplicate stage field {key}")
                 current[key] = value
                 if key == "values_hex":
-                    shape = tuple(int(x) for x in current["shape"].split(","))
+                    shape = tuple(int(x) for x in cast("str", current["shape"]).split(","))
                     values = np.fromiter(
                         (float.fromhex(x) for x in value.split(",")), dtype=np.float32
                     )
                     if math.prod(shape) != values.size:
                         raise ValueError(f"element count differs for {current['stage']}")
-                    current["shape"] = shape  # type: ignore[assignment]
+                    current["shape"] = shape
                     current["values"] = values
     if current is not None:
-        stages[current["stage"]] = current  # type: ignore[assignment]
+        stages[cast("str", current["stage"])] = current
     return metadata, stages
 
 

@@ -91,7 +91,7 @@ def main() -> None:
             ("avx2_nasm", "sse2", "avx2_gather", "avx2_staged"),
         )
         order = orders[sample % len(orders)]
-        pair = {"sample": sample, "order": "-".join(order)}
+        pair: dict[str, object] = {"sample": sample, "order": "-".join(order)}
         for name in order:
             wall, cpu = measure(backends[name])
             pair[f"{name}_ns"], pair[f"{name}_cpu_ns"] = wall, cpu

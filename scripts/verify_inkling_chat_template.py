@@ -7,10 +7,12 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import cast
 
 from tokenizers import Tokenizer
 from transformers import PreTrainedTokenizerFast
 from transformers import __version__ as TRANSFORMERS_VERSION
+from transformers.tokenization_utils_base import BatchEncoding
 
 
 def render_template(
@@ -42,17 +44,32 @@ def render_template(
     hf_tokenizer = PreTrainedTokenizerFast(
         tokenizer_object=raw_tokenizer, chat_template=template_text
     )
-    rendered = hf_tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=context["add_generation_prompt"], **kwargs
+    rendered = cast(
+        "str",
+        hf_tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=context["add_generation_prompt"],
+            **kwargs,
+        ),
     )
-    hf_encoded = hf_tokenizer.apply_chat_template(
-        messages, tokenize=True, add_generation_prompt=context["add_generation_prompt"], **kwargs
+    hf_encoded = cast(
+        "BatchEncoding",
+        hf_tokenizer.apply_chat_template(
+            messages,
+            tokenize=True,
+            add_generation_prompt=context["add_generation_prompt"],
+            **kwargs,
+        ),
     )
-    alternate_rendered = hf_tokenizer.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=not context["add_generation_prompt"],
-        **kwargs,
+    alternate_rendered = cast(
+        "str",
+        hf_tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=not context["add_generation_prompt"],
+            **kwargs,
+        ),
     )
     direct_ids = raw_tokenizer.encode(rendered, add_special_tokens=False).ids
     ids = hf_encoded["input_ids"]
