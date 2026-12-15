@@ -172,13 +172,13 @@ def main() -> int:
     baseline_flash = cast("np.ndarray", flash_record["values"]).reshape(
         tuple(reversed(flash_record["shape"]))
     )
-    current_flash = stages["flash"]["values"]
+    current_flash = cast("np.ndarray", stages["flash"]["values"])
     if not np.array_equal(current_flash, baseline_flash):
         raise ValueError("same-prompt layer-3 attention output differs from P1.409")
 
     preactivation = stages["gate_preact"]["values"].reshape(8, 3072)  # type: ignore[attr-defined]
     captured_sigmoid = stages["gate_sigmoid"]["values"].reshape(8, 3072)  # type: ignore[attr-defined]
-    flash = current_flash.reshape(8, 3072)  # type: ignore[attr-defined]
+    flash = current_flash.reshape(8, 3072)
     captured_product = stages["gated_attention"]["values"].reshape(8, 3072)  # type: ignore[attr-defined]
     expected_sigmoid = (1.0 / (1.0 + np.exp(-preactivation.astype(np.float64)))).astype(np.float32)
     sigmoid_error = np.abs(captured_sigmoid - expected_sigmoid)

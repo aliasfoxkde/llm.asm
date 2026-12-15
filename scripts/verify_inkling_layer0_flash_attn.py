@@ -133,7 +133,7 @@ def validate(
         "absolute_tolerance": atol,
         "all_nonmask_float_tensors_finite": True,
         "mask_nonfinite_sentinels_used_for_invalid_positions": bool(
-            (~np.isfinite(tensor_record(visit, "mask")["values"])).any()
+            (~np.isfinite(cast("np.ndarray", tensor_record(visit, "mask")["values"]))).any()
         ),
         "zero_sink_exactly_zero": True,
         "full_runtime_claim": False,
