@@ -50,6 +50,7 @@ class JsonPrefix:
     Runs of whitespace outside strings are capped (keeps a sampled model from padding forever)."""
 
     MAX_WS = 24
+    MAX_DEPTH = 64  # maximum nesting depth of '{' / '[' containers
 
     def __init__(self, top_object=True):
         self.stack = []  # '{' / '['
@@ -175,7 +176,7 @@ class JsonPrefix:
             self.state, self.lit = "lit", {"t": "rue", "f": "alse", "n": "ull"}[ch]
         else:
             return False
-        if len(self.stack) > 64:
+        if len(self.stack) > self.MAX_DEPTH:
             return False
         return True
 

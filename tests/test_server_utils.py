@@ -61,6 +61,76 @@ class TestJsonPrefix:
         assert _feed_all(v, '{"a": {"b": ["x\\u00e9", true, null]}}') is True
         assert v.done is True
 
+    def test_copy_is_independent_of_original(self):
+        # json_chooser forks validator state with copy(); a shared stack would corrupt parsing.
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": [1') is True  # stack ['{', '['], mid-array
+        c = v.copy()
+        assert c.stack == ["{", "["]
+        assert c.done is False
+        assert _feed_all(v, "]}") is True  # close array then object on the original
+        assert v.done is True
+        assert c.stack == ["{", "["]  # copy untouched by the original's pops
+        assert c.done is False
+
+    def test_trailing_whitespace_after_done_is_capped(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": 1}') is True
+        assert v.done is True
+        for _ in range(JsonPrefix.MAX_WS):
+            assert v.feed(" ") is True
+        assert v.feed(" ") is False  # run cap still applies after done
+
+    def test_non_whitespace_after_done_rejected(self):
+        v = JsonPrefix()
+        assert _feed_all(v, "{}") is True
+        assert v.feed("x") is False
+
+    def test_invalid_escape_rejected(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": "\\x"}') is False  # \x is not a valid JSON escape
+
+    def test_valid_escape_sequences_accepted(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": "\\n\\t\\"\\\\/\\b\\f\\r"}') is True
+        assert v.done is True
+
+    def test_number_terminates_on_delimiter(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": 123}') is True
+        assert v.done is True
+
+    def test_number_cannot_end_with_trailing_dot(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": 1.') is True  # prefix: fraction may continue
+        assert v.feed("}") is False  # 1. is not a complete JSON number
+
+    def test_leading_zero_number_rejected(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": 0') is True  # 0 alone is valid
+        assert v.feed("1") is False  # 01 is not valid JSON
+
+    def test_literal_mismatch_rejected(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": tru') is True  # prefix of true
+        assert v.feed("x") is False  # trux != true
+
+    def test_literal_extra_chars_rejected(self):
+        v = JsonPrefix()
+        assert _feed_all(v, '{"a": null') is True
+        assert v.feed("l") is False  # nulll has a trailing char
+
+    def test_negative_fraction_exponent_numbers(self):
+        for s in ('{"a": -1}', '{"a": 1e5}', '{"a": 1.5}', '{"a": 1E+5}', '{"a": -2.5e-3}'):
+            v = JsonPrefix()
+            assert _feed_all(v, s) is True, s
+            assert v.done is True, s
+
+    def test_nesting_depth_limit(self):
+        v = JsonPrefix(top_object=False)
+        assert _feed_all(v, "[" * JsonPrefix.MAX_DEPTH) is True
+        assert v.feed("[") is False  # one level deeper than the cap is rejected
+
 
 class TestContentText:
     def test_none_content(self):
