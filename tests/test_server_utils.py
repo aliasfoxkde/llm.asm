@@ -848,6 +848,144 @@ class TestHandlerRouting:
         h.do_POST()
         assert h._errors and h._errors[0][0] == 404
 
+    def test_do_get_health_ok(self):
+        """do_GET /health returns 200 when all engines alive."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        app.pool = MagicMock()
+        app.pool.engines = [MagicMock(alive=MagicMock(return_value=True))]
+        h = _make_h(app, "/health")
+        h.do_GET()
+        assert h._sent and h._sent[0][0] == 200
+        assert h._sent[0][1]["status"] == "ok"
+
+    def test_do_get_health_degraded(self):
+        """do_GET /health returns 503 when any engine is dead."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        app.pool = MagicMock()
+        app.pool.engines = [MagicMock(alive=MagicMock(return_value=False))]
+        h = _make_h(app, "/health")
+        h.do_GET()
+        assert h._sent and h._sent[0][0] == 503
+        assert h._sent[0][1]["status"] == "degraded"
+
+    def test_do_get_models(self):
+        """do_GET /v1/models returns model list."""
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/models")
+        h.do_GET()
+        assert h._sent and h._sent[0][0] == 200
+        assert h._sent[0][1]["object"] == "list"
+        assert len(h._sent[0][1]["data"]) == 1
+
+    def test_do_get_session_status(self):
+        """do_GET /v1/sessions/<id> routes to session_status."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/sessions/sess_123")
+        h.session_status = MagicMock()
+        h.do_GET()
+        h.session_status.assert_called_once_with("sess_123")
+
+    def test_do_get_response_found(self):
+        """do_GET /v1/responses/<id> returns stored response."""
+        import threading
+
+        app = _make_handler_app()
+        app.responses_lock = threading.Lock()
+        app.responses = {"resp_123": ({"id": "resp_123", "status": "completed"}, [])}
+        h = _make_h(app, "/v1/responses/resp_123")
+        h.do_GET()
+        assert h._sent and h._sent[0][0] == 200
+        assert h._sent[0][1]["id"] == "resp_123"
+
+    def test_do_get_response_not_found(self):
+        """do_GET /v1/responses/<id> returns 404 for missing response."""
+        import threading
+
+        app = _make_handler_app()
+        app.responses_lock = threading.Lock()
+        app.responses = {}
+        h = _make_h(app, "/v1/responses/resp_missing")
+        h.do_GET()
+        assert h._sent and h._sent[0][0] == 404
+
+    def test_do_post_routes_to_chat(self):
+        """do_POST /v1/chat/completions routes to chat handler."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/chat/completions", method="POST", body={"messages": []})
+        h.chat = MagicMock()
+        h.do_POST()
+        h.chat.assert_called_once()
+
+    def test_do_post_routes_to_completion(self):
+        """do_POST /v1/completions routes to completion handler."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/completions", method="POST", body={"prompt": "test"})
+        h.completion = MagicMock()
+        h.do_POST()
+        h.completion.assert_called_once()
+
+    def test_do_post_routes_to_responses(self):
+        """do_POST /v1/responses routes to responses_api handler."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/responses", method="POST", body={"input": "test"})
+        h.responses_api = MagicMock()
+        h.do_POST()
+        h.responses_api.assert_called_once()
+
+    def test_do_post_routes_to_session_create(self):
+        """do_POST /v1/sessions routes to session_create handler."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/sessions", method="POST", body={})
+        h.session_create = MagicMock()
+        h.do_POST()
+        h.session_create.assert_called_once()
+
+    def test_do_post_routes_to_session_message(self):
+        """do_POST /v1/sessions/<id>/messages routes to session_message handler."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(
+            app,
+            "/v1/sessions/sess_123/messages",
+            method="POST",
+            body={"content": "test"},
+            headers={"Content-Length": "19"},
+        )
+        h.session_message = MagicMock()
+        h.do_POST()
+        h.session_message.assert_called_once_with("sess_123", {"content": "test"})
+
+    def test_do_post_routes_to_session_tool_results(self):
+        """do_POST /v1/sessions/<id>/tool_results routes to session_tool_results handler."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(
+            app,
+            "/v1/sessions/sess_123/tool_results",
+            method="POST",
+            body={"results": []},
+            headers={"Content-Length": "15"},
+        )
+        h.session_tool_results = MagicMock()
+        h.do_POST()
+        h.session_tool_results.assert_called_once_with("sess_123", {"results": []})
+
 
 def _make_chat_handler_app(generate_result=None, run_result=None):
     app = _make_handler_app()
