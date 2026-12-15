@@ -38,7 +38,7 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
         record = tensors.get(name)  # type: ignore[attr-defined]
         if record is None:
             raise ValueError(f"missing captured {name} tensor")
-        return record["values"].reshape(tuple(reversed(record["shape"])))
+        return np.asarray(record["values"].reshape(tuple(reversed(record["shape"]))))
 
     query = tensor("query").astype(np.float64)
     key = tensor("key").astype(np.float64)
