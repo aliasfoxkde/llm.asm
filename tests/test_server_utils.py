@@ -848,5 +848,102 @@ class TestHandlerRouting:
         assert h._errors and h._errors[0][0] == 404
 
 
+def _make_chat_handler_app(generate_result=None, run_result=None):
+    app = _make_handler_app()
+    app.tok = _EncTok()
+    app.prepare_chat = lambda p: {
+        "ids": [1, 2],
+        "tools": [],
+        "thinking": False,
+        "p": p,
+        "prefix": "",
+        "suffix": "",
+    }
+    app.chat_generate = lambda job, emit=None: (
+        generate_result
+        or {
+            "r": {"text": "hi", "finish": "stop", "n_gen": 1, "n_cached": 0, "logprobs": None},
+            "finish": "stop",
+            "calls": [],
+            "reasoning": None,
+            "content": "hi",
+        }
+    )
+    app.run = lambda ids, p, cb: (
+        run_result
+        or {
+            "text": "hi",
+            "finish": "stop",
+            "n_gen": 1,
+            "n_cached": 0,
+            "logprobs": None,
+        }
+    )
+    return app
+
+
+class TestChatCompletionHandlers:
+    """make_handler.H.chat / H.completion: response assembly and validation."""
+
+    def test_chat_non_stream_response(self):
+        h = _make_h(
+            _make_chat_handler_app(),
+            "/v1/chat/completions",
+            method="POST",
+            body={"messages": [{"role": "user", "content": "hi"}]},
+        )
+        h.chat({"messages": [{"role": "user", "content": "hi"}]})
+        assert h._sent and h._sent[0][0] == 200
+        body = h._sent[0][1]
+        assert body["object"] == "chat.completion"
+        assert body["choices"][0]["message"]["content"] == "hi"
+        assert body["choices"][0]["finish_reason"] == "stop"
+
+    def test_chat_tool_calls_in_message(self):
+        gen = {
+            "r": {"text": "", "finish": "tool_calls", "n_gen": 1, "n_cached": 0, "logprobs": None},
+            "finish": "tool_calls",
+            "calls": [{"id": "c1", "function": {"name": "t", "arguments": "{}"}}],
+            "reasoning": None,
+            "content": None,
+        }
+        h = _make_h(
+            _make_chat_handler_app(generate_result=gen),
+            "/v1/chat/completions",
+            method="POST",
+            body={},
+        )
+        h.chat({})
+        body = h._sent[0][1]
+        assert body["choices"][0]["finish_reason"] == "tool_calls"
+        assert "tool_calls" in body["choices"][0]["message"]
+
+    def test_completion_empty_prompt_rejected(self):
+        h = _make_h(_make_chat_handler_app(), "/v1/completions", method="POST", body={})
+        with pytest.raises(ValueError, match="empty prompt"):
+            h.completion({"prompt": ""})
+
+    def test_completion_multiple_prompts_rejected(self):
+        h = _make_h(_make_chat_handler_app(), "/v1/completions", method="POST", body={})
+        with pytest.raises(ValueError, match="single prompt"):
+            h.completion({"prompt": ["a", "b"]})
+
+    def test_completion_non_stream_response(self):
+        h = _make_h(_make_chat_handler_app(), "/v1/completions", method="POST", body={})
+        h.completion({"prompt": "hello"})
+        assert h._sent and h._sent[0][0] == 200
+        body = h._sent[0][1]
+        assert body["object"] == "text_completion"
+        assert body["choices"][0]["text"] == "hi"
+        assert body["choices"][0]["finish_reason"] == "stop"
+
+    def test_completion_logprobs_int_coerced(self):
+        # logprobs as an int is coerced to top_logprobs + logprobs=True
+        h = _make_h(_make_chat_handler_app(), "/v1/completions", method="POST", body={})
+        # run returns logprobs=None, so this just exercises the coercion path without error
+        h.completion({"prompt": "hello", "logprobs": 3})
+        assert h._sent and h._sent[0][0] == 200
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
