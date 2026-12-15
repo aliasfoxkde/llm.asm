@@ -9,7 +9,7 @@ import pytest
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from server import App, JsonPrefix, content_text, parse_tool_calls
+from server import ApiError, App, JsonPrefix, content_text, parse_tool_calls
 from session.types import ToolCall
 
 
@@ -617,6 +617,122 @@ class TestChatGenerate:
         )
         # the tool-call markup is held back, not emitted as content
         assert all("<tool_call>" not in t for _, t in events)
+
+
+class _StubAdapter:
+    def identity(self):
+        return {
+            "model_hash": "m" * 16,
+            "tokenizer_hash": "t" * 16,
+            "kv_format": "llama.cpp",
+            "context_capacity": 100,
+        }
+
+
+class _StubCoord:
+    def __init__(self, *a, **k):
+        self.started = False
+        self.stopped = False
+
+    def start(self):
+        self.started = True
+
+    def stop(self):
+        self.stopped = True
+
+
+class _StubSessMod:
+    """Session-module stub: records constructed adapter/coordinator/identity."""
+
+    ToolCall = ToolCall
+    InvalidStateError = type("InvalidStateError", (Exception,), {})
+
+    def __init__(self):
+        self.adapters = []
+        self.coords = []
+        self.identities = []
+
+    def ServerEngineAdapter(self, **k):
+        a = _StubAdapter()
+        self.adapters.append(a)
+        return a
+
+    def SessionIdentity(self, **k):
+        self.identities.append(k)
+        return k
+
+    def SessionCoordinator(self, *a, **k):
+        c = _StubCoord()
+        self.coords.append(c)
+        return c
+
+
+def _make_session_app(template="qwen3", session_mode=True):
+    import threading
+    from collections import OrderedDict
+
+    app = App.__new__(App)
+    app.session_mode = session_mode
+    app.template = template
+    app.tok = _EncTok()
+    app.model_path = "/m"
+    app.tokenizer_path = "/t"
+    app.max_seq = 100
+    app.pool = None
+    app.session_queue_capacity = 16
+    app.sessions = OrderedDict()
+    app.sessions_lock = threading.Lock()
+    app.sessions_max = 64
+    app._sess = _StubSessMod() if session_mode else None
+    return app
+
+
+class TestCreateSession:
+    """App.create_session: validation and session-record construction."""
+
+    def test_session_mode_disabled_rejected(self):
+        app = _make_session_app(session_mode=False)
+        with pytest.raises(ApiError):
+            app.create_session({})
+
+    def test_system_must_be_string(self):
+        app = _make_session_app()
+        with pytest.raises(ValueError, match="system must be a string"):
+            app.create_session({"system": 123})
+
+    def test_tools_must_be_list(self):
+        app = _make_session_app()
+        with pytest.raises(ValueError, match="tools must be a list"):
+            app.create_session({"tools": "not a list"})
+
+    def test_tools_require_qwen3(self):
+        app = _make_session_app(template="llama3")
+        with pytest.raises(ValueError, match="qwen3"):
+            app.create_session({"tools": [{"type": "function", "function": {"name": "t"}}]})
+
+    def test_generation_must_be_object(self):
+        app = _make_session_app()
+        with pytest.raises(ValueError, match="generation must be an object"):
+            app.create_session({"generation": "not an object"})
+
+    def test_creates_session_record(self):
+        app = _make_session_app()
+        rec = app.create_session({"system": "be helpful"})
+        assert rec["system"] == "be helpful"
+        assert rec["coord"].started is True
+        assert len(app.sessions) == 1
+        sid = next(iter(app.sessions))
+        assert sid.startswith("sess_")
+
+    def test_generation_defaults_extracted(self):
+        app = _make_session_app()
+        rec = app.create_session({"generation": {"max_tokens": 64, "temperature": 0.5, "extra": 1}})
+        assert rec["gen_defaults"] == {"max_tokens": 64, "temperature": 0.5}
+
+    def test_get_session_rec_missing_rejected(self):
+        app = _make_session_app()
+        with pytest.raises(ApiError):
+            app.get_session_rec("sess_missing")
 
 
 if __name__ == "__main__":
