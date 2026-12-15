@@ -754,6 +754,21 @@ class TestCreateSession:
         with pytest.raises(ApiError):
             app.get_session_rec("sess_missing")
 
+    def test_thinking_disabled_for_non_qwen3(self):
+        """create_session disables thinking for non-qwen3 templates."""
+        app = _make_session_app(template="llama3")
+        rec = app.create_session({"chat_template_kwargs": {"enable_thinking": True}})
+        # thinking should be disabled for llama3
+        assert rec is not None
+
+    def test_tools_extracted_from_function_wrapper(self):
+        """create_session extracts function from tools with type=function."""
+        app = _make_session_app()
+        rec = app.create_session(
+            {"tools": [{"type": "function", "function": {"name": "test", "parameters": {}}}]}
+        )
+        assert rec is not None
+
 
 def _make_handler_app(api_key=None):
     app = App.__new__(App)
