@@ -1,6 +1,6 @@
 # CPU quantization and hybrid CPU/GPU inference research
 
-**Date:** 2026-12-03  
+**Date:** 2026-12-03
 **Status:** Research findings and hypotheses; no new capability is implied.
 
 ## Executive assessment

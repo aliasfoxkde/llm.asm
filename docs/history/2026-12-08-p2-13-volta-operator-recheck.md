@@ -1,7 +1,7 @@
 # P2.13 — Volta operator regression recheck
 
-**Date:** 2026-12-08 UTC.  
-**Status:** bounded operator parity passed on T5500 GPU1; P2.13 remains partial.  
+**Date:** 2026-12-08 UTC.
+**Status:** bounded operator parity passed on T5500 GPU1; P2.13 remains partial.
 **Source:** branch `planning/inkling-cpu-quant-hybrid-autotune`, source commit `03ee241`.
 
 Re-ran the standalone Q8 decode matvec, ternary DP4A decode matvec, and ternary batched prefill matmul on visible GPU ordinal 0 with `CUDA_VISIBLE_DEVICES=1`, protected by `/home/mkinney/LLM/.gpu.lock`. The selected device identified itself as CC7.0 at PCI `0000:04:00.0` (Tesla V100-SXM2-16GB).

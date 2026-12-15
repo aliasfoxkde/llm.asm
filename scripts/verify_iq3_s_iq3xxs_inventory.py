@@ -13,7 +13,9 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import requests
@@ -111,7 +113,7 @@ def verify_inventory(
     inventory: dict,
     artifact_url: str = ARTIFACT_URL,
     oracle_source: Path = DEFAULT_ORACLE,
-    opener=None,
+    opener: Callable[[urllib.request.Request, int], Any] | None = None,
     progress=print,
     chunk_blocks: int = CHUNK_BLOCKS,
 ) -> dict:
@@ -133,7 +135,7 @@ def verify_inventory(
 
     records = []
     total_bytes = 0
-    session = requests.Session() if opener is None else None
+    session: requests.Session | None = requests.Session() if opener is None else None
     with tempfile.TemporaryDirectory(prefix="iq3-s-inventory-oracle-") as temp:
         oracle = _compile_oracle(oracle_source, Path(temp))
         for index, tensor in enumerate(tensors, 1):
@@ -147,12 +149,13 @@ def verify_inventory(
             for attempt in range(4):
                 try:
                     if opener is None:
+                        assert session is not None
                         response = session.get(
                             artifact_url, headers=headers, timeout=(30, 180), stream=True
                         )
                     else:
                         response = opener(
-                            urllib.request.Request(artifact_url, headers=headers), timeout=180
+                            urllib.request.Request(artifact_url, headers=headers), 180
                         )
                     status = getattr(response, "status", getattr(response, "status_code", None))
                     if status in (429, 500, 502, 503, 504) and attempt < 3:
@@ -165,6 +168,7 @@ def verify_inventory(
                         raise
                     progress(f"retry IQ3_S tensor range: {type(exc).__name__}")
                     time.sleep(2**attempt)
+            assert response is not None
             with response:
                 status = getattr(response, "status", getattr(response, "status_code", None))
                 if status != 206:

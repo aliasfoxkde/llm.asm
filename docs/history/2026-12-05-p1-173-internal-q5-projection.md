@@ -1,6 +1,6 @@
 # P1.173 — Validate a real internal Q5_K projection
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for one actual `blk.0.attn_gate.weight` projection and the fixed prompt.
 
 ## Scope

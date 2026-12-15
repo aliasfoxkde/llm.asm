@@ -1,7 +1,7 @@
 # Single-agent session optimization roadmap
 
-**Status:** proposed independent workstream  
-**Branch base:** planning/inkling-cpu-quant-hybrid-autotune at d18f9a2847fc3d92e2858ea35ba22a94509490cf  
+**Status:** proposed independent workstream
+**Branch base:** planning/inkling-cpu-quant-hybrid-autotune at d18f9a2847fc3d92e2858ea35ba22a94509490cf
 **Purpose:** move from opportunistic KV-prefix reuse to a tested, explicitly owned, efficient single-agent session.
 
 ## Objective

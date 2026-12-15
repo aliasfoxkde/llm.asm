@@ -1,8 +1,8 @@
 # MoEShift audit: SSD-backed MoE expert working sets
 
-**Audit date:** 2026-12-09  
-**Repository:** [davide-troiani/moeshift](https://github.com/davide-troiani/moeshift)  
-**Audited revision:** main at 0c54edd935f9166ac3a79ed099b132fbec0a4454  
+**Audit date:** 2026-12-09
+**Repository:** [davide-troiani/moeshift](https://github.com/davide-troiani/moeshift)
+**Audited revision:** main at 0c54edd935f9166ac3a79ed099b132fbec0a4454
 **Scope:** README, architecture and LES documentation, configuration and benchmark tooling, expert extraction, SSD readers, slot/cache scheduling, Metal resident/missing graph path, server lifecycle and focused tests.
 
 This is a source/documentation audit. The project was not built or benchmarked on Apple Silicon during this review. Reported performance figures below are project-published measurements, not independent reproductions.

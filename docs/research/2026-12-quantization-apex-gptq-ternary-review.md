@@ -1,7 +1,7 @@
 # Quantization research: APEX, GPTQ, RCO and low-bit methods
 
-**Snapshot:** 2026-12-05  
-**Status:** Research review; external results remain publisher claims until reproduced.  
+**Snapshot:** 2026-12-05
+**Status:** Research review; external results remain publisher claims until reproduced.
 **Target:** Qwen4-35B-A3B when supported; smaller compatible models for initial method bring-up.
 
 ## Executive direction

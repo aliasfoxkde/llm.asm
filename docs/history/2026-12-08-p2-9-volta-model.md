@@ -1,7 +1,7 @@
 # P2.9 — Volta host route and Qwen3 model baseline
 
-**Date:** 2026-12-08  
-**Status:** bounded single-V100 Qwen3 model execution passed; throughput remains provisional while the CPU pilot shares physical cores.  
+**Date:** 2026-12-08
+**Status:** bounded single-V100 Qwen3 model execution passed; throughput remains provisional while the CPU pilot shares physical cores.
 **Scope:** validate the newly isolated `sm_70` production host route on T5500 GPU1 without changing GPU0 or the normal CC8 build.
 
 The tested binary and PTX hashes are tied to implementation commit [`2759723`](https://github.com/aliasfoxkde/llm.asm/commit/2759723), its Git tree OID, and the commit patch SHA-256 in the manifest. The working tree was dirty during the build; the exact implementation changes are preserved in that commit.

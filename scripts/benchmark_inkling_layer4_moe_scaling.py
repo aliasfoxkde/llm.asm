@@ -154,7 +154,7 @@ def summarize(samples: list[dict]) -> dict:
 
 
 def parse_cpu_list(value: str) -> list[int]:
-    cpus = []
+    cpus = []  # type: ignore[var-annotated]
     for item in value.split(","):
         if "-" in item:
             start_text, end_text = item.split("-", 1)
@@ -238,9 +238,9 @@ def main() -> int:
         or any(mode not in {"spawn", "pool"} for mode in modes)
     ):
         parser.error("modes must be unique values selected from spawn,pool")
-    captures = {mode: {count: [] for count in workers} for mode in modes}
-    paired_comparisons = {mode: {count: [] for count in workers if count != 1} for mode in modes}
-    pool_comparisons = {count: [] for count in workers if count != 1}
+    captures = {mode: {count: [] for count in workers} for mode in modes}  # type: ignore[var-annotated]
+    paired_comparisons = {mode: {count: [] for count in workers if count != 1} for mode in modes}  # type: ignore[var-annotated]
+    pool_comparisons = {count: [] for count in workers if count != 1}  # type: ignore[var-annotated]
     order = []
     for pair in range(args.pairs):
         candidate_workers = [count for count in workers if count != 1]

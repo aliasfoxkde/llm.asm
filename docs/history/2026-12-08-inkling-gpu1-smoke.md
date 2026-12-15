@@ -1,7 +1,7 @@
 # Inkling IQ3_S bounded T5500 GPU1 smoke
 
-**Captured:** 2026-12-08 UTC  
-**Host:** T5500 at 192.168.0.203  
+**Captured:** 2026-12-08 UTC
+**Host:** T5500 at 192.168.0.203
 **Result:** one upstream llama.cpp full GPU1-offload request passed. Inkling was not run on GPU0; GPU0 belonged to the user's hosted server and remained hidden from the test process.
 
 ## Setup and result

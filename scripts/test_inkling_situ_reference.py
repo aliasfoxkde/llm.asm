@@ -36,7 +36,7 @@ class InklingSituReferenceTest(unittest.TestCase):
     def _trace(self, case_name: str) -> dict:
         case = self.fixture[case_name]
         inputs = self.fixture["inputs"]
-        return situ_trace(inputs["gate"], inputs["up"], inputs["beta"], case["linear_beta"])
+        return situ_trace(inputs["gate"], inputs["up"], inputs["beta"], case["linear_beta"])  # type: ignore[no-any-return]
 
     def test_bounded_up_activation_matches_literal_fixture(self):
         case = self.fixture["bounded_up_case"]
@@ -57,12 +57,14 @@ class InklingSituReferenceTest(unittest.TestCase):
             assert_trace_matches(self, self._trace("bounded_up_case"), expected)
 
     def test_fixtures_match_independent_compiled_c_transcription(self):
-        compiler = shutil.which("cc")
-        self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
+        compiler = shutil.which("cc") or self.fail(
+            "C compiler required for independent scalar oracle"
+        )
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-situ-oracle"
             subprocess.run(
-                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)],
+                check=True,
             )
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True

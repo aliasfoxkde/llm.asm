@@ -1,9 +1,9 @@
 # Upstream lineage and backend portability audit
 
-**Date:** 2026-12-08  
-**Repository:** aliasfoxkde/llm.asm  
-**Audit branch:** planning/upstream-lineage-sass-portability-2026-12  
-**Base:** planning/inkling-cpu-quant-hybrid-autotune at 359734b109ef27b5ef96dc46b8298fe3fde613da  
+**Date:** 2026-12-08
+**Repository:** aliasfoxkde/llm.asm
+**Audit branch:** planning/upstream-lineage-sass-portability-2026-12
+**Base:** planning/inkling-cpu-quant-hybrid-autotune at 359734b109ef27b5ef96dc46b8298fe3fde613da
 **Audit type:** remote GitHub repository, documentation, branch, task and upstream-source review
 
 ## Executive assessment

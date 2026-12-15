@@ -161,7 +161,7 @@ def verify_inventory(
             for attempt in range(4):
                 try:
                     if opener is None:
-                        response = session.get(
+                        response = session.get(  # type: ignore[union-attr]
                             artifact_url, headers=headers, timeout=(30, 180), stream=True
                         )
                     else:
@@ -179,15 +179,17 @@ def verify_inventory(
                         raise
                     progress(f"{index}/{len(tensors)} {tensor['name']} retry: {type(exc).__name__}")
                     time.sleep(2**attempt)
-            with response:
+            with response:  # type: ignore[union-attr]
                 status = getattr(response, "status", getattr(response, "status_code", None))
                 if status != 206:
                     raise ValueError(f"expected HTTP 206 for {tensor['name']}; received {status}")
                 expected_range = f"bytes {start}-{end}/{inventory['file_size']}"
-                if response.headers.get("Content-Range") != expected_range:
+                if response.headers.get("Content-Range") != expected_range:  # type: ignore[union-attr]
                     raise ValueError(f"unexpected Content-Range for {tensor['name']}")
                 result = verify_stream(
-                    tensor, response.raw if hasattr(response, "raw") else response, oracle
+                    tensor,
+                    response.raw if hasattr(response, "raw") else response,  # type: ignore[union-attr]
+                    oracle,
                 )
             records.append(result)
             total += length

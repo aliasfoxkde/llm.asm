@@ -1,6 +1,6 @@
 # U1 — Upstream lineage and drift-audit tooling
 
-**Purpose:** make fork/upstream history observable without mutating a developer's active worktree.  
+**Purpose:** make fork/upstream history observable without mutating a developer's active worktree.
 **Primary owner:** parallel upstream-portability agent.
 
 - [ ] **U1.0 — Refresh source baseline and overlap map.** Re-query the fork's active branch, fork main, ryasrk main, alesha-pro main and open PR heads. Update source-lock.json with full SHA values, capture time and ahead/behind/merge-base results. **Acceptance:** report records full commit IDs and PR scopes; no mutable branch name is treated as an immutable source.

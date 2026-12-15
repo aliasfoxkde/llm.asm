@@ -78,15 +78,15 @@ def model_files(root: Path) -> list[dict]:
 def cached_snapshot(root: Path) -> dict:
     model_dir = root / "UD-Q3_K_XL"
     trees = sorted((model_dir / ".cache/huggingface/trees").glob("*.json"))
-    result = {"repo_revision": None, "shards": []}
+    result = {"repo_revision": None, "shards": []}  # type: ignore[var-annotated]
     for tree_path in trees:
         tree = read_json(tree_path)
         revision = tree_path.stem
         for relpath, metadata in tree.get("files", {}).items():
             if "UD-Q3_K_XL-0000" not in relpath:
                 continue
-            result["repo_revision"] = revision
-            result["shards"].append(
+            result["repo_revision"] = revision  # type: ignore[assignment]
+            result["shards"].append(  # type: ignore[union-attr]
                 {
                     "path": relpath,
                     "size_bytes": metadata.get("size"),
@@ -96,7 +96,7 @@ def cached_snapshot(root: Path) -> dict:
     download_dir = model_dir / ".cache/huggingface/download/UD-Q3_K_XL"
     for metadata_path in sorted(download_dir.glob("*.metadata")):
         lines = metadata_path.read_text(encoding="utf-8").splitlines()
-        result.setdefault("download_metadata", []).append(
+        result.setdefault("download_metadata", []).append(  # type: ignore[union-attr]
             {
                 "file": metadata_path.name.removesuffix(".metadata"),
                 "repo_revision": lines[0] if lines else None,
@@ -145,7 +145,7 @@ def historical_sweeps(root: Path) -> list[dict]:
         if not isinstance(rows, list):
             rows = [rows]
         rows = [row for row in rows if isinstance(row, dict)]
-        selected = max(rows, key=lambda row: row.get("aggregate_tps", 0), default={})
+        selected = max(rows, key=lambda row: row.get("aggregate_tps", 0), default={})  # type: ignore[var-annotated]
         fields = (
             "parallel",
             "context_per_slot",

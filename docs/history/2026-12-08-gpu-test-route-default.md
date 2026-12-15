@@ -1,7 +1,7 @@
 # GPU test route default correction
 
-**Date:** 2026-12-08 UTC  
-**Task:** P2.13e  
+**Date:** 2026-12-08 UTC
+**Task:** P2.13e
 **Status:** complete for preventing generic GPU tests from exposing T5500 GPU0.
 
 ## Finding and correction

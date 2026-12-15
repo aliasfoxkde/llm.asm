@@ -1,8 +1,8 @@
 # Agent handoff — post-current-scope runtime integration and quality
 
-**Target branch:** `planning/post-p1-runtime-integration-quality-2026-12`  
-**Parent implementation branch at creation:** `planning/inkling-cpu-quant-hybrid-autotune`  
-**Parent commit at creation:** `8584fd350f6d92b305b9d4aa35b49388cf77e347`  
+**Target branch:** `planning/post-p1-runtime-integration-quality-2026-12`
+**Parent implementation branch at creation:** `planning/inkling-cpu-quant-hybrid-autotune`
+**Parent commit at creation:** `8584fd350f6d92b305b9d4aa35b49388cf77e347`
 **Status:** queued follow-on work; do not start until the entry gate passes.
 
 ## Start gate — mandatory

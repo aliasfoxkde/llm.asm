@@ -1,6 +1,6 @@
 # Model architecture research — Qwen4, LFM2.5 and Inkling
 
-**Snapshot:** 2026-12-05  
+**Snapshot:** 2026-12-05
 **Purpose:** Define two primary model tracks and one existing architecture bring-up track for llm.asm. Model-card claims are publisher claims until reproduced locally.
 
 ## Executive direction

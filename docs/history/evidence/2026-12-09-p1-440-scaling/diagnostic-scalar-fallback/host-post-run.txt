@@ -39,7 +39,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1887 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4563 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
                total        used        free      shared  buff/cache   available
 Mem:            94Gi        11Gi       1.4Gi        61Mi        82Gi        82Gi

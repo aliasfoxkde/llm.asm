@@ -64,7 +64,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                         f"tensor record outside visit or malformed at line {line_number}"
                     )
                 name, type_name, shape_text, count_text, payload = fields[1:]
-                if name in current["tensors"]:
+                if name in current["tensors"]:  # type: ignore[operator]
                     raise ValueError(f"duplicate tensor {name} at line {line_number}")
                 shape = tuple(int(dim) for dim in shape_text.split(","))
                 count = int(count_text)
@@ -84,7 +84,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                     )
                 else:
                     raise ValueError(f"unsupported tensor type {type_name} at line {line_number}")
-                current["tensors"][name] = {
+                current["tensors"][name] = {  # type: ignore[index]
                     "type": type_name,
                     "shape": shape,
                     "values": values,
@@ -113,7 +113,7 @@ def _tensor(
     expected_type: str,
     expected_shape: tuple[int, ...],
 ) -> np.ndarray:
-    record = visit["tensors"].get(name)
+    record = visit["tensors"].get(name)  # type: ignore[attr-defined]
     if record is None:
         raise ValueError(f"missing {name} tensor at visit {visit['visit_index']}")
     if record["type"] != expected_type or record["shape"] != expected_shape:
@@ -141,9 +141,9 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
     bias = bias[0]  # [8 tokens, 24 heads, 1025 bins]
     indices = indices[0, 0]
 
-    scale = np.float32(float.fromhex(visit["scale_hex"]))
-    max_bias = float.fromhex(visit["max_bias_hex"])
-    softcap = np.float32(float.fromhex(visit["logit_softcap_hex"]))
+    scale = np.float32(float.fromhex(visit["scale_hex"]))  # type: ignore[arg-type]
+    max_bias = float.fromhex(visit["max_bias_hex"])  # type: ignore[arg-type]
+    softcap = np.float32(float.fromhex(visit["logit_softcap_hex"]))  # type: ignore[arg-type]
     n_head_log2 = 1 << math.floor(math.log2(q.shape[0]))
     m0 = 2.0 ** (-max_bias / n_head_log2)
     m1 = 2.0 ** (-(max_bias / 2.0) / n_head_log2)
@@ -205,13 +205,13 @@ def validate(
             raise ValueError(f"visit mapping differs at index {index}")
         if (
             not math.isclose(
-                float.fromhex(visit["scale_hex"]),
+                float.fromhex(visit["scale_hex"]),  # type: ignore[arg-type]
                 float(np.float32(1 / math.sqrt(128))),
                 abs_tol=1e-9,
             )
-            or float.fromhex(visit["max_bias_hex"]) != 0.0
-            or float.fromhex(visit["logit_softcap_hex"]) != 0.0
-            or int(visit["flash_precision"]) != 10
+            or float.fromhex(visit["max_bias_hex"]) != 0.0  # type: ignore[arg-type]
+            or float.fromhex(visit["logit_softcap_hex"]) != 0.0  # type: ignore[arg-type]
+            or int(visit["flash_precision"]) != 10  # type: ignore[call-overload]
         ):
             raise ValueError(f"flash operator parameter contract differs at visit {index}")
         actual = _tensor(visit, "output", "f32", (128, 24, 8, 1))[0]
@@ -256,7 +256,7 @@ def main() -> int:
     result = validate(metadata, visits, sha256_file(args.model), args.atol)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    worst = max(row["maximum_absolute_error"] for row in result["visits"])
+    worst = max(row["maximum_absolute_error"] for row in result["visits"])  # type: ignore[attr-defined]
     print(
         f"PASS fused flash attention vs dense reference; slots 11/29/41; worst max abs error {worst:.6g}"
     )

@@ -228,7 +228,7 @@ def main() -> int:
                 f"top-k IDs differ from the captured selection scores for token {token}"
             )
         actual_weights = weights[token * selected_count : (token + 1) * selected_count]
-        expected_weights = [probabilities[token * expert_count + index] for index in ids]
+        expected_weights = [probabilities[token * expert_count + index] for index in ids]  # type: ignore[index]
         if actual_weights != expected_weights:
             raise ValueError(
                 f"selected weights do not gather unbiased sigmoid probabilities for token {token}"

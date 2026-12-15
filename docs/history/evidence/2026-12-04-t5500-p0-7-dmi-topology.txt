@@ -3,7 +3,7 @@ Captured: 2026-12-04T21:31:38+00:00
 
 DMI manufacturer/product/version and SMBIOS type 39 power-supply records (serial/asset fields removed):
 Dell Inc.
-Precision WorkStation T5500  
+Precision WorkStation T5500
 Not Specified
 # dmidecode 3.5
 Getting SMBIOS data from sysfs.

@@ -129,5 +129,5 @@ We would like to thank the following security researchers for their contribution
 
 ---
 
-**Last Updated:** 2026-12-11  
+**Last Updated:** 2026-12-11
 **Version:** 1.0

@@ -6,10 +6,10 @@ This directory contains prototype implementations of the three selected candidat
 
 ### 1. Paged KV with Explicit Leases (`paged_kv/`)
 
-**Source:** vLLM  
-**Benefit:** High  
-**Complexity:** Medium  
-**Risk:** Medium  
+**Source:** vLLM
+**Benefit:** High
+**Complexity:** Medium
+**Risk:** Medium
 
 Implements block allocation with explicit lease tracking for KV cache management.
 
@@ -26,10 +26,10 @@ Implements block allocation with explicit lease tracking for KV cache management
 
 ### 2. DFlash/DSpark Speculative Decoding (`speculative/`)
 
-**Source:** vLLM, llama.cpp  
-**Benefit:** High  
-**Complexity:** High  
-**Risk:** High  
+**Source:** vLLM, llama.cpp
+**Benefit:** High
+**Complexity:** High
+**Risk:** High
 
 Implements speculative decoding with explicit algorithm families and acceptance methods.
 
@@ -46,10 +46,10 @@ Implements speculative decoding with explicit algorithm families and acceptance 
 
 ### 3. Kernel Search with BEAM (`kernel_search/`)
 
-**Source:** tinygrad  
-**Benefit:** Medium  
-**Complexity:** High  
-**Risk:** Medium  
+**Source:** tinygrad
+**Benefit:** Medium
+**Complexity:** High
+**Risk:** Medium
 
 Implements kernel search with BEAM for finding optimal kernel schedules.
 

@@ -1,7 +1,7 @@
 # U2 — Backend, device and model-format compatibility matrix
 
-**Task:** U2.0-U2.8 — Backend compatibility inventory  
-**Date:** 2026-12-08  
+**Task:** U2.0-U2.8 — Backend compatibility inventory
+**Date:** 2026-12-08
 **Evidence class:** source-inspected from pinned upstream and fork documentation
 
 ## Executive summary

@@ -189,5 +189,5 @@ Any State ──► FAILED ──► CLOSED
 
 ---
 
-**Status:** Initial architecture documentation  
+**Status:** Initial architecture documentation
 **Last Updated:** 2026-12-11

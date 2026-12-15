@@ -53,7 +53,7 @@ def _selected_calibration(
 ) -> dict[str, Any]:
     profile = recommendation.get("selected_profile")
     _require(isinstance(profile, dict), "recommendation_profile_missing")
-    index = profile.get("candidate_index")
+    index = profile.get("candidate_index")  # type: ignore[union-attr]
     candidates = calibration.get("candidates")
     _require(
         isinstance(index, int) and not isinstance(index, bool),
@@ -63,18 +63,19 @@ def _selected_calibration(
         isinstance(candidates, list) and 0 <= index < len(candidates),
         "recommendation_candidate_not_found",
     )
-    candidate = candidates[index]
+    candidate = candidates[index]  # type: ignore[index]
     _require(isinstance(candidate, dict), "calibration_candidate_invalid")
-    _require(candidate.get("backend") == profile.get("backend"), "recommendation_backend_mismatch")
+    _require(candidate.get("backend") == profile.get("backend"), "recommendation_backend_mismatch")  # type: ignore[union-attr]
     _require(
-        candidate.get("device_uuid") == profile.get("device_uuid"), "recommendation_device_mismatch"
+        candidate.get("device_uuid") == profile.get("device_uuid"),  # type: ignore[union-attr]
+        "recommendation_device_mismatch",
     )
-    _require(candidate.get("threads") == profile.get("threads"), "recommendation_threads_mismatch")
+    _require(candidate.get("threads") == profile.get("threads"), "recommendation_threads_mismatch")  # type: ignore[union-attr]
     _require(
-        candidate.get("balanced_score") == profile.get("balanced_score"),
+        candidate.get("balanced_score") == profile.get("balanced_score"),  # type: ignore[union-attr]
         "recommendation_score_mismatch",
     )
-    return candidate
+    return candidate  # type: ignore[no-any-return]
 
 
 def _profile_identity(
@@ -140,7 +141,7 @@ def prepare_launch(
         runtime_binary.is_file() and os.access(runtime_binary, os.X_OK),
         "runtime_binary_missing_or_not_executable",
     )
-    _require(isinstance(prompt, str) and prompt.strip(), "prompt_required")
+    _require(isinstance(prompt, str) and prompt.strip(), "prompt_required")  # type: ignore[arg-type]
 
     profile = recommendation.get("selected_profile")
     config = recommendation.get("suggested_config")
@@ -148,7 +149,7 @@ def prepare_launch(
         isinstance(profile, dict) and isinstance(config, dict), "recommendation_payload_invalid"
     )
     candidate = _selected_calibration(recommendation, calibration)
-    backend = profile.get("backend")
+    backend = profile.get("backend")  # type: ignore[union-attr]
     _require(backend in {"cpu", "cuda-volta", "cuda-sm80"}, "recommended_backend_unsupported")
     selected_binary_key = (
         "_source_cpu_binary_sha256" if backend == "cpu" else "_source_gpu_binary_sha256"
@@ -164,20 +165,20 @@ def prepare_launch(
     )
 
     hardware_sha = hardware_doc.get("fingerprints", {}).get("hardware_sha256")
-    model_sha = config.get("model", {}).get("sha256")
+    model_sha = config.get("model", {}).get("sha256")  # type: ignore[union-attr]
     _require(
         isinstance(hardware_sha, str) and isinstance(model_sha, str),
         "recommendation_fingerprint_missing",
     )
     _require(
-        profile.get("profile_id")
+        profile.get("profile_id")  # type: ignore[union-attr]
         == _profile_identity(recommendation, candidate, hardware_sha, model_sha),
         "recommendation_profile_id_mismatch",
     )
     _require(verified_model_sha256 == model_sha, "model_file_sha256_mismatch")
 
-    backend_name = profile["backend"]
-    device_uuid = profile.get("device_uuid")
+    backend_name = profile["backend"]  # type: ignore[index]
+    device_uuid = profile.get("device_uuid")  # type: ignore[union-attr]
     visible = [device_uuid] if backend_name != "cpu" else None
     preflight = validate_config(
         config, hardware_doc, model_doc, physical_gates, verified_model_sha256, visible
@@ -207,9 +208,9 @@ def prepare_launch(
     _require(replay.get("selected_profile") == profile, "recommendation_profile_replay_mismatch")
     _require(replay.get("suggested_config") == config, "recommendation_config_replay_mismatch")
 
-    model_path = Path(config["model"]["path"]).resolve()
-    runtime = config["runtime"]
-    sampling = config["sampling"]
+    model_path = Path(config["model"]["path"]).resolve()  # type: ignore[index]
+    runtime = config["runtime"]  # type: ignore[index]
+    sampling = config["sampling"]  # type: ignore[index]
     argv = [
         str(runtime_binary.resolve()),
         "-m",
@@ -237,7 +238,7 @@ def prepare_launch(
     return {
         "status": "planned",
         "application": "not_applied",
-        "profile_id": profile["profile_id"],
+        "profile_id": profile["profile_id"],  # type: ignore[index]
         "backend": backend_name,
         "device_uuid": device_uuid,
         "selection_reasons": recommendation.get("decision_reasons", []),

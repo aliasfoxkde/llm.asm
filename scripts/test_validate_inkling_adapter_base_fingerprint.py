@@ -34,9 +34,9 @@ class AdapterBaseFingerprintTests(unittest.TestCase):
 
     def test_rejects_post_publication_or_changed_weight_object(self):
         evidence = copy.deepcopy(self.evidence)
-        evidence["base_snapshots_at_or_before_adapter_publication"][0][
-            "commit_date"
-        ] = "2026-12-02T00:00:00Z"
+        evidence["base_snapshots_at_or_before_adapter_publication"][0]["commit_date"] = (
+            "2026-12-02T00:00:00Z"
+        )
         with self.assertRaisesRegex(ValueError, "after the adapter"):
             validate_fingerprint(evidence, self.config)
         evidence = copy.deepcopy(self.evidence)

@@ -23,7 +23,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1891 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4577 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -53,7 +53,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1891 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4566 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -83,7 +83,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1891 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4577 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -113,7 +113,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1890 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4577 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -143,7 +143,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1891 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4577 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -173,7 +173,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1891 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4563 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -203,7 +203,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1891 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4566 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -233,7 +233,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1890 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4580 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -264,7 +264,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1886 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4573 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -295,7 +295,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1882 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4566 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -326,7 +326,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1883 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4570 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -357,7 +357,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1885 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4563 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -388,7 +388,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1884 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4570 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -419,7 +419,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1886 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4583 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -450,7 +450,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1883 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4583 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -481,7 +481,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1887 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4577 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -512,7 +512,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1886 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -543,7 +543,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1887 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4583 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -574,7 +574,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1886 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -605,7 +605,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1888 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.91 W, 51
@@ -636,7 +636,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1888 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -667,7 +667,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -698,7 +698,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1889 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4590 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.91 W, 51
@@ -729,7 +729,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1892 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.94 W, 51
@@ -760,7 +760,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 44.91 W, 51
@@ -791,7 +791,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1891 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 51
@@ -822,7 +822,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1892 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4587 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 51
@@ -853,7 +853,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4594 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 51
@@ -884,7 +884,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -915,7 +915,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -946,7 +946,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 51
@@ -977,7 +977,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1892 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1008,7 +1008,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1039,7 +1039,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1070,7 +1070,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1892 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1101,7 +1101,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1132,7 +1132,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1163,7 +1163,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1194,7 +1194,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1225,7 +1225,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1256,7 +1256,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1287,7 +1287,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1318,7 +1318,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1349,7 +1349,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1892 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1380,7 +1380,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1411,7 +1411,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1442,7 +1442,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1473,7 +1473,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4594 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1504,7 +1504,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1535,7 +1535,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1566,7 +1566,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1597,7 +1597,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1628,7 +1628,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1659,7 +1659,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1899 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4625 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1690,7 +1690,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1721,7 +1721,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1752,7 +1752,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1783,7 +1783,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1814,7 +1814,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1845,7 +1845,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1876,7 +1876,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -1907,7 +1907,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1938,7 +1938,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -1969,7 +1969,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1898 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4594 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2000,7 +2000,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2031,7 +2031,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2062,7 +2062,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2093,7 +2093,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2124,7 +2124,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1898 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2155,7 +2155,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2186,7 +2186,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2217,7 +2217,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2248,7 +2248,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2279,7 +2279,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2310,7 +2310,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2341,7 +2341,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2372,7 +2372,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2403,7 +2403,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2434,7 +2434,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2465,7 +2465,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2496,7 +2496,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2527,7 +2527,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4622 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2558,7 +2558,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1899 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2589,7 +2589,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2620,7 +2620,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2651,7 +2651,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2682,7 +2682,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2713,7 +2713,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2744,7 +2744,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1898 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2775,7 +2775,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1899 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2806,7 +2806,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2837,7 +2837,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2868,7 +2868,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2899,7 +2899,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2930,7 +2930,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -2961,7 +2961,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -2992,7 +2992,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1899 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3023,7 +3023,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3054,7 +3054,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3085,7 +3085,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3116,7 +3116,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3147,7 +3147,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3178,7 +3178,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3209,7 +3209,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3240,7 +3240,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3271,7 +3271,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4622 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3302,7 +3302,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3333,7 +3333,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3364,7 +3364,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3395,7 +3395,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3426,7 +3426,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3457,7 +3457,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3488,7 +3488,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3519,7 +3519,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1899 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3550,7 +3550,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3581,7 +3581,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3612,7 +3612,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3643,7 +3643,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3674,7 +3674,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3705,7 +3705,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3736,7 +3736,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4622 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3767,7 +3767,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1898 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4597 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3798,7 +3798,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3829,7 +3829,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3860,7 +3860,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3891,7 +3891,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4622 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -3922,7 +3922,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3953,7 +3953,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -3984,7 +3984,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4015,7 +4015,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4046,7 +4046,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4077,7 +4077,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1895 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4108,7 +4108,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4139,7 +4139,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4170,7 +4170,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4201,7 +4201,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4232,7 +4232,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4263,7 +4263,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4294,7 +4294,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1898 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4325,7 +4325,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1898 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4356,7 +4356,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4387,7 +4387,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4418,7 +4418,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4622 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4449,7 +4449,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4625 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4480,7 +4480,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1899 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4511,7 +4511,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4611 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4542,7 +4542,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1893 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4608 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4573,7 +4573,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4604,7 +4604,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4635,7 +4635,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4615 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4666,7 +4666,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1896 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4697,7 +4697,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4728,7 +4728,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4622 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52
@@ -4759,7 +4759,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4604 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4790,7 +4790,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4821,7 +4821,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1894 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4618 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.38 W, 52
@@ -4852,7 +4852,7 @@ Adapter: ISA adapter
 Processor Fan:      0 RPM  (min =    0 RPM, max = 2300 RPM)
 Motherboard Fan: 1897 RPM  (min =    0 RPM, max = 1500 RPM)
 Chipset Fan:     4601 RPM  (min =    0 RPM, max = 3700 RPM)
-Ambient:           +0.0°C  
+Ambient:           +0.0°C
 
 --- GPUs ---
 0, 0 %, 14855 MiB, 45.42 W, 52

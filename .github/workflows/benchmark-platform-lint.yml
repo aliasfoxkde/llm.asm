@@ -24,24 +24,24 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    
+
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.11'
-    
+
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install ruff mypy
-    
+
     - name: Run ruff linter
       run: |
         ruff check scripts/emit_benchmark_manifest.py scripts/sanitize_benchmark_export.py scripts/validate_benchmark_manifest.py scripts/generate_benchmark_dataset.py scripts/benchmark_deployment_baseline.py scripts/run_benchmark_workflow.py
-    
+
     - name: Run mypy type checker
       run: |
         mypy scripts/emit_benchmark_manifest.py scripts/sanitize_benchmark_export.py scripts/validate_benchmark_manifest.py scripts/generate_benchmark_dataset.py scripts/benchmark_deployment_baseline.py scripts/run_benchmark_workflow.py --ignore-missing-imports

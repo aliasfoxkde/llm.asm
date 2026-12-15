@@ -1,7 +1,7 @@
 # P2.13f — fail closed on ambiguous Volta routing
 
-**Date:** 2026-12-08 UTC  
-**Starting commit:** `ce6798b`  
+**Date:** 2026-12-08 UTC
+**Starting commit:** `ce6798b`
 **Scope:** Prevent an unfiltered Volta launch on the dual-V100 T5500 from selecting physical GPU0.
 
 ## Finding and change

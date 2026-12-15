@@ -33,7 +33,7 @@ EXACT_FIELDS = (
 
 def read(path: Path) -> dict:
     with path.open(encoding="utf-8") as stream:
-        return json.load(stream)
+        return json.load(stream)  # type: ignore[no-any-return]
 
 
 def field(data: dict, group: str, name: str):

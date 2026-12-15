@@ -64,7 +64,7 @@ class IQ2SInventoryTests(unittest.TestCase):
             raw.__setitem__(slice(i * BLOCK_BYTES, i * BLOCK_BYTES + 2), b"\x00\x3c")
             for i in range(5)
         ]
-        raw = bytes(raw)
+        raw = bytes(raw)  # type: ignore[assignment]
         t = {
             "name": "x",
             "shape": [1280],

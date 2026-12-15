@@ -1,6 +1,6 @@
 # P1.172 — Typed Q5_K row-range operator boundary
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for the bounded operator boundary; this does not implement GGUF loading or an Inkling graph.
 
 ## Scope

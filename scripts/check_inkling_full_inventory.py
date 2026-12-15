@@ -83,7 +83,7 @@ def validate_full_inventory(actual: dict, golden: dict, model_manifest: dict) ->
             if found.get(field) != expected.get(field):
                 raise ValueError(f"tensor metadata mismatch: {name} field={field}")
 
-    counts = collections.Counter()
+    counts = collections.Counter()  # type: ignore[var-annotated]
     layers = collections.defaultdict(set)
     for name in actual_tensors:
         if name.startswith("blk."):

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import ClassVar
 
 from jinja2 import Environment, nodes, select_autoescape
 from jinja2.ext import Extension
@@ -16,7 +17,7 @@ from tokenizers import Tokenizer
 class GenerationBlockExtension(Extension):
     """Recognize Transformers' nonstandard generation marker for syntax checking."""
 
-    tags: frozenset[str] = frozenset({"generation"})
+    tags: ClassVar[set[str]] = {"generation"}
 
     def parse(self, parser):
         lineno = next(parser.stream).lineno
@@ -84,7 +85,7 @@ def _fetch_asset(asset: dict) -> bytes:
     url = f"https://huggingface.co/{asset['repository']}/resolve/{asset['repository_revision']}/{asset['file']}"
     response = requests.get(url, timeout=(30, 180))
     response.raise_for_status()
-    return response.content
+    return response.content  # type: ignore[no-any-return]
 
 
 def main() -> int:

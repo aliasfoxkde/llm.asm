@@ -160,7 +160,7 @@ def main():
             "loadavg_before": la_before,
             "loadavg_after": la_after,
             "host_per_cpu_busy_percent": cpu_busy,
-            "generated_ids_sha256": hashlib.sha256(generated.group(1).encode()).hexdigest(),
+            "generated_ids_sha256": hashlib.sha256(generated.group(1).encode()).hexdigest(),  # type: ignore[union-attr]
         }
 
     runs, warmup_rows = [], []

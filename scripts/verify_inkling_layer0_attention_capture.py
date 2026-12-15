@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 SOURCE_REVISION = "171527522610996f5f0acf12334e185156ca8f44"
@@ -156,29 +157,30 @@ def main() -> None:
     }
     for role, sources in expected_bindings.items():
         actual_sources = nodes[role]["sources"]
+        selected: tuple[Any, ...]
         if role == "fused_attention":
             selected = (
-                actual_sources[0],
-                actual_sources[1],
-                actual_sources[2],
-                actual_sources[3],
-                actual_sources[4],
-                actual_sources[6],
-                actual_sources[7],
+                actual_sources[0],  # type: ignore[index]
+                actual_sources[1],  # type: ignore[index]
+                actual_sources[2],  # type: ignore[index]
+                actual_sources[3],  # type: ignore[index]
+                actual_sources[4],  # type: ignore[index]
+                actual_sources[6],  # type: ignore[index]
+                actual_sources[7],  # type: ignore[index]
             )
         elif role == "table_sink_sub":
-            selected = (actual_sources[0],)
+            selected = (actual_sources[0],)  # type: ignore[index]
         elif role == "relative_bias_weight":
             selected = ()
             if nodes[role]["name"] != "blk.0.attn_rel_bias.weight":
                 raise ValueError("relative-bias GGUF weight identity differs")
         elif role == "gated_attention":
-            if nodes[role]["sources"][1] != nodes["attention_gate"]["name"]:
+            if nodes[role]["sources"][1] != nodes["attention_gate"]["name"]:  # type: ignore[index]
                 raise ValueError("gate multiplication does not consume the captured gate")
             selected = ()
         else:
             selected = (
-                actual_sources[0]
+                actual_sources[0]  # type: ignore[index]
                 if role
                 in {
                     "padded_relative_bias",
@@ -187,16 +189,16 @@ def main() -> None:
                     "attention_gate_projection",
                     "attention_projection",
                 }
-                else actual_sources[1],
+                else actual_sources[1],  # type: ignore[index]
             )
         if selected != sources:
             raise ValueError(f"{role} source binding differs: {selected} != {sources}")
-    if nodes["relative_table"]["sources"][1] != nodes["relative_context"]["name"]:
+    if nodes["relative_table"]["sources"][1] != nodes["relative_context"]["name"]:  # type: ignore[index]
         raise ValueError("relative-table matmul does not consume the captured Rcur node")
     finite_by_name = {row["name"]: row for row in observed}
     for name, count in EXPECTED_FINITE.items():
         row = finite_by_name.get(name)
-        if not row or row["finite"] != count or not row["max_abs"] >= 0:
+        if not row or row["finite"] != count or not row["max_abs"] >= 0:  # type: ignore[operator]
             raise ValueError(f"finite-value coverage missing or invalid for {name}")
     if finite_by_name["node_58"]["max_abs"] != 0.0:
         raise ValueError("the model-backed zero sink contains a nonzero value")

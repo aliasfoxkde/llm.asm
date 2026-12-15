@@ -1,9 +1,9 @@
 # Parallel-agent handoff — single-agent session optimization
 
-**Repository:** aliasfoxkde/llm.asm  
-**Target branch:** planning/single-agent-session-optimization-2026-12  
-**Base:** planning/inkling-cpu-quant-hybrid-autotune  
-**Base commit:** d18f9a2847fc3d92e2858ea35ba22a94509490cf  
+**Repository:** aliasfoxkde/llm.asm
+**Target branch:** planning/single-agent-session-optimization-2026-12
+**Base:** planning/inkling-cpu-quant-hybrid-autotune
+**Base commit:** d18f9a2847fc3d92e2858ea35ba22a94509490cf
 **Draft PR:** to be linked after branch review
 
 ## Mission

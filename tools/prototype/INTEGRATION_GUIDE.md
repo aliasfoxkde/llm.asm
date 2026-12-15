@@ -10,9 +10,9 @@ The prototypes demonstrate algorithmic improvements extracted from upstream rese
 
 ### 1. Paged KV with Explicit Leases (Highest Priority)
 
-**Benefit:** High  
-**Complexity:** Medium  
-**Risk:** Medium  
+**Benefit:** High
+**Complexity:** Medium
+**Risk:** Medium
 **Integration Effort:** 2-3 weeks
 
 **Why First:**
@@ -39,9 +39,9 @@ The prototypes demonstrate algorithmic improvements extracted from upstream rese
 
 ### 2. DFlash/DSpark Speculative Decoding (Medium Priority)
 
-**Benefit:** High  
-**Complexity:** High  
-**Risk:** High  
+**Benefit:** High
+**Complexity:** High
+**Risk:** High
 **Integration Effort:** 4-6 weeks
 
 **Why Second:**
@@ -72,9 +72,9 @@ The prototypes demonstrate algorithmic improvements extracted from upstream rese
 
 ### 3. Kernel Search with BEAM (Lower Priority)
 
-**Benefit:** Medium  
-**Complexity:** High  
-**Risk:** Medium  
+**Benefit:** Medium
+**Complexity:** High
+**Risk:** Medium
 **Integration Effort:** 3-4 weeks
 
 **Why Third:**
@@ -104,9 +104,9 @@ The prototypes demonstrate algorithmic improvements extracted from upstream rese
 
 ### 4. Adapted Patterns (Ongoing)
 
-**Benefit:** Medium  
-**Complexity:** Low  
-**Risk:** Low  
+**Benefit:** Medium
+**Complexity:** Low
+**Risk:** Low
 **Integration Effort:** Ongoing
 
 **Why Ongoing:**
@@ -265,6 +265,6 @@ For questions or issues:
 
 ---
 
-**Document Version:** 1.0  
-**Last Updated:** 2026-12-09  
+**Document Version:** 1.0
+**Last Updated:** 2026-12-09
 **Status:** Ready for Review

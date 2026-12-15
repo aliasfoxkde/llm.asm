@@ -9,7 +9,7 @@ MODULES = {"q_proj": "wq_du", "k_proj": "wk_dv", "v_proj": "wv_dv", "o_proj": "w
 def make_export(vllm=False, changed_key=None):
     header = {"__metadata__": {"format": "pt"}}
     payload = bytearray()
-    identities = []
+    identities = []  # type: ignore[var-annotated]
     for layer in range(24):
         for peft_module, vllm_module in MODULES.items():
             for factor in ("A", "B"):
@@ -24,7 +24,7 @@ def make_export(vllm=False, changed_key=None):
                     value ^= 0xFF
                 start = len(payload)
                 payload.append(value)
-                header[name] = {"dtype": "F32", "shape": [1, 1], "data_offsets": [start, start + 1]}
+                header[name] = {"dtype": "F32", "shape": [1, 1], "data_offsets": [start, start + 1]}  # type: ignore[dict-item]
                 identities.append(identity)
     encoded = json.dumps(header, separators=(",", ":")).encode()
     return len(encoded).to_bytes(8, "little") + encoded + payload

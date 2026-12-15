@@ -152,7 +152,7 @@ def verify_inventory(
                     response = (
                         opener(requests.Request("GET", URL, headers=headers).prepare(), timeout=180)
                         if opener
-                        else session.get(URL, headers=headers, timeout=(30, 180), stream=True)
+                        else session.get(URL, headers=headers, timeout=(30, 180), stream=True)  # type: ignore[union-attr]
                     )
                     status = getattr(response, "status", getattr(response, "status_code", None))
                     if status in (429, 500, 502, 503, 504) and attempt < 3:
@@ -165,14 +165,17 @@ def verify_inventory(
                         raise
                     progress(f"{i}/5 {t['name']} retry: {type(exc).__name__}")
                     time.sleep(2**attempt)
-            with response:
+            with response:  # type: ignore[union-attr]
                 status = getattr(response, "status", getattr(response, "status_code", None))
                 if status != 206:
                     raise ValueError(f"expected HTTP 206 for {t['name']}, got {status}")
-                if response.headers.get("Content-Range") != f"bytes {start}-{end}/{SIZE}":
+                if response.headers.get("Content-Range") != f"bytes {start}-{end}/{SIZE}":  # type: ignore[union-attr]
                     raise ValueError(f"unexpected Content-Range for {t['name']}")
                 rec = verify_stream(
-                    t, response.raw if hasattr(response, "raw") else response, oracle, chunk_blocks
+                    t,
+                    response.raw if hasattr(response, "raw") else response,  # type: ignore[union-attr]
+                    oracle,
+                    chunk_blocks,
                 )
             out.append(rec)
             total += size

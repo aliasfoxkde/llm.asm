@@ -30,7 +30,7 @@ class AutomaticRuntimeTests(unittest.TestCase):
         }
         from runtime_config_cli import file_sha256
 
-        config["model"]["sha256"] = file_sha256(model)
+        config["model"]["sha256"] = file_sha256(model)  # type: ignore[index]
         config_file = root / "config.json"
         config_file.write_text(json.dumps(config))
         for name, content in (("hardware.json", "{}"), ("fingerprint.json", "{}")):

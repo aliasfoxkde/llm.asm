@@ -62,7 +62,7 @@ def parse_pci_link(output: str) -> dict[str, str | None]:
             return None
         return {"speed": match.group(1), "width": match.group(2)}
 
-    return {"capability": read("LnkCap"), "negotiated": read("LnkSta")}
+    return {"capability": read("LnkCap"), "negotiated": read("LnkSta")}  # type: ignore[dict-item]
 
 
 def parse_sysfs_link(values: dict[str, str]) -> dict[str, dict[str, str] | None]:
@@ -190,7 +190,7 @@ def collect() -> dict[str, object]:
     return build_report(
         rows,
         bar1,
-        pci_links,
+        pci_links,  # type: ignore[arg-type]
         socket.gethostname(),
         datetime.now().astimezone().isoformat(timespec="seconds"),
     )

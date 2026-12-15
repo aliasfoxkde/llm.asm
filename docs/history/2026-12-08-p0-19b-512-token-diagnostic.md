@@ -1,6 +1,6 @@
 # P0.19b 512-token completion-cap diagnostic
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Disposition:** diagnostic only; excluded from model comparisons.
 
 ## Observation

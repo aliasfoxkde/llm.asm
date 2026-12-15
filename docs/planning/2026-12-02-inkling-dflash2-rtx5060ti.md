@@ -1,8 +1,8 @@
 # Implementation plan: RTX 5060 Ti, GGUF, Inkling-2-Mini, and DFlash2
 
-**Date:** 2026-12-02  
-**Repository:** [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)  
-**Lineage:** [ryasrk/llm.asm](https://github.com/ryasrk/llm.asm), based on [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm)  
+**Date:** 2026-12-02
+**Repository:** [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)
+**Lineage:** [ryasrk/llm.asm](https://github.com/ryasrk/llm.asm), based on [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm)
 **Target hardware:** RTX 5060 Ti 16 GB, Fedora 44, NVIDIA driver 595.80, CUDA 13.3
 
 ## 1. Scope

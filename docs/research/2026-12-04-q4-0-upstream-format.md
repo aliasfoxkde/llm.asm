@@ -1,6 +1,6 @@
 # Q4_0 upstream storage and quantization rules
 
-**Date:** 2026-12-04  
+**Date:** 2026-12-04
 **Status:** Source-verified format contract for P1.7; implementation is not yet present.
 
 ## Scope and pinned source

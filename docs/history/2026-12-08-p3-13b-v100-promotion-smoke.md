@@ -1,6 +1,6 @@
 # P3.13b.1 — Bounded V100 host-to-device expert promotion smoke
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Status:** bounded test-only smoke passed; P3.13b remains open.
 
 Added `test_expert_host_promotion_cuda.c` and a Make target that takes the repository GPU lock exclusively and filters CUDA visibility to the configured V100 GPU1 UUID. The program independently reads the CUDA Driver API UUID and fails closed unless it matches `GPU-027a17b6-6c89-5218-6011-b90f4980362d`. It stages 4 KiB of deterministic bytes through P3.13a, acquires a host lease, performs a synchronous H2D copy and context fence, copies back, and checks exact byte parity. It then exercises host→GPU metadata movement and restores host metadata for test cleanup.

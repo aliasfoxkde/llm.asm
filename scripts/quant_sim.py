@@ -121,7 +121,7 @@ def lsm(z):
 
 def calibrate(sim, prompts, emax, stat):
     """e[name][layer] = per-32-block shifts that equalize the blocks of each 128-group"""
-    acc = {}
+    acc = {}  # type: ignore[var-annotated]
 
     def col(name, ln, x):
         n, K = x.shape
@@ -188,7 +188,7 @@ def main():
     quants = {
         "q32": lambda name, ln, x: fake_quant(x, 32),
         "q128": lambda name, ln, x: fake_quant(x, 128),
-        "q128b": lambda name, ln, x: fake_quant(x, 128, e[(name, ln)]),
+        "q128b": lambda name, ln, x: fake_quant(x, 128, e[(name, ln)]),  # type: ignore[index]
     }
     for nm in list(quants):
         for inp in INPUTS:  # e.g. q128b_down: only that input
@@ -197,7 +197,7 @@ def main():
                     lambda name, ln, x: quants[nm_](name, ln, x) if name == inp_ else x
                 )
             )(nm, inp)
-    kl = {s: [] for s in schemes}
+    kl = {s: [] for s in schemes}  # type: ignore[var-annotated]
     for i, p in enumerate(test):
         R = lsm(sim.forward(p))
         for s in schemes:

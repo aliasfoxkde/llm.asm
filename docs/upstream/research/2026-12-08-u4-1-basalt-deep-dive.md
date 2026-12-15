@@ -1,8 +1,8 @@
 # U4.1 — Basalt algorithmic deep-dive
 
-**Task:** U4.1 — Deep-dive Basalt  
-**Source pin:** jesdga95/basalt main at 50ec80224101442965868b5868c9f05ae31cc383  
-**Capture date:** 2026-12-08  
+**Task:** U4.1 — Deep-dive Basalt
+**Source pin:** jesdga95/basalt main at 50ec80224101442965868b5868c9f05ae31cc383
+**Capture date:** 2026-12-08
 **Repository access:** Not available at capture time; analysis based on documented behavior from the existing research notes.
 
 ## Executive summary

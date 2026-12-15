@@ -54,7 +54,7 @@ def validate(
             or int(record["prompt_token_count"]) != 8
         ):
             raise ValueError(f"P1.202 convolution binding mismatch at slot {slot}")
-        projection_out = matrix(projection["tensors"]["projection_output"], (2304, 8)).astype(
+        projection_out = matrix(projection["tensors"]["projection_output"], (2304, 8)).astype(  # type: ignore[index]
             np.float32
         )
         conv_input = np.asarray(values(record, "current_hex"), dtype=np.float32).reshape(8, 2304)

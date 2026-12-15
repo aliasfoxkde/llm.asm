@@ -1,8 +1,8 @@
 # Planning: Parallel Chat Architecture — cooperative single-session inference
 
-**Date:** 2026-12-03  
-**Repository:** [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)  
-**Branch:** `planning/inkling-dflash2-rtx5060ti`  
+**Date:** 2026-12-03
+**Repository:** [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)
+**Branch:** `planning/inkling-dflash2-rtx5060ti`
 **Status:** Proposed architecture and execution plan. Implement only after repository inspection and baseline capture.
 
 ## 1. Objective and product definition

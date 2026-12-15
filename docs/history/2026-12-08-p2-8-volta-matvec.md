@@ -1,6 +1,6 @@
 # P2.8 isolated Volta Q8 and ternary operator validation
 
-**Date:** 2026-12-08 UTC.  
+**Date:** 2026-12-08 UTC.
 **Disposition:** operator correctness passed on T5500 GPU1; production host dispatch and model execution remain unimplemented.
 
 ## What was exercised

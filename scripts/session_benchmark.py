@@ -318,7 +318,7 @@ def sync_blocks(ledger: TokenLedger, blocks: list[tuple[str, str]]) -> int:
 def _append_block(ledger: TokenLedger, block: tuple[str, str]) -> int:
     before = ledger.total_tokens
     ledger.append_segment(block[0], block[1])
-    return ledger.total_tokens - before
+    return ledger.total_tokens - before  # type: ignore[no-any-return]
 
 
 # ---------------------------------------------------------------------------

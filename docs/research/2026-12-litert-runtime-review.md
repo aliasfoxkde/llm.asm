@@ -1,7 +1,7 @@
 # Google LiteRT and LiteRT-LM: runtime architecture review
 
-**Snapshot:** 2026-12-05  
-**Repositories:** [LiteRT](https://github.com/google-ai-edge/LiteRT) and [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM).  
+**Snapshot:** 2026-12-05
+**Repositories:** [LiteRT](https://github.com/google-ai-edge/LiteRT) and [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM).
 **Status:** Architecture reference; no llm.asm dependency or port is approved here.
 
 ## Executive decision

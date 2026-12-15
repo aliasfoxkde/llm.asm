@@ -1,7 +1,7 @@
 # P7.3 Bounded Tensor-View and Mapping Lifetime API Design
 
-**Date:** 2026-12-13  
-**Task:** P7.3 - Define bounded tensor-view and mapping lifetime APIs  
+**Date:** 2026-12-13
+**Task:** P7.3 - Define bounded tensor-view and mapping lifetime APIs
 **Status:** Design document
 
 ## Overview

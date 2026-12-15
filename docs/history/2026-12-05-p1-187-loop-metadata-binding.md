@@ -1,6 +1,6 @@
 # P1.187 — Inkling loop plan bound to source metadata
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for fixed-loop visit and state-slot planning.
 
 ## Result

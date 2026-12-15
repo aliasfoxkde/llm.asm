@@ -1,6 +1,6 @@
 # Reinforcement learning and domain-adapter training research
 
-**Snapshot:** 2026-12-05  
+**Snapshot:** 2026-12-05
 **Status:** Research review; external recipes/results require independent reproduction.
 
 ## Executive direction

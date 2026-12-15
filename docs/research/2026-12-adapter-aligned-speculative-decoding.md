@@ -1,7 +1,7 @@
 # Adapter-aligned speculative decoding and a hybrid draft portfolio
 
-**Snapshot:** 2026-12-05  
-**Target:** Qwen4-35B-A3B first; Inkling-2-Mini remains a separate speculative target.  
+**Snapshot:** 2026-12-05
+**Target:** Qwen4-35B-A3B first; Inkling-2-Mini remains a separate speculative target.
 **Status:** Proposal; no Qwen4 draft checkpoint is claimed implemented or compatible.
 
 ## 1. Core thesis

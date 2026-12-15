@@ -62,32 +62,32 @@ class Engine:
             text=True,
             bufsize=1,
         )
-        line = self.p.stdout.readline()
+        line = self.p.stdout.readline()  # type: ignore[union-attr]
         if not line.startswith("READY"):
-            raise RuntimeError(f"engine failed to start: {line!r} {self.p.stderr.read()[-400:]}")
+            raise RuntimeError(f"engine failed to start: {line!r} {self.p.stderr.read()[-400:]}")  # type: ignore[union-attr]
         self.max_seq = int(line.split()[1])
 
     def send(self, s):
-        self.p.stdin.write(s + "\n")
-        self.p.stdin.flush()
+        self.p.stdin.write(s + "\n")  # type: ignore[union-attr]
+        self.p.stdin.flush()  # type: ignore[union-attr]
 
     def cmd(self, s):
         self.send(s)
-        line = self.p.stdout.readline()
+        line = self.p.stdout.readline()  # type: ignore[union-attr]
         if not line:
             raise RuntimeError("engine exited")
         return line.split()
 
     def gen(self, ids, max_tokens=12, temp=0, top_p=1000, seed=1, lp=0):
-        self.p.stdin.write(
+        self.p.stdin.write(  # type: ignore[union-attr]
             f"G {max_tokens} {temp} {top_p} {seed} 1000 {lp} 0 {len(ids)}\n"
             + ",".join(map(str, ids))
             + "\n"
         )
-        self.p.stdin.flush()
+        self.p.stdin.flush()  # type: ignore[union-attr]
         cached, toks, lines = None, [], []
         while True:
-            line = self.p.stdout.readline()
+            line = self.p.stdout.readline()  # type: ignore[union-attr]
             if not line:
                 raise RuntimeError("engine exited")
             f = line.split()
@@ -111,8 +111,8 @@ class Engine:
 
     def close(self):
         try:
-            self.p.stdin.write("Q\n")
-            self.p.stdin.flush()
+            self.p.stdin.write("Q\n")  # type: ignore[union-attr]
+            self.p.stdin.flush()  # type: ignore[union-attr]
             self.p.wait(timeout=60)
         except Exception:
             self.p.kill()

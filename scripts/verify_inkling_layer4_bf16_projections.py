@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 from verify_inkling_layer4_relative_logits import (
     capture_content_sha256,
@@ -17,7 +18,7 @@ from verify_inkling_layer4_relative_logits import (
 
 MODEL_SHA256 = "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb"
 INPUT_WIDTH = 2304
-PROJECTIONS = {
+PROJECTIONS: dict[str, dict[str, object]] = {
     "r": {"rows": 384, "shape": (2304, 384, 1, 1)},
     "sink": {"rows": 24, "shape": (2304, 24, 1, 1)},
 }
@@ -84,7 +85,7 @@ def main() -> int:
             if (
                 stage.get("type") != "f32"
                 or actual_shape != shape
-                or len(values) != math.prod(shape)
+                or len(values) != math.prod(shape)  # type: ignore[arg-type]
                 or not all(map(math.isfinite, values))
             ):
                 raise ValueError(f"{name} tensor shape, type, or values differ")
@@ -117,7 +118,7 @@ def main() -> int:
 
     results = {}
     for kind, descriptor in PROJECTIONS.items():
-        rows = descriptor["rows"]
+        rows = int(cast("int", descriptor["rows"]))
         payload = (args.weights / f"{kind}.bin").read_bytes()
         expected_bytes = INPUT_WIDTH * rows * 2
         if len(payload) != expected_bytes or len(payload) != int(metadata[f"{kind}_weight_bytes"]):

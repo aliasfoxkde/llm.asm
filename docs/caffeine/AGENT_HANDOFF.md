@@ -1,7 +1,7 @@
 # Agent handoff — Caffeine planning review
 
-**Branch:** planning/caffeine-runtime-poc-2026-12  
-**Mode:** review and refinement only; do not begin runtime implementation in this pass.  
+**Branch:** planning/caffeine-runtime-poc-2026-12
+**Mode:** review and refinement only; do not begin runtime implementation in this pass.
 **Execution gate:** start after the user's currently active llm.asm work has been merged and stable is the current integration point.
 
 ## 1. Objective

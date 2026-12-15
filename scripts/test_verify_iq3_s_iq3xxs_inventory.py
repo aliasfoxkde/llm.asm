@@ -92,7 +92,7 @@ class IQ3SInventoryTests(unittest.TestCase):
     def test_inventory_uses_exact_ranges_and_rejects_bad_content_range(self):
         names = sorted(("blk.9.ffn_gate_up_exps.weight",))
         payloads = {name: bytes([index]) * BLOCK_BYTES for index, name in enumerate(names)}
-        tensors = []
+        tensors: list[dict[str, object]] = []
         start = 100
         for name in names:
             tensors.append(
@@ -115,10 +115,12 @@ class IQ3SInventoryTests(unittest.TestCase):
             "artifact_sha256_pinned_not_recomputed": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
             "tensors": tensors,
         }
-        payload_by_range = {}
+        payload_by_range: dict[str, bytes] = {}
         for tensor in tensors:
-            first = tensor["offset"]
-            payload_by_range[f"bytes={first}-{first + BLOCK_BYTES - 1}"] = payloads[tensor["name"]]
+            first = int(str(tensor["offset"]))
+            payload_by_range[f"bytes={first}-{first + BLOCK_BYTES - 1}"] = payloads[
+                str(tensor["name"])
+            ]
 
         def opener(request, timeout):
             requested = request.headers["Range"]

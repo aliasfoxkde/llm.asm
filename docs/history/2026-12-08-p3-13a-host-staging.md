@@ -1,6 +1,6 @@
 # P3.13a — Bounded cold-source host staging
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Status:** implemented and validated; host-side primitive only.
 
 Added a fixed-capacity host staging backend coupled to the P3.10 residency registry. Callers provide an immutable source mapping and checked byte range. The stager enforces slot and byte ceilings, performs an exact copy, reports used/peak capacity, and rolls back the reservation when allocation fails so the expert can be retried. Acquires create unique residency leases; eviction is rejected while any lease is active. Stager-owned residency lifecycle operations must use the stager API.

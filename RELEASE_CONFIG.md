@@ -1,7 +1,7 @@
 # Release Configuration - Future Build Targets
 
-**Version:** 1.0.0+  
-**Status:** Planned  
+**Version:** 1.0.0+
+**Status:** Planned
 **Date:** 2026-12-10
 
 ## Overview
@@ -674,6 +674,6 @@ jobs:
 
 ---
 
-**Status:** Planned for v1.1.0+  
-**Priority:** High  
+**Status:** Planned for v1.1.0+
+**Priority:** High
 **Owner:** Release Engineering Team

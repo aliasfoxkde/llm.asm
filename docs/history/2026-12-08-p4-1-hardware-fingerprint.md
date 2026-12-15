@@ -1,6 +1,6 @@
 # P4.1 — Versioned hardware and execution-environment fingerprints
 
-**Generated:** 2026-12-08 18:34 UTC  
+**Generated:** 2026-12-08 18:34 UTC
 **Result:** P4.1 schema and two golden examples pass deterministic validation.
 
 The v1 JSON Schema covers CPU identity and runtime ISA, core topology, RAM and NUMA, every GPU's UUID/PCI identity/compute capability/VRAM/BAR1, three separate PCIe link values, NVLink, directional peer access, toolchain, backend driver/runtime versions, and separate project build identity/artifact hashes for each backend. Unknown values remain `null`; the schema does not equate hardware visibility with backend support.

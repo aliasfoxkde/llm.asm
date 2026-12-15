@@ -345,7 +345,7 @@ def persist_search_result(result_path: Path, store_root: Path) -> Path:
     target = store_root.resolve() / identity_sha / manifest["artifact_id"]
     if target.exists():
         verify_search_artifact(target)
-        return target
+        return target  # type: ignore[no-any-return]
 
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix=".pending-", dir=target.parent))
@@ -368,13 +368,13 @@ def persist_search_result(result_path: Path, store_root: Path) -> Path:
         shutil.rmtree(temporary, ignore_errors=True)
         if target.exists():
             verify_search_artifact(target)
-            return target
+            return target  # type: ignore[no-any-return]
         raise SearchArtifactError("artifact_store_write_failed") from exc
     except Exception:
         shutil.rmtree(temporary, ignore_errors=True)
         raise
     verify_search_artifact(target)
-    return target
+    return target  # type: ignore[no-any-return]
 
 
 def verify_search_artifact(artifact_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:

@@ -41,8 +41,8 @@ def main():
     ids = Tokenizer.from_file(a.tokenizer).encode(open(a.text).read()).ids
     lens = [int(x) for x in a.lens.split(",")]
     bins = a.bins.split(",")
-    kl = {b: [] for b in bins}
-    top = {b: [] for b in bins}
+    kl = {b: [] for b in bins}  # type: ignore[var-annotated]
+    top = {b: [] for b in bins}  # type: ignore[var-annotated]
     rng = np.random.default_rng(0)
     with tempfile.TemporaryDirectory() as td:
         for i in range(a.n):

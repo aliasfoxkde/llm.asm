@@ -1,6 +1,6 @@
 # P3.6b.2 — Qwen4 PLE prompt-prefill row trace
 
-**Captured:** 2026-12-09, T5500 at `192.168.0.203`  
+**Captured:** 2026-12-09, T5500 at `192.168.0.203`
 **Result:** the pinned upstream Qwen4 runtime produced the chat template and tokenized a 32-token prompt on CPU. The project reference contract converted those exact token IDs into 512 Qwen4 PLE row accesses. This closes the prompt-trace derivation subtask only.
 
 ## Capture and derivation

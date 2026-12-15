@@ -1,6 +1,6 @@
 # P3.1 — Memory-region contract prototype
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-08
 **Status:** contract and lifecycle tests pass; no runtime memory backend is claimed.
 
 Added `shared/memory_region.{h,c}` as a non-owning metadata/state model. It records backing type and address/size, logical and device owner, alignment, mutability, host pin state, generation, per-device mapping addresses and lengths, in-flight references, lifecycle state, and typed errors. The caller owns all backing/mapping allocations and serializes operations externally. Finalization requires `RETIRING`, zero references, and no device mappings; actual freeing remains with the owner.

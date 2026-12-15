@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from verify_inkling_flash_attn import dense_reference, parse_capture
@@ -55,7 +56,7 @@ def parse_gate(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]]
     opener = gzip.open if path.suffix == ".gz" else open
     metadata: dict[str, str] = {}
     tensors: dict[str, dict[str, object]] = {}
-    current: dict[str, str] | None = None
+    current: dict[str, object] | None = None
     with opener(path, "rt") as stream:
         if next(stream, "").rstrip("\n") != "format\tinkling-layer0-attn-gate-v1":
             raise ValueError("unsupported layer-0 gate trace format")
@@ -65,7 +66,7 @@ def parse_gate(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]]
                 raise ValueError(f"malformed gate trace at line {line_number}")
             if key == "stage":
                 if current is not None:
-                    tensors[current["stage"]] = {
+                    tensors[cast("str", current["stage"])] = {
                         "node": current["node"],
                         "type": current["type"],
                         "shape": current["shape"],
@@ -81,7 +82,7 @@ def parse_gate(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]]
                     raise ValueError(f"duplicate stage field {key}")
                 current[key] = value
                 if key == "values_hex":
-                    shape = tuple(int(dim) for dim in current["shape"].split(","))
+                    shape = tuple(int(dim) for dim in cast("str", current["shape"]).split(","))
                     values = np.fromiter(
                         (float.fromhex(item) for item in value.split(",")), dtype=np.float32
                     )
@@ -90,7 +91,7 @@ def parse_gate(path: Path) -> tuple[dict[str, str], dict[str, dict[str, object]]
                     current["shape"] = shape
                     current["values"] = values
     if current is not None:
-        tensors[current["stage"]] = {
+        tensors[cast("str", current["stage"])] = {
             "node": current["node"],
             "type": current["type"],
             "shape": current["shape"],
@@ -124,9 +125,11 @@ def q5_gate_record(path: Path) -> tuple[dict[str, str], dict[str, str]]:
 
 def tensor_array(tensors: dict[str, dict[str, object]], stage: str) -> np.ndarray:
     record = tensors[stage]
-    if record["type"] != "f32" or not np.isfinite(record["values"]).all():
+    if record["type"] != "f32" or not np.isfinite(cast("np.ndarray", record["values"])).all():
         raise ValueError(f"{stage} is not finite F32")
-    return record["values"].reshape(tuple(reversed(record["shape"])))
+    return cast("np.ndarray", record["values"]).reshape(
+        tuple(reversed(cast("tuple[int, ...]", record["shape"])))
+    )
 
 
 def main() -> int:
@@ -166,7 +169,7 @@ def main() -> int:
         tensor = tensors[name]
         if (
             tensor["shape"] != tuple(int(dim) for dim in shape.split(","))
-            or tensor["values"].size != count
+            or tensor["values"].size != count  # type: ignore[attr-defined]
         ):
             raise ValueError(f"{name} type/shape/count differs")
         if tensor["node"] != EXPECTED_NODES[name]:
@@ -211,10 +214,10 @@ def main() -> int:
     prior_output = np.fromiter(
         (float.fromhex(x) for x in prior_gate["projection_hex"].split(",")), dtype=np.float32
     )
-    gate_input = tensors["gate_input"]["values"].reshape((8, 2304))
-    gate_preact = tensors["gate_preact"]["values"].reshape((8, 3072))
-    gate_sigmoid = tensors["gate_sigmoid"]["values"].reshape((8, 3072))
-    gated = tensors["gated_attention"]["values"].reshape((8, 3072))
+    gate_input = tensors["gate_input"]["values"].reshape((8, 2304))  # type: ignore[attr-defined]
+    gate_preact = tensors["gate_preact"]["values"].reshape((8, 3072))  # type: ignore[attr-defined]
+    gate_sigmoid = tensors["gate_sigmoid"]["values"].reshape((8, 3072))  # type: ignore[attr-defined]
+    gated = tensors["gated_attention"]["values"].reshape((8, 3072))  # type: ignore[attr-defined]
     if gate_input.shape != (8, 2304) or gate_preact.shape != (8, 3072):
         raise ValueError("gate projection inputs do not use the captured eight-token layout")
     last_input = gate_input[-1]

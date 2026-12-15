@@ -1,6 +1,6 @@
 # Adaptive Inference Controller (AIC)
 
-**Status:** Proposed control-plane architecture; no runtime implementation is claimed.  
+**Status:** Proposed control-plane architecture; no runtime implementation is claimed.
 **Purpose:** Spend the least inference compute that satisfies a declared correctness/quality contract.
 
 ## 1. Control objective

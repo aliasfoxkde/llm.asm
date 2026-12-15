@@ -34,7 +34,7 @@ class InklingConvolutionReferenceTest(unittest.TestCase):
         cls.fixture = json.loads(FIXTURE.read_text())
 
     def _run_case(self, case: dict) -> dict:
-        return causal_conv1d_trace(
+        return causal_conv1d_trace(  # type: ignore[no-any-return]
             case["history"], case["current"], case["static_kernel"], case["dynamic_taps"]
         )
 
@@ -71,12 +71,14 @@ class InklingConvolutionReferenceTest(unittest.TestCase):
             assert_trace_matches(self, self._run_case(case), expected)
 
     def test_fixture_matches_independent_compiled_c_transcription(self):
-        compiler = shutil.which("cc")
-        self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
+        compiler = shutil.which("cc") or self.fail(
+            "C compiler required for independent scalar oracle"
+        )
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-conv-oracle"
             subprocess.run(
-                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)],
+                check=True,
             )
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True

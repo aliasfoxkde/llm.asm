@@ -118,7 +118,7 @@ class InklingControlReferenceTest(unittest.TestCase):
         source = Path(__file__).parent / "reference/inkling_operator_scalar_oracle.c"
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-operator-oracle"
-            subprocess.run([compiler, "-O2", str(source), "-lm", "-o", str(executable)], check=True)
+            subprocess.run([compiler, "-O2", str(source), "-lm", "-o", str(executable)], check=True)  # type: ignore[list-item]
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True
             ).stdout

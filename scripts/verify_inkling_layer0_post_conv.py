@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 
@@ -75,7 +76,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
                 raise ValueError(f"malformed capture line {line_number}")
             if key == "stage":
                 if current is not None:
-                    stages[current["stage"]] = current
+                    stages[current["stage"]] = current  # type: ignore[assignment]
                 current = {"stage": value}
             elif key in METADATA_KEYS or current is None:
                 if key in metadata:
@@ -92,10 +93,10 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
                     )
                     if math.prod(shape) != values.size:
                         raise ValueError(f"element count differs for {current['stage']}")
-                    current["shape"] = shape
+                    current["shape"] = shape  # type: ignore[assignment]
                     current["values"] = values
     if current is not None:
-        stages[current["stage"]] = current
+        stages[current["stage"]] = current  # type: ignore[assignment]
     return metadata, stages
 
 
@@ -103,7 +104,7 @@ def tensor(stages: dict[str, dict[str, object]], name: str, shape: tuple[int, ..
     record = stages[name]
     if record["shape"] != shape or record["type"] != "f32" or record["node"] != STAGES[name][1]:
         raise ValueError(f"captured tensor contract differs for {name}")
-    values = record["values"]
+    values = cast("np.ndarray", record["values"])
     if not np.isfinite(values).all():
         raise ValueError(f"non-finite data in {name}")
     return values.reshape(shape[::-1]).squeeze()

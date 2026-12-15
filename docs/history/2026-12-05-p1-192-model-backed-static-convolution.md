@@ -1,6 +1,6 @@
 # P1.192 — Model-backed static convolution/state validation
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for the captured layer 0 static FFN post-convolution use.
 
 ## Result

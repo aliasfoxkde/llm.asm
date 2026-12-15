@@ -44,7 +44,7 @@ def check_candidate(
             cc = version_tuple(str(gpu.get("compute_capability", "")))
             if gpu_uuid is not None and gpu.get("uuid") != gpu_uuid:
                 continue
-            if minimum_cc is not None and (cc is None or cc < version_tuple(str(minimum_cc))):
+            if minimum_cc is not None and (cc is None or cc < version_tuple(str(minimum_cc))):  # type: ignore[operator]
                 continue
             if minimum_vram is not None and gpu.get("vram_bytes", 0) < minimum_vram:
                 continue

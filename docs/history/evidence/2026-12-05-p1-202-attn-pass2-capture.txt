@@ -83,7 +83,7 @@ llama_model_loader: - type bf16:   57 tensors
 llama_model_loader: - type q2_0:    3 tensors
 print_info: file format = GGUF V3 (latest)
 print_info: file type   = IQ3_S - 3.4375 bpw
-print_info: file size   = 10.63 GiB (3.50 BPW) 
+print_info: file size   = 10.63 GiB (3.50 BPW)
 init_tokenizer: initializing tokenizer for type 2
 load: 45 unused tokens
 load: control token: 200049 '<|content_invoke_tool_json|>' is not marked as EOG

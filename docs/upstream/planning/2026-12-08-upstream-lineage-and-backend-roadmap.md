@@ -1,8 +1,8 @@
 # Upstream lineage, algorithm references and backend portability roadmap
 
-**Status:** proposed parallel workstream  
-**Baseline:** active fork commit 359734b109ef27b5ef96dc46b8298fe3fde613da  
-**Source pins:** [source-lock.json](../source-lock.json)  
+**Status:** proposed parallel workstream
+**Baseline:** active fork commit 359734b109ef27b5ef96dc46b8298fe3fde613da
+**Source pins:** [source-lock.json](../source-lock.json)
 **Task authority:** U1/U2/U3/U4 files under docs/upstream/tasks/
 
 ## Objective

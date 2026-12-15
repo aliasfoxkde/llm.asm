@@ -10,7 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -40,15 +40,16 @@ class BoundedSearchArtifactTests(unittest.TestCase):
         self.run_dir = self.root / "source-run"
         self.run_dir.mkdir()
         self.store = self.root / "store"
-        self.logs = {
-            ("one", 0): b"candidate one repeat zero\n",
-            ("one", 1): b"candidate one repeat one\n",
-            ("two", 0): b"candidate two repeat zero\n",
-            ("two", 1): b"candidate two repeat one\n",
+        self.logs: dict[tuple[str, int], bytes] = {
+            ("one", 0): b"candidate one repeat zero\n",  # type: ignore[dict-item]
+            ("one", 1): b"candidate one repeat one\n",  # type: ignore[dict-item]
+            ("two", 0): b"candidate two repeat zero\n",  # type: ignore[dict-item]
+            ("two", 1): b"candidate two repeat one\n",  # type: ignore[dict-item]
         }
         measurements: dict[str, list[dict]] = {"one": [], "two": []}
         observations = []
-        for (candidate_id, repeat), content in self.logs.items():
+        for key, content in self.logs.items():
+            candidate_id, repeat = cast("tuple[str, int]", key)
             path = self.run_dir / f"{candidate_id}-{repeat}.log"
             path.write_bytes(content)
             score = (10.0 if candidate_id == "one" else 11.0) + repeat * 0.1
@@ -147,7 +148,7 @@ class BoundedSearchArtifactTests(unittest.TestCase):
                 relative = measurement["log"]
                 self.assertEqual(
                     (output / relative).read_bytes(),
-                    self.logs[(candidate["candidate_id"], measurement["repeat_index"])],
+                    self.logs[(candidate["candidate_id"], measurement["repeat_index"])],  # type: ignore[index]
                 )
 
     def test_persist_is_idempotent_for_same_source_result(self) -> None:

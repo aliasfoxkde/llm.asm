@@ -1,6 +1,6 @@
 # P1.177 — Validate all observed Q6_K graph projections
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for the fixed-prompt Q6_K projection coverage and typed row-range oracle.
 
 ## Work

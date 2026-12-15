@@ -18,7 +18,7 @@ EVIDENCE = ROOT / "docs/history/evidence"
 
 
 def load(name: str) -> dict:
-    return json.loads((EVIDENCE / name).read_text())
+    return json.loads((EVIDENCE / name).read_text())  # type: ignore[no-any-return]
 
 
 class InklingGraphPlanTests(unittest.TestCase):

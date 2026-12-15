@@ -1,8 +1,8 @@
 # RS — runtime systems research and integration tasks
 
-**Status:** proposed  
-**Branch:** research/runtime-systems-vulkan-arxiv-2026-12  
-**Base:** planning/inkling-cpu-quant-hybrid-autotune at f7e0257800df47a6f43b1a7cf95e103cb0179664  
+**Status:** proposed
+**Branch:** research/runtime-systems-vulkan-arxiv-2026-12
+**Base:** planning/inkling-cpu-quant-hybrid-autotune at f7e0257800df47a6f43b1a7cf95e103cb0179664
 **Scope:** research, design and isolated proof-of-concept only. Production changes require task-specific approval.
 
 ## RS0 — Source, branch and ownership reconciliation

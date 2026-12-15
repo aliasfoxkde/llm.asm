@@ -133,8 +133,8 @@ def score_query_heads(
         offset_scores.append(trig + norm_score)
     stacked = np.stack(offset_scores, axis=0)
     if offset_aggregation == "mean":
-        return np.mean(stacked, axis=0)
-    return np.max(stacked, axis=0)
+        return np.asarray(np.mean(stacked, axis=0))
+    return np.asarray(np.max(stacked, axis=0))
 
 
 def aggregate_gqa_scores(
@@ -176,8 +176,8 @@ def aggregate_gqa_scores(
         axis=0,
     )
     if aggregation == "max":
-        return np.max(diagonal_groups, axis=1)
-    return np.mean(diagonal_groups, axis=1)
+        return np.asarray(np.max(diagonal_groups, axis=1))
+    return np.asarray(np.mean(diagonal_groups, axis=1))
 
 
 def select_keep_indices(

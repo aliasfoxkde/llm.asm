@@ -1,7 +1,7 @@
 # U1-U4 Progress Report
 
-**Date:** 2026-12-08 (updated)  
-**Branch:** planning/upstream-lineage-sass-portability-2026-12  
+**Date:** 2026-12-08 (updated)
+**Branch:** planning/upstream-lineage-sass-portability-2026-12
 **Current HEAD:** c1f6649
 
 ## Completed Tasks

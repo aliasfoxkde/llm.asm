@@ -1,6 +1,6 @@
 # P3.1 — Memory-region ownership and lifecycle contract
 
-**Status:** contract prototype and deterministic host tests complete; no memory backend or runtime integration.  
+**Status:** contract prototype and deterministic host tests complete; no memory backend or runtime integration.
 **Scope:** define the stable ownership/lifetime boundary before file-backed tables, pinned staging, or per-GPU residency are implemented.
 
 ## Region descriptor

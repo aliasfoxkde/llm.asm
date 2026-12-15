@@ -1,7 +1,7 @@
 # Quantization, RL training and LiteRT experiment plan
 
-**Plan date:** 2026-12-05  
-**Branch:** research/adapter-aligned-speculation-engram  
+**Plan date:** 2026-12-05
+**Branch:** research/adapter-aligned-speculation-engram
 **Status:** Proposed research and experiment plan; no runtime feature or benchmark is claimed implemented.
 
 ## 1. Decisions to preserve

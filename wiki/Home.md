@@ -1,7 +1,7 @@
 # llm.asm Wiki
 
-**Version:** 0.1.1  
-**Status:** Stable  
+**Version:** 0.1.1
+**Status:** Stable
 **Last Updated:** 2026-12-10
 
 ---
@@ -310,8 +310,8 @@ See [Roadmap](Project-Management/Roadmap) for detailed roadmap.
 
 ---
 
-**Current Version:** 0.1.1  
-**Status:** Stable  
+**Current Version:** 0.1.1
+**Status:** Stable
 **Last Updated:** 2026-12-10
 
 **[⬆ Back to Top](#llmasm-wiki)**

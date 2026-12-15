@@ -1,6 +1,6 @@
 # Research assessment: phase-specialized inference, GPU transport, and model state
 
-**Date:** 2026-12-10  
+**Date:** 2026-12-10
 **Disposition:** Adopt design patterns; do not copy third-party source or replace the current execution architecture.
 
 ## Executive decision
@@ -57,7 +57,7 @@ Key files: [DFlash2](https://github.com/Kryzern/ember-engine/blob/main/src/spec/
 
 ## 2. Disaggregated quantization: prefill and decode are different workloads
 
-Repository: https://github.com/IST-DASLab/disaggregated-quantization  
+Repository: https://github.com/IST-DASLab/disaggregated-quantization
 Paper: https://arxiv.org/abs/2609.26333
 
 Prompt prefill is a matrix-heavy, highly parallel workload; autoregressive decode is a small-batch, weight/memory-traffic-heavy workload. The best weight/activation representation need not be identical in both phases.
@@ -121,7 +121,7 @@ License: MIT. Key references: [support/parity matrix](https://github.com/nvdrive
 
 ## 4. LatentPort: programmable state, compaction and pair-specific transfer
 
-Repository: https://github.com/LatentPort/latentport  
+Repository: https://github.com/LatentPort/latentport
 Paper: https://arxiv.org/abs/2609.25053
 
 LatentPort's key abstraction is an immutable inference State, not a string prompt or a KV blob. Its state model distinguishes terminal hidden state (H), attention keys/values (K/V), convolution state (C), recurrent state (R), logical token clock and phase metadata, and exact model/runtime identity.

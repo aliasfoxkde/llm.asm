@@ -1,6 +1,6 @@
 # P1.175 — Map actual Inkling graph matrix operations to runtime formats
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for matrix-operation metadata observed in one pinned CPU prompt graph.
 
 ## Scope

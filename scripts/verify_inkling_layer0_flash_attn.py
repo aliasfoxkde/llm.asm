@@ -7,6 +7,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from verify_inkling_flash_attn import (
@@ -34,10 +35,10 @@ CONTRACTS = {
 
 
 def tensor_record(visit: dict[str, object], name: str) -> dict[str, object]:
-    record = visit["tensors"].get(name)
+    record = visit["tensors"].get(name)  # type: ignore[attr-defined]
     if record is None:
         raise ValueError(f"missing captured {name} tensor")
-    return record
+    return record  # type: ignore[no-any-return]
 
 
 def validate(
@@ -73,14 +74,14 @@ def validate(
         if record["type"] != type_name or record["shape"] != shape:
             raise ValueError(f"{name} type/shape differs: {record['type']} {record['shape']}")
         if type_name != "i32":
-            values = record["values"]
+            values = cast("np.ndarray", record["values"])
             if name == "mask":
                 if np.isposinf(values).any():
                     raise ValueError("mask contains positive infinity")
             elif not np.isfinite(values).all():
                 raise ValueError(f"{name} contains non-finite values")
     indices = tensor_record(visit, "relative_indices")["values"]
-    if np.any((indices < 0) | (indices >= 1025)):
+    if np.any((indices < 0) | (indices >= 1025)):  # type: ignore[operator]
         raise ValueError("relative-position indices exceed the 1025-entry table")
     sink = _tensor(visit, "sink", "f32", CONTRACTS["sink"][1])
     if not np.array_equal(sink, np.zeros_like(sink)):
@@ -95,14 +96,14 @@ def validate(
     if max_subtraction_error != 0.0:
         raise AssertionError(f"table-minus-learned-sink mismatch: {max_subtraction_error}")
 
-    scale = float.fromhex(visit["scale_hex"])
-    max_bias = float.fromhex(visit["max_bias_hex"])
-    softcap = float.fromhex(visit["logit_softcap_hex"])
+    scale = float.fromhex(visit["scale_hex"])  # type: ignore[arg-type]
+    max_bias = float.fromhex(visit["max_bias_hex"])  # type: ignore[arg-type]
+    softcap = float.fromhex(visit["logit_softcap_hex"])  # type: ignore[arg-type]
     if not math.isclose(
         scale, float(np.float32(1.0 / math.sqrt(128.0))), rel_tol=0.0, abs_tol=1e-9
     ):
         raise ValueError(f"attention scale differs: {scale}")
-    if max_bias != 0.0 or softcap != 0.0 or int(visit["flash_precision"]) != 10:
+    if max_bias != 0.0 or softcap != 0.0 or int(visit["flash_precision"]) != 10:  # type: ignore[call-overload]
         raise ValueError("flash-attention bias, softcap, precision, or context contract differs")
 
     actual = _tensor(visit, "output", "f32", CONTRACTS["output"][1])[0]
@@ -127,7 +128,7 @@ def validate(
         "output_elements": int(actual.size),
         "attention_max_absolute_error": max_error,
         "attention_mean_absolute_error": mean_error,
-        "n_kv_max_parameter": int(visit["n_kv_max"]),
+        "n_kv_max_parameter": int(visit["n_kv_max"]),  # type: ignore[call-overload]
         "table_sink_subtraction_max_absolute_error": max_subtraction_error,
         "absolute_tolerance": atol,
         "all_nonmask_float_tensors_finite": True,

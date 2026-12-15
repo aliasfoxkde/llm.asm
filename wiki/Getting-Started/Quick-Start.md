@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-**Version:** 0.1.1  
+**Version:** 0.1.1
 **Last Updated:** 2026-12-10
 
 ---
@@ -100,7 +100,7 @@ wget https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/
 cat > config.yaml << EOF
 model:
   path: tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
-  
+
 inference:
   threads: 4
   context_size: 2048
@@ -156,18 +156,18 @@ curl http://localhost:8080/v1/completions \
 model:
   path: model.gguf
   quantization: q4_k
-  
+
 inference:
   threads: 4
   context_size: 2048
   temperature: 0.7
   top_p: 0.9
   top_k: 40
-  
+
 server:
   host: 0.0.0.0
   port: 8080
-  
+
 logging:
   level: info
   file: llm-asm.log
@@ -180,16 +180,16 @@ logging:
 model:
   path: model.gguf
   quantization: q4_k
-  
+
 inference:
   device: cuda
   threads: 4
   context_size: 2048
-  
+
 gpu:
   device_id: 0
   memory_limit: 8GB
-  
+
 server:
   host: 0.0.0.0
   port: 8080

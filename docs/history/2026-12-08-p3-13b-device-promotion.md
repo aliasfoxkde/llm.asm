@@ -1,6 +1,6 @@
 # P3.13b — Bounded expert device residency and promotion
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Status:** bounded reusable primitive validated; P3.13b complete, P3.13c remains open.
 
 Added `shared/expert_device_promotion.{h,c}`. It owns bounded opaque device allocations, enforces slot/byte capacity, copies from a P3.13a host lease, requires a completion fence before publishing the GPU residency move, and retains the host allocation as a rollback replica. Successful device acquisitions return unique residency lease tokens and opaque device addresses; active leases block eviction. Eviction first transitions residency to EVICTING, releases the retained host replica and device allocation, then commits the cold state. A failed allocation, copy, or synchronization cleans the partial target while preserving the host copy and host residency. A code review then moved backend callbacks outside the manager spin lock and made synchronization unconditional after attempted copies, including failed copy callbacks; see the [review correction](2026-12-08-p3-13b-promotion-review-correction.md).

@@ -99,9 +99,9 @@ def main() -> int:
         f"max_abs_error={error:.8g}; tokens={tokens}; rows={rows}; K={width}; tail_rows={rows % 32}"
     )
     if not np.allclose(got, reference, rtol=2e-6, atol=2e-5):
-        token, row = np.unravel_index(np.argmax(np.abs(got - reference)), got.shape)
+        fail_token, fail_row = np.unravel_index(np.argmax(np.abs(got - reference)), got.shape)
         print(
-            f"FAIL token={token} row={row} got={got[token, row]:.9g} expected={reference[token, row]:.9g}"
+            f"FAIL token={fail_token} row={fail_row} got={got[fail_token, fail_row]:.9g} expected={reference[fail_token, fail_row]:.9g}"
         )
         return 1
     print("PASS: canonical DP4A batched matmul matched independent ternary/Q8 oracle")

@@ -1,6 +1,6 @@
 # Engram optimization and VIVERE knowledge-transfer research
 
-**Snapshot:** 2026-12-05  
+**Snapshot:** 2026-12-05
 **Target architecture:** Qwen4-35B-A3B first. This document does not claim Engram support exists in llm.asm.
 
 ## 1. Research objective

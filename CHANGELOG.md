@@ -119,6 +119,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-**Current Version:** 0.1.1  
-**Release Date:** 2026-12-10  
+**Current Version:** 0.1.1
+**Release Date:** 2026-12-10
 **Status:** Stable

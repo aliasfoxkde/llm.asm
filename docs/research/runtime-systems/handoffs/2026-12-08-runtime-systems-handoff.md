@@ -1,10 +1,10 @@
 # Agent handoff — runtime systems, Vulkan and arXiv research
 
-**Repository:** aliasfoxkde/llm.asm  
-**Branch:** research/runtime-systems-vulkan-arxiv-2026-12  
-**Draft PR:** [#7](https://github.com/aliasfoxkde/llm.asm/pull/7)  
-**Base:** planning/inkling-cpu-quant-hybrid-autotune  
-**Base commit:** f7e0257800df47a6f43b1a7cf95e103cb0179664  
+**Repository:** aliasfoxkde/llm.asm
+**Branch:** research/runtime-systems-vulkan-arxiv-2026-12
+**Draft PR:** [#7](https://github.com/aliasfoxkde/llm.asm/pull/7)
+**Base:** planning/inkling-cpu-quant-hybrid-autotune
+**Base commit:** f7e0257800df47a6f43b1a7cf95e103cb0179664
 **Scope:** research extraction, architecture and atomic implementation planning. Do not port code from reference projects.
 
 ## Mission

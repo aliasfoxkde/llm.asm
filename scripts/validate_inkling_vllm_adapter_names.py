@@ -35,7 +35,7 @@ def validate_names(
     pattern = re.compile(
         r"^base_model\.model\.model\.llm\.layers\.\d+\.attn\.([a-z_]+)\.lora_[AB]\.weight$"
     )
-    family_counts = {}
+    family_counts = {}  # type: ignore[var-annotated]
     for name in inventory.get("tensors", {}):
         match = pattern.fullmatch(name)
         if not match:

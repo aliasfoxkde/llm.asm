@@ -68,9 +68,9 @@ Welcome and overview
 
 ## 📊 Project Status
 
-**Version:** 0.1.1  
-**Status:** Stable  
-**Tests:** 64/64 passing (100%)  
+**Version:** 0.1.1
+**Status:** Stable
+**Tests:** 64/64 passing (100%)
 **Quality:** ✅ All checks passed
 
 ---

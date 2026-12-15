@@ -1,6 +1,6 @@
 # External code and research references for llm.asm
 
-**Reviewed:** 2026-12-05  
+**Reviewed:** 2026-12-05
 **Policy:** Reference, inspect, benchmark and selectively adapt. Do not add dependencies or copy code until architecture fit, license, maintenance status and attribution requirements are checked.
 
 ## Priority reference projects

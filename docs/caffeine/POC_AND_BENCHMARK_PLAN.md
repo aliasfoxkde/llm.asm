@@ -1,8 +1,8 @@
 # Caffeine PoC and benchmark plan
 
-**Status:** Proposed experiments. No result is claimed reproduced by this branch.  
-**Primary experimental vehicle:** Basalt.  
-**Initial target:** Qwen4-35B-A3B with one specific loop adapter/configuration.  
+**Status:** Proposed experiments. No result is claimed reproduced by this branch.
+**Primary experimental vehicle:** Basalt.
+**Initial target:** Qwen4-35B-A3B with one specific loop adapter/configuration.
 **Goal:** determine whether recurrent-depth execution can improve task completion time and quality before implementing it in a new low-level runtime.
 
 ## 1. Why a loop PoC is worth doing

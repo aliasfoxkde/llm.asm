@@ -1,6 +1,6 @@
 # P1.195 — Metadata-backed recurrent convolution slice planner
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for all pinned physical-layer convolution descriptors.
 
 ## Result

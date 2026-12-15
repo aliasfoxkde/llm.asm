@@ -32,7 +32,7 @@ EVIDENCE = ROOT / "docs/history/evidence"
 
 
 def load(path: str) -> dict:
-    return json.loads((EVIDENCE / path).read_text())
+    return json.loads((EVIDENCE / path).read_text())  # type: ignore[no-any-return]
 
 
 class RuntimeConfigCliTests(unittest.TestCase):
@@ -659,7 +659,7 @@ class RuntimeConfigCliTests(unittest.TestCase):
             if config["selection"]["backend"] != "cpu"
             else None
         )
-        return validate_config(config, hardware, model, gates, verified_hash, visible)
+        return validate_config(config, hardware, model, gates, verified_hash, visible)  # type: ignore[no-any-return]
 
     def recommendation_inputs(self, directory: Path) -> dict:
         model_file = directory / "qwen3-fixture.asmbin"

@@ -21,7 +21,7 @@ GPU 00000000:04:00.0
         Max                                            : 25.46 W
         Min                                            : 25.46 W
         Avg                                            : 25.46 W
-    GPU Memory Power Readings 
+    GPU Memory Power Readings
         Average Power Draw                             : N/A
         Instantaneous Power Draw                       : N/A
     Module Power Readings
@@ -32,4 +32,3 @@ GPU 00000000:04:00.0
         Default Power Limit                            : N/A
         Min Power Limit                                : N/A
         Max Power Limit                                : N/A
-

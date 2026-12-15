@@ -71,9 +71,9 @@ def run_qemu(cmd, goal, timeout):
     buf, seen = b"", False
     end = t0 + timeout
     while time.time() < end:
-        r, _, _ = select.select([p.stdout], [], [], 0.5)
+        r, _, _ = select.select([p.stdout], [], [], 0.5)  # type: ignore[type-var]
         if r:
-            d = os.read(p.stdout.fileno(), 65536)
+            d = os.read(p.stdout.fileno(), 65536)  # type: ignore[union-attr]
             if not d:
                 break
             sys.stdout.buffer.write(d)
@@ -87,9 +87,9 @@ def run_qemu(cmd, goal, timeout):
     if seen:  # drain briefly: gen mode prints the stats lines just before poweroff
         drain_end = time.time() + 3
         while time.time() < drain_end:
-            r, _, _ = select.select([p.stdout], [], [], 0.2)
+            r, _, _ = select.select([p.stdout], [], [], 0.2)  # type: ignore[type-var]
             if r:
-                d = os.read(p.stdout.fileno(), 65536)
+                d = os.read(p.stdout.fileno(), 65536)  # type: ignore[union-attr]
                 if not d:
                     break
                 sys.stdout.buffer.write(d)

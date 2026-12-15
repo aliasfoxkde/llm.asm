@@ -19,7 +19,7 @@ C_ORACLE = Path(__file__).parent / "reference/inkling_attention_output_scalar_or
 
 
 def run_case(inputs: dict, block_boundary: bool) -> dict:
-    return attention_output_residual_trace(
+    return attention_output_residual_trace(  # type: ignore[no-any-return]
         inputs["residual_stream"],
         inputs["attention_output"],
         inputs["gate_projection"],
@@ -99,12 +99,14 @@ class InklingAttentionOutputReferenceTest(unittest.TestCase):
             )
 
     def test_independent_compiled_c_trace_matches_fixture(self):
-        compiler = shutil.which("cc")
-        self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
+        compiler = shutil.which("cc") or self.fail(
+            "C compiler required for independent scalar oracle"
+        )
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-attention-output-oracle"
             subprocess.run(
-                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)],
+                check=True,
             )
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True

@@ -1,9 +1,9 @@
 # Current single-session and request-coalescing implementation audit
 
-**Date:** 2026-12-08  
-**Repository:** aliasfoxkde/llm.asm  
-**Audit branch:** planning/single-agent-session-optimization-2026-12  
-**Base commit:** d18f9a2847fc3d92e2858ea35ba22a94509490cf  
+**Date:** 2026-12-08
+**Repository:** aliasfoxkde/llm.asm
+**Audit branch:** planning/single-agent-session-optimization-2026-12
+**Base commit:** d18f9a2847fc3d92e2858ea35ba22a94509490cf
 **Review type:** source and design audit; no local runtime or benchmark was executed
 
 ## Executive assessment

@@ -1,8 +1,8 @@
 # P7.1 Inkling IQ3_S Model Execution Contract
 
-**Date:** 2026-12-13  
-**Task:** P7.1 - Reconcile the selected model execution contract  
-**Model:** Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf  
+**Date:** 2026-12-13
+**Task:** P7.1 - Reconcile the selected model execution contract
+**Model:** Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
 **Architecture:** `inkling2_loop` (GGUF v3)
 
 ## Artifact Identity

@@ -26,7 +26,7 @@ nasm --version
    ```bash
    # Fedora/RHEL
    sudo dnf install nasm cuda-toolkit python3-devel
-   
+
    # Ubuntu/Debian
    sudo apt install nasm cuda-toolkit python3-dev
    ```
@@ -91,7 +91,7 @@ ls -la models/qwen3-1.7b-q4_k_m/
    ```bash
    # Use provided script
    python3 scripts/download_model.py qwen3-1.7b
-   
+
    # Or manually download from Hugging Face
    ```
 
@@ -206,7 +206,7 @@ python3 scripts/validate_config.py
    ```bash
    # Kill existing process
    pkill llm-server
-   
+
    # Or use different port
    # Edit config file
    port: 8081
@@ -253,7 +253,7 @@ curl http://localhost:8080/v1/models
    ```bash
    # Check firewall rules
    sudo firewall-cmd --list-all
-   
+
    # Allow port if needed
    sudo firewall-cmd --add-port=8080/tcp --permanent
    sudo firewall-cmd --reload
@@ -446,6 +446,6 @@ If you can't resolve an issue:
 
 ---
 
-**Status:** Initial troubleshooting guide  
-**Last Updated:** 2026-12-11  
+**Status:** Initial troubleshooting guide
+**Last Updated:** 2026-12-11
 **Next Review:** 2026-12-18

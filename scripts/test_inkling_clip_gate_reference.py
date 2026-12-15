@@ -70,12 +70,14 @@ class InklingClipGateReferenceTest(unittest.TestCase):
             self.assertAlmostEqual(actual["gate.output.1"], expected["gate.output.1"], delta=1e-12)
 
     def test_fixture_matches_independent_compiled_c_transcription(self):
-        compiler = shutil.which("cc")
-        self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
+        compiler = shutil.which("cc") or self.fail(
+            "C compiler required for independent scalar oracle"
+        )
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-clip-gate-oracle"
             subprocess.run(
-                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)],
+                check=True,
             )
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True

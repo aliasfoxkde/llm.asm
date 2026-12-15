@@ -34,7 +34,7 @@ class InklingLoopConfig:
                 raise ValueError(f"{keys[field]} must be an integer")
         if type(values["varying"]) is not bool:
             raise ValueError("inkling2_loop.loop.varying must be boolean")
-        config = cls(**values)
+        config = cls(**values)  # type: ignore[arg-type]
         config.validate()
         return config
 

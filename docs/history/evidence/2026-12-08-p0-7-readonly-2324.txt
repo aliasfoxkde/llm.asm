@@ -1,6 +1,6 @@
 System identity:
 Dell Inc.
-Precision WorkStation T5500  
+Precision WorkStation T5500
 Not Specified
 SMBIOS power-supply structures (type 39):
 # dmidecode 3.5
@@ -77,7 +77,7 @@ GPU 00000000:04:00.0
         Max                                            : 25.94 W
         Min                                            : 25.46 W
         Avg                                            : 25.53 W
-    GPU Memory Power Readings 
+    GPU Memory Power Readings
         Average Power Draw                             : N/A
         Instantaneous Power Draw                       : N/A
     Module Power Readings

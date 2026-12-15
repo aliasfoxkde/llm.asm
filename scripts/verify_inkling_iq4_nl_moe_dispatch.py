@@ -59,7 +59,7 @@ def records(path: Path):
                 raise ValueError(f"duplicate multi-token trace field {key}")
             target[key] = value
             if key == "projection_hex":
-                result.append(current)
+                result.append(current)  # type: ignore[arg-type]
                 current = None
     if current is not None:
         raise ValueError("unterminated multi-token record")

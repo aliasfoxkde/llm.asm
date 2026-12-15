@@ -30,7 +30,7 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
     tensors = visit["tensors"]
 
     def tensor(name: str) -> np.ndarray:
-        record = tensors.get(name)
+        record = tensors.get(name)  # type: ignore[attr-defined]
         if record is None:
             raise ValueError(f"missing captured {name} tensor")
         return record["values"].reshape(tuple(reversed(record["shape"])))
@@ -59,9 +59,9 @@ def dense_reference(visit: dict[str, object]) -> np.ndarray:
     mask = mask[0, 0]
     relative_logits = relative_logits[0]
     indices = indices[0, 0]
-    scale = np.float32(float.fromhex(visit["scale_hex"]))
-    max_bias = float.fromhex(visit["max_bias_hex"])
-    softcap = np.float32(float.fromhex(visit["logit_softcap_hex"]))
+    scale = np.float32(float.fromhex(visit["scale_hex"]))  # type: ignore[arg-type]
+    max_bias = float.fromhex(visit["max_bias_hex"])  # type: ignore[arg-type]
+    softcap = np.float32(float.fromhex(visit["logit_softcap_hex"]))  # type: ignore[arg-type]
     if max_bias != 0.0 or softcap != 0.0:
         raise ValueError("dense reference currently requires zero ALiBi bias and softcap")
     if sink.size != query_heads:

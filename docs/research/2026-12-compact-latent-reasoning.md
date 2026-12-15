@@ -1,7 +1,7 @@
 # Compact latent reasoning and dynamic compute allocation
 
-**Snapshot:** 2026-12-05  
-**Status:** Research proposal. No compact-reasoning trainer, Qwen4 runtime change or dynamic router is claimed implemented.  
+**Snapshot:** 2026-12-05
+**Status:** Research proposal. No compact-reasoning trainer, Qwen4 runtime change or dynamic router is claimed implemented.
 **Primary objective:** preserve or improve task correctness while reducing unnecessary external reasoning tokens, redundant latent computation, end-to-end latency and memory traffic.
 
 ## 1. Core design

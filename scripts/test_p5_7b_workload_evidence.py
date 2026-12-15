@@ -107,9 +107,9 @@ class WorkloadEvidenceTests(unittest.TestCase):
         for repetition in range(1, 4):
             stem = LONG_CONTEXT / f"gpu1-long-prefill-{repetition}"
             log = stem.with_suffix(".stderr").read_text()
-            outputs.append(re.search(r"GEN_TOKENS:(\d+)", log).group(1))
+            outputs.append(re.search(r"GEN_TOKENS:(\d+)", log).group(1))  # type: ignore[union-attr]
             rates.append(
-                float(re.search(r"prefill: 1024 tok in [\d.]+ ms \(([\d.]+) tok/s\)", log).group(1))
+                float(re.search(r"prefill: 1024 tok in [\d.]+ ms \(([\d.]+) tok/s\)", log).group(1))  # type: ignore[union-attr]
             )
             self.assertIn("Exit status: 0", stem.with_suffix(".time").read_text())
         self.assertEqual(outputs, ["38297"] * 3)
@@ -128,8 +128,8 @@ class WorkloadEvidenceTests(unittest.TestCase):
     def test_two_request_cpu_concurrency_matches_serial_quality_and_manifest(self) -> None:
         manifest = json.loads((CONCURRENCY / "manifest.json").read_text())
         expected = manifest["workload"]["expected_response"].encode()
-        serial_outputs = []
-        concurrent_outputs = []
+        serial_outputs = []  # type: ignore[var-annotated]
+        concurrent_outputs = []  # type: ignore[var-annotated]
         for repetition in range(1, 4):
             for slot in ("a", "b"):
                 for mode, records in (
@@ -244,7 +244,7 @@ class WorkloadEvidenceTests(unittest.TestCase):
         measured: dict[str, dict[str, list[float]]] = {}
         for backend in ("cpu", "gpu1"):
             values = []
-            rates = {"prefill": [], "decode": []}
+            rates = {"prefill": [], "decode": []}  # type: ignore[var-annotated]
             for repetition in range(1, 4):
                 stem = NATURAL_CONTEXT / f"{backend}-{repetition}"
                 log = stem.with_suffix(".stderr").read_text()

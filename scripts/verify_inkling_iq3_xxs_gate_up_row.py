@@ -9,6 +9,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from ggml_q8_k import quantize_q8_k
@@ -281,7 +282,7 @@ def validate(
         activation_payload_sha256 = hashlib.sha256(packed_activation).hexdigest()
         blocks_per_row = INPUT_WIDTH // 256
         row_bytes = blocks_per_row * 98
-        operator_result = []
+        operator_result: list[dict[str, object]] = []
         selected_payload_sha256 = None
 
         with tempfile.TemporaryDirectory(prefix="p1-246-iq3-xxs-") as temp:
@@ -341,27 +342,27 @@ def validate(
                     weight_row = gguf.f.read(row_bytes)
                     if len(weight_row) != row_bytes:
                         raise ValueError("truncated IQ3_XXS row payload")
-                    actual = ctypes.c_float()
+                    scalar_actual = ctypes.c_float()
                     status = function(
                         weight_row,
                         packed_activation,
                         blocks_per_row,
-                        ctypes.byref(actual),
+                        ctypes.byref(scalar_actual),
                     )
                     if status != 0:
                         raise ValueError("IQ3_XXS scalar row API rejected valid row")
                     expected = float(projection[token_index, route_index, output_row])
-                    error = abs(float(actual.value) - expected)
+                    error = abs(float(scalar_actual.value) - expected)
                     if error > ATOL:
                         raise AssertionError(
-                            f"row {output_row}: scalar {actual.value} differs from capture "
+                            f"row {output_row}: scalar {scalar_actual.value} differs from capture "
                             f"{expected} by {error} > {ATOL}"
                         )
                     operator_result.append(
                         {
                             "output_row": output_row,
                             "weight_row_sha256": hashlib.sha256(weight_row).hexdigest(),
-                            "scalar_output": float(actual.value),
+                            "scalar_output": float(scalar_actual.value),
                             "upstream_output": expected,
                             "absolute_error": error,
                         }
@@ -382,7 +383,9 @@ def validate(
             "projection_mode": "bounded full-row range" if all_rows else "selected scalar rows",
             "output_rows_validated": INPUT_WIDTH if all_rows else len(operator_result),
             "checked_rows": operator_result,
-            "maximum_absolute_error": max(item["absolute_error"] for item in operator_result),
+            "maximum_absolute_error": max(
+                cast("list[float]", [item["absolute_error"] for item in operator_result])
+            ),
             "tolerance": ATOL,
             "full_runtime_claim": False,
             "performance_claim": False,

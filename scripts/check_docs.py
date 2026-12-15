@@ -62,8 +62,8 @@ def check(root: Path) -> list[str]:
 
     index = (docs / "TASKS.md").read_text(encoding="utf-8")
     for task_file in task_files:
-        relative = task_file.relative_to(docs).as_posix()
-        if relative not in index:
+        relative = task_file.relative_to(docs).as_posix()  # type: ignore[assignment]
+        if relative not in index:  # type: ignore[operator]
             errors.append(f"task list missing from docs/TASKS.md: {relative}")
     return errors
 

@@ -44,7 +44,7 @@ def parse(path: Path):
             else:
                 if k in current:
                     raise ValueError(f"duplicate {k} in callback record")
-                current[k] = v
+                current[k] = v  # type: ignore[assignment]
     if current:
         records.append(current)
     return meta, records

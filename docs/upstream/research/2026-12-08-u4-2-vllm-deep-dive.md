@@ -1,8 +1,8 @@
 # U4.2 — vLLM algorithmic deep-dive
 
-**Task:** U4.2 — Deep-dive vLLM  
-**Source pin:** vllm-project/vllm main at bcf33c0fe2389ad9ad19033a0d3a6a99e1d45e90  
-**Capture date:** 2026-12-08  
+**Task:** U4.2 — Deep-dive vLLM
+**Source pin:** vllm-project/vllm main at bcf33c0fe2389ad9ad19033a0d3a6a99e1d45e90
+**Capture date:** 2026-12-08
 **Evidence class:** source-inspected. Primary evidence is the existing research notes (section 2) plus direct inspection of the pinned upstream sources: `vllm/v1/kv_offload/ARCHITECTURE.md` (at 5799338f), `vllm/model_executor/models/qwen3_dflash.py` (at 5799338f), and `vllm/config/parallel.py` (at bcf33c0f). No independent reproduction or runtime observation was performed.
 
 ## Executive summary

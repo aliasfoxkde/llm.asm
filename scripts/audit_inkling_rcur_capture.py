@@ -62,7 +62,7 @@ def main() -> int:
 
     inventory = json.loads(args.inventory.read_text())
     metadata = inventory["metadata"]
-    expected_metadata = {
+    expected_metadata: dict[str, object] = {
         "inkling2_loop.attention.relative_length": 16,
         "inkling2_loop.attention.relative_extent": 1024,
         "inkling2_loop.attention.relative_clip": 8.0,

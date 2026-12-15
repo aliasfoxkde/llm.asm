@@ -283,7 +283,7 @@ def import_profile_bundle(
 
 def _visible_uuids(args: argparse.Namespace) -> list[str] | None:
     if args.visible_gpu_uuid:
-        return args.visible_gpu_uuid
+        return args.visible_gpu_uuid  # type: ignore[no-any-return]
     if "CUDA_VISIBLE_DEVICES" not in os.environ:
         return None
     return [item for item in os.environ["CUDA_VISIBLE_DEVICES"].split(",") if item]

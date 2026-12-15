@@ -40,4 +40,4 @@ def dequantize_q8_0(blocks: bytes, elements: int) -> np.ndarray:
     data = np.frombuffer(blocks, dtype=np.uint8).reshape(-1, BLOCK_BYTES)
     scales = data[:, :2].copy().view("<f2").reshape(-1).astype(np.float32)
     qs = data[:, 2:].copy().view(np.int8).astype(np.float32)
-    return (qs * scales[:, None]).reshape(-1)
+    return np.asarray((qs * scales[:, None]).reshape(-1))

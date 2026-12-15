@@ -19,7 +19,7 @@ def read_sample(
 ) -> dict:
     candidate = candidate or (workers if workers != 1 else 2)
     path = raw_dir / (f"pair-{pair:02d}-candidate-{candidate:02d}-{mode}-workers-{workers}.json")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))  # type: ignore[no-any-return]
 
 
 def check_sample(sample: dict, mode: str, workers: int) -> None:
@@ -142,8 +142,8 @@ def main() -> int:
         verify_run(manifest_path, raw_dir)
     combined = json.loads((ROOT / "repeat-summary.json").read_text(encoding="utf-8"))
     for workers in WORKERS[1:]:
-        stage_ratios = []
-        process_ratios = []
+        stage_ratios = []  # type: ignore[var-annotated]
+        process_ratios = []  # type: ignore[var-annotated]
         for manifest_path, _ in manifests:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             direct = manifest["pool_over_spawn_comparisons"][str(workers)]

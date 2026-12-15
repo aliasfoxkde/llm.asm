@@ -200,7 +200,7 @@ def main():
                 m[p] = rnd.randrange(256)
             cases.append((f"random#{i} ({region})", bytes(m)))
 
-        bad, stats = [], {}
+        bad, stats = [], {}  # type: ignore[var-annotated]
         path = os.path.join(td, "case.asmbin")
         for name, blob in cases:
             open(path, "wb").write(blob)

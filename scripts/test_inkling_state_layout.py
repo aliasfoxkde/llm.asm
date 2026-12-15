@@ -21,7 +21,7 @@ EVIDENCE = ROOT / "docs/history/evidence"
 
 
 def load(name: str) -> dict:
-    return json.loads((EVIDENCE / name).read_text())
+    return json.loads((EVIDENCE / name).read_text())  # type: ignore[no-any-return]
 
 
 class InklingStateLayoutTests(unittest.TestCase):
@@ -87,7 +87,7 @@ class InklingStateLayoutTests(unittest.TestCase):
         slices = build_conv_state_slices(self.inventory["metadata"], self.catalog)
         self.assertEqual(len(slices), 24 * 4)
         self.assertEqual(max(item.channel_end for item in slices), 6656)
-        by_layer = {}
+        by_layer = {}  # type: ignore[var-annotated]
         for item in slices:
             by_layer.setdefault(item.physical_layer, []).append(item)
         for _layer, items in by_layer.items():

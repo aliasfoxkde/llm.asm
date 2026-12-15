@@ -418,19 +418,19 @@ def validate(
         "blk.11.ffn_res_query.weight": (2304,),
     }
     if compute_router_logits:
-        controller_tensors["blk.11.ffn_gate_inp.weight"] = (2304, 128)
+        controller_tensors["blk.11.ffn_gate_inp.weight"] = (2304, 128)  # type: ignore[assignment]
     if compute_router_bias:
         controller_tensors["blk.11.exp_probs_b.bias"] = (128,)
     if controller_projection_trace:
         controller_tensors.update(
             {
-                "blk.11.loop_ffn_ctrl_down.weight": (4608, 64),
-                "blk.11.loop_ffn_ctrl_gain.weight": (64, 2304),
-                "blk.11.loop_ffn_ctrl_forget.weight": (64, 2304),
+                "blk.11.loop_ffn_ctrl_down.weight": (4608, 64),  # type: ignore[dict-item]
+                "blk.11.loop_ffn_ctrl_gain.weight": (64, 2304),  # type: ignore[dict-item]
+                "blk.11.loop_ffn_ctrl_forget.weight": (64, 2304),  # type: ignore[dict-item]
             }
         )
     if message_trace:
-        controller_tensors["blk.11.loop_msg_query.weight"] = (2304, 4)
+        controller_tensors["blk.11.loop_msg_query.weight"] = (2304, 4)  # type: ignore[assignment]
     catalog_tensors = load_catalog_payloads(model, controller_tensors)
     catalog_weight, weight_descriptor = catalog_tensors["blk.11.ffn_norm.weight"]
     catalog_query, query_descriptor = catalog_tensors["blk.11.ffn_res_query.weight"]
@@ -533,9 +533,9 @@ def validate(
                         )
                     raw_states[2] = computed_current.reshape(8, 2304)
                 if compute_initial_token_state:
-                    if initial_token_state.tobytes() != raw_states[1].tobytes():
+                    if initial_token_state.tobytes() != raw_states[1].tobytes():  # type: ignore[union-attr]
                         raise AssertionError(f"computed initial token state differs at slot {slot}")
-                    raw_states[1] = initial_token_state.copy()
+                    raw_states[1] = initial_token_state.copy()  # type: ignore[union-attr]
                 if layer5_raw_operands_trace:
                     layer5_records = layer5_visits[slot]
                     contract = layer5_records.get("layer5_output_contract", {})
@@ -1230,14 +1230,14 @@ def validate(
     computed_route_ids = None
     if compute_router_topk:
         computed_route_ids = {
-            slot: np.asarray(router_result["computed_route_ids_by_slot"][slot], dtype=np.int32)
+            slot: np.asarray(router_result["computed_route_ids_by_slot"][slot], dtype=np.int32)  # type: ignore[index]
             for slot in ("11", "29", "41")
         }
     computed_normalized_route_weights = None
     if compute_router_normalization:
         computed_normalized_route_weights = {
             slot: np.asarray(
-                router_result["computed_normalized_weights_by_slot"][slot],
+                router_result["computed_normalized_weights_by_slot"][slot],  # type: ignore[index]
                 dtype=np.float32,
             )
             for slot in ("11", "29", "41")
@@ -1263,7 +1263,7 @@ def validate(
             route_ids_overrides=computed_route_ids,
             normalized_route_weights_overrides=computed_normalized_route_weights,
             router_weight_scale=(
-                router_result["router_weight_scale"] if compute_router_normalization else 1.0
+                router_result["router_weight_scale"] if compute_router_normalization else 1.0  # type: ignore[index]
             ),
         )
     )

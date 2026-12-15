@@ -22,7 +22,8 @@ def chk(rc, what):
     if rc != 0:
         name = C.c_char_p()
         cu.cuGetErrorName(rc, C.byref(name))
-        raise RuntimeError(f"{what} failed: {rc} {name.value}")
+        err_name = name.value.decode(errors="replace") if name.value else "unknown"
+        raise RuntimeError(f"{what} failed: {rc} {err_name}")
 
 
 class GPU:
@@ -48,7 +49,7 @@ class GPU:
         """Launch geometry a kernel declares as `<name>_geom = {rows_per_block, threads}` (the
         host reads the same global; see shared/gpu.asm)."""
         if not hasattr(self, "_geom"):
-            self._geom = {}
+            self._geom = {}  # type: ignore[var-annotated]
         if name not in self._geom:
             p, n = C.c_uint64(), C.c_size_t()
             if (
@@ -106,9 +107,9 @@ class GPU:
             if isinstance(a, float):
                 objs.append(C.c_float(a))
             elif isinstance(a, tuple) and a[0] == "u64":
-                objs.append(C.c_uint64(a[1]))
+                objs.append(C.c_uint64(a[1]))  # type: ignore[arg-type]
             else:
-                objs.append(C.c_uint32(a))
+                objs.append(C.c_uint32(a))  # type: ignore[arg-type]
         params = (C.c_void_p * len(objs))(*[C.cast(C.pointer(o), C.c_void_p) for o in objs])
         gx, gy = grid if isinstance(grid, tuple) else (grid, 1)
         chk(
@@ -529,9 +530,9 @@ def main():
         gs = np.abs(rng.standard_normal((M, K // 128))).astype(np.float32) + 0.01
         W = T * np.repeat(gs, 128, axis=1)
         packed = quantize_matrix_q8_0_row_split(W)
-        raw = np.frombuffer(packed, dtype=np.uint8).reshape(M, K + K // 16)
-        wq = raw[:, :K].view(np.int8).astype(np.int64)
-        wsc = raw[:, K:].copy().view("<f2").astype(np.float32)
+        raww = np.frombuffer(packed, dtype=np.uint8).reshape(M, K + K // 16)
+        wq = raww[:, :K].view(np.int8).astype(np.int64)
+        wsc = raww[:, K:].copy().view("<f2").astype(np.float32)
         dW = g.up(np.frombuffer(packed, dtype=np.uint8))
         tstride = K // 4 + K // 16
         dT, dflag = g.alloc(M * tstride), g.up(np.zeros(1, np.uint32))
@@ -1133,10 +1134,10 @@ def main():
         Tm[3, 128:160] = 0  # zero leader block of a group
         gs = np.abs(rng.standard_normal((M, K // 128))).astype(np.float32) + 0.01
         packed = quantize_matrix_q8_0_row_split(Tm * np.repeat(gs, 128, axis=1))
-        raw = np.frombuffer(packed, dtype=np.uint8).reshape(M, K + K // 16)
-        wq = raw[:, :K].view(np.int8).astype(np.int64)
+        raww = np.frombuffer(packed, dtype=np.uint8).reshape(M, K + K // 16)
+        wq = raww[:, :K].view(np.int8).astype(np.int64)
         wsc = (
-            raw[:, K:].copy().view("<f2").astype(np.float64).reshape(M, -1, 4).max(axis=2)
+            raww[:, K:].copy().view("<f2").astype(np.float64).reshape(M, -1, 4).max(axis=2)
         )  # group scale
         dW = g.up(np.frombuffer(packed, dtype=np.uint8))
         tstride = K // 4 + K // 16

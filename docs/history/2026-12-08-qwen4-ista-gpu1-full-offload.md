@@ -1,7 +1,7 @@
 # P0.19f.1 — Official ISTA Qwen4 IQ3_XXS full GPU1 smoke
 
-**Captured:** 2026-12-08 UTC  
-**Host:** Dell Precision T5500 at `192.168.0.203`  
+**Captured:** 2026-12-08 UTC
+**Host:** Dell Precision T5500 at `192.168.0.203`
 **Result:** full-offload model load and deterministic chat request passed on physical GPU1 using the upstream llama.cpp reference. This is not an `llm.asm` Qwen4 route or a quiet-host performance baseline.
 
 ## Setup

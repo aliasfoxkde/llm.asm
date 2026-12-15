@@ -1,6 +1,6 @@
 # Runtime systems, Vulkan and inference research
 
-**Snapshot:** 2026-12-08. Exact inspected revisions are recorded in source-lock.json.  
+**Snapshot:** 2026-12-08. Exact inspected revisions are recorded in source-lock.json.
 **Status:** research and planning only. No external runtime code is copied or ported.
 
 ## Executive decision

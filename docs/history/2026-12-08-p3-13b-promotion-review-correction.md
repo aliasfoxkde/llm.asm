@@ -1,7 +1,7 @@
 # P3.13b promotion lifecycle review and correction
 
-**Review baseline:** `4a449d4` (`feat(memory): add bounded expert device promotion`).  
-**Reviewed scope:** `shared/expert_device_promotion.{h,c}`, host-replica lifecycle, fake backend tests and exact-UUID CUDA smoke.  
+**Review baseline:** `4a449d4` (`feat(memory): add bounded expert device promotion`).
+**Reviewed scope:** `shared/expert_device_promotion.{h,c}`, host-replica lifecycle, fake backend tests and exact-UUID CUDA smoke.
 **Disposition:** two confirmed findings corrected and retested before closing P3.13b.
 
 ## F-001 — Avoid holding the manager spin lock during backend transfers

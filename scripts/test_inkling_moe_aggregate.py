@@ -76,7 +76,7 @@ class AggregateTests(unittest.TestCase):
         output: np.ndarray,
         experts: int = 7,
     ) -> int:
-        return self.aggregate(
+        return self.aggregate(  # type: ignore[no-any-return]
             values.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             weights.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
             ids.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),

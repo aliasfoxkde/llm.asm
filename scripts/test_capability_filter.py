@@ -17,7 +17,7 @@ EVIDENCE = ROOT / "docs/history/evidence"
 
 
 def load(relative: str) -> dict:
-    return json.loads((EVIDENCE / relative).read_text())
+    return json.loads((EVIDENCE / relative).read_text())  # type: ignore[no-any-return]
 
 
 class CapabilityFilterTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class CapabilityFilterTests(unittest.TestCase):
     def check(
         self, candidate: dict, hardware_doc: dict, model_doc: dict, gates: dict | None = None
     ) -> list[str]:
-        return check_candidate(
+        return check_candidate(  # type: ignore[no-any-return]
             candidate,
             hardware_doc["hardware"],
             hardware_doc["execution_environment"],

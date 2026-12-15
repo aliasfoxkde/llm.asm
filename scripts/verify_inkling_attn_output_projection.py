@@ -52,17 +52,17 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, object]]]:
                 current_index = int(value)
                 current = visits.setdefault(current_index, {"visit": current_index, "tensors": {}})
             elif key == "stage":
-                current["stage"] = value
+                current["stage"] = value  # type: ignore[index]
             elif key == "shape":
-                current["shape"] = tuple(int(x) for x in value.split(","))
+                current["shape"] = tuple(int(x) for x in value.split(","))  # type: ignore[index]
             elif key == "values_hex":
-                shape = current["shape"]
+                shape = current["shape"]  # type: ignore[index]
                 values = np.fromiter((float.fromhex(x) for x in value.split(",")), dtype=np.float32)
-                if math.prod(shape) != values.size:
+                if math.prod(shape) != values.size:  # type: ignore[arg-type]
                     raise ValueError(f"element count mismatch at visit {current_index}")
-                current["tensors"][current["stage"]] = (shape, values)
+                current["tensors"][current["stage"]] = (shape, values)  # type: ignore[index]
             elif key in ("slot", "node"):
-                current[key] = value
+                current[key] = value  # type: ignore[index]
             elif current is None and key in ("source_revision", "prompt", "prompt_token_count"):
                 metadata[key] = value
             else:
@@ -82,7 +82,7 @@ def matrix(values: tuple[tuple[int, ...], np.ndarray], shape: tuple[int, ...]) -
     ne, flat = values
     if ne[: len(shape)] != shape or any(dim != 1 for dim in ne[len(shape) :]):
         raise ValueError(f"expected GGML shape {shape}, found {ne}")
-    array = flat.reshape(tuple(reversed(ne)))
+    array: np.ndarray = flat.reshape(tuple(reversed(ne)))
     while array.ndim > 2 and array.shape[0] == 1:
         array = array[0]
     return array
@@ -111,11 +111,11 @@ def validate(model_path: Path, visits: list[dict[str, object]], atol: float) -> 
         if visit.get("visit") != i or visit.get("slot") != str(SLOTS[i]):
             raise ValueError(f"visit/slot mismatch at index {i}")
         tensors = visit["tensors"]
-        if set(tensors) != STAGES:
+        if set(tensors) != STAGES:  # type: ignore[call-overload]
             raise ValueError(f"incomplete projection capture at slot {SLOTS[i]}")
-        x_source = matrix(tensors["projection_input"], (3072, 8)).astype(np.float32)
-        actual = matrix(tensors["projection_output"], (2304, 8)).astype(np.float64)
-        gated = matrix(tensors["gated_attention"], (3072, 8)).astype(np.float64)
+        x_source = matrix(tensors["projection_input"], (3072, 8)).astype(np.float32)  # type: ignore[index]
+        actual = matrix(tensors["projection_output"], (2304, 8)).astype(np.float64)  # type: ignore[index]
+        gated = matrix(tensors["gated_attention"], (3072, 8)).astype(np.float64)  # type: ignore[index]
         if not np.array_equal(x_source.astype(np.float64), gated):
             raise AssertionError(
                 f"projection input differs from gated attention at slot {SLOTS[i]}"
@@ -168,7 +168,7 @@ def main() -> int:
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(
         f"PASS layer-11 Q8_0 output projection slots 11/29/41; worst max abs error "
-        f"{max(row['maximum_absolute_error'] for row in result['visits']):.6g}"
+        f"{max(row['maximum_absolute_error'] for row in result['visits']):.6g}"  # type: ignore[attr-defined]
     )
     return 0
 

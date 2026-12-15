@@ -124,7 +124,7 @@ def verify_inventory(
                 if opener is not None:
                     response = opener(req, timeout=180)
                 else:
-                    response = session.get(
+                    response = session.get(  # type: ignore[union-attr]
                         artifact_url,
                         headers=dict(req.header_items()),
                         timeout=(30, 180),
@@ -143,14 +143,16 @@ def verify_inventory(
                     f"{i}/{len(ts)} {t['name']} retry after transient request error: {type(exc).__name__}"
                 )
                 time.sleep(2**attempt)
-        with response:
+        with response:  # type: ignore[union-attr]
             status = getattr(response, "status", getattr(response, "status_code", None))
             if status != 206:
                 raise ValueError(f"expected HTTP 206 for {t['name']}, got {status}")
-            if response.headers.get("Content-Range") != f"bytes {start}-{end}/{SIZE}":
+            if response.headers.get("Content-Range") != f"bytes {start}-{end}/{SIZE}":  # type: ignore[union-attr]
                 raise ValueError(f"unexpected Content-Range for {t['name']}")
             rec = verify_stream(
-                t, response.raw if hasattr(response, "raw") else response, chunk_elements
+                t,
+                response.raw if hasattr(response, "raw") else response,  # type: ignore[union-attr]
+                chunk_elements,
             )
         out.append(rec)
         total += size

@@ -1,8 +1,8 @@
 # Adapter portfolio and logical routing plan
 
-**Plan date:** 2026-12-05  
-**Branch:** research/adapter-aligned-speculation-engram  
-**Status:** Proposed; documentation and research plan only.  
+**Plan date:** 2026-12-05
+**Branch:** research/adapter-aligned-speculation-engram
+**Status:** Proposed; documentation and research plan only.
 **Research basis:** [Domain-specialized LoRA portfolios and logical routing](../research/2026-12-domain-specialized-lora-routing.md).
 
 ## 1. Decision

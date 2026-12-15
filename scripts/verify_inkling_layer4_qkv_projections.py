@@ -11,6 +11,7 @@ import math
 import struct
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -202,7 +203,7 @@ def main() -> int:
             raise ValueError(f"{key.upper()} weight payload length differs")
         if sha256_bytes(weight_payload) != WEIGHT_PAYLOAD_SHA256[key]:
             raise ValueError(f"{key.upper()} weight payload hash differs from the pinned fixture")
-        rows = int(contract["rows"])
+        rows = int(contract["rows"])  # type: ignore[call-overload]
         expected_weight_metadata = {
             f"projection_{key}_weight_name": f"blk.4.attn_{key}.weight",
             f"projection_{key}_weight_type_id": str(contract["type_id"]),
@@ -226,11 +227,14 @@ def main() -> int:
             or output_stage["type"] != "f32"
             or bridge_input["shape"] != (WIDTH, TOKENS, 1, 1)
             or bridge_input["type"] != "f32"
-            or not np.array_equal(input_stage["values"], bridge_input["values"])
+            or not np.array_equal(
+                cast("np.ndarray", input_stage["values"]),
+                cast("np.ndarray", bridge_input["values"]),
+            )
         ):
             raise ValueError(f"{key.upper()} projection graph boundary differs from P1.404")
-        activations = input_stage["values"].reshape(TOKENS, WIDTH)
-        upstream = output_stage["values"].reshape(TOKENS, rows)
+        activations = cast("np.ndarray", input_stage["values"]).reshape(TOKENS, WIDTH)
+        upstream = cast("np.ndarray", output_stage["values"]).reshape(TOKENS, rows)
         assembly_errors: list[float] = []
         upstream_errors: list[float] = []
         reference_errors: list[float] = []
@@ -243,14 +247,18 @@ def main() -> int:
             "q4_K": decode_q4_k,
             "q5_K": decode_q5_k,
             "q6_K": decode_q6_k,
-        }[contract["type"]]
+        }[cast("str", contract["type"])]
         decoded = decoder(weight_payload, (rows, WIDTH))
 
         for token in range(TOKENS):
             expected_packed = quantize_q8_k(activations[token])
-            if int(contract["mode"]) != 0:
+            if int(cast("int", contract["mode"])) != 0:
                 actual, packed = run_project(
-                    args.runner, int(contract["mode"]), rows, weight_payload, activations[token]
+                    args.runner,
+                    int(cast("int", contract["mode"])),
+                    rows,
+                    weight_payload,
+                    activations[token],
                 )
                 if packed != expected_packed:
                     raise ValueError(
@@ -308,7 +316,7 @@ def main() -> int:
                 max(attribution_residuals) if attribution_residuals else None
             ),
             "assembly_q8_k_payload_sha256_by_token": q8_hashes,
-            "project_assembly_kernel_available": int(contract["mode"]) != 0,
+            "project_assembly_kernel_available": int(cast("int", contract["mode"])) != 0,
         }
 
     result = {
@@ -327,7 +335,7 @@ def main() -> int:
         "upstream_bridge_sha256": hashlib.sha256(args.upstream_bridge.read_bytes()).hexdigest(),
         "projections": results,
         "blocking_formats": ["IQ4_XS"]
-        if not results["q"]["project_assembly_kernel_available"]
+        if not results["q"]["project_assembly_kernel_available"]  # type: ignore[index]
         else [],
         "layer4_q_decode_oracle_validated": True,
         "layer4_q_project_assembly_parity_validated": True,

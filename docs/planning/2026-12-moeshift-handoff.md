@@ -1,8 +1,8 @@
 # Agent handoff: MoEShift SSD-backed expert working set
 
-**Repository:** aliasfoxkde/llm.asm  
-**Research branch:** research/moeshift-ssd-expert-offload-2026-12  
-**Research PR:** https://github.com/aliasfoxkde/llm.asm/pull/9  
+**Repository:** aliasfoxkde/llm.asm
+**Research branch:** research/moeshift-ssd-expert-offload-2026-12
+**Research PR:** https://github.com/aliasfoxkde/llm.asm/pull/9
 **Scope of this PR:** research, planning and tasks only. No runtime code is authorized in this branch.
 
 ## Objective

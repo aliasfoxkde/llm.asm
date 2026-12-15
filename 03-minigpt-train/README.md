@@ -214,39 +214,39 @@ Test model: `L=2, D=64, H=4, FF=128, V=65` (`90,560` params), `B=2, T=16`, `10` 
 ## Text Generation Evolution (`--prompt "ROMEO:\n"`, `--temp 0.8 --topp 0.95`)
 
 - **Step 0 (`val_loss = 4.1906`, random init):**
-  > `ROMEO:`  
-  > `!IeTXZpKVp`  
-  > `i3u&J3`  
-  > `rBbfhCcNUs`  
+  > `ROMEO:`
+  > `!IeTXZpKVp`
+  > `i3u&J3`
+  > `rBbfhCcNUs`
   > `!RUl$tV-.U&3vRt,fWzutkFXEer.;;a;wa,x'.XV-Vm,sf.XjB.qI.zvLGp.$S ?wyORAR$:Tf!L3'XFX`
 - **Step 300 (`val_loss = 1.8123`, English words and verse rhythm emerge):**
-  > `ROMEO:`  
-  > `Your bad the tall thy find for against and good`  
-  > `When thy say what head of my truposed manious`  
+  > `ROMEO:`
+  > `Your bad the tall thy find for against and good`
+  > `When thy say what head of my truposed manious`
   > `Wellike fair to dayes sain, these hither work;`
 - **Step 600 (`val_loss = 1.6768`, speaker turns and character names):**
-  > `ROMEO:`  
-  > `But thou hast your most far was your stick.`  
-  > `SICINIUS:`  
-  > `Go is no meet to the earth / Is am there too all authors.`  
-  > `First Murderer:`  
+  > `ROMEO:`
+  > `But thou hast your most far was your stick.`
+  > `SICINIUS:`
+  > `Go is no meet to the earth / Is am there too all authors.`
+  > `First Murderer:`
   > `No with thy tongue may to an the duke,`
 - **Step 1200 (`val_loss = 1.5310`, multi-character Romeo & Juliet dialogue):**
-  > `ROMEO:`  
-  > `If now not this father, let them to make thee.`  
-  > `BENVOLIO:`  
-  > `Why, sir, what I am a most learned by you.`  
-  > `JULIET:`  
+  > `ROMEO:`
+  > `If now not this father, let them to make thee.`
+  > `BENVOLIO:`
+  > `Why, sir, what I am a most learned by you.`
+  > `JULIET:`
   > `I will not malice to fine and there's all.`
 - **Checkpoint `--load checkpoints/shakespeare.ckpt --sample-only --prompt "KING RICHARD:\n"` (`--temp 0.75 --topp 0.92`):**
-  > `KING RICHARD:`  
-  > `Hark, come, sir, thou shalt be the face.`  
-  > `KING RICHARD II:`  
-  > `Why, will I am the noble suitors and home:`  
-  > `Where had you before I go with her king.`  
-  > `KING EDWARD IV:`  
-  > `Why, ay, my lord?`  
-  > `PRINCE:`  
+  > `KING RICHARD:`
+  > `Hark, come, sir, thou shalt be the face.`
+  > `KING RICHARD II:`
+  > `Why, will I am the noble suitors and home:`
+  > `Where had you before I go with her king.`
+  > `KING EDWARD IV:`
+  > `Why, ay, my lord?`
+  > `PRINCE:`
   > `What's the love are so desire is my mother?`
 
 ---

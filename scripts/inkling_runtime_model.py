@@ -78,7 +78,7 @@ class InklingRuntimeModel:
             raise ValueError("model is not validated")
 
         view = self.catalog.get(name)
-        return self.payloads.read_range(name, 0, view.byte_size)
+        return self.payloads.read_range(name, 0, view.byte_size)  # type: ignore[no-any-return]
 
     def read_tensor_range(self, name: str, offset: int, length: int) -> bytes:
         """Read a bounded byte range from a tensor."""
@@ -87,7 +87,7 @@ class InklingRuntimeModel:
         if not self._validated:
             raise ValueError("model is not validated")
 
-        return self.payloads.read_range(name, offset, length)
+        return self.payloads.read_range(name, offset, length)  # type: ignore[no-any-return]
 
     def verify_identity(self) -> None:
         """Re-verify the source file identity."""

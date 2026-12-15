@@ -1,6 +1,6 @@
 # P0.7 — audit of the historical 188 W V100 sample
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-08
 **Scope:** reconcile the raw `nvidia-smi dmon` record with NVIDIA's documented power telemetry. This is a read-only source/evidence audit; no GPU workload or power-setting change was made.
 
 ## Evidence

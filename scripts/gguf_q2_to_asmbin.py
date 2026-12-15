@@ -393,7 +393,7 @@ def main():
 
     # Plug the GGUF reader into export_weights' safetensors hooks.
     # the exporter only looks at the tensor names of this header (q_norm present? lm_head?)
-    hf_names = {n: {} for n in map(gguf_to_hf_name, g.tensors) if n}
+    hf_names = {n: {} for n in map(gguf_to_hf_name, g.tensors) if n}  # type: ignore[var-annotated]
     ew.load_safetensors_header = lambda path: (hf_names, 0)
     ew.read_tensor_f32 = lambda f, hdr, off, name: g.read_f32(hf_to_gguf_name(name))
 

@@ -1,7 +1,7 @@
 # Post-current-scope runtime integration and engineering-quality plan
 
-**Status:** proposed follow-on program  
-**Planning baseline:** implementation branch head `8584fd350f6d92b305b9d4aa35b49388cf77e347` on 2026-12-07  
+**Status:** proposed follow-on program
+**Planning baseline:** implementation branch head `8584fd350f6d92b305b9d4aa35b49388cf77e347` on 2026-12-07
 **Task authority:** [Phase 7](../tasks/phase-7-inkling-runtime-integration.md) and [Phase 8](../tasks/phase-8-engineering-quality-ci.md)
 
 ## Objective

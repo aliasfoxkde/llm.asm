@@ -1,7 +1,7 @@
 # P0.19b.2 — CPU quality-pilot runtime preflight
 
-**Captured:** 2026-12-08 00:49 UTC  
-**Host:** Dell Precision T5500, `192.168.0.203`  
+**Captured:** 2026-12-08 00:49 UTC
+**Host:** Dell Precision T5500, `192.168.0.203`
 **Status:** shared llama.cpp binary loaded all three pinned model configurations on CPU; 100-item scoring has not started.
 
 ## Runtime and artifact checks

@@ -220,7 +220,7 @@ def verify(
         ]
     )
     lib.inkling_conv_apply.restype = ctypes.c_int
-    lib.inkling_conv_slice_init.argtypes = [ctypes.POINTER(ConvSlice), ctypes.c_int] + [
+    lib.inkling_conv_slice_init.argtypes = [ctypes.POINTER(ConvSlice), ctypes.c_int] + [  # type: ignore[assignment]
         ctypes.c_size_t
     ] * 3
     lib.inkling_conv_slice_init.restype = ctypes.c_int
@@ -433,16 +433,16 @@ def verify(
             raise ValueError("reset/replay modified recurrent state outside the selected slice")
         result = {
             "schema": "llm.asm.inkling-static-convolution-validation",
-            "schema_version": 1,
+            "schema_version": 1,  # type: ignore[dict-item]
             "model_sha256": catalog.source["sha256"],
-            "tensor": {
+            "tensor": {  # type: ignore[dict-item]
                 "name": view.name,
                 "type": view.ggml_type_name,
                 "shape_gguf_order": list(view.shape),
                 "byte_size": view.byte_size,
                 "payload_sha256": hashlib.sha256(source_kernel).hexdigest(),
             },
-            "visit": {
+            "visit": {  # type: ignore[dict-item]
                 "physical_layer": visit.physical_layer,
                 "pass_index": visit.pass_index,
                 "state_slot": visit.state_slot,
@@ -451,36 +451,36 @@ def verify(
                 "channel_end": state_slice.channel_end,
             },
             "prompt": record["prompt"],
-            "prompt_token_count": int(record["prompt_token_count"]),
-            "tokens_captured": token_count,
-            "channels": channels,
-            "history_len": history_len,
-            "source_kernel_bytes_match": True,
+            "prompt_token_count": int(record["prompt_token_count"]),  # type: ignore[dict-item]
+            "tokens_captured": token_count,  # type: ignore[dict-item]
+            "channels": channels,  # type: ignore[dict-item]
+            "history_len": history_len,  # type: ignore[dict-item]
+            "source_kernel_bytes_match": True,  # type: ignore[dict-item]
             **(
-                {"scalar_vs_upstream_convolution_residual_max_abs_error": maximum_error}
+                {"scalar_vs_upstream_convolution_residual_max_abs_error": maximum_error}  # type: ignore[dict-item]
                 if current_override is None
-                else {"scalar_vs_independent_reference_max_abs_error": maximum_error}
+                else {"scalar_vs_independent_reference_max_abs_error": maximum_error}  # type: ignore[dict-item]
             ),
             "comparison_reference": comparison_reference,
             **(
                 {
-                    "captured_ffn_out_max_abs_error": output_reference_max_error,
-                    "captured_ffn_out_tolerance": output_reference_tolerance,
+                    "captured_ffn_out_max_abs_error": output_reference_max_error,  # type: ignore[dict-item]
+                    "captured_ffn_out_tolerance": output_reference_tolerance,  # type: ignore[dict-item]
                 }
                 if output_reference is not None
                 else {}
             ),
-            "tolerance": tolerance,
-            "updated_history_matches_source_tail": True,
-            "state_outside_selected_slice_unchanged": True,
-            "bulk_and_two_chunk_outputs_exact": True,
-            "chunked_history_matches_source_tail": True,
-            "reset_replay_outputs_exact": True,
-            "nonselected_graph_state_slots_unchanged": other_slots_unchanged,
-            "role_bound_c_dispatch": True,
-            "graph_visit_bound_c_dispatch": True,
+            "tolerance": tolerance,  # type: ignore[dict-item]
+            "updated_history_matches_source_tail": True,  # type: ignore[dict-item]
+            "state_outside_selected_slice_unchanged": True,  # type: ignore[dict-item]
+            "bulk_and_two_chunk_outputs_exact": True,  # type: ignore[dict-item]
+            "chunked_history_matches_source_tail": True,  # type: ignore[dict-item]
+            "reset_replay_outputs_exact": True,  # type: ignore[dict-item]
+            "nonselected_graph_state_slots_unchanged": other_slots_unchanged,  # type: ignore[dict-item]
+            "role_bound_c_dispatch": True,  # type: ignore[dict-item]
+            "graph_visit_bound_c_dispatch": True,  # type: ignore[dict-item]
             "checked_state_slots": layout.cache_slots,
-            "whole_model_inference_or_performance_claim": False,
+            "whole_model_inference_or_performance_claim": False,  # type: ignore[dict-item]
         }
         return result
     finally:

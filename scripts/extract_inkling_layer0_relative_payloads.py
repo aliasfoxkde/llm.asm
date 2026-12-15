@@ -50,7 +50,7 @@ def main() -> int:
             payload = reader.read_range(name, 0, byte_size)
             path = args.out_dir / filename
             path.write_bytes(payload)
-            result["tensors"][name] = {
+            result["tensors"][name] = {  # type: ignore[index]
                 "file": filename,
                 "type_id": type_id,
                 "shape": list(shape),

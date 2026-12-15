@@ -42,7 +42,7 @@ class InklingMoeReferenceTest(unittest.TestCase):
     def _trace(self, **overrides) -> dict:
         inputs = dict(self.fixture["inputs"])
         inputs.update(overrides)
-        return sigmoid_topk_trace(**inputs)
+        return sigmoid_topk_trace(**inputs)  # type: ignore[no-any-return]
 
     def test_sigmoid_topk_weights_and_expert_output_match_fixture(self):
         assert_trace_matches(self, self._trace(), self.fixture["expected"])
@@ -68,12 +68,14 @@ class InklingMoeReferenceTest(unittest.TestCase):
             assert_trace_matches(self, self._trace(), expected)
 
     def test_fixture_matches_independent_compiled_c_transcription(self):
-        compiler = shutil.which("cc")
-        self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
+        compiler = shutil.which("cc") or self.fail(
+            "C compiler required for independent scalar oracle"
+        )
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-moe-oracle"
             subprocess.run(
-                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)],
+                check=True,
             )
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True

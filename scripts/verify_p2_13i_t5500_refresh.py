@@ -30,7 +30,7 @@ def read_logits(path: Path) -> list[float]:
     values = struct.unpack(f"<{len(payload) // 4}f", payload)
     if not all(math.isfinite(value) for value in values):
         raise SystemExit(f"non-finite logits in {path.name}")
-    return values
+    return list(values)
 
 
 def logsumexp(values: list[float]) -> float:

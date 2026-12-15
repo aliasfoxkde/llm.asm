@@ -36,35 +36,35 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    
+
     strategy:
       matrix:
         python-version: ['3.8', '3.9', '3.10', '3.11']
-    
+
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
-    
+
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install pytest
-    
+
     - name: Run benchmark platform tests
       run: |
         python -m pytest tests/test_emit_benchmark_manifest.py tests/test_sanitize_benchmark_export.py tests/test_validate_benchmark_manifest.py tests/test_generate_benchmark_dataset.py tests/test_benchmark_deployment_baseline.py tests/test_run_benchmark_workflow.py -v
-    
+
     - name: Test workflow script
       run: |
         python scripts/run_benchmark_workflow.py \
           docs/formats/fixtures/manifest-submitted.json \
           /tmp/test-output \
           /tmp/test-dataset
-    
+
     - name: Validate fixtures
       run: |
         python scripts/validate_benchmark_manifest.py docs/formats/fixtures/manifest-submitted.json

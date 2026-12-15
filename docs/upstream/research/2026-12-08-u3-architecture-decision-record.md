@@ -1,7 +1,7 @@
 # U3 — Selective-port architecture decision record
 
-**Task:** U3.0-U3.6 — Selective-port architecture decision  
-**Date:** 2026-12-08  
+**Task:** U3.0-U3.6 — Selective-port architecture decision
+**Date:** 2026-12-08
 **Evidence class:** source-inspected from U2 (backend compatibility matrix) and U4 (algorithmic research)
 
 ## Executive summary
@@ -20,134 +20,134 @@ This architecture decision record evaluates whether any part of the new upstream
 
 ### SASS toolchain
 
-**Value:** Target-specific assembler/disassembler for SM70/SM86/SM120  
-**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/  
-**License:** Unknown (assume proprietary/research use only)  
-**Dependencies:** NVIDIA driver/NVRM, direct device access  
-**Testability:** Low (requires specific hardware)  
-**Conflicts:** None (separate from fork PTX path)  
+**Value:** Target-specific assembler/disassembler for SM70/SM86/SM120
+**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/
+**License:** Unknown (assume proprietary/research use only)
+**Dependencies:** NVIDIA driver/NVRM, direct device access
+**Testability:** Low (requires specific hardware)
+**Conflicts:** None (separate from fork PTX path)
 **Disposition:** **Reject** — no measured advantage, high maintenance cost
 
 ### Selected kernels/algorithms
 
-**Value:** Target-specific SASS kernel packs for SM86/SM120  
-**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/  
-**License:** Unknown  
-**Dependencies:** SASS toolchain, target-specific hardware  
-**Testability:** Low (requires specific hardware)  
-**Conflicts:** None (separate from fork PTX path)  
+**Value:** Target-specific SASS kernel packs for SM86/SM120
+**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/
+**License:** Unknown
+**Dependencies:** SASS toolchain, target-specific hardware
+**Testability:** Low (requires specific hardware)
+**Conflicts:** None (separate from fork PTX path)
 **Disposition:** **Reject** — copying kernel source or machine bytes is not a port
 
 ### NVRM/Linux host
 
-**Value:** Direct device-node/NVRM path without libcuda.so.1 dependency  
-**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/  
-**License:** Unknown  
-**Dependencies:** Linux kernel, NVRM driver  
-**Testability:** Low (requires specific hardware)  
-**Conflicts:** None (separate from fork CUDA Driver API path)  
+**Value:** Direct device-node/NVRM path without libcuda.so.1 dependency
+**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/
+**License:** Unknown
+**Dependencies:** Linux kernel, NVRM driver
+**Testability:** Low (requires specific hardware)
+**Conflicts:** None (separate from fork CUDA Driver API path)
 **Disposition:** **Reject** — high complexity, no measured advantage
 
 ### UEFI driver stack
 
-**Value:** Bare-metal execution without OS  
-**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/  
-**License:** Unknown  
-**Dependencies:** UEFI firmware, MMU, command submission  
-**Testability:** Very low (requires bare-metal hardware)  
-**Conflicts:** None (separate from fork OS-based path)  
+**Value:** Bare-metal execution without OS
+**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/
+**License:** Unknown
+**Dependencies:** UEFI firmware, MMU, command submission
+**Testability:** Very low (requires bare-metal hardware)
+**Conflicts:** None (separate from fork OS-based path)
 **Disposition:** **Reject** — very high complexity, no measured advantage
 
 ### CLI/server
 
-**Value:** Not inventoried in this audit  
-**Source:** alesha-pro/llm.asm @ 4329d9dd  
-**License:** Unknown  
-**Dependencies:** Unknown  
-**Testability:** Unknown  
-**Conflicts:** Unknown  
+**Value:** Not inventoried in this audit
+**Source:** alesha-pro/llm.asm @ 4329d9dd
+**License:** Unknown
+**Dependencies:** Unknown
+**Testability:** Unknown
+**Conflicts:** Unknown
 **Disposition:** **Defer** — not inventoried, no value assessment
 
 ### Scheduler/cache
 
-**Value:** Not inventoried in this audit  
-**Source:** alesha-pro/llm.asm @ 4329d9dd  
-**License:** Unknown  
-**Dependencies:** Unknown  
-**Testability:** Unknown  
-**Conflicts:** Unknown  
+**Value:** Not inventoried in this audit
+**Source:** alesha-pro/llm.asm @ 4329d9dd
+**License:** Unknown
+**Dependencies:** Unknown
+**Testability:** Unknown
+**Conflicts:** Unknown
 **Disposition:** **Defer** — not inventoried, no value assessment
 
 ### Model loader
 
-**Value:** GGUF-oriented execution path, .asmbin v1/v2/v3/v4 format support  
-**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/  
-**License:** Unknown  
-**Dependencies:** GGUF parser, .asmbin parser  
-**Testability:** Medium (can test parsing without hardware)  
-**Conflicts:** Fork has separate GGUF reader  
+**Value:** GGUF-oriented execution path, .asmbin v1/v2/v3/v4 format support
+**Source:** alesha-pro/llm.asm @ 4329d9dd, 00-engine/
+**License:** Unknown
+**Dependencies:** GGUF parser, .asmbin parser
+**Testability:** Medium (can test parsing without hardware)
+**Conflicts:** Fork has separate GGUF reader
 **Disposition:** **Adapt** — use as portable oracle for format validation
 
 ## U3.1 — Compare keep/adapt/prototype/port/defer/reject options
 
 ### Option 1: PTX as primary (KEEP)
 
-**Description:** Continue using fork's existing PTX backend as the primary GPU execution path  
-**Maintenance cost:** Low (existing code, existing tests)  
-**Hardware support window:** High (sm_80/sm_70 targets)  
-**Risk:** Low (existing code, existing tests)  
-**Performance hypothesis:** PTX JIT provides sufficient performance for target workloads  
-**Rollback strategy:** N/A (current state)  
+**Description:** Continue using fork's existing PTX backend as the primary GPU execution path
+**Maintenance cost:** Low (existing code, existing tests)
+**Hardware support window:** High (sm_80/sm_70 targets)
+**Risk:** Low (existing code, existing tests)
+**Performance hypothesis:** PTX JIT provides sufficient performance for target workloads
+**Rollback strategy:** N/A (current state)
 **Disposition:** **KEEP** — no reason to change
 
 ### Option 2: Selective algorithmic reimplementation (ADAPT)
 
-**Description:** Reimplement algorithmic improvements sourced from SASS/other engines in PTX  
-**Maintenance cost:** Medium (new code, new tests)  
-**Hardware support window:** High (sm_80/sm_70 targets)  
-**Risk:** Medium (new code, new tests)  
-**Performance hypothesis:** Algorithmic improvements provide measurable benefit  
-**Rollback strategy:** Fall back to existing PTX implementation  
+**Description:** Reimplement algorithmic improvements sourced from SASS/other engines in PTX
+**Maintenance cost:** Medium (new code, new tests)
+**Hardware support window:** High (sm_80/sm_70 targets)
+**Risk:** Medium (new code, new tests)
+**Performance hypothesis:** Algorithmic improvements provide measurable benefit
+**Rollback strategy:** Fall back to existing PTX implementation
 **Disposition:** **ADAPT** — extract algorithmic principles, reimplement in PTX
 
 ### Option 3: Isolated SASS target (PROTOTYPE)
 
-**Description:** Implement a single SASS target (e.g., SM120) as an isolated experiment  
-**Maintenance cost:** High (new code, new tests, new hardware)  
-**Hardware support window:** Low (single target)  
-**Risk:** High (new code, new tests, new hardware)  
-**Performance hypothesis:** SASS provides measurable advantage over PTX  
-**Rollback strategy:** Fall back to PTX implementation  
+**Description:** Implement a single SASS target (e.g., SM120) as an isolated experiment
+**Maintenance cost:** High (new code, new tests, new hardware)
+**Hardware support window:** Low (single target)
+**Risk:** High (new code, new tests, new hardware)
+**Performance hypothesis:** SASS provides measurable advantage over PTX
+**Rollback strategy:** Fall back to PTX implementation
 **Disposition:** **REJECT** — no measured advantage, high maintenance cost
 
 ### Option 4: Wholesale replacement (PORT)
 
-**Description:** Replace fork's PTX backend with upstream SASS engine  
-**Maintenance cost:** Very high (new code, new tests, new hardware)  
-**Hardware support window:** Low (SM86/SM120 targets only)  
-**Risk:** Very high (new code, new tests, new hardware)  
-**Performance hypothesis:** SASS provides measurable advantage over PTX  
-**Rollback strategy:** None (wholesale replacement)  
+**Description:** Replace fork's PTX backend with upstream SASS engine
+**Maintenance cost:** Very high (new code, new tests, new hardware)
+**Hardware support window:** Low (SM86/SM120 targets only)
+**Risk:** Very high (new code, new tests, new hardware)
+**Performance hypothesis:** SASS provides measurable advantage over PTX
+**Rollback strategy:** None (wholesale replacement)
 **Disposition:** **REJECT** — no measured advantage, very high maintenance cost
 
 ### Option 5: Defer (DEFER)
 
-**Description:** Defer decision until more evidence is available  
-**Maintenance cost:** None  
-**Hardware support window:** N/A  
-**Risk:** None  
-**Performance hypothesis:** N/A  
-**Rollback strategy:** N/A  
+**Description:** Defer decision until more evidence is available
+**Maintenance cost:** None
+**Hardware support window:** N/A
+**Risk:** None
+**Performance hypothesis:** N/A
+**Rollback strategy:** N/A
 **Disposition:** **DEFER** — for CLI/server and scheduler/cache (not inventoried)
 
 ### Option 6: Reject (REJECT)
 
-**Description:** Reject SASS backend adoption entirely  
-**Maintenance cost:** None  
-**Hardware support window:** N/A  
-**Risk:** None  
-**Performance hypothesis:** N/A  
-**Rollback strategy:** N/A  
+**Description:** Reject SASS backend adoption entirely
+**Maintenance cost:** None
+**Hardware support window:** N/A
+**Risk:** None
+**Performance hypothesis:** N/A
+**Rollback strategy:** N/A
 **Disposition:** **REJECT** — for SASS toolchain, kernels, NVRM/Linux host, UEFI driver stack
 
 ## U3.2 — Architecture decision record
@@ -240,8 +240,8 @@ Revisit this decision if:
 
 **Description:** Use upstream's GGUF/.asmbin parser as a portable oracle for format validation. Verify that the fork's parser produces compatible results.
 
-**Offline:** Yes (no hardware required)  
-**Production impact:** None (offline verification)  
+**Offline:** Yes (no hardware required)
+**Production impact:** None (offline verification)
 **Acceptance:** Parser produces compatible results for same input
 
 ### Non-blocking status
@@ -288,7 +288,7 @@ A future implementation branch can be created without modifying current backend 
 
 ### Decision
 
-**NO-GO** for wholesale SASS backend adoption.  
+**NO-GO** for wholesale SASS backend adoption.
 **GO** for selective algorithmic reimplementation.
 
 ### What would change the decision

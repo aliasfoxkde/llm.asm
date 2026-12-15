@@ -1,6 +1,6 @@
 # P3 runtime and measurement gate audit
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Scope:** verify the open Phase 3 tasks against current source, task prerequisites and live host constraints.
 
 ## Source-verified boundary

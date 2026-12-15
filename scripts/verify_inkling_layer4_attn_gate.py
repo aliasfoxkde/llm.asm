@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -226,7 +227,7 @@ def main() -> int:
             raise ValueError(f"{name} type or shape differs: {stage['type']} {stage['shape']}")
         if stage["node"] != metadata.get(STAGE_METADATA_NODES[name]):
             raise ValueError(f"{name} graph node differs from capture metadata")
-        if not np.isfinite(stage["values"]).all():
+        if not np.isfinite(cast("np.ndarray", stage["values"])).all():
             raise ValueError(f"{name} contains a non-finite value")
     if not all(metadata.get(key) for key in STAGE_METADATA_NODES.values()):
         raise ValueError("layer-4 attention gate graph-node metadata is incomplete")
@@ -237,19 +238,22 @@ def main() -> int:
         or len(flash_visits) != 1
     ):
         raise ValueError("P1.426 capture does not contain one layer-4 attention visit")
-    flash_record = flash_visits[0]["tensors"].get("output")
+    flash_record = cast("dict[str, object]", flash_visits[0]["tensors"]).get("output")
     if flash_record is None:
         raise ValueError("P1.426 layer-4 fused-attention output is missing")
-    baseline_flash = flash_record["values"].reshape(tuple(reversed(flash_record["shape"])))
-    current_flash = stages["flash"]["values"]
+    record = cast("dict[str, object]", flash_record)
+    baseline_flash = cast("np.ndarray", record["values"]).reshape(
+        tuple(reversed(cast("tuple[int, ...]", record["shape"])))
+    )
+    current_flash = cast("np.ndarray", stages["flash"]["values"])
     if not np.array_equal(current_flash, baseline_flash):
         raise ValueError("same-prompt layer-4 attention output differs from P1.426")
 
-    preactivation = stages["gate_preact"]["values"].reshape(8, 3072)
-    gate_input = stages["gate_input"]["values"].reshape(8, 2304)
-    captured_sigmoid = stages["gate_sigmoid"]["values"].reshape(8, 3072)
+    preactivation = cast("np.ndarray", stages["gate_preact"]["values"]).reshape(8, 3072)
+    gate_input = cast("np.ndarray", stages["gate_input"]["values"]).reshape(8, 2304)
+    captured_sigmoid = cast("np.ndarray", stages["gate_sigmoid"]["values"]).reshape(8, 3072)
     flash = current_flash.reshape(8, 3072)
-    captured_product = stages["gated_attention"]["values"].reshape(8, 3072)
+    captured_product = cast("np.ndarray", stages["gated_attention"]["values"]).reshape(8, 3072)
     expected_sigmoid = (1.0 / (1.0 + np.exp(-preactivation.astype(np.float64)))).astype(np.float32)
     sigmoid_error = np.abs(captured_sigmoid - expected_sigmoid)
     if float(np.max(sigmoid_error)) > args.sigmoid_atol:

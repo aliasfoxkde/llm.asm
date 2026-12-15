@@ -71,7 +71,7 @@ class RouterGatherTests(unittest.TestCase):
         cls.temporary.cleanup()
 
     def gather(self, probabilities: np.ndarray, ids: np.ndarray, output: np.ndarray) -> int:
-        return self.function(
+        return self.function(  # type: ignore[no-any-return]
             probabilities.ctypes.data_as(self.float_pointer),
             ids.ctypes.data_as(self.index_pointer),
             probabilities.shape[0],

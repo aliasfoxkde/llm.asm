@@ -1,7 +1,7 @@
 # P2.13a — Pin the T5500 Volta route to GPU1 by UUID
 
-**Date:** 2026-12-08 UTC  
-**Status:** passed for module JIT, three operator oracles, and one bounded model inference  
+**Date:** 2026-12-08 UTC
+**Status:** passed for module JIT, three operator oracles, and one bounded model inference
 **Source:** `planning/inkling-cpu-quant-hybrid-autotune`; route implementation source commit `52d20dd6e0d630c5b078e019f019f3c354e0cacb` (the current branch changes after it were documentation-only for this route).
 
 ## Route finding and correction

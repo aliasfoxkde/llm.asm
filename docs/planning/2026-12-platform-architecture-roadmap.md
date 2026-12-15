@@ -1,7 +1,7 @@
 # llm.asm platform architecture and research roadmap
 
-**Plan date:** 2026-12-05  
-**Status:** Proposed; documentation and research plan only. No new model/runtime feature is claimed implemented.  
+**Plan date:** 2026-12-05
+**Status:** Proposed; documentation and research plan only. No new model/runtime feature is claimed implemented.
 **Branch:** `research/adapter-aligned-speculation-engram`
 
 ## 1. Product objective

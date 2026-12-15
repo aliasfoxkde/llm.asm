@@ -1,9 +1,9 @@
 # R16 — SSD-backed MoE expert working set
 
-**Status:** todo / feasibility-gated  
-**Size:** L (conditional; do not estimate implementation effort until R16.0)  
-**Research:** [MoEShift audit](../research/2026-12-moeshift-ssd-expert-offload.md)  
-**Agent handoff:** [R16 handoff](../planning/2026-12-moeshift-handoff.md)  
+**Status:** todo / feasibility-gated
+**Size:** L (conditional; do not estimate implementation effort until R16.0)
+**Research:** [MoEShift audit](../research/2026-12-moeshift-ssd-expert-offload.md)
+**Agent handoff:** [R16 handoff](../planning/2026-12-moeshift-handoff.md)
 **Feasibility record:** docs/research/2026-12-moeshift-feasibility.md (created only if/when R16.0 is executed)
 
 ## Entry condition

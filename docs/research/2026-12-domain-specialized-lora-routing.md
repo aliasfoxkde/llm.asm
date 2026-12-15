@@ -1,7 +1,7 @@
 # Domain-specialized LoRA portfolios and logical routing
 
-**Snapshot:** 2026-12-05  
-**Status:** Research synthesis and proposed llm.asm direction; no runtime behavior is claimed implemented.  
+**Snapshot:** 2026-12-05
+**Status:** Research synthesis and proposed llm.asm direction; no runtime behavior is claimed implemented.
 **Primary target:** Qwen4-35B-A3B, with architecture-neutral adapter contracts where possible.
 
 ## Executive decision

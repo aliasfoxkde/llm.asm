@@ -1,6 +1,6 @@
 # P1.191 — Scalar Inkling convolution/state transition
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for the bounded scalar single-sequence transition.
 
 ## Result

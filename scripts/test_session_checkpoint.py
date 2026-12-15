@@ -4,18 +4,15 @@
 Run: python3 scripts/test_session_checkpoint.py -v
 """
 
-import sys
 import tempfile
 import unittest
 from typing import Any
 
-sys.path.insert(0, "scripts")  # noqa: E402
-
-from session.checkpoint import (  # noqa: E402
+from session.checkpoint import (
     CheckpointManager,
     SessionManifest,
 )
-from session.types import (  # noqa: E402
+from session.types import (
     Event,
     EventKind,
     InvalidStateError,

@@ -12,13 +12,14 @@ import statistics
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from bench_helpers import sha256
 
 
 def cpu_manifest() -> dict:
     model = "unknown"
-    flags = []
+    flags = []  # type: ignore[var-annotated]
     try:
         for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
             if line.startswith("model name") and model == "unknown":
@@ -86,7 +87,7 @@ def median_mad(values: list[float]) -> dict:
 
 
 def parse_log(path: Path) -> dict:
-    output = {}
+    output: dict[str, Any] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("parity_max_abs "):
             output["parity_max_abs"] = {

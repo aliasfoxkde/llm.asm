@@ -79,7 +79,7 @@ def fetch_header(url: str, session=None, spec=None) -> bytes:
         raise ValueError("pinned IQ3_S header byte count mismatch")
     if hashlib.sha256(raw).hexdigest() != spec["header_sha256"]:
         raise ValueError("pinned IQ3_S header SHA256 mismatch")
-    return raw
+    return raw  # type: ignore[no-any-return]
 
 
 def _special_id(tokenizer_json: dict, piece: str) -> int:
@@ -90,7 +90,7 @@ def _special_id(tokenizer_json: dict, piece: str) -> int:
     ]
     if len(matches) != 1:
         raise ValueError(f"expected exactly one special tokenizer entry for {piece}")
-    return matches[0]
+    return matches[0]  # type: ignore[no-any-return]
 
 
 def inspect_header(raw: bytes, tokenizer_bytes: bytes, file=FILE, spec=None) -> dict:

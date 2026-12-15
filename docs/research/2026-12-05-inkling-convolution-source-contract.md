@@ -1,6 +1,6 @@
 # Pinned Inkling short-convolution source contract
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** source-verified against llama.cpp commit `171527522610996f5f0acf12334e185156ca8f44`; scalar C transition tested, graph integration not implemented.
 
 ## Contract used by P1.191

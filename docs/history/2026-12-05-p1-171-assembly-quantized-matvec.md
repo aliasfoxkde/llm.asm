@@ -1,6 +1,6 @@
 # P1.171 — Assembly-quantized full output projection
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for the captured activation and standalone streamed output projection.
 
 ## Scope

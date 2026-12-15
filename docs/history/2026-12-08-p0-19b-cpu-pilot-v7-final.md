@@ -1,7 +1,7 @@
 # P0.19b.2 — Final matched CPU pilot results
 
-**Completed:** 2026-12-08 17:55 UTC  
-**Host:** Dell Precision T5500 at `192.168.0.203`  
+**Completed:** 2026-12-08 17:55 UTC
+**Host:** Dell Precision T5500 at `192.168.0.203`
 **Result:** all three pinned CPU-only arms completed the 100-item v7 pilot. The independent integrity auditor passed all 300 rows; the pinned runner produced the per-arm scores and paired analysis.
 
 ## Protocol and controls

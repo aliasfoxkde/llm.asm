@@ -51,7 +51,7 @@ def main() -> int:
     if eos_trace[2]["context"] != [33, EOS_TOKEN_ID, EOS_TOKEN_ID]:
         raise SystemExit("prior-EOS history reset mismatch")
     boundary_rows = {15, 16, 31}
-    pages = set()
+    pages = set()  # type: ignore[var-annotated]
     for row in boundary_rows:
         first = (TENSOR_DATA_OFFSET + row * ROW_BYTES) // PAGE_BYTES
         last = (TENSOR_DATA_OFFSET + row * ROW_BYTES + ROW_BYTES - 1) // PAGE_BYTES

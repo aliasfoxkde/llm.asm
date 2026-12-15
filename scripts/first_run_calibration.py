@@ -81,7 +81,7 @@ def candidate_config(
     config["runtime"].update(
         {"threads": threads, "context_tokens": context_tokens, "max_new_tokens": max_new_tokens}
     )
-    return config
+    return config  # type: ignore[no-any-return]
 
 
 def run_probe(
@@ -374,7 +374,7 @@ def main(argv: list[str] | None = None) -> int:
                         index,
                         args,
                         hardware_doc,
-                        expected_gpu_power_limit,
+                        expected_gpu_power_limit,  # type: ignore[arg-type]
                         gpu_live_preflights,
                         deadline,
                     )

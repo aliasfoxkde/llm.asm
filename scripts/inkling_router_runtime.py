@@ -358,7 +358,7 @@ def validate_router_logits(
                     actual_biased = np.empty_like(actual_probabilities)
                     status = bias_add(
                         actual_probabilities.ctypes.data_as(pointer),
-                        bias.ctypes.data_as(pointer),
+                        bias.ctypes.data_as(pointer),  # type: ignore[union-attr]
                         TOKENS,
                         EXPERTS,
                         actual_biased.ctypes.data_as(pointer),

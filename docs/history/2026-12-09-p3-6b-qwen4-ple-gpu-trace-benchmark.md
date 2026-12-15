@@ -1,6 +1,6 @@
 # P3.6b.3 — Qwen4 PLE prompt-trace mapped-read benchmark
 
-**Captured:** 2026-12-09, T5500 at `192.168.0.203`  
+**Captured:** 2026-12-09, T5500 at `192.168.0.203`
 **Result:** three bounded GPU1 runs passed exact row-checksum parity for the complete 512-access Qwen4 prompt-prefill PLE trace. This closes the T5500 trace-comparison subtask only.
 
 ## Source and setup

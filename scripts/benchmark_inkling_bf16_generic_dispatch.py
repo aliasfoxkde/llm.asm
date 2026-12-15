@@ -180,7 +180,7 @@ def main() -> None:
                 ],
                 "nasm_candidate_available": report["nasm_candidate_linked_and_runtime_available"],
                 "token_counts": 17,
-                "min_dispatch_speedup": min(row["dispatch_speedup"] for row in all_results),
+                "min_dispatch_speedup": min(row["dispatch_speedup"] for row in all_results),  # type: ignore[type-var]
                 "count8_speedup": all_results[7]["dispatch_speedup"],
             },
             indent=2,

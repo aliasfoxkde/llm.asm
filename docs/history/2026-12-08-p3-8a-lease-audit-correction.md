@@ -1,6 +1,6 @@
 # P3.8a.1 — Hot-row cache lease lifecycle audit correction
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Status:** lifecycle correction implemented and validated; P3.8 remains partial.
 
 An audit found that the earlier cache's slot generation identified a resident row, not an individual acquisition. If two callers held the same row, a copied lease from caller A could be released twice and consume caller B's in-flight reference. A one-slot cache could then evict the row while B still used it.

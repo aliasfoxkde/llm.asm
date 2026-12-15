@@ -220,7 +220,7 @@ def main():
         if not os.path.exists(p):
             sys.exit(f"missing {p} (set LLMASM_BIN / LLMASM_MODEL / LLMASM_TOKENIZER)")
     srv = Server()
-    metrics = []
+    metrics = []  # type: ignore[var-annotated]
     sid = status = None
     try:
         code, created, _ = srv.request(

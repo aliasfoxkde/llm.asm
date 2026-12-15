@@ -65,7 +65,7 @@ def build_role_map(
         raise ValueError("source contract must map all 699 layer tensors")
 
     mappings = []
-    family_layers = {name: set() for name in families}
+    family_layers = {name: set() for name in families}  # type: ignore[var-annotated]
     for tensor in actual:
         name = tensor["name"]
         if name.startswith("blk."):

@@ -39,8 +39,8 @@ def validate_inventory(inventory: dict, model_manifest: dict) -> dict:
         "inkling2_loop.loop.end": end,
         "inkling2_loop.loop.count": passes,
     }
-    for key, expected in expected_scalars.items():
-        if metadata.get(key) != expected:
+    for key, expected_value in expected_scalars.items():
+        if metadata.get(key) != expected_value:
             raise ValueError(f"GGUF metadata mismatch for {key}")
     if not isinstance(rank, int) or rank <= 0:
         raise ValueError("missing or invalid GGUF loop gate rank")

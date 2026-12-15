@@ -42,9 +42,9 @@ def launcher(g, name, grid, block, *args, smem=0):
         if isinstance(a, float):
             objs.append(C.c_float(a))
         elif isinstance(a, tuple):
-            objs.append(C.c_uint64(a[1]))
+            objs.append(C.c_uint64(a[1]))  # type: ignore[arg-type]
         else:
-            objs.append(C.c_uint32(a))
+            objs.append(C.c_uint32(a))  # type: ignore[arg-type]
     params = (C.c_void_p * len(objs))(*[C.cast(C.pointer(o), C.c_void_p) for o in objs])
     f = g.f(name)
     gx, gy = grid
@@ -52,7 +52,7 @@ def launcher(g, name, grid, block, *args, smem=0):
     def run():
         chk(cu.cuLaunchKernel(f, gx, gy, 1, block, 1, 1, smem, None, params, None), name)
 
-    run.keep = (objs, params)
+    run.keep = (objs, params)  # type: ignore[attr-defined]
     return run
 
 

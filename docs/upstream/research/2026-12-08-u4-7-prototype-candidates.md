@@ -1,7 +1,7 @@
 # U4.7 — Prototype candidates
 
-**Task:** U4.7 — Select no more than three future prototype candidates  
-**Date:** 2026-12-08  
+**Task:** U4.7 — Select no more than three future prototype candidates
+**Date:** 2026-12-08
 **Evidence class:** source-inspected from U4.6 transfer matrix
 
 ## Executive summary
@@ -12,10 +12,10 @@ Based on the cross-project transfer matrix, I recommend **three prototype candid
 
 ### Rationale
 
-**Likely benefit:** High — enables prefix sharing, dynamic block allocation and continuous batching  
-**Hardware availability:** High — RTX 5060 Ti and V100 both support  
-**Complexity:** Medium — lease-tracking pattern is well-understood  
-**Correctness risk:** Medium — use-after-free and prefix aliasing are preventable  
+**Likely benefit:** High — enables prefix sharing, dynamic block allocation and continuous batching
+**Hardware availability:** High — RTX 5060 Ti and V100 both support
+**Complexity:** Medium — lease-tracking pattern is well-understood
+**Correctness risk:** Medium — use-after-free and prefix aliasing are preventable
 **Active-task overlap:** Low — future serving work, does not collide with active P3
 
 ### Mathematical contract
@@ -39,9 +39,9 @@ Based on the cross-project transfer matrix, I recommend **three prototype candid
 
 ### Validation plan
 
-**Oracle:** llama.cpp reference implementation, NumPy oracle  
-**Workload:** Prompt-to-token parity on pinned artifact and target  
-**Hardware:** RTX 5060 Ti, V100  
+**Oracle:** llama.cpp reference implementation, NumPy oracle
+**Workload:** Prompt-to-token parity on pinned artifact and target
+**Hardware:** RTX 5060 Ti, V100
 **Acceptance:** Bit-exact or tolerance-bounded results for same model/prompt
 
 ### Prerequisites
@@ -54,10 +54,10 @@ Based on the cross-project transfer matrix, I recommend **three prototype candid
 
 ### Rationale
 
-**Likely benefit:** High — enables faster inference with quality guarantees  
-**Hardware availability:** High — RTX 5060 Ti and V100 both support  
-**Complexity:** High — probabilistic acceptance/rejection and state mutation are subtle  
-**Correctness risk:** High — confused algorithm IDs and incorrect probability are preventable but subtle  
+**Likely benefit:** High — enables faster inference with quality guarantees
+**Hardware availability:** High — RTX 5060 Ti and V100 both support
+**Complexity:** High — probabilistic acceptance/rejection and state mutation are subtle
+**Correctness risk:** High — confused algorithm IDs and incorrect probability are preventable but subtle
 **Active-task overlap:** Medium — PR #1/#2 own research/implementation, but mathematical specification is independent
 
 ### Mathematical contract
@@ -85,9 +85,9 @@ Based on the cross-project transfer matrix, I recommend **three prototype candid
 
 ### Validation plan
 
-**Oracle:** llama.cpp reference implementation, NumPy oracle  
-**Workload:** Prompt-to-token parity and quality on pinned artifact and target  
-**Hardware:** RTX 5060 Ti, V100  
+**Oracle:** llama.cpp reference implementation, NumPy oracle
+**Workload:** Prompt-to-token parity and quality on pinned artifact and target
+**Hardware:** RTX 5060 Ti, V100
 **Acceptance:** Distribution-correct output even when draft tokens are accepted or rejected
 
 ### Prerequisites
@@ -100,10 +100,10 @@ Based on the cross-project transfer matrix, I recommend **three prototype candid
 
 ### Rationale
 
-**Likely benefit:** Medium — enables schedule optimization for specific workloads  
-**Hardware availability:** High — RTX 5060 Ti and V100 both support  
-**Complexity:** High — BEAM search and hardware resource modeling are complex  
-**Correctness risk:** Medium — local microbenchmark winner may fail integrated workload  
+**Likely benefit:** Medium — enables schedule optimization for specific workloads
+**Hardware availability:** High — RTX 5060 Ti and V100 both support
+**Complexity:** High — BEAM search and hardware resource modeling are complex
+**Correctness risk:** Medium — local microbenchmark winner may fail integrated workload
 **Active-task overlap:** Low — separate future kernel-tuning phase
 
 ### Mathematical contract
@@ -126,9 +126,9 @@ Based on the cross-project transfer matrix, I recommend **three prototype candid
 
 ### Validation plan
 
-**Oracle:** tinygrad prototyping oracle, llama.cpp reference implementation  
-**Workload:** Isolated operator parity, model-backed slice parity  
-**Hardware:** RTX 5060 Ti, V100  
+**Oracle:** tinygrad prototyping oracle, llama.cpp reference implementation
+**Workload:** Isolated operator parity, model-backed slice parity
+**Hardware:** RTX 5060 Ti, V100
 **Acceptance:** Bit-exact or tolerance-bounded results for same operator/model
 
 ### Prerequisites

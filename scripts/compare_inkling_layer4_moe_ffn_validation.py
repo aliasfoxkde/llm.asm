@@ -28,7 +28,7 @@ IDENTITY_FIELDS = (
 
 def load(path: Path) -> dict:
     with path.open(encoding="utf-8") as stream:
-        return json.load(stream)
+        return json.load(stream)  # type: ignore[no-any-return]
 
 
 def compare(local_path: Path, remote_path: Path) -> dict:

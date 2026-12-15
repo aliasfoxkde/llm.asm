@@ -7,12 +7,13 @@ import argparse
 import json
 import re
 from collections.abc import Sequence
+from typing import NoReturn
 
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class StrictArgumentParser(argparse.ArgumentParser):
-    def error(self, message: str) -> None:
+    def error(self, message: str) -> NoReturn:
         raise ValueError(message)
 
 

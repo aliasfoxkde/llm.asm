@@ -1,10 +1,10 @@
 # Implementation and code-quality audit
 
-**Audit date:** 2026-12-07  
-**Repository:** `aliasfoxkde/llm.asm`  
-**Audit branch:** `planning/inkling-cpu-quant-hybrid-autotune`  
-**First source snapshot:** `35598c17a4a7c48f3d5bb79371270795bf3368bd`  
-**Live recheck / follow-on branch base:** `8584fd350f6d92b305b9d4aa35b49388cf77e347`  
+**Audit date:** 2026-12-07
+**Repository:** `aliasfoxkde/llm.asm`
+**Audit branch:** `planning/inkling-cpu-quant-hybrid-autotune`
+**First source snapshot:** `35598c17a4a7c48f3d5bb79371270795bf3368bd`
+**Live recheck / follow-on branch base:** `8584fd350f6d92b305b9d4aa35b49388cf77e347`
 **Audit type:** remote repository, source, task, branch and workflow review. No local build or hardware execution was performed by this audit.
 
 ## Executive assessment

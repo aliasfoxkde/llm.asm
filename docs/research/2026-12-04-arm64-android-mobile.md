@@ -1,7 +1,7 @@
 # ARM64, Android and low-power mobile inference feasibility
 
-**Date:** 2026-12-04  
-**Status:** research / future scope proposal; no implementation validated  
+**Date:** 2026-12-04
+**Status:** research / future scope proposal; no implementation validated
 **Targets:** Linux AArch64 generally; Android arm64-v8a specifically; initial handset feasibility target is a 2025 Motorola Moto G Stylus 5G reported as Snapdragon 6 Gen 3 (SM6475-AB), Adreno 710, 8 GB physical RAM plus 8 GB virtual memory.
 
 ## Executive summary

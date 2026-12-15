@@ -135,7 +135,7 @@ def main() -> int:
         or metadata.get("output_projection_node") != stages["projection_output"]["node"]
     ):
         raise ValueError("layer-4 output projection graph/model identity differs")
-    shape = tuple(int(value) for value in metadata["output_weight_shape"].split(","))
+    shape = tuple(int(value) for value in metadata["output_weight_shape"].split(","))  # type: ignore[assignment]
     type_id = int(metadata["output_weight_type_id"])
     if shape != (3072, 2304, 1, 1) or type_id not in FORMATS:
         raise ValueError("active output projection tensor shape or type is unsupported")

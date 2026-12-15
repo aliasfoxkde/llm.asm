@@ -1,6 +1,6 @@
 # P0.17a — aggregate and bare-metal build repair
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-08
 **Status:** build/link acceptance passed; bare-metal execution not tested.
 
 ## Finding and repair

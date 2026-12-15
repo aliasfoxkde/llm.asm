@@ -1,7 +1,7 @@
 # P8.11 — Public launch/security/privacy gate
 
-**Date:** 2026-12-09  
-**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12  
+**Date:** 2026-12-09
+**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12
 **Task:** P8.11 from P7.18 design
 
 ## Security Review Checklist

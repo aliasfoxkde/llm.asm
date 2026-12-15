@@ -170,7 +170,7 @@ def main() -> None:
     result = validate(args.model, args.gate_up_trace, args.situ_trace)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
-    maximum = max(item["maximum_absolute_error"] for item in result["visits"])
+    maximum = max(item["maximum_absolute_error"] for item in result["visits"])  # type: ignore[attr-defined]
     print(f"PASS scalar C SITU matches pinned captures at slots 11/29/41 (max {maximum:.3g})")
 
 

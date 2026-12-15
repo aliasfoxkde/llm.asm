@@ -1,6 +1,6 @@
 # Single-agent session contract
 
-**Status:** proposed normative contract for SA implementation  
+**Status:** proposed normative contract for SA implementation
 **Scope:** one logical agent, one model process, one mutable conversational/KV state
 
 ## 1. Terminology

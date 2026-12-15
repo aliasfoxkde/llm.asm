@@ -1,7 +1,7 @@
 # GPU route default correction
 
-**Date:** 2026-12-08 UTC  
-**Task:** P2.13d  
+**Date:** 2026-12-08 UTC
+**Task:** P2.13d
 **Status:** complete for the T5500 Volta route default and bounded module JIT smoke.
 
 ## Finding and correction

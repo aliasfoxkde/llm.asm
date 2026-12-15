@@ -1,8 +1,8 @@
 # U0 — Baseline refresh and ownership reconciliation
 
-**Date:** 2026-12-08T18:30:00Z  
-**Branch:** planning/upstream-lineage-sass-portability-2026-12  
-**Commit:** 5b4b32f  
+**Date:** 2026-12-08T18:30:00Z
+**Branch:** planning/upstream-lineage-sass-portability-2026-12
+**Commit:** 5b4b32f
 **Merge base with active branch:** 359734b109ef27b5ef96dc46b8298fe3fde613da
 
 ## Source pin refresh

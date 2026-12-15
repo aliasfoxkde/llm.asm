@@ -1,8 +1,8 @@
 # Caffeine architecture
 
-**Status:** Proposed architecture; implementation and compatibility remain unverified.  
-**Primary target:** one logical generation stream on the RTX 5060 Ti 16 GB Blackwell workstation.  
-**Research model:** Qwen4-35B-A3B with a compatible trained recurrent-depth/loop adapter.  
+**Status:** Proposed architecture; implementation and compatibility remain unverified.
+**Primary target:** one logical generation stream on the RTX 5060 Ti 16 GB Blackwell workstation.
+**Research model:** Qwen4-35B-A3B with a compatible trained recurrent-depth/loop adapter.
 **First experimental vehicle:** Basalt, subject to source/API and model-path audit.
 
 ## 1. Product objective

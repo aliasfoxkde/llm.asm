@@ -158,7 +158,7 @@ def verify_pass(
                 raw_static = reader.read_range(view.name, 0, view.byte_size)
                 if raw_static != struct.pack(f"<{len(kernel)}f", *kernel):
                     raise ValueError(f"{role} callback filter differs from pinned GGUF range")
-                source_payloads[role] = (hashlib.sha256(raw_static).hexdigest(),)
+                source_payloads[role] = (hashlib.sha256(raw_static).hexdigest(),)  # type: ignore[assignment]
 
     owns_state = shared_state is None
     state = shared_state if shared_state is not None else RState()
@@ -172,7 +172,7 @@ def verify_pass(
         raise ValueError("shared recurrent-state allocation failed")
     try:
         offset_bytes = (
-            identity[2] * layout.recurrent_elements_per_slot * ctypes.sizeof(ctypes.c_float)
+            identity[2] * layout.recurrent_elements_per_slot * ctypes.sizeof(ctypes.c_float)  # type: ignore[index]
         )
         row = ctypes.cast(
             ctypes.addressof(state.data.contents) + offset_bytes, ctypes.POINTER(ctypes.c_float)
@@ -228,7 +228,7 @@ def verify_pass(
                 for idx in range(layout.recurrent_elements_per_slot)
             )
             for slot in range(layout.cache_slots)
-            if slot != identity[2]
+            if slot != identity[2]  # type: ignore[index]
         }
 
         max_errors = {}
@@ -253,7 +253,7 @@ def verify_pass(
                     3,
                     11,
                     pass_index,
-                    identity[2],
+                    identity[2],  # type: ignore[index]
                     1,
                     role_id,
                     kv_channels,
@@ -335,7 +335,7 @@ def verify_pass(
         return {
             "pass_index": pass_index,
             "physical_layer": 11,
-            "state_slot": identity[2],
+            "state_slot": identity[2],  # type: ignore[index]
             "slice_coverage": [0, layout.max_shortconv_channels],
             "roles": {
                 role: {

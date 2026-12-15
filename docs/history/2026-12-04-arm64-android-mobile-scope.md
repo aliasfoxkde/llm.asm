@@ -1,7 +1,7 @@
 # ARM64 and Android mobile scope planning
 
-**Date:** 2026-12-04  
-**Branch:** planning/inkling-cpu-quant-hybrid-autotune  
+**Date:** 2026-12-04
+**Branch:** planning/inkling-cpu-quant-hybrid-autotune
 **Type:** research and documentation update
 
 ## Objective

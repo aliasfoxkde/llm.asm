@@ -1,8 +1,8 @@
 # P1.440 — Layer-4 Inkling CPU route-worker scaling
 
-**Captured:** 2026-12-09 05:21 UTC  
-**Repository:** `aliasfoxkde/llm.asm`, branch `planning/inkling-cpu-quant-hybrid-autotune`  
-**Host:** Dell Precision T5500, Xeon X5675, six physical cores / twelve logical CPUs  
+**Captured:** 2026-12-09 05:21 UTC
+**Repository:** `aliasfoxkde/llm.asm`, branch `planning/inkling-cpu-quant-hybrid-autotune`
+**Host:** Dell Precision T5500, Xeon X5675, six physical cores / twelve logical CPUs
 **Status:** accepted for a fixed, benchmark-only layer-4 CPU slice. No production scheduler or full-model execution is claimed.
 
 ## Result

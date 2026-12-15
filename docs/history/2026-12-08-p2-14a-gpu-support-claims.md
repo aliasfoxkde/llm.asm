@@ -1,6 +1,6 @@
 # P2.14a — Refresh the published GPU support boundaries
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-08
 **Status:** scoped documentation update complete; P2.14 remains partial.
 
 Updated the feature matrix and GPU kernel capability table to align public claims with current evidence:

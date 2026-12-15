@@ -65,7 +65,7 @@ class GPU:
     def launch(
         self, pointers: tuple[int, ...], integers: tuple[int, ...], grid_x: int, grid_y: int = 1
     ) -> None:
-        values = [C.c_uint64(value) for value in pointers]
+        values: list[C.c_uint64 | C.c_uint32] = [C.c_uint64(value) for value in pointers]
         values.extend(C.c_uint32(value) for value in integers)
         parameters = (C.c_void_p * len(values))(
             *(C.cast(C.pointer(value), C.c_void_p) for value in values)
@@ -122,10 +122,10 @@ def main() -> int:
     perm = np.array([(j >> 4) * 16 + (j & 3) * 4 + ((j & 15) >> 2) for j in range(32)])
     q_interleaved = np.empty_like(q).reshape(-1, 32)
     q_interleaved[:, perm] = q.reshape(-1, 32)
-    q_interleaved = q_interleaved.reshape(-1)
+    q_flat = q_interleaved.reshape(-1)
 
     initial = np.linspace(-0.5, 0.5, rows, dtype=np.float32)
-    dw, dxq, dxs, dout = map(g.upload, (packed, q_interleaved, scales, initial))
+    dw, dxq, dxs, dout = map(g.upload, (packed, q_flat, scales, initial))
     g.launch((dw, dxq, dxs, dout), (rows, width, stride, 1), (rows + 31) // 32)
 
     centered = (codes.astype(np.int32) - 1) * 127

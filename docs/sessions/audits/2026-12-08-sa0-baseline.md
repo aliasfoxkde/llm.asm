@@ -1,7 +1,7 @@
 # SA0 Baseline and Interface Map
 
-**Date:** 2026-12-08  
-**Branch:** planning/single-agent-session-optimization-2026-12  
+**Date:** 2026-12-08
+**Branch:** planning/single-agent-session-optimization-2026-12
 **Base commit:** 6e665951409ce1282bd79a3ce1a6ed29fb635d46
 
 ## Source verification

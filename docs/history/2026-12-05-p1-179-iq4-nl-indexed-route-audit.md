@@ -1,6 +1,6 @@
 # P1.179 — Audit IQ4_NL expert-indexed graph uses
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for indexed-route capture and activation-contract audit; numerical operator parity remains the next task.
 
 ## Finding

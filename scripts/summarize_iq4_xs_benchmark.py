@@ -14,7 +14,7 @@ def main() -> int:
     parser.add_argument("--raw", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    rows = {"scalar": [], "sse41": []}
+    rows = {"scalar": [], "sse41": []}  # type: ignore[var-annotated]
     for _line_number, line in enumerate(args.raw.read_text(encoding="utf-8").splitlines(), 1):
         if line.startswith("rep\t") or not line:
             continue

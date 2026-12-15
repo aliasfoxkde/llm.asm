@@ -1,8 +1,8 @@
 # U4.5 — LiteRT/LiteRT-LM algorithmic deep-dive
 
-**Task:** U4.5 — Deep-dive LiteRT/LiteRT-LM  
-**Source pins:** LiteRT at c66332f44f779162a453d791abd465a11b8fbbdb; LiteRT-LM at a06adfc2a74c3d7dc6aa8ed7ab6cdf862610297a  
-**Capture date:** 2026-12-08  
+**Task:** U4.5 — Deep-dive LiteRT/LiteRT-LM
+**Source pins:** LiteRT at c66332f44f779162a453d791abd465a11b8fbbdb; LiteRT-LM at a06adfc2a74c3d7dc6aa8ed7ab6cdf862610297a
+**Capture date:** 2026-12-08
 **Evidence class:** source-inspected from existing research notes. No independent reproduction or runtime observation was performed.
 
 ## Executive summary

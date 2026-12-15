@@ -7,6 +7,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from verify_inkling_flash_attn import MODEL_SHA256, SOURCE_REVISION
@@ -37,7 +38,7 @@ def tensor(stages: dict[str, dict[str, object]], name: str) -> np.ndarray:
     record = stages[name]
     if record["shape"] != shape or (node and record["node"] != node) or record["type"] != "f32":
         raise ValueError(f"captured graph tensor contract differs for {name}")
-    values = record["values"]
+    values = cast("np.ndarray", record["values"])
     if not np.isfinite(values).all():
         raise ValueError(f"non-finite data in {name}")
     return values.reshape(tuple(reversed(shape)))

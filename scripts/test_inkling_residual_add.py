@@ -61,7 +61,7 @@ class ResidualAddTests(unittest.TestCase):
         cls.temporary.cleanup()
 
     def add(self, left: np.ndarray, right: np.ndarray, output: np.ndarray) -> int:
-        return self.function(
+        return self.function(  # type: ignore[no-any-return]
             left.ctypes.data_as(self.pointer),
             right.ctypes.data_as(self.pointer),
             left.size,

@@ -1,6 +1,6 @@
 # Ring -1 Kernel Surgeon — Architecture
 
-> **Target Platform:** x86-64 with AMD SVM + NPT (verified under nested `kvm_amd=1` on QEMU/KVM + OVMF UEFI + VNC)  
+> **Target Platform:** x86-64 with AMD SVM + NPT (verified under nested `kvm_amd=1` on QEMU/KVM + OVMF UEFI + VNC)
 > **Safety Boundary:** All tests run inside **nested AMD SVM under QEMU/KVM** (`-cpu EPYC,+svm`). The host OS is never modified or rebooted.
 
 ---

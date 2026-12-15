@@ -31,7 +31,7 @@ def test_empty_prompt(state: dict[str, Any]) -> TestResult:
     """Test empty prompt handling."""
     try:
         # Simulate empty prompt processing
-        tokens = []
+        tokens = []  # type: ignore[var-annotated]
         if len(tokens) == 0:
             return TestResult("empty_prompt", True)
         return TestResult("empty_prompt", False, "Expected empty token list")

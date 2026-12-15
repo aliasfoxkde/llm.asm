@@ -130,7 +130,7 @@ def main() -> int:
         args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(
         f"PASS Q8_K assembly quantizer: synthetic vectors and model activation match C/Python; "
-        f"model packed SHA256 {result['model_activation']['q8_k_packed_sha256']}"
+        f"model packed SHA256 {result['model_activation']['q8_k_packed_sha256']}"  # type: ignore[index]
     )
     return 0
 

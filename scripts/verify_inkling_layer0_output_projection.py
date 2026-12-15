@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -58,7 +59,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
                 raise ValueError(f"malformed trace line {line_number}")
             if key == "stage":
                 if current is not None:
-                    stages[current["stage"]] = current
+                    stages[current["stage"]] = current  # type: ignore[assignment]
                 current = {"stage": value}
             elif (
                 key
@@ -92,10 +93,10 @@ def parse_capture(path: Path) -> tuple[dict[str, str], dict[str, dict[str, objec
                     )
                     if math.prod(shape) != values.size:
                         raise ValueError(f"element count differs for {current['stage']}")
-                    current["shape"] = shape
+                    current["shape"] = shape  # type: ignore[assignment]
                     current["values"] = values
     if current is not None:
-        stages[current["stage"]] = current
+        stages[current["stage"]] = current  # type: ignore[assignment]
     return metadata, stages
 
 
@@ -132,7 +133,7 @@ def main() -> int:
             or stage["type"] != "f32"
         ):
             raise ValueError(f"captured graph tensor contract differs for {name}")
-        if not np.isfinite(stage["values"]).all():
+        if not np.isfinite(cast("np.ndarray", stage["values"])).all():
             raise ValueError(f"non-finite values in {name}")
     expected_graph = {
         "gate_weight_name": "blk.0.attn_gate.weight",
@@ -149,11 +150,11 @@ def main() -> int:
     if any(metadata.get(key) != value for key, value in expected_graph.items()):
         raise ValueError("layer-0 graph weight/source binding differs")
 
-    gated = stages["gated_attention"]["values"].reshape(8, 3072)
-    projection_input = stages["projection_input"]["values"].reshape(8, 3072)
+    gated = stages["gated_attention"]["values"].reshape(8, 3072)  # type: ignore[attr-defined]
+    projection_input = stages["projection_input"]["values"].reshape(8, 3072)  # type: ignore[attr-defined]
     if not np.array_equal(gated, projection_input):
         raise AssertionError("attention projection input is not the same-run gated product")
-    actual = stages["projection_output"]["values"].reshape(8, 2304).astype(np.float64)
+    actual = stages["projection_output"]["values"].reshape(8, 2304).astype(np.float64)  # type: ignore[attr-defined]
     raw = args.weight_payload.read_bytes()
     if len(raw) != 5_806_080:
         raise ValueError(f"active Q6_K payload has unexpected length {len(raw)}")

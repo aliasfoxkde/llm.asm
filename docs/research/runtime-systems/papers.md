@@ -1,6 +1,6 @@
 # Research paper review: LLM runtimes, KV memory and speculative decoding
 
-**Review date:** 2026-12-08  
+**Review date:** 2026-12-08
 **Scope:** curated arXiv pass across serving runtimes, KV allocation/retention/quantization, long-context reasoning and speculative decoding. This is not an exhaustive systematic review. Author-reported results are workload-specific.
 
 ## Paper matrix

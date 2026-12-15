@@ -1,7 +1,7 @@
 # P0.19f.4 — Qwen4 ISTA GPU1 repeated throughput baseline
 
-**Captured:** 2026-12-08 21:04 UTC  
-**Host:** Dell Precision T5500 at `192.168.0.203`  
+**Captured:** 2026-12-08 21:04 UTC
+**Host:** Dell Precision T5500 at `192.168.0.203`
 **Result:** upstream llama.cpp completed two bounded benchmark runs with three repetitions each for the official ISTA Qwen4 IQ3_XXS model fully offloaded to GPU1. The follow-up used the normal 512-token prompt / 128-token generation workload and interval telemetry. This is a runtime reference baseline, not an `llm.asm` implementation or a fully isolated host benchmark.
 
 ## Configuration and identity

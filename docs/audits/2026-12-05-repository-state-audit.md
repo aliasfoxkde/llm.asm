@@ -4,9 +4,9 @@
 
 This is a read-only audit of the GitHub repository and documentation visible on 2026-12-05. It is not a local build/test execution report. No runtime tests were run as part of this documentation change. Statements below distinguish repository evidence, prior recorded measurements, user-provided hardware/results, and proposals.
 
-Repository: [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)  
-Default branch snapshot inspected: `main` at `21722c5b55a20e9c4af3b636289b1982027a2d43`.  
-Existing planning branch: `planning/inkling-dflash2-rtx5060ti` at `f7f3a36ceac1229f988518945e0cd0fda6d4922c`, 23 commits ahead / 0 behind main when inspected. Its draft PR is [#1](https://github.com/aliasfoxkde/llm.asm/pull/1).  
+Repository: [aliasfoxkde/llm.asm](https://github.com/aliasfoxkde/llm.asm)
+Default branch snapshot inspected: `main` at `21722c5b55a20e9c4af3b636289b1982027a2d43`.
+Existing planning branch: `planning/inkling-dflash2-rtx5060ti` at `f7f3a36ceac1229f988518945e0cd0fda6d4922c`, 23 commits ahead / 0 behind main when inspected. Its draft PR is [#1](https://github.com/aliasfoxkde/llm.asm/pull/1).
 Another extant planning branch: `planning/inkling-cpu-quant-hybrid-autotune`; inspect its current diff before reuse or closure.
 
 ## Lineage and upstream policy

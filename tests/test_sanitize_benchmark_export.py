@@ -28,7 +28,7 @@ def test_get_nested_value():
 
 def test_set_nested_value():
     """Test nested value setting."""
-    data = {}
+    data = {}  # type: ignore[var-annotated]
     set_nested_value(data, "a.b.c", 123)
     assert data == {"a": {"b": {"c": 123}}}
 

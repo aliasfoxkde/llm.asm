@@ -1,6 +1,6 @@
 # P0.19b completion-cap diagnostic
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Disposition:** diagnostic only; excluded from all model comparisons.
 
 ## Observation

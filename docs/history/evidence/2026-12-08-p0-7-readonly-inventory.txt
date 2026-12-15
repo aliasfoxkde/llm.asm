@@ -7,7 +7,7 @@ SMBIOS 2.5 present.
 Handle 0x0100, DMI type 1, 27 bytes
 System Information
 	Manufacturer: Dell Inc.
-	Product Name: Precision WorkStation T5500  
+	Product Name: Precision WorkStation T5500
 	Version: Not Specified
 	Serial Number: [redacted]
 	UUID: [redacted]
@@ -84,7 +84,7 @@ System Boot Information
         Default Power Limit                            : 300.00 W
         Min Power Limit                                : 100.00 W
         Max Power Limit                                : 300.00 W
-    GPU Memory Power Readings 
+    GPU Memory Power Readings
         Average Power Draw                             : N/A
         Instantaneous Power Draw                       : N/A
     Module Power Readings

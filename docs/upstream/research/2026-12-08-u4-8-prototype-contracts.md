@@ -1,7 +1,7 @@
 # U4.8 — Independent prototype contracts
 
-**Task:** U4.8 — Record independent prototype contracts  
-**Date:** 2026-12-08  
+**Task:** U4.8 — Record independent prototype contracts
+**Date:** 2026-12-08
 **Evidence class:** source-inspected from U4.7 prototype candidates
 
 ## Executive summary

@@ -1,6 +1,6 @@
 # Benchmark platform, product website and cross-platform application plan
 
-**Date:** 2026-12-09. **Status:** planning only; no benchmark service, marketing site, browser app or new backend is claimed implemented.  
+**Date:** 2026-12-09. **Status:** planning only; no benchmark service, marketing site, browser app or new backend is claimed implemented.
 **Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12. **Task authority:** [P7](../tasks/phase-7-benchmark-product-platform.md).
 
 ## 1. Product direction

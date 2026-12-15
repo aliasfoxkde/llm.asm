@@ -1,6 +1,6 @@
 # Engram addressing, semantic retrieval and VIVERE knowledge overlays
 
-**Status:** Research proposal; no new Engram retrieval or knowledge overlay is implemented.  
+**Status:** Research proposal; no new Engram retrieval or knowledge overlay is implemented.
 **Primary distinction:** Qwen's native n-gram Engram/PLE addressing is not the same retrieval problem as semantic search over VIVERE records.
 
 ## 1. Two separate memory paths

@@ -28,7 +28,7 @@ def policy(**overrides: object) -> SearchPolicy:
         "near_best_fraction": 0.05,
     }
     values.update(overrides)
-    return SearchPolicy(**values)  # type: ignore[arg-type]
+    return SearchPolicy(**values)
 
 
 class BoundedSearchTests(unittest.TestCase):

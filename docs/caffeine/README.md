@@ -1,9 +1,9 @@
 # Caffeine — cooperative inference runtime
 
-**Working name:** Caffeine  
-**Home during planning:** aliasfoxkde/llm.asm  
-**Branch:** planning/caffeine-runtime-poc-2026-12  
-**Status:** Planning and review only. No Caffeine runtime implementation is claimed.  
+**Working name:** Caffeine
+**Home during planning:** aliasfoxkde/llm.asm
+**Branch:** planning/caffeine-runtime-poc-2026-12
+**Status:** Planning and review only. No Caffeine runtime implementation is claimed.
 **Created from:** stable, 2026-12-11
 
 Caffeine is the proposed next-generation low-level inference runtime: a correctness-first engine designed to maximize useful, committed work from one logical generation stream by coordinating CPU workers, GPU execution, recurrent-depth models, and speculative verification.

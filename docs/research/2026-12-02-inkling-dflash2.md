@@ -1,6 +1,6 @@
 # Research: Inkling-2-Mini, GGUF quantization, and DFlash2
 
-**Research snapshot:** 2026-12-02  
+**Research snapshot:** 2026-12-02
 **Target GPU:** NVIDIA RTX 5060 Ti 16 GB (Blackwell / sm_120), Fedora 44. Hardware details are planning inputs, not benchmark results.
 
 ## Executive summary

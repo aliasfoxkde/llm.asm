@@ -37,7 +37,7 @@ def calculate_fingerprints(document: dict) -> dict[str, str]:
 
 
 def load_example(host: str) -> dict:
-    return json.loads((EVIDENCE / f"2026-12-08-p4-1-hardware-fingerprint-{host}.json").read_text())
+    return json.loads((EVIDENCE / f"2026-12-08-p4-1-hardware-fingerprint-{host}.json").read_text())  # type: ignore[no-any-return]
 
 
 class HardwareFingerprintTests(unittest.TestCase):

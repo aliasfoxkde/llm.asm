@@ -97,12 +97,14 @@ class InklingOperatorSliceTest(unittest.TestCase):
         self.assertNotEqual(trace["aggregate"], changed["aggregate"])
 
     def test_independent_compiled_c_trace_matches_full_fixture(self):
-        compiler = shutil.which("cc")
-        self.assertIsNotNone(compiler, "C compiler required for independent composition oracle")
+        compiler = shutil.which("cc") or self.fail(
+            "C compiler required for independent composition oracle"
+        )
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-operator-slice-oracle"
             subprocess.run(
-                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)],
+                check=True,
             )
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True

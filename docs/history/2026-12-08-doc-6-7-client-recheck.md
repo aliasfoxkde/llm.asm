@@ -1,6 +1,6 @@
 # DOC.6–DOC.7 — Current client instruction and skill recheck
 
-**Captured:** 2026-12-08 UTC  
+**Captured:** 2026-12-08 UTC
 **Repository:** `aliasfoxkde/llm.asm`, branch `planning/inkling-cpu-quant-hybrid-autotune`
 
 ## Observed clients

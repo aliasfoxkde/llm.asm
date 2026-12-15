@@ -48,7 +48,7 @@ class FfnConvStateAddressTest(unittest.TestCase):
             path.write_text(json.dumps(evidence))
             result = validate(path)
         self.assertEqual([item["state_slot"] for item in result["visits"]], [11, 29, 41])
-        evidence["visits"][1]["state_slot"] = 11
+        evidence["visits"][1]["state_slot"] = 11  # type: ignore[index]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "state.json"
             path.write_text(json.dumps(evidence))

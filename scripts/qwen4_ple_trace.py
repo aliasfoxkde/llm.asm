@@ -41,7 +41,7 @@ def main() -> int:
     accesses = build_access_trace(token_ids)
     flat_rows = [row for access in accesses for row in access["rows"]]
     unique_rows = set(flat_rows)
-    unique_pages = set()
+    unique_pages = set()  # type: ignore[var-annotated]
     for row in unique_rows:
         start = TENSOR_DATA_OFFSET + row * ROW_BYTES
         end = start + ROW_BYTES - 1

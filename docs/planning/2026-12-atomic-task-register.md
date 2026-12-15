@@ -435,4 +435,3 @@ These extend X-01..X-14. They explicitly test whether adapters require dedicated
 | X-17 | Train a shared drafter conditioned on adapter/profile identity | X-16 | Held-out improvement over unconditioned shared drafter without quality/correctness regression |
 | X-18 | Evaluate small profile-specific drafter head/LoRA update only for underperforming profiles | X-16, X-17 | Measured incremental benefit and memory/latency cost vs shared conditioned drafter |
 | X-19 | Compare APEX-style online selection among shared drafter, n-gram and no speculation with adaptive draft depth | X-15–18 | Controller beats strongest fixed policy on held-out successful-task wall time; exact verifier retained |
-

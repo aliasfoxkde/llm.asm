@@ -1,6 +1,6 @@
 # P1.178 — Validate all observed Q4_K graph projections
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for fixed-prompt Q4_K projection coverage and the standalone typed row-range oracle.
 
 ## Source audit and implementation

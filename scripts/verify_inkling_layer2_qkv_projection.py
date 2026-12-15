@@ -11,6 +11,7 @@ import math
 import struct
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from ggml_q8_0 import dequantize_q8_0, quantize_q8_0
@@ -177,7 +178,7 @@ def main() -> int:
         weight_payload = weight_path.read_bytes()
         if len(weight_payload) != contract["bytes"]:
             raise ValueError(f"{key.upper()} weight payload length differs")
-        rows = int(contract["rows"])
+        rows = int(contract["rows"])  # type: ignore[call-overload]
         expected_weight_metadata = {
             f"projection_{key}_weight_name": f"blk.2.attn_{key}.weight",
             f"projection_{key}_weight_type_id": str(contract["type_id"]),
@@ -201,11 +202,14 @@ def main() -> int:
             or output_stage["type"] != "f32"
             or bridge_input["shape"] != (WIDTH, TOKENS, 1, 1)
             or bridge_input["type"] != "f32"
-            or not np.array_equal(input_stage["values"], bridge_input["values"])
+            or not np.array_equal(
+                cast("np.ndarray", input_stage["values"]),
+                cast("np.ndarray", bridge_input["values"]),
+            )
         ):
             raise ValueError(f"{key.upper()} projection graph boundary differs from P1.390")
-        activations = input_stage["values"].reshape(TOKENS, WIDTH)
-        upstream = output_stage["values"].reshape(TOKENS, rows)
+        activations = cast("np.ndarray", input_stage["values"]).reshape(TOKENS, WIDTH)
+        upstream = cast("np.ndarray", output_stage["values"]).reshape(TOKENS, rows)
         assembly_errors: list[float] = []
         upstream_errors: list[float] = []
         reference_errors: list[float] = []
@@ -222,7 +226,11 @@ def main() -> int:
 
         for token in range(TOKENS):
             actual, packed = run_project(
-                args.runner, int(contract["mode"]), rows, weight_payload, activations[token]
+                args.runner,
+                int(cast("int", contract["mode"])),
+                rows,
+                weight_payload,
+                activations[token],
             )
             if key in ("q", "k"):
                 expected_packed = quantize_q8_k(activations[token])

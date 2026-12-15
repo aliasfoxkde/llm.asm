@@ -1,6 +1,6 @@
 # PTX, SASS, device and model-format compatibility research
 
-**Captured:** 2026-12-08  
+**Captured:** 2026-12-08
 **Primary question:** can the fork benefit from the fast-moving architectural upstream and other inference systems without compromising its existing PTX/CPU correctness path?
 
 ## 1. Three-repository lineage

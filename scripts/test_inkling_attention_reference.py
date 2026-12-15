@@ -38,7 +38,7 @@ class InklingAttentionReferenceTest(unittest.TestCase):
         cls.fixture = json.loads(FIXTURE.read_text())
 
     def _trace(self) -> dict:
-        return one_head_attention_trace(**self.fixture["inputs"])
+        return one_head_attention_trace(**self.fixture["inputs"])  # type: ignore[no-any-return]
 
     def test_relative_bias_scores_and_sink_softmax_match_literal_fixture(self):
         assert_trace_matches(self, self._trace(), self.fixture["expected"])
@@ -64,12 +64,14 @@ class InklingAttentionReferenceTest(unittest.TestCase):
             one_head_attention_trace(**inputs)
 
     def test_fixture_matches_independent_compiled_c_transcription(self):
-        compiler = shutil.which("cc")
-        self.assertIsNotNone(compiler, "C compiler required for independent scalar oracle")
+        compiler = shutil.which("cc") or self.fail(
+            "C compiler required for independent scalar oracle"
+        )
         with tempfile.TemporaryDirectory() as temp_dir:
             executable = Path(temp_dir) / "inkling-attention-oracle"
             subprocess.run(
-                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)], check=True
+                [compiler, "-O2", str(C_ORACLE), "-lm", "-o", str(executable)],
+                check=True,
             )
             output = subprocess.run(
                 [str(executable)], check=True, capture_output=True, text=True

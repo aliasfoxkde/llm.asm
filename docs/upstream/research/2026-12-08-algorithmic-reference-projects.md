@@ -1,6 +1,6 @@
 # Algorithmic research from external inference and edge runtimes
 
-**Captured:** 2026-12-08  
+**Captured:** 2026-12-08
 **Purpose:** extract algorithmic and systems-design lessons that can be independently reimplemented in NASM/PTX or used to improve the fork's future architecture. No third-party code is to be copied by this workstream.
 
 ## Executive conclusion
@@ -27,7 +27,7 @@ The correct extraction method is: understand the algorithm and state machine, wr
 
 ## 1. Basalt — closest systems-level reference
 
-**Source pin:** [jesdga95/basalt](https://github.com/jesdga95/basalt), main at 50ec80224101442965868b5868c9f05ae31cc383.  
+**Source pin:** [jesdga95/basalt](https://github.com/jesdga95/basalt), main at 50ec80224101442965868b5868c9f05ae31cc383.
 **Primary sources:** [README](https://github.com/jesdga95/basalt/blob/50ec80224101442965868b5868c9f05ae31cc383/README.md), [Inkling 2 model notes](https://github.com/jesdga95/basalt/blob/50ec80224101442965868b5868c9f05ae31cc383/docs/models/inkling2.md), [Inkling precision notes](https://github.com/jesdga95/basalt/blob/50ec80224101442965868b5868c9f05ae31cc383/docs/precision/inkling2.md), [Qwen3.8-27B model notes](https://github.com/jesdga95/basalt/blob/50ec80224101442965868b5868c9f05ae31cc383/docs/models/qwen38-27b.md), [running and concurrency](https://github.com/jesdga95/basalt/blob/50ec80224101442965868b5868c9f05ae31cc383/docs/running.md), [model router](https://github.com/jesdga95/basalt/blob/50ec80224101442965868b5868c9f05ae31cc383/docs/configuration/models.md).
 
 ### Why it matters
@@ -127,7 +127,7 @@ Basalt's Inkling documentation describes a DSpark drafter; it must not be confla
 
 ## 2. vLLM — serving, KV and offload architecture
 
-**Source pin:** [vllm-project/vllm](https://github.com/vllm-project/vllm), main at bcf33c0fe2389ad9ad19033a0d3a6a99e1d45e90.  
+**Source pin:** [vllm-project/vllm](https://github.com/vllm-project/vllm), main at bcf33c0fe2389ad9ad19033a0d3a6a99e1d45e90.
 **Primary sources:** [README](https://github.com/vllm-project/vllm/blob/bcf33c0fe2389ad9ad19033a0d3a6a99e1d45e90/README.md), [KV offload architecture](https://github.com/vllm-project/vllm/blob/5799338f25e53178765f3878425e29b81eedd6ad/vllm/v1/kv_offload/ARCHITECTURE.md), [DFlash Qwen3 implementation](https://github.com/vllm-project/vllm/blob/5799338f25e53178765f3878425e29b81eedd6ad/vllm/model_executor/models/qwen3_dflash.py), [EPLB configuration](https://github.com/vllm-project/vllm/blob/bcf33c0fe2389ad9ad19033a0d3a6a99e1d45e90/vllm/config/parallel.py).
 
 ### A. Paged KV and continuous scheduling
@@ -173,7 +173,7 @@ Transferable lesson: DFlash is not merely “run a small model then verify.” D
 
 ## 3. llama.cpp — portable inference semantics and numerical reference
 
-**Source pin:** [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp), master at 218c576c89c83293a58d2d6169a93c0ec39c8b1a.  
+**Source pin:** [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp), master at 218c576c89c83293a58d2d6169a93c0ec39c8b1a.
 **Primary sources:** [README](https://github.com/ggml-org/llama.cpp/blob/218c576c89c83293a58d2d6169a93c0ec39c8b1a/README.md), [speculative decoding guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md), [MoE cache/direct-I/O change](https://github.com/ggml-org/llama.cpp/commit/e58e016242d9ce64ccd35574422a1fb07a62697e).
 
 ### A. GGUF and quantization semantics
@@ -226,7 +226,7 @@ The pinned current history includes a Qwen4 experimental fused-QKV fix. This is 
 
 ## 4. tinygrad — compiler, kernel search and mathematical prototypes
 
-**Source pin:** [tinygrad/tinygrad](https://github.com/tinygrad/tinygrad), master at 3357fd6231c9e986e80b34ef155d6dbbcf6507a.  
+**Source pin:** [tinygrad/tinygrad](https://github.com/tinygrad/tinygrad), master at 3357fd6231c9e986e80b34ef155d6dbbcf6507a.
 **Primary sources:** [README](https://github.com/tinygrad/tinygrad/blob/3357fd6231c9e986e80b34ef155d6dbbcf6507a/README.md), [LLM model implementation](https://github.com/tinygrad/tinygrad/blob/master/tinygrad/llm/model.py), [DSpark implementation commit](https://github.com/tinygrad/tinygrad/commit/a0ba7a13bde6810aa4abb5b59ae74f5e8e14af33), [layout and scheduling guide](https://github.com/tinygrad/tinygrad/blob/3357fd6231c9e986e80b34ef155d6dbbcf6507a/docs/developer/layout.md).
 
 ### A. Graph and kernel development model
@@ -254,7 +254,7 @@ The LLM implementation supports custom quantized kernels for eligible devices an
 
 ## 5. LiteRT and LiteRT-LM — future mobile and accelerator boundaries
 
-**Source pins:** [LiteRT](https://github.com/google-ai-edge/LiteRT) at c66332f44f779162a453d791abd465a11b8fbbdb; [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) at a06adfc2a74c3d7dc6aa8ed7ab6cdf862610297a.  
+**Source pins:** [LiteRT](https://github.com/google-ai-edge/LiteRT) at c66332f44f779162a453d791abd465a11b8fbbdb; [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) at a06adfc2a74c3d7dc6aa8ed7ab6cdf862610297a.
 **Primary sources:** [LiteRT README](https://github.com/google-ai-edge/LiteRT/blob/c66332f44f779162a453d791abd465a11b8fbbdb/README.md), [out-of-tree NPU backend guide](https://github.com/google-ai-edge/LiteRT/blob/c66332f44f779162a453d791abd465a11b8fbbdb/litert/BUILD_YOUR_OWN_BACKEND.md), [LiteRT-LM README](https://github.com/google-ai-edge/LiteRT-LM/blob/a06adfc2a74c3d7dc6aa8ed7ab6cdf862610297a/README.md), [NPU execution utility](https://github.com/google-ai-edge/LiteRT-LM/blob/a06adfc2a74c3d7dc6aa8ed7ab6cdf862610297a/runtime/executor/npu/llm_litert_npu_compiled_model_executor_utils.cc).
 
 ### A. Keep the projects distinct

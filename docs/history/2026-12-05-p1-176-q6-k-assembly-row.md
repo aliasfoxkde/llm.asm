@@ -1,6 +1,6 @@
 # P1.176 — Baseline-safe Q6_K×Q8_K scalar row operator
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for the standalone one-row scalar operator.
 
 ## Source audit

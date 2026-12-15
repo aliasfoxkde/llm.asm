@@ -1,6 +1,6 @@
 # P2.7 bounded Volta PTX smoke
 
-**Date:** 2026-12-08 UTC.  
+**Date:** 2026-12-08 UTC.
 **Disposition:** passed on physical T5500 GPU1; no sustained load or model inference.
 
 Added an isolated test-only Driver API host harness and PTX module (`.version 6.0`, `.target sm_70`). The kernel processes one 16-element `uint32` vector in one 32-thread CTA, adds seven to each value, and writes the result to device memory. The host verifies selected-device CC and PCI bus ID, loads the test module, launches once, synchronizes, copies results back, and checks all 16 values.

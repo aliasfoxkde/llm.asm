@@ -250,7 +250,7 @@ def main() -> int:
                     raise ValueError("F32 clip payload differs from the pinned P1.342 tensor")
 
         if args.payload is not None:
-            fd = source_file.fileno()
+            fd = source_file.fileno()  # type: ignore[union-attr]
         if source_file is not None:
             before = os.fstat(fd)
         identity = OpenFileIdentity(before.st_dev, before.st_ino, before.st_size)

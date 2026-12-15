@@ -62,7 +62,7 @@ def parse_capture(path: Path) -> tuple[dict[str, str], list[dict[str, str]]]:
                 raise ValueError(f"duplicate projection route field {key}")
             target[key] = value
             if key == "projection_hex":
-                parsed.append(current)
+                parsed.append(current)  # type: ignore[arg-type]
                 current = None
     if current is not None or len(parsed) != int(header.get("capture_count", -1)):
         raise ValueError("incomplete projection route trace")

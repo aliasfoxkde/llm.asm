@@ -1,7 +1,7 @@
 # Pinned Inkling2Loop state-layout source audit
 
-**Date:** 2026-12-05  
-**Upstream:** `ggml-org/llama.cpp` commit `171527522610996f5f0acf12334e185156ca8f44`.  
+**Date:** 2026-12-05
+**Upstream:** `ggml-org/llama.cpp` commit `171527522610996f5f0acf12334e185156ca8f44`.
 **Scope:** derive model-level cache geometry and separate it from context-time capacity and dtype choices. This is source research, not runtime support.
 
 ## Source findings

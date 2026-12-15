@@ -1,6 +1,6 @@
 # Architecture proposal: phase-specific execution and typed model state
 
-**Status:** Proposed; design/documentation only.  
+**Status:** Proposed; design/documentation only.
 **Owner:** llm.asm inference architecture.
 
 ## 1. Goals

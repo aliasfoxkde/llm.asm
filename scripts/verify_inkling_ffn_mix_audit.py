@@ -44,7 +44,7 @@ def parse(path):
             else:
                 if k in cur:
                     raise ValueError(f"duplicate event field {k}")
-                cur[k] = v
+                cur[k] = v  # type: ignore[assignment]
     if cur:
         events.append(cur)
     return meta, events

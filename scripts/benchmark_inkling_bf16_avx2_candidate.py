@@ -13,6 +13,7 @@ import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from benchmark_inkling_bf16_projection import cpu_info, sha256, summary
@@ -81,7 +82,7 @@ def main() -> None:
     for _ in range(args.warmups):
         for api in backends.values():
             measure(api)
-    rows = []
+    rows: list[dict[str, object]] = []
     for sample in range(args.samples):
         orders = (
             ("sse2", "avx2_gather", "avx2_staged", "avx2_nasm"),
@@ -108,8 +109,8 @@ def main() -> None:
             for r in rows
         )
     )
-    sse2_median = statistics.median(r["sse2_ns"] for r in rows)
-    avx2_median = statistics.median(r["avx2_gather_ns"] for r in rows)
+    sse2_median = statistics.median(cast("list[float]", [r["sse2_ns"] for r in rows]))
+    avx2_median = statistics.median(cast("list[float]", [r["avx2_gather_ns"] for r in rows]))
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True
     ).stdout.strip()
@@ -165,8 +166,9 @@ def main() -> None:
         "avx2_nasm_candidate": summary(rows, "avx2_nasm_ns", 2 * 2304 * 384 * 8),
         "gather_speedup_vs_sse2": sse2_median / avx2_median,
         "staged_speedup_vs_sse2": sse2_median
-        / statistics.median(r["avx2_staged_ns"] for r in rows),
-        "nasm_speedup_vs_sse2": sse2_median / statistics.median(r["avx2_nasm_ns"] for r in rows),
+        / statistics.median(cast("list[float]", [r["avx2_staged_ns"] for r in rows])),
+        "nasm_speedup_vs_sse2": sse2_median
+        / statistics.median(cast("list[float]", [r["avx2_nasm_ns"] for r in rows])),
         "raw_log_sha256": sha256(args.raw),
         "samples": rows,
         "end_to_end_model_performance_claim": False,
@@ -179,8 +181,8 @@ def main() -> None:
                 "task": args.task,
                 "sse2_median_ns": sse2_median,
                 "avx2_gather_median_ns": avx2_median,
-                "avx2_staged_median_ns": statistics.median(r["avx2_staged_ns"] for r in rows),
-                "avx2_nasm_median_ns": statistics.median(r["avx2_nasm_ns"] for r in rows),
+                "avx2_staged_median_ns": statistics.median(r["avx2_staged_ns"] for r in rows),  # type: ignore[type-var]
+                "avx2_nasm_median_ns": statistics.median(r["avx2_nasm_ns"] for r in rows),  # type: ignore[type-var]
                 "staged_speedup_vs_sse2": report["staged_speedup_vs_sse2"],
                 "nasm_speedup_vs_sse2": report["nasm_speedup_vs_sse2"],
             },

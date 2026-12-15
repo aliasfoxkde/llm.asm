@@ -1,6 +1,6 @@
 # P0.19b — Protocol v5 reasoning-mode preflight diagnostic
 
-**Date:** 2026-12-08 UTC.  
+**Date:** 2026-12-08 UTC.
 **Disposition:** no scored items; v5 preflight stopped before cap probing.
 
 The exact pinned b12974 binary loaded each model with CUDA hidden and accepted the warm-up request. The Qwen4 base and Qwen4+Pi-Agent v2 arms, each sent `reasoning_effort=off`, returned `finish_reason=stop`, content `2`, and an empty reasoning field. Warm-up latencies were 15.411 s and 15.526 s; each generated two completion tokens.

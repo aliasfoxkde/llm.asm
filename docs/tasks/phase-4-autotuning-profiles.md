@@ -1,7 +1,7 @@
 # P4 — First-run autotuning and persistent profiles
 
 **Phase status:** in progress (P4.1–P4.4b calibration safety, P4.9 bounded CPU/GPU evaluators and P4.10 artifact persistence/reuse are complete; broader tuning, selective invalidation and runtime policy remain open)
-**Prerequisites:** stable, independently benchmarked CPU and supported GPU paths; defined memory/cache controls.  
+**Prerequisites:** stable, independently benchmarked CPU and supported GPU paths; defined memory/cache controls.
 **Primary output:** safe calibration, bounded tuning, reusable profiles and evidence-backed runtime policy selection.
 
 ## Checklist
@@ -22,9 +22,9 @@
 - [ ] **P4.6 — Tune GPU axes per device (not yet measured).** Device architecture, kernel variants, batch, streams, concurrency, memory occupancy and supported precision. P4.6a verified that Qwen3 Q8_0 does not activate the existing ternary-only batched prefill route, so its A/B timings are not candidate tuning data. A supported model/runtime and independently configurable GPU axis are still required.
   **Evidence:** [P4.6a route audit](../history/2026-12-08-p4-6a-t5500-gpu-prefill-route-audit.md), [raw GPU1 capture](../history/evidence/2026-12-08-p4-6a-t5500-gpu-prefill/).
 - [x] **P4.6a — Audit the Qwen3 GPU batched-prefill precondition.** Five repeats per arm confirmed deterministic outputs and source inspection confirmed the Qwen3 Q8_0 candidate falls back to per-token GPU prefill because it is not ternary. This closes the route-identification question only; the measured numbers are not an optimization comparison and no P4.6 GPU axis is complete. Evidence: [report and raw artifacts](../history/2026-12-08-p4-6a-t5500-gpu-prefill-route-audit.md).
-- [ ] **P4.7 — Tune memory and lookup policies.** Pinned window, table staging batch, per-GPU hot-row cache and expert residency.  
+- [ ] **P4.7 — Tune memory and lookup policies.** Pinned window, table staging batch, per-GPU hot-row cache and expert residency.
   **Evidence:** cache/transfer metrics tied to table/model fingerprints.
-- [ ] **P4.8 — Keep concurrency dimensions separate.** CPU workers, GPU streams, active sequences and per-GPU engines are separate parameters.  
+- [ ] **P4.8 — Keep concurrency dimensions separate.** CPU workers, GPU streams, active sequences and per-GPU engines are separate parameters.
   **Evidence:** independent measurements and configuration fields.
 - [x] **P4.9 — Implement hierarchical bounded search.** Search only valid combinations, stop on budget/plateau, repeat promising results and retain near-best alternatives. The pure planner, bounded evaluator, capability-gated CPU/GPU adapters and real T5500 CPU/GPU sweeps are complete for supported Qwen3 targets. GPU kernel/batch/cache tuning remains P4.6–P4.8. **Evidence:** deterministic tests, [CPU run](../history/2026-12-09-p4-9b2-t5500-cpu-search.md) and [GPU1 run](../history/2026-12-09-p4-9b3-t5500-gpu-search.md).
 - [x] **P4.9a — Add the pure bounded-search planner.** The planner accepts a fixed candidate graph whose eligibility has already passed capability and quality preflight. It schedules eligible coarse candidates in stable order, repeats top-ranked candidates before refining their children, stops at its time/probe budget or after the configured multi-stage plateau patience, and returns the best and near-best measured alternatives. The planner never launches a workload or acquires a hardware lock. Deterministic replay, failed-measurement exclusion, plateau, and budget/probe-limit behavior are covered by `make test-bounded-search`. The P4.9 planning seam is integrated with real supported CPU and GPU evaluators. Evidence: [planner module](../../scripts/bounded_search.py), [tests](../../scripts/test_bounded_search.py), [P4.9a work record](../history/2026-12-09-p4-9a-bounded-search-planner.md).

@@ -1,6 +1,6 @@
 # P1.193 — Model-backed dynamic full-attention convolution
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for physical layer 5 dynamic K convolution.
 
 ## Result

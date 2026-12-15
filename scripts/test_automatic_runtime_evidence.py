@@ -15,7 +15,7 @@ GPU1_UUID = "GPU-027a17b6-6c89-5218-6011-b90f4980362d"
 
 
 def read_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))  # type: ignore[no-any-return]
 
 
 def read_gpu_snapshot(path: Path) -> dict[str, list[str]]:

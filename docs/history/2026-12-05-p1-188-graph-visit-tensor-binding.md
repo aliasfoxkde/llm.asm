@@ -1,6 +1,6 @@
 # P1.188 — Bind graph visits to source tensor descriptors
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for metadata-only visit and tensor-name binding.
 
 ## Result

@@ -1,7 +1,7 @@
 # P0.19f.2 — Official ISTA Qwen4 + Pi-Agent tool-call smoke on GPU1
 
-**Captured:** 2026-12-08 UTC  
-**Host:** Dell Precision T5500 at `192.168.0.203`  
+**Captured:** 2026-12-08 UTC
+**Host:** Dell Precision T5500 at `192.168.0.203`
 **Result:** exact ISTA IQ3_XXS model and Pi-Agent v2 adapter completed one required function-call request on UUID-pinned V100 GPU1 using upstream llama.cpp.
 
 ## Setup and result

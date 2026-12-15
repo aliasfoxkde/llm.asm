@@ -152,8 +152,8 @@ def main() -> int:
     if "actual_model_row" in result:
         actual = result["actual_model_row"]
         print(
-            f"PASS actual output.weight row 0: assembly/C error {actual['assembly_c_absolute_error']:.7g}; "
-            f"softcapped upstream logit error {actual['upstream_softcapped_absolute_error']:.7g}"
+            f"PASS actual output.weight row 0: assembly/C error {actual['assembly_c_absolute_error']:.7g}; "  # type: ignore[index]
+            f"softcapped upstream logit error {actual['upstream_softcapped_absolute_error']:.7g}"  # type: ignore[index]
         )
     return 0
 

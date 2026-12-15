@@ -1,7 +1,7 @@
 # U4.6 — Cross-project transfer matrix
 
-**Task:** U4.6 — Produce cross-project transfer matrix  
-**Date:** 2026-12-08  
+**Task:** U4.6 — Produce cross-project transfer matrix
+**Date:** 2026-12-08
 **Evidence class:** source-inspected from U4.1-U4.5 deep-dives
 
 ## Executive summary

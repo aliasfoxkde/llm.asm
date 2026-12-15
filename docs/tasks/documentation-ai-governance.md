@@ -1,20 +1,20 @@
 # DOC — Documentation and AI-agent governance
 
 **Track status:** done (client, skills and host tool discovery validated; DOC.10–DOC.13 complete).
-**Purpose:** verify the documentation, skill and tool infrastructure is actually consumed by the selected coding-agent clients and target machines.  
+**Purpose:** verify the documentation, skill and tool infrastructure is actually consumed by the selected coding-agent clients and target machines.
 **Relationship:** this is a cross-cutting maintenance track; it does not replace P0–P5 implementation tasks.
 
 ## Checklist
 
-- [x] **DOC.1 — Establish documentation ownership and navigation.** Added root README navigation, docs index, FEATURES, TASKS and per-folder indexes.  
+- [x] **DOC.1 — Establish documentation ownership and navigation.** Added root README navigation, docs index, FEATURES, TASKS and per-folder indexes.
   **Evidence:** branch files in README.md and docs/.
-- [x] **DOC.2 — Add canonical long-form agent instructions.** Added root AGENTS.md bootstrap and docs/instructions/AGENT.md.  
+- [x] **DOC.2 — Add canonical long-form agent instructions.** Added root AGENTS.md bootstrap and docs/instructions/AGENT.md.
   **Evidence:** both instruction files; Codex CLI discovery behavior is recorded in DOC.6.
-- [x] **DOC.3 — Add AI work/evidence record policy.** Added docs/instructions/AI-WORKFLOW.md and docs/history/work-log-template.md.  
+- [x] **DOC.3 — Add AI work/evidence record policy.** Added docs/instructions/AI-WORKFLOW.md and docs/history/work-log-template.md.
   **Evidence:** workflow and history template.
-- [x] **DOC.4 — Add initial reusable skills.** Added four SKILL.md procedures and a registry.  
+- [x] **DOC.4 — Add initial reusable skills.** Added four SKILL.md procedures and a registry.
   **Evidence:** .agents/skills/*, docs/skills/registry.md and the DOC.7 client validation below.
-- [x] **DOC.5 — Add tool discovery/inventory policy.** Added docs/tools/inventory.md as a candidate catalogue.  
+- [x] **DOC.5 — Add tool discovery/inventory policy.** Added docs/tools/inventory.md as a candidate catalogue.
   **Evidence:** inventory file and DOC.8–DOC.9 runtime observations below.
 - [x] **DOC.6 — Validate agent-client instruction discovery.** The current Codex CLI `0.149.0` `debug prompt-input` diagnostic does not show the root file or long-form docs being loaded from disk: the `AGENTS.md` content appears in the user entry because it was explicitly supplied, and the long-form files are referenced but their contents are not injected. They were read from the working tree. No automatic instruction loading is assumed.
   **Evidence:** [current client recheck](../history/2026-12-08-doc-6-7-client-recheck.md) and [P0 work record](../history/2026-12-04-p0-source-hardware-model-baseline.md#client-and-skill-validation).

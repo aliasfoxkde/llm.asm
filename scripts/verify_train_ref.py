@@ -397,17 +397,17 @@ def main():
                 torch.nn.utils.clip_grad_norm_(model.parameters(), meta["grad_clip"])
             opt.step()
 
-        pt_losses = np.array(pt_losses, dtype=np.float32)
-        pt_lrs = np.array(pt_lrs, dtype=np.float32)
+        pt_losses_arr = np.array(pt_losses, dtype=np.float32)
+        pt_lrs_arr = np.array(pt_lrs, dtype=np.float32)
         pt_final_w = model.dump_flat_weights()
 
         # --------------------------------------------------------------------
         # 1. Forward Loss Check (Step 0)
         # --------------------------------------------------------------------
-        loss0_diff = abs(float(asm_losses[0]) - float(pt_losses[0]))
+        loss0_diff = abs(float(asm_losses[0]) - float(pt_losses_arr[0]))
         print("\n[1] Forward Cross-Entropy Loss Check (Step 0):")
         print(f"    ASM loss0     : {asm_losses[0]:.8f}")
-        print(f"    PyTorch loss0 : {pt_losses[0]:.8f}")
+        print(f"    PyTorch loss0 : {pt_losses_arr[0]:.8f}")
         print(f"    abs_diff      : {loss0_diff:.3e}  (gate < 1.0e-5)")
         ok_fwd = loss0_diff < 1e-5
 
@@ -424,7 +424,7 @@ def main():
         worst_grad_abs = 0.0
         min_grad_cos = 1.0
         ok_grads = True
-        for name, pt_g in pt_g0_tensors:
+        for name, pt_g in pt_g0_tensors:  # type: ignore[union-attr]
             n = pt_g.size
             asm_g = asm_g0[off : off + n].reshape(pt_g.shape)
             off += n
@@ -454,13 +454,13 @@ def main():
         max_loss_diff = 0.0
         max_lr_diff = 0.0
         for s in range(meta["steps"]):
-            ld = abs(float(asm_losses[s]) - float(pt_losses[s]))
-            rd = abs(float(asm_lrs[s]) - float(pt_lrs[s]))
+            ld = abs(float(asm_losses[s]) - float(pt_losses_arr[s]))
+            rd = abs(float(asm_lrs[s]) - float(pt_lrs_arr[s]))
             max_loss_diff = max(max_loss_diff, ld)
             max_lr_diff = max(max_lr_diff, rd)
             print(
-                f"    {s:4d} {asm_lrs[s]:11.7f} {pt_lrs[s]:11.7f} "
-                f"{asm_losses[s]:12.7f} {pt_losses[s]:12.7f} {ld:11.3e}"
+                f"    {s:4d} {asm_lrs[s]:11.7f} {pt_lrs_arr[s]:11.7f} "
+                f"{asm_losses[s]:12.7f} {pt_losses_arr[s]:12.7f} {ld:11.3e}"
             )
 
         w_max_d, w_mean_d, w_cos = tensor_metrics(asm_final_w, pt_final_w)

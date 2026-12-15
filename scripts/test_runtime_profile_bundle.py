@@ -54,7 +54,7 @@ class RuntimeProfileBundleTests(unittest.TestCase):
         self.gpu.write_bytes(b"deterministic gpu runtime")
 
     def make_bundle(self) -> dict:
-        return export_profile_bundle(
+        return export_profile_bundle(  # type: ignore[no-any-return]
             config=self.inputs["config"],
             calibration_sources=[self.raw_calibration],
             hardware_doc=self.inputs["hardware_doc"],
@@ -69,7 +69,7 @@ class RuntimeProfileBundleTests(unittest.TestCase):
         )
 
     def import_bundle(self, bundle: dict) -> dict:
-        return import_profile_bundle(
+        return import_profile_bundle(  # type: ignore[no-any-return]
             bundle,
             hardware_doc=self.inputs["hardware_doc"],
             model_doc=self.inputs["model_doc"],

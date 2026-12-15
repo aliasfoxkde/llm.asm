@@ -68,7 +68,7 @@ class RouterNormalizeTests(unittest.TestCase):
         cls.temporary.cleanup()
 
     def normalize(self, weights: np.ndarray, output: np.ndarray, epsilon: float = 1e-20) -> int:
-        return self.function(
+        return self.function(  # type: ignore[no-any-return]
             weights.ctypes.data_as(self.pointer),
             weights.shape[0],
             weights.shape[1],

@@ -1,9 +1,9 @@
 # Parallel-agent handoff — upstream lineage and algorithmic portability
 
-**Target branch:** planning/upstream-lineage-sass-portability-2026-12  
-**Base branch at creation:** planning/inkling-cpu-quant-hybrid-autotune  
-**Base commit:** 359734b109ef27b5ef96dc46b8298fe3fde613da  
-**Captured active-branch relation:** 854 commits ahead of main, 0 behind  
+**Target branch:** planning/upstream-lineage-sass-portability-2026-12
+**Base branch at creation:** planning/inkling-cpu-quant-hybrid-autotune
+**Base commit:** 359734b109ef27b5ef96dc46b8298fe3fde613da
+**Captured active-branch relation:** 854 commits ahead of main, 0 behind
 **Mission:** build independent upstream drift tooling, deep algorithm-reference research, device/model-format compatibility and a selective-port ADR. Do not implement the production inference runtime.
 
 ## Why this is a separate workstream

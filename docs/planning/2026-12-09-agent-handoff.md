@@ -1,8 +1,8 @@
 # Agent handoff — benchmark platform, website and cross-platform planning
 
-**Repository:** https://github.com/aliasfoxkde/llm.asm  
-**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12  
-**Plan:** [P7 overview](2026-12-09-benchmark-platform-product-plan.md)  
+**Repository:** https://github.com/aliasfoxkde/llm.asm
+**Branch:** planning/benchmark-platform-webapp-crossplatform-2026-12
+**Plan:** [P7 overview](2026-12-09-benchmark-platform-product-plan.md)
 **Tasks:** [P7.0–P7.18](../tasks/phase-7-benchmark-product-platform.md)
 
 ## First action

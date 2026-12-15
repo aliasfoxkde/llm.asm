@@ -9,6 +9,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 from verify_inkling_q5_k_projection_row import verify_row
@@ -20,7 +21,7 @@ EXPECTED_EMBEDDING_WIDTH = 2304
 
 
 def parse_capture(path: Path) -> tuple[np.ndarray, float, dict]:
-    fields = {}
+    fields: dict[str, Any] = {}
     for line in path.read_text().splitlines():
         key, value = line.split("\t", 1)
         if key == "activation_hex":
@@ -50,23 +51,24 @@ def parse_capture(path: Path) -> tuple[np.ndarray, float, dict]:
         raise ValueError("upstream capture fields or format are invalid")
     if fields["prompt"] != PROMPT:
         raise ValueError("captured prompt differs from the fixed reference prompt")
-    width = int(fields["embedding_width"])
-    layers = int(fields["logical_layer_count"])
+    width = int(cast("int", fields["embedding_width"]))
+    layers = int(cast("int", fields["logical_layer_count"]))
     if (
         width != EXPECTED_EMBEDDING_WIDTH
         or layers != EXPECTED_LOGICAL_LAYERS
-        or int(fields["capture_layer_id"]) != layers
-        or int(fields["output_logit_token_id"]) != 0
+        or int(cast("int", fields["capture_layer_id"])) != layers
+        or int(cast("int", fields["output_logit_token_id"])) != 0
     ):
         raise ValueError("captured layer, embedding or output-row identity is unexpected")
-    if len(fields["activation_hex"]) != width:
+    if len(cast("list[str]", fields["activation_hex"])) != width:
         raise ValueError("upstream activation width is incomplete")
     activation = np.asarray(
-        [float.fromhex(value) for value in fields["activation_hex"]], dtype=np.float32
+        [float.fromhex(value) for value in cast("list[str]", fields["activation_hex"])],
+        dtype=np.float32,
     )
     if not np.isfinite(activation).all():
         raise ValueError("upstream activation contains non-finite values")
-    logit = float.fromhex(fields["output_logit_hex"])
+    logit = float.fromhex(cast("str", fields["output_logit_hex"]))
     metadata = {
         key: fields[key] for key in fields if key not in {"activation_hex", "output_logit_hex"}
     }

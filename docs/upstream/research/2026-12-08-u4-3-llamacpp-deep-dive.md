@@ -1,8 +1,8 @@
 # U4.3 — llama.cpp algorithmic deep-dive
 
-**Task:** U4.3 — Deep-dive llama.cpp  
-**Source pin:** ggml-org/llama.cpp master at 218c576c89c83293a58d2d6169a93c0ec39c8b1a  
-**Capture date:** 2026-12-08  
+**Task:** U4.3 — Deep-dive llama.cpp
+**Source pin:** ggml-org/llama.cpp master at 218c576c89c83293a58d2d6169a93c0ec39c8b1a
+**Capture date:** 2026-12-08
 **Evidence class:** source-inspected from existing research notes. No independent reproduction or runtime observation was performed.
 
 ## Executive summary

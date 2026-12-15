@@ -135,12 +135,12 @@ def verify_inventory(inv, standalone, artifact_url=URL, progress=print, partial_
                     raise
                 progress(f"{i}/{len(ts)} {t['name']} retry {type(e).__name__}")
                 time.sleep(2**attempt)
-        with resp:
-            if resp.status_code != 206:
-                raise ValueError(f"expected HTTP 206 for {t['name']}, got {resp.status_code}")
-            if resp.headers.get("Content-Range") != f"bytes {start}-{end}/{SIZE}":
+        with resp:  # type: ignore[union-attr]
+            if resp.status_code != 206:  # type: ignore[union-attr]
+                raise ValueError(f"expected HTTP 206 for {t['name']}, got {resp.status_code}")  # type: ignore[union-attr]
+            if resp.headers.get("Content-Range") != f"bytes {start}-{end}/{SIZE}":  # type: ignore[union-attr]
                 raise ValueError(f"unexpected Content-Range for {t['name']}")
-            rec = verify_stream(t, resp.raw, expected[t["name"]])
+            rec = verify_stream(t, resp.raw, expected[t["name"]])  # type: ignore[union-attr]
         out.append(rec)
         total += size
         progress(f"{i}/{len(ts)} {t['name']} PASS ({size} bytes)")

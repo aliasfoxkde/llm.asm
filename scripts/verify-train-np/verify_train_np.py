@@ -376,7 +376,7 @@ def backward(params, cache, dlogits, cfg):
     B, T = cache["ids"].shape
     hd = D // H
     scale = 1.0 / math.sqrt(hd)
-    grads = {"layers": []}
+    grads = {"layers": []}  # type: ignore[var-annotated]
     dl = dlogits
 
     lnf = cache["lnf"]

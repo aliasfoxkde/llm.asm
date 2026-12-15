@@ -1,6 +1,6 @@
 # P1.180 — Validate IQ4_NL expert projections with Q8_0 activations
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for baseline-safe IQ4_NL×Q8_0 row arithmetic and the captured final-token expert routes.
 
 ## Implementation

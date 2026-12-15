@@ -125,13 +125,13 @@ def validate(
             raise ValueError(
                 f"selected fused node was not observed in evaluation callback at visit {index}"
             )
-        if (flash["sources"][4], flash["sources"][6], flash["sources"][7]) != (
+        if (flash["sources"][4], flash["sources"][6], flash["sources"][7]) != (  # type: ignore[index]
             zero_sink["name"],
             sub["name"],
             indices["name"],
         ):
             raise ValueError(f"fused sink/bias/index bindings differ at visit {index}")
-        if (bias["sources"][0], sink["sources"][0]) != (TABLE_NODES[index], SINK_NODES[index]):
+        if (bias["sources"][0], sink["sources"][0]) != (TABLE_NODES[index], SINK_NODES[index]):  # type: ignore[index]
             raise ValueError(
                 f"relative table or learned sink projection producer differs at visit {index}"
             )

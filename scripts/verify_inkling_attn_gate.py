@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from verify_inkling_flash_attn import dense_reference, parse_capture
@@ -84,18 +85,18 @@ def parse_gate_capture(path: Path) -> list[dict[str, object]]:
                     raise ValueError("stage before visit")
                 current["current_stage"] = value
             elif key == "shape":
-                current["shape"] = tuple(int(x) for x in value.split(","))
+                current["shape"] = tuple(int(x) for x in value.split(","))  # type: ignore[index]
             elif key == "values_hex":
-                stage = current["current_stage"]
-                shape = current["shape"]
+                stage = current["current_stage"]  # type: ignore[index]
+                shape = current["shape"]  # type: ignore[index]
                 values = np.fromiter((float.fromhex(x) for x in value.split(",")), dtype=np.float32)
-                if math.prod(shape) != values.size:
+                if math.prod(shape) != values.size:  # type: ignore[arg-type]
                     raise ValueError(
-                        f"element count mismatch for {stage} at visit {current['visit']}"
+                        f"element count mismatch for {stage} at visit {current['visit']}"  # type: ignore[index]
                     )
-                current["tensors"][stage] = (shape, values)
+                current["tensors"][stage] = (shape, values)  # type: ignore[index]
             elif key in ("slot", "node"):
-                current[key] = value
+                current[key] = value  # type: ignore[index]
             elif current is None and key in ("source_revision", "prompt", "prompt_token_count"):
                 metadata[key] = value
             else:
@@ -117,10 +118,10 @@ def _last(
     shape, flat = values
     if shape != expected_shape:
         raise ValueError(f"expected shape {expected_shape}, found {shape}")
-    array = flat.reshape(tuple(reversed(shape)))
+    array: np.ndarray = flat.reshape(tuple(reversed(shape)))
     while array.ndim > 2 and array.shape[0] == 1:
         array = array[0]
-    return array[-1]
+    return cast("np.ndarray", array[-1])
 
 
 def validate(
@@ -139,17 +140,17 @@ def validate(
         if visit.get("visit") != i or visit.get("slot") != str(SLOTS[i]):
             raise ValueError(f"visit/slot mapping differs at index {i}")
         tensors = visit["tensors"]
-        if set(tensors) != {"flash", "gate_preact", "gate_sigmoid", "gated_attention"}:
+        if set(tensors) != {"flash", "gate_preact", "gate_sigmoid", "gated_attention"}:  # type: ignore[call-overload]
             raise ValueError(f"incomplete capture at slot {SLOTS[i]}")
-        pre = _last(tensors["gate_preact"], (3072, 8, 1, 1))
-        sigmoid = _last(tensors["gate_sigmoid"], (3072, 8, 1, 1))
-        gated = _last(tensors["gated_attention"], (3072, 8, 1, 1))
+        pre = _last(tensors["gate_preact"], (3072, 8, 1, 1))  # type: ignore[index]
+        sigmoid = _last(tensors["gate_sigmoid"], (3072, 8, 1, 1))  # type: ignore[index]
+        gated = _last(tensors["gated_attention"], (3072, 8, 1, 1))  # type: ignore[index]
         q6_error = float(np.max(np.abs(pre - q6_projection)))
         sigmoid_ref = (1.0 / (1.0 + np.exp(-pre.astype(np.float64)))).astype(np.float32)
         sigmoid_error = float(np.max(np.abs(sigmoid - sigmoid_ref)))
 
         dense = dense_reference(flash_visits[i])[-1].reshape(-1)
-        captured_flash = _last(tensors["flash"], (128, 24, 8, 1)).reshape(-1)
+        captured_flash = _last(tensors["flash"], (128, 24, 8, 1)).reshape(-1)  # type: ignore[index]
         dense_flash_error = float(np.max(np.abs(captured_flash - dense)))
         gated_ref = (dense.astype(np.float64) * sigmoid_ref.astype(np.float64)).astype(np.float32)
         gated_error = float(np.max(np.abs(gated - gated_ref)))
@@ -210,7 +211,7 @@ def main() -> int:
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     worst = max(
         r["gated_attention_vs_dense_attention_times_sigmoid_max_abs_error"]
-        for r in result["visits"]
+        for r in result["visits"]  # type: ignore[attr-defined]
     )
     print(f"PASS layer-11 gate composition slots 11/29/41; worst max abs error {worst:.6g}")
     return 0

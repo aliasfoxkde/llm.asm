@@ -1,8 +1,8 @@
 # NVIDIA, Intel oneDNN and Tinygrad implementation audit
 
-**Date:** 2026-12-05  
-**Status:** source-based research; no imported code, kernel changes, GPU execution, or support claims.  
-**Task:** P1.158  
+**Date:** 2026-12-05
+**Status:** source-based research; no imported code, kernel changes, GPU execution, or support claims.
+**Task:** P1.158
 **Repositories examined:** NVIDIA TensorRT-LLM and CUTLASS, Intel oneDNN, and tinygrad. Primary documentation and upstream repository pages were consulted on the date above. Rolling `main` documentation is linked as such; it is not a source revision pin.
 
 ## Executive assessment

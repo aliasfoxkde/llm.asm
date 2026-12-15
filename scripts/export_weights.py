@@ -94,11 +94,11 @@ def read_tensor_f32(f, hdr, data_offset: int, name: str) -> np.ndarray:
     if dtype == "BF16":
         u16 = np.frombuffer(raw, dtype=np.uint16)
         f32 = (u16.astype(np.uint32) << 16).view(np.float32)
-        return f32.reshape(shape)
+        return np.asarray(f32.reshape(shape))
     elif dtype == "F32":
-        return np.frombuffer(raw, dtype=np.float32).reshape(shape).copy()
+        return np.asarray(np.frombuffer(raw, dtype=np.float32).reshape(shape).copy())
     elif dtype == "F16":
-        return np.frombuffer(raw, dtype=np.float16).astype(np.float32).reshape(shape)
+        return np.asarray(np.frombuffer(raw, dtype=np.float16).astype(np.float32).reshape(shape))
     else:
         raise ValueError(f"Unsupported dtype {dtype} for tensor {name}")
 
@@ -161,7 +161,7 @@ def quantize_matrix_q8_0_row_split(w: np.ndarray, scale_dtype: str = "fp16") -> 
     # Pack each row contiguously: [K int8][nb*scale_bytes_per_block scale bytes]
     row_packed = np.concatenate([q_flat.view(np.uint8), s_bytes], axis=1)
     assert row_packed.shape == (M, K + nb * scale_bytes_per_block)
-    return row_packed.tobytes()
+    return bytes(row_packed.tobytes())
 
 
 def quantize_matrix_q4_0(w: np.ndarray) -> bytes:
@@ -370,7 +370,7 @@ def export_model(
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     tok_blob = build_tokenizer_blob(tok_path, vocab_size)
-    descriptors = []
+    descriptors = []  # type: ignore[var-annotated]
     q8_layout = LAYOUT_Q8_SPLIT_F16 if use_fp16 else LAYOUT_Q8_SPLIT_F32
 
     def write_tensor(tensor_id, layer, dtype, layout, dims, payload):

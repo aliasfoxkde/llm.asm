@@ -146,7 +146,7 @@ def validate(
         "computed_router_topk_visits": [
             {
                 "state_slot": int(slot),
-                "selected_ids": int(route_ids[slot].size),
+                "selected_ids": int(route_ids[slot].size),  # type: ignore[index]
                 "matches_reference": True,
             }
             for slot in SLOTS

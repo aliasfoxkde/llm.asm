@@ -50,7 +50,7 @@ def quantize_with_assembly(binary: Path, activation: np.ndarray) -> bytes:
     assembly, c_reference = completed.stdout[:packed_bytes], completed.stdout[packed_bytes:]
     if assembly != c_reference:
         raise AssertionError("assembly Q8_K quantizer differs from its C reference")
-    return assembly
+    return bytes(assembly)
 
 
 def invoke(
@@ -240,14 +240,14 @@ def main() -> int:
         args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(
         f"PASS Q5_K x Q8_K matvec row ranges: synthetic max assembly/C error "
-        f"{result['synthetic']['max_assembly_c_absolute_error']:.7g}"
+        f"{result['synthetic']['max_assembly_c_absolute_error']:.7g}"  # type: ignore[index]
     )
     if "model_projection" in result:
         data = result["model_projection"]
         print(
-            f"PASS full model matvec: {data['rows_compared']} rows; assembly/C max error "
-            f"{data['assembly_c_max_absolute_error']:.7g}; upstream max logit error "
-            f"{data['upstream_max_absolute_error']:.7g}"
+            f"PASS full model matvec: {data['rows_compared']} rows; assembly/C max error "  # type: ignore[index]
+            f"{data['assembly_c_max_absolute_error']:.7g}; upstream max logit error "  # type: ignore[index]
+            f"{data['upstream_max_absolute_error']:.7g}"  # type: ignore[index]
         )
     return 0
 

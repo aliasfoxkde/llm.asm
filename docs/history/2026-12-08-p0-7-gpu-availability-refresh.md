@@ -1,7 +1,7 @@
 # P0.7 — T5500 passive GPU availability refresh
 
-**Captured:** 2026-12-08 20:50:59 UTC  
-**Host:** T5500 at 192.168.0.203  
+**Captured:** 2026-12-08 20:50:59 UTC
+**Host:** T5500 at 192.168.0.203
 **Scope:** passive inventory only; no model inference or GPU context was started.
 
 The nvidia-smi query reported GPU0 (UUID GPU-cdc2564a-ac60-dcd0-0664-580086167182) at 14,889 MiB, 38% utilization, 135.95 W and 79°C. GPU1 (UUID GPU-027a17b6-6c89-5218-6011-b90f4980362d) was at 0 MiB, 0%, 24.98 W and 41°C. See the [captured output](evidence/2026-12-08-p0-7-gpu-refresh/passive-gpu-snapshot.txt).

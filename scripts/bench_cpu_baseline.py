@@ -46,13 +46,13 @@ def cpu_inventory():
     }
     try:
         proc = subprocess.run(["lscpu", "--json"], capture_output=True, text=True, check=True)
-        result["lscpu"] = {
+        result["lscpu"] = {  # type: ignore[assignment]
             item["field"].rstrip(":"): item["data"]
             for item in json.loads(proc.stdout).get("lscpu", [])
             if "field" in item and "data" in item
         }
     except (OSError, subprocess.CalledProcessError, ValueError):
-        result["lscpu"] = {}
+        result["lscpu"] = {}  # type: ignore[assignment]
     with open("/proc/cpuinfo", encoding="ascii", errors="replace") as stream:
         for line in stream:
             if line.lower().startswith(("model name", "flags")):
@@ -63,7 +63,7 @@ def cpu_inventory():
     with open("/proc/meminfo", encoding="ascii") as stream:
         for line in stream:
             if line.startswith("MemTotal:"):
-                result["memory_total_kib"] = int(line.split()[1])
+                result["memory_total_kib"] = int(line.split()[1])  # type: ignore[assignment]
                 break
     return result
 
@@ -196,8 +196,8 @@ def main():
             raise RuntimeError(
                 f"missing expected timing/token output for {name}/{nthreads}/{repetition}: {proc.stderr[-1000:]}"
             )
-        generated_ids = [x for x in generated.group(1).split(",") if x]
-        if len(generated_ids) != a.generation_tokens or int(decode.group(1)) != a.generation_tokens:
+        generated_ids = [x for x in generated.group(1).split(",") if x]  # type: ignore[union-attr]
+        if len(generated_ids) != a.generation_tokens or int(decode.group(1)) != a.generation_tokens:  # type: ignore[union-attr]
             raise RuntimeError(
                 f"expected {a.generation_tokens} generated tokens, got {len(generated_ids)}"
             )
@@ -236,16 +236,16 @@ def main():
             "threads": nthreads,
             "repetition": repetition,
             "warmup": warmup,
-            "decode_tokens": int(decode.group(1)),
-            "decode_ms": float(decode.group(2)),
-            "decode_tok_s": float(decode.group(3)),
-            "prefill": prefill.group(1),
+            "decode_tokens": int(decode.group(1)),  # type: ignore[union-attr]
+            "decode_ms": float(decode.group(2)),  # type: ignore[union-attr]
+            "decode_tok_s": float(decode.group(3)),  # type: ignore[union-attr]
+            "prefill": prefill.group(1),  # type: ignore[union-attr]
             "wall_s": round(wall, 3),
             "process_time": process_time,
             "host_loadavg_before": la_before,
             "host_loadavg_after": la_after,
             "host_per_cpu_busy_percent": per_cpu,
-            "generated_token_ids_sha256": hashlib.sha256(generated.group(1).encode()).hexdigest(),
+            "generated_token_ids_sha256": hashlib.sha256(generated.group(1).encode()).hexdigest(),  # type: ignore[union-attr]
         }
         return row
 

@@ -1,7 +1,7 @@
 # Inkling CPU/GPU quantization, heterogeneous memory, hybrid execution, and autotuning plan
 
-**Date:** 2026-12-03  
-**Branch:** planning/inkling-cpu-quant-hybrid-autotune  
+**Date:** 2026-12-03
+**Branch:** planning/inkling-cpu-quant-hybrid-autotune
 **Status:** Proposed engineering plan. Tasks remain unimplemented until their acceptance gates pass.
 
 > **Task tracking authority:** this document preserves the architecture, design rationale, implementation sequencing and acceptance philosophy. The current actionable checklist and status for each task live in [docs/TASKS.md](../TASKS.md) and [docs/tasks/](../tasks/README.md). When a task's status or wording differs between this plan and a phase checklist, the phase checklist is authoritative. Keep this file focused on the why/how; keep live checkboxes and evidence in the phase files.

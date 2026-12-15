@@ -571,7 +571,7 @@ class ExportMetadataTests(unittest.TestCase):
                         q4_test_binary, untied_q4_path, untied_logits, td, "untied"
                     )
                     info = subprocess.run(
-                        [binary, "-m", untied_q4_path, "--model-info"],
+                        [binary, "-m", untied_q4_path, "--model-info"],  # type: ignore[list-item]
                         capture_output=True,
                         text=True,
                         timeout=30,

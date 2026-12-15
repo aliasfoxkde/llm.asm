@@ -64,7 +64,7 @@ class IQ4XSIQ3SInventoryTests(unittest.TestCase):
             raw.__setitem__(slice(i * BLOCK_BYTES, i * BLOCK_BYTES + 2), b"\x00\x3c")
             for i in range(5)
         ]
-        raw = bytes(raw)
+        raw_bytes = bytes(raw)
         t = {
             "name": "x",
             "shape": [1280],
@@ -74,7 +74,9 @@ class IQ4XSIQ3SInventoryTests(unittest.TestCase):
             "offset": 100,
         }
         self.assertTrue(
-            verify_stream(t, io.BytesIO(raw), self.oracle, chunk_blocks=2)["python_c_bitwise_equal"]
+            verify_stream(t, io.BytesIO(raw_bytes), self.oracle, chunk_blocks=2)[
+                "python_c_bitwise_equal"
+            ]
         )
         for updates, msg in (
             ({"type_id": 16}, "type ID 23"),
@@ -82,11 +84,11 @@ class IQ4XSIQ3SInventoryTests(unittest.TestCase):
             ({"byte_size": 1}, "byte size disagrees"),
         ):
             with self.assertRaisesRegex(ValueError, msg):
-                verify_stream(t | updates, io.BytesIO(raw), self.oracle)
+                verify_stream(t | updates, io.BytesIO(raw_bytes), self.oracle)
         with self.assertRaisesRegex(ValueError, "truncated tensor stream"):
-            verify_stream(t, io.BytesIO(raw[:-1]), self.oracle)
+            verify_stream(t, io.BytesIO(raw_bytes[:-1]), self.oracle)
         with self.assertRaisesRegex(ValueError, "excess bytes"):
-            verify_stream(t, io.BytesIO(raw + b"x"), self.oracle)
+            verify_stream(t, io.BytesIO(raw_bytes + b"x"), self.oracle)
 
     def test_inventory_ranges_and_artifact_identity(self):
         tensors = []

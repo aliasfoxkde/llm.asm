@@ -1,6 +1,6 @@
 # Recurrent-depth adaptation of Qwen4-35B-A3B
 
-**Snapshot:** 2026-12-05  
+**Snapshot:** 2026-12-05
 **Status:** Research proposal. No looped-Qwen4 runtime support is claimed by llm.asm.
 
 ## Thesis and correct interpretation

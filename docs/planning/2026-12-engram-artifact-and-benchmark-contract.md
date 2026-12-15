@@ -125,4 +125,3 @@ Each experiment emits:
 - decision: promote, repeat, defer, reject.
 
 No weights, private data or raw conversations in Git. Commit compact manifests and reproducible scripts; store large results outside the repository and link their immutable location.
-

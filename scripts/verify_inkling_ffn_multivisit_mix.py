@@ -61,7 +61,7 @@ def parse(path: Path, expected_format: str) -> tuple[dict[str, str], dict[str, d
             elif key == "values_hex":
                 if role is None:
                     raise ValueError(f"orphan values at line {line_no}")
-                visits[slot][role]["values"] = np.fromiter(
+                visits[slot][role]["values"] = np.fromiter(  # type: ignore[index]
                     (float.fromhex(x) for x in value.split(",")), dtype=np.float32
                 )
             elif slot is None:

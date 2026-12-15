@@ -1,6 +1,6 @@
 # P3.10a — Expert residency promotion/move audit correction
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Status:** move-state correction implemented in `16aead0` and validated; P3.13 can build on explicit residency transitions.
 
 While reviewing the P3.13 cold-stage/promotion contract against P3.10, an API gap appeared: a READY expert could not move from host RAM to GPU VRAM or between GPU devices. The prior manager only represented cold-to-resident load and resident-to-cold eviction.

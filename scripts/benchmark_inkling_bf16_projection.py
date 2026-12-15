@@ -225,8 +225,8 @@ def main() -> int:
     if len(samples) != args.samples:
         raise ValueError("benchmark sample count differs")
     operations = 2 * 2304 * 384 * 8
-    asm_summary = summary(samples, "assembly_ns", operations)
-    c_summary = summary(samples, "c_oracle_ns", operations)
+    asm_summary = summary(samples, "assembly_ns", operations)  # type: ignore[arg-type]
+    c_summary = summary(samples, "c_oracle_ns", operations)  # type: ignore[arg-type]
     git_commit = (
         args.source_commit
         or subprocess.run(

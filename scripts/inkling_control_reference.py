@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import cast
 
 Vector = Sequence[float]
 Matrix = Sequence[Sequence[float]]
@@ -117,4 +118,6 @@ def controller(
     cur: Vector, message: Vector, down: Matrix, gain: Matrix, forget: Matrix, epsilon: float = 1e-6
 ) -> list[float]:
     """Apply RMS-normalized low-rank tanh gain/forget gates to one vector pair."""
-    return controller_trace(cur, message, down, gain, forget, epsilon)["output"]
+    return cast(
+        "list[float]", controller_trace(cur, message, down, gain, forget, epsilon)["output"]
+    )

@@ -1,8 +1,8 @@
 # Volta inference subset: source and compatibility audit
 
-**Date:** 2026-12-08  
+**Date:** 2026-12-08
 **Status:** historical source audit and design boundary, updated with the completed implementation outcome below.
-**Task:** P2.8.  
+**Task:** P2.8.
 **Question:** What is the smallest defensible path from the current CC8.0 GPU backend toward a V100 CC7.0 inference subset?
 
 ## Findings

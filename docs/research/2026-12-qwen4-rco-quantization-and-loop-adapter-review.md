@@ -1,7 +1,7 @@
 # Qwen4 RCO quantization and recurrent-loop adapter review
 
-**Research snapshot:** 2026-12-05  
-**Scope:** Two community Hugging Face listings and the source files they expose.  
+**Research snapshot:** 2026-12-05
+**Scope:** Two community Hugging Face listings and the source files they expose.
 **Status:** Independent documentation/research review. Reported benchmark figures below are uploader claims, not llm.asm reproductions.
 
 ## Executive summary

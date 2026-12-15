@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 from verify_inkling_layer4_attn_gate import capture_content_sha256, parse_gate_capture
 from verify_inkling_layer4_output_projection import file_sha256 as sha256
 
@@ -43,10 +44,12 @@ SOURCE_FRAGMENTS = (
 
 
 def parse_values(stage: dict[str, object], name: str) -> list[float]:
-    vals = stage["values"].reshape(-1).astype(float).tolist()  # type: ignore[attr-defined]
+    values = stage["values"]
+    assert isinstance(values, np.ndarray)
+    vals = values.reshape(-1).astype(float).tolist()
     if not all(math.isfinite(item) for item in vals):
         raise ValueError(f"non-finite values in {name}")
-    return vals
+    return vals  # type: ignore[no-any-return]
 
 
 def rms(values: list[float], offset: int) -> list[float]:

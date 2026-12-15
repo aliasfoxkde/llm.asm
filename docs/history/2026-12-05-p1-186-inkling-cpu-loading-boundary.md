@@ -1,6 +1,6 @@
 # P1.186 — Inkling CPU model-loading boundary
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for pinned, read-only metadata and bounded raw tensor access.
 
 ## Result

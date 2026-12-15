@@ -1,6 +1,6 @@
 # P3.10 — Expert residency metadata state machine
 
-**Date:** 2026-12-08 UTC  
+**Date:** 2026-12-08 UTC
 **Status:** acceptance met in `203a0d0` for the standalone metadata contract; P3.11–P3.16 remain open.
 
 Added `shared/expert_residency.{h,c}` with bounded expert and lease capacities. The registry tracks `(model_id, layer_index, expert_index)`, byte size, opaque quantization/type ID, caller-defined eviction priority, generation, cold/host/GPU tier, target placement, state and in-flight references. Load and eviction transitions are explicit and recover from reported failures. Unique lease IDs prevent copied releases from consuming a sibling reference. GPU device ordinal/ID zero is valid because placement tier carries the distinction.

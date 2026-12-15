@@ -174,9 +174,9 @@ def test_repl(model: str, smp: int = 16):
                 raise TimeoutError(
                     f"Timed out waiting for {marker!r}; got tail:\n{buf[-500:].decode('utf-8', 'replace')}"
                 )
-            r, _, _ = select.select([proc.stdout], [], [], min(rem, 0.25))
+            r, _, _ = select.select([proc.stdout], [], [], min(rem, 0.25))  # type: ignore[type-var]
             if r:
-                chunk = os.read(proc.stdout.fileno(), 4096)
+                chunk = os.read(proc.stdout.fileno(), 4096)  # type: ignore[union-attr]
                 if not chunk:
                     break
                 buf += chunk
@@ -184,22 +184,22 @@ def test_repl(model: str, smp: int = 16):
     try:
         read_until(b"asm-llm> ", timeout=30.0)
         # Question 1
-        proc.stdin.write(b"What is the capital of France? Answer in one short sentence.\n")
-        proc.stdin.flush()
+        proc.stdin.write(b"What is the capital of France? Answer in one short sentence.\n")  # type: ignore[union-attr]
+        proc.stdin.flush()  # type: ignore[union-attr]
         buf = buf.split(b"asm-llm> ", 1)[1]
         read_until(b"asm-llm> ", timeout=30.0)
         turn1 = buf.decode("utf-8", errors="replace")
 
         # Question 2
-        proc.stdin.write(b"What is 7 * 8? Reply with just the number.\n")
-        proc.stdin.flush()
+        proc.stdin.write(b"What is 7 * 8? Reply with just the number.\n")  # type: ignore[union-attr]
+        proc.stdin.flush()  # type: ignore[union-attr]
         buf = buf.split(b"asm-llm> ", 1)[1]
         read_until(b"asm-llm> ", timeout=30.0)
         turn2 = buf.decode("utf-8", errors="replace")
 
         # Clean shutdown via /halt
-        proc.stdin.write(b"/halt\n")
-        proc.stdin.flush()
+        proc.stdin.write(b"/halt\n")  # type: ignore[union-attr]
+        proc.stdin.flush()  # type: ignore[union-attr]
         rest, _ = proc.communicate(timeout=15.0)
         turn3 = rest.decode("utf-8", errors="replace")
         return {
@@ -251,17 +251,17 @@ def test_multiturn_os(model: str, smp: int = 16):
                 raise TimeoutError(
                     f"Timed out waiting for {marker!r}; got tail:\n{buf[-500:].decode('utf-8', 'replace')}"
                 )
-            r, _, _ = select.select([proc.stdout], [], [], min(rem, 0.25))
+            r, _, _ = select.select([proc.stdout], [], [], min(rem, 0.25))  # type: ignore[type-var]
             if r:
-                chunk = os.read(proc.stdout.fileno(), 4096)
+                chunk = os.read(proc.stdout.fileno(), 4096)  # type: ignore[union-attr]
                 if not chunk:
                     break
                 buf += chunk
 
     def send_and_read(line: str) -> str:
         nonlocal buf
-        proc.stdin.write((line + "\n").encode("utf-8"))
-        proc.stdin.flush()
+        proc.stdin.write((line + "\n").encode("utf-8"))  # type: ignore[union-attr]
+        proc.stdin.flush()  # type: ignore[union-attr]
         read_until(b"asm-llm> ", timeout=30.0)
         part, buf = buf.split(b"asm-llm> ", 1)
         return part.decode("utf-8", errors="replace").strip()
@@ -275,8 +275,8 @@ def test_multiturn_os(model: str, smp: int = 16):
         t3 = send_and_read("/clear")
         t4 = send_and_read("What is my name?")
 
-        proc.stdin.write(b"/halt\n")
-        proc.stdin.flush()
+        proc.stdin.write(b"/halt\n")  # type: ignore[union-attr]
+        proc.stdin.flush()  # type: ignore[union-attr]
         rest, _ = proc.communicate(timeout=15.0)
         shutdown_msg = (buf + rest).decode("utf-8", errors="replace").strip()
 

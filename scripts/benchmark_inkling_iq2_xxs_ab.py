@@ -141,7 +141,7 @@ def main() -> int:
     if args.cpu not in os.sched_getaffinity(0):
         parser.error(f"CPU {args.cpu} is outside the allowed CPU set")
     os.sched_setaffinity(0, {args.cpu})
-    samples = {"scalar": [], "ssse3": []}
+    samples = {"scalar": [], "ssse3": []}  # type: ignore[var-annotated]
     started = datetime.now(timezone.utc).isoformat()
     for pair in range(args.pairs):
         order = ("scalar", "ssse3") if pair % 2 == 0 else ("ssse3", "scalar")

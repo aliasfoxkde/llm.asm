@@ -29,7 +29,7 @@ def sha256_file(path):
 def parse(path):
     opener = gzip.open if path.suffix == ".gz" else open
     metadata = {}
-    visits = {}
+    visits = {}  # type: ignore[var-annotated]
     current = None
     stage = None
     with opener(path, "rt") as f:
@@ -47,7 +47,7 @@ def parse(path):
                 current["slot"] = value
             elif key == "role":
                 stage = value
-                current["roles"][stage] = {}
+                current["roles"][stage] = {}  # type: ignore[index]
             elif current is None:
                 metadata[key] = value
             elif stage is None:

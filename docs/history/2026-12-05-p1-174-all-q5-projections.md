@@ -1,6 +1,6 @@
 # P1.174 — Validate all captured Q5_K graph projections
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for all Q5_K matrix multiplies observed in the fixed prompt's upstream graph execution.
 
 ## Scope

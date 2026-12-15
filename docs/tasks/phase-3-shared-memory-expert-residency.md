@@ -1,7 +1,7 @@
 # P3 — Shared host memory, lookup tables and expert residency
 
 **Phase status:** in progress (P3.1–P3.4 complete as reusable primitives; P3.5 partially validated on V100; P3.6a exploratory V100 microbenchmark and P3.6b.1–.3 T5500 checks complete; P3.7a test-only async staging pipeline complete; P3.8a.1 lease safety audit complete; P3.10/P3.10a metadata and move state machine complete; P3.13a bounded CPU host staging and P3.13b bounded device ownership/promotion complete; P3.5b, P3.6 RTX coverage and runtime trace expansion, P3.7b, P3.8b and P3.13c remain open; P3.9, P3.11–P3.12 and P3.14–P3.16 are blocked by missing runtime/backend, representative trace or configuration prerequisites)
-**Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.  
+**Prerequisites:** P0 table/model inventory; CPU path validated; GPU paths independently validated on participating devices.
 **Primary output:** explicit memory manager with correct shared host backing, bounded staging and observable expert placement.
 
 ## Checklist

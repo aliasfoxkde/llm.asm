@@ -1,7 +1,7 @@
 # Qwen4 CodeSec-REAP-25pct: expert pruning and domain-specialization review
 
-**Research snapshot:** 2026-12-05  
-**Model listing:** [MubitLabs/Mubit-Qwen4-35B-A3B-CodeSec-REAP-25pct](https://huggingface.co/MubitLabs/Mubit-Qwen4-35B-A3B-CodeSec-REAP-25pct)  
+**Research snapshot:** 2026-12-05
+**Model listing:** [MubitLabs/Mubit-Qwen4-35B-A3B-CodeSec-REAP-25pct](https://huggingface.co/MubitLabs/Mubit-Qwen4-35B-A3B-CodeSec-REAP-25pct)
 **Status:** REAP method and related literature independently reviewed. The Mubit model card and file manifest were not retrievable during this review; model-specific details below are marked unverified.
 
 ## 1. Executive summary

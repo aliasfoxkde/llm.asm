@@ -1,7 +1,7 @@
 # Session-core correctness audit
 
-**Date:** 2026-12-09  
-**Branch:** `planning/single-agent-session-optimization-2026-12`  
+**Date:** 2026-12-09
+**Branch:** `planning/single-agent-session-optimization-2026-12`
 **Base:** `e906eb9f2df57252884170e47fd396ea9524bae3`
 
 ## Scope

@@ -1,7 +1,7 @@
 # Joint adaptive reasoning and cooperative inference: research program
 
-**Snapshot:** 2026-12-05  
-**Branch:** research/adapter-aligned-speculation-engram  
+**Snapshot:** 2026-12-05
+**Branch:** research/adapter-aligned-speculation-engram
 **Status:** Research proposal and experiment plan only. No runtime implementation or new benchmark result is claimed.
 
 ## 1. Executive direction
@@ -346,4 +346,3 @@ Do not put model weights, private datasets, raw user conversations, credentials 
 - [VIA-SD: Verification via Intra-Model Routing for Speculative Decoding](https://proceedings.mlr.press/v306/xian26a.html), ICML 2026.
 - [PonderLM / AdaPonderLM and related looped-transformer work](https://github.com/clutch-61/awesome-loop-transformers), use the catalogue only for discovery and verify each primary paper independently.
 - Existing references remain in the compact latent reasoning research, the recurrent-depth research, the parallel single-stream research and the reference ledger.
-

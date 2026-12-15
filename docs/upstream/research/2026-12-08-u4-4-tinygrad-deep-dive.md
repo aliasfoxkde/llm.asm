@@ -1,8 +1,8 @@
 # U4.4 — tinygrad algorithmic deep-dive
 
-**Task:** U4.4 — Deep-dive tinygrad  
-**Source pin:** tinygrad/tinygrad master at 3357fd6231c9e986e80b34ef155d6dbbcf6507a  
-**Capture date:** 2026-12-08  
+**Task:** U4.4 — Deep-dive tinygrad
+**Source pin:** tinygrad/tinygrad master at 3357fd6231c9e986e80b34ef155d6dbbcf6507a
+**Capture date:** 2026-12-08
 **Evidence class:** source-inspected from existing research notes. No independent reproduction or runtime observation was performed.
 
 ## Executive summary

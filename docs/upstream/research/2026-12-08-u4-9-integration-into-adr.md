@@ -1,7 +1,7 @@
 # U4.9 — Integration into U3 ADR
 
-**Task:** U4.9 — Integrate conclusions into U3 ADR  
-**Date:** 2026-12-08  
+**Task:** U4.9 — Integrate conclusions into U3 ADR
+**Date:** 2026-12-08
 **Evidence class:** source-inspected from U4.1-U4.8 deep-dives and prototype contracts
 
 ## Executive summary
@@ -12,8 +12,8 @@ This document integrates the algorithmic research conclusions (U4.1-U4.8) into t
 
 ### Decision 1: Paged KV with explicit leases
 
-**Disposition:** **Prototype**  
-**Owner:** Future serving work (does not collide with active P3)  
+**Disposition:** **Prototype**
+**Owner:** Future serving work (does not collide with active P3)
 **Prerequisites:**
 - P3.8 (cache leases) completed
 - P3.10 (residency metadata) completed
@@ -34,8 +34,8 @@ This document integrates the algorithmic research conclusions (U4.1-U4.8) into t
 
 ### Decision 2: DFlash/DSpark speculative decoding
 
-**Disposition:** **Prototype**  
-**Owner:** PR #1/#2 and speculative roadmap (research/implementation)  
+**Disposition:** **Prototype**
+**Owner:** PR #1/#2 and speculative roadmap (research/implementation)
 **Prerequisites:**
 - PR #1/#2 research completed
 - Design review for algorithm family metadata schemas
@@ -56,8 +56,8 @@ This document integrates the algorithmic research conclusions (U4.1-U4.8) into t
 
 ### Decision 3: Kernel search with BEAM
 
-**Disposition:** **Prototype**  
-**Owner:** Separate future kernel-tuning phase  
+**Disposition:** **Prototype**
+**Owner:** Separate future kernel-tuning phase
 **Prerequisites:**
 - P1 (operator validation) completed
 - P2/P3 (GPU/memory work) completed
@@ -78,8 +78,8 @@ This document integrates the algorithmic research conclusions (U4.1-U4.8) into t
 
 ### Decision 4: NPU delegation
 
-**Disposition:** **Defer**  
-**Owner:** P6 mobile feasibility track  
+**Disposition:** **Defer**
+**Owner:** P6 mobile feasibility track
 **Prerequisites:** None (deferred)
 
 **Proof plan:** None (deferred)
@@ -93,8 +93,8 @@ This document integrates the algorithmic research conclusions (U4.1-U4.8) into t
 
 ### Decision 5: Wholesale SASS backend
 
-**Disposition:** **Reject**  
-**Owner:** None (rejected)  
+**Disposition:** **Reject**
+**Owner:** None (rejected)
 **Prerequisites:** None (rejected)
 
 **Proof plan:** None (rejected)
@@ -110,50 +110,50 @@ This document integrates the algorithmic research conclusions (U4.1-U4.8) into t
 
 ### Pattern 1: Owns/must-not-know boundaries
 
-**Source:** U4.2 (vLLM)  
-**Owner:** P3.8/P3.10/P3.13  
+**Source:** U4.2 (vLLM)
+**Owner:** P3.8/P3.10/P3.13
 **Action:** Extract as design checklist for component boundaries
 
 ### Pattern 2: Scheduler/worker/manager separation
 
-**Source:** U4.2 (vLLM)  
-**Owner:** P3.8/P3.10/P3.13  
+**Source:** U4.2 (vLLM)
+**Owner:** P3.8/P3.10/P3.13
 **Action:** Extract separation pattern (scheduler decides, worker transfers, manager tracks state)
 
 ### Pattern 3: Expert cache + CPU share
 
-**Source:** U4.1 (Basalt), U4.3 (llama.cpp)  
-**Owner:** P3.8/P3.10/P3.13  
+**Source:** U4.1 (Basalt), U4.3 (llama.cpp)
+**Owner:** P3.8/P3.10/P3.13
 **Action:** Extract design reference, no parallel implementation
 
 ### Pattern 4: Direct-I/O staging
 
-**Source:** U4.3 (llama.cpp)  
-**Owner:** P3.13  
+**Source:** U4.3 (llama.cpp)
+**Owner:** P3.13
 **Action:** Derive fork values from measured hardware
 
 ### Pattern 5: Adaptive placement
 
-**Source:** U4.1 (Basalt)  
-**Owner:** P3  
+**Source:** U4.1 (Basalt)
+**Owner:** P3
 **Action:** Extract policy principles (profile prior plus decayed live counters)
 
 ### Pattern 6: Quantized artifact schema
 
-**Source:** U4.3 (llama.cpp), upstream  
-**Owner:** Existing model format / runtime work  
+**Source:** U4.3 (llama.cpp), upstream
+**Owner:** Existing model format / runtime work
 **Action:** Use as portable oracle for format validation
 
 ### Pattern 7: Staged kernel specialization
 
-**Source:** U4.4 (tinygrad)  
-**Owner:** P1, P2, P3  
+**Source:** U4.4 (tinygrad)
+**Owner:** P1, P2, P3
 **Action:** Extract eligibility criteria (shape/type/device)
 
 ### Pattern 8: Fail-closed NPU metadata
 
-**Source:** U4.5 (LiteRT-LM)  
-**Owner:** P6 mobile feasibility track  
+**Source:** U4.5 (LiteRT-LM)
+**Owner:** P6 mobile feasibility track
 **Action:** Extract fail-closed approach (NPU paths disabled unless enabled by bundle metadata)
 
 ## Long-term architecture roadmap

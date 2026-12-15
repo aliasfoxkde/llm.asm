@@ -1,6 +1,6 @@
 # Agent quickstart — llm.asm research branch
 
-Repository: https://github.com/aliasfoxkde/llm.asm  
+Repository: https://github.com/aliasfoxkde/llm.asm
 Branch: research/adapter-aligned-speculation-engram
 
 1. Update the branch and verify HEAD/working tree. Preserve all existing changes.

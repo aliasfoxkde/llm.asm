@@ -295,8 +295,8 @@ def main():
             last = [ln for ln in r.stdout.splitlines() if "corrupted files" in ln]
             record("fuzz/asmbin", r.returncode == 0, last[0] if last else r.stdout[-300:])
     finally:
-        for f in os.listdir(tmp):
-            os.remove(os.path.join(tmp, f))
+        for fname in os.listdir(tmp):
+            os.remove(os.path.join(tmp, fname))
         os.rmdir(tmp)
 
     if a.update:

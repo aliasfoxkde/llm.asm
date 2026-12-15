@@ -1,8 +1,8 @@
 # P0 — Source, hardware, model and baseline inventory
 
 **Phase status:** accepted with explicit blockers (P0.8 topology capture and P0.13 tensor cross-checks for IQ3_XS and official IQ3_S are complete; P0.11a/P0.11c add an upstream Inkling CPU baseline and deterministic reference fixtures; P0.19a/e inventory Qwen4 and refresh post-reboot hardware/GPU1 availability; P0.19c/d record the Unsloth upstream references; P0.19f pins and smoke-tests the requested ISTA model/adapter on CPU and bounded GPU1; P0.19f.7 adds a lock-protected GPU1 chat smoke and repeated deterministic decode; P0.19f.8 refreshes its current GPU1 functional smoke; P0.19g verifies its function-call response on CPU). `llm.asm` Inkling/Qwen4 support, full V100 physical qualification, RTX runtime and matched model quality remain blocked)
-**Purpose:** establish what code, hardware, model artifacts and test baselines actually exist before implementation begins.  
-**Depends on:** none.  
+**Purpose:** establish what code, hardware, model artifacts and test baselines actually exist before implementation begins.
+**Depends on:** none.
 **Primary output:** a reproducible P0 inventory report under `docs/history/` or a dated `docs/knowledge/` record, linked below.
 
 ## Checklist

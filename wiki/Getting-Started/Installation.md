@@ -1,6 +1,6 @@
 # Installation Guide
 
-**Version:** 0.1.1  
+**Version:** 0.1.1
 **Last Updated:** 2026-12-10
 
 ---
@@ -194,11 +194,11 @@ cat > config.yaml << EOF
 model:
   path: model.gguf
   quantization: q4_k
-  
+
 inference:
   threads: 4
   context_size: 2048
-  
+
 server:
   host: 0.0.0.0
   port: 8080

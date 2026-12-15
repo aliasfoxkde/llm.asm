@@ -11,6 +11,7 @@ import math
 import struct
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from ggml_q8_k import dequantize_q8_k, quantize_q8_k
@@ -184,7 +185,7 @@ def main() -> int:
         stage = stages[name]
         if stage["shape"] != expected_shape or stage["type"] != "f32":
             raise ValueError(f"unexpected {name} tensor contract")
-        if not np.isfinite(stage["values"]).all():
+        if not np.isfinite(cast("np.ndarray", stage["values"])).all():
             raise ValueError(f"{name} contains non-finite values")
     expected_metadata = {
         "gate_weight_name": "blk.2.attn_gate.weight",
@@ -201,7 +202,7 @@ def main() -> int:
     if metadata.get("output_projection_node") != stages["projection_output"]["node"]:
         raise ValueError("output projection node metadata differs from captured stage")
     gate_product = gate_stages["gated_attention"]["values"].reshape(8, 3072)
-    projection_input = stages["projection_input"]["values"].reshape(8, 3072)
+    projection_input = stages["projection_input"]["values"].reshape(8, 3072)  # type: ignore[attr-defined]
     if not np.array_equal(gate_product, projection_input):
         raise AssertionError("projection input differs from P1.396 gated output")
 
@@ -214,7 +215,7 @@ def main() -> int:
         [dequantize_q8_k(quantize_q8_k(row), 3072) for row in projection_input]
     ).astype(np.float64)
     expected = activations @ weight.T
-    actual = stages["projection_output"]["values"].reshape(8, 2304).astype(np.float64)
+    actual = stages["projection_output"]["values"].reshape(8, 2304).astype(np.float64)  # type: ignore[attr-defined]
     errors = np.abs(actual - expected)
     maximum_error = float(np.max(errors))
     if maximum_error > args.atol:

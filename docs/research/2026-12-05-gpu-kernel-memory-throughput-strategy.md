@@ -1,9 +1,9 @@
 # GPU kernel memory and throughput strategy
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status at publication (2026-12-05):** source-backed strategy proposal; no CUDA kernel changed, compiled, loaded, or benchmarked. The 2026-12-08 implementation outcome is recorded below.
-**Task:** P2.15 (research/planning only).  
-**Targets:** Fedora i5-13600K + RTX 5060 Ti CC12.0; T5500 Xeon X5675 + two V100 CC7.0.  
+**Task:** P2.15 (research/planning only).
+**Targets:** Fedora i5-13600K + RTX 5060 Ti CC12.0; T5500 Xeon X5675 + two V100 CC7.0.
 **Scope:** GPU kernel data movement, quantized GEMM/matvec, attention, dispatch, profiling and validation.
 
 ## Executive summary

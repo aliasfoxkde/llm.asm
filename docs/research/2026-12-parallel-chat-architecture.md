@@ -1,7 +1,7 @@
 # Research: Parallel Chat Architecture, single-stream inference, serving modes, and token efficiency
 
-**Research snapshot:** 2026-12-03  
-**Target:** `aliasfoxkde/llm.asm`, RTX 5060 Ti 16 GB / sm_120 / Fedora 44  
+**Research snapshot:** 2026-12-03
+**Target:** `aliasfoxkde/llm.asm`, RTX 5060 Ti 16 GB / sm_120 / Fedora 44
 **Status:** Research and design proposal. No new runtime capability is claimed by this document.
 
 ## Executive direction

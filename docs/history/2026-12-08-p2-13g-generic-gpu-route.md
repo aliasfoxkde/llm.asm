@@ -1,7 +1,7 @@
 # P2.13g — Generic production GPU route guard
 
-**Date:** 2026-12-08 UTC  
-**Task:** P2.13g  
+**Date:** 2026-12-08 UTC
+**Task:** P2.13g
 **Scope:** Ensure every production GPU variant fails closed when multiple CUDA devices are visible.
 
 ## Audit finding

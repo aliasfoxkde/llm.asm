@@ -70,9 +70,9 @@ def parse(path: Path) -> tuple[dict[str, str], dict[str, dict[str, dict[str, obj
             visits[current_slot][current_role] = {}
         elif current_role is not None:
             if key == "values_hex":
-                visits[current_slot][current_role][key] = value
+                visits[current_slot][current_role][key] = value  # type: ignore[index]
             else:
-                visits[current_slot][current_role][key] = value
+                visits[current_slot][current_role][key] = value  # type: ignore[index]
         elif current_slot is None:
             metadata[key] = value
         else:
@@ -232,7 +232,7 @@ def validate(
             values = [float.fromhex(value) for value in raw_values.split(",")]
             if len(values) != expected_count or not all(math.isfinite(value) for value in values):
                 raise ValueError(f"{role} value count or finiteness mismatch at slot {slot}")
-            result["roles"][role] = {
+            result["roles"][role] = {  # type: ignore[index]
                 "node_name": record.get("node_name", ""),
                 "op": expected_op,
                 "shape": list(shape),

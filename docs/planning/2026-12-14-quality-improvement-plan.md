@@ -139,9 +139,25 @@
 - [x] Deep research: CI/CD best practices
 
 ### Next Actions
-- [ ] Write comprehensive phased plan doc (this document)
-- [ ] Commit + push all changes
-- [ ] GitHub release if applicable
+- [x] Write comprehensive phased plan doc (this document)
+- [x] Commit + push all changes
+- [x] GitHub release if applicable (v0.1.1 published with binaries, CHECKSUMS.txt, RELEASE_METADATA.json)
+
+### Progress Log (2026-12-14, session 2)
+- [x] tools/prototype/ coverage raised to 100% (769/769 statements, 76 tests)
+- [x] Strict ruff config + repo-wide format pass (scripts/, tests/, tools/)
+- [x] mypy type-narrowing fixes across scripts/ and tests/ (type: ignore with codes)
+- [x] Root-level report clutter removed (moved to docs/ or deleted)
+- [x] release.yml fixed: removed nonexistent build/asm-llm-server artifact,
+      replaced deprecated actions/create-release + upload-release-asset with
+      `gh release create` (single step, all assets)
+- [x] quality.yml: codecov/codecov-action v3 -> v4 (actionlint: runner too old)
+- [x] actionlint clean on all 14 workflows; all workflow YAML parses
+- [x] Full test suite green: tests/ 207 passed + 14 skipped, 46 session tests,
+      tools/prototype/ 76 passed
+- Note: `act` dry-run cannot complete locally (catthehacker/ubuntu:full-latest
+      image pull fails in this environment); workflow steps verified by running
+      the underlying commands directly instead.
 
 ### Future Work (Not This Session)
 - [ ] Phase 1: Test coverage expansion

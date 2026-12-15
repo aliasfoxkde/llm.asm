@@ -14,6 +14,7 @@ import struct
 import subprocess
 import tempfile
 import time
+from typing import Any
 
 import numpy as np
 from asmbin_metadata import (
@@ -154,7 +155,9 @@ class AsmBinModel:
         self.ht_rank = self.ht["rank"]
 
     def _validate_tensor_descriptors(self):
-        expected = [(1, GLOBAL_LAYER, (self.vocab_size, self.dim))]
+        expected: list[tuple[int, int, tuple[Any, ...]]] = [
+            (1, GLOBAL_LAYER, (self.vocab_size, self.dim))
+        ]
         for layer in range(self.n_layers):
             expected.extend(
                 (tensor_id, layer, dims)
@@ -386,7 +389,7 @@ class AsmBinModel:
         xb = x.reshape(nb, 32).astype(np.float32)
         # Per-block FP32 dot products scaled by Q8_0 block scales (matches AVX2 kernel)
         dots = np.einsum("mnb,nb->mn", wb, xb, optimize=True).astype(np.float32)
-        return np.sum(dots * ws, axis=1, dtype=np.float32)
+        return np.asarray(np.sum(dots * ws, axis=1, dtype=np.float32))
 
     @staticmethod
     def matvec_q4_0_f32(weight, x: np.ndarray) -> np.ndarray:
@@ -399,7 +402,7 @@ class AsmBinModel:
         low_dot = np.einsum("mbj,bj->mb", low, xb[:, :16], optimize=True).astype(np.float32)
         high_dot = np.einsum("mbj,bj->mb", high, xb[:, 16:], optimize=True).astype(np.float32)
         block_dot = (low_dot + high_dot).astype(np.float32)
-        return np.sum(block_dot * scales, axis=1, dtype=np.float32)
+        return np.asarray(np.sum(block_dot * scales, axis=1, dtype=np.float32))
 
     @classmethod
     def matvec_weight(cls, weight, x: np.ndarray) -> np.ndarray:

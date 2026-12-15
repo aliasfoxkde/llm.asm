@@ -90,7 +90,8 @@ def sigmoid_topk_trace(
     if not logits or len(logits) != len(expert_outputs):
         raise ValueError("logits and expert outputs must be nonempty and aligned")
     route = sigmoid_route_trace(logits, top_k, weight_scale, selection_bias, weight_epsilon)
-    route["output"] = aggregate_expert_outputs(
-        expert_outputs, route["selected_experts"], route["scaled_weights"]
-    )
+    selected = route["selected_experts"]
+    weights = route["scaled_weights"]
+    assert isinstance(selected, list) and isinstance(weights, list)
+    route["output"] = aggregate_expert_outputs(expert_outputs, selected, weights)
     return route

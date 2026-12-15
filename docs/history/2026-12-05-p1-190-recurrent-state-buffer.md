@@ -1,6 +1,6 @@
 # P1.190 — F32 recurrent R-state buffer owner
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for bounded recurrent R-state storage lifecycle.
 
 ## Result

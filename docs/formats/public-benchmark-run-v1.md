@@ -1,7 +1,7 @@
 # Public benchmark run format v1
 
-**Status:** proposed versioned publication format. P7.2 owns acceptance and validation.  
-**Parent protocol:** [native benchmark protocol](../benchmarks/README.md).  
+**Status:** proposed versioned publication format. P7.2 owns acceptance and validation.
+**Parent protocol:** [native benchmark protocol](../benchmarks/README.md).
 **Programme:** [benchmark platform plan](../planning/2026-12-09-benchmark-platform-product-plan.md).
 
 ## Purpose

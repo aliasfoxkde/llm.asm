@@ -1,6 +1,6 @@
 # P0.19b — Protocol v6 adapter cap probe failed
 
-**Date:** 2026-12-08 UTC.  
+**Date:** 2026-12-08 UTC.
 **Disposition:** no scored items; do not start the full pilot under v6.
 
 The pinned Qwen4 IQ3_XXS + Pi-Agent v2 arm loaded on CPU with CUDA hidden, six server threads pinned to CPUs 0–5, adapter scale 1.0, context 8192 and a 4096-token completion cap. The all-arm v6 warm-up had passed, but question 8533 did not satisfy the cap gate: it finished with `finish_reason=length`, 4096 completion tokens, 229 prompt tokens, 8742 final-content characters, no reasoning-channel text, `valid=false`, and 2426.149 seconds request latency. The final content began with a worked solution to the differential-equation question and continued beyond the cap. The model ignored the instruction to return one letter even with its native `reasoning_effort=off` value.

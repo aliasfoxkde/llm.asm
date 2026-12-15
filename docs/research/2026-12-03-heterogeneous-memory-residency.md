@@ -1,6 +1,6 @@
 # Heterogeneous memory, expert residency, and two-system hardware architecture
 
-**Date:** 2026-12-03  
+**Date:** 2026-12-03
 **Status:** Proposed architecture and validation requirements; no support is implied until implementation and tests pass.
 
 ## 1. Design rule
@@ -48,8 +48,8 @@ Primary specifications:
 
 Current repository lineage is:
 
-`alesha-pro/llm.asm` (architectural upstream)  
-→ `ryasrk/llm.asm` (downstream fork adding hand-written PTX CUDA backend and server)  
+`alesha-pro/llm.asm` (architectural upstream)
+→ `ryasrk/llm.asm` (downstream fork adding hand-written PTX CUDA backend and server)
 → `aliasfoxkde/llm.asm` (user's current working fork).
 
 Recommended remotes in the existing clone:

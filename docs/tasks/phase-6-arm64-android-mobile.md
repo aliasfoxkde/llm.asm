@@ -1,8 +1,8 @@
 # Phase 6 — ARM64, Android and low-power mobile/edge inference
 
-**Status:** todo — future/stretch phase  
-**Priority:** downstream of P0–P5; not on current critical path  
-**Research:** [ARM64 and Android feasibility](../research/2026-12-04-arm64-android-mobile.md)  
+**Status:** todo — future/stretch phase
+**Priority:** downstream of P0–P5; not on current critical path
+**Research:** [ARM64 and Android feasibility](../research/2026-12-04-arm64-android-mobile.md)
 **Decision:** [D-010](../planning/decision-log.md#d-010--keep-armmobile-as-a-portable-downstream-backend-workstream)
 
 ## Goal

@@ -159,6 +159,6 @@ python3 scripts/benchmark.py --batch-size 8 --backend gpu
 
 ---
 
-**Status:** Initial benchmarks  
-**Last Updated:** 2026-12-11  
+**Status:** Initial benchmarks
+**Last Updated:** 2026-12-11
 **Next Review:** 2026-12-18

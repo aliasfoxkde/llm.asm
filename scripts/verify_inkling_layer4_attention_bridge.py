@@ -142,7 +142,7 @@ def ggml_x5675_sse_dot(lhs: list[float], rhs: list[float]) -> float:
                 )
     pair01 = f32(accumulators[0][0] + accumulators[0][1])
     pair23 = f32(accumulators[0][2] + accumulators[0][3])
-    return f32(pair01 + pair23)
+    return f32(pair01 + pair23)  # type: ignore[no-any-return]
 
 
 def main() -> int:

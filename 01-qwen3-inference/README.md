@@ -251,29 +251,29 @@ Head-to-head decode comparison on **AMD EPYC 7642** (47C online, 256 MiB L3, DDR
 ## Live Generation Samples (`build/asm-llm`, `-t 32`)
 
 **1. Technical explanation:**
-> *Prompt:* `Explain how a CPU cache works in 3 concise sentences.`  
-> *Output (154.28 tok/s prefill, 103.40 tok/s decode):*  
+> *Prompt:* `Explain how a CPU cache works in 3 concise sentences.`
+> *Output (154.28 tok/s prefill, 103.40 tok/s decode):*
 > A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It reduces the need for more memory by storing data that is accessed again quickly. This improves performance by minimizing the number of times data needs to be retrieved from main memory.
 
 **2. Logic / arithmetic (direct mode):**
-> *Prompt:* `If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?`  
-> *Output (147.98 tok/s prefill, 90.06 tok/s decode):*  
-> Let's break it down step by step:  
-> - Alice starts with **3 apples**.  
-> - Bob gives her **4 more apples**, so she now has: `3 + 4 = 7 apples`  
-> - Then she eats **2 apples**, so the final number of apples she has is: `7 - 2 = 5`  
+> *Prompt:* `If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?`
+> *Output (147.98 tok/s prefill, 90.06 tok/s decode):*
+> Let's break it down step by step:
+> - Alice starts with **3 apples**.
+> - Bob gives her **4 more apples**, so she now has: `3 + 4 = 7 apples`
+> - Then she eats **2 apples**, so the final number of apples she has is: `7 - 2 = 5`
 > **Answer:** Alice has **5 apples**.
 
 **3. Russian UTF-8 (native UTF-8 BPE encode and stdout decode in assembly):**
-> *Prompt:* `Объясни в двух предложениях, как работает стек вызовов в процессоре.`  
-> *Output (149.49 tok/s prefill, 96.09 tok/s decode):*  
+> *Prompt:* `Объясни в двух предложениях, как работает стек вызовов в процессоре.`
+> *Output (149.49 tok/s prefill, 96.09 tok/s decode):*
 > Стек вызовов - это линейная последовательность вызовов, в которой каждый вызов ссылается на предыдущий, создавая цепочку выполнения. Он позволяет процессору эффективно обрабатывать задачи, обеспечивая стабильность и оптимизацию выполнения.
 
 **4. Reasoning mode (`--think`):**
-> *Prompt:* `What is 17 * 23?`  
+> *Prompt:* `What is 17 * 23?`
 > Breaks down `(10 + 7) * 23 = 230 + 161 = 391` and cross-checks `17 * 20 + 17 * 3 = 340 + 51 = 391` inside `<think>...</think>`.
 
 **5. Sampling (`--temp 0.6 --topp 0.95 --seed 1337`):**
-> *Prompt:* `Write a one-sentence motto for a systems programmer.`  
-> *Output (146.74 tok/s prefill, 102.09 tok/s decode):*  
+> *Prompt:* `Write a one-sentence motto for a systems programmer.`
+> *Output (146.74 tok/s prefill, 102.09 tok/s decode):*
 > A systems programmer thrives in the intersection of complexity and precision, building the foundation of innovation.

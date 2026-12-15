@@ -1,6 +1,6 @@
 # P1.194 — Model-backed dynamic V convolution/state slice
 
-**Date:** 2026-12-05  
+**Date:** 2026-12-05
 **Status:** Complete for physical layer 5 dynamic V convolution.
 
 ## Result
