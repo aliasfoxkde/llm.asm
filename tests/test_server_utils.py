@@ -1096,5 +1096,52 @@ class TestSessionHandlers:
         assert captured["batch"][0].output == '{"a": 1}'
 
 
+class _StubEngine:
+    def __init__(self, idx, cached):
+        self.idx = idx
+        self.cached = cached
+        self.alive_flag = True
+
+    def alive(self):
+        return self.alive_flag
+
+    def restart(self):
+        self.alive_flag = True
+
+
+class TestPoolAcquire:
+    """Pool.acquire: longest-prefix selection and dead-engine restart."""
+
+    def _pool(self, engines):
+        from server import Pool
+
+        p = Pool.__new__(Pool)
+        p.engines = engines
+        p.free = list(engines)
+        p.cv = __import__("threading").Condition()
+        return p
+
+    def test_acquire_selects_longest_prefix(self):
+        e0 = _StubEngine(0, [1, 2, 3])
+        e1 = _StubEngine(1, [1, 9, 9])
+        p = self._pool([e0, e1])
+        got = p.acquire([1, 2, 4])
+        assert got is e0  # e0 shares prefix [1,2], e1 only [1]
+
+    def test_acquire_removes_from_free(self):
+        e0 = _StubEngine(0, [1])
+        p = self._pool([e0])
+        p.acquire([1])
+        assert p.free == []
+
+    def test_acquire_restarts_dead_engine(self):
+        e0 = _StubEngine(0, [1])
+        e0.alive_flag = False
+        p = self._pool([e0])
+        got = p.acquire([1])
+        assert got is e0
+        assert e0.alive_flag is True  # restart() set it back
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
