@@ -1,5 +1,6 @@
 """Tests for server.py utilities (JsonPrefix, content_text, parse_tool_calls)."""
 
+import io
 import json
 import sys
 from pathlib import Path
@@ -1263,6 +1264,57 @@ class TestSessionClose:
         h = _make_h(app, f"/v1/sessions/{sid}")
         h.session_close(sid)
         assert h._sent and h._sent[0][0] == 200
+
+
+class TestEngineStart:
+    """Engine.start: READY handshake parsing and failure paths."""
+
+    def _engine(self, ready_line):
+        from unittest.mock import patch
+
+        from server import Engine
+
+        e = Engine.__new__(Engine)
+        e.idx = 0
+        e.cmd = ["fake"]
+        e.cached = []
+
+        class FakeProc:
+            def __init__(self):
+                self.stdout = io.StringIO(ready_line)
+
+        with patch("server.subprocess.Popen", return_value=FakeProc()):
+            e.start()
+        return e
+
+    def test_start_parses_ready_line(self):
+        e = self._engine("READY 4096 32000\n")
+        assert e.max_seq == 4096
+        assert e.vocab == 32000
+        assert e.cached == []
+
+    def test_start_raises_on_bad_handshake(self):
+        from server import EngineError
+
+        with pytest.raises(EngineError, match="failed to start"):
+            self._engine("ERROR boom\n")
+
+    def test_start_raises_on_no_stdout(self):
+        from unittest.mock import patch
+
+        from server import Engine, EngineError
+
+        e = Engine.__new__(Engine)
+        e.idx = 0
+        e.cmd = ["fake"]
+        e.cached = []
+
+        class FakeProc:
+            stdout = None
+
+        with patch("server.subprocess.Popen", return_value=FakeProc()):
+            with pytest.raises(EngineError, match="no stdout pipe"):
+                e.start()
 
 
 if __name__ == "__main__":
