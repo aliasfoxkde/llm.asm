@@ -101,7 +101,8 @@ def main() -> int:
     result = validate_assets(tokenizer_bytes, template_bytes, manifest, fixture)
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(
-        f"PASS: {len(result['token_ids'])} fixture token IDs match; chat template parses; assets not persisted"
+        f"PASS: {len(result['token_ids'])} fixture token IDs match; "
+        f"chat template parses; assets not persisted"
     )
     return 0
 

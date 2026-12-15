@@ -288,7 +288,8 @@ def main() -> int:
                 attribution = np.abs(observed_delta - expected_delta)
                 if np.max(attribution) > 1e-4:
                     raise ValueError(
-                        "V assembly/upstream difference is not explained by Q8_0 activation quantization"
+                        "V assembly/upstream difference is not explained by "
+                        "Q8_0 activation quantization"
                     )
                 quantization_deltas.extend(np.abs(expected_delta).tolist())
                 attribution_residuals.extend(attribution.tolist())

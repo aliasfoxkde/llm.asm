@@ -118,7 +118,9 @@ def validate_visit(slot: str, roles: dict[str, dict]) -> dict:
         "situ_formula_max_abs_error": error,
         "situ_formula_tolerance": tolerance,
         "down_projection_values": int(values["down_projection"].size),
-        "capture_source_graph_ancestry": "checked by C++ capture against gate/up views and SITU output",
+        "capture_source_graph_ancestry": (
+            "checked by C++ capture against gate/up views and SITU output"
+        ),
     }
 
 
@@ -145,7 +147,9 @@ def validate(model: Path, trace: Path) -> dict:
         "task": "P1.240",
         "model_sha256": MODEL_SHA256,
         "source_revision": SOURCE_REVISION,
-        "reference": "pinned upstream model callback tensors and independent staged F32 SITU arithmetic",
+        "reference": (
+            "pinned upstream model callback tensors and independent staged F32 SITU arithmetic"
+        ),
         "visits": results,
         "full_runtime_claim": False,
         "generation_claim": False,
