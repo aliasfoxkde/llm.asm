@@ -2,13 +2,14 @@
 
 import sys
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from server import JsonPrefix, content_text, parse_tool_calls
+from server import App, JsonPrefix, content_text, parse_tool_calls
 
 
 def _feed_all(v, s):
@@ -182,6 +183,77 @@ class TestParseToolCalls:
     def test_missing_name_defaults_empty(self):
         calls = parse_tool_calls("<tool_call>{}</tool_call>")
         assert calls[0]["function"]["name"] == ""
+
+
+class _FakeTok:
+    """Minimal tokenizer stub: single-char tokens map to their codepoint; specials to fixed ids."""
+
+    _SPECIALS: ClassVar[dict] = {"<|im_end|>": 900, "<|eot_id|>": 901}
+
+    def token_to_id(self, t):
+        return self._SPECIALS.get(t)
+
+    def decode(self, ids, skip_special_tokens=False):
+        out = []
+        for i in ids:
+            if i in self._SPECIALS.values():
+                out.append("<|special|>")
+            else:
+                out.append(chr(i))
+        return "".join(out)
+
+
+def _make_app(template="llama3"):
+    """Build an App without spawning engines: stub tokenizer + pool, then real json_chooser state."""
+    app = App.__new__(App)
+    app.tok = _FakeTok()
+    app.template = template
+    app.eos_ids = {900, 901}
+    # single-char fallback tokens: codepoints for the JSON structure/char set
+    chars = '{}[]":,0" ' + "123456789-.eE+nulltrfase" + "".join(chr(c) for c in range(0x20, 0x7F))
+    app.json_fallback = [ord(c) for c in dict.fromkeys(chars)]
+    return app
+
+
+class TestJsonChooser:
+    """App.json_chooser: constrained decoding keeps only tokens that extend a valid JSON prefix."""
+
+    def test_greedy_picks_first_valid_candidate(self):
+        app = _make_app()
+        choose = app.json_chooser(temperature=0, top_p=1.0, seed=0)
+        # '{' (123) is the only candidate that starts a valid JSON object
+        assert choose([(123, 1.0), (97, 0.5)]) == 123
+
+    def test_forces_eos_once_object_closed(self):
+        app = _make_app()
+        choose = app.json_chooser(temperature=0, top_p=1.0, seed=0)
+        assert choose([(123, 1.0)]) == 123  # '{'
+        assert choose([(125, 1.0)]) == 125  # '}' closes the (empty) object -> done
+        # object is now done: the end-of-turn token is forced regardless of candidates
+        assert choose([(97, 1.0)]) == 901  # <|eot_id|> for llama3
+
+    def test_rejects_candidate_that_breaks_json(self):
+        app = _make_app()
+        choose = app.json_chooser(temperature=0, top_p=1.0, seed=0)
+        assert choose([(123, 1.0)]) == 123  # '{'
+        # 'x' (120) cannot follow '{' as a value start; '}' (125) can (empty object) -> greedy picks it
+        assert choose([(120, 2.0), (125, 1.0)]) == 125
+
+    def test_fallback_used_when_no_candidate_fits(self):
+        app = _make_app()
+        choose = app.json_chooser(temperature=0, top_p=1.0, seed=0)
+        # no candidate can start a JSON object -> fall back to the first single-char token that does
+        assert choose([(900, 1.0)]) == 123  # fallback '{'
+
+    def test_temperature_sampling_stays_within_valid_json(self):
+        app = _make_app()
+        choose = app.json_chooser(temperature=1.0, top_p=1.0, seed=42)
+        # every sampled token must keep the prefix valid; drive a full object
+        tid = choose([(123, 1.0)])
+        assert tid == 123
+        # after '{' an object key must start with '"' (34); a digit is invalid, so only '"' fits
+        tid = choose([(34, 1.0), (49, 1.0)])
+        assert tid == 34
 
 
 if __name__ == "__main__":
