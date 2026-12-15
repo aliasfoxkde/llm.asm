@@ -3437,7 +3437,7 @@ def attn_prefill_tc(name, kv8=False, quant=False):
                 pairs = [(m, e) for m in range(4) for e in range(2)]
                 for mi, ei in pairs:
                     a(
-                        f"    mul.f32         %s{2 * mi + ei}, %o{4 * (4 * b + mi) + 2 * r + e}, %f{12 + r};"
+                        f"    mul.f32         %s{2 * mi + ei}, %o{4 * (4 * b + mi) + 2 * r + ei}, %f{12 + r};"
                     )
                 a("    abs.f32         %f1, %s0;")
                 for k in range(1, 8):
