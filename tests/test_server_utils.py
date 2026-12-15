@@ -417,6 +417,24 @@ class TestAppRun:
         app.run([1], {"stop": "END"}, None)
         assert app.pool.engine.last_kwargs["stops"] == ["END"]
 
+    def test_logprobs_included_when_requested(self):
+        """App.run includes logprobs when logprobs=True."""
+        app = _make_run_app([("P", 0), ("T", 65, (0.5, [(66, 0.3)])), ("E", "eos", 1, 10, 10)])
+        out = app.run([1], {"logprobs": True, "top_logprobs": 1}, None)
+        assert out["logprobs"] is not None
+        assert len(out["logprobs"]) == 1
+        assert out["logprobs"][0]["token"] == "A"
+
+    def test_json_chooser_used_when_json_mode(self):
+        """App.run uses json_chooser when _json=True."""
+        from unittest.mock import MagicMock
+
+        app = _make_run_app([("P", 0), ("E", "eos", 0, 1, 1)])
+        app.json_chooser = MagicMock(return_value=lambda cands: 65)
+        app.run([1], {"_json": True}, None)
+        app.json_chooser.assert_called_once()
+        assert app.pool.engine.last_kwargs["chooser"] is not None
+
 
 class _EncTok:
     """Tokenizer stub whose encode() returns the prompt's codepoints as ids."""
