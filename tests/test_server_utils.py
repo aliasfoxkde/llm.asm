@@ -986,6 +986,47 @@ class TestHandlerRouting:
         h.do_POST()
         h.session_tool_results.assert_called_once_with("sess_123", {"results": []})
 
+    def test_do_delete_session(self):
+        """do_DELETE /v1/sessions/<id> routes to session_close."""
+        from unittest.mock import MagicMock
+
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/sessions/sess_123", method="DELETE")
+        h.session_close = MagicMock()
+        h.do_DELETE()
+        h.session_close.assert_called_once_with("sess_123")
+
+    def test_do_delete_response_found(self):
+        """do_DELETE /v1/responses/<id> deletes and returns success."""
+        import threading
+
+        app = _make_handler_app()
+        app.responses_lock = threading.Lock()
+        app.responses = {"resp_123": ({"id": "resp_123"}, [])}
+        h = _make_h(app, "/v1/responses/resp_123", method="DELETE")
+        h.do_DELETE()
+        assert h._sent and h._sent[0][0] == 200
+        assert h._sent[0][1]["deleted"] is True
+        assert "resp_123" not in app.responses
+
+    def test_do_delete_response_not_found(self):
+        """do_DELETE /v1/responses/<id> returns 404 for missing response."""
+        import threading
+
+        app = _make_handler_app()
+        app.responses_lock = threading.Lock()
+        app.responses = {}
+        h = _make_h(app, "/v1/responses/resp_missing", method="DELETE")
+        h.do_DELETE()
+        assert h._sent and h._sent[0][0] == 404
+
+    def test_do_delete_unknown_route(self):
+        """do_DELETE unknown path returns 404."""
+        app = _make_handler_app()
+        h = _make_h(app, "/v1/unknown", method="DELETE")
+        h.do_DELETE()
+        assert h._errors and h._errors[0][0] == 404
+
 
 def _make_chat_handler_app(generate_result=None, run_result=None):
     app = _make_handler_app()
