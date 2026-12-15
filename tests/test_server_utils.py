@@ -1024,5 +1024,77 @@ class TestSessionCall:
         assert ei.value.code == "idempotency_conflict"
 
 
+class TestSessionHandlers:
+    """make_handler.H: do_DELETE routing and session_tool_results validation."""
+
+    def _app_with_session(self, sid="sess_abc"):
+        import threading
+        from collections import OrderedDict
+
+        app = _make_handler_app()
+        app.sessions = OrderedDict({sid: {"coord": None}})
+        app.sessions_lock = threading.Lock()
+        app.responses = {}
+        app.responses_lock = threading.Lock()
+        app._sess = __import__("session", fromlist=["types"])
+        return app, sid
+
+    def test_do_delete_response_not_found(self):
+        app, _ = self._app_with_session()
+        h = _make_h(app, "/v1/responses/resp_missing")
+        h.do_DELETE()
+        # response_id present but not in app.responses -> 404 via api_error
+        assert h._sent and h._sent[0][0] == 404
+
+    def test_do_delete_unknown_route(self):
+        app, _ = self._app_with_session()
+        h = _make_h(app, "/v1/unknown")
+        h.do_DELETE()
+        assert h._errors and h._errors[0][0] == 404
+
+    def test_tool_results_empty_rejected(self):
+        app, sid = self._app_with_session()
+        h = _make_h(app, f"/v1/sessions/{sid}/tool_results", method="POST", body={})
+        with pytest.raises(ValueError, match="non-empty list"):
+            h.session_tool_results(sid, {"results": []})
+
+    def test_tool_results_non_object_rejected(self):
+        app, sid = self._app_with_session()
+        h = _make_h(app, f"/v1/sessions/{sid}/tool_results", method="POST", body={})
+        with pytest.raises(ValueError, match="must be an object"):
+            h.session_tool_results(sid, {"results": ["not an object"]})
+
+    def test_tool_results_missing_call_id_rejected(self):
+        app, sid = self._app_with_session()
+        h = _make_h(app, f"/v1/sessions/{sid}/tool_results", method="POST", body={})
+        with pytest.raises(ValueError, match="call_id"):
+            h.session_tool_results(sid, {"results": [{"output": "x"}]})
+
+    def test_tool_results_non_string_output_serialized(self):
+        # output that is not a string is JSON-serialized; exercise the batch build via a stub coord
+        app, sid = self._app_with_session()
+        captured = {}
+
+        class FakeCoord:
+            class revision:
+                number = 1
+
+            def submit_tool_results(self, batch, expected, idempotency_key):
+                captured["batch"] = batch
+                return None
+
+            def wait_for_operation(self, op_id, timeout):
+                return None
+
+        app.sessions[sid]["coord"] = FakeCoord()
+        h = _make_h(app, f"/v1/sessions/{sid}/tool_results", method="POST", body={})
+        # batch build happens before _session_op_response; the latter fails on None op
+        try:
+            h.session_tool_results(sid, {"results": [{"call_id": "c1", "output": {"a": 1}}]})
+        except (ApiError, AttributeError):
+            pass
+        assert captured["batch"][0].output == '{"a": 1}'
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
