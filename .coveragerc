@@ -2,6 +2,7 @@
 source = .
 omit =
     tests/*
+    scripts/test_*.py
     */site-packages/*
     */dist-packages/*
     setup.py
