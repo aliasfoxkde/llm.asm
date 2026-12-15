@@ -311,5 +311,110 @@ class TestToolExtractor:
         assert content == text  # markup left as plain content when tools are disabled
 
 
+class _FakeEngine:
+    """Yields a fixed event sequence; records the generate() kwargs it was called with."""
+
+    def __init__(self, events):
+        self.events = events
+        self.last_kwargs = None
+
+    def generate(self, ids, max_tokens, temperature, top_p, seed, penalty, lp_mode, stops, chooser):
+        self.last_kwargs = {
+            "ids": ids,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "top_p": top_p,
+            "seed": seed,
+            "penalty": penalty,
+            "lp_mode": lp_mode,
+            "stops": stops,
+            "chooser": chooser,
+        }
+        yield from self.events
+
+
+class _FakePool:
+    def __init__(self, engine):
+        self.engine = engine
+        self.released = []
+
+    def acquire(self, ids):
+        return self.engine
+
+    def release(self, e):
+        self.released.append(e)
+
+
+def _make_run_app(events, **attrs):
+    app = App.__new__(App)
+    app.tok = _FakeTok()
+    app.max_seq = attrs.get("max_seq", 100)
+    app.default_max = attrs.get("default_max", 8)
+    app.pool = _FakePool(_FakeEngine(events))
+    return app
+
+
+class TestAppRun:
+    """App.run: parameter validation, stop handling and engine-event processing."""
+
+    def test_prompt_too_long_rejected(self):
+        app = _make_run_app([])
+        with pytest.raises(ValueError, match="context"):
+            app.run(list(range(100)), {}, None)  # len(ids) >= max_seq
+
+    def test_stop_string_too_long_rejected(self):
+        app = _make_run_app([])
+        with pytest.raises(ValueError, match="64 bytes"):
+            app.run([1, 2], {"stop": "x" * 65}, None)
+
+    def test_top_logprobs_cap_rejected(self):
+        app = _make_run_app([])
+        with pytest.raises(ValueError, match="top_logprobs"):
+            app.run([1, 2], {"logprobs": True, "top_logprobs": 21}, None)
+
+    def test_generates_and_returns_text(self):
+        app = _make_run_app([("P", 0), ("T", 65, None), ("E", "eos", 1, 100, 200)])
+        out = app.run([1, 2], {}, None)
+        assert out["text"] == "A"  # chr(65)
+        assert out["finish"] == "stop"
+        assert out["n_gen"] == 1
+        assert out["n_cached"] == 0
+        assert out["logprobs"] is None
+        assert out["prefill_ms"] == 0.1
+        assert out["decode_ms"] == 0.2
+
+    def test_stop_string_truncates_output(self):
+        app = _make_run_app([("P", 0), ("T", 65, None), ("T", 66, None), ("E", "eos", 2, 10, 10)])
+        out = app.run([1], {"stop": "B"}, None)
+        assert out["text"] == "A"  # truncated at 'B'
+
+    def test_stream_callback_receives_deltas(self):
+        app = _make_run_app([("P", 0), ("T", 65, None), ("T", 66, None), ("E", "eos", 2, 10, 10)])
+        deltas = []
+        app.run([1], {}, lambda d: deltas.append(d))
+        assert "".join(deltas) == "AB"
+
+    def test_length_finish_maps_to_length(self):
+        app = _make_run_app([("P", 0), ("T", 65, None), ("E", "length", 1, 10, 10)])
+        out = app.run([1], {}, None)
+        assert out["finish"] == "length"
+
+    def test_engine_released_after_run(self):
+        app = _make_run_app([("P", 0), ("E", "eos", 0, 1, 1)])
+        app.run([1], {}, None)
+        assert app.pool.released == [app.pool.engine]
+
+    def test_max_tokens_clamped_to_context(self):
+        app = _make_run_app([("P", 0), ("E", "eos", 0, 1, 1)], max_seq=10, default_max=100)
+        app.run(list(range(8)), {}, None)  # 8 prompt tokens, max_seq 10 -> clamp to 2
+        kw = app.pool.engine.last_kwargs
+        assert kw["max_tokens"] == 2
+
+    def test_stop_string_coerced_to_list(self):
+        app = _make_run_app([("P", 0), ("E", "eos", 0, 1, 1)])
+        app.run([1], {"stop": "END"}, None)
+        assert app.pool.engine.last_kwargs["stops"] == ["END"]
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
