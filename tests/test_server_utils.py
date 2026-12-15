@@ -1083,6 +1083,20 @@ class TestChatCompletionHandlers:
         h.completion({"prompt": "hello", "logprobs": 3})
         assert h._sent and h._sent[0][0] == 200
 
+    def test_chat_streaming_response(self):
+        """chat() with stream=True sends SSE chunks."""
+        from unittest.mock import MagicMock
+
+        app = _make_chat_handler_app()
+        h = _make_h(app, "/v1/chat/completions", method="POST", body={})
+        h.sse_start = MagicMock()
+        h.sse = MagicMock()
+        h.sse_end = MagicMock()
+        h.chat({"stream": True})
+        h.sse_start.assert_called_once()
+        h.sse_end.assert_called_once()
+        assert h.sse.call_count >= 2  # at least initial chunk and final chunk
+
 
 class TestSessionCall:
     """make_handler.H._session_call: session error -> ApiError mapping."""
@@ -1698,6 +1712,30 @@ class TestResponsesApi:
         assert resp["object"] == "response"
         assert resp["status"] == "completed"
         assert resp["output_text"] == "test response"
+
+    def test_responses_api_streaming(self):
+        """responses_api with stream=True sends SSE events."""
+        from unittest.mock import MagicMock
+
+        app = self._app()
+        h = self._handler(app)
+        app.prepare_chat = MagicMock(return_value={"ids": [1, 2, 3]})
+        app.chat_generate = MagicMock(
+            return_value={
+                "r": {"n_gen": 5, "n_cached": 0},
+                "finish": "stop",
+                "calls": [],
+                "reasoning": None,
+                "content": "test response",
+            }
+        )
+        h.sse_start = MagicMock()
+        h.sse_event = MagicMock()
+        h.sse_close = MagicMock()
+        h.responses_api({"input": "test", "stream": True})
+        h.sse_start.assert_called_once()
+        h.sse_close.assert_called_once()
+        assert h.sse_event.call_count >= 3  # created, in_progress, completed at minimum
 
 
 class TestResponsesSession:
