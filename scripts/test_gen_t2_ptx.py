@@ -85,7 +85,7 @@ class TestGenT2Ptx(unittest.TestCase):
             self.assertRegex(
                 text,
                 rf"^\.visible \.entry {re.escape(entry)}\(",
-                f"missing kernel entry {entry}",
+                msg=f"missing kernel entry {entry}",
             )
 
 
