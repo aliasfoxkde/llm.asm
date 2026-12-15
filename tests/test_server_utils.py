@@ -546,5 +546,78 @@ class TestPrepareChat:
         assert job["thinking"] is False
 
 
+def _make_job(tools=None, thinking=False, prefix="", suffix="", p=None):
+    return {
+        "tools": tools or [],
+        "thinking": thinking,
+        "p": p or {},
+        "ids": [1, 2],
+        "prefix": prefix,
+        "suffix": suffix,
+    }
+
+
+def _make_chatgen_app(text, finish="stop"):
+    app = App.__new__(App)
+    app.tok = _FakeTok()
+
+    def fake_run(ids, p, cb):
+        if cb:
+            cb(text)
+        return {"text": text, "finish": finish, "n_gen": 1, "n_cached": 0, "logprobs": None}
+
+    app.run = fake_run
+    return app
+
+
+class TestChatGenerate:
+    """App.chat_generate: non-streaming result assembly and streaming delta emission."""
+
+    def test_non_streaming_plain_text(self):
+        app = _make_chatgen_app("hello")
+        out = app.chat_generate(_make_job())
+        assert out["content"] == "hello"
+        assert out["finish"] == "stop"
+        assert out["calls"] == []
+        assert out["reasoning"] is None
+
+    def test_non_streaming_tool_call(self):
+        app = _make_chatgen_app('<tool_call>{"name": "t", "arguments": {"a": 1}}</tool_call>')
+        out = app.chat_generate(_make_job(tools=[{"type": "function", "function": {"name": "t"}}]))
+        assert out["finish"] == "tool_calls"
+        assert len(out["calls"]) == 1
+        assert out["content"] is None  # only tool calls -> content None
+
+    def test_non_streaming_reasoning_split(self):
+        app = _make_chatgen_app("<think>ponder</think>answer")
+        out = app.chat_generate(_make_job(thinking=True))
+        assert out["reasoning"] == "ponder"
+        assert out["content"] == "answer"
+
+    def test_streaming_content_deltas(self):
+        app = _make_chatgen_app("hello world")
+        events = []
+        app.chat_generate(_make_job(), emit=lambda k, t: events.append((k, t)))
+        assert events == [("content", "hello world")]
+
+    def test_streaming_reasoning_then_content(self):
+        app = _make_chatgen_app("<think>ponder</think>answer")
+        events = []
+        app.chat_generate(_make_job(thinking=True), emit=lambda k, t: events.append((k, t)))
+        kinds = [k for k, _ in events]
+        assert kinds[0] == "reasoning"
+        assert "answer" in "".join(t for k, t in events if k == "content")
+
+    def test_streaming_holds_tool_call(self):
+        app = _make_chatgen_app('before<tool_call>{"name": "t"}</tool_call>')
+        events = []
+        app.chat_generate(
+            _make_job(tools=[{"type": "function", "function": {"name": "t"}}]),
+            emit=lambda k, t: events.append((k, t)),
+        )
+        # the tool-call markup is held back, not emitted as content
+        assert all("<tool_call>" not in t for _, t in events)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
