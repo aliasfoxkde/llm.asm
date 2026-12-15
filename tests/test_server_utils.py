@@ -1327,13 +1327,16 @@ class TestSessionOpResponse:
         return _make_h(app, "/v1/sessions/x")
 
     def _op(self, status, result=None, error=None):
-        class Op:
-            operation_id = "op1"
-            status: ClassVar = status
-            result: ClassVar = result
-            error: ClassVar = error
+        from dataclasses import dataclass
 
-        return Op()
+        @dataclass
+        class Op:
+            operation_id: str = "op1"
+            status: object = None
+            result: object = None
+            error: object = None
+
+        return Op(status=status, result=result, error=error)
 
     def test_none_op_raises_500(self):
         h = self._handler()
