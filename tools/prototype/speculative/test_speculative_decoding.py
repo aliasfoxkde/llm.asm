@@ -2,6 +2,7 @@
 """Unit tests for speculative decoding prototype."""
 
 import unittest
+from typing import cast
 
 from speculative_decoding import (
     AcceptanceMethod,
@@ -178,7 +179,7 @@ class TestSpeculativeDecoding(unittest.TestCase):
 
     def test_unknown_acceptance_method_raises(self):
         """Test that unknown acceptance method raises ValueError."""
-        self.manager.acceptance_method = "unknown"
+        self.manager.acceptance_method = cast(AcceptanceMethod, "unknown")
         draft = DraftToken(token_id=42, probability=0.5, algorithm_family=AlgorithmFamily.DFLASH2)
         with self.assertRaises(ValueError):
             self.manager.verify_draft([draft], [0.1, 0.9])
