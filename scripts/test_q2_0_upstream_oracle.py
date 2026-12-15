@@ -50,7 +50,7 @@ class Q2OracleTests(unittest.TestCase):
                 actual = reader.read_f32("fixture")
                 expected = np.empty(group * 2, dtype=np.float32)
                 src = (ctypes.c_uint8 * len(raw)).from_buffer_copy(raw)
-                out = (ctypes.c_float * expected.size).from_buffer(expected.ctypes.data, 0)
+                out = (ctypes.c_float * expected.size).from_buffer(expected)
                 self.assertEqual(oracle(src, 2, group, out), 0)
                 np.testing.assert_array_equal(actual.view(np.uint32), expected.view(np.uint32))
 
