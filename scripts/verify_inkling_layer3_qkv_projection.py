@@ -118,8 +118,8 @@ def run_project(
 
 
 def f64_projection(decoded: np.ndarray, activation: np.ndarray) -> np.ndarray:
-    return np.sum(
-        decoded.astype(np.float64) * activation.astype(np.float64), axis=1, dtype=np.float64
+    return np.asarray(
+        np.sum(decoded.astype(np.float64) * activation.astype(np.float64), axis=1, dtype=np.float64)
     ).astype(np.float64)
 
 

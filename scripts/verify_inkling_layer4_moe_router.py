@@ -154,7 +154,7 @@ def run_project(runner: list[str], weights: bytes, activation: np.ndarray) -> np
     output = np.frombuffer(completed.stdout, dtype="<f4").copy()
     if not np.isfinite(output).all():
         raise ValueError("project F32 matvec returned non-finite logits")
-    return output
+    return np.asarray(output)
 
 
 def main() -> int:

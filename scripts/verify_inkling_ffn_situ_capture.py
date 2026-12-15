@@ -41,7 +41,7 @@ def situations(gate: np.ndarray, up: np.ndarray) -> np.ndarray:
     up_scaled = (up * np.float32(1.0 / LINEAR_BETA)).astype(np.float32)
     up_tanh = np.tanh(up_scaled).astype(np.float32)
     up_bounded = (up_tanh * LINEAR_BETA).astype(np.float32)
-    return (gate_activation * up_bounded).astype(np.float32)
+    return np.asarray((gate_activation * up_bounded).astype(np.float32))
 
 
 def _max_error(expected: np.ndarray, actual: np.ndarray) -> float:

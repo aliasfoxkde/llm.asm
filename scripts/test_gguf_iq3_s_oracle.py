@@ -54,7 +54,7 @@ class IQ3SDecoderTests(unittest.TestCase):
         np.testing.assert_array_equal(
             actual.view(np.uint32), np.ctypeslib.as_array(expected).view(np.uint32)
         )
-        return actual
+        return np.asarray(actual)
 
     def test_source_codebook_is_complete_and_pinned(self):
         packed = struct.pack("<512I", *IQ3S_GRID)

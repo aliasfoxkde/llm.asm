@@ -72,7 +72,7 @@ def round_f32_to_bf16(values: np.ndarray) -> np.ndarray:
         values = np.asarray(values, dtype=np.float32)
     bits = values.view(np.uint32)
     rounded = bits + np.uint32(0x7FFF) + ((bits >> 16) & np.uint32(1))
-    return ((rounded >> 16).astype(np.uint16).astype(np.uint32) << 16).view(np.float32)
+    return np.asarray(((rounded >> 16).astype(np.uint16).astype(np.uint32) << 16).view(np.float32))
 
 
 def bf16_f32_projection(
