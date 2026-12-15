@@ -159,9 +159,16 @@
       image pull fails in this environment); workflow steps verified by running
       the underlying commands directly instead.
 
+### Progress Log (2026-12-15, session 3)
+- [x] Phase 2 complete: mypy scripts/ passes with 0 errors under project config
+      (`--ignore-missing-imports --explicit-package-bases`, 672 source files);
+      ruff check + ruff format --check pass on scripts/ (674 files)
+- [x] Task 2.3: added `scripts-quality` job to .github/workflows/quality.yml
+      (ruff check, ruff format --check, mypy on scripts/); actionlint clean
+- [x] Refreshed make-target inventory (en-dash normalization); `make cpu-regression` green
+
 ### Future Work (Not This Session)
 - [ ] Phase 1: Test coverage expansion
-- [ ] Phase 2: Type safety improvement
 - [ ] Phase 3: Code complexity reduction
 - [ ] Phase 4: E2E test infrastructure
 - [ ] Phase 5: Documentation and process
@@ -171,7 +178,7 @@
 | Metric | Current | Target (3 months) | Target (6 months) |
 |--------|---------|-------------------|-------------------|
 | Test coverage (scripts/) | 50.2% | 75% | 90% |
-| mypy errors (scripts/) | 1058 | <100 | <20 |
+| mypy errors (scripts/) | 0 (2026-12-15) | <100 | <20 |
 | Complex functions (C901>15) | ~50 | <30 | <10 |
 | E2E tests | 0 | 5 | 20 |
 | CI workflows | 14 | 14 | 15+ |
