@@ -416,5 +416,135 @@ class TestAppRun:
         assert app.pool.engine.last_kwargs["stops"] == ["END"]
 
 
+class _EncTok:
+    """Tokenizer stub whose encode() returns the prompt's codepoints as ids."""
+
+    def encode(self, prompt, add_special_tokens=False):
+        return type("R", (), {"ids": [ord(c) for c in prompt]})()
+
+
+def _make_chat_app(template="qwen3"):
+    app = App.__new__(App)
+    app.tok = _EncTok()
+    app.template = template
+    return app
+
+
+class TestPrepareChat:
+    """App.prepare_chat: request validation, tool/thinking/response_format handling."""
+
+    def test_empty_messages_rejected(self):
+        app = _make_chat_app()
+        with pytest.raises(ValueError, match="non-empty list"):
+            app.prepare_chat({"messages": []})
+
+    def test_tools_require_qwen3_template(self):
+        app = _make_chat_app(template="llama3")
+        with pytest.raises(ValueError, match="qwen3"):
+            app.prepare_chat(
+                {
+                    "messages": [{"role": "user", "content": "hi"}],
+                    "tools": [{"type": "function", "function": {"name": "t"}}],
+                }
+            )
+
+    def test_tool_choice_none_drops_tools(self):
+        app = _make_chat_app()
+        job = app.prepare_chat(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "tools": [{"type": "function", "function": {"name": "t"}}],
+                "tool_choice": "none",
+            }
+        )
+        assert job["tools"] == []
+
+    def test_named_tool_choice_filters_tools(self):
+        app = _make_chat_app()
+        job = app.prepare_chat(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "tools": [
+                    {"type": "function", "function": {"name": "a"}},
+                    {"type": "function", "function": {"name": "b"}},
+                ],
+                "tool_choice": {"function": {"name": "b"}},
+            }
+        )
+        assert [t["function"]["name"] for t in job["tools"]] == ["b"]
+
+    def test_json_response_format_sets_json_flag(self):
+        app = _make_chat_app()
+        job = app.prepare_chat(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "response_format": {"type": "json_object"},
+            }
+        )
+        assert job["p"]["_json"] is True
+        assert job["thinking"] is False
+
+    def test_json_response_format_with_tools_rejected(self):
+        app = _make_chat_app()
+        with pytest.raises(ValueError, match="cannot be combined"):
+            app.prepare_chat(
+                {
+                    "messages": [{"role": "user", "content": "hi"}],
+                    "tools": [{"type": "function", "function": {"name": "t"}}],
+                    "response_format": {"type": "json_object"},
+                }
+            )
+
+    def test_force_tool_single_tool_prefix_suffix(self):
+        app = _make_chat_app()
+        job = app.prepare_chat(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "tools": [{"type": "function", "function": {"name": "get_weather"}}],
+                "tool_choice": "required",
+                "_force_tool": True,
+            }
+        )
+        assert job["prefix"].startswith('<tool_call>\n{"name": "get_weather", "arguments": ')
+        assert job["suffix"] == "}\n</tool_call>"
+        assert job["p"]["_json"] is True
+
+    def test_force_tool_multiple_tools_generic_prefix(self):
+        app = _make_chat_app()
+        job = app.prepare_chat(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "tools": [
+                    {"type": "function", "function": {"name": "a"}},
+                    {"type": "function", "function": {"name": "b"}},
+                ],
+                "tool_choice": "required",
+                "_force_tool": True,
+            }
+        )
+        assert job["prefix"] == "<tool_call>\n"
+        assert job["suffix"] == "\n</tool_call>"
+
+    def test_thinking_enabled_for_qwen3(self):
+        app = _make_chat_app()
+        job = app.prepare_chat(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "chat_template_kwargs": {"enable_thinking": True},
+            }
+        )
+        assert job["thinking"] is True
+
+    def test_thinking_disabled_for_non_qwen3(self):
+        app = _make_chat_app(template="llama3")
+        job = app.prepare_chat(
+            {
+                "messages": [{"role": "user", "content": "hi"}],
+                "chat_template_kwargs": {"enable_thinking": True},
+            }
+        )
+        assert job["thinking"] is False
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
