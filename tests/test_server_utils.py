@@ -1196,5 +1196,74 @@ class TestSessionMessage:
         assert captured["generation"] == {"max_tokens": 10, "temperature": 0.5}
 
 
+class TestSessionClose:
+    """make_handler.H.session_close: stop, pop, and response."""
+
+    def _app(self, sid="sess_abc"):
+        import threading
+        from collections import OrderedDict
+
+        app = _make_handler_app()
+        app.sessions = OrderedDict({sid: {"coord": None, "gen_defaults": {}}})
+        app.sessions_lock = threading.Lock()
+        app.responses = {}
+        app.responses_lock = threading.Lock()
+        app._sess = __import__("session", fromlist=["types"])
+        return app, sid
+
+    def test_close_stops_and_pops(self):
+        app, sid = self._app()
+        stopped = []
+
+        class FakeCoord:
+            def get_status(self):
+                return {"active_operation": None}
+
+            def stop(self):
+                stopped.append(True)
+
+        app.sessions[sid]["coord"] = FakeCoord()
+        h = _make_h(app, f"/v1/sessions/{sid}")
+        h.session_close(sid)
+        assert stopped == [True]
+        assert sid not in app.sessions
+        assert h._sent and h._sent[0][0] == 200
+        assert h._sent[0][1]["state"] == "closed"
+
+    def test_close_waits_for_active_operation(self):
+        app, sid = self._app()
+        waited = []
+
+        class FakeCoord:
+            def get_status(self):
+                return {"active_operation": "op1"}
+
+            def wait_for_operation(self, op_id, timeout):
+                waited.append((op_id, timeout))
+
+            def stop(self):
+                pass
+
+        app.sessions[sid]["coord"] = FakeCoord()
+        h = _make_h(app, f"/v1/sessions/{sid}")
+        h.session_close(sid)
+        assert waited == [("op1", 30)]
+
+    def test_close_ignores_invalid_state(self):
+        app, sid = self._app()
+
+        class FakeCoord:
+            def get_status(self):
+                return {"active_operation": None}
+
+            def stop(self):
+                raise app._sess.InvalidStateError("already closed")
+
+        app.sessions[sid]["coord"] = FakeCoord()
+        h = _make_h(app, f"/v1/sessions/{sid}")
+        h.session_close(sid)
+        assert h._sent and h._sent[0][0] == 200
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
