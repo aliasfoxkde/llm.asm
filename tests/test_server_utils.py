@@ -1,5 +1,6 @@
 """Tests for server.py utilities (JsonPrefix, content_text, parse_tool_calls)."""
 
+import json
 import sys
 from pathlib import Path
 from typing import ClassVar
@@ -9,7 +10,7 @@ import pytest
 # Add scripts to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from server import ApiError, App, JsonPrefix, content_text, parse_tool_calls
+from server import ApiError, App, JsonPrefix, content_text, make_handler, parse_tool_calls
 from session.types import ToolCall
 
 
@@ -733,6 +734,118 @@ class TestCreateSession:
         app = _make_session_app()
         with pytest.raises(ApiError):
             app.get_session_rec("sess_missing")
+
+
+def _make_handler_app(api_key=None):
+    app = App.__new__(App)
+    app.api_key = api_key
+    app.model_name = "test-model"
+    app.max_seq = 100
+    return app
+
+
+def _make_h(app, path, method="GET", body=None, headers=None):
+    """Instantiate the handler class without running BaseHTTPRequestHandler.__init__."""
+    H = make_handler(app)
+    h = H.__new__(H)
+    h.path = path
+    h.headers = headers or {}
+    h._sent = []  # (code, obj) tuples captured by send_json
+    h._errors = []  # (code, msg, typ) captured by error
+
+    def send_json(code, obj):
+        h._sent.append((code, obj))
+
+    def error(code, msg, typ="invalid_request_error"):
+        h._errors.append((code, msg, typ))
+
+    h.send_json = send_json
+    h.error = error
+    if body is not None:
+        import io
+
+        h.rfile = io.BytesIO(body if isinstance(body, bytes) else json.dumps(body).encode())
+    return h
+
+
+class TestHandlerRouting:
+    """make_handler.H: authorization, path routing and usage accounting."""
+
+    def test_authorized_no_key(self):
+        h = _make_h(_make_handler_app(), "/v1/models")
+        assert h.authorized() is True
+
+    def test_authorized_bad_key(self):
+        h = _make_h(
+            _make_handler_app(api_key="secret"),
+            "/v1/models",
+            headers={"Authorization": "Bearer wrong"},
+        )
+        assert h.authorized() is False
+        assert h._errors and h._errors[0][0] == 401
+
+    def test_authorized_good_key(self):
+        h = _make_h(
+            _make_handler_app(api_key="secret"),
+            "/v1/models",
+            headers={"Authorization": "Bearer secret"},
+        )
+        assert h.authorized() is True
+
+    def test_response_id_extraction(self):
+        h = _make_h(_make_handler_app(), "/v1/responses/resp_123")
+        assert h.response_id() == "resp_123"
+
+    def test_response_id_none_for_other_path(self):
+        h = _make_h(_make_handler_app(), "/v1/models")
+        assert h.response_id() is None
+
+    def test_session_id_extraction(self):
+        h = _make_h(_make_handler_app(), "/v1/sessions/sess_abc")
+        assert h.session_id() == "sess_abc"
+
+    def test_session_subpath_extraction(self):
+        h = _make_h(_make_handler_app(), "/v1/sessions/sess_abc/messages")
+        assert h.session_subpath("messages") == "sess_abc"
+
+    def test_session_subpath_wrong_sub(self):
+        h = _make_h(_make_handler_app(), "/v1/sessions/sess_abc/messages")
+        assert h.session_subpath("tool_results") is None
+
+    def test_usage_accounting(self):
+        h = _make_h(_make_handler_app(), "/v1/models")
+        u = h.usage([1, 2, 3], {"n_gen": 4, "n_cached": 2})
+        assert u == {
+            "prompt_tokens": 3,
+            "completion_tokens": 4,
+            "total_tokens": 7,
+            "prompt_tokens_details": {"cached_tokens": 2},
+        }
+
+    def test_do_get_unknown_route_404(self):
+        h = _make_h(_make_handler_app(), "/nope")
+        h.do_GET()
+        assert h._errors and h._errors[0][0] == 404
+
+    def test_do_post_invalid_json_400(self):
+        h = _make_h(_make_handler_app(), "/v1/chat/completions", method="POST", body=b"{not json")
+        h.do_POST()
+        assert h._errors and h._errors[0][0] == 400
+
+    def test_do_post_non_object_400(self):
+        h = _make_h(_make_handler_app(), "/v1/chat/completions", method="POST", body=[1, 2])
+        h.do_POST()
+        assert h._errors and h._errors[0][0] == 400
+
+    def test_do_post_n_not_one_400(self):
+        h = _make_h(_make_handler_app(), "/v1/chat/completions", method="POST", body={"n": 2})
+        h.do_POST()
+        assert h._errors and h._errors[0][0] == 400
+
+    def test_do_post_unknown_route_404(self):
+        h = _make_h(_make_handler_app(), "/v1/unknown", method="POST", body={})
+        h.do_POST()
+        assert h._errors and h._errors[0][0] == 404
 
 
 if __name__ == "__main__":
