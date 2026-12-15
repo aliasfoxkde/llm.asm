@@ -55,6 +55,15 @@ TEXT_EVENTS = [
 TEXT_TAIL = ["response.output_text.done", "response.content_part.done", "response.output_item.done"]
 
 
+def setUpModule():
+    """Skip the entire module if the inference binary or model fixtures are absent."""
+    missing = [p for p in (BIN, MODEL, TOKENIZER) if not os.path.exists(p)]
+    if missing:
+        raise unittest.SkipTest(
+            f"server tests require built binary and model fixtures; missing: {', '.join(missing)}"
+        )
+
+
 class Server:
     def __init__(self):
         s = socket.socket()
