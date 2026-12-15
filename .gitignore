@@ -25,3 +25,4 @@ bandit-report.json
 bandit-report*.json
 .coverage
 coverage.json
+*.egg-info/
