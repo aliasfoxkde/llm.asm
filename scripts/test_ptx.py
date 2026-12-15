@@ -9,13 +9,17 @@ Unit-test shared/kernels.ptx against numpy references, using only libcuda via ct
 import ctypes as C
 import os
 import sys
+import unittest
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from export_weights import quantize_matrix_q8_0_row_split
 
-cu = C.CDLL("libcuda.so.1")
+try:
+    cu: C.CDLL = C.CDLL("libcuda.so.1")
+except OSError:
+    raise unittest.SkipTest("libcuda.so.1 not available; PTX tests require a CUDA driver") from None
 
 
 def chk(rc, what):
