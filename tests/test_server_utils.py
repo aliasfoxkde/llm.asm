@@ -945,5 +945,84 @@ class TestChatCompletionHandlers:
         assert h._sent and h._sent[0][0] == 200
 
 
+class TestSessionCall:
+    """make_handler.H._session_call: session error -> ApiError mapping."""
+
+    def _handler(self):
+        from session import types as st
+
+        app = _make_handler_app()
+        app._sess = st
+        h = _make_h(app, "/v1/sessions/x")
+        return h
+
+    def test_success_passthrough(self):
+        h = self._handler()
+        assert h._session_call(lambda: 42) == 42
+
+    def test_session_not_found_maps_404(self):
+        from session.types import SessionNotFoundError
+
+        h = self._handler()
+        with pytest.raises(ApiError) as ei:
+            h._session_call(lambda: (_ for _ in ()).throw(SessionNotFoundError("gone")))
+        assert ei.value.status == 404
+        assert ei.value.code == "not_found"
+
+    def test_stale_revision_maps_409(self):
+        from session.types import StaleRevisionError
+
+        h = self._handler()
+        with pytest.raises(ApiError) as ei:
+            h._session_call(lambda: (_ for _ in ()).throw(StaleRevisionError("stale")))
+        assert ei.value.status == 409
+        assert ei.value.code == "stale_revision"
+
+    def test_queue_full_maps_429(self):
+        from session.types import QueueFullError
+
+        h = self._handler()
+        with pytest.raises(ApiError) as ei:
+            h._session_call(lambda: (_ for _ in ()).throw(QueueFullError("full")))
+        assert ei.value.status == 429
+        assert ei.value.code == "queue_full"
+
+    def test_generation_error_maps_500(self):
+        from session.types import GenerationError
+
+        h = self._handler()
+        with pytest.raises(ApiError) as ei:
+            h._session_call(lambda: (_ for _ in ()).throw(GenerationError("boom")))
+        assert ei.value.status == 500
+        assert ei.value.code == "server_error"
+
+    def test_invalid_state_maps_409(self):
+        from session.types import InvalidStateError
+
+        h = self._handler()
+        with pytest.raises(ApiError) as ei:
+            h._session_call(lambda: (_ for _ in ()).throw(InvalidStateError("bad state")))
+        assert ei.value.status == 409
+        assert ei.value.code == "invalid_state"
+
+    def test_cancelled_maps_409(self):
+        from session.types import CancelledError
+
+        h = self._handler()
+        with pytest.raises(ApiError) as ei:
+            h._session_call(lambda: (_ for _ in ()).throw(CancelledError("cancelled")))
+        assert ei.value.status == 409
+        assert ei.value.code == "operation_cancelled"
+
+    def test_idempotency_conflict_maps_409(self):
+        from session.types import IdempotencyConflictError
+
+        h = self._handler()
+        with pytest.raises(ApiError) as ei:
+            h._session_call(lambda: (_ for _ in ()).throw(IdempotencyConflictError("dup")))
+        assert ei.value.status == 409
+        assert ei.value.code == "idempotency_conflict"
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
