@@ -7,17 +7,23 @@ comments), so a future edit to the generator cannot silently diverge from the
 shipped PTX.  A leaked loop variable in the attention-prefill quant path once
 shifted every %o register index by one; the parity check below catches that
 class of bug.
+
+The generator is imported (not run as a subprocess) so its module-level emit
+code is exercised under coverage; stdout is captured around the import/reload.
 """
 
+import contextlib
+import importlib
+import io
 import os
 import re
-import subprocess
 import sys
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-GENERATOR = os.path.join(ROOT, "scripts", "gen_t2_ptx.py")
 COMMITTED = os.path.join(ROOT, "shared", "kernels_t2.ptx.inc")
+
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 # Kernel entry points the build expects (shared/gpu.asm incbin + JIT lookup).
 EXPECTED_ENTRIES = (
@@ -38,14 +44,14 @@ EXPECTED_ENTRIES = (
 
 
 def _run_generator() -> str:
-    result = subprocess.run(
-        [sys.executable, GENERATOR],
-        capture_output=True,
-        text=True,
-        check=True,
-        cwd=ROOT,
-    )
-    return result.stdout
+    """Import/reload gen_t2_ptx, capturing the PTX it prints to stdout."""
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        if "gen_t2_ptx" in sys.modules:
+            importlib.reload(sys.modules["gen_t2_ptx"])
+        else:
+            importlib.import_module("gen_t2_ptx")
+    return buf.getvalue()
 
 
 def _strip_comments(text: str) -> list[str]:
@@ -59,17 +65,20 @@ def _strip_comments(text: str) -> list[str]:
 
 
 class TestGenT2Ptx(unittest.TestCase):
-    def setUpModule(self) -> None:
+    output: str
+
+    @classmethod
+    def setUpClass(cls) -> None:
         if not os.path.exists(COMMITTED):
             raise unittest.SkipTest("shared/kernels_t2.ptx.inc not present")
+        cls.output = _run_generator()
 
     def test_output_is_deterministic(self) -> None:
-        first = _run_generator()
         second = _run_generator()
-        self.assertEqual(first, second, "generator output is not deterministic")
+        self.assertEqual(self.output, second, "generator output is not deterministic")
 
     def test_matches_committed_parity(self) -> None:
-        generated = _strip_comments(_run_generator())
+        generated = _strip_comments(self.output)
         with open(COMMITTED, encoding="utf-8") as handle:
             committed = _strip_comments(handle.read())
         self.assertEqual(
@@ -80,12 +89,11 @@ class TestGenT2Ptx(unittest.TestCase):
         )
 
     def test_expected_entries_present(self) -> None:
-        text = _run_generator()
         for entry in EXPECTED_ENTRIES:
             self.assertIsNotNone(
                 re.search(
                     rf"^\.visible \.entry {re.escape(entry)}\(",
-                    text,
+                    self.output,
                     re.MULTILINE,
                 ),
                 msg=f"missing kernel entry {entry}",
