@@ -14,7 +14,7 @@ import struct
 import subprocess
 import tempfile
 import time
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from asmbin_metadata import (
@@ -529,7 +529,7 @@ class AsmBinModel:
             (self.n_layers, max_len, self.n_kv_heads, self.head_dim), dtype=np.float32
         )
 
-        prefill_logits = None
+        prefill_logits: np.ndarray | None = None
         for pos, tid in enumerate(prompt_ids):
             is_last = pos == len(prompt_ids) - 1
             lg = self.forward_token(tid, pos, k_cache, v_cache, compute_logits=is_last)
@@ -537,7 +537,7 @@ class AsmBinModel:
                 prefill_logits = lg
 
         gen = []
-        next_tok = int(np.argmax(prefill_logits))
+        next_tok = int(np.argmax(cast("np.ndarray", prefill_logits)))
         for step in range(max_new_tokens):
             if next_tok in (self.eos_1, self.eos_2):
                 break
