@@ -1317,5 +1317,133 @@ class TestEngineStart:
                 e.start()
 
 
+class TestSessionOpResponse:
+    """make_handler.H._session_op_response: operation status mapping and message build."""
+
+    def _handler(self):
+        app = _make_handler_app()
+        app._sess = __import__("session", fromlist=["types"])
+        app.session_timeout = 30
+        return _make_h(app, "/v1/sessions/x")
+
+    def _op(self, status, result=None, error=None):
+        class Op:
+            operation_id = "op1"
+            status: ClassVar = status
+            result: ClassVar = result
+            error: ClassVar = error
+
+        return Op()
+
+    def test_none_op_raises_500(self):
+        h = self._handler()
+
+        class Coord:
+            def wait_for_operation(self, op_id, timeout):
+                return None
+
+        with pytest.raises(ApiError) as ei:
+            h._session_op_response(Coord(), self._op(None))
+        assert ei.value.status == 500
+
+    def test_failed_op_raises_500(self):
+        from session.types import OperationStatus
+
+        h = self._handler()
+        failed_op = self._op(OperationStatus.FAILED, error="boom")
+
+        class Coord:
+            def wait_for_operation(self, op_id, timeout):
+                return failed_op
+
+        with pytest.raises(ApiError) as ei:
+            h._session_op_response(Coord(), self._op(OperationStatus.FAILED))
+        assert ei.value.status == 500
+        assert ei.value.code == "server_error"
+
+    def test_cancelled_op_raises_409(self):
+        from session.types import OperationStatus
+
+        h = self._handler()
+        cancelled_op = self._op(OperationStatus.CANCELLED)
+
+        class Coord:
+            def wait_for_operation(self, op_id, timeout):
+                return cancelled_op
+
+        with pytest.raises(ApiError) as ei:
+            h._session_op_response(Coord(), self._op(OperationStatus.CANCELLED))
+        assert ei.value.status == 409
+        assert ei.value.code == "operation_cancelled"
+
+    def test_completed_op_builds_response(self):
+        from session.types import EventKind, OperationStatus
+
+        h = self._handler()
+        completed_op = self._op(
+            OperationStatus.COMPLETED,
+            result={
+                "prompt_tokens": 5,
+                "n_tokens": 3,
+                "finish_reason": "stop",
+                "n_cached": 1,
+            },
+        )
+
+        class AssistantEvent:
+            kind: ClassVar = EventKind.ASSISTANT_MESSAGE
+            content: ClassVar = {"text": "hello", "reasoning": None, "tool_calls": None}
+
+        class UserEvent:
+            kind: ClassVar = EventKind.USER_MESSAGE
+            metadata: ClassVar = {"operation_id": "op1"}
+
+        class Coord:
+            events: ClassVar = [UserEvent(), AssistantEvent()]
+
+            def wait_for_operation(self, op_id, timeout):
+                return completed_op
+
+            def get_status(self):
+                return {"session_id": "s1", "revision": 2, "state": "idle"}
+
+        resp = h._session_op_response(Coord(), self._op(OperationStatus.COMPLETED))
+        assert resp["message"]["content"] == "hello"
+        assert resp["usage"]["total_tokens"] == 8
+        assert resp["finish_reason"] == "stop"
+
+    def test_completed_op_with_tool_calls(self):
+        from session.types import EventKind, OperationStatus
+
+        h = self._handler()
+        completed_op = self._op(OperationStatus.COMPLETED, result={})
+
+        class AssistantEvent:
+            kind: ClassVar = EventKind.ASSISTANT_MESSAGE
+            content: ClassVar = {
+                "text": None,
+                "reasoning": None,
+                "tool_calls": [{"call_id": "c1", "name": "t", "arguments": {"a": 1}}],
+            }
+
+        class UserEvent:
+            kind: ClassVar = EventKind.USER_MESSAGE
+            metadata: ClassVar = {"operation_id": "op1"}
+
+        class Coord:
+            events: ClassVar = [UserEvent(), AssistantEvent()]
+
+            def wait_for_operation(self, op_id, timeout):
+                return completed_op
+
+            def get_status(self):
+                return {"session_id": "s1", "revision": 2, "state": "idle"}
+
+        resp = h._session_op_response(Coord(), self._op(OperationStatus.COMPLETED))
+        tc = resp["message"]["tool_calls"][0]
+        assert tc["function"]["name"] == "t"
+        assert tc["function"]["arguments"] == '{"a": 1}'
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
