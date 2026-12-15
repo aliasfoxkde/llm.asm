@@ -122,7 +122,7 @@ def _tensor(
             f"{record['type']} {record['shape']}"
         )
     # GGML's dim-0 is contiguous, so reverse its ne vector for NumPy C-order.
-    return record["values"].reshape(tuple(reversed(expected_shape)))
+    return np.asarray(record["values"]).reshape(tuple(reversed(expected_shape)))
 
 
 def dense_reference(visit: dict[str, object]) -> np.ndarray:

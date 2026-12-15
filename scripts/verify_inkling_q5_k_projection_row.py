@@ -10,6 +10,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from gguf_q5_k import BLOCK_BYTES, QK_K, decode_q5_k
@@ -34,7 +35,7 @@ def projection_python(decoded: np.ndarray, activation: np.ndarray) -> np.float32
     acc = np.float32(0.0)
     for weight, value in zip(decoded, activation, strict=False):
         acc = np.float32(acc + np.float32(weight * value))
-    return acc
+    return cast(np.float32, acc)
 
 
 def verify_row(

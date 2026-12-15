@@ -72,7 +72,7 @@ def python_ordered_matvec(decoded: np.ndarray, activation: np.ndarray) -> np.nda
         raise ValueError("decoded row matrix and activation dimensions differ")
     # NumPy's float32 matrix-vector path is an independent implementation of the
     # scalar C oracle and avoids hundreds of thousands of Python-level ufuncs.
-    return decoded @ activation
+    return np.asarray(decoded @ activation)
 
 
 def quantize_q8_k_activation(activation: np.ndarray) -> np.ndarray:

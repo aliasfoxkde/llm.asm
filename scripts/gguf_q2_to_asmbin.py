@@ -126,18 +126,20 @@ class GGUF:
             return [self._val(et) for _ in range(n)]
         raise ValueError(f"unknown GGUF value type {vt}")
 
-    def read_f32(self, name):
+    def read_f32(self, name: str) -> np.ndarray:
         t = self.tensors[name]
         shape, ttype = t["shape"], t["type"]
         n = int(np.prod(shape))
         self.f.seek(t["start"])
         if ttype == GGML_F32:
-            return np.frombuffer(self.f.read(n * 4), dtype="<f4").reshape(shape).copy()
+            return np.asarray(np.frombuffer(self.f.read(n * 4), dtype="<f4").reshape(shape).copy())
         if ttype == GGML_F16:
-            return np.frombuffer(self.f.read(n * 2), dtype="<f2").astype(np.float32).reshape(shape)
+            return np.asarray(
+                np.frombuffer(self.f.read(n * 2), dtype="<f2").astype(np.float32).reshape(shape)
+            )
         if ttype == GGML_BF16:
             u16 = np.frombuffer(self.f.read(n * 2), dtype="<u2")
-            return (u16.astype(np.uint32) << 16).view(np.float32).reshape(shape)
+            return np.asarray((u16.astype(np.uint32) << 16).view(np.float32).reshape(shape))
         if ttype == GGML_IQ4_NL:
             if n % 32:
                 raise ValueError(f"{name}: IQ4_NL element count must be divisible by 32")
@@ -262,7 +264,7 @@ class GGUF:
             scales = blocks[:, :2].copy().view("<f2").astype(np.float32)
             values = blocks[:, 2:].view(np.int8).astype(np.float32)
             values *= scales
-            return values.reshape(shape)
+            return np.asarray(values.reshape(shape))
         if ttype in (GGML_Q2_0, GGML_PQ2_0):
             group = t.get("q2_group")
             if group is None:
@@ -294,7 +296,7 @@ class GGUF:
             w = q.astype(np.float32)
             del q
             w *= d
-            return w.reshape(shape)
+            return np.asarray(w.reshape(shape))
         raise ValueError(f"{name}: unsupported GGML type {ttype}")
 
 
@@ -395,7 +397,7 @@ def main():
     # the exporter only looks at the tensor names of this header (q_norm present? lm_head?)
     hf_names = {n: {} for n in map(gguf_to_hf_name, g.tensors) if n}  # type: ignore[var-annotated]
     ew.load_safetensors_header = lambda path: (hf_names, 0)
-    ew.read_tensor_f32 = lambda f, hdr, off, name: g.read_f32(hf_to_gguf_name(name))
+    ew.read_tensor_f32 = lambda f, hdr, data_offset, name: g.read_f32(hf_to_gguf_name(name))
 
     with tempfile.TemporaryDirectory() as td:
         with open(os.path.join(td, "config.json"), "w") as f:
