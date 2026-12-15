@@ -11,9 +11,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
-from typing import (
+from typing import (  # type: ignore[attr-defined]
     BinaryIO,
-    Self,  # type: ignore[attr-defined]
+    Self,
 )
 
 PINNED_MODEL_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
@@ -283,8 +283,7 @@ class VerifiedTensorPayloads:
             raise ValueError("hash block size must be positive")
         self.catalog = catalog
         self.path = Path(path)
-        self._file = self.path.open("rb")
-        assert isinstance(self._file, BinaryIO)
+        self._file: BinaryIO = self.path.open("rb")
         stat = os.fstat(self._file.fileno())
         if stat.st_size != catalog.source["file_size"]:
             self._file.close()
