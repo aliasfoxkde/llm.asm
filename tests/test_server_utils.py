@@ -10,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from server import App, JsonPrefix, content_text, parse_tool_calls
+from session.types import ToolCall
 
 
 def _feed_all(v, s):
@@ -254,6 +255,60 @@ class TestJsonChooser:
         # after '{' an object key must start with '"' (34); a digit is invalid, so only '"' fits
         tid = choose([(34, 1.0), (49, 1.0)])
         assert tid == 34
+
+
+class _StubSess:
+    """Minimal session-module stub exposing the ToolCall dataclass used by the extractor."""
+
+    ToolCall = ToolCall
+
+
+def _make_extractor(tools, thinking):
+    app = App.__new__(App)
+    app._sess = _StubSess()
+    return app._make_tool_extractor(tools, thinking)
+
+
+class TestToolExtractor:
+    """App._make_tool_extractor.extract: reasoning split + tool-call parsing for session mode."""
+
+    def test_plain_text_no_tools(self):
+        extract = _make_extractor(tools=False, thinking=False)
+        content, reasoning, calls = extract("hello world")
+        assert content == "hello world"
+        assert reasoning is None
+        assert calls == []
+
+    def test_tool_call_parsed_into_dataclass(self):
+        extract = _make_extractor(tools=True, thinking=False)
+        text = '<tool_call>{"name": "get_weather", "arguments": {"city": "Paris"}}</tool_call>'
+        content, _reasoning, calls = extract(text)
+        assert len(calls) == 1
+        c = calls[0]
+        assert isinstance(c, ToolCall)
+        assert c.name == "get_weather"
+        assert c.arguments == {"city": "Paris"}
+        assert c.declared_order == 0
+        assert content is None  # tool-call markup stripped, nothing left
+
+    def test_thinking_split(self):
+        extract = _make_extractor(tools=False, thinking=True)
+        content, reasoning, _ = extract("<think>pondering</think>the answer")
+        assert reasoning == "pondering"
+        assert content == "the answer"
+
+    def test_thinking_truncated_mid_reasoning(self):
+        extract = _make_extractor(tools=False, thinking=True)
+        content, reasoning, _ = extract("<think>still thinking")
+        assert reasoning == "still thinking"
+        assert content == ""
+
+    def test_no_tools_ignores_tool_markup(self):
+        extract = _make_extractor(tools=False, thinking=False)
+        text = '<tool_call>{"name": "t"}</tool_call>'
+        content, _, calls = extract(text)
+        assert calls == []
+        assert content == text  # markup left as plain content when tools are disabled
 
 
 if __name__ == "__main__":
