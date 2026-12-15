@@ -82,9 +82,12 @@ class TestGenT2Ptx(unittest.TestCase):
     def test_expected_entries_present(self) -> None:
         text = _run_generator()
         for entry in EXPECTED_ENTRIES:
-            self.assertRegex(
-                text,
-                rf"^\.visible \.entry {re.escape(entry)}\(",
+            self.assertIsNotNone(
+                re.search(
+                    rf"^\.visible \.entry {re.escape(entry)}\(",
+                    text,
+                    re.MULTILINE,
+                ),
                 msg=f"missing kernel entry {entry}",
             )
 
