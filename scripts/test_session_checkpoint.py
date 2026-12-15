@@ -9,13 +9,13 @@ import tempfile
 import unittest
 from typing import Any
 
-sys.path.insert(0, "scripts")
+sys.path.insert(0, "scripts")  # noqa: E402
 
-from session.checkpoint import (
+from session.checkpoint import (  # noqa: E402
     CheckpointManager,
     SessionManifest,
 )
-from session.types import (
+from session.types import (  # noqa: E402
     Event,
     EventKind,
     InvalidStateError,
