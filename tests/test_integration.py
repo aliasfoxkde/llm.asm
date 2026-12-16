@@ -11,9 +11,10 @@ class TestIntegration:
 
     def test_build_success(self):
         """Test that the project builds successfully."""
+        repo_root = Path(__file__).parent.parent
         result = subprocess.run(
             ["make", "all"],
-            cwd="/nas/Temp/repos/llm.asm",
+            cwd=repo_root,
             capture_output=True,
             text=True,
             timeout=300,
@@ -22,7 +23,8 @@ class TestIntegration:
 
     def test_binaries_exist(self):
         """Test that binaries exist after build."""
-        build_dir = Path("/nas/Temp/repos/llm.asm/build")
+        repo_root = Path(__file__).parent.parent
+        build_dir = repo_root / "build"
         assert build_dir.exists(), "Build directory does not exist"
 
         # Check for main binaries
