@@ -264,3 +264,165 @@ class TestServerEngineAdapter:
         # Should have generated a response
         assert coordinator.revision.number >= 1
         assert len(coordinator.events) >= 1
+
+    def test_generation_cancelled_before_start(self):
+        """Pre-set cancel_event raises CancelledError before generation starts."""
+        import threading
+
+        from session.types import CancelledError
+
+        pool = MockPool()
+        adapter = ServerEngineAdapter(
+            pool=pool,
+            model_path="/nonexistent/model.gguf",
+            tokenizer_path="/nonexistent/tokenizer.json",
+            context_capacity=4096,
+        )
+        adapter.acquire_lease()
+
+        cancel = threading.Event()
+        cancel.set()
+        with pytest.raises(CancelledError):
+            adapter.generate(
+                prompt_ids=[1, 2, 3],
+                max_tokens=10,
+                temperature=0.7,
+                top_p=0.8,
+                seed=42,
+                cancel_event=cancel,
+            )
+        adapter.release_lease()
+
+    def test_generation_cancelled_during_generation(self):
+        """Cancel event set mid-generation raises CancelledError."""
+        import threading
+
+        from session.types import CancelledError
+
+        class CancellingEngine(MockEngine):
+            def __init__(self, max_seq=4096):
+                super().__init__(max_seq)
+                self._cancel = threading.Event()
+
+            def generate(
+                self,
+                prompt_ids,
+                max_tokens,
+                temperature,
+                top_p,
+                seed,
+                penalty,
+                lp_mode,
+                stops,
+                chooser,
+            ):
+                yield ("P", len(prompt_ids))
+                yield ("T", 1000, None)
+                # Signal cancellation after first token
+                self._cancel.set()
+                yield ("T", 1001, None)
+
+        pool = MockPool()
+        engine = CancellingEngine()
+        pool.engines = [engine]
+        adapter = ServerEngineAdapter(
+            pool=pool,
+            model_path="/nonexistent/model.gguf",
+            tokenizer_path="/nonexistent/tokenizer.json",
+            context_capacity=4096,
+        )
+        adapter.acquire_lease()
+
+        with pytest.raises(CancelledError):
+            adapter.generate(
+                prompt_ids=[1, 2, 3],
+                max_tokens=10,
+                temperature=0.7,
+                top_p=0.8,
+                seed=42,
+                cancel_event=engine._cancel,
+            )
+        adapter.release_lease()
+
+    def test_generation_wraps_unexpected_error(self):
+        """Unexpected engine errors are wrapped in GenerationError."""
+        pool = MockPool()
+
+        class FailingEngine(MockEngine):
+            def generate(
+                self,
+                prompt_ids,
+                max_tokens,
+                temperature,
+                top_p,
+                seed,
+                penalty,
+                lp_mode,
+                stops,
+                chooser,
+            ):
+                # Make this a generator function by yielding once
+                yield ("P", 0)
+                raise ValueError("engine exploded")
+
+        pool.engines = [FailingEngine()]
+        adapter = ServerEngineAdapter(
+            pool=pool,
+            model_path="/nonexistent/model.gguf",
+            tokenizer_path="/nonexistent/tokenizer.json",
+            context_capacity=4096,
+        )
+        adapter.acquire_lease()
+
+        with pytest.raises(GenerationError, match="Generation failed"):
+            adapter.generate(
+                prompt_ids=[1, 2, 3],
+                max_tokens=10,
+                temperature=0.7,
+                top_p=0.8,
+                seed=42,
+            )
+        adapter.release_lease()
+
+    def test_extract_tool_calls(self):
+        """extract_tool_calls callback shapes the GenerationResult."""
+        from session.types import ToolCall
+
+        pool = MockPool()
+        adapter = ServerEngineAdapter(
+            pool=pool,
+            model_path="/nonexistent/model.gguf",
+            tokenizer_path="/nonexistent/tokenizer.json",
+            context_capacity=4096,
+            extract_tool_calls=lambda text: (
+                "content",
+                "reasoning text",
+                [ToolCall(call_id="c1", name="lookup", arguments={}, declared_order=0)],
+            ),
+        )
+        adapter.acquire_lease()
+
+        result = adapter.generate(
+            prompt_ids=[1, 2, 3],
+            max_tokens=10,
+            temperature=0.7,
+            top_p=0.8,
+            seed=42,
+        )
+        assert result.text == "content"
+        assert result.reasoning == "reasoning text"
+        assert result.finish_reason == "tool_calls"
+        assert len(result.tool_calls) == 1
+        adapter.release_lease()
+
+    def test_save_load_kv_placeholders(self):
+        """save_kv/load_kv are documented placeholders that do not raise."""
+        pool = MockPool()
+        adapter = ServerEngineAdapter(
+            pool=pool,
+            model_path="/nonexistent/model.gguf",
+            tokenizer_path="/nonexistent/tokenizer.json",
+            context_capacity=4096,
+        )
+        adapter.save_kv("/tmp/test.kv")
+        adapter.load_kv("/tmp/test.kv")
