@@ -167,6 +167,40 @@ class TestAtomicGeneration(unittest.TestCase):
         finally:
             coord.stop()
 
+    def test_cancel_in_flight_operation(self):
+        """Cancelling a generating operation returns the session to READY."""
+        adapter = BlockingEngine()
+        coord, _ = self._coordinator(adapter)
+        coord.start()
+        try:
+            op = coord.submit_user_message("hello", Revision(0), "key1")
+            self.assertTrue(adapter.started.wait(timeout=2.0))
+            self.assertEqual(coord.state, SessionState.GENERATING)
+            # Cancel while generation is blocked
+            self.assertTrue(coord.cancel_operation(op.operation_id))
+            adapter.release.set()
+            deadline = time.time() + 2.0
+            while coord.state != SessionState.READY and time.time() < deadline:
+                time.sleep(0.01)
+            self.assertEqual(coord.state, SessionState.READY)
+        finally:
+            adapter.release.set()
+            coord.stop()
+
+    def test_submit_tool_results_without_pending_batch_raises(self):
+        """Submitting tool results when no batch is active raises InvalidStateError."""
+        from session import InvalidStateError, ToolResult
+
+        coord, _ = self._coordinator()
+        coord.start()
+        try:
+            with self.assertRaises(InvalidStateError):
+                coord.submit_tool_results(
+                    [ToolResult(call_id="c1", output="done")], Revision(0), "key1"
+                )
+        finally:
+            coord.stop()
+
 
 if __name__ == "__main__":
     unittest.main()

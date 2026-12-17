@@ -146,6 +146,76 @@ class TestSessionState(unittest.TestCase):
         self.assertEqual(state.revision.number, 1)
         self.assertEqual(len(state.events), 1)
 
+    def test_advance_kv_boundary_rejects_decrease(self):
+        from session.state import SessionState_
+
+        state = SessionState_(self._make_identity())
+        state.advance_kv_boundary(100)
+        with self.assertRaises(InvalidStateError):
+            state.advance_kv_boundary(50)
+
+    def test_snapshot_and_restore_roundtrip(self):
+        from session.state import SessionState_
+        from session.types import Event
+
+        state = SessionState_(self._make_identity())
+        state.mark_ready()
+        event = Event(
+            event_id="evt_snap",
+            kind=EventKind.USER_MESSAGE,
+            sequence=0,
+            parent_revision=Revision(0),
+            content={"text": "snapshot test"},
+            content_hash=Event.compute_hash(EventKind.USER_MESSAGE, {"text": "snapshot test"}),
+            timestamp=1000.0,
+        )
+        state.append_event(event)
+        state.advance_kv_boundary(42)
+
+        snap = state.snapshot()
+        self.assertEqual(snap.state, SessionState.READY)
+        self.assertEqual(snap.current_revision.number, 1)
+        self.assertEqual(snap.kv_boundary, 42)
+
+        # Mutate the original, then restore
+        state.advance_kv_boundary(100)
+        state.restore_from_snapshot(snap)
+        self.assertEqual(state.kv_boundary, 42)
+        self.assertEqual(state.revision.number, 1)
+
+    def test_restore_rejects_identity_mismatch(self):
+        from session.state import SessionState_
+
+        state = SessionState_(self._make_identity())
+        state.mark_ready()
+        snap = state.snapshot()
+
+        other_identity = SessionIdentity(
+            session_id="sess_other",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
+        )
+        other_state = SessionState_(other_identity)
+        with self.assertRaises(InvalidStateError):
+            other_state.restore_from_snapshot(snap)
+
+    def test_restore_rejects_checksum_mismatch(self):
+        from session.state import SessionState_
+
+        state = SessionState_(self._make_identity())
+        state.mark_ready()
+        snap = state.snapshot()
+        # Tamper with the checksum
+        object.__setattr__(snap, "checksum", "deadbeef")
+        with self.assertRaises(InvalidStateError):
+            state.restore_from_snapshot(snap)
+
 
 class TestFakeAdapter(unittest.TestCase):
     def test_lease(self):
