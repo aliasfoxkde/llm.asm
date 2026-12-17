@@ -279,6 +279,84 @@ class TestCoordinatorToolBatchIntegration(unittest.TestCase):
         with self.assertRaises(InvalidStateError):
             coord.commit_tool_batch(Revision(999), "key1")
 
+    def test_submit_tool_results_unknown_call_id_raises(self):
+        """Tool results referencing an unknown call_id are rejected."""
+        coord = self._make_coordinator()
+        from session.types import Revision
+
+        coord.start()
+        try:
+            # Trigger tool calls so a batch becomes active
+            from session.adapter import FakeEngineAdapter
+            from session.types import GenerationResult, ToolCall
+
+            adapter = coord._adapter
+            assert isinstance(adapter, FakeEngineAdapter)
+            adapter.set_next_result(
+                GenerationResult(
+                    text="calling tools",
+                    finish_reason="tool_calls",
+                    n_tokens=3,
+                    n_cached=0,
+                    tool_calls=[
+                        ToolCall(call_id="c1", name="lookup", arguments={}, declared_order=0)
+                    ],
+                )
+            )
+            coord.submit_user_message("use tool", Revision(0), "key1")
+            import time
+
+            deadline = time.time() + 2.0
+            while coord.state.name != "AWAITING_TOOLS" and time.time() < deadline:
+                time.sleep(0.01)
+
+            # Submit a result for an unknown call id
+            with self.assertRaises(InvalidStateError):
+                coord.submit_tool_results(
+                    [ToolResult(call_id="unknown", output="done")],
+                    Revision(coord.revision.number),
+                    "key2",
+                )
+        finally:
+            coord.stop()
+
+    def test_idempotent_retry_returns_completed_operation(self):
+        """Resubmitting a completed operation's key returns the original result."""
+        coord = self._make_coordinator()
+        from session.types import Revision
+
+        coord.start()
+        try:
+            op1 = coord.submit_user_message("hello", Revision(0), "key1")
+            result = coord.wait_for_operation(op1.operation_id, timeout=2.0)
+            assert result is not None
+            assert result.status.name == "COMPLETED"
+
+            # Same key, same payload: returns the completed operation
+            op2 = coord.submit_user_message("hello", Revision(0), "key1")
+            self.assertEqual(op2.operation_id, op1.operation_id)
+            self.assertEqual(op2.status.name, "COMPLETED")
+        finally:
+            coord.stop()
+
+    def test_submit_user_message_with_generation_params(self):
+        """Generation params are carried in the operation payload."""
+        coord = self._make_coordinator()
+        from session.types import Revision
+
+        coord.start()
+        try:
+            op = coord.submit_user_message(
+                "hello",
+                Revision(0),
+                "key1",
+                generation={"max_tokens": 64, "temperature": 0.5},
+            )
+            self.assertEqual(op.payload["generation"]["max_tokens"], 64)
+            self.assertEqual(op.payload["generation"]["temperature"], 0.5)
+        finally:
+            coord.stop()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -313,6 +313,19 @@ class TestEventLedger(unittest.TestCase):
         errors = ledger.verify_integrity()
         self.assertTrue(any("content hash mismatch" in e for e in errors))
 
+    def test_verify_integrity_detects_sequence_mismatch(self):
+        """verify_integrity reports sequence mismatches."""
+        ledger, EventKind, Revision = self._make_ledger()
+        event = ledger.append(
+            kind=EventKind.USER_MESSAGE,
+            content={"text": "Hello"},
+            parent_revision=Revision(0),
+        )
+        # Tamper with the sequence number
+        object.__setattr__(event, "sequence", 99)
+        errors = ledger.verify_integrity()
+        self.assertTrue(any("sequence mismatch" in e for e in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

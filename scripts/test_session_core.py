@@ -358,6 +358,126 @@ class TestCoordinator(unittest.TestCase):
         finally:
             coord.stop()
 
+    def test_start_idempotent(self):
+        """Calling start() twice does not spawn a second worker."""
+        coord = self._make_coordinator()
+        coord.start()
+        try:
+            thread1 = coord._worker_thread
+            coord.start()  # should be a no-op
+            self.assertIs(coord._worker_thread, thread1)
+        finally:
+            coord.stop()
+
+    def test_wait_for_operation_timeout(self):
+        """wait_for_operation returns the op when the deadline elapses."""
+        coord = self._make_coordinator()
+        coord.start()
+        try:
+            op = coord.submit_user_message("hello", Revision(0), "key1")
+            # Timeout of 0 should return immediately with the op (non-terminal)
+            result = coord.wait_for_operation(op.operation_id, timeout=0.0)
+            self.assertIsNotNone(result)
+            self.assertEqual(result.operation_id, op.operation_id)
+        finally:
+            coord.stop()
+
+    def test_wait_for_operation_no_timeout(self):
+        """wait_for_operation with timeout=None blocks until terminal."""
+        coord = self._make_coordinator()
+        coord.start()
+        try:
+            op = coord.submit_user_message("hello", Revision(0), "key1")
+            result = coord.wait_for_operation(op.operation_id, timeout=None)
+            self.assertIsNotNone(result)
+            self.assertEqual(result.status, OperationStatus.COMPLETED)
+        finally:
+            coord.stop()
+
+    def test_get_operation_unknown_returns_none(self):
+        """get_operation returns None for an unknown id."""
+        coord = self._make_coordinator()
+        self.assertIsNone(coord.get_operation("nonexistent"))
+
+    def test_build_prompt_ids_with_builder(self):
+        """Custom prompt_builder is used when provided."""
+        from session.coordinator import SessionCoordinator
+        from session.types import SessionIdentity
+
+        identity = SessionIdentity(
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
+        )
+        adapter = FakeEngineAdapter()
+        coord = SessionCoordinator(identity, adapter, prompt_builder=lambda msgs, payload: [999])
+        coord.start()
+        try:
+            coord.submit_user_message("hello", Revision(0), "key1")
+            import time
+
+            deadline = time.time() + 2.0
+            while coord.revision.number < 1 and time.time() < deadline:
+                time.sleep(0.01)
+            self.assertGreaterEqual(coord.revision.number, 1)
+        finally:
+            coord.stop()
+
+    def test_commit_generation_with_tool_calls(self):
+        """_commit_generation serializes tool_calls into the event content."""
+        from session.coordinator import SessionCoordinator
+        from session.types import GenerationResult, SessionIdentity, ToolCall
+
+        identity = SessionIdentity(
+            session_id="sess_test",
+            schema_version="1",
+            model_hash="m1",
+            tokenizer_hash="t1",
+            template_id="qwen3",
+            system_instruction_hash="s1",
+            tool_registry_hash="tr1",
+            kv_format="kv1",
+            context_capacity=4096,
+        )
+        adapter = FakeEngineAdapter()
+        coord = SessionCoordinator(identity, adapter)
+        coord.start()
+        try:
+            adapter.set_next_result(
+                GenerationResult(
+                    text="calling tools",
+                    finish_reason="tool_calls",
+                    n_tokens=3,
+                    n_cached=0,
+                    tool_calls=[
+                        ToolCall(
+                            call_id="c1", name="lookup", arguments={"q": "x"}, declared_order=0
+                        )
+                    ],
+                )
+            )
+            coord.submit_user_message("use tool", Revision(0), "key1")
+            import time
+
+            deadline = time.time() + 2.0
+            while coord.state.name != "AWAITING_TOOLS" and time.time() < deadline:
+                time.sleep(0.01)
+
+            events = coord.events
+            assistant_events = [e for e in events if e.kind.name == "ASSISTANT_MESSAGE"]
+            self.assertGreater(len(assistant_events), 0)
+            last = assistant_events[-1]
+            self.assertIn("tool_calls", last.content)
+            self.assertEqual(last.content["tool_calls"][0]["call_id"], "c1")
+        finally:
+            coord.stop()
+
 
 class TestIdempotency(unittest.TestCase):
     def test_duplicate_key_same_payload(self):
