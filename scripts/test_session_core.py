@@ -79,6 +79,12 @@ class TestSessionIdentity(unittest.TestCase):
         )
         self.assertNotEqual(id1.fingerprint(), id2.fingerprint())
 
+    def test_new_session_id_unique(self):
+        id1 = SessionIdentity.new_session_id()
+        id2 = SessionIdentity.new_session_id()
+        self.assertNotEqual(id1, id2)
+        self.assertTrue(id1.startswith("sess_"))
+
 
 class TestRevision(unittest.TestCase):
     def test_monotonic(self):
