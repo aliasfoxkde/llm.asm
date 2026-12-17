@@ -215,6 +215,43 @@ class TestCheckpointManager(unittest.TestCase):
         with self.assertRaises(InvalidStateError):
             self.manager.load("sess_test")
 
+    def test_missing_fields_rejected(self):
+        """Checkpoint file missing 'manifest' or 'events' is rejected."""
+        import json
+
+        path = f"{self.tmpdir}/sess_test.json"
+        with open(path, "w") as f:
+            json.dump({"other": "data"}, f)
+
+        with self.assertRaises(InvalidStateError):
+            self.manager.load("sess_test")
+
+    def test_events_checksum_mismatch_rejected(self):
+        """Tampered events data is rejected by events checksum verification."""
+        import json
+
+        identity = make_identity()
+        events = make_events(2)
+        manifest = SessionManifest.from_session(
+            identity=identity,
+            state=SessionState.READY,
+            revision=Revision(2),
+            events=events,
+            kv_boundary=50,
+        )
+        self.manager.save("sess_test", manifest, events)
+
+        # Tamper with events data (change content without updating checksum)
+        path = f"{self.tmpdir}/sess_test.json"
+        with open(path) as f:
+            data = json.load(f)
+        data["events"][0]["content"]["text"] = "tampered"
+        with open(path, "w") as f:
+            json.dump(data, f)
+
+        with self.assertRaises(InvalidStateError):
+            self.manager.load("sess_test")
+
 
 if __name__ == "__main__":
     unittest.main()
