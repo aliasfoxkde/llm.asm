@@ -160,6 +160,11 @@ class TestToolBatchManager(unittest.TestCase):
         mgr.add_result(ToolResult(call_id="c1", output="done"))
         self.assertTrue(mgr.active_batch.is_complete)
 
+    def test_commit_no_batch_raises(self):
+        mgr = ToolBatchManager()
+        with self.assertRaises(InvalidStateError):
+            mgr.commit_batch()
+
     def test_commit_incomplete_batch_raises(self):
         mgr = ToolBatchManager()
         calls = [
