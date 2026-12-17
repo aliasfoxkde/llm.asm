@@ -245,7 +245,7 @@ class Engine:
         self.cached = []
 
     def alive(self) -> bool:
-        return self.proc and self.proc.poll() is None
+        return self.proc is not None and self.proc.poll() is None
 
     def generate(
         self,
@@ -283,8 +283,9 @@ class Engine:
                 if f[0] == "C":
                     n = int(f[1])
                     cands = [(int(f[2 + 2 * j]), int(f[3 + 2 * j]) / 1e6) for j in range(n)]
-                    stdin.write(f"S {chooser(cands)}\n")
-                    stdin.flush()
+                    if chooser is not None:
+                        stdin.write(f"S {chooser(cands)}\n")
+                        stdin.flush()
                 elif f[0] == "P":
                     yield ("P", int(f[1]))
                 elif f[0] == "T":
@@ -682,7 +683,7 @@ class App:
             self._sess = _sess
 
     def tok_text(self, tid: int) -> str:
-        return self.tok.decode([tid], skip_special_tokens=False)
+        return str(self.tok.decode([tid], skip_special_tokens=False))
 
     def lp_entry(self, tid: int, lp: float) -> dict[str, Any]:
         t = self.tok_text(tid)
@@ -711,15 +712,15 @@ class App:
 
         def choose(cands: list[tuple[int, float]]) -> int:
             if st["json"].done:
-                return eos
+                return int(eos)
             ok = [(tid, lg, j) for tid, lg in cands for j in [fits(tid)] if j is not None]
             if not ok:  # nothing in the top candidates fits: first single-character token that does
                 for tid in self.json_fallback:
                     nj = fits(tid)
                     if nj is not None:
                         st["json"] = nj
-                        return tid
-                return eos
+                        return int(tid)
+                return int(eos)
             if temperature <= 0:
                 tid, _, j = ok[0]
             else:
@@ -913,7 +914,7 @@ class App:
             text = job["prefix"] + r["text"] + (job["suffix"] if r["finish"] == "stop" else "")
             reasoning, text = split_reasoning(text)
             calls = parse_tool_calls(text) if tools else []
-            content = text
+            content: str | None = text
             if calls:
                 content = TOOL_CALL_RE.sub("", text).strip() or None
             return {
@@ -1032,7 +1033,7 @@ class App:
                         call_id=c["id"], name=fn["name"], arguments=args, declared_order=i
                     )
                 )
-            content = text
+            content: str | None = text
             if raw_calls:
                 content = TOOL_CALL_RE.sub("", text).strip() or None
             return content, reasoning, calls
@@ -1095,7 +1096,7 @@ class App:
         def prompt_builder(messages: list[dict[str, Any]], payload: Any) -> list[int]:
             msgs = ([{"role": "system", "content": system}] if system else []) + list(messages)
             prompt = render_chat(msgs, tools, thinking)
-            return self.tok.encode(prompt, add_special_tokens=False).ids
+            return list(self.tok.encode(prompt, add_special_tokens=False).ids)
 
         coord = sess.SessionCoordinator(
             identity,
@@ -1129,7 +1130,7 @@ class App:
             rec = self.sessions.get(sid)
         if rec is None:
             raise ApiError(404, f"No session found with id '{sid}'.", code="not_found")
-        return rec
+        return dict(rec)
 
 
 def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
@@ -1417,7 +1418,7 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             except (ValueError, TypeError, AttributeError) as e:
                 raise ApiError(400, str(e)) from e
             ids = job["ids"]
-            rs = p.get("reasoning") if isinstance(p.get("reasoning"), dict) else {}
+            rs = _rs if isinstance(_rs := p.get("reasoning"), dict) else {}
             resp = {
                 "id": "resp_" + uuid.uuid4().hex,
                 "object": "response",
@@ -1432,7 +1433,10 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
                 "output": [],
                 "parallel_tool_calls": p.get("parallel_tool_calls", True),
                 "previous_response_id": prev_id,
-                "reasoning": {"effort": rs.get("effort"), "summary": rs.get("summary")},
+                "reasoning": {
+                    "effort": rs.get("effort") if rs else None,
+                    "summary": rs.get("summary") if rs else None,
+                },
                 "store": p.get("store", True) is not False,
                 "temperature": p.get("temperature") if p.get("temperature") is not None else 0.7,
                 "text": {"format": (p.get("text") or {}).get("format") or {"type": "text"}},
@@ -1747,6 +1751,8 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
         def _session_call(self, fn: Any) -> Any:
             """Run a coordinator call, mapping session errors to ApiError."""
             sess = app._sess
+            if sess is None:
+                raise RuntimeError("session module not loaded")
             try:
                 return fn()
             except sess.SessionNotFoundError as e:
@@ -1802,9 +1808,12 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             active = coord.get_status().get("active_operation")
             if active:
                 coord.wait_for_operation(active, timeout=30)
+            sess = app._sess
+            if sess is None:
+                raise RuntimeError("session module not loaded")
             try:
                 coord.stop()
-            except app._sess.InvalidStateError:
+            except sess.InvalidStateError:
                 pass  # already closed
             with app.sessions_lock:
                 app.sessions.pop(sid, None)
@@ -1813,6 +1822,8 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
         def _session_op_response(self, coord: Any, op: Any) -> dict[str, Any]:
             """Wait for an operation to complete and build the session message response."""
             sess = app._sess
+            if sess is None:
+                raise RuntimeError("session module not loaded")
             op = coord.wait_for_operation(op.operation_id, timeout=app.session_timeout)
             if op is None:
                 raise ApiError(500, "operation not found", code="server_error")
@@ -1875,6 +1886,8 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
 
         def session_message(self, sid: str, p: dict[str, Any]) -> None:
             sess = app._sess
+            if sess is None:
+                raise RuntimeError("session module not loaded")
             rec = app.get_session_rec(sid)
             coord = rec["coord"]
             content = p.get("content")
@@ -1896,6 +1909,8 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
 
         def session_tool_results(self, sid: str, p: dict[str, Any]) -> None:
             sess = app._sess
+            if sess is None:
+                raise RuntimeError("session module not loaded")
             rec = app.get_session_rec(sid)
             coord = rec["coord"]
             results = p.get("results")
@@ -1929,6 +1944,8 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
         def responses_session(self, sid: str, p: dict[str, Any]) -> None:
             """Route /v1/responses with session_id through the session coordinator."""
             sess = app._sess
+            if sess is None:
+                raise RuntimeError("session module not loaded")
             rec = app.get_session_rec(sid)
             coord = rec["coord"]
             if p.get("previous_response_id"):
@@ -1972,7 +1989,7 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
             msg = data["message"]
             incomplete = data["finish_reason"] == "length"
             status = "incomplete" if incomplete else "completed"
-            rs = p.get("reasoning") if isinstance(p.get("reasoning"), dict) else {}
+            rs = _rs if isinstance(_rs := p.get("reasoning"), dict) else {}
             new_id = lambda pre: pre + "_" + uuid.uuid4().hex  # noqa: E731
             output = []
             if msg.get("reasoning_content"):
@@ -2034,7 +2051,10 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
                 "output": output,
                 "parallel_tool_calls": p.get("parallel_tool_calls", True),
                 "previous_response_id": None,
-                "reasoning": {"effort": rs.get("effort"), "summary": rs.get("summary")},
+                "reasoning": {
+                    "effort": rs.get("effort") if rs else None,
+                    "summary": rs.get("summary") if rs else None,
+                },
                 "store": False,  # the session transcript is the store
                 "temperature": p.get("temperature") if p.get("temperature") is not None else 0.7,
                 "text": {"format": (p.get("text") or {}).get("format") or {"type": "text"}},
