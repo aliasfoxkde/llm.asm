@@ -254,6 +254,27 @@ class TestFakeAdapter(unittest.TestCase):
         self.assertEqual(adapter.kv_boundary(), 0)
         self.assertEqual(adapter.reset_count, 1)
 
+    def test_identity(self):
+        adapter = FakeEngineAdapter()
+        ident = adapter.identity()
+        self.assertEqual(ident["model_hash"], "fake_model")
+        self.assertEqual(ident["tokenizer_hash"], "fake_tokenizer")
+        self.assertEqual(ident["kv_format"], "fake_kv")
+        self.assertEqual(ident["context_capacity"], 4096)
+
+    def test_save_load_kv(self):
+        adapter = FakeEngineAdapter()
+        adapter.save_kv("/tmp/test.kv")
+        adapter.load_kv("/tmp/test.kv")
+        self.assertEqual(adapter.save_count, 1)
+        self.assertEqual(adapter.load_count, 1)
+
+    def test_generation_count(self):
+        adapter = FakeEngineAdapter()
+        adapter.acquire_lease()
+        adapter.generate([1, 2, 3], 10, 0.7, 0.8, 0)
+        self.assertEqual(adapter.generation_count, 1)
+
 
 class TestCoordinator(unittest.TestCase):
     def _make_coordinator(self, queue_capacity=10):

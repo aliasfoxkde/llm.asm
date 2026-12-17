@@ -137,6 +137,11 @@ class TestTokenLedger(unittest.TestCase):
         ledger2.import_state(state)
         self.assertEqual(ledger2.total_tokens, ledger.total_tokens)
 
+    def test_identity_properties(self):
+        ledger = self._make_ledger()
+        self.assertEqual(ledger.identity.tokenizer_hash, "tok1")
+        self.assertEqual(len(ledger.identity_fingerprint), 16)
+
 
 class TestBuildPromptSegments(unittest.TestCase):
     def test_basic_messages(self):
@@ -295,6 +300,18 @@ class TestEventLedger(unittest.TestCase):
             )
         events = ledger.all_events()
         self.assertEqual(len(events), 3)
+
+    def test_verify_integrity_detects_corruption(self):
+        ledger, EventKind, Revision = self._make_ledger()
+        event = ledger.append(
+            kind=EventKind.USER_MESSAGE,
+            content={"text": "Hello"},
+            parent_revision=Revision(0),
+        )
+        # Tamper with the content hash
+        object.__setattr__(event, "content_hash", "corrupted")
+        errors = ledger.verify_integrity()
+        self.assertTrue(any("content hash mismatch" in e for e in errors))
 
 
 if __name__ == "__main__":

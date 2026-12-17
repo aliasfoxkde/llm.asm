@@ -194,6 +194,23 @@ class TestToolBatchManager(unittest.TestCase):
         self.assertIn("active_batch", state)
         self.assertIsNotNone(state["active_batch"])
 
+    def test_peek_batch(self):
+        mgr = ToolBatchManager()
+        self.assertIsNone(mgr.peek_batch())
+        calls = [ToolCall(call_id="c1", name="t", arguments={}, declared_order=0)]
+        batch = mgr.begin_batch("msg_1", calls)
+        self.assertEqual(mgr.peek_batch(), batch)
+        self.assertTrue(mgr.has_active_batch)  # peek does not consume
+
+    def test_restore_batch(self):
+        mgr = ToolBatchManager()
+        calls = [ToolCall(call_id="c1", name="t", arguments={}, declared_order=0)]
+        batch = mgr.begin_batch("msg_1", calls)
+        mgr.cancel_batch()
+        self.assertFalse(mgr.has_active_batch)
+        mgr.restore_batch(batch)
+        self.assertTrue(mgr.has_active_batch)
+
 
 class TestCoordinatorToolBatchIntegration(unittest.TestCase):
     """Tests for coordinator tool batch integration paths."""

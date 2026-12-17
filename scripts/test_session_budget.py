@@ -159,6 +159,35 @@ class TestContextBudgetManager(unittest.TestCase):
         self.assertEqual(status["conversation_tokens"], 1000)
         self.assertEqual(status["used_tokens"], 1500)
 
+    def test_effective_budget(self):
+        profile = AgentProfile.fast()
+        manager = ContextBudgetManager(4096, profile)
+        self.assertEqual(manager.budget.effective_budget, 4096 - profile.reserved_output_tokens)
+
+    def test_would_exceed(self):
+        profile = AgentProfile.fast()
+        manager = ContextBudgetManager(4096, profile)
+        manager.set_system_prefix_tokens(2800)
+        self.assertTrue(manager.would_exceed(500))
+        self.assertFalse(manager.would_exceed(100))
+
+    def test_add_and_set_compacted_tokens(self):
+        profile = AgentProfile.fast()
+        manager = ContextBudgetManager(4096, profile)
+        manager.add_compacted_tokens(100)
+        manager.add_compacted_tokens(50)
+        self.assertEqual(manager.budget.compacted_tokens, 150)
+        manager.set_compacted_tokens(200)
+        self.assertEqual(manager.budget.compacted_tokens, 200)
+
+    def test_utilization_zero_budget(self):
+        budget = ContextBudget(
+            engine_capacity=4096,
+            working_budget=0,
+            output_reserved=512,
+        )
+        self.assertEqual(budget.utilization(), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
