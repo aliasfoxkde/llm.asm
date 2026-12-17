@@ -31,6 +31,18 @@ class TestPendingToolCall(unittest.TestCase):
         self.assertEqual(pc.name, "test")
         self.assertEqual(pc.declared_order, 0)
 
+    def test_tool_call_new_id(self):
+        id1 = ToolCall.new_id()
+        id2 = ToolCall.new_id()
+        self.assertNotEqual(id1, id2)
+        self.assertTrue(id1.startswith("call_"))
+
+    def test_tool_result_new_id(self):
+        id1 = ToolResult.new_id()
+        id2 = ToolResult.new_id()
+        self.assertNotEqual(id1, id2)
+        self.assertTrue(id1.startswith("res_"))
+
 
 class TestToolBatchTransaction(unittest.TestCase):
     def _make_batch(self):
