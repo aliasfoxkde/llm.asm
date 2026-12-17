@@ -216,6 +216,18 @@ class TestSessionState(unittest.TestCase):
         with self.assertRaises(InvalidStateError):
             state.restore_from_snapshot(snap)
 
+    def test_pending_tool_batch_property(self):
+        from session.state import SessionState_
+        from session.types import ToolBatch
+
+        state = SessionState_(self._make_identity())
+        self.assertIsNone(state.pending_tool_batch)
+        batch = ToolBatch(parent_revision=Revision(0), calls=[])
+        state.set_pending_tool_batch(batch)
+        self.assertEqual(state.pending_tool_batch, batch)
+        state.set_pending_tool_batch(None)
+        self.assertIsNone(state.pending_tool_batch)
+
 
 class TestFakeAdapter(unittest.TestCase):
     def test_lease(self):
