@@ -14,7 +14,13 @@ from session.tool_batch import (
     ToolBatchManager,
     ToolBatchTransaction,
 )
-from session.types import InvalidStateError, ToolCall, ToolResult
+from session.types import (
+    InvalidStateError,
+    Revision,
+    ToolBatch,
+    ToolCall,
+    ToolResult,
+)
 
 
 class TestPendingToolCall(unittest.TestCase):
@@ -77,6 +83,47 @@ class TestToolBatchTransaction(unittest.TestCase):
         results = batch.get_ordered_results()
         self.assertEqual(results[0].call_id, "call_1")
         self.assertEqual(results[1].call_id, "call_2")
+
+
+class TestToolBatch(unittest.TestCase):
+    """Tests for the ToolBatch dataclass in types.py."""
+
+    def _make_batch(self):
+        return ToolBatch(
+            parent_revision=Revision(0),
+            calls=[
+                ToolCall(call_id="c1", name="tool_a", arguments={}, declared_order=0),
+                ToolCall(call_id="c2", name="tool_b", arguments={}, declared_order=1),
+            ],
+        )
+
+    def test_is_complete_false_initially(self):
+        batch = self._make_batch()
+        self.assertFalse(batch.is_complete())
+
+    def test_is_complete_true_when_all_results_present(self):
+        batch = self._make_batch()
+        batch.results["c1"] = ToolResult(call_id="c1", output="r1")
+        batch.results["c2"] = ToolResult(call_id="c2", output="r2")
+        self.assertTrue(batch.is_complete())
+
+    def test_validate_results_no_errors(self):
+        batch = self._make_batch()
+        batch.results["c1"] = ToolResult(call_id="c1", output="r1")
+        batch.results["c2"] = ToolResult(call_id="c2", output="r2")
+        self.assertEqual(batch.validate_results(), [])
+
+    def test_validate_results_unknown_call_id(self):
+        batch = self._make_batch()
+        batch.results["unknown"] = ToolResult(call_id="unknown", output="r")
+        errors = batch.validate_results()
+        self.assertTrue(any("Unknown call IDs" in e for e in errors))
+
+    def test_validate_results_missing_results(self):
+        batch = self._make_batch()
+        batch.results["c1"] = ToolResult(call_id="c1", output="r1")
+        errors = batch.validate_results()
+        self.assertTrue(any("Missing results" in e for e in errors))
 
 
 class TestToolBatchManager(unittest.TestCase):

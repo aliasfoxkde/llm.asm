@@ -360,5 +360,64 @@ class TestIdempotency(unittest.TestCase):
             tm.check_idempotency("key1", {"text": "different"})
 
 
+class TestTransaction(unittest.TestCase):
+    def test_new_id_unique(self):
+        from session.transactions import Transaction
+
+        id1 = Transaction.new_id()
+        id2 = Transaction.new_id()
+        self.assertNotEqual(id1, id2)
+        self.assertTrue(id1.startswith("txn_"))
+
+    def test_add_mutation(self):
+        from session.transactions import Transaction
+
+        txn = Transaction(
+            transaction_id=Transaction.new_id(),
+            session_id="sess1",
+            expected_revision=Revision(0),
+        )
+        txn.add_mutation({"kind": "user_message", "text": "hello"})
+        txn.add_mutation({"kind": "tool_result", "call_id": "c1"})
+        self.assertEqual(len(txn.mutations), 2)
+
+    def test_commit(self):
+        from session.transactions import Transaction
+
+        txn = Transaction(
+            transaction_id=Transaction.new_id(),
+            session_id="sess1",
+            expected_revision=Revision(0),
+        )
+        txn.add_mutation({"kind": "user_message"})
+        txn.commit()
+        self.assertTrue(txn.committed)
+
+    def test_cannot_add_mutation_after_commit(self):
+        from session.transactions import Transaction
+
+        txn = Transaction(
+            transaction_id=Transaction.new_id(),
+            session_id="sess1",
+            expected_revision=Revision(0),
+        )
+        txn.commit()
+        with self.assertRaises(RuntimeError):
+            txn.add_mutation({"kind": "user_message"})
+
+    def test_rollback_clears_mutations(self):
+        from session.transactions import Transaction
+
+        txn = Transaction(
+            transaction_id=Transaction.new_id(),
+            session_id="sess1",
+            expected_revision=Revision(0),
+        )
+        txn.add_mutation({"kind": "user_message"})
+        txn.rollback()
+        self.assertEqual(len(txn.mutations), 0)
+        self.assertFalse(txn.committed)
+
+
 if __name__ == "__main__":
     unittest.main()
