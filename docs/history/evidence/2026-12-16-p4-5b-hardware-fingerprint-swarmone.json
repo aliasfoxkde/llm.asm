@@ -1,0 +1,115 @@
+{
+  "schema": "llm.asm.hardware-fingerprint",
+  "version": 1,
+  "system": {
+    "host_alias": "swarmone",
+    "architecture": "x86_64",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.12.107+deb13-amd64"
+  },
+  "hardware": {
+    "cpu": {
+      "vendor": "AMD",
+      "model": "AMD Ryzen 7 5700U with Radeon Graphics",
+      "family": 23,
+      "model_id": 104,
+      "stepping": 1,
+      "sockets": 1,
+      "physical_cores": 8,
+      "logical_processors": 16,
+      "topology": "8 homogeneous Zen 2 cores with SMT (CPUs 0-15)",
+      "numa_nodes": 1,
+      "runtime_isa": [
+        "AVX",
+        "AVX2",
+        "BMI1",
+        "BMI2",
+        "F16C",
+        "FMA",
+        "POPCNT",
+        "SSE",
+        "SSE2",
+        "SSE4.1",
+        "SSE4.2",
+        "SSE4A",
+        "SSSE3"
+      ]
+    },
+    "memory_bytes": 33004937216,
+    "numa_nodes": [
+      {
+        "id": 0,
+        "memory_bytes": 33004937216,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    ],
+    "gpus": []
+  },
+  "execution_environment": {
+    "toolchain": {
+      "compiler": "14.2.0",
+      "assembler": "2.16.03",
+      "linker": "2.44",
+      "python": "3.13.5"
+    },
+    "gpu_peer_access": [],
+    "backends": [
+      {
+        "name": "cpu",
+        "status": "tested",
+        "driver_version": null,
+        "runtime_version": null,
+        "build": {
+          "source_commit": "e873b3da6aac34e047114e522dd05cca8b74d7f3",
+          "tree_clean": false,
+          "compiler_flags": null,
+          "artifacts": [
+            {
+              "role": "cpu_inference_executable",
+              "sha256": "6d4168cc057c3f2d9f7aa7182dbf856630c9254490fcad832b43d110f719dbee"
+            }
+          ],
+          "build_host": "swarmone"
+        }
+      },
+      {
+        "name": "cuda",
+        "status": "unavailable",
+        "driver_version": null,
+        "runtime_version": null,
+        "build": null
+      }
+    ]
+  },
+  "runtime_observations": [
+    {
+      "captured_at_utc": "2026-12-16T14:10:00Z",
+      "gpus": []
+    }
+  ],
+  "fingerprints": {
+    "hardware_sha256": "fb171ddcc93134af4c72c30bcdae80be619ce7f486452d525834852da01cbc8f",
+    "environment_sha256": "f8d5d31870a732c76e41d6e64df6700ee823fa9c346aa1a7fa184d17e0edbac1"
+  },
+  "source_evidence": [
+    "2026-12-16-swarmone-inventory-capture.txt"
+  ],
+  "generated_at_utc": "2026-12-16T14:10:00Z"
+}

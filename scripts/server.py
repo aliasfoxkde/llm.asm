@@ -52,28 +52,28 @@ class JsonPrefix:
     MAX_WS = 24
     MAX_DEPTH = 64  # maximum nesting depth of '{' / '[' containers
 
-    def __init__(self, top_object=True):
-        self.stack = []  # '{' / '['
-        self.state = "obj_start" if top_object else "value"
-        self.str_key = False
-        self.esc = 0  # 0, 1 after '\', 2..5 inside \\uXXXX
-        self.lit = ""  # remaining letters of true / false / null
-        self.ws = 0
-        self.done = False
+    def __init__(self, top_object: bool = True) -> None:
+        self.stack: list[str] = []  # '{' / '['
+        self.state: str = "obj_start" if top_object else "value"
+        self.str_key: bool = False
+        self.esc: int = 0  # 0, 1 after '\', 2..5 inside \\uXXXX
+        self.lit: str = ""  # remaining letters of true / false / null
+        self.ws: int = 0
+        self.done: bool = False
 
-    def copy(self):
+    def copy(self) -> "JsonPrefix":
         c = JsonPrefix.__new__(JsonPrefix)
         c.__dict__ = {**self.__dict__, "stack": list(self.stack)}
         return c
 
-    def _after_value(self):
+    def _after_value(self) -> None:
         if not self.stack:
             self.done = True
             self.state = "end"
         else:
             self.state = "obj_next" if self.stack[-1] == "{" else "arr_next"
 
-    def feed(self, ch):
+    def feed(self, ch: str) -> bool:
         st = self.state
         if self.done:
             return ch in " \t\r\n" and self._ws()
@@ -153,11 +153,11 @@ class JsonPrefix:
             return False
         return False
 
-    def _ws(self):
+    def _ws(self) -> bool:
         self.ws += 1
         return self.ws <= self.MAX_WS
 
-    def _value(self, ch):
+    def _value(self, ch: str) -> bool:
         if ch == "{":
             self.stack.append("{")
             self.state = "key_or_end"
@@ -180,7 +180,7 @@ class JsonPrefix:
             return False
         return True
 
-    def _num(self, ch):
+    def _num(self, ch: str) -> bool:
         st = self.state
         d = ch in "0123456789"
         nxt = {
@@ -220,12 +220,12 @@ class EngineError(RuntimeError):
 class Engine:
     """One --serve process. Not thread-safe: the pool hands it to one request at a time."""
 
-    def __init__(self, idx, cmd):
+    def __init__(self, idx: int, cmd: list[str]) -> None:
         self.idx, self.cmd = idx, cmd
-        self.cached = []  # token ids whose KV the engine holds (prompt + output)
+        self.cached: list[int] = []  # token ids whose KV the engine holds (prompt + output)
         self.start()
 
-    def start(self):
+    def start(self) -> None:
         self.proc = subprocess.Popen(
             self.cmd,
             stdin=subprocess.PIPE,
@@ -244,10 +244,21 @@ class Engine:
         self.max_seq, self.vocab = int(parts[1]), int(parts[2])
         self.cached = []
 
-    def alive(self):
+    def alive(self) -> bool:
         return self.proc and self.proc.poll() is None
 
-    def generate(self, ids, max_tokens, temperature, top_p, seed, penalty, lp, stops, chooser=None):
+    def generate(
+        self,
+        ids: list[int],
+        max_tokens: int,
+        temperature: float,
+        top_p: float,
+        seed: int,
+        penalty: float,
+        lp: int,
+        stops: list[str],
+        chooser: Any | None = None,
+    ) -> Any:
         """Yields ("P", n_cached) once, ("T", id, lp_info) per token, ("E", reason, n_gen, pf_us, dec_us).
         chooser(candidates) -> token id: constrained decoding; candidates = [(id, logit), ...] (best first)."""
         hdr = (
@@ -311,7 +322,7 @@ class Engine:
                 except EngineError:
                     pass
 
-    def restart(self):
+    def restart(self) -> None:
         try:
             self.proc.kill()
         except Exception:
@@ -320,17 +331,17 @@ class Engine:
 
 
 class Pool:
-    def __init__(self, n, cmd):
+    def __init__(self, n: int, cmd: list[str]) -> None:
         self.engines = [Engine(i, cmd) for i in range(n)]
         self.free = list(self.engines)
         self.cv = threading.Condition()
 
-    def acquire(self, ids):
+    def acquire(self, ids: list[int]) -> Engine:
         with self.cv:
             while not self.free:
                 self.cv.wait()
 
-            def lcp(e):
+            def lcp(e: Engine) -> int:
                 n = 0
                 for a, b in zip(e.cached, ids, strict=False):
                     if a != b:
@@ -348,7 +359,7 @@ class Pool:
                 raise
         return e
 
-    def release(self, e):
+    def release(self, e: Engine) -> None:
         with self.cv:
             self.free.append(e)
             self.cv.notify()
@@ -357,7 +368,7 @@ class Pool:
 # ------------------------------------------------------------------------------------------
 # Qwen3 chat template (tokenizer_config.json of Qwen3, incl. tools and hybrid thinking)
 # ------------------------------------------------------------------------------------------
-def content_text(c):
+def content_text(c: Any) -> str:
     if c is None:
         return ""
     if isinstance(c, str):
@@ -365,7 +376,9 @@ def content_text(c):
     return "".join(p.get("text", "") for p in c if p.get("type") in ("text", "input_text"))
 
 
-def render_chat(messages, tools, enable_thinking):
+def render_chat(
+    messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None, enable_thinking: bool
+) -> str:
     s = ""
     msgs = list(messages)
     sys_text = None
@@ -424,7 +437,7 @@ def render_chat(messages, tools, enable_thinking):
     return s
 
 
-def render_plain(messages, style):
+def render_plain(messages: list[dict[str, Any]], style: str) -> str:
     """ChatML (SmolLM2, many fine-tunes) or Llama-3 template; no tools / thinking."""
     s = "<|begin_of_text|>" if style == "llama3" else ""
     for m in messages:
@@ -443,7 +456,7 @@ def render_plain(messages, style):
     )
 
 
-def parse_tool_calls(text):
+def parse_tool_calls(text: str) -> list[dict[str, Any]]:
     calls = []
     for m in TOOL_CALL_RE.finditer(text):
         try:
@@ -472,12 +485,19 @@ def parse_tool_calls(text):
 class ApiError(Exception):
     """An error with its own HTTP status / OpenAI error code (ValueError is a plain 400)."""
 
-    def __init__(self, status, message, param=None, code=None, typ="invalid_request_error"):
+    def __init__(
+        self,
+        status: int,
+        message: str,
+        param: str | None = None,
+        code: str | None = None,
+        typ: str = "invalid_request_error",
+    ) -> None:
         super().__init__(message)
         self.status, self.param, self.code, self.typ = status, param, code, typ
 
 
-def item_text(c, what):
+def item_text(c: Any, what: str) -> str:
     """Text of a Responses content value: a string or a list of text parts."""
     if c is None:
         return ""
@@ -497,7 +517,7 @@ def item_text(c, what):
     return "".join(out)
 
 
-def responses_input_to_messages(inp):
+def responses_input_to_messages(inp: Any) -> list[dict[str, Any]]:
     """Responses `input` (a string or a list of items) -> chat-completions messages."""
     if inp is None:
         return []
@@ -549,7 +569,9 @@ def responses_input_to_messages(inp):
     return msgs
 
 
-def responses_to_chat(p, history):
+def responses_to_chat(
+    p: dict[str, Any], history: list[dict[str, Any]]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Responses request + stored conversation of previous_response_id -> (chat request, conversation).
     The conversation (stored for later continuations) excludes `instructions`, which do not carry over."""
     conv = history + responses_input_to_messages(p.get("input"))
@@ -610,7 +632,7 @@ def responses_to_chat(p, history):
 
 # ------------------------------------------------------------------------------------------
 class App:
-    def __init__(self, a):
+    def __init__(self, a: Any) -> None:
         self.tok = Tokenizer.from_file(a.tokenizer)
         cmd = [a.bin, "-m", a.model, "--serve", "-c", str(a.ctx), "-t", str(a.threads)]
         self.pool = Pool(a.engines, cmd)
@@ -621,7 +643,7 @@ class App:
         self.max_seq = self.pool.engines[0].max_seq
         self.default_max = a.default_max_tokens
         self.template = a.chat_template
-        self.responses = (
+        self.responses: OrderedDict[str, tuple[dict[str, Any], list[dict[str, Any]]]] = (
             OrderedDict()
         )  # id -> (response object, conversation); bounded, oldest dropped
         self.responses_max = a.max_stored_responses
@@ -634,14 +656,16 @@ class App:
         chars = (
             '{}[]":,0" ' + "123456789-.eE+nulltrfase" + "".join(chr(c) for c in range(0x20, 0x7F))
         )
-        self.json_fallback = []
+        self.json_fallback: list[int] = []
         for ch in dict.fromkeys(chars):
             ids1 = self.tok.encode(ch, add_special_tokens=False).ids
             if len(ids1) == 1:
                 self.json_fallback.append(ids1[0])
         # --- single-session mode (SA7.3): opt-in via --session; legacy mode untouched
         self.session_mode = bool(getattr(a, "session", False))
-        self.sessions = OrderedDict()  # session_id -> record; bounded, oldest stopped on overflow
+        self.sessions: OrderedDict[str, Any] = (
+            OrderedDict()
+        )  # session_id -> record; bounded, oldest stopped on overflow
         self.sessions_lock = threading.Lock()
         self.sessions_max = getattr(a, "max_sessions", 64)
         self.session_timeout = float(getattr(a, "session_timeout", 300))
@@ -657,14 +681,14 @@ class App:
 
             self._sess = _sess
 
-    def tok_text(self, tid):
+    def tok_text(self, tid: int) -> str:
         return self.tok.decode([tid], skip_special_tokens=False)
 
-    def lp_entry(self, tid, lp):
+    def lp_entry(self, tid: int, lp: float) -> dict[str, Any]:
         t = self.tok_text(tid)
         return {"token": t, "logprob": lp, "bytes": list(t.encode("utf-8"))}
 
-    def json_chooser(self, temperature, top_p, seed):
+    def json_chooser(self, temperature: float, top_p: float, seed: int) -> Any:
         """Constrained decoding to one JSON object: among the engine's top candidates keep the tokens
         whose text continues a valid JSON prefix, then sample (temperature / top_p) or take the best.
         Once the object is closed the end-of-turn token is forced."""
@@ -675,7 +699,7 @@ class App:
         st = {"json": JsonPrefix()}
         eos = self.tok.token_to_id("<|eot_id|>" if self.template == "llama3" else "<|im_end|>")
 
-        def fits(tid):
+        def fits(tid: int) -> JsonPrefix | None:
             t = self.tok_text(tid)
             if not t or tid in self.eos_ids or (t.startswith("<|") and t.endswith("|>")):
                 return None
@@ -685,7 +709,7 @@ class App:
                     return None
             return j
 
-        def choose(cands):
+        def choose(cands: list[tuple[int, float]]) -> int:
             if st["json"].done:
                 return eos
             ok = [(tid, lg, j) for tid, lg in cands for j in [fits(tid)] if j is not None]
@@ -718,7 +742,7 @@ class App:
 
         return choose
 
-    def run(self, ids, p, stream_cb):
+    def run(self, ids: list[int], p: dict[str, Any], stream_cb: Any) -> dict[str, Any]:
         """Generate for prompt ids. stream_cb(text_delta) is called for streamed text.
         Returns dict(text, finish, n_gen, n_cached, logprobs)."""
         if len(ids) >= self.max_seq:
@@ -795,7 +819,7 @@ class App:
             self.pool.release(e)
 
     # --- chat core, shared by /v1/chat/completions and /v1/responses
-    def prepare_chat(self, p):
+    def prepare_chat(self, p: dict[str, Any]) -> dict[str, Any]:
         """Chat-completions request fields -> job (prompt ids + how to read the output back).
         Internal flag p["_force_tool"] (Responses API): with tool_choice "required" or a named function,
         the call itself is grammar-constrained JSON (named / single tool: only its arguments object)."""
@@ -870,13 +894,13 @@ class App:
             "suffix": suffix,
         }
 
-    def chat_generate(self, job, emit=None):
+    def chat_generate(self, job: dict[str, Any], emit: Any = None) -> dict[str, Any]:
         """Run a prepared chat job. emit(kind, text) streams kind "reasoning" / "content" deltas; tool calls
         (and anything after "<tool_call>") are held back. Returns dict(r, finish, calls, reasoning, content):
         reasoning / content are the full texts when not streaming (content None if only tool calls)."""
         tools, thinking, p, ids = job["tools"], job["thinking"], job["p"], job["ids"]
 
-        def split_reasoning(text):
+        def split_reasoning(text: str) -> tuple[str | None, str]:
             if not thinking:
                 return None, text
             if "</think>" not in text:  # still reasoning when max_tokens ran out
@@ -910,7 +934,7 @@ class App:
             "held": bool(job["prefix"]),
         }
 
-        def cb(delta):
+        def cb(delta: str) -> None:
             state["buf"] += delta
             buf = state["buf"]
             while state["sent"] < len(buf):
@@ -965,15 +989,15 @@ class App:
         return {"r": r, "finish": finish, "calls": calls, "reasoning": None, "content": None}
 
     # --- single-session mode (SA7.3/SA7.4)
-    def _hash_text(self, text):
+    def _hash_text(self, text: str) -> str:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
-    def _hash_obj(self, obj):
+    def _hash_obj(self, obj: Any) -> str:
         return hashlib.sha256(
             json.dumps(obj, sort_keys=True, ensure_ascii=False).encode("utf-8")
         ).hexdigest()[:16]
 
-    def _make_tool_extractor(self, tools, thinking):
+    def _make_tool_extractor(self, tools: list[dict[str, Any]], thinking: bool) -> Any:
         """Build the (content, reasoning, tool_calls) extractor for the session adapter.
 
         Mirrors chat_generate's reasoning split and tool-call parsing, but emits
@@ -983,7 +1007,7 @@ class App:
         if sess is None:  # session mode guarantees the module is imported
             raise RuntimeError("session module unavailable")
 
-        def extract(text):
+        def extract(text: str) -> tuple[str | None, str | None, list[Any]]:
             reasoning = None
             if thinking:
                 if "</think>" not in text:  # max_tokens ran out mid-reasoning
@@ -1015,7 +1039,7 @@ class App:
 
         return extract
 
-    def create_session(self, p):
+    def create_session(self, p: dict[str, Any]) -> dict[str, Any]:
         """Create a single-agent session: coordinator + engine adapter + prompt builder."""
         if not self.session_mode:
             raise ApiError(
@@ -1068,7 +1092,7 @@ class App:
             context_capacity=ident["context_capacity"],
         )
 
-        def prompt_builder(messages, payload):
+        def prompt_builder(messages: list[dict[str, Any]], payload: Any) -> list[int]:
             msgs = ([{"role": "system", "content": system}] if system else []) + list(messages)
             prompt = render_chat(msgs, tools, thinking)
             return self.tok.encode(prompt, add_special_tokens=False).ids
@@ -1100,7 +1124,7 @@ class App:
                     pass  # already closed by a concurrent DELETE
         return rec
 
-    def get_session_rec(self, sid):
+    def get_session_rec(self, sid: str) -> dict[str, Any]:
         with self.sessions_lock:
             rec = self.sessions.get(sid)
         if rec is None:
@@ -1108,14 +1132,14 @@ class App:
         return rec
 
 
-def make_handler(app):
+def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
-        def log_message(self, fmt, *args):
+        def log_message(self, fmt: str, *args: Any) -> None:
             sys.stderr.write("[server] " + fmt % args + "\n")
 
-        def send_json(self, code, obj):
+        def send_json(self, code: int, obj: Any) -> None:
             b = json.dumps(obj, ensure_ascii=False).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
@@ -1123,10 +1147,10 @@ def make_handler(app):
             self.end_headers()
             self.wfile.write(b)
 
-        def error(self, code, msg, typ="invalid_request_error"):
+        def error(self, code: int, msg: str, typ: str = "invalid_request_error") -> None:
             self.send_json(code, {"error": {"message": msg, "type": typ}})
 
-        def authorized(self):
+        def authorized(self) -> bool:
             if not app.api_key:
                 return True
             if self.headers.get("Authorization", "") == f"Bearer {app.api_key}":
@@ -1134,7 +1158,7 @@ def make_handler(app):
             self.error(401, "invalid API key", "authentication_error")
             return False
 
-        def do_GET(self):
+        def do_GET(self) -> None:
             if self.path == "/health":
                 ok = all(e.alive() for e in app.pool.engines)
                 return self.send_json(
@@ -1180,7 +1204,7 @@ def make_handler(app):
                 return self.send_json(200, ent[0])
             self.error(404, f"no route {self.path}")
 
-        def do_DELETE(self):
+        def do_DELETE(self) -> None:
             if not self.authorized():
                 return
             sid = self.session_id()
@@ -1200,20 +1224,20 @@ def make_handler(app):
                 )
             self.send_json(200, {"id": rid, "object": "response", "deleted": True})
 
-        def response_id(self):
+        def response_id(self) -> str | None:
             path = self.path.split("?", 1)[0].rstrip("/")
             if path.startswith("/v1/responses/") and path.count("/") == 3:
                 return path[len("/v1/responses/") :]
             return None
 
-        def session_id(self):
+        def session_id(self) -> str | None:
             """Extract the session id from /v1/sessions/<id> (GET/DELETE)."""
             path = self.path.split("?", 1)[0].rstrip("/")
             if path.startswith("/v1/sessions/") and path.count("/") == 3:
                 return path[len("/v1/sessions/") :]
             return None
 
-        def session_subpath(self, sub):
+        def session_subpath(self, sub: str) -> str | None:
             """Extract the session id from /v1/sessions/<id>/<sub> (POST)."""
             path = self.path.split("?", 1)[0].rstrip("/")
             prefix = "/v1/sessions/"
@@ -1223,13 +1247,13 @@ def make_handler(app):
                     return sid
             return None
 
-        def api_error(self, e):
+        def api_error(self, e: ApiError) -> None:
             self.send_json(
                 e.status,
                 {"error": {"message": str(e), "type": e.typ, "param": e.param, "code": e.code}},
             )
 
-        def do_POST(self):
+        def do_POST(self) -> None:
             if not self.authorized():
                 return
             try:
@@ -1265,14 +1289,14 @@ def make_handler(app):
                 self.error(500, str(e), "server_error")
 
         # --- SSE helpers
-        def sse_start(self):
+        def sse_start(self) -> None:
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
             self.send_header("Transfer-Encoding", "chunked")
             self.end_headers()
 
-        def sse(self, obj):
+        def sse(self, obj: bytes | dict[str, Any]) -> None:
             data = (
                 b"data: "
                 + (obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False).encode())
@@ -1281,12 +1305,12 @@ def make_handler(app):
             self.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
             self.wfile.flush()
 
-        def sse_end(self):
+        def sse_end(self) -> None:
             self.sse(b"[DONE]")
             self.wfile.write(b"0\r\n\r\n")
             self.wfile.flush()
 
-        def usage(self, ids, r):
+        def usage(self, ids: list[int], r: dict[str, Any]) -> dict[str, Any]:
             return {
                 "prompt_tokens": len(ids),
                 "completion_tokens": r["n_gen"],
@@ -1294,7 +1318,7 @@ def make_handler(app):
                 "prompt_tokens_details": {"cached_tokens": r["n_cached"]},
             }
 
-        def chat(self, p):
+        def chat(self, p: dict[str, Any]) -> None:
             job = app.prepare_chat(p)
             ids = job["ids"]
             cid, created = "chatcmpl-" + uuid.uuid4().hex[:24], int(time.time())
@@ -1349,7 +1373,7 @@ def make_handler(app):
             self.sse_end()
 
         # --- /v1/responses (OpenAI Responses API), translated to the chat core
-        def sse_event(self, obj):
+        def sse_event(self, obj: dict[str, Any]) -> None:
             """Responses-style SSE: `event: <type>` + `data: <json>`. A client that went away is
             remembered (the generation still finishes, so the engine is not restarted)."""
             if getattr(self, "gone", False):
@@ -1363,7 +1387,7 @@ def make_handler(app):
             except OSError:
                 self.gone = True
 
-        def responses_api(self, p):
+        def responses_api(self, p: dict[str, Any]) -> None:
             if p.get("session_id"):
                 return self.responses_session(p["session_id"], p)
             if p.get("background"):
@@ -1443,7 +1467,7 @@ def make_handler(app):
                 "status": "completed",
             }
 
-            def finish(g):
+            def finish(g: dict[str, Any]) -> None:
                 r = g["r"]
                 incomplete = g["finish"] == "length"
                 resp["status"] = "incomplete" if incomplete else "completed"
@@ -1505,13 +1529,13 @@ def make_handler(app):
             # streaming: typed events, each with a sequence_number
             seq = [0]
 
-            def ev(typ, **kw):
+            def ev(typ: str, **kw: Any) -> None:
                 self.sse_event({"type": typ, "sequence_number": seq[0], **kw})
                 seq[0] += 1
 
             cur: dict[str, Any] = {"kind": None, "item": None, "text": ""}
 
-            def close_current(status="completed"):
+            def close_current(status: str = "completed") -> None:
                 kind, item, i = cur["kind"], cur["item"], len(resp["output"]) - 1
                 if kind == "reasoning":
                     part = {"type": "summary_text", "text": cur["text"]}
@@ -1552,7 +1576,7 @@ def make_handler(app):
                     ev("response.output_item.done", output_index=i, item=item)
                 cur.update(kind=None, item=None, text="")
 
-            def open_item(kind):
+            def open_item(kind: str) -> None:
                 close_current()
                 item = (
                     {"type": "reasoning", "id": new_id("rs"), "summary": []}
@@ -1580,7 +1604,7 @@ def make_handler(app):
                         part=text_part(""),
                     )
 
-            def emit(kind, s):
+            def emit(kind: str, s: str) -> None:
                 if not s:
                     return
                 if cur["kind"] != kind:
@@ -1651,7 +1675,7 @@ def make_handler(app):
             )
             self.sse_close()
 
-        def sse_close(self):
+        def sse_close(self) -> None:
             if not getattr(self, "gone", False):
                 try:
                     self.wfile.write(b"0\r\n\r\n")
@@ -1659,7 +1683,7 @@ def make_handler(app):
                 except OSError:
                     pass
 
-        def completion(self, p):
+        def completion(self, p: dict[str, Any]) -> None:
             prompt = p.get("prompt", "")
             if isinstance(prompt, list):
                 if len(prompt) != 1:
@@ -1720,7 +1744,7 @@ def make_handler(app):
             self.sse_end()
 
         # --- single-session mode (SA7.3/SA7.4)
-        def _session_call(self, fn):
+        def _session_call(self, fn: Any) -> Any:
             """Run a coordinator call, mapping session errors to ApiError."""
             sess = app._sess
             try:
@@ -1740,7 +1764,7 @@ def make_handler(app):
             except sess.GenerationError as e:
                 raise ApiError(500, str(e), code="server_error") from e
 
-        def session_create(self, p):
+        def session_create(self, p: dict[str, Any]) -> None:
             rec = app.create_session(p)
             st = rec["coord"].get_status()
             return self.send_json(
@@ -1753,7 +1777,7 @@ def make_handler(app):
                 },
             )
 
-        def session_status(self, sid):
+        def session_status(self, sid: str) -> None:
             rec = app.get_session_rec(sid)
             coord = rec["coord"]
             st = coord.get_status()
@@ -1772,7 +1796,7 @@ def make_handler(app):
                 },
             )
 
-        def session_close(self, sid):
+        def session_close(self, sid: str) -> None:
             rec = app.get_session_rec(sid)
             coord = rec["coord"]
             active = coord.get_status().get("active_operation")
@@ -1786,7 +1810,7 @@ def make_handler(app):
                 app.sessions.pop(sid, None)
             return self.send_json(200, {"session_id": sid, "state": "closed", "deleted": True})
 
-        def _session_op_response(self, coord, op):
+        def _session_op_response(self, coord: Any, op: Any) -> dict[str, Any]:
             """Wait for an operation to complete and build the session message response."""
             sess = app._sess
             op = coord.wait_for_operation(op.operation_id, timeout=app.session_timeout)
@@ -1849,7 +1873,7 @@ def make_handler(app):
                 },
             }
 
-        def session_message(self, sid, p):
+        def session_message(self, sid: str, p: dict[str, Any]) -> None:
             sess = app._sess
             rec = app.get_session_rec(sid)
             coord = rec["coord"]
@@ -1870,7 +1894,7 @@ def make_handler(app):
             )
             return self.send_json(200, self._session_op_response(coord, op))
 
-        def session_tool_results(self, sid, p):
+        def session_tool_results(self, sid: str, p: dict[str, Any]) -> None:
             sess = app._sess
             rec = app.get_session_rec(sid)
             coord = rec["coord"]
@@ -1902,7 +1926,7 @@ def make_handler(app):
             )
             return self.send_json(200, self._session_op_response(coord, op))
 
-        def responses_session(self, sid, p):
+        def responses_session(self, sid: str, p: dict[str, Any]) -> None:
             """Route /v1/responses with session_id through the session coordinator."""
             sess = app._sess
             rec = app.get_session_rec(sid)
@@ -2036,7 +2060,7 @@ def make_handler(app):
     return H
 
 
-def ensure_asmbin(gguf, tokenizer):
+def ensure_asmbin(gguf: str, tokenizer: str) -> str:
     """A ternary GGUF (Q2_0 / PQ2_0) is converted once to <name>.asmbin next to it (or reused)."""
     out = os.path.splitext(gguf)[0] + ".asmbin"
     if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(gguf):
@@ -2060,7 +2084,7 @@ def ensure_asmbin(gguf, tokenizer):
     return out
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

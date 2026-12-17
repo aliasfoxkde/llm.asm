@@ -1,5 +1,7 @@
 # P7 — Inkling CPU runtime integration and end-to-end validation
 
+**Status note (2026-12-16):** The tasks below are marked done, but the delivered artifacts are Python plan-builder scaffolding and isolated C operator primitives, not an end-to-end executable Inkling inference runtime. The acceptance criteria (e.g., "normal CLI/server invocation loads the pinned Inkling artifact and performs generation") are not met by the current scripts, which build execution plans and print PASS without invoking the real C/asm runtime. This phase remains **blocked** pending a real integrated runtime. See P0.11, P3.11, P3.12 for accurate blocker status.
+
 **Purpose:** connect the validated Phase 1 model-backed operator slices into a real, source-faithful CPU inference runtime. This phase must not begin until the current owner-authorized Phase 1 scope is complete or explicitly checkpointed.
 
 **Architecture rule:** implement the smallest executable model path for the pinned Inkling artifact. Prefer validated existing operators and readable sequential execution over speculative general-purpose graph infrastructure.
