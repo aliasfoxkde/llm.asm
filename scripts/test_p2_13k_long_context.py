@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path("docs/history/evidence/2026-12-09-p2-13k-long-context")
 EXPECTED_MODEL_SHA256 = "20b8484b445c7632ae8f054131fa5e90bddd06700693aaed854c94f9910d1fd8"
@@ -107,6 +108,14 @@ def main() -> None:
     print(
         "P2.13k evidence verified: context-1024 CPU/Volta outputs, logits, telemetry exceedance and cleanup"
     )
+
+
+def test_p2_13k_long_context_evidence():
+    """Pytest-collectable wrapper; skips when raw T5500 captures are absent."""
+    try:
+        main()
+    except FileNotFoundError as exc:
+        pytest.skip(f"raw evidence capture absent: {exc}")
 
 
 if __name__ == "__main__":

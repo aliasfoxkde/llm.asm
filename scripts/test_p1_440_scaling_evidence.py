@@ -5,6 +5,7 @@ import json
 import statistics
 from pathlib import Path
 
+import pytest
 from bench_helpers import sha256
 
 ROOT = Path("docs/history/evidence/2026-12-09-p1-440-scaling")
@@ -63,6 +64,14 @@ def main() -> int:
         "P1.440 evidence verified: 70 raw samples; five seven-pair comparisons; parity and hashes pass"
     )
     return 0
+
+
+def test_p1_440_scaling_evidence():
+    """Pytest-collectable wrapper; skips when raw T5500 captures are absent."""
+    try:
+        main()
+    except FileNotFoundError as exc:
+        pytest.skip(f"raw evidence capture absent: {exc}")
 
 
 if __name__ == "__main__":

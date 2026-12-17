@@ -63,5 +63,10 @@ def main() -> int:
     return 0
 
 
+def test_ple_reference_vectors():
+    """Pytest-collectable wrapper so CI runs the pinned PLE contract checks."""
+    assert main() == 0
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

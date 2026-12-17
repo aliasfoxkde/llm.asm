@@ -8,6 +8,7 @@ import statistics
 from pathlib import Path
 
 import numpy as np
+import pytest
 from bench_helpers import sha256
 
 ROOT = Path("docs/history/evidence/2026-12-09-p2-13j-volta-kv-variants")
@@ -167,6 +168,14 @@ def main() -> None:
     print(
         "P2.13j evidence verified: interleaved FP32/KV8/KV16, repeated outputs, logits metrics, telemetry and cleanup"
     )
+
+
+def test_p2_13j_volta_kv_evidence():
+    """Pytest-collectable wrapper; skips when raw T5500 captures are absent."""
+    try:
+        main()
+    except FileNotFoundError as exc:
+        pytest.skip(f"raw evidence capture absent: {exc}")
 
 
 if __name__ == "__main__":

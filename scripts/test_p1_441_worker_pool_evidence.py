@@ -5,6 +5,7 @@ import json
 import statistics
 from pathlib import Path
 
+import pytest
 from bench_helpers import sha256
 
 ROOT = Path("docs/history/evidence/2026-12-09-p1-441-worker-pool")
@@ -164,6 +165,14 @@ def main() -> int:
             raise SystemExit("combined process-wall summary does not match run manifests")
     print("P1.441 evidence verified: two 140-sample matrices; spawn/pool parity and summaries pass")
     return 0
+
+
+def test_p1_441_worker_pool_evidence():
+    """Pytest-collectable wrapper; skips when raw T5500 captures are absent."""
+    try:
+        main()
+    except FileNotFoundError as exc:
+        pytest.skip(f"raw evidence capture absent: {exc}")
 
 
 if __name__ == "__main__":

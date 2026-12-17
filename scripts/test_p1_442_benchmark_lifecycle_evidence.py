@@ -3,6 +3,7 @@
 
 from pathlib import Path
 
+import pytest
 from bench_helpers import sha256
 
 ROOT = Path("docs/history/evidence/2026-12-09-p1-442-benchmark-lifecycle")
@@ -61,6 +62,14 @@ def main() -> None:
     print(
         "P1.442 evidence verified: four pool sizes, 36 samples, sanitizer-clean exits, source identity"
     )
+
+
+def test_p1_442_benchmark_lifecycle_evidence():
+    """Pytest-collectable wrapper; skips when raw T5500 captures are absent."""
+    try:
+        main()
+    except FileNotFoundError as exc:
+        pytest.skip(f"raw evidence capture absent: {exc}")
 
 
 if __name__ == "__main__":
