@@ -2236,3 +2236,157 @@ class TestEngineGenerateParsing:
         list(Engine.generate(e, [1], 5, 0.7, 0.8, 0, 1.0, 0, [], chooser=chooser))
         # Should have sent "S 100\n" to stdin (plus the initial hdr+body write)
         e.proc.stdin.write.assert_any_call("S 100\n")
+
+
+class TestRenderChat:
+    """Test render_chat: Qwen3 chat template with tools and thinking."""
+
+    def test_renders_simple_conversation(self):
+        """render_chat handles user/assistant messages."""
+        from server import render_chat
+
+        msgs = [
+            {"role": "user", "content": "Hello"},
+            {"role": "assistant", "content": "Hi there"},
+        ]
+        result = render_chat(msgs, None, False)
+        assert "<|im_start|>user" in result
+        assert "Hello" in result
+        assert "<|im_start|>assistant" in result
+        assert "Hi there" in result
+
+    def test_renders_system_message(self):
+        """render_chat handles system messages."""
+        from server import render_chat
+
+        msgs = [
+            {"role": "system", "content": "You are helpful"},
+            {"role": "user", "content": "Hello"},
+        ]
+        result = render_chat(msgs, None, False)
+        assert "You are helpful" in result
+        assert "<|im_start|>user" in result
+
+    def test_renders_tool_calls(self):
+        """render_chat handles assistant messages with tool_calls."""
+        from server import render_chat
+
+        msgs = [
+            {"role": "user", "content": "What's the weather?"},
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "function": {
+                            "name": "get_weather",
+                            "arguments": '{"city": "SF"}',
+                        }
+                    }
+                ],
+            },
+        ]
+        result = render_chat(msgs, None, False)
+        assert "<tool_call>" in result
+        assert "get_weather" in result
+
+    def test_renders_tool_response(self):
+        """render_chat handles tool response messages."""
+        from server import render_chat
+
+        msgs = [
+            {"role": "user", "content": "What's the weather?"},
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [{"function": {"name": "get_weather", "arguments": "{}"}}],
+            },
+            {"role": "tool", "content": "Sunny"},
+        ]
+        result = render_chat(msgs, None, False)
+        assert "<tool_response>" in result
+        assert "Sunny" in result
+
+    def test_rejects_unsupported_role(self):
+        """render_chat raises ValueError for unsupported roles."""
+        from server import render_chat
+
+        msgs = [{"role": "invalid_role", "content": "test"}]
+        with pytest.raises(ValueError, match="unsupported message role"):
+            render_chat(msgs, None, False)
+
+
+class TestResponsesInputToMessages:
+    """Test responses_input_to_messages: Responses API input conversion."""
+
+    def test_converts_string_input(self):
+        """String input becomes a single user message."""
+        from server import responses_input_to_messages
+
+        msgs = responses_input_to_messages("Hello")
+        assert len(msgs) == 1
+        assert msgs[0]["role"] == "user"
+        assert msgs[0]["content"] == "Hello"
+
+    def test_converts_message_items(self):
+        """Message items are converted to chat messages."""
+        from server import responses_input_to_messages
+
+        items = [
+            {"type": "message", "role": "user", "content": "Hello"},
+            {"type": "message", "role": "assistant", "content": "Hi"},
+        ]
+        msgs = responses_input_to_messages(items)
+        assert len(msgs) == 2
+        assert msgs[0]["role"] == "user"
+        assert msgs[1]["role"] == "assistant"
+
+    def test_converts_function_call(self):
+        """Function call items are converted to assistant messages with tool_calls."""
+        from server import responses_input_to_messages
+
+        items = [
+            {
+                "type": "function_call",
+                "name": "get_weather",
+                "arguments": '{"city": "SF"}',
+                "call_id": "call_123",
+            },
+        ]
+        msgs = responses_input_to_messages(items)
+        assert len(msgs) == 1
+        assert msgs[0]["role"] == "assistant"
+        assert len(msgs[0]["tool_calls"]) == 1
+        assert msgs[0]["tool_calls"][0]["function"]["name"] == "get_weather"
+
+    def test_converts_function_call_output(self):
+        """Function call output items are converted to tool messages."""
+        from server import responses_input_to_messages
+
+        items = [
+            {"type": "function_call_output", "output": "Sunny", "call_id": "call_123"},
+        ]
+        msgs = responses_input_to_messages(items)
+        assert len(msgs) == 1
+        assert msgs[0]["role"] == "tool"
+        assert msgs[0]["content"] == "Sunny"
+
+    def test_skips_reasoning_items(self):
+        """Reasoning items are skipped."""
+        from server import responses_input_to_messages
+
+        items = [
+            {"type": "reasoning", "summary": [{"type": "summary_text", "text": "thinking"}]},
+            {"type": "message", "role": "user", "content": "Hello"},
+        ]
+        msgs = responses_input_to_messages(items)
+        assert len(msgs) == 1
+        assert msgs[0]["role"] == "user"
+
+    def test_rejects_unsupported_item_type(self):
+        """Unsupported item types raise ApiError."""
+        from server import ApiError, responses_input_to_messages
+
+        items = [{"type": "unsupported_type"}]
+        with pytest.raises(ApiError, match="item type 'unsupported_type' is not supported"):
+            responses_input_to_messages(items)
