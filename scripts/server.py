@@ -671,7 +671,7 @@ class App:
         self.sessions_max = getattr(a, "max_sessions", 64)
         self.session_timeout = float(getattr(a, "session_timeout", 300))
         self.session_queue_capacity = 16
-        self._sess = None
+        self._sess: Any = None
         if self.session_mode:
             if a.engines != 1:
                 raise SystemExit("--session mode requires --engines 1 (one session, one engine)")
