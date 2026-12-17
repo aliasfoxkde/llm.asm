@@ -2154,5 +2154,85 @@ class TestMain:
                 mock_convert.assert_called_once()
 
 
-if __name__ == "__main__":
-    pytest.main([__file__, "-v"])
+class TestEngineGenerateParsing:
+    """Test Engine.generate protocol parsing (C/P/T/E/X lines).
+
+    The engine subprocess is spawned with text=True, so readline() yields str.
+    """
+
+    def _engine(self, lines):
+        """Build a mock Engine whose stdout yields the given protocol lines."""
+        from unittest.mock import MagicMock
+
+        e = MagicMock()
+        e.idx = 0
+        e.cached = []
+        e.proc = MagicMock()
+        e.proc.stdin = MagicMock()
+        e.proc.stdout = MagicMock()
+        e.proc.stdout.readline.side_effect = lines
+        e.restart = MagicMock()
+        return e
+
+    def test_generate_parses_token_line(self):
+        """Engine.generate yields ('T', token_id, None) for T lines without logprobs."""
+        from server import Engine
+
+        e = self._engine(["T 42\n", "E stop 1 10 1\n"])
+        events = list(Engine.generate(e, [1, 2], 5, 0.7, 0.8, 0, 1.0, 0, []))
+        assert len(events) == 2
+        assert events[0][0] == "T"
+        assert events[0][1] == 42
+        assert events[0][2] is None
+
+    def test_generate_parses_token_with_logprobs(self):
+        """Engine.generate yields ('T', token_id, (logprob, candidates)) for T lines with logprobs."""
+        from server import Engine
+
+        e = self._engine(["T 42 -500000 2 100 100000 200 200000\n", "E stop 1 10 1\n"])
+        events = list(Engine.generate(e, [1, 2], 5, 0.7, 0.8, 0, 1.0, 0, []))
+        assert len(events) == 2
+        assert events[0][0] == "T"
+        assert events[0][1] == 42
+        assert events[0][2] is not None
+        logprob, candidates = events[0][2]
+        assert logprob == -0.5
+        assert len(candidates) == 2
+        assert candidates[0] == (100, 0.1)
+        assert candidates[1] == (200, 0.2)
+
+    def test_generate_parses_end_line(self):
+        """Engine.generate yields ('E', reason, n_gen, pf_us, dec_us) and updates cached."""
+        from server import Engine
+
+        e = self._engine(["T 42\n", "T 43\n", "E stop 2 10 2\n"])
+        events = list(Engine.generate(e, [1, 2], 5, 0.7, 0.8, 0, 1.0, 0, []))
+        assert len(events) == 3
+        assert events[2][0] == "E"
+        assert events[2][1] == "stop"
+        assert events[2][2] == 2  # n_gen
+        assert events[2][3] == 10  # pf_us
+        assert events[2][4] == 2  # dec_us
+        # cached should be [1, 2, 42] (prompt + all but last generated token)
+        assert e.cached == [1, 2, 42]
+
+    def test_generate_parses_error_line(self):
+        """Engine.generate raises ValueError for X lines."""
+        from server import Engine
+
+        e = self._engine(["X test error\n"])
+        with pytest.raises(ValueError, match="test error"):
+            list(Engine.generate(e, [1, 2], 5, 0.7, 0.8, 0, 1.0, 0, []))
+
+    def test_generate_handles_chooser(self):
+        """Engine.generate sends S command when chooser is provided and C line received."""
+        from server import Engine
+
+        e = self._engine(["C 2 100 100000 200 200000\n", "E stop 1 10 1\n"])
+
+        def chooser(cands):
+            return cands[0][0]  # Choose first candidate
+
+        list(Engine.generate(e, [1], 5, 0.7, 0.8, 0, 1.0, 0, [], chooser=chooser))
+        # Should have sent "S 100\n" to stdin (plus the initial hdr+body write)
+        e.proc.stdin.write.assert_any_call("S 100\n")
