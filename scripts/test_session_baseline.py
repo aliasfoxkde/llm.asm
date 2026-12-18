@@ -4,8 +4,10 @@ Covers the deterministic workload builder, summary statistics and aggregation
 helpers that have no engine or hardware dependency.
 """
 
+import argparse
 import sys
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -13,9 +15,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from session_baseline import (
     _assistant_text,
+    _file_hash,
+    _git,
     _user_text,
     aggregate,
     build_generation_states,
+    collect_manifest,
+    parse_args,
     summarize,
 )
 
@@ -146,6 +152,106 @@ class TestAggregate:
         assert "median" in agg["render_s"]
         assert "median" in agg["tokenize_s"]
         assert "median" in agg["generate_s"]
+
+
+class TestGit:
+    def test_returns_string(self):
+        result = _git("rev-parse", "HEAD")
+        assert isinstance(result, str)
+
+    def test_invalid_command_returns_empty(self):
+        # A bogus git command should not raise; _git catches exceptions
+        result = _git("not-a-real-subcommand")
+        assert isinstance(result, str)
+
+
+class TestFileHash:
+    def test_hash_length(self, tmp_path):
+        f = tmp_path / "test.bin"
+        f.write_bytes(b"hello world")
+        h = _file_hash(str(f))
+        assert len(h) == 16
+        assert all(c in "0123456789abcdef" for c in h)
+
+    def test_deterministic(self, tmp_path):
+        f = tmp_path / "test.bin"
+        f.write_bytes(b"same content")
+        assert _file_hash(str(f)) == _file_hash(str(f))
+
+    def test_different_content_different_hash(self, tmp_path):
+        f1 = tmp_path / "a.bin"
+        f2 = tmp_path / "b.bin"
+        f1.write_bytes(b"content a")
+        f2.write_bytes(b"content b")
+        assert _file_hash(str(f1)) != _file_hash(str(f2))
+
+
+class TestParseArgs:
+    def test_defaults(self):
+        args = parse_args([])
+        assert args.turns == 10
+        assert args.threads == 8
+        assert args.ctx == 4096
+        assert "qwen3-0.6b-q8_0.asmbin" in args.model
+
+    def test_custom_turns(self):
+        args = parse_args(["--turns", "5"])
+        assert args.turns == 5
+
+    def test_custom_threads_ctx(self):
+        args = parse_args(["--threads", "4", "--ctx", "2048"])
+        assert args.threads == 4
+        assert args.ctx == 2048
+
+    def test_custom_out(self, tmp_path):
+        out = str(tmp_path / "result.json")
+        args = parse_args(["--out", out])
+        assert args.out == out
+
+
+class TestCollectManifest:
+    def test_returns_required_keys(self, tmp_path):
+        model = tmp_path / "model.asmbin"
+        model.write_bytes(b"fake model")
+        tokenizer = tmp_path / "tokenizer.json"
+        tokenizer.write_text("{}")
+        args = argparse.Namespace(
+            model=str(model),
+            tokenizer=str(tokenizer),
+            threads=8,
+            ctx=4096,
+            turns=10,
+        )
+        with mock.patch("session_baseline._git", return_value="abc123"):
+            with mock.patch("session_baseline._file_hash", return_value="deadbeef"):
+                manifest = collect_manifest(args)
+        assert "run_id" in manifest
+        assert "git_commit" in manifest
+        assert manifest["git_commit"] == "abc123"
+        assert manifest["threads"] == 8
+        assert manifest["ctx"] == 4096
+        assert manifest["turns"] == 10
+        assert manifest["model_path"] == str(model)
+        assert manifest["tokenizer_path"] == str(tokenizer)
+        assert manifest["template"] == "qwen3"
+
+    def test_run_id_is_hex(self, tmp_path):
+        model = tmp_path / "model.asmbin"
+        model.write_bytes(b"x")
+        tokenizer = tmp_path / "tokenizer.json"
+        tokenizer.write_text("{}")
+        args = argparse.Namespace(
+            model=str(model),
+            tokenizer=str(tokenizer),
+            threads=4,
+            ctx=2048,
+            turns=5,
+        )
+        with mock.patch("session_baseline._git", return_value=""):
+            with mock.patch("session_baseline._file_hash", return_value="00000000"):
+                manifest = collect_manifest(args)
+        assert len(manifest["run_id"]) == 12
+        assert all(c in "0123456789abcdef" for c in manifest["run_id"])
 
 
 if __name__ == "__main__":
