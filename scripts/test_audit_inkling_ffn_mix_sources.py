@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for audit_inkling_ffn_mix_sources constants."""
+"""Tests for audit_inkling_ffn_mix_sources constants and audit function."""
 
 from __future__ import annotations
 
-from audit_inkling_ffn_mix_sources import SLOTS, TOKENS, TRACE_SHA256, WIDTH
+from pathlib import Path
+
+import pytest
+from audit_inkling_ffn_mix_sources import SLOTS, TOKENS, TRACE_SHA256, WIDTH, audit
 
 
 def test_trace_sha256_format() -> None:
@@ -18,6 +21,17 @@ def test_slots_structure() -> None:
     assert len(SLOTS) == 2
     for slot in SLOTS:
         assert isinstance(slot, str)
+
+
+def test_audit_rejects_missing_source_root(tmp_path: Path) -> None:
+    """audit raises subprocess error when source root does not exist."""
+    import subprocess
+
+    root = tmp_path / "nonexistent"
+    trace = tmp_path / "trace.json"
+    trace.write_text("{}")
+    with pytest.raises(subprocess.CalledProcessError):
+        audit(root, trace)
 
 
 def test_width_value() -> None:
