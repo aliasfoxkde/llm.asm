@@ -50,6 +50,53 @@ class ActualQ6KReaderInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "payload hash mismatch"):
             verify_payload(tensor, payload, expected)
 
+    def test_rejects_wrong_type_id(self):
+        payload = bytes(210)
+        tensor = {
+            "name": "blk.0.attn_k.weight",
+            "shape": [256],
+            "type_id": 15,
+            "type_name": "Q6_K",
+            "offset": 0,
+            "byte_size": 210,
+        }
+        expected = {"name": tensor["name"], "shape": [256], "offset": 0, "payload_bytes": 210}
+        with self.assertRaisesRegex(ValueError, "must be GGML Q6_K type ID 14"):
+            verify_payload(tensor, payload, expected)
+
+    def test_rejects_metadata_mismatch(self):
+        payload = bytes(210)
+        tensor = {
+            "name": "blk.0.attn_k.weight",
+            "shape": [256],
+            "type_id": 14,
+            "type_name": "Q6_K",
+            "offset": 0,
+            "byte_size": 210,
+        }
+        expected = {
+            "name": "blk.0.attn_k.weight",
+            "shape": [512],
+            "offset": 0,
+            "payload_bytes": 210,
+        }
+        with self.assertRaisesRegex(ValueError, "metadata disagrees"):
+            verify_payload(tensor, payload, expected)
+
+    def test_rejects_payload_length_mismatch(self):
+        payload = bytes(100)
+        tensor = {
+            "name": "blk.0.attn_k.weight",
+            "shape": [256],
+            "type_id": 14,
+            "type_name": "Q6_K",
+            "offset": 0,
+            "byte_size": 210,
+        }
+        expected = {"name": tensor["name"], "shape": [256], "offset": 0, "payload_bytes": 210}
+        with self.assertRaisesRegex(ValueError, "payload length mismatch"):
+            verify_payload(tensor, payload, expected)
+
 
 if __name__ == "__main__":
     unittest.main()
