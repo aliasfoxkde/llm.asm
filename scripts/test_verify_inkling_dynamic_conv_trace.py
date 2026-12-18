@@ -7,7 +7,13 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify_inkling_dynamic_conv_trace import FIELDS, parse_trace, source_equation, validate_binding
+from verify_inkling_dynamic_conv_trace import (
+    FIELDS,
+    floats,
+    parse_trace,
+    source_equation,
+    validate_binding,
+)
 
 
 class InklingDynamicConvTraceTests(unittest.TestCase):
@@ -85,6 +91,50 @@ class InklingDynamicConvTraceTests(unittest.TestCase):
         expected = [2.4 / divisor, 30.0 / divisor, 5.7 / divisor, 67.0 / divisor]
         for actual, value in zip(result, expected, strict=False):
             self.assertAlmostEqual(actual, value, delta=1e-6)
+
+    def test_floats_parses_hex_values(self) -> None:
+        record = {"values": "0x1p0,0x2p1,0x0p+0"}
+        result = floats(record, "values")
+        self.assertEqual(len(result), 3)
+        self.assertAlmostEqual(result[0], 1.0)
+        self.assertAlmostEqual(result[1], 4.0)
+        self.assertAlmostEqual(result[2], 0.0)
+
+    def test_floats_rejects_invalid_hex(self) -> None:
+        record = {"values": "not_hex"}
+        with self.assertRaisesRegex(ValueError, "invalid hexadecimal"):
+            floats(record, "values")
+
+    def test_parse_trace_rejects_wrong_format(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trace.tsv"
+            path.write_text(
+                "format\twrong-format\n"
+                + "\n".join(f"{k}\tv" for k, v in self.record().items() if k != "format")
+            )
+            with self.assertRaisesRegex(ValueError, "format differ"):
+                parse_trace(path)
+
+    def test_parse_trace_rejects_missing_field(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trace.tsv"
+            record = self.record()
+            del record["prompt"]
+            path.write_text("\n".join(f"{k}\t{v}" for k, v in record.items()))
+            with self.assertRaisesRegex(ValueError, "fields"):
+                parse_trace(path)
+
+    def test_parse_trace_handles_gzip(self) -> None:
+        import gzip
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trace.tsv.gz"
+            record = self.record()
+            content = "\n".join(f"{k}\t{v}" for k, v in record.items())
+            with gzip.open(path, "wt") as f:
+                f.write(content)
+            result = parse_trace(path)
+            self.assertEqual(result["format"], "inkling-dynamic-conv-trace-v1")
 
 
 if __name__ == "__main__":
