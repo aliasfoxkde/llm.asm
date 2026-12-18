@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify_inkling_conv_trace import TRACE_FIELDS, parse_trace, validate_binding
+from verify_inkling_conv_trace import TRACE_FIELDS, parse_trace, validate_binding, values
 
 
 class InklingConvTraceVerifierTests(unittest.TestCase):
@@ -60,6 +60,40 @@ class InklingConvTraceVerifierTests(unittest.TestCase):
             path.write_text("format\tinkling-static-conv-trace-v1\n")
             with self.assertRaisesRegex(ValueError, "fields"):
                 parse_trace(path)
+
+    def test_values_parses_hex_floats(self) -> None:
+        record = {"data": "0x1p0,0x2p1,0x0p+0"}
+        result = values(record, "data")
+        self.assertEqual(len(result), 3)
+        self.assertAlmostEqual(result[0], 1.0)
+        self.assertAlmostEqual(result[1], 4.0)
+        self.assertAlmostEqual(result[2], 0.0)
+
+    def test_values_rejects_invalid_hex(self) -> None:
+        record = {"data": "not_hex"}
+        with self.assertRaisesRegex(ValueError, "invalid hexadecimal"):
+            values(record, "data")
+
+    def test_parse_trace_rejects_wrong_format(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trace.tsv"
+            record = self.valid_record()
+            record["format"] = "wrong-format"
+            path.write_text("\n".join(f"{k}\t{v}" for k, v in record.items()))
+            with self.assertRaisesRegex(ValueError, "format differ"):
+                parse_trace(path)
+
+    def test_parse_trace_handles_gzip(self) -> None:
+        import gzip
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trace.tsv.gz"
+            record = self.valid_record()
+            content = "\n".join(f"{k}\t{v}" for k, v in record.items())
+            with gzip.open(path, "wt") as f:
+                f.write(content)
+            result = parse_trace(path)
+            self.assertEqual(result["format"], "inkling-static-conv-trace-v1")
 
 
 if __name__ == "__main__":
