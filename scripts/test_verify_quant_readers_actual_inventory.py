@@ -60,6 +60,48 @@ class ActualQuantReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "payload hash mismatch"):
             verify_payload(tensor, payload, expected)
 
+    def test_rejects_unsupported_type_name(self):
+        payload = bytes(144)
+        tensor = {
+            "name": "fixture",
+            "shape": [256],
+            "type_name": "Q8_0",
+            "type_id": 12,
+            "offset": 0,
+            "byte_size": 144,
+        }
+        expected = {"name": "fixture", "shape": [256], "offset": 0, "payload_bytes": 144}
+        with self.assertRaisesRegex(ValueError, "unsupported or inconsistent tensor type"):
+            verify_payload(tensor, payload, expected)
+
+    def test_rejects_metadata_mismatch(self):
+        payload = bytes(144)
+        tensor = {
+            "name": "fixture",
+            "shape": [256],
+            "type_name": "Q4_K",
+            "type_id": 12,
+            "offset": 0,
+            "byte_size": 144,
+        }
+        expected = {"name": "fixture", "shape": [512], "offset": 0, "payload_bytes": 144}
+        with self.assertRaisesRegex(ValueError, "metadata disagrees"):
+            verify_payload(tensor, payload, expected)
+
+    def test_rejects_payload_length_mismatch(self):
+        payload = bytes(100)
+        tensor = {
+            "name": "fixture",
+            "shape": [256],
+            "type_name": "Q4_K",
+            "type_id": 12,
+            "offset": 0,
+            "byte_size": 144,
+        }
+        expected = {"name": "fixture", "shape": [256], "offset": 0, "payload_bytes": 144}
+        with self.assertRaisesRegex(ValueError, "payload length mismatch"):
+            verify_payload(tensor, payload, expected)
+
 
 if __name__ == "__main__":
     unittest.main()
