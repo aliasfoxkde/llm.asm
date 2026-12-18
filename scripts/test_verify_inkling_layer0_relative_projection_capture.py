@@ -31,7 +31,9 @@ class InklingLayer0RelativeProjectionCaptureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "capture.tsv"
             path.write_text("format\twrong-format\n")
-            with self.assertRaisesRegex(ValueError, "unsupported relative projection capture format"):
+            with self.assertRaisesRegex(
+                ValueError, "unsupported relative projection capture format"
+            ):
                 parse(path)
 
     def test_parse_rejects_duplicate_role(self):
