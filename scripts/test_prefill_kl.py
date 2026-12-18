@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Tests for prefill_kl KL divergence and log-sum-exp helpers."""
+"""Tests for prefill_kl KL divergence, log-sum-exp helpers, and ROOT constant."""
 
 from __future__ import annotations
 
 import numpy as np
-from prefill_kl import lsm
+from prefill_kl import ROOT, lsm
+
+
+def test_root_path() -> None:
+    """ROOT is a string path."""
+    assert isinstance(ROOT, str)
+    assert len(ROOT) > 0
 
 
 def test_lsm_single_value() -> None:
