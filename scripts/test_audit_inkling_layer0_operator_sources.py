@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Tests for audit_inkling_layer0_operator_sources constants."""
+"""Tests for audit_inkling_layer0_operator_sources constants and audit function."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
 from audit_inkling_layer0_operator_sources import (
     INVENTORY_SHA256,
     LAYER0_CAPTURE_SHA256,
     LAYER0_TENSORS,
     MODEL_SHA256,
     SOURCE_REVISION,
+    audit,
 )
 
 
@@ -47,3 +51,39 @@ def test_layer0_tensors_structure() -> None:
         assert len(shape) > 0
         for dim in shape:
             assert isinstance(dim, int)
+
+
+def test_audit_rejects_wrong_revision(tmp_path: Path) -> None:
+    """audit raises ValueError when git revision differs from pinned."""
+    import subprocess
+
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    subprocess.run(["git", "init"], cwd=upstream, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(upstream), "commit", "--allow-empty", "-m", "init"],
+        check=True,
+        capture_output=True,
+    )
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    with pytest.raises(ValueError, match="pinned upstream revision differs"):
+        audit(upstream, evidence)
+
+
+def test_audit_rejects_missing_capture(tmp_path: Path) -> None:
+    """audit raises ValueError when capture file is missing."""
+    import subprocess
+
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    subprocess.run(["git", "init"], cwd=upstream, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(upstream), "commit", "--allow-empty", "-m", "init"],
+        check=True,
+        capture_output=True,
+    )
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    with pytest.raises(ValueError, match="pinned upstream revision differs"):
+        audit(upstream, evidence)
