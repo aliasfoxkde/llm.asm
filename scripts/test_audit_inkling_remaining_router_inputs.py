@@ -24,6 +24,14 @@ class RouterScoreAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-finite"):
             summarize_scores(scores)
 
+    def test_boundary_margin_reflects_topk_cutoff(self) -> None:
+        scores = np.zeros((8, 128), dtype=np.float32)
+        for token in range(8):
+            scores[token, :8] = 10.0 + np.arange(8, dtype=np.float32) * 0.01
+            scores[token, 8:] = 1.0 + np.arange(120, dtype=np.float32) * 0.001
+        summary = summarize_scores(scores)
+        self.assertGreater(summary["minimum_topk_boundary_margin"], 8.0)
+
 
 if __name__ == "__main__":
     unittest.main()
