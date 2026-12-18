@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Tests for audit_inkling_ffn_layer1_state_source constants."""
+"""Tests for audit_inkling_ffn_layer1_state_source constants and audit function."""
 
 from __future__ import annotations
 
+import subprocess
+from pathlib import Path
+
+import pytest
 from audit_inkling_ffn_layer1_state_source import (
     INVENTORY_SHA256,
     LAYER2_CAPTURE_SHA256,
     MODEL_SHA256,
     SOURCE_REVISION,
+    audit,
 )
 
 
@@ -15,6 +20,15 @@ def test_source_revision_format() -> None:
     """SOURCE_REVISION is a valid git revision string."""
     assert len(SOURCE_REVISION) == 40
     assert all(c in "0123456789abcdef" for c in SOURCE_REVISION)
+
+
+def test_audit_rejects_missing_upstream(tmp_path: Path) -> None:
+    """audit raises subprocess error when upstream does not exist."""
+    upstream = tmp_path / "nonexistent"
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    with pytest.raises(subprocess.CalledProcessError):
+        audit(upstream, evidence)
 
 
 def test_model_sha256_format() -> None:
