@@ -24,6 +24,18 @@ class RelativeSinkMathTests(unittest.TestCase):
         np.testing.assert_array_equal(output[:, 0], np.full(24, 136.0, dtype=np.float32))
         self.assertTrue(np.array_equal(output[:, 1:], np.zeros((24, 1024), dtype=np.float32)))
 
+    def test_table_matmul_rejects_wrong_weight_shape(self) -> None:
+        weight = np.zeros((1024, 16), dtype=np.float32)
+        activation = np.ones((24, 16), dtype=np.float32)
+        with self.assertRaisesRegex(ValueError, "shape mismatch"):
+            f32_table_projection(weight, activation)
+
+    def test_table_matmul_rejects_wrong_activation_shape(self) -> None:
+        weight = np.zeros((1025, 16), dtype=np.float32)
+        activation = np.ones((23, 16), dtype=np.float32)
+        with self.assertRaisesRegex(ValueError, "shape mismatch"):
+            f32_table_projection(weight, activation)
+
 
 if __name__ == "__main__":
     unittest.main()
