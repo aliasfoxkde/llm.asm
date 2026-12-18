@@ -54,6 +54,31 @@ class InklingModelProjectionCaptureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "finite"):
                 parse_capture(path)
 
+    def test_wrong_prompt_rejects(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "capture.tsv"
+            path.write_text(capture_text().replace("What is 1 + 1?", "Wrong prompt"))
+            with self.assertRaisesRegex(ValueError, "prompt differs"):
+                parse_capture(path)
+
+    def test_wrong_format_rejects(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "capture.tsv"
+            path.write_text(capture_text().replace("inkling-output-projection-input-v1", "wrong"))
+            with self.assertRaisesRegex(ValueError, "format are invalid"):
+                parse_capture(path)
+
+    def test_incomplete_activation_width_rejects(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "capture.tsv"
+            path.write_text(
+                capture_text().replace(
+                    "activation_hex\t" + "0x0p+0," * 100, "activation_hex\t0x0p+0"
+                )
+            )
+            with self.assertRaisesRegex(ValueError, "width is incomplete"):
+                parse_capture(path)
+
 
 if __name__ == "__main__":
     unittest.main()
