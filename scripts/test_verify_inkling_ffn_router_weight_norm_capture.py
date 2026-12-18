@@ -46,6 +46,22 @@ class InklingFfnRouterWeightNormCaptureTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "router row sums differ"):
             validate_normalization(weights, sums, denominators, normalized)
 
+    def test_validate_normalization_rejects_wrong_denominator(self):
+        weights = np.ones((8, TOP_K), dtype=np.float32)
+        sums = np.full(8, 8.0, dtype=np.float32)
+        denominators = np.zeros(8, dtype=np.float32)  # Wrong: should be 8.0 + epsilon
+        normalized = np.ones((8, TOP_K), dtype=np.float32)
+        with self.assertRaisesRegex(AssertionError, "epsilon-adjusted denominator differs"):
+            validate_normalization(weights, sums, denominators, normalized)
+
+    def test_validate_normalization_rejects_wrong_normalized(self):
+        weights = np.ones((8, TOP_K), dtype=np.float32)
+        sums = np.full(8, 8.0, dtype=np.float32)
+        denominators = (sums.astype(np.float64) + EPSILON).astype(np.float32)
+        normalized = np.zeros((8, TOP_K), dtype=np.float32)  # Wrong: should be 1/8
+        with self.assertRaisesRegex(AssertionError, "normalized router weights differ"):
+            validate_normalization(weights, sums, denominators, normalized)
+
 
 if __name__ == "__main__":
     unittest.main()
