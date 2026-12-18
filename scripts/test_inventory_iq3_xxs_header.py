@@ -35,6 +35,10 @@ class IQ3XXSHeaderTests(unittest.TestCase):
                 validate_header_response(
                     206, {"Content-Range": f"bytes 0-{len(raw) - 1}/{SIZE}"}, b"Header-fixture"
                 )
+            with self.assertRaisesRegex(ValueError, "header range length mismatch"):
+                validate_header_response(
+                    206, {"Content-Range": f"bytes 0-{len(raw) - 1}/{SIZE}"}, b"short"
+                )
         finally:
             module.HEADER_END = old_end
             module.HEADER_SHA = old_sha
