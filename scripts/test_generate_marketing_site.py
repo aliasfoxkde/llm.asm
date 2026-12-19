@@ -6,7 +6,8 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from generate_marketing_site import _parse_features, _status_class
+import pytest
+from generate_marketing_site import _parse_features, _status_class, generate_marketing_site
 
 
 def test_parse_features_valid_table() -> None:
@@ -134,3 +135,30 @@ def test_status_class_case_insensitive() -> None:
     assert _status_class("Experimental") == _status_class("experimental")
     assert _status_class("Planned") == _status_class("planned")
     assert _status_class("Blocked") == _status_class("blocked")
+
+
+def test_generate_marketing_site_rejects_missing_features(tmp_path: Path) -> None:
+    """generate_marketing_site raises FileNotFoundError when FEATURES.md missing."""
+    repo_root = tmp_path / "repo"
+    repo_root.mkdir()
+    output = tmp_path / "site"
+    with pytest.raises(FileNotFoundError, match="missing evidence source"):
+        generate_marketing_site(repo_root, output)
+
+
+def test_generate_marketing_site_writes_pages(tmp_path: Path) -> None:
+    """generate_marketing_site writes index.html and feature matrix."""
+    repo_root = tmp_path / "repo"
+    (repo_root / "docs").mkdir(parents=True)
+    (repo_root / "docs" / "FEATURES.md").write_text(
+        "| Capability | Status | Evidence |\n"
+        "|---|---|---|\n"
+        "| CPU inference | Supported | evidence.json |\n"
+        "| GPU inference | Experimental | evidence.json |\n"
+    )
+    output = tmp_path / "site"
+    summary = generate_marketing_site(repo_root, output)
+    assert summary["pages"] >= 1
+    assert summary["supported"] == 1
+    assert summary["experimental"] == 1
+    assert (output / "index.html").exists()
