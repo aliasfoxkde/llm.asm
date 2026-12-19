@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Tests for verify_inkling_ffn_residual_operator constants."""
+"""Tests for verify_inkling_ffn_residual_operator constants and validate function."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
 from verify_inkling_ffn_residual_operator import (
     ELEMENTS,
     MODEL_SHA256,
@@ -10,7 +13,17 @@ from verify_inkling_ffn_residual_operator import (
     RESIDUAL_TRACE_SHA256,
     SLOTS,
     SOURCE_REVISION,
+    validate,
 )
+
+
+def test_validate_rejects_missing_evidence(tmp_path: Path) -> None:
+    """validate raises FileNotFoundError when evidence does not exist."""
+    root = tmp_path / "root"
+    root.mkdir()
+    evidence = tmp_path / "nonexistent"
+    with pytest.raises(FileNotFoundError):
+        validate(root, evidence)
 
 
 def test_model_sha256_format() -> None:

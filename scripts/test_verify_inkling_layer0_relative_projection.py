@@ -1,14 +1,28 @@
 #!/usr/bin/env python3
-"""Tests for verify_inkling_layer0_relative_projection constants."""
+"""Tests for verify_inkling_layer0_relative_projection constants and read_capture_values."""
 
 from __future__ import annotations
 
+import numpy as np
 from verify_inkling_layer0_relative_projection import (
     CAPTURE_SHA256,
     CLIP_TOLERANCE,
     MODEL_SHA256,
     PROJECTION_TOLERANCE,
+    read_capture_values,
 )
+
+
+def test_read_capture_values_parses_hex_floats() -> None:
+    """read_capture_values parses comma-separated hex floats into float32 array."""
+    item = {"values_hex": "0x1.0p+0,0x1.8p+0,0x1.4p+0"}
+    result = read_capture_values(item)
+    assert isinstance(result, np.ndarray)
+    assert result.dtype == np.float32
+    assert len(result) == 3
+    assert result[0] == 1.0
+    assert result[1] == 1.5
+    assert result[2] == 1.25
 
 
 def test_model_sha256_format() -> None:

@@ -1,15 +1,29 @@
 #!/usr/bin/env python3
-"""Tests for audit_inkling_layer0_relative_projection constants."""
+"""Tests for audit_inkling_layer0_relative_projection constants and audit function."""
 
 from __future__ import annotations
 
+import subprocess
+from pathlib import Path
+
+import pytest
 from audit_inkling_layer0_relative_projection import (
     INVENTORY_SHA256,
     MODEL_SHA256,
     SOURCE_REVISION,
     SOURCE_SHA256,
     TENSORS,
+    audit,
 )
+
+
+def test_audit_rejects_missing_upstream(tmp_path: Path) -> None:
+    """audit raises subprocess error when upstream does not exist."""
+    upstream = tmp_path / "nonexistent"
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    with pytest.raises(subprocess.CalledProcessError):
+        audit(upstream, evidence)
 
 
 def test_source_revision_format() -> None:

@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for audit_inkling_ffn_layer5_state_source constants."""
+"""Tests for audit_inkling_ffn_layer5_state_source constants and audit function."""
 
 from __future__ import annotations
 
+import subprocess
+from pathlib import Path
+
+import pytest
 from audit_inkling_ffn_layer5_state_source import (
     FFN_INPUT_SHA256,
     INVENTORY_SHA256,
@@ -10,7 +14,17 @@ from audit_inkling_ffn_layer5_state_source import (
     RAW_MAIN_SHA256,
     RESIDUAL_SHA256,
     SOURCE_REVISION,
+    audit,
 )
+
+
+def test_audit_rejects_missing_upstream(tmp_path: Path) -> None:
+    """audit raises subprocess error when upstream does not exist."""
+    upstream = tmp_path / "nonexistent"
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    with pytest.raises(subprocess.CalledProcessError):
+        audit(upstream, evidence)
 
 
 def test_source_revision_format() -> None:
