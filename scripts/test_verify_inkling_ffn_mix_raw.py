@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Tests for verify_inkling_ffn_mix_raw constants."""
+"""Tests for verify_inkling_ffn_mix_raw constants and ptr function."""
 
 from __future__ import annotations
 
+import ctypes
+
+import numpy as np
 from verify_inkling_ffn_mix_raw import (
     EPSILON,
     RAW_SHA256,
@@ -11,7 +14,18 @@ from verify_inkling_ffn_mix_raw import (
     STATES,
     TRACE_SHA256,
     WIDTH,
+    ptr,
 )
+
+
+def test_ptr_returns_ctypes_pointer() -> None:
+    """ptr returns a ctypes pointer to float32 array data."""
+    values = np.array([1.0, 2.0, 3.0], dtype=np.float32)
+    result = ptr(values)
+    assert isinstance(result, ctypes.POINTER(ctypes.c_float))
+    assert result[0] == 1.0
+    assert result[1] == 2.0
+    assert result[2] == 3.0
 
 
 def test_raw_sha256_format() -> None:

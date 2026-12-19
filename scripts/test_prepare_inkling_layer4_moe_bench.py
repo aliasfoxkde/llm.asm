@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Tests for prepare_inkling_layer4_moe_bench constants."""
+"""Tests for prepare_inkling_layer4_moe_bench constants and write_exact function."""
 
 from __future__ import annotations
 
+import io
+
+import pytest
 from prepare_inkling_layer4_moe_bench import (
     DOWN_INPUT_WIDTH,
     DOWN_OUTPUT_WIDTH,
@@ -13,7 +16,28 @@ from prepare_inkling_layer4_moe_bench import (
     MAGIC,
     TOKEN_COUNT,
     TOP_K,
+    write_exact,
 )
+
+
+def test_write_exact_writes_payload() -> None:
+    """write_exact writes payload and returns None."""
+    stream = io.BytesIO()
+    payload = b"test payload"
+    result = write_exact(stream, payload)
+    assert result is None
+    assert stream.getvalue() == payload
+
+
+def test_write_exact_raises_on_short_write() -> None:
+    """write_exact raises OSError when write is short."""
+
+    class ShortWriteStream:
+        def write(self, payload):
+            return len(payload) - 1
+
+    with pytest.raises(OSError, match="short write"):
+        write_exact(ShortWriteStream(), b"payload")
 
 
 def test_token_count_value() -> None:
