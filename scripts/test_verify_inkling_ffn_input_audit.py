@@ -1,9 +1,21 @@
 #!/usr/bin/env python3
-"""Tests for verify_inkling_ffn_input_audit constants."""
+"""Tests for verify_inkling_ffn_input_audit constants and validate function."""
 
 from __future__ import annotations
 
-from verify_inkling_ffn_input_audit import INDEXES, MODEL_SHA256, SLOTS, SOURCE_REVISION
+from pathlib import Path
+
+import pytest
+from verify_inkling_ffn_input_audit import INDEXES, MODEL_SHA256, SLOTS, SOURCE_REVISION, validate
+
+
+def test_validate_rejects_missing_model(tmp_path: Path) -> None:
+    """validate raises FileNotFoundError when model does not exist."""
+    model = tmp_path / "nonexistent.gguf"
+    trace = tmp_path / "trace.tsv"
+    trace.write_text("format\tinkling-ffn-input-audit-v1\n")
+    with pytest.raises(FileNotFoundError):
+        validate(model, trace)
 
 
 def test_model_sha256_format() -> None:
