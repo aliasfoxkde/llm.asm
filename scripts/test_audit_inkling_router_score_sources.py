@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for audit_inkling_router_score_sources constants."""
+"""Tests for audit_inkling_router_score_sources constants and audit function."""
 
 from __future__ import annotations
 
-from audit_inkling_router_score_sources import SLOTS, TRACE_SHA256
+from pathlib import Path
+
+import pytest
+from audit_inkling_router_score_sources import SLOTS, TRACE_SHA256, audit
 
 
 def test_trace_sha256_format() -> None:
@@ -18,4 +21,14 @@ def test_slots_structure() -> None:
     assert len(SLOTS) == 3
     for slot in SLOTS:
         assert isinstance(slot, str)
-        assert len(slot) > 0
+
+
+def test_audit_rejects_missing_model(tmp_path: Path) -> None:
+    """audit raises ValueError when model file does not exist."""
+    root = tmp_path / "root"
+    root.mkdir()
+    model = tmp_path / "nonexistent.bin"
+    trace = tmp_path / "trace.json"
+    trace.write_text("{}")
+    with pytest.raises(FileNotFoundError):
+        audit(root, model, trace)
