@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 import numpy as np
-from audit_inkling_remaining_router_inputs import summarize_scores
+import pytest
+from audit_inkling_remaining_router_inputs import audit, summarize_scores
 
 
 class RouterScoreAuditTests(unittest.TestCase):
@@ -31,6 +33,25 @@ class RouterScoreAuditTests(unittest.TestCase):
             scores[token, 8:] = 1.0 + np.arange(120, dtype=np.float32) * 0.001
         summary = summarize_scores(scores)
         self.assertGreater(summary["minimum_topk_boundary_margin"], 8.0)
+
+
+def test_audit_rejects_missing_trace(tmp_path: Path) -> None:
+    """audit raises FileNotFoundError when the trace does not exist."""
+    root = tmp_path / "root"
+    root.mkdir()
+    trace = tmp_path / "nonexistent.json"
+    with pytest.raises(FileNotFoundError):
+        audit(root, trace)
+
+
+def test_audit_rejects_wrong_trace_hash(tmp_path: Path) -> None:
+    """audit raises ValueError when the trace hash differs."""
+    root = tmp_path / "root"
+    root.mkdir()
+    trace = tmp_path / "trace.json"
+    trace.write_text("{}")
+    with pytest.raises(ValueError, match=r"P1\.231 top-k trace hash mismatch"):
+        audit(root, trace)
 
 
 if __name__ == "__main__":
