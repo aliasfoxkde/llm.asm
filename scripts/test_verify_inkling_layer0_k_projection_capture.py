@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for verify_inkling_layer0_k_projection_capture constants."""
+"""Tests for verify_inkling_layer0_k_projection_capture constants and verify function."""
 
 from __future__ import annotations
 
-from verify_inkling_layer0_k_projection_capture import EXPECTED_ROLES, ROOT
+from pathlib import Path
+
+import pytest
+from verify_inkling_layer0_k_projection_capture import EXPECTED_ROLES, ROOT, verify
 
 
 def test_root_path() -> None:
@@ -22,3 +25,10 @@ def test_expected_roles_structure() -> None:
         dtype, shape = value
         assert isinstance(dtype, str)
         assert isinstance(shape, tuple)
+
+
+def test_verify_rejects_missing_capture(tmp_path: Path) -> None:
+    """verify raises FileNotFoundError when capture does not exist."""
+    capture = tmp_path / "nonexistent.tsv.gz"
+    with pytest.raises(FileNotFoundError):
+        verify(capture, None)
