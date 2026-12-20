@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import numpy as np
-
 from gguf_iq4_nl import BLOCK_BYTES, KVALUES_IQ4NL, QK4_NL
 
 

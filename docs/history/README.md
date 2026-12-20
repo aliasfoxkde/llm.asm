@@ -10,6 +10,12 @@
 
 # History and work ledger
 
+- [P2.13m quiet-host CPU/Volta baseline, 2026-12-20](2026-12-20-p2-13m-quiet-host-baseline.md)
+- [P2.13m raw GPU/repo state captures](evidence/2026-12-20-p2-13m-quiet-host-baseline/)
+- [P2.13l/P5.7b.6 current-HEAD T5500 refresh, 2026-12-20](2026-12-20-p2-13l-current-head-refresh.md)
+- [P2.13l/P5.7b.6 raw captures](evidence/2026-12-20-p2-13l-current-head-refresh/)
+- [P2.10 inter-GPU peer transfer benchmark, 2026-12-20](2026-12-20-p2-10-peer-transfer.md)
+- [P2.10 raw peer-bench JSON](evidence/2026-12-20-p2-10-peer-transfer/peer-bench.json)
 - [P0.7 passive T5500 availability refresh, 2026-12-09 07:16 UTC](2026-12-09-p0-7-availability-refresh-0716.md)
 - [AI work record — P0.7 availability refresh](2026-12-09-ai-work-p0-7-refresh-0716.md)
 - [P0.7 raw passive snapshot](evidence/2026-12-09-p0-7-t5500-availability-0716.txt)
