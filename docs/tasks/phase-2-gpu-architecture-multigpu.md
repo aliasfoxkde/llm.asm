@@ -1,6 +1,6 @@
 # P2 — GPU architecture compatibility and multi-GPU
 
-**Phase status:** in progress (P2.1–P2.2, P2.7–P2.9, and P2.15 complete; P2.3–P2.6 and P2.10–P2.14 remain blocked or partial; CC7 support is experimental and limited to Qwen3)
+**Phase status:** in progress (P2.1–P2.2, P2.7–P2.10, and P2.15 complete; P2.3–P2.6 and P2.11–P2.14 remain blocked or partial; CC7 support is experimental and limited to Qwen3)
 **Prerequisites:** P0 source/hardware inventory accepted; preserve per-device idle/lock checks and the configured power cap. T5500 permits bounded single-GPU1 tests by user authorization; sustained stress and dual-GPU tests remain physically gated.
 **Primary output:** explicit per-architecture capability matrix and measured single-/multi-GPU execution.
 
