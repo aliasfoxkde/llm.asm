@@ -13,7 +13,13 @@ from typing import Any
 
 from inkling_graph_plan import build_visit_plan
 from inkling_loop_reference import InklingLoopConfig
-from inkling_state_layout import build_conv_state_slices, build_state_layout, resolve_kv_cache_cells
+from inkling_state_layout import (
+    _layer_values,
+    _positive_int,
+    build_conv_state_slices,
+    build_state_layout,
+    resolve_kv_cache_cells,
+)
 from inkling_tensor_views import InklingTensorCatalog
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,6 +161,129 @@ class InklingStateLayoutTests(unittest.TestCase):
             resolve_kv_cache_cells(
                 self.layout, kv_size=1 << 32, n_swa=1024, n_seq_max=1, n_ubatch=128, unified=False
             )
+
+    def test_positive_int_helper_rejects_invalid_values(self) -> None:
+        """_positive_int rejects missing, zero, negative, and non-integer values."""
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            _positive_int({}, "x")
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            _positive_int({"x": 0}, "x")
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            _positive_int({"x": -1}, "x")
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            _positive_int({"x": "3"}, "x")
+        self.assertEqual(_positive_int({"x": 3}, "x"), 3)
+
+    def test_layer_values_helper_rejects_invalid_values(self) -> None:
+        """_layer_values rejects missing, wrong-length, and non-positive lists."""
+        with self.assertRaisesRegex(ValueError, "one value per physical layer"):
+            _layer_values({}, "x", 2)
+        with self.assertRaisesRegex(ValueError, "one value per physical layer"):
+            _layer_values({"x": [1]}, "x", 2)
+        with self.assertRaisesRegex(ValueError, "positive integers"):
+            _layer_values({"x": [1, 0]}, "x", 2)
+        with self.assertRaisesRegex(ValueError, "positive integers"):
+            _layer_values({"x": [1, "2"]}, "x", 2)
+        self.assertEqual(_layer_values({"x": [1, 2]}, "x", 2), [1, 2])
+
+    def test_state_layout_rejects_cache_length_outside_limits(self) -> None:
+        """build_state_layout rejects a short-conv cache length outside upstream limits."""
+        for cache_length in (1, 65):
+            with self.subTest(cache_length=cache_length):
+                metadata = copy.deepcopy(self.inventory["metadata"])
+                metadata["inkling2_loop.shortconv.l_cache"] = cache_length
+                with self.assertRaisesRegex(ValueError, "outside upstream limits"):
+                    build_state_layout(metadata, self.visits)
+
+    def test_state_layout_rejects_non_boolean_pattern(self) -> None:
+        """build_state_layout rejects a sliding-window pattern without booleans."""
+        metadata = copy.deepcopy(self.inventory["metadata"])
+        metadata["inkling2_loop.attention.sliding_window_pattern"] = [1] * 24
+        with self.assertRaisesRegex(ValueError, "one boolean per physical layer"):
+            build_state_layout(metadata, self.visits)
+
+    def test_state_layout_rejects_key_value_dimension_mismatch(self) -> None:
+        """build_state_layout rejects mismatched key/value head dimensions."""
+        metadata = copy.deepcopy(self.inventory["metadata"])
+        metadata["inkling2_loop.attention.value_length"] = 1
+        with self.assertRaisesRegex(ValueError, "matching key/value head dimensions"):
+            build_state_layout(metadata, self.visits)
+
+    def test_state_layout_rejects_wrong_visit_count(self) -> None:
+        """build_state_layout rejects a visit plan that is not the 48-visit plan."""
+        with self.assertRaisesRegex(ValueError, "48-visit"):
+            build_state_layout(self.inventory["metadata"], self.visits[:10])
+
+    def test_conv_slices_reject_key_value_mismatch_and_bad_pattern(self) -> None:
+        """build_conv_state_slices rejects K/V mismatch and non-boolean patterns."""
+        metadata = copy.deepcopy(self.inventory["metadata"])
+        metadata["inkling2_loop.attention.value_length"] = 1
+        with self.assertRaisesRegex(ValueError, "matching head widths"):
+            build_conv_state_slices(metadata, self.catalog)
+        metadata = copy.deepcopy(self.inventory["metadata"])
+        metadata["inkling2_loop.attention.sliding_window_pattern"] = [1] * 24
+        with self.assertRaisesRegex(ValueError, "one boolean per physical layer"):
+            build_conv_state_slices(metadata, self.catalog)
+
+    def test_conv_slices_reject_nonpositive_history(self) -> None:
+        """build_conv_state_slices rejects a cache length that leaves no history."""
+        metadata = copy.deepcopy(self.inventory["metadata"])
+        metadata["inkling2_loop.shortconv.l_cache"] = 1
+        with self.assertRaisesRegex(ValueError, "positive history"):
+            build_conv_state_slices(metadata, self.catalog)
+
+    def test_kv_cache_cells_reject_non_boolean_flags(self) -> None:
+        """resolve_kv_cache_cells rejects non-boolean unified/swa_full flags."""
+        base = {"kv_size": 2048, "n_swa": 1024, "n_seq_max": 1, "n_ubatch": 128, "unified": False}
+        with self.assertRaisesRegex(ValueError, "must be booleans"):
+            resolve_kv_cache_cells(self.layout, **{**base, "unified": "yes"})
+        with self.assertRaisesRegex(ValueError, "must be booleans"):
+            resolve_kv_cache_cells(self.layout, **{**base, "swa_full": "yes"})
+
+    def test_kv_cache_cells_reject_nonpositive_dimensions(self) -> None:
+        """resolve_kv_cache_cells rejects non-positive uint32 dimensions."""
+        base = {"kv_size": 2048, "n_swa": 1024, "n_seq_max": 1, "n_ubatch": 128, "unified": False}
+        with self.assertRaisesRegex(ValueError, "positive uint32"):
+            resolve_kv_cache_cells(self.layout, **{**base, "kv_size": 0})
+        with self.assertRaisesRegex(ValueError, "positive uint32"):
+            resolve_kv_cache_cells(self.layout, **{**base, "n_seq_max": -1})
+
+    def test_kv_cache_cells_reject_capacity_overflows(self) -> None:
+        """resolve_kv_cache_cells rejects sliding-window and padded capacity overflows."""
+        uint32_max = (1 << 32) - 1
+        with self.assertRaisesRegex(ValueError, "sliding-window cache capacity overflows"):
+            resolve_kv_cache_cells(
+                self.layout,
+                kv_size=2048,
+                n_swa=uint32_max,
+                n_seq_max=2,
+                n_ubatch=128,
+                unified=True,
+            )
+        with self.assertRaisesRegex(ValueError, "padded sliding-window cache capacity overflows"):
+            resolve_kv_cache_cells(
+                self.layout,
+                kv_size=uint32_max,
+                n_swa=uint32_max - 128,
+                n_seq_max=1,
+                n_ubatch=128,
+                unified=False,
+            )
+
+    def test_kv_cache_cells_swa_full_uses_kv_size(self) -> None:
+        """resolve_kv_cache_cells returns kv_size for both cells when swa_full is set."""
+        self.assertEqual(
+            resolve_kv_cache_cells(
+                self.layout,
+                kv_size=2048,
+                n_swa=1024,
+                n_seq_max=1,
+                n_ubatch=128,
+                unified=False,
+                swa_full=True,
+            ),
+            (2048, 2048),
+        )
 
 
 if __name__ == "__main__":
