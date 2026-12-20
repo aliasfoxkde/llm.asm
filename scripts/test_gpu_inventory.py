@@ -56,6 +56,20 @@ class GpuInventoryTests(unittest.TestCase):
             },
         )
 
+    def test_gen_label_formats_generation_or_returns_none(self) -> None:
+        self.assertEqual(gpu_inventory.gen_label("4"), "Gen4")
+        self.assertEqual(gpu_inventory.gen_label(" 2 "), "Gen2")
+        self.assertIsNone(gpu_inventory.gen_label("n/a"))
+        self.assertIsNone(gpu_inventory.gen_label(""))
+
+    def test_width_label_normalizes_width_or_returns_none(self) -> None:
+        self.assertEqual(gpu_inventory.width_label("16"), "x16")
+        self.assertEqual(gpu_inventory.width_label("x8"), "x8")
+        self.assertEqual(gpu_inventory.width_label(" x16 "), "x16")
+        self.assertIsNone(gpu_inventory.width_label(""))
+        self.assertIsNone(gpu_inventory.width_label("N/A"))
+        self.assertIsNone(gpu_inventory.width_label("n/a"))
+
     def test_reports_static_ptx_compatibility_without_claiming_execution(self) -> None:
         rows = [
             {
