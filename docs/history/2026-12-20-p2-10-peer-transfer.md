@@ -43,5 +43,5 @@ rely on the error code to detect disabled peer access on this driver.
 
 ## Evidence
 
-- [Raw JSON](../evidence/2026-12-20-p2-10-peer-transfer/peer-bench.json)
-- [Script](../../../scripts/benchmark_gpu_peer_transfer.py)
+- [Raw JSON](evidence/2026-12-20-p2-10-peer-transfer/peer-bench.json)
+- [Script](../../scripts/benchmark_gpu_peer_transfer.py)
