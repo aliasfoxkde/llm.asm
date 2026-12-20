@@ -85,6 +85,72 @@ class InklingRuntimeSchemaTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pinned GGUF"):
             build_proposal(inv, manifest, "inventory.json")
 
+    def test_non_inkling_manifest_architecture_rejects(self) -> None:
+        """build_proposal rejects a model manifest whose architecture is not Inkling2Loop."""
+        inv, manifest = fixture()
+        manifest["base_model"]["architecture"] = "qwen3"
+        with self.assertRaisesRegex(ValueError, "not Inkling2Loop"):
+            build_proposal(inv, manifest, "inventory.json")
+
+    def test_candidate_byte_mismatch_rejects(self) -> None:
+        """build_proposal rejects when the pinned candidate byte size differs."""
+        inv, manifest = fixture()
+        manifest["gguf_candidates"][0]["bytes"] += 1
+        with self.assertRaisesRegex(ValueError, "pinned GGUF candidate"):
+            build_proposal(inv, manifest, "inventory.json")
+
+    def test_gguf_metadata_mismatch_rejects(self) -> None:
+        """build_proposal rejects when GGUF metadata disagrees with the manifest config."""
+        inv, manifest = fixture()
+        inv["metadata"]["inkling2_loop.block_count"] = 5
+        with self.assertRaisesRegex(ValueError, "GGUF metadata mismatch"):
+            build_proposal(inv, manifest, "inventory.json")
+
+    def test_varying_loop_metadata_rejects(self) -> None:
+        """build_proposal rejects loop metadata that is not fixed-count."""
+        inv, manifest = fixture()
+        inv["metadata"]["inkling2_loop.loop.varying"] = True
+        with self.assertRaisesRegex(ValueError, "fixed-count loop"):
+            build_proposal(inv, manifest, "inventory.json")
+
+    def test_tensor_count_mismatch_rejects(self) -> None:
+        """build_proposal rejects when the tensor list length differs from tensor_count."""
+        inv, manifest = fixture()
+        inv["tensor_count"] = 3
+        with self.assertRaisesRegex(ValueError, "inventory count or names"):
+            build_proposal(inv, manifest, "inventory.json")
+
+    def test_duplicate_tensor_names_reject(self) -> None:
+        """build_proposal rejects duplicate tensor names."""
+        inv, manifest = fixture()
+        inv["tensors"] = [{"name": "a"}, {"name": "a"}]
+        with self.assertRaisesRegex(ValueError, "inventory count or names"):
+            build_proposal(inv, manifest, "inventory.json")
+
+    def test_unsupported_schema_rejects(self) -> None:
+        """validate_proposal rejects an unsupported schema identifier."""
+        inv, manifest = fixture()
+        proposal = build_proposal(inv, manifest, "inventory.json")
+        proposal["schema"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "unsupported proposal schema"):
+            validate_proposal(proposal)
+
+    def test_unsupported_schema_version_rejects(self) -> None:
+        """validate_proposal rejects an unsupported schema version."""
+        inv, manifest = fixture()
+        proposal = build_proposal(inv, manifest, "inventory.json")
+        proposal["schema_version"] = 2
+        with self.assertRaisesRegex(ValueError, "unsupported proposal schema"):
+            validate_proposal(proposal)
+
+    def test_visit_mismatch_rejects(self) -> None:
+        """validate_proposal rejects visits that differ from the derived expectation."""
+        inv, manifest = fixture()
+        proposal = build_proposal(inv, manifest, "inventory.json")
+        proposal["visits"][0]["physical_layer"] = 99
+        with self.assertRaisesRegex(ValueError, "execution visits"):
+            validate_proposal(proposal)
+
 
 if __name__ == "__main__":
     unittest.main()
