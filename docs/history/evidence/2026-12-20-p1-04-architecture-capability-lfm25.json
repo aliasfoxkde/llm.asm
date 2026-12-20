@@ -1,0 +1,41 @@
+{
+  "format": "llm-asm-architecture-capability-v1",
+  "generated_at_utc": "2026-12-20T00:00:00Z",
+  "architecture": {
+    "family": "lfm2.5-24b-a2b",
+    "name": null,
+    "reported_by": "Liquid AI model card",
+    "layers": 40,
+    "context_limit_tokens": 131072
+  },
+  "attention": {
+    "kinds": ["gqa", "short_conv"],
+    "kv_heads": null,
+    "head_dim": null,
+    "local_window_tokens": null
+  },
+  "moe": {
+    "routed_experts": 64,
+    "top_k": 4,
+    "shared_expert": null
+  },
+  "loop": null,
+  "lookup_table": null,
+  "speculative": null,
+  "state": {
+    "kv": true,
+    "recurrent": false,
+    "conv": true,
+    "per_pass": false,
+    "slots": null
+  },
+  "kernels_required": [
+    "gqa",
+    "double_gated_short_conv",
+    "moe_router_top4"
+  ],
+  "quantization_supported": ["Q8_0", "Q4_K_M", "QAD_Q4_0"],
+  "evidence": [
+    "docs/research/2026-12-model-architecture-landscape.md"
+  ]
+}

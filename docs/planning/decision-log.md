@@ -114,3 +114,13 @@ This is the durable record of decisions and current proposals. Task status lives
 **Rationale:** the user intends to use Qwen4 for Infra and has staged Qwen4 artifacts and preliminary T5500 results. Qwen4 is a different architecture from the current Qwen3 assembler path; local artifacts include hybrid attention, PLE/Engram and MTP assets. The assertion that it beats Inkling across every quality and speed metric is a hypothesis requiring matched tests.
 **Validation:** P0.19a inventory only; P0.19b and architecture-specific implementation remain open.
 **References:** [Qwen4 readiness research](../research/2026-12-05-qwen4-model-target.md), [T5500 inventory](../history/evidence/2026-12-05-qwen4-t5500-audit.json), [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B).
+
+## D-014 — Direct mmap GGUF over normalized internal container
+
+**Date:** 2026-12-20
+**Status:** accepted architecture; implementation awaits P2-06–P2-08
+**Decision:** use direct mmap of GGUF files as the canonical model backing. Do not introduce a normalized internal container format. The runtime will mmap GGUF shards directly, validate tensor offsets/alignment/overlap at load time, and access tensor data through mapped pages. Large lookup tables (PLE/Engram) will use the same mmap backing with bounded pinned staging windows and per-GPU VRAM caches.
+**Rationale:** GGUF is the target model format with existing tooling, validation and ecosystem support. Direct mmap avoids conversion overhead, preserves file integrity, enables lazy loading and page-cache sharing, and aligns with the heterogeneous memory architecture's canonical read-only backing model. A normalized container would add complexity, require a separate validation path, and duplicate storage without clear benefit. The existing GGUF parser (P2-03/04/05) already validates structure, offsets and alignment; the dequant reference (P2-06) and loader (P2-08) will operate on mmap'd GGUF data.
+**Validation:** P2-06 dequant reference matches llama.cpp parity on mmap'd GGUF; P2-08 loader successfully loads and executes a model from mmap'd GGUF; P3.2–P3.9 table staging benchmarks show mmap backing meets latency/bandwidth requirements.
+**Constraints:** no normalized container format; all model access through mmap'd GGUF; bounded pinned staging for GPU access; explicit tensor validation at load time.
+**References:** [GGUF parser tests](../history/2026-12-20-p2-03-04-05-parser-validation.md), [heterogeneous memory architecture](../research/2026-12-03-heterogeneous-memory-residency.md#42-shared-host-resident-n-gram--ple-table), [CPU quant hybrid research](../research/2026-12-03-cpu-quant-hybrid.md#shared-n-gram--ple-table-across-cpu-and-multiple-gpus).

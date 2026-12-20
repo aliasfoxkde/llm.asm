@@ -1,0 +1,49 @@
+{
+  "format": "llm-asm-architecture-capability-v1",
+  "generated_at_utc": "2026-12-20T00:00:00Z",
+  "architecture": {
+    "family": "inkling-2-mini",
+    "name": null,
+    "reported_by": "vLLM architecture recipe",
+    "layers": 24,
+    "context_limit_tokens": null
+  },
+  "attention": {
+    "kinds": ["gqa"],
+    "kv_heads": 8,
+    "head_dim": 128,
+    "local_window_tokens": 1024
+  },
+  "moe": {
+    "routed_experts": 128,
+    "top_k": 8,
+    "shared_expert": false
+  },
+  "loop": {
+    "core_layers": [6, 18],
+    "passes": 3,
+    "gate_rank": 64
+  },
+  "lookup_table": null,
+  "speculative": {
+    "methods": ["dflash2", "dspark"]
+  },
+  "state": {
+    "kv": true,
+    "recurrent": true,
+    "conv": true,
+    "per_pass": true,
+    "slots": 48
+  },
+  "kernels_required": [
+    "gqa",
+    "loop_message_gate",
+    "moe_router_top8",
+    "conv_state"
+  ],
+  "quantization_supported": ["IQ3_S"],
+  "evidence": [
+    "docs/research/2026-12-02-inkling-dflash2.md",
+    "docs/research/2026-12-04-inkling2loop-runtime-gap.md"
+  ]
+}

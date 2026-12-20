@@ -1,0 +1,39 @@
+{
+  "format": "llm-asm-architecture-capability-v1",
+  "generated_at_utc": "2026-12-20T00:00:00Z",
+  "architecture": {
+    "family": "ternary-bonsai-1.7b",
+    "name": null,
+    "reported_by": "llm.asm GPU baseline",
+    "layers": 28,
+    "context_limit_tokens": 32768
+  },
+  "attention": {
+    "kinds": ["gqa"],
+    "kv_heads": 8,
+    "head_dim": 128,
+    "local_window_tokens": null
+  },
+  "moe": null,
+  "loop": null,
+  "lookup_table": null,
+  "speculative": {
+    "methods": ["mtp"]
+  },
+  "state": {
+    "kv": true,
+    "recurrent": false,
+    "conv": false,
+    "per_pass": false,
+    "slots": null
+  },
+  "kernels_required": [
+    "gqa",
+    "ternary_q2_matmul"
+  ],
+  "quantization_supported": ["ternary", "Q2_0"],
+  "evidence": [
+    "docs/research/2026-11-landscape.md",
+    "docs/knowledge/baselines.md"
+  ]
+}

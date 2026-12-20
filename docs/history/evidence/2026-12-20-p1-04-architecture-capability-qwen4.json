@@ -1,0 +1,51 @@
+{
+  "format": "llm-asm-architecture-capability-v1",
+  "generated_at_utc": "2026-12-20T00:00:00Z",
+  "architecture": {
+    "family": "qwen4-35b-a3b",
+    "name": "qwen4exp",
+    "reported_by": "upstream llama.cpp model description",
+    "layers": 40,
+    "context_limit_tokens": 1048576
+  },
+  "attention": {
+    "kinds": ["gated_deltanet", "qsa"],
+    "kv_heads": null,
+    "head_dim": null,
+    "local_window_tokens": null
+  },
+  "moe": {
+    "routed_experts": 256,
+    "top_k": 8,
+    "shared_expert": true
+  },
+  "loop": null,
+  "lookup_table": {
+    "role": "ngram",
+    "width": 128,
+    "rows": 160003584
+  },
+  "speculative": {
+    "methods": ["mtp", "dflash2", "dspark", "ngram"]
+  },
+  "state": {
+    "kv": true,
+    "recurrent": true,
+    "conv": false,
+    "per_pass": false,
+    "slots": null
+  },
+  "kernels_required": [
+    "gated_deltanet",
+    "qsa_indexer",
+    "moe_router_top8",
+    "ngram_lookup",
+    "hyperconnection_mixer"
+  ],
+  "quantization_supported": ["IQ3_XXS", "BF16"],
+  "evidence": [
+    "docs/research/2026-12-model-architecture-landscape.md",
+    "docs/research/2026-12-05-qwen4-model-target.md",
+    "docs/history/evidence/2026-12-09-qwen4-ista-gpu1-chat-smoke/manifest.json"
+  ]
+}

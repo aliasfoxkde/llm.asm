@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aliasfoxkde.github.io/llm.asm/formats/architecture-capability-v1.schema.json",
+  "title": "llm.asm architecture capability v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "generated_at_utc",
+    "architecture",
+    "attention",
+    "moe",
+    "loop",
+    "lookup_table",
+    "speculative",
+    "state",
+    "kernels_required",
+    "quantization_supported",
+    "evidence"
+  ],
+  "properties": {
+    "format": {"const": "llm-asm-architecture-capability-v1"},
+    "generated_at_utc": {"type": "string", "format": "date-time"},
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "name", "reported_by", "layers", "context_limit_tokens"],
+      "properties": {
+        "family": {"type": "string", "minLength": 1},
+        "name": {"type": ["string", "null"]},
+        "reported_by": {"type": ["string", "null"]},
+        "layers": {"type": ["integer", "null"], "minimum": 1},
+        "context_limit_tokens": {"type": ["integer", "null"], "minimum": 1}
+      }
+    },
+    "attention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kinds", "kv_heads", "head_dim", "local_window_tokens"],
+      "properties": {
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"enum": ["gqa", "mqa", "qsa", "gated_deltanet", "short_conv", "dense"]}
+        },
+        "kv_heads": {"type": ["integer", "null"], "minimum": 1},
+        "head_dim": {"type": ["integer", "null"], "minimum": 1},
+        "local_window_tokens": {"type": ["integer", "null"], "minimum": 1}
+      }
+    },
+    "moe": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["routed_experts", "top_k", "shared_expert"],
+          "properties": {
+            "routed_experts": {"type": ["integer", "null"], "minimum": 1},
+            "top_k": {"type": ["integer", "null"], "minimum": 1},
+            "shared_expert": {"type": ["boolean", "null"]}
+          }
+        }
+      ]
+    },
+    "loop": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["core_layers", "passes", "gate_rank"],
+          "properties": {
+            "core_layers": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "integer", "minimum": 0}
+            },
+            "passes": {"type": ["integer", "null"], "minimum": 1},
+            "gate_rank": {"type": ["integer", "null"], "minimum": 1}
+          }
+        }
+      ]
+    },
+    "lookup_table": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "width", "rows"],
+          "properties": {
+            "role": {"enum": ["ngram", "engram"]},
+            "width": {"type": ["integer", "null"], "minimum": 1},
+            "rows": {"type": ["integer", "null"], "minimum": 1}
+          }
+        }
+      ]
+    },
+    "speculative": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["methods"],
+          "properties": {
+            "methods": {
+              "type": "array",
+              "items": {"enum": ["mtp", "dflash2", "dspark", "ngram", "eagle3"]}
+            }
+          }
+        }
+      ]
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kv", "recurrent", "conv", "per_pass", "slots"],
+      "properties": {
+        "kv": {"type": "boolean"},
+        "recurrent": {"type": "boolean"},
+        "conv": {"type": "boolean"},
+        "per_pass": {"type": "boolean"},
+        "slots": {"type": ["integer", "null"], "minimum": 1}
+      }
+    },
+    "kernels_required": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "quantization_supported": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import struct
@@ -56,7 +57,12 @@ class Reader:
     def __exit__(self, exc_type, exc, traceback):
         self.file.close()
 
+    # A corrupted length field must fail closed, not attempt a huge allocation.
+    MAX_STRING_BYTES = 1 << 30
+
     def read(self, size: int) -> bytes:
+        if size > self.MAX_STRING_BYTES:
+            raise ValueError(f"GGUF field length {size} exceeds the reader bound")
         data = self.file.read(size)
         if len(data) != size:
             raise ValueError("truncated GGUF header")
@@ -163,6 +169,8 @@ class Reader:
             rows = math.prod(shape[1:])
             byte_size = (shape[0] // block_elements) * block_bytes * rows
             absolute_offset = data_offset + relative_offset
+            if absolute_offset % alignment:
+                raise ValueError(f"unaligned tensor offset: {name}")
             if absolute_offset + byte_size > file_size:
                 raise ValueError(f"tensor extends beyond file: {name}")
             tensors.append(
@@ -178,6 +186,15 @@ class Reader:
                     "alignment": absolute_offset % alignment,
                 }
             )
+        # GGUF tensor payloads must not overlap; directory order is not
+        # guaranteed to be offset order, so validate on a sorted view.
+        intervals = sorted(
+            (tensor["offset"], tensor["offset"] + tensor["byte_size"], tensor["name"])
+            for tensor in tensors
+        )
+        for (_start_a, end_a, name_a), (start_b, _, name_b) in itertools.pairwise(intervals):
+            if start_b < end_a:
+                raise ValueError(f"overlapping tensors: {name_a} / {name_b}")
         return {
             "file": self.path.name,
             "file_size": file_size,
