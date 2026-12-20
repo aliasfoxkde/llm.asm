@@ -1,0 +1,11 @@
+mode,repetition,pair_wall_seconds
+serial,1,0.933063
+concurrent,1,0.750301
+serial,2,0.896033
+concurrent,2,0.740167
+serial,3,0.917931
+concurrent,3,0.751207
+GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 16384 MiB, 0 %, 25.92 W, 150.00 W, 45
+GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 16384 MiB, 0 %, 60.63 W, 150.00 W, 52
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14899 MiB, 16384 MiB, 92 %, 123.73 W, 150.00 W, 82
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 16384 MiB, 0 %, 60.59 W, 150.00 W, 52

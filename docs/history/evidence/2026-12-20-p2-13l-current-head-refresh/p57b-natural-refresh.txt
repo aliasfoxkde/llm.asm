@@ -1,0 +1,15 @@
+[asm-llm] prefill: 1024 tok in 244118.56 ms (4.19 tok/s)
+[asm-llm] decode : 1 tok in 0.05 ms (21491.51 tok/s, threads=5)
+[asm-llm] prefill: 1024 tok in 242936.09 ms (4.22 tok/s)
+[asm-llm] decode : 1 tok in 0.04 ms (23454.91 tok/s, threads=5)
+[asm-llm] prefill: 1024 tok in 244015.82 ms (4.20 tok/s)
+[asm-llm] decode : 1 tok in 0.05 ms (21361.59 tok/s, threads=5)
+[asm-llm] prefill: 1024 tok in 2002.09 ms (511.46 tok/s)
+[asm-llm] decode : 1 tok in 0.05 ms (21666.59 tok/s, threads=1)
+[asm-llm] prefill: 1024 tok in 2009.07 ms (509.69 tok/s)
+[asm-llm] decode : 1 tok in 0.05 ms (20544.43 tok/s, threads=1)
+[asm-llm] prefill: 1024 tok in 2011.63 ms (509.04 tok/s)
+[asm-llm] decode : 1 tok in 0.05 ms (19202.34 tok/s, threads=1)
+GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 16384 MiB, 0 %, 57.30 W, 150.00 W, 53
+0, GPU-cdc2564a-ac60-dcd0-0664-580086167182, 14899 MiB, 16384 MiB, 29 %, 179.58 W, 150.00 W, 79
+1, GPU-027a17b6-6c89-5218-6011-b90f4980362d, 0 MiB, 16384 MiB, 0 %, 57.26 W, 150.00 W, 53
