@@ -1,0 +1,40 @@
+{
+  "devices": [
+    {
+      "index": 0,
+      "handle": 0,
+      "uuid": "cdc2564aac60dcd00664580086167182"
+    },
+    {
+      "index": 1,
+      "handle": 1,
+      "uuid": "027a17b66c8952186011b90f4980362d"
+    }
+  ],
+  "pairs": [
+    {
+      "from": 0,
+      "to": 1,
+      "can_access_peer": true,
+      "integrity_ok": true,
+      "bandwidth_gbs": 5.049,
+      "bandwidth_ms_median": 13.2999,
+      "latency_us_median": 37.22,
+      "disabled_peer_copy_error_code": 0,
+      "disabled_peer_copy_failed": false,
+      "disabled_peer_copy_gbs": 5.51
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "can_access_peer": true,
+      "integrity_ok": true,
+      "bandwidth_gbs": 5.064,
+      "bandwidth_ms_median": 13.3123,
+      "latency_us_median": 39.36,
+      "disabled_peer_copy_error_code": 0,
+      "disabled_peer_copy_failed": false,
+      "disabled_peer_copy_gbs": 5.552
+    }
+  ]
+}
