@@ -193,6 +193,66 @@ class InklingTensorViewTests(unittest.TestCase):
         self.assertFalse(result["payload_decoded"])
         self.assertFalse(result["inference_performed"])
 
+    def test_nonpositive_hash_block_size_rejected(self):
+        """VerifiedTensorPayloads rejects a non-positive hash block size."""
+        catalog = self.payload_catalog(b"payload")
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + b"payload")
+            file.flush()
+            with self.assertRaisesRegex(ValueError, "hash block size"):
+                VerifiedTensorPayloads(catalog, file.name, hash_block_bytes=0)
+
+    def test_read_range_rejects_non_integer_and_negative_arguments(self):
+        """read_range rejects non-integer, negative, and zero-length arguments."""
+        payload = bytes(range(37))
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            with VerifiedTensorPayloads(catalog, file.name) as reader:
+                with self.assertRaisesRegex(ValueError, "outside"):
+                    reader.read_range("test.weight", -1, 4)
+                with self.assertRaisesRegex(ValueError, "outside"):
+                    reader.read_range("test.weight", 0, 0)
+                with self.assertRaisesRegex(ValueError, "outside"):
+                    reader.read_range("test.weight", 1.5, 4)
+                with self.assertRaisesRegex(ValueError, "outside"):
+                    reader.read_range("test.weight", 0, "4")
+
+    def test_read_range_rejects_unknown_tensor(self):
+        """read_range rejects a tensor name absent from the catalog."""
+        payload = bytes(range(37))
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            with VerifiedTensorPayloads(catalog, file.name) as reader:
+                with self.assertRaises(KeyError):
+                    reader.read_range("missing.weight", 0, 4)
+
+    def test_iter_chunks_rejects_unknown_tensor(self):
+        """iter_chunks rejects a tensor name absent from the catalog."""
+        payload = bytes(range(37))
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            with VerifiedTensorPayloads(catalog, file.name) as reader:
+                with self.assertRaises(KeyError):
+                    list(reader.iter_chunks("missing.weight", 8))
+
+    def test_context_manager_closes_reader(self):
+        """The context manager closes the underlying file descriptor."""
+        payload = bytes(range(37))
+        catalog = self.payload_catalog(payload)
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(bytes(32) + payload)
+            file.flush()
+            with VerifiedTensorPayloads(catalog, file.name) as reader:
+                self.assertGreaterEqual(reader.fileno(), 0)
+            with self.assertRaises(ValueError):
+                reader.read_range("test.weight", 0, 4)
+
 
 if __name__ == "__main__":
     unittest.main()
