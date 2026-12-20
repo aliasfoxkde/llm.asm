@@ -75,6 +75,49 @@ class InklingLoopReferenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "run once"):
             pinned_inkling_mini_config().state_slot(2, 1)
 
+    def test_validate_rejects_nonpositive_physical_layers(self) -> None:
+        """validate rejects a non-positive physical layer count."""
+        with self.assertRaisesRegex(ValueError, "physical_layers must be positive"):
+            InklingLoopConfig(0, 6, 18, 3, 64).validate()
+        with self.assertRaisesRegex(ValueError, "physical_layers must be positive"):
+            InklingLoopConfig(-1, 6, 18, 3, 64).validate()
+
+    def test_validate_rejects_out_of_bounds_loop_range(self) -> None:
+        """validate rejects a loop range that is not in-bounds half-open."""
+        with self.assertRaisesRegex(ValueError, "loop range"):
+            InklingLoopConfig(24, -1, 18, 3, 64).validate()
+        with self.assertRaisesRegex(ValueError, "loop range"):
+            InklingLoopConfig(24, 6, 25, 3, 64).validate()
+
+    def test_validate_rejects_nonpositive_passes_and_gate_rank(self) -> None:
+        """validate rejects non-positive pass counts and gate rank."""
+        with self.assertRaisesRegex(ValueError, "passes must be positive"):
+            InklingLoopConfig(24, 6, 18, 0, 64).validate()
+        with self.assertRaisesRegex(ValueError, "gate_rank must be positive"):
+            InklingLoopConfig(24, 6, 18, 3, 0).validate()
+
+    def test_core_width_and_cache_slot_count(self) -> None:
+        """core_width and cache_slot_count derive from the validated config."""
+        config = InklingLoopConfig(24, 6, 18, 3, 64)
+        self.assertEqual(config.core_width, 12)
+        self.assertEqual(config.cache_slot_count, 48)
+
+    def test_weight_layer_and_state_slot_reject_out_of_range_layer(self) -> None:
+        """weight_layer and state_slot reject a physical layer outside the model."""
+        config = InklingLoopConfig(24, 6, 18, 3, 64)
+        with self.assertRaisesRegex(ValueError, "physical layer index out of range"):
+            config.weight_layer(24)
+        with self.assertRaisesRegex(ValueError, "physical layer index out of range"):
+            config.state_slot(24)
+
+    def test_state_slot_rejects_pass_index_on_prelude_and_suffix(self) -> None:
+        """state_slot rejects a nonzero pass index on prelude and suffix layers."""
+        config = InklingLoopConfig(24, 6, 18, 3, 64)
+        with self.assertRaisesRegex(ValueError, "prelude and suffix layers run once"):
+            config.state_slot(2, 1)
+        with self.assertRaisesRegex(ValueError, "prelude and suffix layers run once"):
+            config.state_slot(20, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
