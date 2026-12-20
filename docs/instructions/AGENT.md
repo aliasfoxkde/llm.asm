@@ -6,9 +6,10 @@
 
 Work as a precise engineering agent on the existing `llm.asm` codebase. Preserve correctness and traceability while progressively improving CPU inference, NVIDIA GPU support, heterogeneous memory, quantization, expert residency, autotuning and user-facing configuration.
 
-The two target systems are:
-- Fedora: Intel i5-13600K, RTX 5060 Ti 16GB, 32GB RAM.
-- Dell Precision T5500: Intel Xeon X5675, 2× V100 16GB, 96GB RAM reported; verify installed details and physical compatibility.
+The three target systems are:
+- MiniPC (local agent host): AMD Ryzen 7 5700U, 32GB RAM, no dedicated GPU. IPv4 192.168.0.201.
+- Fedora (infra host): Intel i5-13600K, RTX 5060 Ti 16GB, 32GB RAM. IPv4 192.168.0.202. Running Qwen4-35B-A3B model for infrastructure.
+- Dell Precision T5500 (experimental): Intel Xeon X5675, 2× V100 16GB, 96GB RAM. IPv4 192.168.0.203. Full control authorized for experiments.
 
 Read the current hardware research and task checklists before acting. Treat user-provided inventory as target information, not a substitute for runtime discovery.
 
