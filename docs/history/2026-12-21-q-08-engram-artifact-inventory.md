@@ -17,13 +17,13 @@
 ### 2. Qwen4-35B-A3B-engram-BF16.gguf_file
 - **Path:** `/data/models/qwen4-test/engram-ab/engram/Qwen4-35B-A3B-engram-BF16.gguf_file`
 - **Size:** 40,960,917,696 bytes (39 GB)
-- **SHA-256:** Computing (backgrounded)
-- **Format:** BF16 Engram sidecar (appears identical to ngram artifact)
+- **SHA-256:** `2cf77ce1e61964fd7f6ed9e2e8a478f2ee01ecb8a1ec0a589946b824c73cefc0`
+- **Format:** BF16 Engram sidecar (different hash from ngram artifact)
 
 ### 3. mtp-Qwen4-35B-A3B-Q8_0.gguf
 - **Path:** `/data/models/qwen4-test/engram-ab/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf`
 - **Size:** 2,006,805,984 bytes (1.9 GB)
-- **SHA-256:** Computing (backgrounded)
+- **SHA-256:** `397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89`
 - **Format:** Q8_0 MTP (Multi-Token Prediction) artifact
 
 ## Missing artifacts
