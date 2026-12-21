@@ -11,6 +11,7 @@ from verify_inkling_layer4_moe_ffn import (
     MOE_SOURCE_SHA256,
     SOURCE_REVISION,
     STAGE_SHAPES,
+    sigmoid,
 )
 
 
@@ -58,3 +59,20 @@ def test_moe_fragments_structure() -> None:
     """MOE_FRAGMENTS is a tuple."""
     assert isinstance(MOE_FRAGMENTS, tuple)
     assert len(MOE_FRAGMENTS) > 0
+
+
+def test_sigmoid_zero() -> None:
+    """sigmoid(0) returns 0.5."""
+    assert sigmoid(0.0) == 0.5
+
+
+def test_sigmoid_positive() -> None:
+    """sigmoid returns values in (0.5, 1) for positive inputs."""
+    result = sigmoid(1.0)
+    assert 0.5 < result < 1.0
+
+
+def test_sigmoid_negative() -> None:
+    """sigmoid returns values in (0, 0.5) for negative inputs."""
+    result = sigmoid(-1.0)
+    assert 0.0 < result < 0.5
