@@ -26,6 +26,7 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 - [Agent handoff — model, Engram and platform research program](2026-12-agent-handoff.md) — execution guidance for the research program.
 - [Agent quickstart — research branch](2026-12-agent-quickstart.md) — onboarding for the research branch.
 - [Atomic task register — platform research](2026-12-atomic-task-register.md) — atomic task breakdown for platform research.
+- [Inkling IQ3_S minimal CPU runtime foundation contract](2026-12-20-inkling-runtime-foundation-contract.md) — smallest executable Inkling runtime boundary and IR-01..IR-15 atomic breakdown.
 - [Engram artifact, memory and benchmark contract](2026-12-engram-artifact-and-benchmark-contract.md) — Engram artifact and benchmark contract.
 - [Parallel chat architecture — cooperative single-session inference](2026-12-parallel-chat-architecture.md) — cooperative single-session inference planning.
 - [Platform architecture and research roadmap](2026-12-platform-architecture-roadmap.md) — platform architecture and research direction.

@@ -125,6 +125,7 @@
 - [P0.10/P4.5 lock-held resource snapshot and manifest](evidence/2026-12-09-fedora-p0-10-p4-5-gate/)
 - [P7.18 automated security/dependency scan evidence, 2026-12-13](2026-12-13-p7-18-security-scan.md)
 - [Gate refresh — Fedora P0.10/P4.5b and T5500 P0.7 remain blocked, 2026-12-14](2026-12-14-gate-refresh.md)
+- [Hardware gate status and decision options — P0.7/P0.10, 2026-12-20](2026-12-20-hardware-gate-status.md)
 - [P4.6a T5500 GPU prefill route audit, 2026-12-08](2026-12-08-p4-6a-t5500-gpu-prefill-route-audit.md)
 - [AI work record — P4.6a GPU prefill audit, 2026-12-08](2026-12-08-ai-work-p4-6a.md)
 - [Inkling IQ3_S bounded GPU1 smoke, 2026-12-08](2026-12-08-inkling-gpu1-smoke.md)
