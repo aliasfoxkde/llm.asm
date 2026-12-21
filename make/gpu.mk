@@ -110,7 +110,7 @@ test-volta-kv-build: $(GPU_VOLTA_KV8_GPU_OBJ) $(GPU_VOLTA_KV16_GPU_OBJ)
 	python3 scripts/audit_isa.py --no-avx $(GPU_VOLTA_KV16_GPU_OBJ)
 
 test-p2-13j-volta-kv-evidence: test-volta-kv-build
-	python3 scripts/test_p2_13j_volta_kv_evidence.py
+	python3 -m pytest scripts/test_p2_13j_volta_kv_evidence.py -v
 
 $(GPU_VOLTA_BUILD):
 	mkdir -p $@
