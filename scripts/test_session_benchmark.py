@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from session_benchmark import _TOOL_TURNS, _USER_TEXTS, ROOT, SYSTEM_TEXT, TOOLS
+from session_benchmark import _TOOL_TURNS, _USER_TEXTS, ROOT, SYSTEM_TEXT, TOOLS, pct, summarize
 
 
 def test_root_path() -> None:
@@ -37,3 +37,37 @@ def test_tool_turns_structure() -> None:
     assert len(_TOOL_TURNS) > 0
     for turn in _TOOL_TURNS:
         assert isinstance(turn, int)
+
+
+def test_pct_empty_list() -> None:
+    """pct returns None for empty list."""
+    assert pct([], 50) is None
+
+
+def test_pct_single_value() -> None:
+    """pct returns the value for single-element list."""
+    assert pct([5.0], 50) == 5.0
+
+
+def test_pct_percentiles() -> None:
+    """pct computes correct percentiles."""
+    values = [1.0, 2.0, 3.0, 4.0, 5.0]
+    assert pct(values, 0) == 1.0
+    assert pct(values, 50) == 3.0
+    assert pct(values, 100) == 5.0
+
+
+def test_summarize_empty_list() -> None:
+    """summarize returns empty dict for empty list."""
+    assert summarize([]) == {}
+
+
+def test_summarize_basic() -> None:
+    """summarize computes correct statistics."""
+    values = [1.0, 2.0, 3.0]
+    result = summarize(values)
+    assert result["n"] == 3
+    assert result["min"] == 1.0
+    assert result["max"] == 3.0
+    assert result["median"] == 2.0
+    assert result["mean"] == 2.0
