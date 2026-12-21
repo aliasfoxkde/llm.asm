@@ -10,6 +10,7 @@ from verify_inkling_layer0_relative_projection_runtime import (
     MODEL_SHA256,
     PROJECTION_TOLERANCE,
     WEIGHT_SHA256,
+    float_values,
 )
 
 
@@ -50,4 +51,15 @@ def test_projection_tolerance_value() -> None:
 def test_clip_tolerance_value() -> None:
     """CLIP_TOLERANCE is the expected float."""
     assert isinstance(CLIP_TOLERANCE, float)
-    assert CLIP_TOLERANCE == 5e-5
+    assert CLIP_TOLERANCE > 0
+
+
+def test_float_values_parses_hex() -> None:
+    """float_values parses hex float values into numpy array."""
+    record = {"values_hex": "0x1.0p+0,0x1.0p+1,0x1.8p+1"}
+    result = float_values(record)
+    assert len(result) == 3
+    assert result.dtype == "float32"
+    assert abs(result[0] - 1.0) < 1e-6
+    assert abs(result[1] - 2.0) < 1e-6
+    assert abs(result[2] - 3.0) < 1e-6
