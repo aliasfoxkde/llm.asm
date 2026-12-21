@@ -6,7 +6,7 @@ from __future__ import annotations
 import io
 import unittest
 
-from verify_bf16_iq3s_reader_inventory import verify_stream
+from verify_bf16_iq3xxs_reader_inventory import verify_stream
 
 
 class BF16ReaderInventoryTests(unittest.TestCase):
