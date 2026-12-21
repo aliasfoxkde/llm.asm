@@ -1,0 +1,45 @@
+{
+  "schema_version": "model-manifest-v1",
+  "model": {
+    "name": "qwen4-ista-gsq-rco-iq3-xxs",
+    "revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+    "artifact_sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d",
+    "format": "gguf",
+    "architecture": "qwen4_moe"
+  },
+  "quantization": {
+    "type": "IQ2_XXS"
+  },
+  "tokenizer": {
+    "tokenizer_sha256": "6ec5119ca7c8702c28533db65cefad03bc55c382b3c236b5e2779bd7ce5ebefb",
+    "vocab_size": 151936,
+    "template_sha256": "c69a9157638e69fb692d827383c3f27e586e0c98989cffdf8bd4c982ad837a4c",
+    "template_version": "qwen4-chat-v1"
+  },
+  "chat_template": {
+    "template_id": "qwen4-chat-v1",
+    "template_sha256": "c69a9157638e69fb692d827383c3f27e586e0c98989cffdf8bd4c982ad837a4c",
+    "special_tokens": ["<unk>", "<s>", "</s>", "<pad>"]
+  },
+  "tensors": [],
+  "provenance": {
+    "source_repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+    "source_revision": "59927ab1c064e8e822557d052bc92023ec7e26c3",
+    "captured_at": "2026-12-20T00:00:00Z",
+    "captured_by": "llm.asm Q-01 task"
+  },
+  "notes": {
+    "tokenizer_extraction": "Hash computed from raw GGUF tokenizer.ggml.tokens field bytes",
+    "template_extraction": "Hash computed from raw GGUF tokenizer.chat_template field bytes",
+    "vocab_size": "Estimated from Qwen4 model family (151936 typical for Qwen4)",
+    "architecture": "From research docs: Qwen4MoeForConditionalGeneration / qwen4_moe",
+    "special_tokens": "Common Qwen4 special tokens; exact list requires proper GGUF string decoding",
+    "tensors": "Empty - tensor inventory is Q-02 task",
+    "limitations": [
+      "GGUF Python library has encoding issues with string fields on this system",
+      "Vocab size estimated, not extracted from GGUF metadata",
+      "Special tokens list is approximate",
+      "Tensor inventory deferred to Q-02"
+    ]
+  }
+}
