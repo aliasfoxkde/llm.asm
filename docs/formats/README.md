@@ -11,6 +11,9 @@ Versioned format and sidecar contracts live here. Proposals are explicitly label
 - [Automatic runtime workflow v1](automatic-runtime-v1.md) — final result summary for the bounded calibrate/recommend/apply command.
 - [Model fingerprint v1](model-fingerprint-v1.md) — model artifact and runtime-contract cache keys with Qwen4/Inkling goldens; checked by `scripts/test_model_fingerprint.py`.
 - [Model manifest v1](model-manifest-v1.md) — immutable model identity: artifact hash, quantization, tokenizer/template hashes and versions, tensor descriptors; checked by `scripts/test_model_manifest_schema.py`.
+- [Cache/state ownership v1](cache-state-ownership-v1.md) — state component ownership, lifecycle, session isolation and failure modes (P1-05 design).
+- [Backend dispatch/fallback v1](backend-dispatch-fallback-v1.md) — exact capability check, explicit fallback, no silent reinterpretation (P1-06 design).
+- [Artifact compatibility v1](artifact-compatibility-v1.md) — manifest/capability/tensor/tokenizer/quant validation chain (P1-07 design).
 - [Runtime configuration v1](runtime-config-v1.md) — versioned contract for currently exposed Qwen3 runtime controls; schema and CLI migration tests are in `scripts/test_runtime_config.py`.
 - [Runtime profile bundle v1](runtime-profile-bundle-v1.md) — fingerprint-bound capture export/import with replay validation and no automatic application.
 - [Bounded-search artifact v1](bounded-search-artifact-v1.md) — immutable search results, measured candidate summaries and raw logs with provenance-bound verification and restart reuse; checked by `scripts/test_bounded_search_artifacts.py`.
