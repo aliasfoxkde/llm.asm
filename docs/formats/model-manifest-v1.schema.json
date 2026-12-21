@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm.asm/formats/model-manifest-v1.schema.json",
+  "title": "Immutable model manifest v1",
+  "description": "Identity and contract record for one model artifact. A valid manifest proves internal consistency of the recorded fields only; it does not prove loadability, quality, or runtime support.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model",
+    "quantization",
+    "tokenizer",
+    "chat_template",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "model-manifest-v1"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "revision", "artifact_sha256", "format", "architecture"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,64}$",
+          "description": "Source repository revision the artifact was captured from."
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the exact artifact bytes. Null is not permitted: an unhashed artifact has no manifest identity."
+        },
+        "format": {
+          "enum": ["gguf", "asmbin", "safetensors"]
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "quantization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "F32",
+            "Q8_0",
+            "Q4_K",
+            "Q5_K",
+            "Q6_K",
+            "IQ2_XXS",
+            "IQ2_XS",
+            "IQ3_XXS",
+            "IQ1_S",
+            "IQ4_NL",
+            "IQ3_S",
+            "IQ2_S",
+            "IQ4_XS",
+            "BF16",
+            "Q2_0"
+          ],
+          "description": "Dominant quantization type; must match the pinned GGML type registry."
+        }
+      }
+    },
+    "tokenizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokenizer_sha256", "vocab_size", "template_sha256", "template_version"],
+      "properties": {
+        "tokenizer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "vocab_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "template_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the chat template source bytes."
+        },
+        "template_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Template identity string; changing it invalidates prompt-segment caches."
+        }
+      }
+    },
+    "chat_template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["template_id", "template_sha256"],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "special_tokens": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "tensors": {
+      "type": "array",
+      "description": "Optional tensor descriptor list. When absent, the inventory lives in a referenced artifact and this manifest carries identity only.",
+      "items": {
+        "$ref": "#/$defs/tensor_descriptor"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_repo", "source_revision", "captured_at"],
+      "properties": {
+        "source_repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,64}$"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "captured_by": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tensor_descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "shape", "type", "block", "offset", "alignment"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:/-]+$"
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "type": {
+          "enum": [
+            "F32",
+            "Q8_0",
+            "Q4_K",
+            "Q5_K",
+            "Q6_K",
+            "IQ2_XXS",
+            "IQ2_XS",
+            "IQ3_XXS",
+            "IQ1_S",
+            "IQ4_NL",
+            "IQ3_S",
+            "IQ2_S",
+            "IQ4_XS",
+            "BF16",
+            "Q2_0"
+          ]
+        },
+        "block": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Elements per quantization block; must match the pinned registry for the declared type."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Absolute byte offset in the artifact; must be a multiple of alignment."
+        },
+        "alignment": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": "model-manifest-v1",
+  "model": {
+    "name": "inkling-iq3-s",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "artifact_sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+    "format": "gguf",
+    "architecture": "inkling"
+  },
+  "quantization": {
+    "type": "IQ3_S"
+  },
+  "tokenizer": {
+    "tokenizer_sha256": "c2f896a9b49d9e050f4aa4ee4b9a204235ea65d6446a117c6e5abe7ddb667f98",
+    "vocab_size": 151936,
+    "template_sha256": "67567fe9b6c2ce5fad2727b60ef431a9459624188751a8f6fc899e43a7a84596",
+    "template_version": "inkling-chat-v1"
+  },
+  "chat_template": {
+    "template_id": "inkling-chat-v1",
+    "template_sha256": "67567fe9b6c2ce5fad2727b60ef431a9459624188751a8f6fc899e43a7a84596"
+  },
+  "tensors": [
+    {
+      "name": "blk.0.attn_q.weight",
+      "shape": [4096, 4096],
+      "type": "IQ3_S",
+      "block": 256,
+      "offset": 1,
+      "alignment": 32
+    }
+  ],
+  "provenance": {
+    "source_repo": "aliasfoxkde/inkling-iq3-s",
+    "source_revision": "f0da1097633dd7c2f5733e4077cff861be122245",
+    "captured_at": "2026-12-20T00:00:00Z"
+  }
+}
