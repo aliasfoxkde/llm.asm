@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 from verify_inkling_control_norm_ffn_branch import (
     CONTROL_TRACE_SHA256,
     CONTROLLER_PROJECTION_SHA256,
@@ -20,6 +21,7 @@ from verify_inkling_control_norm_ffn_branch import (
     MAIN_FFN_MIX_RAW_SHA256,
     RMS_TRACE_SHA256,
     WEIGHT_TRACE_SHA256,
+    ptr,
 )
 
 
@@ -56,3 +58,12 @@ def test_epsilon_value() -> None:
     """EPSILON is the expected float."""
     assert isinstance(EPSILON, float)
     assert EPSILON == 1e-6
+
+
+def test_ptr_returns_ctypes_pointer() -> None:
+    """ptr returns a ctypes pointer to float array data."""
+    arr = np.array([1.0, 2.0, 3.0], dtype=np.float32)
+    result = ptr(arr)
+    assert result is not None
+    # Verify it's a ctypes pointer type
+    assert hasattr(result, "_obj") or hasattr(result, "contents")
