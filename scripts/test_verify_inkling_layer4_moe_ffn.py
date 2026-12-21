@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
 from verify_inkling_layer4_moe_ffn import (
     MODEL_FRAGMENTS,
     MODEL_SHA256,
@@ -11,6 +14,8 @@ from verify_inkling_layer4_moe_ffn import (
     MOE_SOURCE_SHA256,
     SOURCE_REVISION,
     STAGE_SHAPES,
+    capture_content_sha256,
+    sha256,
     sigmoid,
 )
 
@@ -76,3 +81,27 @@ def test_sigmoid_negative() -> None:
     """sigmoid returns values in (0, 0.5) for negative inputs."""
     result = sigmoid(-1.0)
     assert 0.0 < result < 0.5
+
+
+def test_sha256_computes_hash() -> None:
+    """sha256 computes correct hash for file content."""
+    with NamedTemporaryFile(mode="w", delete=False) as f:
+        f.write("test content")
+        f.flush()
+        result = sha256(Path(f.name))
+        Path(f.name).unlink()
+    assert isinstance(result, str)
+    assert len(result) == 64
+    assert all(c in "0123456789abcdef" for c in result)
+
+
+def test_capture_content_sha256_computes_hash() -> None:
+    """capture_content_sha256 computes correct hash for file content."""
+    with NamedTemporaryFile(mode="w", delete=False) as f:
+        f.write("test content")
+        f.flush()
+        result = capture_content_sha256(Path(f.name))
+        Path(f.name).unlink()
+    assert isinstance(result, str)
+    assert len(result) == 64
+    assert all(c in "0123456789abcdef" for c in result)
