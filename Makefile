@@ -71,6 +71,7 @@ EXPERT_RESIDENCY_TEST := $(BUILD)/test_expert_residency
 EXPERT_HOST_STAGING_TEST := $(BUILD)/test_expert_host_staging
 EXPERT_HOST_PROMOTION_CUDA_TEST := $(BUILD)/test_expert_host_promotion_cuda
 EXPERT_DEVICE_PROMOTION_TEST := $(BUILD)/test_expert_device_promotion
+RUNTIME_EXPERT_SEAM_TEST := $(BUILD)/test_runtime_expert_seam
 PINNED_STAGING_CUDA_TEST := $(BUILD)/test_pinned_staging_cuda
 QWEN4_PLE_TRACE_CUDA_TEST := $(BUILD)/test_qwen4_ple_trace_cuda
 QWEN4_PLE_TABLE ?= /data/models/qwen4-test/ISTA-GSQ-RCO-IQ3_XXS/ngram/Qwen4-35B-A3B-ngram-BF16.gguf
@@ -211,7 +212,7 @@ test-inkling-moe-dispatch: $(MOE_DISPATCH_TEST)
 $(INKLING_STATE_TEST): 01-qwen3-inference/test_inkling_state.c shared/inkling_state.c shared/inkling_state.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/inkling_state.c -o $@
 
-.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency test-expert-host-staging test-expert-host-promotion-cuda test-expert-device-promotion gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test gpu-qwen4-ple-trace-benchmark
+.PHONY: test-memory-region test-readonly-file-region test-qwen4-ple test-pinned-staging-pool test-hot-row-cache test-expert-residency test-expert-host-staging test-expert-host-promotion-cuda test-expert-device-promotion test-runtime-expert-seam gpu-pinned-staging-test gpu-host-mapped-read-test gpu-mapped-read-benchmark gpu-async-staging-test gpu-qwen4-ple-trace-benchmark
 $(MEMORY_REGION_TEST): 01-qwen3-inference/test_memory_region.c shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/memory_region.c -o $@
 
@@ -274,6 +275,13 @@ $(EXPERT_DEVICE_PROMOTION_TEST): 01-qwen3-inference/test_expert_device_promotion
 test-expert-device-promotion: $(EXPERT_DEVICE_PROMOTION_TEST)
 	python3 scripts/audit_isa.py --no-avx $(EXPERT_DEVICE_PROMOTION_TEST)
 	$(EXPERT_DEVICE_PROMOTION_TEST)
+
+$(RUNTIME_EXPERT_SEAM_TEST): 01-qwen3-inference/test_runtime_expert_seam.c shared/runtime_expert_seam.c shared/runtime_expert_seam.h shared/hot_row_cache.c shared/hot_row_cache.h shared/expert_residency.c shared/expert_residency.h | $(BUILD)
+	$(CC) $(CFLAGS) -Ishared -o $@ $< shared/runtime_expert_seam.c shared/hot_row_cache.c shared/expert_residency.c -lpthread
+
+test-runtime-expert-seam: $(RUNTIME_EXPERT_SEAM_TEST)
+	python3 scripts/audit_isa.py --no-avx $(RUNTIME_EXPERT_SEAM_TEST)
+	$(RUNTIME_EXPERT_SEAM_TEST)
 
 $(PINNED_STAGING_CUDA_TEST): 01-qwen3-inference/test_pinned_staging_cuda.c shared/pinned_staging_pool.c shared/pinned_staging_pool.h shared/readonly_file_region.c shared/readonly_file_region.h shared/memory_region.c shared/memory_region.h | $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -fno-tree-vectorize -march=x86-64 -mno-avx -mno-avx2 -mno-fma -mno-f16c $< shared/pinned_staging_pool.c shared/readonly_file_region.c shared/memory_region.c -ldl -o $@
