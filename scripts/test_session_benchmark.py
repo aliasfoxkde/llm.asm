@@ -3,7 +3,17 @@
 
 from __future__ import annotations
 
-from session_benchmark import _TOOL_TURNS, _USER_TEXTS, ROOT, SYSTEM_TEXT, TOOLS, pct, summarize
+from session_benchmark import (
+    _TOOL_TURNS,
+    _USER_TEXTS,
+    ROOT,
+    SYSTEM_TEXT,
+    TOOLS,
+    _assistant_text,
+    _user_text,
+    pct,
+    summarize,
+)
 
 
 def test_root_path() -> None:
@@ -71,3 +81,20 @@ def test_summarize_basic() -> None:
     assert result["max"] == 3.0
     assert result["median"] == 2.0
     assert result["mean"] == 2.0
+
+
+def test_user_text_wraps() -> None:
+    """_user_text wraps around the list."""
+    text0 = _user_text(0)
+    text_len = len(_USER_TEXTS)
+    text_wrapped = _user_text(text_len)
+    assert text0 == text_wrapped
+
+
+def test_assistant_text_format() -> None:
+    """_assistant_text includes turn number and varies length."""
+    text0 = _assistant_text(0)
+    text1 = _assistant_text(1)
+    assert "Turn 0:" in text0
+    assert "Turn 1:" in text1
+    assert len(text1) > len(text0)  # turn 1 has extra detail
