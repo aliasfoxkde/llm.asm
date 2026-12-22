@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+import pytest
 from verify_inkling_layer2_moe_ffn import (
     MODEL_FRAGMENTS,
     MODEL_SHA256,
@@ -14,6 +15,7 @@ from verify_inkling_layer2_moe_ffn import (
     MOE_SOURCE_SHA256,
     SOURCE_REVISION,
     STAGE_SHAPES,
+    parse_stage,
     sha256,
     sigmoid,
 )
@@ -92,3 +94,33 @@ def test_sha256_computes_hash() -> None:
     assert isinstance(result, str)
     assert len(result) == 64
     assert all(c in "0123456789abcdef" for c in result)
+
+
+def test_parse_stage_i32_valid() -> None:
+    """parse_stage parses i32 values correctly."""
+    fields = {"shape": "8,8,1,1", "type": "i32", "values_int": ",".join(["1"] * 64)}
+    result = parse_stage("selected_experts", fields)
+    assert len(result) == 64
+    assert all(v == 1 for v in result)
+
+
+def test_parse_stage_f32_valid() -> None:
+    """parse_stage parses f32 values correctly."""
+    fields = {"shape": "1,8,8,1", "type": "f32", "values_hex": ",".join(["0x1.0p+0"] * 64)}
+    result = parse_stage("selected_weights", fields)
+    assert len(result) == 64
+    assert all(abs(v - 1.0) < 1e-6 for v in result)
+
+
+def test_parse_stage_wrong_shape() -> None:
+    """parse_stage raises ValueError for wrong shape."""
+    fields = {"shape": "8", "type": "i32", "values_int": "1,2,3,4,5,6,7,8"}
+    with pytest.raises(ValueError, match="type/shape differs"):
+        parse_stage("selected_experts", fields)
+
+
+def test_parse_stage_wrong_count() -> None:
+    """parse_stage raises ValueError for wrong element count."""
+    fields = {"shape": "8,8,1,1", "type": "i32", "values_int": "1,2,3"}
+    with pytest.raises(ValueError, match="element count differs"):
+        parse_stage("selected_experts", fields)
