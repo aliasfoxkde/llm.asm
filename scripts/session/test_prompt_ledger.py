@@ -6,6 +6,7 @@ from session.prompt_ledger import (
     PromptSegment,
     SegmentIdentity,
     TokenLedger,
+    build_prompt_segments,
 )
 
 
@@ -208,3 +209,84 @@ def test_token_ledger_full_rebuild() -> None:
     ledger.full_rebuild([("system", "x"), ("user", "yz")])
     assert len(ledger.segments) == 2
     assert ledger.total_tokens == 3
+
+
+def test_token_ledger_export_import_state() -> None:
+    """TokenLedger export_state/import_state round-trips metadata."""
+    identity = SegmentIdentity(
+        tokenizer_hash="abc123",
+        template_id="template-1",
+        system_instruction_hash="ghi789",
+        tool_registry_hash="jkl012",
+    )
+    ledger = TokenLedger(identity, lambda s: [ord(c) for c in s])
+    ledger.append_segment("system", "sys")
+    ledger.append_segment("user", "hi")
+    ledger.kv_boundary = 4
+
+    state = ledger.export_state()
+    assert state["identity_fingerprint"] == identity.fingerprint()
+    assert state["total_tokens"] == 5
+    assert state["kv_boundary"] == 4
+    assert len(state["segments"]) == 2
+
+    # Import into a fresh ledger with the same identity
+    ledger2 = TokenLedger(identity, lambda s: [ord(c) for c in s])
+    ledger2.import_state(state)
+    assert ledger2.total_tokens == 5
+    assert ledger2.kv_boundary == 4
+
+
+def test_token_ledger_import_identity_mismatch() -> None:
+    """TokenLedger.import_state rejects a different identity."""
+    identity = SegmentIdentity(
+        tokenizer_hash="abc123",
+        template_id="template-1",
+        system_instruction_hash="ghi789",
+        tool_registry_hash="jkl012",
+    )
+    other = SegmentIdentity(
+        tokenizer_hash="zzz999",
+        template_id="template-1",
+        system_instruction_hash="ghi789",
+        tool_registry_hash="jkl012",
+    )
+    ledger = TokenLedger(identity, lambda s: [ord(c) for c in s])
+    ledger.append_segment("user", "hi")
+    state = ledger.export_state()
+
+    ledger2 = TokenLedger(other, lambda s: [ord(c) for c in s])
+    try:
+        ledger2.import_state(state)
+        raised = False
+    except ValueError:
+        raised = True
+    assert raised
+
+
+def test_build_prompt_segments_all_roles() -> None:
+    """build_prompt_segments handles system, tools, user, assistant, tool roles."""
+    messages = [
+        {"role": "user", "content": "weather?"},
+        {
+            "role": "assistant",
+            "content": "calling",
+            "tool_calls": [{"name": "get_weather"}],
+        },
+        {"role": "tool", "content": "sunny"},
+    ]
+    tools = [{"name": "get_weather", "parameters": {}}]
+    segments = build_prompt_segments(messages, tools=tools, system_instruction="be helpful")
+    kinds = [k for k, _ in segments]
+    assert kinds[0] == "system"  # system instruction
+    assert kinds[1] == "system"  # tools
+    assert ("user", "weather?") in segments
+    assert ("assistant", "calling") in segments
+    assert ("assistant", "tool_call:get_weather") in segments
+    assert ("tool", "sunny") in segments
+
+
+def test_build_prompt_segments_defaults() -> None:
+    """build_prompt_segments with no tools/system yields only message segments."""
+    segments = build_prompt_segments([{"role": "user", "content": "hi"}])
+    assert segments == [("user", "hi")]
