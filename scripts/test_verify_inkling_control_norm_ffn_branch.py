@@ -3,6 +3,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import numpy as np
 from verify_inkling_control_norm_ffn_branch import (
     CONTROL_TRACE_SHA256,
@@ -21,6 +24,7 @@ from verify_inkling_control_norm_ffn_branch import (
     MAIN_FFN_MIX_RAW_SHA256,
     RMS_TRACE_SHA256,
     WEIGHT_TRACE_SHA256,
+    build_control_norm,
     ptr,
 )
 
@@ -67,3 +71,12 @@ def test_ptr_returns_ctypes_pointer() -> None:
     assert result is not None
     # Verify it's a ctypes pointer type
     assert hasattr(result, "_obj") or hasattr(result, "contents")
+
+
+def test_build_control_norm_returns_cdll() -> None:
+    """build_control_norm returns a ctypes.CDLL instance."""
+    import ctypes
+
+    with TemporaryDirectory() as tmpdir:
+        result = build_control_norm(Path(tmpdir))
+        assert isinstance(result, ctypes.CDLL)
