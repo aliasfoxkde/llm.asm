@@ -21,7 +21,10 @@ def test_parse_os_output_basic():
 
 def test_parse_os_output_with_metrics():
     """Test parse_os_output with metrics."""
-    test_bytes = b"prompt_tokens: 10\ngen_tokens: 20\nsmp_online: 2\nsmp_total: 4\n"
+    test_bytes = b"""SMP: 2/4 x86-64 cores online
+PROMPT_TOKENS:10
+GEN_TOKENS:20
+"""
     result = parse_os_output(test_bytes)
     assert isinstance(result, dict)
     assert result["prompt_tokens"] == "10"
