@@ -31,6 +31,8 @@ Planning documents explain objectives, constraints, alternatives, architecture a
 - [Parallel chat architecture — cooperative single-session inference](2026-12-parallel-chat-architecture.md) — cooperative single-session inference planning.
 - [Platform architecture and research roadmap](2026-12-platform-architecture-roadmap.md) — platform architecture and research direction.
 - [Quantization, RL training and LiteRT experiment plan](2026-12-quantization-rl-litert-experiments.md) — quantization, RL and LiteRT experiments.
+- [T5500 exclusive-use session plan](2026-12-23-t5500-exclusive-session-plan.md) — bounded power-on session protocol for P0.7/P2.6/P0.19b.3/P4.6/P4.14.
+- [Modal cloud access plan](2026-12-23-modal-access-plan.md) — four priority usage windows, cost-control rules and first-session checklist.
 
 ## Rules
 
