@@ -1,3 +1,4 @@
+- [Session closeout — 2026-12-23](2026-12-23-session-closeout.md)
 - [P2.13k natural-text context-1024 CPU/Volta parity, 2026-12-09](2026-12-09-p2-13k-long-context.md)
 - [AI work record — P2.13k, 2026-12-09](2026-12-09-ai-work-p2-13k.md)
 - [P2.13k raw evidence and manifest](evidence/2026-12-09-p2-13k-long-context/)
