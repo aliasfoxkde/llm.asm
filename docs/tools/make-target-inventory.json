@@ -1,11 +1,11 @@
 {
   "schema": "make-target-inventory-v1",
   "source": "Makefile",
-  "total_targets": 399,
+  "total_targets": 400,
   "class_counts": {
     "docs": 1,
     "hardware-only": 24,
-    "integration": 9,
+    "integration": 10,
     "meta": 4,
     "model-backed": 221,
     "performance": 12,
@@ -5849,6 +5849,20 @@
       ],
       "side_effects": [],
       "recipe_lines": 6
+    },
+    {
+      "target": "test-runtime-expert-seam",
+      "purpose": "Test runtime expert seam",
+      "class": "integration",
+      "expected_runtime": "minutes-tens of minutes",
+      "prereqs": "$(RUNTIME_EXPERT_SEAM_TEST)",
+      "device_affecting": false,
+      "gating": null,
+      "host_requirements": [
+        "Python 3"
+      ],
+      "side_effects": [],
+      "recipe_lines": 2
     },
     {
       "target": "test-runtime-profile-safety",
