@@ -266,7 +266,7 @@ def test_token_ledger_import_identity_mismatch() -> None:
 
 def test_build_prompt_segments_all_roles() -> None:
     """build_prompt_segments handles system, tools, user, assistant, tool roles."""
-    messages = [
+    messages: list[dict[str, object]] = [
         {"role": "user", "content": "weather?"},
         {
             "role": "assistant",

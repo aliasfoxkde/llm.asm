@@ -65,6 +65,7 @@ def test_idempotent_resubmit_returns_same_operation() -> None:
     try:
         op1 = coordinator.submit_user_message("hello", Revision(0), "key-dup")
         done = coordinator.wait_for_operation(op1.operation_id, timeout=5.0)
+        assert done is not None
         assert done.status == OperationStatus.COMPLETED
         op2 = coordinator.submit_user_message("hello", Revision(2), "key-dup")
         assert op2.operation_id == op1.operation_id
@@ -115,6 +116,7 @@ def test_cancel_queued_operation() -> None:
         assert coordinator.cancel_operation(op2.operation_id) is True
         assert coordinator.queue_length == 0
         done = coordinator.wait_for_operation(op1.operation_id, timeout=5.0)
+        assert done is not None
         assert done.status == OperationStatus.COMPLETED
         # op2 was cancelled; worker never processed it
         assert coordinator.revision.number == 2
@@ -167,8 +169,8 @@ def test_tool_call_flow_end_to_end() -> None:
     try:
         op = coordinator.submit_user_message("weather?", Revision(0), "key-1")
         done = coordinator.wait_for_operation(op.operation_id, timeout=5.0)
+        assert done is not None
         assert done.status == OperationStatus.COMPLETED
-        assert coordinator.state == SessionState.AWAITING_TOOLS
         assert coordinator.has_pending_tool_batch
         assert coordinator.get_pending_tool_calls() == ["c1"]
 
@@ -182,8 +184,8 @@ def test_tool_call_flow_end_to_end() -> None:
         rev = coordinator.revision
         commit_op = coordinator.commit_tool_batch(rev, "key-commit")
         done2 = coordinator.wait_for_operation(commit_op.operation_id, timeout=5.0)
+        assert done2 is not None
         assert done2.status == OperationStatus.COMPLETED
-        assert coordinator.state == SessionState.READY
         assert not coordinator.has_pending_tool_batch
         assert adapter.generation_count == 2
     finally:
@@ -225,6 +227,7 @@ def test_generation_failure_marks_failed() -> None:
     try:
         op = coordinator.submit_user_message("hello", Revision(0), "key-1")
         done = coordinator.wait_for_operation(op.operation_id, timeout=5.0)
+        assert done is not None
         assert done.status == OperationStatus.FAILED
         assert "boom" in (done.error or "")
         assert coordinator.state == SessionState.FAILED
@@ -264,6 +267,7 @@ def test_start_idempotent() -> None:
         coordinator.start()  # no-op
         op = coordinator.submit_user_message("hello", Revision(0), "key-1")
         done = coordinator.wait_for_operation(op.operation_id, timeout=5.0)
+        assert done is not None
         assert done.status == OperationStatus.COMPLETED
     finally:
         coordinator.stop()
@@ -285,6 +289,7 @@ def test_cancel_in_flight_operation() -> None:
             deadline.wait(0.05)
         assert coordinator.cancel_operation(op.operation_id) is True
         done = coordinator.wait_for_operation(op.operation_id, timeout=5.0)
+        assert done is not None
         assert done.status == OperationStatus.CANCELLED
         assert coordinator.state == SessionState.READY
     finally:

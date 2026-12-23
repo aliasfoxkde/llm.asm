@@ -33,7 +33,7 @@ def test_transaction_manager_initialization() -> None:
 def test_transaction_manager_check_idempotency() -> None:
     """TransactionManager.check_idempotency() checks for existing records."""
     manager = TransactionManager()
-    result = manager.check_idempotency("key-123", "hash-456")
+    result = manager.check_idempotency("key-123", {"data": "hash-456"})
     assert result is None
 
 
