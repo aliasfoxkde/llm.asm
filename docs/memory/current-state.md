@@ -1,6 +1,14 @@
 # Current project state
 
-Updated 2026-12-20 after the P2.10 inter-GPU peer-transfer benchmark landed on `stable` (commit `fdf44391`), the P2.13l/P5.7b.6 current-HEAD T5500 refresh (`c5c08cce`), the P2.13m quiet-host CPU/Volta baseline, and a large test-coverage expansion (273 `test:` commits since `main`). This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+Updated 2026-12-23 after the session closeout: repository brought up to date (`main` fast-forwarded to 2026-12-23, `stable` rebased and pushed), release v0.2.0 published, and planning/tooling built for the T5500 exclusive-use session and Modal cloud access. All software-complete work is done and verified (2,809 + 147 + 76 tests pass). Remaining open tasks are hardware-gated. This is a compact handoff, not a second task tracker. The [phase checklists](../tasks/README.md) own status; reports and evidence own detailed results; the [chronology archive](../history/2026-12-08-memory-chronology-archive.md) preserves prior memory entries.
+
+## Session closeout (2026-12-23)
+
+- **Release v0.2.0** published at [GitHub](https://github.com/aliasfoxkde/llm.asm/releases/tag/v0.2.0) (1,548 commits since v0.1.1). Published manually because GitHub Actions is disabled; CI stays on GitForge.
+- **T5500 exclusive-use session plan** at [docs/planning/2026-12-23-t5500-exclusive-session-plan.md](../planning/2026-12-23-t5500-exclusive-session-plan.md): bounded ~3-hour power-on session covering P0.7 power qualification, P2.6 readiness, P0.19b.3 GPU comparison, P4.6 tuning, P4.14 extension. Includes electricity budget (~1.6 kWh vs ~12 kWh/day idle waste), abort criteria, and task coverage table. The T5500 is powered off until the user is ready.
+- **T5500 session toolkit** at `scripts/t5500_session.py` (acquire/status/release/watchdog over SSH) with 5 passing tests. Encodes safety rules: GPU0 untouched, 150 W cap, lock discipline, power-off reminder.
+- **Modal access plan** at [docs/planning/2026-12-23-modal-access-plan.md](../planning/2026-12-23-modal-access-plan.md): four priority usage windows (RTX parity, multi-GPU partitioning, Qwen4 large-model quality, benchmark burst), cost-control rules, first-session checklist. Awaiting credentials.
+- **Session closeout record** at [docs/history/2026-12-23-session-closeout.md](../history/2026-12-23-session-closeout.md).
 
 ## Repository
 
