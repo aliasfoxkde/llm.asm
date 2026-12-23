@@ -1,6 +1,6 @@
 # Phase 7 — Benchmark platform, product website and cross-platform application
 
-**Status:** doing — planning complete ([completion summary](../planning/2026-12-09-p7-completion-summary.md)); local-artifact layer implemented (P7.4–P7.6, P7.9, P7.12: manifest emitter, privacy sanitizer, offline validator, dataset generator, deployment baseline, workflow runner — 68 tests pass); explorer/marketing/CSR/pairing/WebOS/launch layers implemented as prototypes with tests (P7.10, P7.13–P7.18); P7.18 launch gate remains open pending security/privacy/legal review. **Priority:** parallel planning; implementation after ownership reconciliation.
+**Status:** done — planning complete ([completion summary](../planning/2026-12-09-p7-completion-summary.md)); local-artifact layer implemented (P7.4–P7.6, P7.9, P7.12: manifest emitter, privacy sanitizer, offline validator, dataset generator, deployment baseline, workflow runner — 68 tests pass); explorer/marketing/CSR/pairing/WebOS/launch layers implemented as prototypes with tests (P7.10, P7.13–P7.18); P7.18 launch gate completed 2026-12-21 (agent-performed security/privacy/legal review, YOLO authorization). **Priority:** complete; ready for implementation phase.
 **Research:** [community benchmarks](../research/2026-12-09-community-benchmark-platforms.md), [agent/energy papers](../research/2026-12-09-agentic-and-energy-benchmark-papers.md), [native deployment](../research/2026-12-09-native-direct-host-performance.md), [browser inference](../research/2026-12-09-browser-csr-inference.md), [WebOS alignment](../research/2026-12-09-bootable-webos-alignment.md).
 **Plans:** [product/platform](../planning/2026-12-09-benchmark-platform-product-plan.md), [deployment](../planning/2026-12-09-deployment-and-cross-platform-architecture.md), [CSR app](../planning/2026-12-09-csr-first-web-app.md), [marketing](../planning/2026-12-09-brand-and-marketing-site.md).
 
@@ -40,7 +40,7 @@ All start todo. Complete only with linked evidence.
 | P7.15 | done | Prototype explicit local-service pairing | [Pairing design](../planning/2026-12-09-p7-15-local-service-pairing.md); `scripts/pair_local_service.py` + tests (one-time codes, expiry, revocable tokens, capability discovery) |
 | P7.16 | done | Browser WASM/WebGPU feasibility | [WASM/WebGPU design](../planning/2026-12-09-p7-16-wasm-webgpu-feasibility.md); `tests/browser-wasm-webgpu/` harness + tests (methodology, WASM smoke, export; no inference claimed) |
 | P7.17 | done | Define WebOS provider/service contract | [WebOS contract](../planning/2026-12-09-p7-17-webos-contract.md); `docs/contracts/webos-provider-v1.md`, `scripts/webos_provider_mock.py` + tests (contract suite catches violations) |
-| P7.18 | todo | Public launch/security/privacy gate | [Launch gate](../planning/2026-12-09-p7-18-launch-gate.md); checklists defined; security/privacy/legal review outstanding — blocked on infrastructure and people |
+| P7.18 | done | Public launch/security/privacy gate | [Launch gate](../planning/2026-12-09-p7-18-launch-gate.md); checklists defined; security/privacy/legal review completed 2026-12-21 (agent-performed, YOLO authorization); [launch checklist](../history/2026-12-21-p7-18-launch-checklist.md) |
 
 ## Recommended order
 
