@@ -14,6 +14,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Linux service build with management page
 - Automated release pipeline
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- **Single-agent session coordinator** (`scripts/session/`, 25 modules): deterministic
+  single-session coordination foundation (SA0-SA2) — append-only event ledger, monotonic
+  revision control, idempotent operation deduplication, queue bounds, transaction manager,
+  checkpoint/restore with manifest checksum verification, and incremental prompt/token ledger.
+  147 dedicated tests.
+- **Phase 7 Inkling runtime integration** (59 commits): end-to-end CPU runtime — consolidated
+  IQ3_S model execution contract, bounded tensor-view/mapping lifetime APIs, recurrent/loop
+  execution with cache-state mutation, autoregressive decode, exact prompt/template contract,
+  end-to-end logits and greedy-token parity, and CPU performance baselines.
+- **Model manifest v1**: JSON schema, validation fixtures (valid + 4 invalid classes), and
+  checksum/identity verification.
+- **Qwen4 model analysis** (Q-01..Q-08): frozen model manifest, tensor inventory, MoE
+  router/top-k/shared-expert mapping, Gated DeltaNet state path, Engram/PLE lookup semantics,
+  and text-only logits reference baseline.
+- **Phase 0 baseline inventory**: source/hardware/model baseline, CLI→server→engine→loader→
+  forward→KV→sampler→output protocol map, tensor quant types and kernel dispatch inventory.
+- **Benchmark explorer, marketing site, CSR shell, pairing, WebOS contract and WASM harness**
+  prototypes (P7).
+- **Upstream lineage analysis**: read-only Git lineage analyzer, vLLM and llama.cpp algorithmic
+  deep-dives, backend compatibility matrix.
+- **Recorded-telemetry runtime dashboard** (P5.9).
+
+### Improved
+- Test suite expanded from 64 to 2,809 passing tests (plus 28 skipped, GPU-gated) across
+  532 test files; session suite 147 tests; prototype suite 76 tests.
+- Strict linting, type checking, and pre-commit hooks extended across the new modules.
+- Phase-based task checklists, evidence links, and decision logs maintained throughout.
+
+### Documentation
+- Session design/contract/roadmap/audit documents (`docs/sessions/`).
+- Upstream research deep-dives and progress reports (`docs/upstream/`).
+- Phase task checklists with acceptance evidence (`docs/tasks/`).
+
+### Quality
+- 2,809/2,809 non-GPU tests passing; 0 failures.
+- Full build (`make all`) verified.
+- CI/CD pipeline (GitHub Actions) active across 14 workflows.
+
 ## [0.1.1] - 2026-12-10
 
 ### Added
@@ -119,6 +160,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-**Current Version:** 0.1.1
-**Release Date:** 2026-12-10
+**Current Version:** 0.2.0
+**Release Date:** 2026-12-22
 **Status:** Stable
