@@ -3,7 +3,9 @@
 
 from pathlib import Path
 
-MAKEFILE = Path("Makefile").read_text(encoding="utf-8") + Path("make/gpu.mk").read_text(encoding="utf-8")
+MAKEFILE = Path("Makefile").read_text(encoding="utf-8") + Path("make/gpu.mk").read_text(
+    encoding="utf-8"
+)
 
 
 def target_block(target: str) -> str:
