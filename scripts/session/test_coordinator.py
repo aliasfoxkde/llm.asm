@@ -227,7 +227,6 @@ def test_session_coordinator_get_pending_tool_calls() -> None:
 
 def test_session_coordinator_wait_for_operation_deadline() -> None:
     """SessionCoordinator.wait_for_operation() respects deadline."""
-    import time
 
     identity = SessionIdentity(
         session_id="test-session",
@@ -244,11 +243,13 @@ def test_session_coordinator_wait_for_operation_deadline() -> None:
     coordinator = SessionCoordinator(identity=identity, adapter=adapter)
 
     # Submit an operation that won't complete immediately
-    op = coordinator.submit_user_message("test", expected_revision=Revision(0, 0))
+    coordinator.start()
+    op = coordinator.submit_user_message(
+        "test", expected_revision=Revision(number=0), idempotency_key="test-key"
+    )
 
     # Wait with a very short deadline (should timeout)
-    deadline = time.time() + 0.01
-    result = coordinator.wait_for_operation(op.operation_id, deadline=deadline)
+    result = coordinator.wait_for_operation(op.operation_id, timeout=0.01)
 
     # Should return the operation (not None) even if not terminal
     assert result is not None
@@ -272,7 +273,10 @@ def test_session_coordinator_cancel_operation() -> None:
     coordinator = SessionCoordinator(identity=identity, adapter=adapter)
 
     # Submit an operation
-    op = coordinator.submit_user_message("test", expected_revision=Revision(0, 0))
+    coordinator.start()
+    op = coordinator.submit_user_message(
+        "test", expected_revision=Revision(number=0), idempotency_key="test-key"
+    )
 
     # Cancel it
     coordinator.cancel_operation(op.operation_id)
