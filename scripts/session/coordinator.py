@@ -419,129 +419,138 @@ class SessionCoordinator:
             self._cancel_events[op.operation_id] = cancel_event
 
         try:
-            # Revalidate revision and state under lock
-            with self._lock:
-                if op.expected_revision.number != self._state.revision.number:
-                    raise StaleRevisionError(
-                        f"Stale revision: operation expected {op.expected_revision}, "
-                        f"current is {self._state.revision}"
-                    )
-                if self._state.state not in (SessionState.QUEUED, SessionState.AWAITING_TOOLS):
-                    raise InvalidStateError(
-                        f"Cannot process operation in state {self._state.state.value}"
-                    )
-
-            # Acquire lease
-            if not self._adapter.acquire_lease():
-                raise GenerationError("Failed to acquire engine lease")
-
-            try:
-                # Transition to generating
-                with self._lock:
-                    self._state.mark_generating()
-
-                # Build prompt from current committed state
-                prompt_ids = self._build_prompt_ids(op.payload)
-
-                # Generate response with per-operation sampling parameters
-                gen = {**self._generation_defaults, **(op.payload.get("generation") or {})}
-                result = self._adapter.generate(
-                    prompt_ids=prompt_ids,
-                    max_tokens=gen.get("max_tokens", 512),
-                    temperature=gen.get("temperature", 0.7),
-                    top_p=gen.get("top_p", 0.8),
-                    seed=gen.get("seed", 0),
-                    stop=gen.get("stop"),
-                    cancel_event=cancel_event,
-                )
-
-                # Check for cancellation
-                if cancel_event.is_set():
-                    raise CancelledError("Operation cancelled")
-
-                # Commit user/tool event and assistant response atomically
-                with self._lock:
-                    event = self._ledger.append(
-                        kind=op.kind,
-                        content=op.payload,
-                        parent_revision=op.expected_revision,
-                        metadata={"operation_id": op.operation_id},
-                    )
-                    self._state.append_event(event)
-
-                    # Consume any pending tool batch: the simple submit paths
-                    # (submit_tool_results, or a user message abandoning the tool
-                    # flow) do not go through commit_tool_batch, and leaving the
-                    # batch active would block the next begin_batch.
-                    if self._tool_batch_manager.has_active_batch:
-                        self._tool_batch_manager.cancel_batch()
-                        self._state.set_pending_tool_batch(None)
-
-                    assistant_event = self._commit_generation(op, result)
-
-                    # Update KV boundary
-                    self._state.advance_kv_boundary(self._adapter.kv_boundary())
-
-                    # Mark completed
-                    op.status = OperationStatus.COMPLETED
-                    op.completed_at = time.time()
-                    op.result = {
-                        "text": result.text,
-                        "finish_reason": result.finish_reason,
-                        "n_tokens": result.n_tokens,
-                        "n_cached": result.n_cached,
-                        "prompt_tokens": len(prompt_ids),
-                    }
-                    self._transactions.update_operation(
-                        op.idempotency_key, OperationStatus.COMPLETED, result=op.result
-                    )
-
-                    # Transition state
-                    if result.tool_calls:
-                        self._state.mark_awaiting_tools()
-                        # Use ToolBatchManager for atomic batch tracking
-                        assistant_msg_id = assistant_event.event_id
-                        self._tool_batch_manager.begin_batch(
-                            assistant_message_id=assistant_msg_id,
-                            tool_calls=result.tool_calls,
-                        )
-                        # Also keep legacy ToolBatch for state compatibility
-                        batch = ToolBatch(
-                            parent_revision=self._state.revision,
-                            calls=result.tool_calls,
-                        )
-                        self._state.set_pending_tool_batch(batch)
-                    else:
-                        self._state.mark_ready_from_generating()
-
-            finally:
-                self._adapter.release_lease()
+            self._validate_operation(op)
+            self._execute_operation(op, cancel_event)
 
         except CancelledError:
-            with self._lock:
-                op.status = OperationStatus.CANCELLED
-                op.completed_at = time.time()
-                op.error = "Cancelled"
-                self._transactions.update_operation(
-                    op.idempotency_key, OperationStatus.CANCELLED, error="Cancelled"
-                )
-                self._state.mark_ready_from_generating()
+            self._handle_cancellation(op)
 
         except Exception as e:
-            with self._lock:
-                op.status = OperationStatus.FAILED
-                op.completed_at = time.time()
-                op.error = str(e)
-                self._transactions.update_operation(
-                    op.idempotency_key, OperationStatus.FAILED, error=str(e)
-                )
-                self._state.mark_failed()
+            self._handle_failure(op, e)
 
         finally:
             with self._lock:
                 self._active_operation = None
                 self._cancel_events.pop(op.operation_id, None)
                 self._cv.notify_all()
+
+    def _validate_operation(self, op: Operation) -> None:
+        """Validate operation revision and state."""
+        with self._lock:
+            if op.expected_revision.number != self._state.revision.number:
+                raise StaleRevisionError(
+                    f"Stale revision: operation expected {op.expected_revision}, "
+                    f"current is {self._state.revision}"
+                )
+            if self._state.state not in (SessionState.QUEUED, SessionState.AWAITING_TOOLS):
+                raise InvalidStateError(
+                    f"Cannot process operation in state {self._state.state.value}"
+                )
+
+    def _execute_operation(self, op: Operation, cancel_event: threading.Event) -> None:
+        """Execute the operation with engine lease."""
+        if not self._adapter.acquire_lease():
+            raise GenerationError("Failed to acquire engine lease")
+
+        try:
+            with self._lock:
+                self._state.mark_generating()
+
+            prompt_ids = self._build_prompt_ids(op.payload)
+            result = self._generate_response(op, prompt_ids, cancel_event)
+
+            if cancel_event.is_set():
+                raise CancelledError("Operation cancelled")
+
+            self._commit_operation_result(op, prompt_ids, result)
+
+        finally:
+            self._adapter.release_lease()
+
+    def _generate_response(
+        self, op: Operation, prompt_ids: list[int], cancel_event: threading.Event
+    ) -> GenerationResult:
+        """Generate response using the engine adapter."""
+        gen = {**self._generation_defaults, **(op.payload.get("generation") or {})}
+        return self._adapter.generate(
+            prompt_ids=prompt_ids,
+            max_tokens=gen.get("max_tokens", 512),
+            temperature=gen.get("temperature", 0.7),
+            top_p=gen.get("top_p", 0.8),
+            seed=gen.get("seed", 0),
+            stop=gen.get("stop"),
+            cancel_event=cancel_event,
+        )
+
+    def _commit_operation_result(
+        self, op: Operation, prompt_ids: list[int], result: GenerationResult
+    ) -> None:
+        """Commit the operation result to ledger and state."""
+        with self._lock:
+            event = self._ledger.append(
+                kind=op.kind,
+                content=op.payload,
+                parent_revision=op.expected_revision,
+                metadata={"operation_id": op.operation_id},
+            )
+            self._state.append_event(event)
+
+            if self._tool_batch_manager.has_active_batch:
+                self._tool_batch_manager.cancel_batch()
+                self._state.set_pending_tool_batch(None)
+
+            assistant_event = self._commit_generation(op, result)
+            self._state.advance_kv_boundary(self._adapter.kv_boundary())
+
+            op.status = OperationStatus.COMPLETED
+            op.completed_at = time.time()
+            op.result = {
+                "text": result.text,
+                "finish_reason": result.finish_reason,
+                "n_tokens": result.n_tokens,
+                "n_cached": result.n_cached,
+                "prompt_tokens": len(prompt_ids),
+            }
+            self._transactions.update_operation(
+                op.idempotency_key, OperationStatus.COMPLETED, result=op.result
+            )
+
+            if result.tool_calls:
+                self._state.mark_awaiting_tools()
+                assistant_msg_id = assistant_event.event_id
+                self._tool_batch_manager.begin_batch(
+                    assistant_message_id=assistant_msg_id,
+                    tool_calls=result.tool_calls,
+                )
+                batch = ToolBatch(
+                    parent_revision=self._state.revision,
+                    calls=result.tool_calls,
+                )
+                self._state.set_pending_tool_batch(batch)
+            else:
+                self._state.mark_ready_from_generating()
+
+    def _handle_cancellation(self, op: Operation) -> None:
+        """Handle operation cancellation."""
+        with self._lock:
+            op.status = OperationStatus.CANCELLED
+            op.completed_at = time.time()
+            op.error = "Cancelled"
+            self._transactions.update_operation(
+                op.idempotency_key, OperationStatus.CANCELLED, error="Cancelled"
+            )
+            self._state.mark_ready_from_generating()
+
+    def _handle_failure(self, op: Operation, error: Exception) -> None:
+        """Handle operation failure."""
+        with self._lock:
+            op.status = OperationStatus.FAILED
+            op.completed_at = time.time()
+            op.error = str(error)
+            self._transactions.update_operation(
+                op.idempotency_key, OperationStatus.FAILED, error=str(error)
+            )
+            self._state.mark_failed()
 
     def _build_prompt_ids(self, payload: dict[str, Any] | None = None) -> list[int]:
         """Build prompt token IDs from the ledger.

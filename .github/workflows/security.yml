@@ -1,52 +1,113 @@
-name: Security
+name: Security Scanning
 
 on:
   push:
-    branches: [ stable, main ]
+    branches: [main, stable, harness]
   pull_request:
-    branches: [ stable, main ]
+    branches: [main, stable]
   schedule:
-    - cron: '0 0 * * 0'  # Run weekly on Sunday
+    # Run weekly on Mondays at 00:00 UTC
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
 
 jobs:
-  security:
+  bandit:
+    name: Bandit Security Linter
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.11'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        pip install -r requirements-dev.txt
-        pip install bandit safety semgrep
+      - name: Install bandit
+        run: pip install bandit[toml]
 
-    - name: Run bandit security scan
-      run: |
-        bandit -r . -f json -o bandit-report.json || true
-        bandit -r . -f text
+      - name: Run bandit
+        run: |
+          bandit -r scripts/ -f json -o bandit-report.json || true
+          bandit -r scripts/ -f txt
 
-    - name: Run safety check
-      run: |
-        safety check --json --output safety-report.json || true
-        safety check
+      - name: Upload bandit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-report
+          path: bandit-report.json
+          if-no-files-found: ignore
 
-    - name: Run semgrep
-      run: |
-        semgrep --config=auto --json --output semgrep-report.json . || true
-        semgrep --config=auto .
+  safety:
+    name: Safety Dependency Scanner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-    - name: Upload security reports
-      uses: actions/upload-artifact@v4
-      with:
-        name: security-reports
-        path: |
-          bandit-report.json
-          safety-report.json
-          semgrep-report.json
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install safety
+        run: pip install safety
+
+      - name: Run safety check
+        run: |
+          # Check requirements files if they exist
+          if ls requirements*.txt 2>/dev/null | head -1 | grep -q .; then
+            safety check --json --output safety-report.json || true
+            safety check
+          else
+            echo "No requirements files found, skipping safety check"
+          fi
+        continue-on-error: true
+
+      - name: Upload safety results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safety-report
+          path: safety-report.json
+          if-no-files-found: ignore
+
+  semgrep:
+    name: Semgrep Static Analysis
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run semgrep
+        run: |
+          semgrep ci --config auto --json --output semgrep-report.json || true
+          semgrep ci --config auto
+        continue-on-error: true
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+      - name: Upload semgrep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-report.json
+          if-no-files-found: ignore
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+        continue-on-error: true

@@ -89,6 +89,14 @@ class FakeEngineAdapter(SessionEngineAdapter):
         kv_format: str = "fake_kv",
         context_capacity: int = 4096,
     ):
+        """Initialize the fake engine adapter.
+
+        Args:
+            model_hash: Hash identifier for the model
+            tokenizer_hash: Hash identifier for the tokenizer
+            kv_format: Format identifier for KV cache
+            context_capacity: Maximum context length in tokens
+        """
         self._model_hash = model_hash
         self._tokenizer_hash = tokenizer_hash
         self._kv_format = kv_format
@@ -106,6 +114,11 @@ class FakeEngineAdapter(SessionEngineAdapter):
         self._generation_delay: float = 0.0
 
     def identity(self) -> dict[str, Any]:
+        """Return the engine identity information.
+
+        Returns:
+            Dictionary containing model, tokenizer, KV format, and context capacity
+        """
         return {
             "model_hash": self._model_hash,
             "tokenizer_hash": self._tokenizer_hash,
@@ -114,6 +127,11 @@ class FakeEngineAdapter(SessionEngineAdapter):
         }
 
     def acquire_lease(self) -> bool:
+        """Acquire exclusive generation lease.
+
+        Returns:
+            True if lease was acquired, False if already held
+        """
         if self._lease_held:
             return False
         self._lease_held = True
